@@ -83,7 +83,17 @@ jobs:
         env:
           MACOS_SIGNING_IDENTITY: ${{ secrets.MACOS_SIGNING_IDENTITY }}
         run: |
-          codesign --sign "$MACOS_SIGNING_IDENTITY" --timestamp --options runtime target/release/oryn
+          codesign --force --deep --options runtime --timestamp --sign "$MACOS_SIGNING_IDENTITY" target/release/oryn
+
+      - name: Notarize Binary
+        env:
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_ID_PASSWORD: ${{ secrets.APPLE_ID_PASSWORD }}
+          TEAM_ID: ${{ secrets.TEAM_ID }}
+        run: |
+          zip oryn.zip target/release/oryn
+          xcrun notarytool submit oryn.zip --apple-id "$APPLE_ID" --password "$APPLE_ID_PASSWORD" --team-id "$TEAM_ID" --wait
+          xcrun stapler staple oryn.zip
 
       - name: Upload Artifact
         id: upload
@@ -122,6 +132,6 @@ jobs:
           GH_TOKEN: ${{ secrets.PAT }}
         run: |
           gh release create ${{ env.RELEASE_VERSION }} --title ${{ env.RELEASE_VERSION }} --generate-notes
-          gh release upload ${{ env.RELEASE_VERSION }} ./artifacts/ubuntu/* ./artifacts/macos/* 
-
-    
+          mv ./artifacts/ubuntu/oryn ./artifacts/ubuntu/oryn-ubuntu
+          mv ./artifacts/macos/oryn ./artifacts/macos/oryn-macos
+          gh release upload ${{ env.RELEASE_VERSION }} ./artifacts/ubuntu/* ./artifacts/macos/*

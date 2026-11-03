@@ -10,6 +10,9 @@
     <a href="https://twitter.com/oryn"><img alt="X account" src="https://img.shields.io/twitter/url/https/twitter.com/diffuserslib.svg?style=social&label=Follow%20%40oryn"></a>
 </p>
 
+> Civilization progresses by the number of operations it can perform without conscious effort.  
+> — **Whitehead**
+
 Turn your screen into actions (using LLMs). Inspired by `adept.ai`, `rewind.ai`, `Apple Shortcut`. Rust + WASM.
 
 ## Screen to action using LLMs
@@ -47,7 +50,19 @@ export async function onTick() {
 
 ## Status 
 
-Alpha: runs on my computer (`Macbook pro m3 32 GB ram`). Record your screen 24/7 into mp4 and extract the text from every frame.
+Alpha: runs on my computer (`Macbook pro m3 32 GB ram`).
+
+- [x] screenshots
+- [x] mp4 encoding to disk (30 GB / month)
+- [x] sqlite local db
+- [x] OCR
+- [ ] TS SDK
+- [x] audio + stt
+- [x] api
+- [ ] cloud storage options (s3, pqsql, etc.)
+- [ ] cloud computing options
+- [ ] fast, optimised
+- [ ] bug-free 
 
 ## Usage
 
@@ -55,31 +70,76 @@ Keep in mind that it's still experimental.
 
 To try the current version, which capture your screen and extract the text, do:
 
-1. Install [ffmpeg](https://www.ffmpeg.org/download.html).
+1. Install dependencies:
+```bash
+# On Mac
+brew install ffmpeg
+
+# On Linux
+sudo update
+sudo apt install -y ffmpeg libasound2-dev libavcodec-dev libavformat-dev libavutil-dev
+```
+
 2. Clone the repo:
 
 ```bash
 git clone https://github.com/Harikeshav-R/oryn
-cd oryn/oryn
+cd oryn
 ```
 
 3. Run the API (make sure to install [Rust](https://www.rust-lang.org/tools/install)):
 
 ```bash
-cargo run
+# This runs a local SQLite DB + an API + screenshot, ocr, mic, stt, mp4 encoding
+cargo build --release
+./target/release/pipe
+
+# or only stream audio + speech to text to stdout
+./target/release/pipe-audio
+
+# or only stream screenshots + ocr to stdout
+./target/release/pipe-vision
+
+# or only record mp4 videos + json containing ocr
+./target/release/pipe-video
 ```
 
-Get today's context (all the text you've seen):
+PS: in dev mode it's like 1000x slower (`cargo run --bin oryn-server`)
 
-```bash
-curl "http://localhost:3030/texts?date=$(date +%Y-%m-%d%%20%H:%M:%S)"
-```
+<details>
+  <summary>Examples to query the API</summary>
+  
+  ```bash
+# 1. Basic search query
+curl "http://localhost:3030/search?q=test&limit=5&offset=0"
 
-Or search for a specific text:
+# 2. Search with content type filter (OCR)
+curl "http://localhost:3030/search?q=test&limit=5&offset=0&content_type=ocr"
 
-```bash
-curl "http://localhost:3030/frames?limit=10&offset=0&search='louis'"
-```
+# 3. Search with content type filter (Audio)
+curl "http://localhost:3030/search?q=test&limit=5&offset=0&content_type=audio"
+
+# 4. Search with pagination
+curl "http://localhost:3030/search?q=test&limit=10&offset=20"
+
+# 5. Get recent results without date range
+curl "http://localhost:3030/recent?limit=5&offset=0"
+
+# 6. Get recent results with date range
+curl "http://localhost:3030/recent?limit=5&offset=0&start_date=2026-11-20T14:00:00&end_date=2026-11-20T23:59:59"
+
+# 5 s ago
+start_date=$(date -u -v-5S +'%Y-%m-%dT%H:%M:%S')
+end_date=$(date -u +'%Y-%m-%dT%H:%M:%S')
+curl "http://localhost:3030/recent?limit=5&offset=0&start_date=$start_date&end_date=$end_date"
+
+# 6. Search with no query (should return all results)
+curl "http://localhost:3030/search?limit=5&offset=0"
+
+# 7. Get recent results with pagination
+curl "http://localhost:3030/recent?limit=20&offset=40"
+  ```
+</details>
 
 Now pipe this into a LLM to build:
 - memory extension apps
@@ -89,9 +149,7 @@ Now pipe this into a LLM to build:
 
 We are working toward [making it easier to try](https://github.com/Harikeshav-R/oryn/issues/6), feel free to help!
 
-
 https://github.com/Harikeshav-R/oryn/assets/25003283/9a26469f-5bd0-4905-ad6a-c52ef912c235
-
 
 ## Why open source?
 

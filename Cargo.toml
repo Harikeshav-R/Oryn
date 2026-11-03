@@ -1,4 +1,15 @@
 [workspace]
-members = ["oryn", "examples/maintain-a-log-of-my-day"]
+members = ["oryn-server", "oryn-vision", "oryn-audio"]
 exclude = []
 resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+authors = ["Harikeshav-R <r.harikeshav@gmail.com>"]
+description = "Trigger actions based on your screen"
+repository = "https://github.com/Harikeshav-R/oryn"
+license = "MIT OR Apache-2.0"
+edition = "2021"
+
+[workspace.dependencies]
+log = "0.4"
