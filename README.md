@@ -1,12 +1,16 @@
-# oryn
 
-## Overview
+<p align="center">
+    <br>
+       <img src="https://github.com/Harikeshav-R/oryn/assets/25003283/289bbee7-79bb-4251-9516-878a1c40dcd0" width="200"/>
+    <br>
+<p>
+<p align="center">
+    <a href="https://github.com/Harikeshav-R/oryn/blob/main/LICENSE"><img alt="GitHub" src="https://img.shields.io/github/license/huggingface/datasets.svg?color=blue"></a>
+    <a href="https://discord.gg/dU9EBuw7Uq"><img alt="Join us on Discord" src="https://img.shields.io/discord/823813159592001537?color=5865F2&logo=discord&logoColor=white"></a>
+    <a href="https://twitter.com/oryn"><img alt="X account" src="https://img.shields.io/twitter/url/https/twitter.com/diffuserslib.svg?style=social&label=Follow%20%40oryn"></a>
+</p>
+
 Turn your screen into actions (using LLMs). Inspired by `adept.ai`, `rewind.ai`, `Apple Shortcut`. Rust + WASM.
-
-Would love this product with an amazing UI and simple to use like Rewind? [Get 50% off now.](https://buy.stripe.com/5kA6p7gSG3NwesweV0):
-
-- Refunded anytime you want (just dm me on x.com/@Harikeshav-R) 
-- 50% off the production-ready version that will allow you to use this daily, in addition to support the development.
 
 ## Screen to action using LLMs
 Here's an example of server-side code written in TypeScript that takes the streamed data from Oryn and uses a Large Language Model like OpenAI's to process text and images for analyzing sales conversations:
@@ -41,43 +45,93 @@ export async function onTick() {
 }
 ```
 
-## On your computer
-To start capturing screen data and send it to a specific storage location such as Amazon S3, use the following command line interface (CLI) command:
+## Status 
 
-```bash
-oryn --path ./second-memory
-```
+Alpha: runs on my computer (`Macbook pro m3 32 GB ram`). Capture things and do things.
 
+## Usage
 
-https://github.com/Harikeshav-R/oryn/assets/25003283/08a8c9d6-0be6-44c2-b37f-62d0721fe8c3
+Keep in mind that it's still experimental but got a working prototype, see the [Related projects](#related-projects) section.
 
-
-
-## Features
-- **Multi-Screen Support**: Capture and aggregate data from multiple screens simultaneously.
-- **Video Recording**: Record continuous or event-triggered screen activities.
-- **OCR Capabilities**: Extract text from captured frames or videos for further analysis.
-- **Metadata Extraction**: Collect and store metadata related to screen activities for enhanced insights.
-- **Flexible Storage Options**: Configure storage on local drives, cloud storage, or custom solutions tailored to enterprise needs.
-- **Cross-Platform**: Runs smoothly on various operating systems thanks to its Rust base and WASM compilation.
-
-## Installation
-
-To install Oryn, run the following command in your terminal:
+To try the current version, which capture your screen, extract the text, and do some LLM magic, run:
 
 ```bash
 git clone https://github.com/Harikeshav-R/oryn
-cargo install --path oryn
-# test
-oryn --path ./second-memory
+cd oryn
 ```
+
+Then, in one terminal run the OCR API [(just a temporary hack until something cleaner)](https://github.com/Harikeshav-R/oryn/issues/7):
+
+```bash
+virtualenv env
+source env/bin/activate
+pip install fastapi uvicorn pytesseract pillow
+uvicorn main:app --reload
+```
+
+In another terminal run [ollama](https://github.com/ollama/ollama):
+
+```bash
+ollama run llama3
+```
+
+And (you need Rust + Cargo installed) the Rust CLI:
+
+```bash
+cargo install --path oryn
+oryn
+```
+
+Check the `target/screenshots` directory now :)
+
+<details>
+  <summary>Sample file</summary>
+
+  Basically ends up with bunch of image + JSON pairs with the OCR:
+  
+  ```json
+{"text":"{\"text\":\"e P& oryn Ow 33\\nOo Pe Av @ Cargo.toml M ® main.rs MX {} ® main.py 1, U cay\\n\\\\Y OPEN EDITORS oryn > src > ® main.rs > @ process_image\\n© Cargo.tom! oryn M async fn call_ocr_api(image_path: &str) — Result<String, reqwest::Error> {\\nX ® main.rs oryn/src M let text = response.text().await?;\\n{} Ok( text)\\n@ main.py 1,U }\\n\\\\ ORYN\\n> __pycache_ async fn process_image(filename: String) {\\n> .github // Example async post-processing function\\n> cy // Perform tasks like extracting text or making API calls here\\nMrecicervine println!(\\\"Processing image asynchronously: {}\\\", filename);\\nv ste // Simulate async work Lr\\n. j // tokio:: time :: sleep(Duration:: from_secs(1)).await;\\n® main.rs M y , . .\\n. y let text = call_ocr_api( &filename).await.unwrap();\\ny println!(\\\"OCR result: {}\\\", text);\\n80,\\n Cargo.toml M y // Create a JSON object\\n¥ y let json = serde_json::json!({ \\\"text\\\": text });\\n> y let new_filename = filename.replace( \\\"\\\\png\\\", \\\",json\\\");\\n> y let mut file = File::create( new_filename).unwrap();\\n> y file.write_all( json.to_string().as_bytes()).unwrap();\\n>  ¥\\n>\\n> fn oryn(path: &Sstr, interval: f32, running: Arc<AtomicBool>) {\\n{} // delete and recreate the directory\\nPROBLEMS 9 OUTPUT DEBUGCONSOLE TERMINAL PORTS tu we A xX\\n® .gitignore Found 1 monitors | (9 oryn A\\nScreenshots will be saved to target/screenshots =\\nInterval: @ seconds (g bash A\\n Cargo.toml Press Ctrl+C to stop I @ Python A\\n® Cross.toml\\n$ install.sh TN TN TN TN JN /_/\\\\ TIN TN TW\\nf{ LICENSE.md J f:/_ / /:/ VEEN J f:/_ J f:/_ \\\\OA\\\\:\\\\ J /::\\\\ 1 IN I PS I Pl.\\nnr . ar wn ee a eee ee ee ee VAN J L:1\\\\:\\\\1 131 J 1:1\\\\:\\\\7_ 1:7 /N\\n> CET PS? 11U 1 i ee ee ee ee ee A 9 hod? ee ee 9 ey ee 2 —--\\\\--\\\\:\\\\ J f:/~1:1__12\\\\ ee shed et ee\\n@ README.md 7 Aa AY ee ee A 9 a ® ®  ® a  ® \\\\ JA 1 121N\\\\_NIN?\\\\_S S31 121131 1:1 /N\\nNONE /e7N ONIN ZN NM ttt NEE NO NAA IN \\\\i\\\\ee\\\\e\\\\/ \\\\A\\\\HW:/ NONE AINA 27\\nNONE 722 NNN LSD NX Nit/eere NONE DD NONE Lt NONI ee \\\\ \\\\is/ \\\\Ne/\\\\ N\\\\esZ NO NitZ /:/\\nVW Jf NNN NNN VON: NONE NNN \\\\O\\\\N\\\\ J_S:/ \\\\ \\\\:\\\\ XN NINA:/\\n/_/:/ \\\\ \\\\is/ VAN \\\\ \\\\is/ \\\\ \\\\sa/ \\\\O\\\\N\\\\ \\\\O\\\\N\\\\ \\\\_V \\\\ Vt \\\\ \\\\s2/\\n\\\\__V \\\\__V \\\\__V \\\\__V \\\\__V \\\\__V \\\\__V \\\\__V \\\\__V\\n* Update Cursor? I\\n> BRILLIANT Ai. .--.-. --- eee eee\\n\\n& mains 2 @©®1A1@7_ rust-analyzer Ln80,Col1 Rust Copilot++ &\\n\"}"}
+  ```
+
+And the idea is to feed this to an LLM that do rest of the work
+</details>
+
+
+
+https://github.com/Harikeshav-R/oryn/assets/25003283/bdce0793-3db4-4233-a276-65c3e4f8a333
+
+
+## Why open source?
+
+Recent breakthroughs in AI have shown that context is the final frontier. AI will soon be able to incorporate the context of an entire human life into its 'prompt', and the technologies that enable this kind of personalisation should be available to all developers to accelerate access to the next stage of our evolution.  
+
+## Principles 
+
+This is a library intended to stick to simple use case:
+- record the screen & associated metadata (generated locally or in the cloud) and pipe it somewhere (local, cloud)
+
+Think of this as an API that let's you do this:
+
+```bash
+oryn | ocr | llm "turn what i see into my CRM" | api "send data to salesforce api"
+```
+
+Any interfaces are out of scope and should be built outside this repo, for example:
+- UI to search on these files (like rewind)
+- UI to spy on your employees
+- etc.
 
 ## Contributing
 
 Contributions are welcome! If you'd like to contribute, please fork the repository and use a feature branch. Pull requests are warmly welcome.
 
+Say 👋 in our [public Discord channel](https://discord.gg/dU9EBuw7Uq) . We discuss how to bring this lib to production, help each other with contributions, personal projects or just hang out ☕.
+
 ## Licensing
 
 The code in this project is licensed under MIT license. See the [LICENSE](LICENSE.md) file for more information.
 
+## Related projects
 
+This is a very quick & dirty example of the end goal that works in a few lines of python:
+https://github.com/Harikeshav-R/screen-to-crm
