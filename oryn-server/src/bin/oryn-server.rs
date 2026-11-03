@@ -5,6 +5,7 @@ use std::{
 };
 
 use clap::Parser;
+use log::info;
 use tokio::time::Duration;
 
 use oryn_server::{start_continuous_recording, DatabaseManager, Server};
@@ -13,11 +14,11 @@ use oryn_server::{start_continuous_recording, DatabaseManager, Server};
 #[command(author, version, about, long_about = None)]
 struct Cli {
     /// FPS for continuous recording
-    #[arg(short, long, default_value_t = 10.0)]
+    #[arg(short, long, default_value_t = 5.0)]
     fps: f64,
 
     /// Audio chunk duration in seconds
-    #[arg(short, long, default_value_t = 5)]
+    #[arg(short, long, default_value_t = 30)]
     audio_chunk_duration: u64,
 
     /// Port to run the server on
@@ -74,7 +75,7 @@ async fn main() -> anyhow::Result<()> {
     });
 
     // Wait for the server to start
-    println!("Server started on http://localhost:{}", cli.port);
+    info!("Server started on http://localhost:{}", cli.port);
 
     // Keep the main thread running
     loop {

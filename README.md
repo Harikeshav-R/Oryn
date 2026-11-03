@@ -15,6 +15,13 @@
 
 Turn your screen into actions (using LLMs). Inspired by `adept.ai`, `rewind.ai`, `Apple Shortcut`. Rust + WASM.
 
+oryn is a library that allows you to gather all your life context and connect it to LLMs easily for:
+- search (e.g. go beyond your limited human memory)
+- automation (such as making actions on the web while you work)
+- etc.
+
+<!--
+
 ## Screen to action using LLMs
 Here's an example of server-side code written in TypeScript that takes the streamed data from Oryn and uses a Large Language Model like OpenAI's to process text and images for analyzing sales conversations:
 
@@ -47,6 +54,16 @@ export async function onTick() {
   // Add to Salesforce API ...
 }
 ```
+
+-->
+
+## Example vercel/ai-chatbot that query oryn autonomously
+
+Check this example of oryn
+
+https://github.com/Harikeshav-R/oryn/assets/25003283/6a0d16f6-15fa-4b02-b3fe-f34479fdc45e
+
+[Check documentation to try it](https://github.com/Harikeshav-R/oryn/tree/main/examples/ts/vercel-ai-chatbot)
 
 ## Status 
 
@@ -93,6 +110,8 @@ cd oryn
 # This runs a local SQLite DB + an API + screenshot, ocr, mic, stt, mp4 encoding
 cargo build --release
 ./target/release/pipe
+
+# if you are on mac, use "cargo build --release --features metal" to leverage M series acceleration
 
 # or only stream audio + speech to text to stdout
 ./target/release/pipe-audio
@@ -149,8 +168,6 @@ Now pipe this into a LLM to build:
 
 We are working toward [making it easier to try](https://github.com/Harikeshav-R/oryn/issues/6), feel free to help!
 
-https://github.com/Harikeshav-R/oryn/assets/25003283/9a26469f-5bd0-4905-ad6a-c52ef912c235
-
 ## Why open source?
 
 Recent breakthroughs in AI have shown that context is the final frontier. AI will soon be able to incorporate the context of an entire human life into its 'prompt', and the technologies that enable this kind of personalisation should be available to all developers to accelerate access to the next stage of our evolution.  
@@ -176,6 +193,8 @@ Any interfaces are out of scope and should be built outside this repo, for examp
 Contributions are welcome! If you'd like to contribute, please fork the repository and use a feature branch. Pull requests are warmly welcome.
 
 Say 👋 in our [public Discord channel](https://discord.gg/dU9EBuw7Uq) . We discuss how to bring this lib to production, help each other with contributions, personal projects or just hang out ☕.
+
+Bit more details on the architecture [here](https://link.excalidraw.com/l/5MKXLddifTr/8subenQGvcd).
 
 ## Licensing
 
