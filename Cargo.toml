@@ -1,0 +1,4 @@
+[workspace]
+members = ["oryn"]
+exclude = []
+resolver = "2"
