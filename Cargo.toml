@@ -1,4 +1,4 @@
 [workspace]
-members = ["oryn"]
+members = ["oryn", "examples/maintain-a-log-of-my-day"]
 exclude = []
 resolver = "2"
