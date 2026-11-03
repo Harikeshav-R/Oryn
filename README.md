@@ -5,7 +5,9 @@
     <br>
 <p>
 <p align="center">
-    <a href="https://github.com/Harikeshav-R/oryn/blob/main/LICENSE"><img alt="GitHub" src="https://img.shields.io/github/license/huggingface/datasets.svg?color=blue"></a>
+    <a href="https://www.bensbites.com/">
+      <img src="https://img.shields.io/badge/Featured%20on-Ben's%20Bites-blue" alt="Featured on Ben's Bites">
+    </a>
     <a href="https://discord.gg/dU9EBuw7Uq"><img alt="Join us on Discord" src="https://img.shields.io/discord/823813159592001537?color=5865F2&logo=discord&logoColor=white"></a>
     <a href="https://twitter.com/oryn"><img alt="X account" src="https://img.shields.io/twitter/url/https/twitter.com/diffuserslib.svg?style=social&label=Follow%20%40oryn"></a>
 </p>
@@ -13,11 +15,11 @@
 > Civilization progresses by the number of operations it can perform without conscious effort.  
 > — **Whitehead**
 
-Turn your screen into actions (using LLMs). Inspired by `adept.ai`, `rewind.ai`, `Apple Shortcut`. Rust + WASM.
+Record your screen & mic 24/7 and connect it to LLMs. Inspired by `adept.ai`, `rewind.ai`, `Apple Shortcut`. Written in Rust. Free. You own your data.
 
 oryn is a library that allows you to gather all your life context and connect it to LLMs easily for:
 - search (e.g. go beyond your limited human memory)
-- automation (such as making actions on the web while you work)
+- automation (such as making actions on the web while you work, syncing company's knowledge, etc.)
 - etc.
 
 <!--
@@ -59,23 +61,21 @@ export async function onTick() {
 
 ## Example vercel/ai-chatbot that query oryn autonomously
 
-Check this example of oryn
+Check this example of oryn which is a chatbot that make requests to your data to answer your questions
 
 https://github.com/Harikeshav-R/oryn/assets/25003283/6a0d16f6-15fa-4b02-b3fe-f34479fdc45e
 
-[Check documentation to try it](https://github.com/Harikeshav-R/oryn/tree/main/examples/ts/vercel-ai-chatbot)
-
 ## Status 
 
-Alpha: runs on my computer (`Macbook pro m3 32 GB ram`).
+Alpha: runs on my computer (`Macbook pro m3 32 GB ram`). Uses 2x less energy than `Rewind.ai`
 
 - [x] screenshots
 - [x] mp4 encoding to disk (30 GB / month)
 - [x] sqlite local db
 - [x] OCR
-- [ ] TS SDK
 - [x] audio + stt
 - [x] api
+- [ ] TS SDK
 - [ ] cloud storage options (s3, pqsql, etc.)
 - [ ] cloud computing options
 - [ ] fast, optimised
@@ -85,17 +85,25 @@ Alpha: runs on my computer (`Macbook pro m3 32 GB ram`).
 
 Keep in mind that it's still experimental.
 
-To try the current version, which capture your screen and extract the text, do:
+### Linux
+
+```bash
+curl -sSL https://raw.githubusercontent.com/Harikeshav-R/oryn/main/install.sh | sh
+```
+
+Now you should be able to `oryn`. (You may need to restart your terminal, or find the CLI in `$HOME/.local/bin`)
+
+### MacOS
+
+On Mac you need to build the CLI yourself.
 
 1. Install dependencies:
 ```bash
 # On Mac
 brew install ffmpeg
-
-# On Linux
-sudo update
-sudo apt install -y ffmpeg libasound2-dev libavcodec-dev libavformat-dev libavutil-dev
 ```
+
+Install [Rust](https://www.rust-lang.org/tools/install).
 
 2. Clone the repo:
 
@@ -104,14 +112,14 @@ git clone https://github.com/Harikeshav-R/oryn
 cd oryn
 ```
 
-3. Run the API (make sure to install [Rust](https://www.rust-lang.org/tools/install)):
+3. Run the API:
 
 ```bash
 # This runs a local SQLite DB + an API + screenshot, ocr, mic, stt, mp4 encoding
+# if you are on mac, use "cargo build --release --features metal" to leverage M series acceleration
 cargo build --release
 ./target/release/pipe
 
-# if you are on mac, use "cargo build --release --features metal" to leverage M series acceleration
 
 # or only stream audio + speech to text to stdout
 ./target/release/pipe-audio
@@ -123,7 +131,11 @@ cargo build --release
 ./target/release/pipe-video
 ```
 
-PS: in dev mode it's like 1000x slower (`cargo run --bin oryn-server`)
+Struggle to get it running? [I'll install it with you in a 15 min call.](https://cal.com/Harikeshav-R/oryn)
+
+We are working toward [making it easier to try](https://github.com/Harikeshav-R/oryn/issues/6), feel free to help!
+
+### What's next?
 
 <details>
   <summary>Examples to query the API</summary>
@@ -141,22 +153,8 @@ curl "http://localhost:3030/search?q=test&limit=5&offset=0&content_type=audio"
 # 4. Search with pagination
 curl "http://localhost:3030/search?q=test&limit=10&offset=20"
 
-# 5. Get recent results without date range
-curl "http://localhost:3030/recent?limit=5&offset=0"
-
-# 6. Get recent results with date range
-curl "http://localhost:3030/recent?limit=5&offset=0&start_date=2026-11-20T14:00:00&end_date=2026-11-20T23:59:59"
-
-# 5 s ago
-start_date=$(date -u -v-5S +'%Y-%m-%dT%H:%M:%S')
-end_date=$(date -u +'%Y-%m-%dT%H:%M:%S')
-curl "http://localhost:3030/recent?limit=5&offset=0&start_date=$start_date&end_date=$end_date"
-
 # 6. Search with no query (should return all results)
 curl "http://localhost:3030/search?limit=5&offset=0"
-
-# 7. Get recent results with pagination
-curl "http://localhost:3030/recent?limit=20&offset=40"
   ```
 </details>
 
@@ -166,7 +164,9 @@ Now pipe this into a LLM to build:
 - automatic action triggers (say every time you see a dog, send a tweet)
 - automatic CRM (fill salesforce while you spam ppl on linkedin)
 
-We are working toward [making it easier to try](https://github.com/Harikeshav-R/oryn/issues/6), feel free to help!
+
+[Check example with vercel/ai-chatbot project (nextjs)](https://github.com/Harikeshav-R/oryn/tree/main/examples/ts/vercel-ai-chatbot)
+
 
 ## Why open source?
 
@@ -206,3 +206,11 @@ This is a very quick & dirty example of the end goal that works in a few lines o
 https://github.com/Harikeshav-R/screen-to-crm
 
 Very thankful for https://github.com/jasonjmcghee/xrem which was helpful. Although oryn is going in a different direction.
+
+## FAQ
+
+Where is the data stored?
+
+- 100% of the data stay local in a SQLite database and mp4 files
+- if you use an LLM like OpenAI, part of your data will be sent to Microsoft servers, you can use a local LLM like [Chrome AI](https://sdk.vercel.ai/providers/community-providers/chrome-ai)
+
