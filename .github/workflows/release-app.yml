@@ -80,10 +80,6 @@ jobs:
           override: true
           target: ${{ matrix.target }}
 
-      # - name: Install frontend dependencies
-      #   run: bun install
-      #   working-directory: ./examples/apps/oryn-app-tauri
-
       # - name: Cache Pre Build
       #   id: cache-pre-build
       #   uses: actions/cache@v4
@@ -121,6 +117,12 @@ jobs:
       #     choco install pkgconfiglite
       #     choco install ffmpeg
 
+      - name: Install frontend dependencies
+        shell: bash
+        working-directory: ./examples/apps/oryn-app-tauri
+        run: |
+          ls . 
+          bun install
 
       # Run pre build
       - name: Run pre_build.js on ${{ matrix.platform }}
@@ -137,7 +139,6 @@ jobs:
           fi
           cargo build --release ${{ matrix.args }}
 
-
       - name: Build
         uses: tauri-apps/tauri-action@v0
         env:
@@ -152,4 +153,4 @@ jobs:
           prerelease: true
           args: ${{ matrix.args }}
           projectPath: "./examples/apps/oryn-app-tauri"
-          tauriScript: bun tauri
+          tauriScript: bunx tauri
