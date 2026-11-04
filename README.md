@@ -41,16 +41,17 @@ https://github.com/Harikeshav-R/oryn/assets/25003283/6a0d16f6-15fa-4b02-b3fe-f34
 Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
 
 - [x] screenshots
-- [x] mp4 encoding to disk (30 GB / month)
+- [x] optimised screen & audio recording (mp4 & mp3 encoding, estimating 30 gb/m with default settings)
 - [x] sqlite local db
 - [x] OCR
 - [x] audio + stt (works with multi input & output devices)
 - [x] local api
 - [ ] TS SDK
+- [ ] multimodal embeddings
 - [ ] cloud storage options (s3, pgsql, etc.)
 - [ ] cloud computing options
 - [ ] bug-free & stable
-- [ ] storage efficient modes: customizable capture settings (fps, resolution)
+- [ ] custom storage settings: customizable capture settings (fps, resolution)
 - [ ] data encryption options & higher security
 - [ ] fast, optimised, energy-efficient modes
 
@@ -137,6 +138,8 @@ cargo build --release --features cuda # remove "--features cuda" if you do not h
   <summary>Linux</summary>
 
 ```bash
+sudo apt-get update
+sudo apt-get install -y libavformat-dev libavfilter-dev libavdevice-dev ffmpeg libasound2-dev
 curl -sSL https://raw.githubusercontent.com/Harikeshav-R/oryn/main/install.sh | sh
 ```
 
@@ -201,13 +204,7 @@ Any interfaces are out of scope and should be built outside this repo, for examp
 
 ## Contributing
 
-Contributions are welcome! If you'd like to contribute, please fork the repository and use a feature branch. Pull requests are warmly welcome.
-
-Say 👋 in our [public Discord channel](https://discord.gg/dU9EBuw7Uq) . We discuss how to bring this lib to production, help each other with contributions, personal projects or just hang out ☕.
-
-Bit more details on the architecture [here](https://link.excalidraw.com/l/5MKXLddifTr/8subenQGvcd).
-
-We recommend using [TablePlus](https://tableplus.com/) to view the SQLite database.
+Contributions are welcome! If you'd like to contribute, please read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licensing
 

@@ -1,18 +1,18 @@
 use anyhow::{anyhow, Result};
 use cpal::traits::{DeviceTrait, HostTrait, StreamTrait};
 use cpal::{FromSample, Sample};
+use crossbeam::channel::{Receiver, Sender};
 use hound::WavSpec;
-use log::{error, info};
+use log::{debug, error, info};
 use serde::Serialize;
 use std::fmt;
 use std::fs::File;
 use std::path::PathBuf;
-use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 use std::{io::BufWriter, thread};
 
-use crate::stt::stt;
+use crate::AudioInput;
 
 pub struct AudioCaptureResult {
     pub text: String,
@@ -80,25 +80,24 @@ pub fn parse_device_spec(name: &str) -> Result<DeviceSpec> {
     DeviceSpec::from_name(&name)
 }
 
+use std::io::Write;
+use std::process::{Command, Stdio};
+
 pub fn record_and_transcribe(
     device_spec: &DeviceSpec,
     duration: Duration,
-    result_tx: Sender<AudioCaptureResult>,
     output_path: PathBuf,
+    whisper_sender: Sender<AudioInput>,
 ) -> Result<PathBuf> {
-    let host = if cfg!(target_os = "macos") {
-        match device_spec {
-            // https://github.com/RustAudio/cpal/pull/894
-            DeviceSpec::Output(_) => cpal::host_from_id(cpal::HostId::ScreenCaptureKit)?,
-            _ => cpal::default_host(),
-        }
-    } else {
-        cpal::default_host()
+    let host = match device_spec {
+        #[cfg(target_os = "macos")]
+        DeviceSpec::Output(_) => cpal::host_from_id(cpal::HostId::ScreenCaptureKit)?,
+        _ => cpal::default_host(),
     };
 
     info!("device: {:?}", device_spec.to_string());
 
-    let device = if device_spec.to_string() == "default" {
+    let audio_device = if device_spec.to_string() == "default" {
         host.default_input_device()
     } else {
         host.input_devices()?.find(|x| {
@@ -112,39 +111,81 @@ pub fn record_and_transcribe(
                 .unwrap_or(false)
         })
     }
-    .ok_or_else(|| anyhow!("Device not found"))?;
+    .ok_or_else(|| anyhow!("Audio device not found"))?;
 
-    let config = device.default_input_config()?;
-    info!("Recording device: {}, Config: {:?}", device.name()?, config);
+    let config = audio_device.default_input_config()?;
+    info!(
+        "Recording audio device: {}, Config: {:?}",
+        audio_device.name()?,
+        config
+    );
 
-    let spec = wav_spec_from_config(&config);
-    let writer = hound::WavWriter::create(&output_path, spec)?;
-    let writer = Arc::new(Mutex::new(Some(writer)));
-    let writer_2 = writer.clone();
+    let sample_rate = config.sample_rate().0;
+    let channels = config.channels() as u16;
+
+    let (audio_sender, audio_receiver): (Sender<Vec<u8>>, Receiver<Vec<u8>>) =
+        crossbeam::channel::unbounded();
+    let is_running = Arc::new(Mutex::new(true));
+    let is_running_clone = is_running.clone();
+
+    let output_path_clone = output_path.clone();
+    // Spawn FFmpeg process in a separate thread
+    let ffmpeg_handle = thread::spawn(move || {
+        let mut ffmpeg = Command::new("ffmpeg")
+            .args(&[
+                "-f",
+                "f32le",
+                "-ar",
+                &sample_rate.to_string(),
+                "-ac",
+                &channels.to_string(),
+                "-i",
+                "pipe:0",
+                "-c:a",
+                "libmp3lame",
+                "-b:a",
+                "128k",
+                "-f",
+                "mp3",
+                output_path_clone.to_str().unwrap(),
+            ])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .expect("Failed to spawn ffmpeg process");
+
+        let mut stdin = ffmpeg.stdin.take().expect("Failed to open stdin");
+
+        while *is_running_clone.lock().unwrap() {
+            if let Ok(data) = audio_receiver.recv_timeout(Duration::from_millis(100)) {
+                if let Err(e) = stdin.write_all(&data) {
+                    error!("Failed to write audio data to FFmpeg: {}", e);
+                    break;
+                }
+            }
+        }
+
+        // Close stdin to signal EOF to FFmpeg
+        drop(stdin);
+
+        // Wait for FFmpeg to finish
+        match ffmpeg.wait() {
+            Ok(status) => debug!("FFmpeg process exited with status: {}", status),
+            Err(e) => error!("Failed to wait for FFmpeg process: {}", e),
+        }
+    });
+
     let err_fn = |err| error!("An error occurred on the audio stream: {}", err);
 
     let stream = match config.sample_format() {
-        cpal::SampleFormat::I8 => device.build_input_stream(
+        cpal::SampleFormat::F32 => audio_device.build_input_stream(
             &config.into(),
-            move |data, _: &_| write_input_data::<i8, i8>(data, &writer_2),
-            err_fn,
-            None,
-        )?,
-        cpal::SampleFormat::I16 => device.build_input_stream(
-            &config.into(),
-            move |data, _: &_| write_input_data::<i16, i16>(data, &writer_2),
-            err_fn,
-            None,
-        )?,
-        cpal::SampleFormat::I32 => device.build_input_stream(
-            &config.into(),
-            move |data, _: &_| write_input_data::<i32, i32>(data, &writer_2),
-            err_fn,
-            None,
-        )?,
-        cpal::SampleFormat::F32 => device.build_input_stream(
-            &config.into(),
-            move |data, _: &_| write_input_data::<f32, f32>(data, &writer_2),
+            move |data: &[f32], _: &_| {
+                if let Err(e) = audio_sender.send(bytemuck::cast_slice(data).to_vec()) {
+                    error!("Failed to send audio data: {}", e);
+                }
+            },
             err_fn,
             None,
         )?,
@@ -152,67 +193,24 @@ pub fn record_and_transcribe(
     };
 
     stream.play()?;
-    info!(
-        "Will write an audio file every {} seconds",
-        duration.as_secs()
-    );
+    info!("Recording for {} seconds", duration.as_secs());
 
-    let start_time = Instant::now();
-    let chunk_duration = Duration::from_secs(5); // Adjust as needed
-    let mut next_chunk_time = start_time + chunk_duration;
+    thread::sleep(duration);
 
-    while start_time.elapsed() < duration {
-        let now = Instant::now();
+    // Stop the stream and signal the recording to stop
+    stream.pause()?;
+    *is_running.lock().unwrap() = false;
 
-        if now >= next_chunk_time {
-            // Stop the stream temporarily
-            stream.pause()?;
+    // Wait for the FFmpeg thread to finish
+    ffmpeg_handle.join().expect("Failed to join FFmpeg thread");
 
-            {
-                let mut writer_guard = writer.lock().unwrap();
-                if let Some(writer) = writer_guard.as_mut() {
-                    writer.flush()?;
-
-                    // Transcribe the current audio chunk
-                    match stt(output_path.to_str().unwrap()) {
-                        Ok(transcription) => {
-                            result_tx.send(AudioCaptureResult {
-                                text: transcription,
-                            })?;
-                        }
-                        Err(e) => error!("Transcription failed: {}", e),
-                    }
-                }
-            }
-
-            // Resume the stream
-            stream.play()?;
-            next_chunk_time = now + chunk_duration;
-        }
-
-        thread::sleep(Duration::from_millis(100));
-    }
-
-    // Final flush and transcription
-    {
-        let mut writer_guard = writer.lock().unwrap();
-        if let Some(writer) = writer_guard.as_mut() {
-            writer.flush()?;
-
-            match stt(output_path.to_str().unwrap()) {
-                Ok(transcription) => {
-                    result_tx.send(AudioCaptureResult {
-                        text: transcription,
-                    })?;
-                }
-                Err(e) => error!("Final transcription failed: {}", e),
-            }
-        }
-    }
+    whisper_sender.send(AudioInput {
+        path: output_path.to_str().unwrap().to_string(),
+        device: device_spec.to_string(),
+    })?;
 
     Ok(output_path)
 }
-
 fn wav_spec_from_config(config: &cpal::SupportedStreamConfig) -> WavSpec {
     WavSpec {
         channels: config.channels() as _,
@@ -271,18 +269,21 @@ pub fn list_audio_devices() -> Result<Vec<AudioDevice>> {
         }
     }
 
-    // on macos only
-    if cfg!(target_os = "macos") {
+    #[cfg(target_os = "macos")]
+    {
         let host = cpal::host_from_id(cpal::HostId::ScreenCaptureKit)?;
         for device in host.input_devices()? {
             if let Ok(name) = device.name() {
                 devices.push(AudioDevice {
                     name,
-                    device_type: "input".to_string(),
+                    device_type: "output".to_string(),
                 });
             }
         }
-    } else {
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
         for device in host.output_devices()? {
             if let Ok(name) = device.name() {
                 devices.push(AudioDevice {
@@ -295,7 +296,6 @@ pub fn list_audio_devices() -> Result<Vec<AudioDevice>> {
 
     Ok(devices)
 }
-
 // function that return default device to record audio
 pub fn default_input_device() -> Result<DeviceSpec> {
     let host = cpal::default_host();
@@ -308,16 +308,23 @@ pub fn default_input_device() -> Result<DeviceSpec> {
 
 // function that return default device to record audio
 pub fn default_output_device() -> Result<DeviceSpec> {
-    let host = cpal::default_host();
-    // on mac pick the display capture device
-    if cfg!(target_os = "macos") {
+    #[cfg(target_os = "macos")]
+    {
         let host = cpal::host_from_id(cpal::HostId::ScreenCaptureKit)?;
-        let device = host.default_input_device().unwrap();
+        let device = host
+            .default_input_device()
+            .ok_or_else(|| anyhow!("No default input device found"))?;
         info!("Using display capture device: {}", device.name()?);
-        Ok(DeviceSpec::Output(Some(device.name()?)))
-    } else {
-        let device = host.default_output_device().unwrap();
+        return Ok(DeviceSpec::Output(Some(device.name()?)));
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        let host = cpal::default_host();
+        let device = host
+            .default_output_device()
+            .ok_or_else(|| anyhow!("No default output device found"))?;
         info!("Using default output device: {}", device.name()?);
-        Ok(DeviceSpec::Output(Some(device.name()?)))
+        return Ok(DeviceSpec::Output(Some(device.name()?)));
     }
 }
