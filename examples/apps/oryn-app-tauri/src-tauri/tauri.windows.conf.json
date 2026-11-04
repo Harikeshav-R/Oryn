@@ -1,5 +1,8 @@
 {
     "bundle": {
+        "externalBin": [
+            "oryn"
+        ],
         "resources": {
             "ffmpeg\\bin\\x64\\*": "./",
             "ffmpeg\\lib\\*": "./"

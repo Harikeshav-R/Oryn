@@ -24,7 +24,7 @@
 ---
 
 *Latest News* 🔥
-- [2026/07] 🎁 Oryn won Friends (the AI necklace) hackaton (integrations soon)
+- [2026/07] 🎁 Oryn won Friends (the AI necklace) hackathon (integrations soon)
 - [2026/07] **We just launched the desktop app! [Download now!](https://oryn.app)**
 
 [![Screenshot 2026-11-08 at 12 13 15](https://github.com/user-attachments/assets/792c7f2b-e6a3-47da-8fd2-8276308f28b8)](https://oryn.app)
@@ -49,7 +49,7 @@ There are numerous use cases that can be built on top of this layer. To simplify
 
 There are multiple ways to install oryn:
 - as a CLI (continue reading), for rather technical users
-- as a [paid desktop app](https://oryn.app) with updates, support, and priority features
+- as a [paid desktop app](https://oryn.app) with updates, priority support, and features
 - as a free desktop app (but you need to build it yourself). We're 100% OSS.
 
 This is the instructions to install the command line interface.
@@ -143,6 +143,8 @@ Then run it
 
 <details>
   <summary>Windows</summary>
+
+  NOT RECOMMENDED. Get the [desktop app](https://oryn.app/) instead.
   
   1. Install dependencies:
 
@@ -177,9 +179,10 @@ cargo build --release --features cuda # remove "--features cuda" if you do not h
 ```bash
 sudo apt-get update
 sudo apt-get install -y libavformat-dev libavfilter-dev libavdevice-dev ffmpeg libasound2-dev tesseract-ocr libtesseract-dev
-```
 
- Install [Rust](https://www.rust-lang.org/tools/install).
+# Install Rust programming language
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
 
   2. Clone the repo:
 
@@ -204,7 +207,10 @@ cargo build --release --features cuda # remove "--features cuda" if you do not h
 <details>
   <summary>run example vercel/ai chatbot web interface</summary>
 
-You can either use examples like a Vercel chatbot, or Obsidian integration or our [desktop app](https://oryn.app/).  
+  This example uses OpenAI. If you're looking for ollama example check the [examples folder](https://github.com/Harikeshav-R/oryn/tree/main/examples/typescript)
+
+The [desktop app](https://oryn.app/) fully support OpenAI & Ollama by default.
+
 To run Vercel chatbot, try this:
 
 ```bash
@@ -251,7 +257,7 @@ const endDate = "<some time 10m ago..>"
 // get all the screen & mic data from roughly last hour 
 const results = fetchOryn(startDate, endDate)
 
-// send it to an LLM and ask for a sumarry
+// send it to an LLM and ask for a summary
 const summary = fetchOllama("{results} create a summary from these transcriptions")
 // or const summary = fetchOpenai(results)
 

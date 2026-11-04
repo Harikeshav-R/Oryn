@@ -119,7 +119,7 @@ if (platform == 'windows') {
 
 	let copied = false;
 	for (const orynSrc of potentialPaths) {
-		const orynDest = path.join(cwd, 'oryn.exe');
+		const orynDest = path.join(cwd, 'oryn-x86_64-pc-windows-msvc.exe');
 		try {
 			await fs.copyFile(orynSrc, orynDest);
 			console.log(`Oryn binary copied successfully from ${orynSrc}`);
