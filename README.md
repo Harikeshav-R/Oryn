@@ -5,7 +5,7 @@
 
 <p align="center">
     <a href="https://oryn.app" target="_blank">
-        <img src="https://img.shields.io/badge/Join%20Waitlist-Desktop%20App-blue?style=for-the-badge" alt="Join Waitlist for Desktop App">
+        <img src="https://img.shields.io/badge/Download%20The-Desktop%20App-blue?style=for-the-badge" alt="Download the Desktop App">
     </a>
 </p>
 
@@ -20,6 +20,14 @@
 </p>
 
 ![Demo](./content/demo.gif)
+
+---
+
+*Latest News* 🔥
+- [2026/07] 🎁 Oryn won Friends (the AI necklace) hackaton (integrations soon)
+- [2026/07] **We just launched the desktop app! [Download now!](https://oryn.app)**
+
+---
 
 # 24/7 Screen & Audio Capture
 
@@ -52,18 +60,12 @@ Struggle to get it running? [I'll install it with you in a 15 min call.](https:/
 
 1. Navigate to the folder where you want the data to be stored
 
-2. Install dependencies:
-```bash
-brew install pkg-config
-brew install ffmpeg
-brew install jq
-```
-3. Install library
+2. Install library
 ```bash
 brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn.git
 brew install oryn
 ```
-4. Run it:
+3. Run it:
 ```bash
 oryn 
 ```
@@ -91,9 +93,7 @@ you can combine multiple flags if needed
 
 1. Install dependencies:
 ```bash
-brew install pkg-config
-brew install ffmpeg
-brew install jq
+brew install pkg-config ffmpeg jq tesseract
 ```
 
 Install [Rust](https://www.rust-lang.org/tools/install).
@@ -137,15 +137,9 @@ Then run it
   1. Install dependencies:
 
 ```bash
-# Install ffmpeg (you may need to download and add it to your PATH manually)
-# Visit https://www.ffmpeg.org/download.html for installation instructions
-
-# Install Chocolatey from https://chocolatey.org/install
-# Then install pkg config
-choco install pkgconfiglite
+# Install first Chocolatey from https://chocolatey.org/install
+choco install ffmpeg pkgconfiglite rust git
 ```
-
- Install [Rust](https://www.rust-lang.org/tools/install).
 
   2. Clone the repo:
 
@@ -200,6 +194,9 @@ cargo build --release --features cuda # remove "--features cuda" if you do not h
 <details>
   <summary>FRONTEND</summary>
 
+You can either use examples like a Vercel chatbot, or Obsidian integration or our [desktop app](https://oryn.app/).  
+To run Vercel chatbot, try this:
+
 ```bash
 git clone https://github.com/Harikeshav-R/oryn
 ```
@@ -232,6 +229,30 @@ npm run dev
 ## Usage
 
 You can use terminal commands to query and view your data as shown below. Also, we recommend Tableplus.com to view the database, it has a free tier.
+
+Here's a pseudo code to illustrate how to use oryn, after a meeting for example (automatically with our webhooks):
+```js
+
+// 1h ago
+const startDate = "<some time 1h ago..>"
+// 10m ago
+const endDate = "<some time 10m ago..>"
+
+// get all the screen & mic data from roughly last hour 
+const results = fetchOryn(startDate, endDate)
+
+// send it to an LLM and ask for a sumarry
+const summary = fetchOllama("{results} create a summary from these transcriptions")
+// or const summary = fetchOpenai(results)
+
+// add the meeting summary to your notes
+addToNotion(summary)
+// or your favourite note taking app
+
+```
+
+Or thousands of other usages of all your screen & mic data!
+
 
 <details>
 <summary>
