@@ -1,12 +1,13 @@
 [workspace]
-members = ["oryn-server", "oryn-vision", "oryn-audio"]
+members = ["oryn-core", "oryn-server", "oryn-vision", "oryn-audio", "examples/apps/oryn-app-tauri/src-tauri", "examples/apps/oryn-app-dioxus"]
 exclude = []
 resolver = "2"
+
 
 [workspace.package]
 version = "0.1.0"
 authors = ["Harikeshav-R <r.harikeshav@gmail.com>"]
-description = "Trigger actions based on your screen"
+description = ""
 repository = "https://github.com/Harikeshav-R/oryn"
 license = "MIT OR Apache-2.0"
 edition = "2021"
@@ -22,6 +23,7 @@ tokio = { version = "1.15", features = ["full", "tracing"] }
 
 # dev
 criterion = { version = "0.5.1", features = ["async_tokio"] }
+
 
 
 

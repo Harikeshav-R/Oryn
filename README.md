@@ -21,12 +21,13 @@
 
 ![Demo](./public/demo.gif)
 
-# Extend your human memory with LLM. Open source, runs locally, developer friendly. 
+# Build AI apps that have the full context
 
-Library for devs to build AI apps on top of all your life data. Alternative to Rewind.ai  
+Library for devs to build AI apps on top of all your life data. Alternative to Rewind.ai. Record your screens & audio 24/7. You own your data. Rust.   
 We are shipping daily, make suggestions, post bugs, [give feedback](https://cal.com/Harikeshav-R/oryn)!
 
-Chat with an AI that knows everything about you. Record your screens & audio 24/7. You own your data. Rust. 
+![image](https://github.com/user-attachments/assets/b89a867f-aa09-4aa0-bf58-d808df688c16)
+
 
 ## Getting started
 
@@ -364,6 +365,12 @@ Very thankful for https://github.com/jasonjmcghee/xrem which was helpful. Althou
   <summary>Where is the data stored?</summary>
   
   - 100% of the data stay local in a SQLite database and mp4/mp3 files. You own your data
+</details>
+
+<details>
+  <summary>Do you encrypt the data?</summary>
+  
+  - Not yet but we're working on it. We want to provide you the highest level of security.
 </details>
 
 <details>
