@@ -55,3 +55,8 @@ criterion = { workspace = true }
 [[bin]]
 name = "oryn-vision"
 path = "src/bin/oryn-vision.rs"
+
+[[bench]]
+name = "vision_benchmark"
+harness = false
+
