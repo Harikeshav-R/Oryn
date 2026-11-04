@@ -24,9 +24,11 @@
             }
         },
         "resources": {
-            "ffmpeg/bin/*": "./",
-            "oryn": "./",
-            "tesseract": "./"
-        }
+            "ffmpeg/bin/*": "./"
+        },
+        "externalBin": [
+            "tesseract",
+            "oryn"
+        ]
     }
 }

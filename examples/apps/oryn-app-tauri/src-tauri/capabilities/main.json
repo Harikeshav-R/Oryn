@@ -14,10 +14,52 @@
     "menu:default",
     "tray:default",
     "shell:default",
+    "shell:allow-open",
     "store:allow-get",
     "store:allow-set",
     "store:allow-save",
     "store:allow-load",
+    "shell:allow-open",
+    "fs:default",
+    "fs:allow-read-file",
+    "fs:allow-watch",
+    "fs:default",
+    "fs:allow-read-file",
+    "fs:allow-write-file",
+    "fs:read-dirs",
+    "fs:allow-copy-file",
+    "fs:allow-exists",
+    "fs:allow-watch",
+    "fs:allow-read-text-file",
+    {
+      "identifier": "fs:scope",
+      "allow": [
+        {
+          "path": "$APPDATA/*"
+        },
+        {
+          "path": "$APPDATA/**"
+        },
+        {
+          "path": "$APPCONFIG/*"
+        },
+        {
+          "path": "$RESOURCE/*"
+        },
+        {
+          "path": "$RESOURCE/.oryn/*"
+        },
+        {
+          "path": "$HOME/*"
+        },
+        {
+          "path": "$HOME/.oryn/*"
+        },
+        {
+          "path": "$APP/*"
+        }
+      ]
+    },
     {
       "identifier": "shell:allow-execute",
       "allow": [
@@ -35,6 +77,6 @@
       ]
     },
     "cli:default",
-    "updater:default"
+    "shell:default"
   ]
 }

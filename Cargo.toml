@@ -4,10 +4,11 @@ members = [
     "oryn-vision",
     "oryn-audio",
     "oryn-server",
+
 ]
 exclude = [
-    "examples/apps/oryn-app-tauri/src-tauri",
-    "examples/apps/oryn-app-dioxus", 
+         "examples/apps/oryn-app-tauri/src-tauri",
+    "examples/apps/oryn-app-dioxus",
 ]
 resolver = "2"
 
@@ -28,6 +29,7 @@ candle-transformers = { package = "candle-transformers", version = "0.6.0" }
 tokenizers = "0.19.1"
 tracing = "0.1.37"
 tokio = { version = "1.15", features = ["full", "tracing"] }
+hf-hub = "0.3.0"
 
 # dev
 criterion = { version = "0.5.1", features = ["async_tokio"] }

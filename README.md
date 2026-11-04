@@ -230,12 +230,15 @@ npm run dev
 
 
 ## Usage
+
+You can use terminal commands to query and view your data as shown below. Also, we recommend Tableplus.com to view the database, it has a free tier.
+
 <details>
 <summary>
 Check which tables you have in the local database</summary>
 
 ```bash
-sqlite3 data/db.sqlite ".tables" 
+sqlite3 ~/.oryn/db.sqlite ".tables" 
 ```
 </details>
 <details>
@@ -243,7 +246,7 @@ sqlite3 data/db.sqlite ".tables"
 Print a sample audio_transcriptions from the database</summary>
 
 ```bash
-sqlite3 data/db.sqlite ".mode json" ".once /dev/stdout" "SELECT * FROM audio_transcriptions ORDER BY id DESC LIMIT 1;" | jq .
+sqlite3 ~/.oryn/db.sqlite ".mode json" ".once /dev/stdout" "SELECT * FROM audio_transcriptions ORDER BY id DESC LIMIT 1;" | jq .
 ```
 ![audio_transcriptions](./content/audio_transcriptions.png)
 </details>
@@ -252,7 +255,7 @@ sqlite3 data/db.sqlite ".mode json" ".once /dev/stdout" "SELECT * FROM audio_tra
 Print a sample frame_OCR_text from the database</summary>
 
 ```bash
-sqlite3 data/db.sqlite ".mode json" ".once /dev/stdout" "SELECT * FROM ocr_text ORDER BY frame_id DESC LIMIT 1;" | jq -r '.[0].text'
+sqlite3 ~/.oryn/db.sqlite ".mode json" ".once /dev/stdout" "SELECT * FROM ocr_text ORDER BY frame_id DESC LIMIT 1;" | jq -r '.[0].text'
 ```
 ![frame_text](./content/frame_text.png)
 </details>
@@ -308,7 +311,9 @@ https://github.com/user-attachments/assets/edb503d4-6531-4527-9b05-0397fd8b5976
 
 ## Use cases:
 
-- RAG & question answering: Quickly find information you've forgotten or misplaced
+- Search
+  - Semantic and keyword search. Find information you've forgotten or misplaced
+  - Playback history of your desktop when searching for a specific info
 - Automation: 
   - Automatically generate documentation
   - Populate CRM systems with relevant data
@@ -323,6 +328,7 @@ https://github.com/user-attachments/assets/edb503d4-6531-4527-9b05-0397fd8b5976
   - Summarize lengthy documents or videos
   - Provide context-aware reminders and suggestions
   - Assist with research by aggregating relevant information
+  - Live captions, translation support
 - Collaboration:
   - Share and annotate screen captures with team members
   - Create searchable archives of meetings and presentations
@@ -341,20 +347,37 @@ https://github.com/Harikeshav-R/oryn/assets/25003283/6a0d16f6-15fa-4b02-b3fe-f34
 
 Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
 
-- [x] screenshots
-- [x] optimised screen & audio recording (mp4 & mp3 encoding, estimating 30 gb/m with default settings)
+- [x] screenshots + OCR
+- [x] audio + STT (works with multi input & output devices, like your iPhone + mac mic)
+- [x] optimised screen & audio recording (mp4 encoding, estimating 30 gb/m with default settings)
 - [x] sqlite local db
-- [x] OCR
-- [x] audio + stt (works with multi input & output devices)
 - [x] local api
+- [x] MacOS CLI (silicon, intel)
+- [x] Windows CLI (nvidia, etc.)
+- [x] Linux CLI (x11, nvidia, etc.)
+- [x] desktop app for MacOS (launching within days)
+- [ ] desktop app for Windows
+- [ ] desktop app for Linux
 - [ ] TS SDK
 - [ ] multimodal embeddings
 - [ ] cloud storage options (s3, pgsql, etc.)
 - [ ] cloud computing options
 - [ ] bug-free & stable
-- [ ] custom storage settings: customizable capture settings (fps, resolution)
+- [x] custom storage settings: customizable capture settings (fps, resolution)
 - [ ] data encryption options & higher security
 - [ ] fast, optimised, energy-efficient modes
+- [ ] webhooks (for automations)
+
+## Dev Roadmap / aspirations
+
+- Data post-processing:
+- - Wikipedia style data structuring
+- - Knowledge graph
+- Android integration
+- Integration with wearables (e.g. Friend)
+- Webcamera integration?
+- Keylogger?
+- UI low-code builder
 
 
 [Example with vercel/ai-chatbot project here inside the repo here:](https://github.com/Harikeshav-R/oryn/tree/main/examples/ts/vercel-ai-chatbot)
@@ -363,36 +386,9 @@ Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
 
 Recent breakthroughs in AI have shown that context is the final frontier. AI will soon be able to incorporate the context of an entire human life into its 'prompt', and the technologies that enable this kind of personalisation should be available to all developers to accelerate access to the next stage of our evolution.  
 
-## Principles 
-
-This is a library intended to stick to simple use case:
-- record the screen & associated metadata (generated locally or in the cloud) and pipe it somewhere (local, cloud)
-
-Think of this as an API that let's you do this:
-
-```bash
-oryn | ocr | llm "send what i see to my CRM" | api "send data to salesforce api"
-```
-
-Any interfaces are out of scope and should be built outside this repo, for example:
-- UI to search on these files (like rewind)
-- UI to spy on your employees
-- etc.
-
 ## Contributing
 
 Contributions are welcome! If you'd like to contribute, please read [CONTRIBUTING.md](CONTRIBUTING.md).
-
-## Licensing
-
-The code in this project is licensed under MIT license. See the [LICENSE](LICENSE.md) file for more information.
-
-## Related projects
-
-This is a very quick & dirty example of the end goal that works in a few lines of python:
-https://github.com/Harikeshav-R/screen-to-crm
-
-Very thankful for https://github.com/jasonjmcghee/xrem which was helpful. Although oryn is going in a different direction.
 
 ## FAQ
 

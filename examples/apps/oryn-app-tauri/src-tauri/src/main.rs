@@ -4,6 +4,7 @@
 use dirs::home_dir;
 use log::{debug, error, info, LevelFilter};
 use logs::MultiWriter;
+use tauri_plugin_shell::ShellExt;
 
 use serde_json::Value;
 use std::fs::File;
@@ -17,10 +18,11 @@ use tauri::Wry;
 use tauri_plugin_store::{with_store, StoreCollection};
 
 use tauri_plugin_autostart::MacosLauncher;
+use tauri_plugin_autostart::ManagerExt;
+
 mod analytics;
 
 use crate::analytics::start_analytics;
-mod find_oryn;
 mod logs;
 
 fn get_base_dir(custom_path: Option<String>) -> anyhow::Result<PathBuf> {
@@ -44,9 +46,10 @@ async fn main() {
       }));
 
     let app = tauri::Builder::default()
-        .plugin(tauri_plugin_updater::Builder::new().build())
+        // .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_fs::init())
         // .plugin(tauri_plugin_cli::init())
         .plugin(tauri_plugin_autostart::init(
             MacosLauncher::LaunchAgent,
@@ -54,6 +57,18 @@ async fn main() {
         ))
         .setup(move |app| {
             // let cli = app.cli().matches().expect("Failed to get CLI matches");
+
+            // Get the autostart manager
+            let autostart_manager = app.autolaunch();
+            // Enable autostart
+            let _ = autostart_manager.enable();
+            // Check enable state
+            debug!(
+                "registered for autostart? {}",
+                autostart_manager.is_enabled().unwrap()
+            );
+            // Disable autostart
+            // let _ = autostart_manager.disable();
 
             let base_dir = get_base_dir(None).expect("Failed to ensure local data directory");
             let port = 3030;
@@ -123,18 +138,45 @@ async fn main() {
                 Ok(())
             });
 
+            let sidecar = app.shell().sidecar("oryn").unwrap();
+            let (mut rx, _child) = sidecar
+                .args(["--port", "3030", "--debug"]) // "--disable-audio"
+                .spawn()
+                .expect("Failed to spawn sidecar");
+
+            // .args(if cfg!(target_os = "macos") { // ! hack?
+            //     vec!["--port", "3030", "--debug", "--data-dir", "/Applications/oryn.app/Contents/Resources"]
+            // } else {
+            //     vec!["--port", "3030", "--debug"] // "--disable-audio"
+            // })
+
+            tauri::async_runtime::spawn(async move {
+                while let Some(event) = rx.recv().await {
+                    match event {
+                        tauri_plugin_shell::process::CommandEvent::Stdout(line) => {
+                            debug!("{:?}", line);
+                        }
+                        tauri_plugin_shell::process::CommandEvent::Stderr(line) => {
+                            debug!("{:?}", line);
+                        }
+                        _ => {}
+                    }
+                }
+            });
+
             Ok(())
         })
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
 
     // Run the app
-    app.run(|_app_handle, event| match event {
+    app.run(move |_app_handle, event| match event {
         tauri::RunEvent::Ready { .. } => {
             debug!("Ready event");
-            tauri::async_runtime::spawn(async move {
-                let _ = start_server().await;
-            });
+            // tauri::async_runtime::spawn(async move {
+            //     // let _ = start_server().await;
+            //     start_oryn_server_new(app.app_handle().clone());
+            // });
         }
         tauri::RunEvent::ExitRequested { .. } => {
             debug!("ExitRequested event");
@@ -152,83 +194,4 @@ async fn main() {
         }
         _ => {}
     });
-}
-
-use std::sync::Arc;
-use tokio::io::{AsyncBufReadExt, BufReader};
-use tokio::time::{interval, Duration};
-
-async fn start_server() -> anyhow::Result<()> {
-    let restart_interval = Duration::from_secs(20 * 60); // Restart every 20 minutes
-    let server_handle: Arc<tokio::sync::Mutex<Option<tokio::task::JoinHandle<()>>>> =
-        Arc::new(tokio::sync::Mutex::new(None));
-    let server_handle_clone = Arc::clone(&server_handle);
-
-    tokio::spawn(async move {
-        let mut interval = interval(restart_interval);
-
-        loop {
-            interval.tick().await;
-            debug!("Restarting oryn sidecar...");
-
-            // Stop the current server
-            if let Some(handle) = server_handle_clone.lock().await.take() {
-                handle.abort();
-            }
-
-            // Start a new server
-            *server_handle_clone.lock().await = Some(start_oryn_server());
-        }
-    });
-
-    // Initial server start
-    *server_handle.lock().await = Some(start_oryn_server());
-
-    Ok(())
-}
-
-fn start_oryn_server() -> tokio::task::JoinHandle<()> {
-    tokio::spawn(async move {
-        debug!("Starting oryn server");
-
-        // Kill any existing process on port 3030
-        let _ = tokio::process::Command::new("pkill")
-            .arg("-f")
-            .arg("oryn")
-            .output()
-            .await;
-
-        let mut cmd =
-            tokio::process::Command::new(find_oryn::find_oryn_path().unwrap());
-        cmd.arg("--port").arg("3030");
-        cmd.arg("--debug");
-        cmd.stdout(std::process::Stdio::piped());
-        cmd.stderr(std::process::Stdio::piped());
-
-        let mut child = cmd.spawn().expect("Failed to spawn command");
-
-        let stdout = child.stdout.take().expect("Failed to capture stdout");
-        let stderr = child.stderr.take().expect("Failed to capture stderr");
-
-        let mut stdout_reader = BufReader::new(stdout).lines();
-        let mut stderr_reader = BufReader::new(stderr).lines();
-
-        tokio::spawn(async move {
-            while let Ok(Some(line)) = stdout_reader.next_line().await {
-                debug!("{}", line);
-            }
-        });
-
-        tokio::spawn(async move {
-            while let Ok(Some(line)) = stderr_reader.next_line().await {
-                debug!("{}", line);
-            }
-        });
-
-        let output = child
-            .wait_with_output()
-            .await
-            .expect("Failed to wait for child process");
-        debug!("Child process exited with output: {:?}", output);
-    })
 }

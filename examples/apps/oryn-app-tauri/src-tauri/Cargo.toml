@@ -1,11 +1,11 @@
 [package]
-name = "app"
+name = "oryn-app"
 version = "0.1.0"
 description = "A Tauri App"
 authors = ["you"]
 license = ""
 repository = ""
-default-run = "app"
+default-run = "oryn-app"
 edition = "2021"
 rust-version = "1.60"
 
@@ -58,6 +58,8 @@ which = "6.0.1"
 # hakc 
 fix-path-env = { git = "https://github.com/tauri-apps/fix-path-env-rs" }
 
+tauri-plugin-fs = "2.0.0-beta"
+
 
 # M series MacOS
 [target.'cfg(target_os = "macos")'.dependencies]
@@ -76,7 +78,7 @@ oryn-audio = { path = "../../../../oryn-audio", features = [] }
 
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
 tauri-plugin-cli = "2.0.0-alpha.2"
-tauri-plugin-updater = "2.0.0-alpha.2"
+# tauri-plugin-updater = "2.0.0-alpha.2"
 
 [features]
 cuda = ["oryn-server/cuda", "oryn-audio/cuda"]

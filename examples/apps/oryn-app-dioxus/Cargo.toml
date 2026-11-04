@@ -1,5 +1,5 @@
 [package]
-name = "oryn-app"
+name = "oryn-app-dioxus"
 version = "0.1.0"
 authors = ["Harikeshav Rameshkumar <r.harikeshav@gmail.com>"]
 edition = "2021"

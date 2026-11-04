@@ -119,6 +119,43 @@ if (platform == 'windows') {
 
 /* ########## macOS ########## */
 if (platform == 'macos') {
+	const nativeArch = os.arch();
+	const architectures = ['arm64', 'x86_64'];
+	// Additional steps for x86_64 build on ARM Mac
+	if (nativeArch === 'arm64') {
+		console.log('\nTo build for x86_64 on your ARM Mac:');
+		console.log('1. Install Rosetta 2 if not already installed:');
+		console.log('   softwareupdate --install-rosetta');
+		console.log('2. Set up an x86_64 Homebrew environment:');
+		console.log('   arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"');
+		// console.log('3. When building, use this command:');
+		// console.log('   arch -x86_64 bunx tauri build -- --target x86_64-apple-darwin');
+	}
+	for (const arch of architectures) {
+		const tesseractBinary = `./tesseract-${arch}-apple-darwin`;
+		if (!(await fs.exists(tesseractBinary))) {
+			console.log(`Setting up Tesseract for ${arch}...`);
+
+			if (arch === 'arm64' || (arch === 'x86_64' && nativeArch === 'x64')) {
+				// Native architecture or x86_64 on Intel Mac
+				await $`brew install tesseract`;
+				await $`cp $(brew --prefix)/bin/tesseract ${tesseractBinary}`;
+				await $`cp /usr/local/bin/tesseract ${tesseractBinary}`;
+			} else if (arch === 'x86_64' && nativeArch === 'arm64') {
+				// x86_64 on ARM Mac
+				console.log('Installing x86_64 version using Rosetta 2...');
+				await $`arch -x86_64 /usr/local/bin/brew install tesseract`;
+				await $`cp /usr/local/bin/tesseract /tmp/tesseract`
+				await $`cp /tmp/tesseract ${tesseractBinary}`;
+			}
+
+			console.log(`Tesseract for ${arch} set up successfully.`);
+		} else {
+			console.log(`Tesseract for ${arch} already exists.`);
+		}
+	}
+
+
 	// Setup FFMPEG
 	if (!(await fs.exists(config.ffmpegRealname))) {
 		await $`wget -nc ${config.macos.ffmpegUrl} -O ${config.macos.ffmpegName}.tar.xz`
@@ -133,18 +170,33 @@ if (platform == 'macos') {
 		'/Users/runner/work/oryn/oryn/target/release/oryn',
 		'../../../target/release/oryn',
 		'../../target/release/oryn',
+		'../../../../target/aarch64-apple-darwin/release/oryn',
+		'../../../../target/x86_64-apple-darwin/release/oryn',
 	];
-
-	for (const path of potentialPaths) {
+	let found = false;
+	for (const path of potentialPaths) { // TODO intel mac
 		try {
-			await $`cp ${path} ./`
+			await $`cp ${path} ./oryn-aarch64-apple-darwin`
 			console.log(`Successfully copied oryn from ${path}`);
+			found = true;
 			break;
 		} catch (error) {
-			console.log(`Failed to copy from ${path}: ${error.message}`);
+			console.warn(`Failed to copy from ${path}: ${error.message}`);
 		}
 	}
-	await $`sudo cp /opt/homebrew/bin/tesseract ./`
+	if (!found) {
+		console.error("Failed to find oryn");
+		console.error("Here's how you can build oryn's CLI for Intel or Silicon:");
+		console.error("place yourself in the root directory of oryn");
+		console.error("export PKG_CONFIG_PATH=\"/usr/local/opt/ffmpeg/lib/pkgconfig:$PKG_CONFIG_PATH\"");
+		console.error("export PKG_CONFIG_ALLOW_CROSS=1");
+		console.error("cargo build --release --metal --target aarch64-apple-darwin");
+		console.error("or for x86_64:");
+		console.error("cargo build --release --metal --target x86_64-apple-darwin");
+		process.exit(1);
+	}
+	// await $`cp /opt/homebrew/bin/tesseract /tmp/tesseract`
+	// await $`mv /tmp/tesseract ./tesseract-aarch64-apple-darwin` // TODO intel
 }
 
 // Nvidia
@@ -256,12 +308,9 @@ if (!process.env.GITHUB_ENV) {
 			console.log(`$env:ROCM_PATH = "${rocmPath}"`)
 		}
 	}
-	if (platform == 'macos') {
-		console.log(`export FFMPEG_DIR="${exports.ffmpeg}"`)
-		console.log(`export WHISPER_METAL_EMBED_LIBRARY=ON`)
-	}
 	if (!process.env.GITHUB_ENV) {
-		console.log('bunx tauri build')
+		console.log('bunx tauri build'
+			+ (platform === 'macos' ? ' -- --features metal' : ''))
 	}
 }
 
