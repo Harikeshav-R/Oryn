@@ -20,7 +20,7 @@ jobs:
         target: [x86_64-apple-darwin, aarch64-apple-darwin]
     steps:
       - name: Checkout code
-        uses: actions/checkout@v2
+        uses: actions/checkout@v4
 
       - name: Set up Rust
         uses: actions-rs/toolchain@v1
@@ -32,19 +32,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          brew install ffmpeg
-
-      - name: Set up pkg-config for cross-compilation
-        run: |
-          if [ "${{ matrix.target }}" = "aarch64-apple-darwin" ]; then
-            export PKG_CONFIG_SYSROOT_DIR=/opt/homebrew
-            export PKG_CONFIG_PATH=/opt/homebrew/lib/pkgconfig
-          else
-            export PKG_CONFIG_SYSROOT_DIR=/usr/local
-            export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig
-          fi
-          echo "PKG_CONFIG_SYSROOT_DIR=$PKG_CONFIG_SYSROOT_DIR" >> $GITHUB_ENV
-          echo "PKG_CONFIG_PATH=$PKG_CONFIG_PATH" >> $GITHUB_ENV
+          brew install ffmpeg pkg-config
 
       - name: Build with Metal feature
         run: |
@@ -53,7 +41,7 @@ jobs:
       - name: Create deployment package
         run: |
           VERSION=${GITHUB_REF#refs/tags/v}
-          tar -czf oryn-${VERSION}-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release oryn
+          tar -czf oryn-${VERSION}-${{ matrix.target }}.tar.gz -C target/release oryn
 
       - name: Calculate SHA256
         run: |
@@ -135,57 +123,53 @@ jobs:
           name: oryn-linux
           path: oryn-linux.tar.gz
 
-  build-windows:
-    runs-on: windows-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v2
+  # build-windows:
+  #   runs-on: windows-latest
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v2
 
-      - name: Set up Rust
-        uses: actions-rs/toolchain@v1
-        with:
-          toolchain: stable
-          profile: minimal
-          override: true
+  #     - name: Set up Rust
+  #       uses: actions-rs/toolchain@v1
+  #       with:
+  #         toolchain: stable
+  #         profile: minimal
+  #         override: true
 
-      - name: Install FFmpeg
-        run: |
-          choco install ffmpeg
+  #     - name: Download FFmpeg
+  #       run: |
+  #         $ProgressPreference = 'SilentlyContinue'
+  #         Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl-shared.zip" -OutFile "ffmpeg.zip"
+  #         Expand-Archive -Path "ffmpeg.zip" -DestinationPath "ffmpeg"
+  #         Move-Item -Path "ffmpeg\ffmpeg-master-latest-win64-gpl-shared" -Destination "C:\ffmpeg"
 
-      - name: Install pkg-config
-        run: |
-          choco install pkgconfiglite
+  #     - name: Set up environment
+  #       run: |
+  #         echo "C:\ffmpeg\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+  #         echo "FFMPEG_DIR=C:\ffmpeg" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+  #         echo "PKG_CONFIG_PATH=C:\ffmpeg\lib\pkgconfig" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
 
-      - name: Set up pkg-config
-        run: |
-          echo "PKG_CONFIG_PATH=C:\ProgramData\chocolatey\lib\pkgconfiglite\tools\pkg-config\lib\pkgconfig" >> $GITHUB_ENV
-          echo "C:\ProgramData\chocolatey\lib\pkgconfiglite\tools" >> $GITHUB_PATH
+  #     - name: Build release
+  #       run: |
+  #         cargo build --release --verbose
 
-      - name: Build release
-        run: |
-          cargo build --release --verbose
+  #     - name: Create deployment package
+  #       run: |
+  #         $VERSION = $env:GITHUB_REF -replace 'refs/tags/v', ''
+  #         New-Item -ItemType Directory -Path "oryn-win64"
+  #         Copy-Item "target\release\oryn.exe" -Destination "oryn-win64"
+  #         Copy-Item "C:\ffmpeg\bin\*.dll" -Destination "oryn-win64"
+  #         Compress-Archive -Path "oryn-win64" -DestinationPath "oryn-$VERSION-x86_64-pc-windows-msvc.zip"
 
-      - name: Download FFmpeg
-        run: |
-          $ProgressPreference = 'SilentlyContinue'
-          Invoke-WebRequest -Uri "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip" -OutFile "ffmpeg.zip"
-          Expand-Archive -Path "ffmpeg.zip" -DestinationPath "ffmpeg"
-          Move-Item -Path "ffmpeg\ffmpeg-master-latest-win64-gpl\bin\*" -Destination "target\release\"
-
-      - name: Create deployment package
-        run: |
-          $VERSION = $env:GITHUB_REF -replace 'refs/tags/v', ''
-          Compress-Archive -Path target\release\oryn.exe, target\release\ffmpeg.exe, target\release\ffprobe.exe -DestinationPath oryn-$VERSION-x86_64-pc-windows-msvc.zip
-
-      - name: Upload Artifact
-        uses: actions/upload-artifact@v2
-        with:
-          name: oryn-windows
-          path: oryn-*.zip
+  #     - name: Upload Artifact
+  #       uses: actions/upload-artifact@v2
+  #       with:
+  #         name: oryn-windows
+  #         path: oryn-*.zip
 
   release:
     runs-on: ubuntu-latest
-    needs: [build-ubuntu, build-macos, build-windows]
+    needs: [build-ubuntu, build-macos] # build-windows windows not supported atm, build from source bro
     steps:
       - name: Checkout code
         uses: actions/checkout@v2

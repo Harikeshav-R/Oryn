@@ -21,12 +21,18 @@
 
 ![Demo](./public/demo.gif)
 
-# Build AI apps that have the full context
+# 24/7 Screen & Audio Capture
 
 Library to build personalized AI powered by what you've seen, said, or heard. Works with Ollama. Alternative to Rewind.ai. Open. Secure. You own your data. Rust.  
 We are shipping daily, make suggestions, post bugs, [give feedback](mailto:louis@oryn.app?subject=Oryn%20Feedback&body=I'd%20like%20to%20use%20Oryn%20for%20...%0D%0A%0D%0AI%20cannot%20because%20of%20...%0D%0A%0D%0AWe%20can%20also%20have%20a%20call,%20book%20at%20https://cal.com/Harikeshav-R/oryn).
 
-![image](https://github.com/user-attachments/assets/be7fd7e7-704c-414f-9d54-e53c81f37b01)
+![diagram](./public/diagram2.png)
+
+# Why?
+
+Building a reliable stream of audio and screenshot data, where a user simply clicks a button and the script runs in the background 24/7, collecting and extracting data from screen and audio input/output, can be frustrating. 
+
+There are numerous use cases that can be built on top of this layer. To simplify life for other developers, we decided to solve this non-trivial problem. It's still in its early stages, but it works end-to-end. We're working on this full-time and would love to hear your feedback and suggestions.
 
 ## Getting started
 
@@ -54,7 +60,7 @@ brew install jq
 ```
 3. Install library
 ```bash
-brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn
+brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn.git
 brew install oryn
 ```
 4. Run it:
@@ -65,6 +71,17 @@ or if you don't want audio to be recorded
 ```bash
 oryn --disable-audio
 ```
+if you want to save OCR data to text file in text_json folder in the root of your project (good for testing):
+```bash
+oryn --save-text-files
+```
+if you want to run oryn in debug mode to show more logs in terminal:
+```bash
+oryn --debug
+```
+
+you can combine multiple flags if needed
+
 [Didn't work?](https://github.com/Harikeshav-R/oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=brew+install+oryn+didnt+work)
 
 </details>
@@ -104,7 +121,10 @@ codesign --sign - --force --preserve-metadata=entitlements,requirements,flags,ru
 Then run it
 ```bash
 ./target/release/oryn # add "--disable-audio" if you don't want audio to be recorded
+# "--save-text-files" if you want to save OCR data to text file in text_json folder in the root of your project (good for testing)
+# "--debug" if you want to run oryn in debug mode to show more logs in terminal
 ```
+
 [Didn't work?](https://github.com/Harikeshav-R/oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=cloning+oryn+didnt+work)
 </details>
 
@@ -231,7 +251,7 @@ ffplay "data/2026-11-20_01-14-14.mp4"
 Play a sample audio_recording from the database</summary>
 
 ```bash
-ffplay "data/Display 1 (output)_2026-11-08_01-14-11.mp3"
+ffplay "data/Display 1 (output)_2026-11-08_01-14-11.mp4"
 ```
 </details>
 
