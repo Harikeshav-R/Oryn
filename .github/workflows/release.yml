@@ -44,7 +44,7 @@ jobs:
       - name: Create deployment package
         run: |
           mkdir -p oryn-linux
-          cp target/release/pipe oryn-linux/oryn
+          cp target/release/oryn oryn-linux/oryn
           cp -r target/release/lib oryn-linux/
           chmod +x oryn-linux/oryn
           tar -czvf oryn-linux.tar.gz oryn-linux

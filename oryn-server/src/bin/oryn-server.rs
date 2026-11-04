@@ -2,14 +2,17 @@ use std::{
     fs,
     net::SocketAddr,
     sync::{mpsc::channel, Arc},
+    time::Duration,
 };
 
 use clap::Parser;
-use log::info;
-use tokio::time::Duration;
+use log::{info, LevelFilter};
+use oryn_audio::{
+    default_input_device, default_output_device, list_audio_devices, parse_device_spec,
+};
 
-use oryn_server::{start_continuous_recording, DatabaseManager, Server};
-
+use colored::*;
+use oryn_server::{start_continuous_recording, DatabaseManager, ResourceMonitor, Server}; // Import the list_audio_devices function
 #[derive(Parser)]
 #[command(author, version, about, long_about = None)]
 struct Cli {
@@ -28,45 +31,120 @@ struct Cli {
     /// Disable audio recording
     #[arg(long, default_value_t = false)]
     disable_audio: bool,
+
+    /// Memory usage threshold for restart (in percentage)
+    #[arg(long, default_value_t = 80.0)]
+    memory_threshold: f64,
+
+    /// Runtime threshold for restart (in minutes)
+    #[arg(long, default_value_t = 60)]
+    runtime_threshold: u64,
+
+    /// Audio devices to use (can be specified multiple times)
+    #[arg(long)]
+    audio_device: Vec<String>,
+
+    /// List available audio devices
+    #[arg(long)]
+    list_audio_devices: bool,
 }
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     // Initialize logging
-    use env_logger::Builder;
-    use log::LevelFilter;
     let cli = Cli::parse();
 
-    Builder::new()
+    env_logger::Builder::new()
         .filter(None, LevelFilter::Info)
         .filter_module("tokenizers", LevelFilter::Error)
         .filter_module("rusty_tesseract", LevelFilter::Error)
         .init();
 
-    let local_data_dir = ensure_local_data_dir()?;
+    // Add warning for Linux and Windows users
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    {
+        warn!("Oryn hasn't been extensively tested on this OS. We'd love your feedback!");
+        println!("{}", "Would love your feedback on the UX, let's a 15 min call soon:".bright_yellow());
+        println!(
+            "{}",
+            "https://cal.com/Harikeshav-R/oryn"
+                .bright_blue()
+                .underline()
+        );
+    }
+
+    if cli.list_audio_devices {
+        let devices = list_audio_devices()?;
+        println!("Available audio devices:");
+        for (i, device) in devices.iter().enumerate() {
+            println!("  {}. {}", i + 1, device);
+        }
+        return Ok(());
+    }
+
+    let mut audio_devices = Vec::new();
+
+    if !cli.disable_audio {
+        if cli.audio_device.is_empty() {
+            // Add default input device
+            if let Ok(input_device) = default_input_device() {
+                audio_devices.push(Arc::new(input_device));
+            }
+            // Add default output device
+            if let Ok(output_device) = default_output_device() {
+                audio_devices.push(Arc::new(output_device));
+            }
+        } else {
+            // Use specified devices
+            for d in &cli.audio_device {
+                audio_devices.push(Arc::new(
+                    parse_device_spec(d).expect("Failed to parse audio device specification"),
+                ));
+            }
+        }
+
+        if audio_devices.is_empty() {
+            eprintln!("No audio devices available. Audio recording will be disabled.");
+        } else {
+            info!("Using audio devices:");
+            for device in &audio_devices {
+                info!("  {}", device);
+            }
+        }
+    }
+
+    ResourceMonitor::new(cli.memory_threshold, cli.runtime_threshold)
+        .start_monitoring(Duration::from_secs(10)); // Log every 10 seconds
+
+    let local_data_dir = Arc::new(ensure_local_data_dir()?);
+    let local_data_dir_record = local_data_dir.clone();
     let db = Arc::new(
         DatabaseManager::new(&format!("{}/db.sqlite", local_data_dir))
             .await
             .unwrap(),
     );
+    let db_record = db.clone();
     let db_server = db.clone();
+
     // Channel for controlling the recorder
     let (_control_tx, control_rx) = channel();
 
     // Start continuous recording in a separate task
-    let local_data_dir_clone = local_data_dir.clone();
-    let _recording_task = tokio::spawn(async move {
-        let audio_chunk_duration = Duration::from_secs(cli.audio_chunk_duration);
+    let _recording_task = tokio::spawn({
+        async move {
+            let audio_chunk_duration = Duration::from_secs(cli.audio_chunk_duration);
 
-        start_continuous_recording(
-            db,
-            &local_data_dir_clone,
-            cli.fps,
-            audio_chunk_duration,
-            control_rx,
-            !cli.disable_audio,
-        )
-        .await
+            start_continuous_recording(
+                db_record,
+                local_data_dir_record,
+                cli.fps,
+                audio_chunk_duration,
+                control_rx,
+                !cli.disable_audio,
+                audio_devices,
+            )
+            .await
+        }
     });
 
     tokio::spawn(async move {
@@ -80,15 +158,7 @@ async fn main() -> anyhow::Result<()> {
     // Keep the main thread running
     loop {
         tokio::time::sleep(Duration::from_secs(1)).await;
-        // You can add logic here to send control messages if needed
-        // For example:
-        // control_tx.send(RecorderControl::Pause).await?;
-        // control_tx.send(RecorderControl::Resume).await?;
     }
-
-    // This part will never be reached in the current implementation
-    // control_tx.send(RecorderControl::Stop).await?;
-    // recording_task.await??;
 }
 
 fn ensure_local_data_dir() -> anyhow::Result<String> {
