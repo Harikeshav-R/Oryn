@@ -16,6 +16,7 @@ use oryn_audio::{
     DeviceControl,
 };
 
+use oryn_core::find_ffmpeg_path;
 use oryn_server::{start_continuous_recording, DatabaseManager, ResourceMonitor, Server};
 use tokio::sync::mpsc::channel;
 
@@ -83,10 +84,19 @@ struct Cli {
     /// Enable debug logging for oryn modules
     #[arg(long)]
     debug: bool,
+
+    /// Save text files
+    #[arg(long, default_value_t = false)]
+    save_text_files: bool,
 }
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+    if find_ffmpeg_path().is_none() {
+        eprintln!("ffmpeg not found. Please install ffmpeg and ensure it is in your PATH.");
+        std::process::exit(1);
+    }
+
     // Initialize logging
     let cli = Cli::parse();
 
@@ -99,6 +109,10 @@ async fn main() -> anyhow::Result<()> {
 
     if cli.debug {
         builder.filter_module("oryn", LevelFilter::Debug);
+    }
+    // Example usage of the new flag
+    if cli.save_text_files {
+        println!("Text files will be saved.");
     }
 
     builder.init();
@@ -233,7 +247,10 @@ async fn main() -> anyhow::Result<()> {
     let db = Arc::new(
         DatabaseManager::new(&format!("{}/db.sqlite", local_data_dir))
             .await
-            .unwrap(),
+            .map_err(|e| {
+                eprintln!("Failed to initialize database: {:?}", e);
+                e
+            })?
     );
     info!(
         "Database initialized, will store files in {}",
@@ -261,6 +278,7 @@ async fn main() -> anyhow::Result<()> {
                 control_rx,
                 vision_control,
                 audio_devices_control_receiver,
+                cli.save_text_files, 
             )
             .await
         }
@@ -297,7 +315,9 @@ async fn main() -> anyhow::Result<()> {
     );
     println!(
         "\n{}",
-        "Build AI apps that have the full context".bright_yellow().italic()
+        "Build AI apps that have the full context"
+            .bright_yellow()
+            .italic()
     );
     println!(
         "{}\n\n",

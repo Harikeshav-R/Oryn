@@ -4,13 +4,19 @@
     "beforeDevCommand": "bun run dev",
     "beforeBuildCommand": "bun run build",
     "frontendDist": "../out",
-    "devUrl": "http://localhost:1420"
+    "devUrl": "http://localhost:3000"
   },
   "bundle": {
     "active": true,
     "category": "DeveloperTool",
     "copyright": "",
-    "targets": "all",
+    "targets": [
+			"nsis",
+			"deb",
+			"rpm",
+			"dmg",
+			"app"
+		],
     "externalBin": [],
     "icon": [
       "icons/generated/Assets.xcassets/AppIcon.appiconset/32.png",
@@ -65,7 +71,7 @@
   },
   "app": {
     "security": {
-      "csp": null
+      "csp": "default-src 'self'; media-src 'self' mediadevices:"
     },
     "trayIcon": {
       "iconPath": "icons/generated/Assets.xcassets/AppIcon.appiconset/1024.png",

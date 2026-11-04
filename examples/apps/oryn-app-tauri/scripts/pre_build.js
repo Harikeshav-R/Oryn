@@ -23,7 +23,7 @@ const config = {
 	ffmpegRealname: 'ffmpeg',
 	openblasRealname: 'openblas',
 	clblastRealname: 'clblast',
-	windows: {
+	windows: { // TODO probably windows lack mp3
 		ffmpegName: 'ffmpeg-7.0-windows-desktop-vs2022-default',
 		ffmpegUrl: 'https://unlimited.dl.sourceforge.net/project/avbuild/windows-desktop/ffmpeg-7.0-windows-desktop-vs2022-default.7z?viasf=1',
 
@@ -53,6 +53,7 @@ const config = {
 			'libasound2-dev', // cpal
 			'libomp-dev', // OpenMP in ggml.ai
 			'libstdc++-12-dev', //ROCm
+			'libmp3lame-dev', // MP3 support
 		],
 	},
 	macos: {
@@ -77,6 +78,7 @@ if (platform == 'linux') {
 	if (hasFeature('opencl')) {
 		config.linux.aptPackages.push('libclblast-dev')
 	}
+	config.linux.aptPackages.push('libmp3lame0')  // Add MP3 support
 	for (const name of config.linux.aptPackages) {
 		await $`sudo apt-get install -y ${name}`
 	}
@@ -91,6 +93,11 @@ if (platform == 'windows') {
 		await $`mv ${config.windows.ffmpegName} ${config.ffmpegRealname}`
 		await $`rm -rf ${config.windows.ffmpegName}.7z`
 		await $`mv ${config.ffmpegRealname}/lib/x64/* ${config.ffmpegRealname}/lib/`
+
+		// Ensure libmp3lame is present
+		if (!(await fs.exists(`${config.ffmpegRealname}/bin/x64/libmp3lame.dll`))) {
+			console.error("libmp3lame.dll is missing from the FFmpeg package. Please use a FFmpeg build that includes MP3 support.");
+		}
 	}
 
 	// Setup OpenBlas
@@ -119,12 +126,22 @@ if (platform == 'windows') {
 
 /* ########## macOS ########## */
 if (platform == 'macos') {
+	// Install lame using Homebrew
+	await $`brew install lame`
+	// Copy lame to ffmpeg
+	await $`cp -r /opt/homebrew/opt/lame/lib/* ${config.ffmpegRealname}/lib/`
+
 	// Setup FFMPEG
 	if (!(await fs.exists(config.ffmpegRealname))) {
 		await $`wget -nc --show-progress ${config.macos.ffmpegUrl} -O ${config.macos.ffmpegName}.tar.xz`
 		await $`tar xf ${config.macos.ffmpegName}.tar.xz`
 		await $`mv ${config.macos.ffmpegName} ${config.ffmpegRealname}`
 		await $`rm ${config.macos.ffmpegName}.tar.xz`
+
+		// Ensure libmp3lame is present
+		if (!(await fs.exists(`${config.ffmpegRealname}/lib/libmp3lame.0.dylib`))) {
+			console.error("libmp3lame.0.dylib is missing from the FFmpeg package. Please use a FFmpeg build that includes MP3 support.");
+		}
 	}
 }
 

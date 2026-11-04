@@ -9,8 +9,10 @@
                 "ffmpeg/lib/libavutil.59.dylib",
                 "ffmpeg/lib/libffmpeg.7.dylib",
                 "ffmpeg/lib/libswresample.5.dylib",
-                "ffmpeg/lib/libswscale.8.dylib"
+                "ffmpeg/lib/libswscale.8.dylib",
+                "ffmpeg/lib/libmp3lame.0.dylib"
             ],
+            "entitlements": "entitlements.plist",
             "signingIdentity": "-",
             "hardenedRuntime": false,
             "exceptionDomain": "com.oryn.app",
@@ -21,9 +23,6 @@
                     "width": 660
                 }
             }
-        },
-        "resources": {
-            "ffmpeg/bin/*": "./"
         }
     }
 }

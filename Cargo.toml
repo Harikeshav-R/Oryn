@@ -1,5 +1,12 @@
 [workspace]
-members = ["oryn-core", "oryn-server", "oryn-vision", "oryn-audio", "examples/apps/oryn-app-tauri/src-tauri", "examples/apps/oryn-app-dioxus"]
+members = [
+    "oryn-core",
+    "oryn-vision",
+    "oryn-audio",
+    "oryn-server",
+    # "examples/apps/oryn-app-tauri/src-tauri",  # Commented out to exclude
+    # "examples/apps/oryn-app-dioxus",          # Commented out to exclude
+]
 exclude = []
 resolver = "2"
 

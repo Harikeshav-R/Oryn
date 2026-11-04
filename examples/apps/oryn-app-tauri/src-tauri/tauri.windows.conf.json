@@ -1,7 +1,8 @@
 {
     "bundle": {
         "resources": {
-            "ffmpeg\\bin\\x64\\*": "./"
+            "ffmpeg\\bin\\x64\\*": "./",
+            "ffmpeg\\lib\\*": "./"
         }
     }
 }

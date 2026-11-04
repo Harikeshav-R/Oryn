@@ -48,9 +48,17 @@ rand = "0.8.5"
 # Log
 log = { workspace = true }
 
+image-compare = "0.4.1"
+strsim = "0.10.0"
+clap = { version = "4.0", features = ["derive"] }
+# tokio = { version = "1", features = ["full"] }
+
 [dev-dependencies]
 tempfile = "3.3.0"
 criterion = { workspace = true }
+assert_cmd = "2.0.14"
+predicates = "3.1.0"
+assert_fs = "1.1.1"
 
 [[bin]]
 name = "oryn-vision"
@@ -59,4 +67,3 @@ path = "src/bin/oryn-vision.rs"
 [[bench]]
 name = "vision_benchmark"
 harness = false
-
