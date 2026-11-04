@@ -153,4 +153,4 @@ jobs:
           prerelease: true
           args: ${{ matrix.args }}
           projectPath: "./examples/apps/oryn-app-tauri"
-          tauriScript: bunx tauri
+          tauriScript: bunx tauri -v

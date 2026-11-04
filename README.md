@@ -27,6 +27,9 @@
 - [2026/07] 🎁 Oryn won Friends (the AI necklace) hackaton (integrations soon)
 - [2026/07] **We just launched the desktop app! [Download now!](https://oryn.app)**
 
+[![Screenshot 2026-11-08 at 12 13 15](https://github.com/user-attachments/assets/792c7f2b-e6a3-47da-8fd2-8276308f28b8)](https://oryn.app)
+
+
 ---
 
 # 24/7 Screen & Audio Capture
@@ -203,7 +206,7 @@ git clone https://github.com/Harikeshav-R/oryn
 
 Navigate to app directory
 ```bash
-cd oryn/examples/ts/vercel-ai-chatbot 
+cd oryn/examples/typescript/vercel-ai-chatbot 
 ```
 Set up you OPENAI API KEY in .env
 ```bash
@@ -368,17 +371,29 @@ https://github.com/Harikeshav-R/oryn/assets/25003283/6a0d16f6-15fa-4b02-b3fe-f34
 
 Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
 
+- [ ] Integrations
+    - [x] ollama
+    - [x] openai
+    - [x] Friend wearable 
+    - [x] [Fileorganizer2000](https://github.com/different-ai/file-organizer-2000)
+    - [x] mem0
+    - [ ] supermemory
+    - [x] Obsidian
+    - [x] Apple shortcut
+    - [ ] multion
+    - [x] iPhone
+    - [ ] Android
+    - [ ] Camera
+    - [ ] Keyboard
+    - [ ] Browser
+    - [ ] Pipe Store (a list of "pipes" you can build, share & easily install to get more value out of your screen & mic data without effort)
 - [x] screenshots + OCR
 - [x] audio + STT (works with multi input & output devices, like your iPhone + mac mic)
 - [x] optimised screen & audio recording (mp4 encoding, estimating 30 gb/m with default settings)
 - [x] sqlite local db
 - [x] local api
-- [x] MacOS CLI (silicon, intel)
-- [x] Windows CLI (nvidia, etc.)
-- [x] Linux CLI (x11, nvidia, etc.)
-- [x] desktop app for MacOS (launching within days)
-- [ ] desktop app for Windows
-- [ ] desktop app for Linux
+- [x] Cross platform CLI, [desktop app](https://oryn.app/) (MacOS, Windows, Linux)
+- [x] Metal, CUDA
 - [ ] TS SDK
 - [ ] multimodal embeddings
 - [ ] cloud storage options (s3, pgsql, etc.)
@@ -387,21 +402,7 @@ Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
 - [x] custom storage settings: customizable capture settings (fps, resolution)
 - [ ] data encryption options & higher security
 - [ ] fast, optimised, energy-efficient modes
-- [ ] webhooks (for automations)
-
-## Dev Roadmap / aspirations
-
-- Data post-processing:
-- - Wikipedia style data structuring
-- - Knowledge graph
-- Android integration
-- Integration with wearables (e.g. Friend)
-- Webcamera integration?
-- Keylogger?
-- UI low-code builder
-
-
-[Example with vercel/ai-chatbot project here inside the repo here:](https://github.com/Harikeshav-R/oryn/tree/main/examples/ts/vercel-ai-chatbot)
+- [ ] webhooks/events (for automations)
 
 ## Why open source?
 
