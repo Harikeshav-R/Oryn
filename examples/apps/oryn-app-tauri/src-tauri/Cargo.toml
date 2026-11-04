@@ -58,11 +58,14 @@ tauri-plugin-store = "2.0.0-beta"
 anyhow = "1.0.71"
 which = "6.0.1"
 
+# System information
+sysinfo = "0.29.0"
 
 # hakc 
 fix-path-env = { git = "https://github.com/tauri-apps/fix-path-env-rs" }
 
 tauri-plugin-fs = "2.0.0-beta"
+tauri-plugin-notification = "2.0.0-alpha.3"
 
 
 # M series MacOS

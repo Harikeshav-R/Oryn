@@ -3,8 +3,6 @@ import fs from 'fs/promises'
 import os from 'os'
 import path from 'path'
 
-
-
 const originalCWD = process.cwd()
 // Change CWD to src-tauri
 process.chdir(path.join(__dirname, '../src-tauri'))
@@ -61,6 +59,29 @@ const config = {
 	},
 }
 
+async function findWget() {
+	const possiblePaths = [
+		'C:\\ProgramData\\chocolatey\\bin\\wget.exe',
+		'C:\\Program Files\\Git\\mingw64\\bin\\wget.exe',
+		'C:\\msys64\\usr\\bin\\wget.exe',
+		'C:\\Windows\\System32\\wget.exe',
+		'wget' // This will work if wget is in PATH
+	];
+
+	for (const wgetPath of possiblePaths) {
+		try {
+			await $`${wgetPath} --version`.quiet();
+			console.log(`wget found at: ${wgetPath}`);
+			return wgetPath;
+		} catch (error) {
+			// wget not found at this path, continue searching
+		}
+	}
+
+	console.error('wget not found. Please install wget and make sure it\'s in your PATH.');
+	process.exit(1);
+}
+
 // Export for Github actions
 const exports = {
 	ffmpeg: path.join(cwd, config.ffmpegRealname),
@@ -84,9 +105,40 @@ if (platform == 'linux') {
 
 /* ########## Windows ########## */
 if (platform == 'windows') {
+	const wgetPath = await findWget();
+
+	console.log('Copying oryn binary...');
+
+	const potentialPaths = [
+		path.join(__dirname, '..', '..', '..', '..', 'target', 'release', 'oryn.exe'),
+		path.join(__dirname, '..', '..', '..', '..', 'target', 'x86_64-pc-windows-msvc', 'release', 'oryn.exe'),
+		path.join(__dirname, '..', '..', '..', 'target', 'release', 'oryn.exe'),
+		path.join(__dirname, '..', '..', 'target', 'release', 'oryn.exe'),
+		'D:\\a\\oryn\\oryn\\target\\release\\oryn.exe',
+	];
+
+	let copied = false;
+	for (const orynSrc of potentialPaths) {
+		const orynDest = path.join(cwd, 'oryn.exe');
+		try {
+			await fs.copyFile(orynSrc, orynDest);
+			console.log(`Oryn binary copied successfully from ${orynSrc}`);
+			copied = true;
+			break;
+		} catch (error) {
+			console.warn(`Failed to copy oryn binary from ${orynSrc}:`, error);
+		}
+	}
+
+	if (!copied) {
+		console.error("Failed to copy oryn binary from any potential path.");
+		// Uncomment the following line if you want the script to exit on failure
+		// process.exit(1);
+	}
+
 	// Setup FFMPEG
 	if (!(await fs.exists(config.ffmpegRealname))) {
-		await $`C:\\msys64\\usr\\bin\\wget.exe -nc --show-progress ${config.windows.ffmpegUrl} -O ${config.windows.ffmpegName}.7z`
+		await $`${wgetPath} -nc --show-progress ${config.windows.ffmpegUrl} -O ${config.windows.ffmpegName}.7z`
 		await $`'C:\\Program Files\\7-Zip\\7z.exe' x ${config.windows.ffmpegName}.7z`
 		await $`mv ${config.windows.ffmpegName} ${config.ffmpegRealname}`
 		await $`rm -rf ${config.windows.ffmpegName}.7z`
@@ -94,16 +146,19 @@ if (platform == 'windows') {
 	}
 
 	// Setup Tesseract
-	const tesseractName = 'tesseract-5.3.3-windows'
-	const tesseractUrl = 'https://github.com/UB-Mannheim/tesseract/releases/download/v5.3.3/tesseract-ocr-w64-setup-5.3.3.20261107.exe'
+	const tesseractName = 'tesseract-setup'
+	const tesseractUrl = 'https://github.com/UB-Mannheim/tesseract/releases/download/v5.4.0.20261108/tesseract-ocr-w64-setup-5.4.0.20261108.exe'
 	const tesseractInstaller = `${tesseractName}.exe`
 
 	if (!(await fs.exists('tesseract'))) {
 		console.log('Setting up Tesseract for Windows...')
-		await $`C:\\msys64\\usr\\bin\\wget.exe -nc --show-progress ${tesseractUrl} -O ${tesseractInstaller}`
-		await $`${tesseractInstaller} /S /D=C:\\Program Files\\Tesseract-OCR`
+		await $`${wgetPath} -nc --show-progress ${tesseractUrl} -O ${tesseractInstaller}`
+		await $`"${process.cwd()}\\${tesseractInstaller}" /S /D=C:\\Program Files\\Tesseract-OCR`
 		await $`rm ${tesseractInstaller}`
-		await $`mv "C:\\Program Files\\Tesseract-OCR" tesseract`
+		// Replace the mv command with xcopy
+		await $`xcopy "C:\\Program Files\\Tesseract-OCR" tesseract /E /I /H /Y`
+		// Optionally, remove the original directory if needed
+		// await $`rmdir "C:\\Program Files\\Tesseract-OCR" /S /Q`
 		console.log('Tesseract for Windows set up successfully.')
 	} else {
 		console.log('Tesseract for Windows already exists.')
@@ -114,7 +169,7 @@ if (platform == 'windows') {
 
 	// Setup OpenBlas
 	if (!(await fs.exists(config.openblasRealname)) && hasFeature('openblas')) {
-		await $`C:\\msys64\\usr\\bin\\wget.exe -nc --show-progress ${config.windows.openBlasUrl} -O ${config.windows.openBlasName}.zip`
+		await $`${wgetPath} -nc --show-progress ${config.windows.openBlasUrl} -O ${config.windows.openBlasName}.zip`
 		await $`"C:\\Program Files\\7-Zip\\7z.exe" x ${config.windows.openBlasName}.zip -o${config.openblasRealname}`
 		await $`rm ${config.windows.openBlasName}.zip`
 		fs.cp(path.join(config.openblasRealname, 'include'), path.join(config.openblasRealname, 'lib'), { recursive: true, force: true })
@@ -124,7 +179,7 @@ if (platform == 'windows') {
 
 	// Setup CLBlast
 	if (!(await fs.exists(config.clblastRealname)) && !hasFeature('cuda')) {
-		await $`C:\\msys64\\usr\\bin\\wget.exe -nc --show-progress ${config.windows.clblastUrl} -O ${config.windows.clblastName}.zip`
+		await $`${wgetPath} -nc --show-progress ${config.windows.clblastUrl} -O ${config.windows.clblastName}.zip`
 		await $`"C:\\Program Files\\7-Zip\\7z.exe" x ${config.windows.clblastName}.zip` // 7z file inside
 		await $`"C:\\Program Files\\7-Zip\\7z.exe" x ${config.windows.clblastName}.7z` // Inner folder
 		await $`mv ${config.windows.clblastName} ${config.clblastRealname}`
@@ -386,4 +441,3 @@ if (action?.includes('--build' || action.includes('--dev'))) {
 	await $`bun install`
 	await $`bunx tauri ${action.includes('--dev') ? 'dev' : 'build'}`
 }
-

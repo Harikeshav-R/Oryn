@@ -45,12 +45,19 @@ Building a reliable stream of audio and screenshot data, where a user simply cli
 
 There are numerous use cases that can be built on top of this layer. To simplify life for other developers, we decided to solve this non-trivial problem. It's still in its early stages, but it works end-to-end. We're working on this full-time and would love to hear your feedback and suggestions.
 
-## Getting started
+## Get started
+
+There are multiple ways to install oryn:
+- as a CLI (continue reading), for rather technical users
+- as a [paid desktop app](https://oryn.app) with updates, support, and priority features
+- as a free desktop app (but you need to build it yourself). We're 100% OSS.
+
+This is the instructions to install the command line interface.
 
 Struggle to get it running? [I'll install it with you in a 15 min call.](https://cal.com/Harikeshav-R/oryn)
 
 <details>
-  <summary>BACKEND</summary>
+  <summary>CLI installation</summary>
 
 
 <details>
@@ -195,7 +202,7 @@ cargo build --release --features cuda # remove "--features cuda" if you do not h
 </details>
 
 <details>
-  <summary>FRONTEND</summary>
+  <summary>run example vercel/ai chatbot web interface</summary>
 
 You can either use examples like a Vercel chatbot, or Obsidian integration or our [desktop app](https://oryn.app/).  
 To run Vercel chatbot, try this:

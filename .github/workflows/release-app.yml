@@ -138,6 +138,16 @@ jobs:
             export PKG_CONFIG_ALLOW_CROSS=1
           fi
           cargo build --release ${{ matrix.args }}
+          ls -R target
+
+      - name: Setup tmate session
+        uses: mxschmitt/action-tmate@v3
+
+      # Run pre build again to copy the CLI into app
+      - name: Run pre_build.js on ${{ matrix.platform }}
+        shell: bash
+        run: bun ./scripts/pre_build.js ${{ matrix.pre-build-args }}
+        working-directory: ./examples/apps/oryn-app-tauri
 
       - name: Build
         uses: tauri-apps/tauri-action@v0
