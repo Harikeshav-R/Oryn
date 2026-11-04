@@ -4,10 +4,11 @@ members = [
     "oryn-vision",
     "oryn-audio",
     "oryn-server",
-    # "examples/apps/oryn-app-tauri/src-tauri",  # Commented out to exclude
-    # "examples/apps/oryn-app-dioxus",          # Commented out to exclude
 ]
-exclude = []
+exclude = [
+    "examples/apps/oryn-app-tauri/src-tauri",
+    "examples/apps/oryn-app-dioxus", 
+]
 resolver = "2"
 
 

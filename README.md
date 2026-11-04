@@ -23,11 +23,10 @@
 
 # Build AI apps that have the full context
 
-Library for devs to build AI apps on top of all your life data. Alternative to Rewind.ai. Record your screens & audio 24/7. You own your data. Rust.   
-We are shipping daily, make suggestions, post bugs, [give feedback](https://cal.com/Harikeshav-R/oryn)!
+Library to build personalized AI powered by what you've seen, said, or heard. Works with Ollama. Alternative to Rewind.ai. Open. Secure. You own your data. Rust.  
+We are shipping daily, make suggestions, post bugs, [give feedback](mailto:louis@oryn.app?subject=Oryn%20Feedback&body=I'd%20like%20to%20use%20Oryn%20for%20...%0D%0A%0D%0AI%20cannot%20because%20of%20...%0D%0A%0D%0AWe%20can%20also%20have%20a%20call,%20book%20at%20https://cal.com/Harikeshav-R/oryn).
 
-![image](https://github.com/user-attachments/assets/b89a867f-aa09-4aa0-bf58-d808df688c16)
-
+![image](https://github.com/user-attachments/assets/be7fd7e7-704c-414f-9d54-e53c81f37b01)
 
 ## Getting started
 
@@ -42,6 +41,8 @@ Struggle to get it running? [I'll install it with you in a 15 min call.](https:/
 
 <details>
   <summary>Option I: Library</summary>
+
+⚠️ You need to build from source if you have an Intel mac
 
 1. Navigate to the folder where you want the data to be stored
 
@@ -92,7 +93,7 @@ cd oryn # enter cloned repo
 ```
 
 ```bash
-cargo build --release --features metal # remove "--features metal" if you do not have M series processor
+cargo build --release --features metal
 ```
 
 Sign the executable to avoid mac killing the process when it's running for too long
@@ -118,6 +119,10 @@ Then run it
 ```bash
 # Install ffmpeg (you may need to download and add it to your PATH manually)
 # Visit https://www.ffmpeg.org/download.html for installation instructions
+
+# Install Chocolatey from https://chocolatey.org/install
+# Then install pkg config
+choco install pkgconfiglite
 ```
 
  Install [Rust](https://www.rust-lang.org/tools/install).
