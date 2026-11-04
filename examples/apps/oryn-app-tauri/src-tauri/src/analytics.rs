@@ -2,11 +2,11 @@ use log::{error, info};
 use reqwest::Client;
 use serde_json::json;
 use std::fs;
-use std::sync::{Arc, Mutex};
+use std::sync::Arc;
 use std::time::Duration;
+use tokio::sync::Mutex;
 use tokio::time::interval;
 use uuid::Uuid;
-
 pub struct AnalyticsManager {
     client: Client,
     posthog_api_key: String,
@@ -33,7 +33,7 @@ impl AnalyticsManager {
         event: &str,
         properties: Option<serde_json::Value>,
     ) -> Result<(), Box<dyn std::error::Error>> {
-        if !*self.enabled.lock().unwrap() {
+        if !*self.enabled.lock().await {
             return Ok(());
         }
 
@@ -69,15 +69,13 @@ impl AnalyticsManager {
 
         loop {
             interval.tick().await;
-            if *self.enabled.lock().unwrap() {
+            if *self.enabled.lock().await {
                 if let Err(e) = self.send_event("app_still_running", None).await {
                     error!("Failed to send periodic PostHog event: {}", e);
                 }
             }
         }
     }
-
-
 }
 
 pub fn get_or_create_unique_id(app_name: &str) -> Result<String, Box<dyn std::error::Error>> {

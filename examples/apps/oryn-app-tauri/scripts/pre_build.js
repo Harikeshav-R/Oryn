@@ -14,7 +14,7 @@ const platform = {
 	linux: 'linux',
 }[os.platform()]
 const cwd = process.cwd()
-
+console.log('cwd', cwd)
 function hasFeature(name) {
 	return process.argv.includes(`--${name}`) || process.argv.includes(name)
 }
@@ -121,15 +121,29 @@ if (platform == 'windows') {
 if (platform == 'macos') {
 	// Setup FFMPEG
 	if (!(await fs.exists(config.ffmpegRealname))) {
-		await $`wget -nc --show-progress ${config.macos.ffmpegUrl} -O ${config.macos.ffmpegName}.tar.xz`
+		await $`wget -nc ${config.macos.ffmpegUrl} -O ${config.macos.ffmpegName}.tar.xz`
 		await $`tar xf ${config.macos.ffmpegName}.tar.xz`
 		await $`mv ${config.macos.ffmpegName} ${config.ffmpegRealname}`
 		await $`rm ${config.macos.ffmpegName}.tar.xz`
 	}
-	// install oryn through brew
-	// await $`brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn.git`
-	// await $`brew install oryn`
-	await $`cp ../../../../target/release/oryn ./`
+	// Try multiple potential paths for the oryn binary
+	// ! ugly hack bcs CI acts weird
+	const potentialPaths = [
+		'../../../../target/release/oryn',
+		'/Users/runner/work/oryn/oryn/target/release/oryn',
+		'../../../target/release/oryn',
+		'../../target/release/oryn',
+	];
+
+	for (const path of potentialPaths) {
+		try {
+			await $`cp ${path} ./`
+			console.log(`Successfully copied oryn from ${path}`);
+			break;
+		} catch (error) {
+			console.log(`Failed to copy from ${path}: ${error.message}`);
+		}
+	}
 	await $`sudo cp /opt/homebrew/bin/tesseract ./`
 }
 
