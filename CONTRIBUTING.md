@@ -49,6 +49,8 @@ This section guides you through submitting an enhancement suggestion for Oryn, i
 
 All Rust code must adhere to [Rust Style Guide](https://github.com/rust-lang/style-team/blob/master/guide/guide.md).
 
+We follow [this](https://doc.rust-lang.org/cargo/guide/project-layout.html) folder structure.
+
 ## Additional Notes
 
 ### Issue and Pull Request Labels
@@ -60,6 +62,12 @@ This section lists the labels we use to help us track and manage issues and pull
 * `documentation` - Issues or pull requests related to documentation.
 * `good first issue` - Good for newcomers.
 
+## Building
+
+```bash
+cargo build --release --features metal # or cuda, depending on your computer's NPU
+```
+
 ## Running Tests
 
 Before submitting a pull request, run all the tests to ensure nothing has broken:
@@ -69,7 +77,22 @@ cargo test
 ```
 
 
-## Optimization
+## Other hacks
+
+### Benchmarks
+
+```
+cargo bench
+```
+
+### Creating new migrations
+
+```bash
+cargo install sqlx-cli
+sqlx migrate add <migration_name>
+```
+
+### Optimization
 
 For performance optimization, you can use the following command:
 
@@ -78,6 +101,8 @@ cargo install cargo-instruments
 # tracking leaks over 60 minutes time limit
 cargo instruments -t Leaks --bin oryn --features metal --time-limit 600000 --open
 ```
+
+Then open the file in `target/release/instruments` using Xcode -> Open Developer Tool -> Instruments.
 
 
 ## Join the Community

@@ -30,7 +30,7 @@ num_cpus = "1.0"
 chrono = { version = "0.4.31", features = ["serde"] }
 
 # Database
-sqlx = { version = "0.7", features = ["sqlite", "runtime-tokio-native-tls", "chrono"] }
+sqlx = { version = "0.7", features = ["sqlite", "runtime-tokio-native-tls", "chrono", "migrate"] }
 
 # FFmpeg bindings
 ffmpeg-next = "7.0.2"
@@ -51,9 +51,11 @@ rubato = "0.15.0"
 
 # Server
 axum = "0.7.5"
-tokio = { version = "1.15.0", features = ["full"] }
+tokio = { version = "1.15", features = ["full", "tracing"] }
 hyper = "1.4"
-tower-http = { version = "0.5.2", features = ["cors"] }
+tower-http = { version = "0.5.2", features = ["cors", "trace"] }
+tracing-subscriber = "0.3.18"
+console-subscriber = "0.3.0"
 
 # Log
 log = { workspace = true }
@@ -78,6 +80,16 @@ crossbeam = "0.8"
 tempfile = "3.3.0"
 
 reqwest = { version = "0.11", features = ["json"] }
+
+# Benches
+criterion = { workspace = true }
+rand = "0.8"
+
+tower = "0.4"
+
+[[bench]]
+name = "db_benchmarks"
+harness = false
 
 [features]
 static-ffmpeg = ["ffmpeg-next/static"]

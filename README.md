@@ -19,90 +19,97 @@
         <a href="https://twitter.com/oryn"><img alt="X account" src="https://img.shields.io/twitter/url/https/twitter.com/diffuserslib.svg?style=social&label=Follow%20%40oryn"></a>
 </p>
 
+![Demo](./public/demo.gif)
+
+# Extend your human memory with LLM. Open source, runs locally, developer friendly. 
+
 > Civilization progresses by the number of operations it can perform without conscious effort.  
 > — **Whitehead**
 
-Record your screen & mic 24/7 and connect it to LLMs. Inspired by `adept.ai`, `rewind.ai`, `Apple Shortcut`. Written in Rust. Free. You own your data.
+Library for devs to build AI apps on top of all your life data.
+We are shipping daily, make suggestions, post bugs, [give feedback](https://cal.com/Harikeshav-R/oryn)!
 
-oryn is a library that allows you to gather all your life context and connect it to LLMs easily for:
-- search (e.g. go beyond your limited human memory)
-- automation (such as making actions on the web while you work, syncing company's knowledge, etc.)
-- etc.
+Chat with an AI that knows everything about you. Record your screens & audio 24/7. You own your data. Rust. 
 
-
-## Example vercel/ai-chatbot that query oryn autonomously
-
-Check this example of oryn which is a chatbot that make requests to your data to answer your questions
-
-https://github.com/Harikeshav-R/oryn/assets/25003283/6a0d16f6-15fa-4b02-b3fe-f34479fdc45e
-
-## Status 
-
-Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
-
-- [x] screenshots
-- [x] optimised screen & audio recording (mp4 & mp3 encoding, estimating 30 gb/m with default settings)
-- [x] sqlite local db
-- [x] OCR
-- [x] audio + stt (works with multi input & output devices)
-- [x] local api
-- [ ] TS SDK
-- [ ] multimodal embeddings
-- [ ] cloud storage options (s3, pgsql, etc.)
-- [ ] cloud computing options
-- [ ] bug-free & stable
-- [ ] custom storage settings: customizable capture settings (fps, resolution)
-- [ ] data encryption options & higher security
-- [ ] fast, optimised, energy-efficient modes
-
-## Usage
-
-Keep in mind that it's still experimental.
-
-```bash
-oryn
-# by default it uses your default input and output audio devices
-# (e.g. speakers/headphones + laptop mic) & your whole screen
-```
-
-<details>
-  <summary>Examples to query the API</summary>
-  
-  ```bash
-# 1. Basic search query
-curl "http://localhost:3030/search?q=test&limit=5&offset=0"
-
-# 2. Search with content type filter (OCR)
-curl "http://localhost:3030/search?q=test&limit=5&offset=0&content_type=ocr"
-
-# 3. Search with content type filter (Audio)
-curl "http://localhost:3030/search?q=test&limit=5&offset=0&content_type=audio"
-
-# 4. Search with pagination
-curl "http://localhost:3030/search?q=test&limit=10&offset=20"
-
-# 6. Search with no query (should return all results)
-curl "http://localhost:3030/search?limit=5&offset=0"
-  ```
-</details>
-
-Now pipe this into a LLM to build:
-- memory extension apps
-- automatic summaries
-- automatic action triggers (say every time you see a dog, send a tweet)
-- automatic CRM (fill salesforce while you do sales on linkedin)
-- sync your local pkm with company's pkm (obsidian to notion for example)
-- maintain cheatsheets of your customers relationships formatted as markdown table in notion
-- dating app that make AI agents talk with millions of other potential mates acting like you and scheduling you weekly dates
-
-
-[Check example with vercel/ai-chatbot project (nextjs)](https://github.com/Harikeshav-R/oryn/tree/main/examples/ts/vercel-ai-chatbot)
-
-## Installation
+## Getting started
 
 Struggle to get it running? [I'll install it with you in a 15 min call.](https://cal.com/Harikeshav-R/oryn)
 
-We are working toward [making it easier to try](https://github.com/Harikeshav-R/oryn/issues/6), feel free to help!
+<details>
+  <summary>BACKEND</summary>
+
+
+<details>
+  <summary>MacOS</summary>
+
+<details>
+  <summary>Option I: Library</summary>
+
+1. Navigate to the folder where you want the data to be stored
+
+2. Install dependencies:
+```bash
+brew install pkg-config
+brew install ffmpeg
+brew install jq
+```
+3. Install library
+```bash
+brew install Harikeshav-R/oryn/oryn
+```
+4. Run it:
+```bash
+oryn 
+```
+or if you don't want audio to be recorded
+```bash
+oryn --disable-audio
+```
+[Didn't work?](https://github.com/Harikeshav-R/oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=brew+install+oryn+didnt+work)
+
+</details>
+
+<details>
+  <summary>Option II: Install from the source</summary>
+
+1. Install dependencies:
+```bash
+brew install pkg-config
+brew install ffmpeg
+brew install jq
+```
+
+Install [Rust](https://www.rust-lang.org/tools/install).
+
+2. Clone the repo:
+
+```bash
+git clone https://github.com/Harikeshav-R/oryn
+```
+
+This runs a local SQLite DB + an API + screenshot, ocr, mic, stt, mp4 encoding
+```bash
+cd oryn # enter cloned repo
+```
+
+```bash
+cargo build --release --features metal # remove "--features metal" if you do not have M series processor
+```
+
+Sign the executable to avoid mac killing the process when it's running for too long
+```bash
+codesign --sign - --force --preserve-metadata=entitlements,requirements,flags,runtime ./target/release/oryn
+```
+
+Then run it
+```bash
+./target/release/oryn # add "--disable-audio" if you don't want audio to be recorded
+```
+[Didn't work?](https://github.com/Harikeshav-R/oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=cloning+oryn+didnt+work)
+</details>
+
+<br><br>
+</details>
 
 <details>
   <summary>Windows</summary>
@@ -145,42 +152,170 @@ curl -sSL https://raw.githubusercontent.com/Harikeshav-R/oryn/main/install.sh | 
 
   Now you should be able to `oryn`. (You may need to restart your terminal, or find the CLI in `$HOME/.local/bin`)
 </details>
+<br><br>
+</details>
 
 <details>
-  <summary>MacOS</summary>
-  
-  On Mac you need to build the CLI yourself.
-
-  1. Install dependencies:
-```bash
-# On Mac
-brew install ffmpeg
-```
-
-Install [Rust](https://www.rust-lang.org/tools/install).
-
-2. Clone the repo:
+  <summary>FRONTEND</summary>
 
 ```bash
 git clone https://github.com/Harikeshav-R/oryn
-cd oryn
 ```
 
-3. Run the API:
+Navigate to app directory
+```bash
+cd oryn/examples/ts/vercel-ai-chatbot 
+```
+Set up you OPENAI API KEY in .env
+```bash
+echo "OPENAI_API_KEY=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" > .env
+```
+[Didn't work?](https://github.com/Harikeshav-R/oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=vercel+app+didnt+work)
+
+Install dependencies and run local web server
+```bash
+npm install 
+```
+```bash
+npm run dev
+```
+![Vercel App](./public/Vercel_app.png)
+<br><br>
+
+![Claude_prompt](./public/Claude_prompt.png)
+<br><br>
+</details>
+
+
+## Usage
+<details>
+<summary>
+Check which tables you have in the local database</summary>
 
 ```bash
-# This runs a local SQLite DB + an API + screenshot, ocr, mic, stt, mp4 encoding
-cargo build --release --features metal # remove "--features metal" if you do not have M series processor
-
-# sign the executable to avoid mac killing the process when it's running for too long
-codesign --sign - --force --preserve-metadata=entitlements,requirements,flags,runtime ./target/release/oryn
-
-# then run it
-./target/release/oryn
+sqlite3 oryn/data/db.sqlite ".tables" 
 ```
-
-
 </details>
+<details>
+<summary>
+Print a sample audio_transcriptions from the database</summary>
+
+```bash
+sqlite3 data/db.sqlite ".mode json" ".once /dev/stdout" "SELECT * FROM audio_transcriptions ORDER BY id DESC LIMIT 1;" | jq .
+```
+![audio_transcriptions](./public/audio_transcriptions.png)
+</details>
+<details>
+<summary>
+Print a sample frame_OCR_text from the database</summary>
+
+```bash
+sqlite3 data/db.sqlite ".mode json" ".once /dev/stdout" "SELECT * FROM ocr_text ORDER BY frame_id DESC LIMIT 1;" | jq -r '.[0].text'
+```
+![frame_text](./public/frame_text.png)
+</details>
+<details>
+<summary>
+Play a sample frame_recording from the database</summary>
+
+```bash
+ffplay "data/2026-11-20_01-14-14.mp4"
+```
+</details>
+<details>
+<summary>
+Play a sample audio_recording from the database</summary>
+
+```bash
+ffplay "data/Display 1 (output)_2026-11-08_01-14-11.mp3"
+```
+</details>
+
+<details>
+  <summary>Example to query the API</summary>
+  
+1. Basic search query
+```bash
+curl "http://localhost:3030/search?q=Neuralink&limit=5&offset=0&content_type=ocr" | jq
+```
+"Elon Musk" prompt
+![Elon_Musk_prompt](./public/Elon_Musk_prompt.png)
+</details>
+<details>
+  <summary>Other Example to query the API</summary>
+
+  ```bash
+# 2. Search with content type filter (OCR)
+curl "http://localhost:3030/search?q=QUERY_HERE&limit=5&offset=0&content_type=ocr"
+
+# 3. Search with content type filter (Audio)
+curl "http://localhost:3030/search?q=QUERY_HERE&limit=5&offset=0&content_type=audio"
+
+# 4. Search with pagination
+curl "http://localhost:3030/search?q=QUERY_HERE&limit=10&offset=20"
+
+# 6. Search with no query (should return all results)
+curl "http://localhost:3030/search?limit=5&offset=0"
+  ```
+</details>
+<br><br>
+Keep in mind that it's still experimental.
+<br><br>
+
+https://github.com/user-attachments/assets/edb503d4-6531-4527-9b05-0397fd8b5976
+
+## Use cases:
+
+- RAG & question answering: Quickly find information you've forgotten or misplaced
+- Automation: 
+  - Automatically generate documentation
+  - Populate CRM systems with relevant data
+  - Synchronize company knowledge across platforms
+  - Automate repetitive tasks based on screen content
+- Analytics:
+  - Track personal productivity metrics
+  - Organize and analyze educational materials
+  - Gain insights into areas for personal improvement
+  - Analyze work patterns and optimize workflows
+- Personal assistant:
+  - Summarize lengthy documents or videos
+  - Provide context-aware reminders and suggestions
+  - Assist with research by aggregating relevant information
+- Collaboration:
+  - Share and annotate screen captures with team members
+  - Create searchable archives of meetings and presentations
+- Compliance and security:
+  - Track what your employees are really up to
+  - Monitor and log system activities for audit purposes
+  - Detect potential security threats based on screen content
+
+## Example vercel/ai-chatbot that query oryn autonomously
+
+Check this example of oryn which is a chatbot that make requests to your data to answer your questions
+
+https://github.com/Harikeshav-R/oryn/assets/25003283/6a0d16f6-15fa-4b02-b3fe-f34479fdc45e
+
+## Status 
+
+Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
+
+- [x] screenshots
+- [x] optimised screen & audio recording (mp4 & mp3 encoding, estimating 30 gb/m with default settings)
+- [x] sqlite local db
+- [x] OCR
+- [x] audio + stt (works with multi input & output devices)
+- [x] local api
+- [ ] TS SDK
+- [ ] multimodal embeddings
+- [ ] cloud storage options (s3, pgsql, etc.)
+- [ ] cloud computing options
+- [ ] bug-free & stable
+- [ ] custom storage settings: customizable capture settings (fps, resolution)
+- [ ] data encryption options & higher security
+- [ ] fast, optimised, energy-efficient modes
+
+
+[Example with vercel/ai-chatbot project here inside the repo here:](https://github.com/Harikeshav-R/oryn/tree/main/examples/ts/vercel-ai-chatbot)
 
 ## Why open source?
 
@@ -194,7 +329,7 @@ This is a library intended to stick to simple use case:
 Think of this as an API that let's you do this:
 
 ```bash
-oryn | ocr | llm "turn what i see into my CRM" | api "send data to salesforce api"
+oryn | ocr | llm "send what i see to my CRM" | api "send data to salesforce api"
 ```
 
 Any interfaces are out of scope and should be built outside this repo, for example:
@@ -222,16 +357,15 @@ Very thankful for https://github.com/jasonjmcghee/xrem which was helpful. Althou
 <details>
   <summary>What's the difference with adept.ai and rewind.ai?</summary>
 
-  - adept.ai is closed product, focused on automation while we are open and focused on enabling tooling & infra for a wide range of applications like adept 
-  - rewind.ai is closed product, focused on a single use case (they only focus on meetings now), not customisable, your data is owned by them, and not extendable by developers 
+  - adept.ai is a closed product, focused on automation while we are open and focused on enabling tooling & infra for a wide range of applications like adept 
+  - rewind.ai is a closed product, focused on a single use case (they only focus on meetings now), not customisable, your data is owned by them, and not extendable by developers 
 
 </details>
 
 <details>
   <summary>Where is the data stored?</summary>
   
-  - 100% of the data stay local in a SQLite database and mp4 files
-  - If you use an LLM like OpenAI, part of your data will be sent to Microsoft servers, you can use a local LLM like [Chrome AI](https://sdk.vercel.ai/providers/community-providers/chrome-ai)
+  - 100% of the data stay local in a SQLite database and mp4/mp3 files. You own your data
 </details>
 
 <details>
@@ -241,17 +375,11 @@ Very thankful for https://github.com/jasonjmcghee/xrem which was helpful. Althou
 </details>
 
 <details>
-  <summary>Is my data secure?</summary>
-  
-  - Your data is stored locally by default. We're actively working on implementing encryption options for enhanced security.
-</details>
-
-<details>
   <summary>What are some practical use cases for oryn?</summary>
   
-  - Personal knowledge management
-  - Automated task logging and time tracking
-  - Context-aware AI assistants for improved productivity
-  - Seamless data entry into CRM systems
-  - We're constantly exploring new use cases and welcome community input!
+    - RAG & question answering
+    - Automation (write code somewhere else while watching you coding, write docs, fill your CRM, sync company's knowledge, etc.)
+    - Analytics (track human performance, education, become aware of how you can improve, etc.)
+    - etc.
+    - We're constantly exploring new use cases and welcome community input!
 </details>
