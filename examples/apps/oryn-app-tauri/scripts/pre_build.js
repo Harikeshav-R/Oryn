@@ -3,6 +3,8 @@ import fs from 'fs/promises'
 import os from 'os'
 import path from 'path'
 
+const isDevMode = process.env.ORYN_APP_DEV === 'true' || false;
+
 const originalCWD = process.cwd()
 // Change CWD to src-tauri
 process.chdir(path.join(__dirname, '../src-tauri'))
@@ -132,6 +134,8 @@ if (platform == 'linux') {
 		// uncomment the following line if you want the script to exit on failure
 		// process.exit(1);
 	}
+
+
 }
 
 /* ########## Windows ########## */
@@ -166,6 +170,7 @@ if (platform == 'windows') {
 		// Uncomment the following line if you want the script to exit on failure
 		// process.exit(1);
 	}
+
 
 	// Setup FFMPEG
 	if (!(await fs.exists(config.ffmpegRealname))) {
@@ -271,11 +276,18 @@ if (platform == 'macos') {
 				console.error("No suitable arm64 oryn binary found");
 			}
 			// if the binary exists, hard code the fucking dylib
-			if (await fs.exists('oryn-aarch64-apple-darwin')) {
+			if (await fs.exists('oryn-aarch64-apple-darwin') && !isDevMode) {
 				await $`install_name_tool -change oryn-vision/lib/liboryn_arm64.dylib @rpath/../Frameworks/liboryn_arm64.dylib ./oryn-aarch64-apple-darwin`
 				await $`install_name_tool -change oryn-vision/lib/liboryn.dylib @rpath/../Frameworks/liboryn.dylib ./oryn-aarch64-apple-darwin`
 				console.log(`hard coded the FUCKING dylib`);
+			} else if (await fs.exists('oryn-aarch64-apple-darwin') && isDevMode) {
+				await $`install_name_tool -change oryn-vision/lib/liboryn_arm64.dylib @executable_path/../Frameworks/liboryn_arm64.dylib ./oryn-aarch64-apple-darwin`
+				await $`install_name_tool -change oryn-vision/lib/liboryn.dylib @executable_path/../Frameworks/liboryn.dylib ./oryn-aarch64-apple-darwin`
+				await $`install_name_tool -add_rpath @executable_path/../Frameworks ./oryn-aarch64-apple-darwin`
+				console.log(`Updated dylib paths for arm64 in dev mode`);
 			}
+
+
 		} else if (arch === 'x86_64') {
 			// copy oryn binary (more recent one)
 			const paths = [
@@ -292,11 +304,12 @@ if (platform == 'macos') {
 				console.error("No suitable x86_64 oryn binary found");
 			}
 			// hard code the fucking dylib
-			if (await fs.exists('oryn-x86_64-apple-darwin')) {
+			if (await fs.exists('oryn-x86_64-apple-darwin') && !isDevMode) {
 				await $`install_name_tool -change oryn-vision/lib/liboryn_x86_64.dylib @rpath/../Frameworks/liboryn_x86_64.dylib ./oryn-x86_64-apple-darwin`
 				await $`install_name_tool -change oryn-vision/lib/liboryn.dylib @rpath/../Frameworks/liboryn.dylib ./oryn-x86_64-apple-darwin`
 				console.log(`hard coded the FUCKING dylib`);
 			}
+
 		}
 
 		console.log(`oryn for ${arch} set up successfully.`);

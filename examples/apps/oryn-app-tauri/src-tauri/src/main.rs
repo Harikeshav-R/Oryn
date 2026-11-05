@@ -26,15 +26,19 @@ use tauri_plugin_shell::process::CommandEvent;
 use tauri_plugin_shell::ShellExt;
 use tauri_plugin_store::{with_store, StoreCollection};
 use tokio::time::sleep;
+use tracing::{debug, error, info};
+use tracing_appender::rolling::{RollingFileAppender, Rotation};
 use tracing_subscriber::prelude::*;
 use tracing_subscriber::EnvFilter;
-use tracing_appender::rolling::{RollingFileAppender, Rotation};
-use tracing::{debug, error, info};
 use uuid::Uuid;
 mod analytics;
 
 use crate::analytics::start_analytics;
 
+mod commands;
+
+pub use commands::reset_screen_permissions;
+pub use commands::open_screen_capture_preferences;
 struct SidecarState(Arc<Mutex<Option<CommandChild>>>);
 
 #[tauri::command]
@@ -102,12 +106,22 @@ async fn spawn_oryn(
     let sidecar_running = state.0.lock().unwrap().is_some();
     if !sidecar_running {
         // Spawn the sidecar
-        let child = spawn_sidecar(&app)?;
-        // Update the state after spawning
-        state.0.lock().unwrap().replace(child);
+        match spawn_sidecar(&app) {
+            Ok(child) => {
+                // Update the state after spawning
+                state.0.lock().unwrap().replace(child);
+                debug!("Spawned sidecar through CLI");
+                Ok(())
+            }
+            Err(e) => {
+                error!("Failed to spawn sidecar: {}", e);
+                Err(format!("Failed to spawn sidecar: {}", e))
+            }
+        }
+    } else {
+        debug!("Sidecar already running");
+        Ok(())
     }
-    debug!("Spawned sidecar thru cli");
-    Ok(())
 }
 
 fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
@@ -166,14 +180,45 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
             .unwrap_or(0))
     })
     .map_err(|e| e.to_string())?;
+    let pipes = with_store(app.clone(), stores.clone(), path.clone(), |store| {
+        Ok(store
+            .get("installedPipes")
+            .and_then(|v| v.as_array())
+            .map(|arr| arr.to_vec()))
+    })
+    .map_err(|e| e.to_string())?
+.unwrap_or_default();
+
+    debug!("pipes: {:?}", pipes);
+    let port = with_store(app.clone(), stores.clone(), path.clone(), |store| {
+        Ok(store
+            .get("port")
+            .and_then(|v| v.as_u64())
+            .unwrap_or(3030))
+    })
+    .map_err(|e| e.to_string())?;
+
+    let data_dir = with_store(app.clone(), stores.clone(), path.clone(), |store| {
+        Ok(store
+            .get("dataDir")
+            .and_then(|v| v.as_str().map(String::from)))
+    })
+    .map_err(|e| e.to_string())?
+    .unwrap_or(String::from("default"));
 
 
-    let _data_dir_str = base_dir.to_string_lossy();
-    let mut args = vec!["--port", "3030"];
+    let port_str = port.to_string();
+    let mut args = vec!["--port", port_str.as_str()];
     // if macos do --fps 0.2
     if cfg!(target_os = "macos") {
         args.push("--fps");
         args.push("0.2");
+    }
+
+    if data_dir != "default" {
+        args.push("--data-dir");
+        let dir = data_dir.as_str();
+        args.push(dir);
     }
 
     if audio_transcription_engine != "default" {
@@ -210,6 +255,22 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
         args.push(&restart_interval_str);
     }
 
+    if !pipes.is_empty() {
+        info!("adding pipes: {:?}", pipes);
+        let mut added_pipes = std::collections::HashSet::new();
+        for pipe in &pipes {
+            if let Some(obj) = pipe.as_object() {
+                if let Some(main_file) = obj.get("mainFile").and_then(Value::as_str) {
+                    if added_pipes.insert(main_file) {
+                        args.push("--pipe");
+                        args.push(main_file);
+                        info!("adding pipe: {}", main_file);
+                    }
+                }
+            }
+        }
+    }
+
     // hardcode TESSDATA_PREFIX for windows
     if cfg!(windows) {
         let exe_dir = env::current_exe()
@@ -230,8 +291,10 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
         return Ok(child);
     }
 
-    let result = sidecar.args(&args).spawn();
+    let command = sidecar.args(&args);
 
+
+    let result = command.spawn();
     if let Err(e) = result {
         error!("Failed to spawn sidecar: {}", e);
         return Err(e.to_string());
@@ -242,18 +305,18 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
 
     // only in production mode because it breaks the "bun tauri dev"
     // #[cfg(not(debug_assertions))]
-    // tauri::async_runtime::spawn(async move {
-    //     #[allow(unused_variables)]
-    //     let mut i = 0;
-    //     while let Some(event) = rx.recv().await {
-    //         if let CommandEvent::Stdout(line) = event {
-    //             print!("{}", String::from_utf8(line).unwrap());
-    //             i += 1;
-    //         } else if let CommandEvent::Stderr(line) = event {
-    //             error!("Sidecar stderr: {}", String::from_utf8(line).unwrap());
-    //         }
-    //     }
-    // });
+    tauri::async_runtime::spawn(async move {
+        #[allow(unused_variables)]
+        let mut i = 0;
+        while let Some(event) = rx.recv().await {
+            if let CommandEvent::Stdout(line) = event {
+                print!("{}", String::from_utf8(line).unwrap());
+                i += 1;
+            } else if let CommandEvent::Stderr(line) = event {
+                error!("Sidecar stderr: {}", String::from_utf8(line).unwrap());
+            }
+        }
+    });
 
     info!("Spawned sidecar with args: {:?}", args);
 
@@ -292,6 +355,8 @@ async fn main() {
         .invoke_handler(tauri::generate_handler![
             spawn_oryn,
             kill_all_sreenpipes,
+            reset_screen_permissions,
+            open_screen_capture_preferences,
         ])
         .setup(|app| {
             // Logging setup

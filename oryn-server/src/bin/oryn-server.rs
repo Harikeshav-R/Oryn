@@ -34,7 +34,7 @@ use oryn_server::{
 use oryn_vision::utils::OcrEngine as CoreOcrEngine;
 use tokio::{
     sync::mpsc::channel,
-    time::{interval, interval_at, Instant},
+    time::{interval_at, Instant},
 };
 
 fn print_devices(devices: &[AudioDevice]) {
@@ -213,8 +213,13 @@ async fn main() -> anyhow::Result<()> {
     }
 
     let (restart_sender, mut restart_receiver) = channel(10);
-    let resource_monitor =
-        ResourceMonitor::new(cli.self_healing, Duration::from_secs(60), 3, restart_sender);
+    let resource_monitor = ResourceMonitor::new(
+        cli.self_healing,
+        Duration::from_secs(60),
+        3,
+        restart_sender,
+        cli.port,
+    );
     resource_monitor.start_monitoring(Duration::from_secs(10));
 
     let db = Arc::new(
@@ -349,24 +354,6 @@ async fn main() -> anyhow::Result<()> {
         server.start(devices_status, api_plugin).await.unwrap();
     });
 
-    #[cfg(feature = "pipes")]
-    if !cli.pipe.is_empty() {
-        use tokio::process::Command;
-        // ! HACK until we have clean way to store the bin
-        let status = Command::new("target/release/oryn-pipe-runner")
-            .arg("--pipe")
-            .args(&cli.pipe)
-            .status()
-            .await
-            .expect("Failed to start pipe-runner process");
-
-        if !status.success() {
-            eprintln!("pipe-runner process failed with status: {}", status);
-        }
-
-        return Ok(());
-    }
-
     // Wait for the server to start
     info!("Server started on http://localhost:{}", cli.port);
 
@@ -478,6 +465,27 @@ async fn main() -> anyhow::Result<()> {
             "You are using local processing. All your data stays on your computer.\n"
                 .bright_yellow()
         );
+    }
+
+    #[cfg(feature = "pipes")]
+    if !cli.pipe.is_empty() {
+        use oryn_server::pipe_runner::run_pipe;
+
+        let pipe_future = run_pipe(&cli.pipe[0]);
+        tokio::pin!(pipe_future);
+
+        tokio::select! {
+            result = &mut pipe_future => {
+                if let Err(e) = result {
+                    error!("Error running pipe runner: {}", e);
+                }
+                return Ok(());
+            }
+            _ = tokio::signal::ctrl_c() => {
+                info!("Received Ctrl+C, shutting down...");
+                return Ok(());
+            }
+        }
     }
 
     // Keep the main thread running
