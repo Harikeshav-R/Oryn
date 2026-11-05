@@ -56,6 +56,8 @@ jobs:
           key: ${{ matrix.platform }}-cargo-${{ hashFiles('**/Cargo.lock') }}
 
       - name: Build with Metal feature
+        env:
+          DESTINATION: "brew"
         run: |
           export PKG_CONFIG_PATH="/usr/local/opt/ffmpeg/lib/pkgconfig:$PKG_CONFIG_PATH"
           export PKG_CONFIG_ALLOW_CROSS=1
@@ -77,8 +79,11 @@ jobs:
 
       - name: Create deployment package
         run: |
-          ls -R target/
-          tar -czf oryn-${{ env.VERSION }}-${{ matrix.target }}.tar.gz -C target/${{ matrix.target }}/release oryn
+          mkdir -p oryn-${{ env.VERSION }}-${{ matrix.target }}/bin
+          mkdir -p oryn-${{ env.VERSION }}-${{ matrix.target }}/lib
+          cp target/${{ matrix.target }}/release/oryn oryn-${{ env.VERSION }}-${{ matrix.target }}/bin/
+          cp oryn-vision/lib/liboryn.dylib oryn-${{ env.VERSION }}-${{ matrix.target }}/lib/
+          tar -czf oryn-${{ env.VERSION }}-${{ matrix.target }}.tar.gz -C oryn-${{ env.VERSION }}-${{ matrix.target }} .
 
       - name: Calculate SHA256
         run: |

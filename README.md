@@ -36,7 +36,10 @@
 ---
 
 *Latest News* 🔥
-- [2026/07] **The Windows desktop app is here! [Get it now!](https://oryn.app)** Due to high demand, we will increase price by 080224.
+- [2026/08] We released the pipe store! Create, share, use plugins that get you the most out of your data in less than 30s, even if you are not technical.
+- [2026/08] We released Apple & Windows Native OCR.
+- [2026/08] **The Linux desktop app is here!**.
+- [2026/07] **The Windows desktop app is here! [Get it now!](https://oryn.app)**.
 - [2026/07] 🎁 Oryn won Friends (the AI necklace) hackathon at AGI House (integrations soon)
 - [2026/07] **We just launched the desktop app! [Download now!](https://oryn.app)**
 
