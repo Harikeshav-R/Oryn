@@ -11,7 +11,8 @@ on:
     tags:
       - "v*"
   workflow_dispatch:
-
+permissions:
+  contents: write
 jobs:
   build-macos:
     runs-on: macos-latest
@@ -47,7 +48,7 @@ jobs:
 
       - uses: actions/cache@v3
         with:
-          path: | 
+          path: |
             ~/.cargo/bin/
             ~/.cargo/registry/index/
             ~/.cargo/registry/cache/
@@ -63,13 +64,16 @@ jobs:
       # get the current tag or take latest (in the case of a workflow dispatch)
       - name: Set version
         run: |
-          VERSION=${GITHUB_REF#refs/tags/}
-          if [[ $VERSION != v* ]]; then
-            git fetch --tags
-            VERSION=$(git describe --tags --abbrev=0 2>/dev/null || echo "v0.0.0")
+          if [[ $GITHUB_REF == refs/tags/* ]]; then
+            VERSION=${GITHUB_REF#refs/tags/v}
+          else
+            VERSION=$(git ls-remote --tags --refs --sort="version:refname" | tail -n1 | sed 's/.*\///' | sed 's/^v//')
           fi
-          VERSION=${VERSION#v}
+          if [[ -z "$VERSION" ]]; then
+            VERSION="0.0.0"
+          fi
           echo "VERSION=$VERSION" >> $GITHUB_ENV
+          echo "Set version to: $VERSION"
 
       - name: Create deployment package
         run: |
@@ -83,23 +87,28 @@ jobs:
       - name: Update Homebrew Formula
         run: |
           export VERSION=${{ env.VERSION }}
-          sed 's/version ".*"/version "'$VERSION'"/' Formula/oryn.rb > Formula/oryn.tmp && mv Formula/oryn.tmp Formula/oryn.rb
+          git config user.name "GitHub Actions Bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git remote set-url origin https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git
+          git fetch origin main
+          git checkout -b update-formula-${{ matrix.target }}-${{ github.sha }}
+          git merge origin/main --no-edit
+          sed -i '' 's/version ".*"/version "'$VERSION'"/' Formula/oryn.rb
           if [ "${{ matrix.target }}" = "x86_64-apple-darwin" ]; then
-            sed 's/sha256 ".*" # x86_64/sha256 "'${{ env.MAC_SHA256_x86_64-apple-darwin }}'" # x86_64/' Formula/oryn.rb > Formula/oryn.tmp && mv Formula/oryn.tmp Formula/oryn.rb
+            sed -i '' 's/sha256 ".*" # x86_64/sha256 "'${{ env.MAC_SHA256_x86_64-apple-darwin }}'" # x86_64/' Formula/oryn.rb
           else
-            sed 's/sha256 ".*" # arm64/sha256 "'${{ env.MAC_SHA256_aarch64-apple-darwin }}'" # arm64/' Formula/oryn.rb > Formula/oryn.tmp && mv Formula/oryn.tmp Formula/oryn.rb
+            sed -i '' 's/sha256 ".*" # arm64/sha256 "'${{ env.MAC_SHA256_aarch64-apple-darwin }}'" # arm64/' Formula/oryn.rb
           fi
-          sed 's|v[0-9.]*\/oryn-[0-9.]*-${{ matrix.target }}|v'$VERSION'\/oryn-'$VERSION'-${{ matrix.target }}|' Formula/oryn.rb > Formula/oryn.tmp && mv Formula/oryn.tmp Formula/oryn.rb
+          sed -i '' 's|v[0-9.]*\/oryn-[0-9.]*-${{ matrix.target }}|v'$VERSION'\/oryn-'$VERSION'-${{ matrix.target }}|' Formula/oryn.rb
+          git add Formula/oryn.rb
+          git commit -m "chore: update brew to version ${{ env.VERSION }} for ${{ matrix.target }}"
+          git push -u origin update-formula-${{ matrix.target }}-${{ github.sha }}
 
-      - name: Commit and push Homebrew Formula changes
+      - name: Create Pull Request
         env:
           GH_TOKEN: ${{ secrets.PAT }}
         run: |
-          git config user.name github-actions
-          git config user.email github-actions@github.com
-          git add Formula/oryn.rb
-          git commit -m "chore: update brew to version ${{ env.VERSION }} for ${{ matrix.target }}"
-          git push
+          gh pr create --base main --head update-formula-${{ matrix.target }}-${{ github.sha }} --title "Update Homebrew formula for ${{ matrix.target }}" --body "Automated PR to update Homebrew formula for ${{ matrix.target }}"
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v2
@@ -207,42 +216,37 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v2
 
-      - name: Download Artifacts
-        uses: actions/download-artifact@v2
-        with:
-          name: oryn-linux
-
-      - name: Download macOS Artifact Intel
-        uses: actions/download-artifact@v2
-        with:
-          name: oryn-macos-x86_64-apple-darwin
-
-      - name: Download macOS Artifact ARM
-        uses: actions/download-artifact@v2
-        with:
-          name: oryn-macos-aarch64-apple-darwin
-
-      - name: Download Windows Artifact
-        uses: actions/download-artifact@v2
-        with:
-          name: oryn-windows
-
-      - name: Set Version
-        shell: bash
+      # get the current tag or take latest (in the case of a workflow dispatch)
+      - name: Set version
         run: |
-          if [[ $GITHUB_REF_NAME != v* ]]; then
-            VERSION=$(git describe --tags --abbrev=0)
+          if [[ $GITHUB_REF == refs/tags/* ]]; then
+            VERSION=${GITHUB_REF#refs/tags/v}
+          else
+            VERSION=$(git ls-remote --tags --refs --sort="version:refname" | tail -n1 | sed 's/.*\///' | sed 's/^v//')
           fi
-          VERSION=${VERSION#v}
+          if [[ -z "$VERSION" ]]; then
+            VERSION="0.0.0"
+          fi
           echo "VERSION=$VERSION" >> $GITHUB_ENV
-          echo "RELEASE_VERSION=$(echo ${VERSION} | cut -f1 -d-)" >> $GITHUB_ENV
+          echo "Set version to: $VERSION"
+
+      - name: Download macOS Artifacts
+        uses: actions/download-artifact@v2
+        with:
+          path: artifacts
+
+      - name: List artifacts
+        run: ls -R artifacts
 
       - name: Create or update Release
         env:
           GH_TOKEN: ${{ secrets.PAT }}
         run: |
-          gh release create ${{ env.RELEASE_VERSION }} --title ${{ env.RELEASE_VERSION }} --generate-notes
-          gh release upload ${{ env.RELEASE_VERSION }} oryn-linux.tar.gz
-          gh release upload ${{ env.RELEASE_VERSION }} oryn-macos-x86_64-apple-darwin
-          gh release upload ${{ env.RELEASE_VERSION }} oryn-macos-aarch64-apple-darwin
-          gh release upload ${{ env.RELEASE_VERSION }} oryn-windows.zip
+          gh release create ${{ env.VERSION }} --title ${{ env.VERSION }} --generate-notes || true
+          for file in artifacts/oryn-macos-*/oryn-*.tar.gz; do
+            if [ -f "$file" ]; then
+              gh release upload ${{ env.VERSION }} "$file" --clobber
+            else
+              echo "Warning: $file not found"
+            fi
+          done
