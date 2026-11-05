@@ -3,7 +3,8 @@ members = [
     "oryn-core",
     "oryn-vision",
     "oryn-audio",
-    "oryn-server", "oryn-integrations",
+    "oryn-server", 
+    "oryn-integrations",
 
 ]
 exclude = [
@@ -14,7 +15,7 @@ resolver = "2"
 
 
 [workspace.package]
-version = "0.1.0"
+version = "0.1.48"
 authors = ["Harikeshav-R <r.harikeshav@gmail.com>"]
 description = ""
 repository = "https://github.com/Harikeshav-R/oryn"
@@ -32,6 +33,7 @@ tracing-subscriber = "0.3.18"
 tokio = { version = "1.15", features = ["full", "tracing"] }
 hf-hub = "0.3.0"
 crossbeam = "0.8.4"
+image = "0.25"
 
 # dev
 criterion = { version = "0.5.1", features = ["async_tokio"] }

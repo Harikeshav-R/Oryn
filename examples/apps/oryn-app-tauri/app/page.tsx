@@ -20,7 +20,7 @@ import { checkForAppUpdates } from "@/components/updater";
 
 export default function Home() {
   const { settings } = useSettings();
-  console.log("settings", settings);
+  // console.log("settings", settings);
 
   useEffect(() => {
     checkForAppUpdates();
@@ -56,9 +56,9 @@ export default function Home() {
             <CardHeader>
               <CardTitle>Welcome to Oryn</CardTitle>
               <CardDescription>
-                Oryn should be recording your screen and microphone 24/7
-                now. Please set your AI provider settings to ask questions about
-                your data.
+                Make sure to run oryn CLI first (check status above).
+                Also, please, set your AI provider settings to ask questions
+                about your data.
               </CardDescription>
             </CardHeader>
             <CardContent>

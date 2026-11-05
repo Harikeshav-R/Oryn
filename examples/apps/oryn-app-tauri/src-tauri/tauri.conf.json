@@ -7,15 +7,14 @@
     "devUrl": "http://localhost:3000"
   },
   "bundle": {
+    "createUpdaterArtifacts": true,
     "active": true,
     "category": "DeveloperTool",
     "copyright": "",
     "targets": [
-      "nsis",
-      "deb",
-      "rpm",
       "dmg",
-      "app"
+      "appimage",
+      "nsis"
     ],
     "externalBin": [],
     "icon": [
@@ -61,7 +60,6 @@
   "identifier": "oryn.app",
   "plugins": {
     "updater": {
-      "createUpdaterArtifacts": true,
       "active": true,
       "dialog": true,
       "endpoints": [
@@ -90,7 +88,7 @@
           "tauri://localhost",
           "http://tauri.localhost"
         ],
-        "media-src": "'self' mediadevices:",
+        "media-src": "'self' mediadevices: asset: http://asset.localhost file:",
         "img-src": "'self' asset: http://asset.localhost blob: data: https://*.githubusercontent.com https://*.github.com https://github.com https://*.s3.amazonaws.com",
         "style-src": "'unsafe-inline' 'self' https://fonts.googleapis.com"
       }

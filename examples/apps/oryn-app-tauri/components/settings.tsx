@@ -1,3 +1,4 @@
+"use client";
 import React, { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -24,11 +25,13 @@ import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { invoke } from "@tauri-apps/api/core";
 import { spinner } from "./spinner";
+import { platform } from "@tauri-apps/plugin-os";
 
 export function Settings({ className }: { className?: string }) {
   const { settings, updateSettings } = useSettings();
   const [localSettings, setLocalSettings] = React.useState(settings);
   const [isLoading, setIsLoading] = React.useState(false);
+  const [currentPlatform, setCurrentPlatform] = React.useState<string>("");
 
   const handleApiKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalSettings({ ...localSettings, openaiApiKey: e.target.value });
@@ -41,53 +44,9 @@ export function Settings({ className }: { className?: string }) {
     updateSettings({ ...localSettings, useOllama: checked });
   };
 
-  const handleCloudAudioToggle = async (checked: boolean) => {
-    if (isLoading) return;
-    setIsLoading(true);
-    try {
-      setLocalSettings({ ...localSettings, useCloudAudio: checked });
-      await updateSettings({ ...localSettings, useCloudAudio: checked });
-      // Restart oryn with new settings
-      await restartOryn();
-      // user feedback
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    } catch (error) {
-      console.error("Failed to update cloud audio setting:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const handleCloudOCRToggle = async (checked: boolean) => {
-    if (isLoading) return;
-    setIsLoading(true);
-    try {
-      setLocalSettings({ ...localSettings, useCloudOcr: checked });
-      await updateSettings({ ...localSettings, useCloudOcr: checked });
-      // Restart oryn with new settings
-      await restartOryn();
-      // user feedback
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-    } catch (error) {
-      console.error("Failed to update cloud OCR setting:", error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const restartOryn = async () => {
-    try {
-      await invoke("kill_all_sreenpipes");
-      // sleep 1s
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      await invoke("spawn_oryn");
-    } catch (error) {
-      console.error("Failed to restart oryn:", error);
-    }
-  };
-
   React.useEffect(() => {
     setLocalSettings(settings);
+    setCurrentPlatform(platform());
   }, [settings]);
 
   return (
@@ -211,9 +170,9 @@ export function Settings({ className }: { className?: string }) {
                       ),
                     }}
                   >
-                    You need to [install Ollama](https://ollama.com/) and run
-                    `ollama run llama3.1` first. Currently only supports Llama
-                    3.1.
+                    {currentPlatform === "windows"
+                      ? "You need to [install Ollama](https://ollama.com/) and run `set OLLAMA_ORIGINS=* && ollama run llama3.1` first. Currently only supports Llama 3.1"
+                      : "You need to [install Ollama](https://ollama.com/) and run `ollama run llama3.1` first. Currently only supports Llama 3.1"}
                   </MemoizedReactMarkdown>
                 </div>
               </div>

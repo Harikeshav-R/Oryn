@@ -171,7 +171,7 @@ async fn record_video(
                             frame_id.to_string(),
                             frame.text.clone(),
                             uid, // Pass the UID to the function
-                        ) {
+                        ).await {
                             error!("Failed to send screen data to friend wearable: {}", e);
                         } else {
                             debug!("Sent screen data to friend wearable for frame {}", frame_id);
@@ -188,7 +188,6 @@ async fn record_video(
         tokio::time::sleep(Duration::from_secs_f64(1.0 / fps)).await;
     }
 
-    video_capture.stop().await;
     Ok(())
 }
 
@@ -333,7 +332,7 @@ async fn process_audio_result(
     }
     let transcription = result.transcription.unwrap();
 
-    info!("Inserting audio chunk: {:?}", transcription);
+    info!("Inserting audio chunk: {:?}", result.input.path);
     match db.insert_audio_chunk(&result.input.path).await {
         Ok(audio_chunk_id) => {
             // if audio text is empty skip transcription insertion
@@ -362,7 +361,7 @@ async fn process_audio_result(
                         audio_chunk_id.to_string(),
                         transcription.clone(),
                         uid, // Pass the UID to the function
-                    ) {
+                    ).await {
                         error!("Failed to send data to friend wearable: {}", e);
                     } else {
                         debug!(

@@ -185,7 +185,10 @@ cargo build --release --features cuda # remove "--features cuda" if you do not h
 <details>
   <summary>Linux</summary>
 
-  1. Install dependencies:
+<details>
+  <summary>Option I: Install from source</summary>
+
+1. Install dependencies:
 
 ```bash
 sudo apt-get update
@@ -195,14 +198,14 @@ sudo apt-get install -y libavformat-dev libavfilter-dev libavdevice-dev ffmpeg l
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 ```
 
-  2. Clone the repo:
+2. Clone the repo:
 
 ```bash
 git clone https://github.com/Harikeshav-R/oryn
 cd oryn
 ```
 
-  3. Run the API:
+3. Build and run:
 
 ```bash
 cargo build --release --features cuda # remove "--features cuda" if you do not have a NVIDIA GPU
@@ -212,6 +215,41 @@ cargo build --release --features cuda # remove "--features cuda" if you do not h
 ```
 
 </details>
+
+<details>
+  <summary>Option II: Install through Nix</summary>
+
+Choose one of the following methods:
+
+a. Using `nix-env`:
+```bash
+nix-env -iA nixpkgs.oryn
+```
+
+b. In your `configuration.nix` (for NixOS users):
+Add the following to your `configuration.nix`:
+```nix
+environment.systemPackages = with pkgs; [
+  oryn
+];
+```
+Then rebuild your system with `sudo nixos-rebuild switch`.
+
+c. In a Nix shell:
+```bash
+nix-shell -p oryn
+```
+
+d. Using `nix run` (for ad-hoc usage):
+```bash
+nix run nixpkgs#oryn
+```
+
+Note: Make sure you're using a recent version of nixpkgs that includes the oryn package.
+
+</details>
+</details>
+
 <br><br>
 </details>
 
@@ -415,7 +453,12 @@ Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
     - [ ] Keyboard
     - [ ] Browser
     - [ ] Pipe Store (a list of "pipes" you can build, share & easily install to get more value out of your screen & mic data without effort)
-- [x] screenshots + OCR (different options for OCR engines, we're flexible)
+- [x] screenshots + OCR with different engines to optimise privacy, quality, or energy consumption
+  - [x] tesseract
+  - [x] Windows native OCR
+  - [x] Apple native OCR
+  - [x] unstructured.io
+  - [ ] oryn screen/audio specialised LLM
 - [x] audio + STT (works with multi input devices, like your iPhone + mac mic, many STT engines)
   - [x] Linux, MacOS, Windows input
   - [x] Linux output

@@ -8,25 +8,18 @@ use std::{
     time::{Duration, Instant},
 };
 use strsim::levenshtein;
-use tokio::sync::{
-    mpsc::{Receiver, Sender},
-    Mutex,
-}; // Corrected import for Mutex
+use tokio::sync::{mpsc::Sender, Mutex}; // Corrected import for Mutex
 use xcap::{Monitor, Window};
 
 #[cfg(target_os = "windows")]
 use crate::utils::perform_ocr_windows;
 use crate::utils::OcrEngine;
 use crate::utils::{
-    capture_screenshot, compare_with_previous_image, perform_ocr_cloud, perform_ocr_tesseract,
+    capture_screenshot, compare_with_previous_image, perform_ocr_tesseract,
     save_text_files,
 };
 use rusty_tesseract::{Data, DataOutput}; // Add this import
-pub enum ControlMessage {
-    Pause,
-    Resume,
-    Stop,
-}
+use oryn_integrations::unstructured_ocr::perform_ocr_cloud;
 
 pub struct DataOutputWrapper {
     pub data_output: rusty_tesseract::tesseract::output_data::DataOutput,
@@ -102,15 +95,17 @@ pub struct OcrTaskData {
     pub result_tx: Sender<CaptureResult>,
 }
 
+pub async fn get_monitor() -> Monitor {
+    Monitor::all().unwrap().first().unwrap().clone()
+}
+
 pub async fn continuous_capture(
-    _control_rx: &mut Receiver<ControlMessage>,
     result_tx: Sender<CaptureResult>,
     interval: Duration,
     save_text_files_flag: bool,
     ocr_engine: Arc<OcrEngine>,
+    monitor: Monitor,
 ) {
-    let monitor = Monitor::all().unwrap().first().unwrap().clone(); // Simplified monitor retrieval
-
     debug!("continuous_capture: Starting using monitor: {:?}", monitor);
     let previous_text_json = Arc::new(Mutex::new(None));
     let ocr_task_running = Arc::new(AtomicBool::new(false));
@@ -130,6 +125,22 @@ pub async fn continuous_capture(
             &mut max_avg_value,
         )
         .await;
+
+        // Account for situation when there is no previous image
+        let current_average = if previous_image.is_none() {
+            1.0 // Default value to ensure the frame is processed
+        } else {
+            current_average
+        };
+
+        // Skip the frame if the current average difference is less than 0.006
+        if current_average < 0.006 {
+            debug!("Skipping frame {} due to low average difference: {:.3}", frame_counter, current_average);
+            frame_counter += 1;
+            tokio::time::sleep(interval).await;
+            continue;
+        }
+
         if current_average > max_avg_value {
             max_average = Some(MaxAverageFrame {
                 image: Arc::new(image.clone()),
@@ -182,6 +193,7 @@ pub async fn continuous_capture(
                     ocr_task_running_clone.store(false, Ordering::SeqCst);
                 });
 
+                frame_counter = 0; // Reset frame_counter after OCR task is processed
                 // Reset max_average and max_avg_value after spawning the OCR task
                 max_avg_value = 0.0;
             }

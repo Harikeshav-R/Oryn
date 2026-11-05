@@ -78,7 +78,7 @@ const HealthStatus = ({ className }: { className?: string }) => {
   const getDebuggingCommands = (os: string | null) => {
     const cliInstructions =
       os === "windows"
-        ? "# 1. Open Command Prompt (search for &apos;cmd&apos; in the Start menu)\n# 2. Navigate to: %APPDATA%\\oryn\\\n#    Type: cd %APPDATA%\\oryn\n"
+        ? "# 1. Open Command Prompt as admin (search for 'cmd' in the Start menu, right click, 'Run as admin')\n# 2. Navigate to: %LOCALAPPDATA%\\oryn\\\n#    Type: cd %LOCALAPPDATA%\\oryn\n"
         : os === "macos"
         ? "# 1. Open Terminal app\n# 2. Navigate to: /Applications/oryn.app/Contents/MacOS/\n#    Type: cd /Applications/oryn.app/Contents/MacOS/\n"
         : "# 1. Open Terminal\n# 2. Navigate to the Oryn installation directory\n";
@@ -92,7 +92,7 @@ ${cliInstructions}
 
     const dataDir =
       os === "windows"
-        ? "%APPDATA%\\oryn"
+        ? "%LOCALAPPDATA%\\oryn"
         : os === "macos"
         ? "$HOME/Library/Application\\ Support/oryn"
         : "$HOME/.config/oryn";
@@ -106,16 +106,16 @@ ${cliInstructions}
       return (
         baseCommand +
         `# Stream the log (depending how you set the data-dir):
-Get-Content -Wait $env:APPDATA\\oryn\\oryn.log
+type %LOCALAPPDATA%\\oryn\\oryn.log
 
 # Scroll the logs:
-Get-Content $env:APPDATA\\oryn\\oryn.log | more
+more %LOCALAPPDATA%\\oryn\\oryn.log
 
 # View last 10 frames:
-sqlite3 $env:APPDATA\\oryn\\db.sqlite "SELECT * FROM frames ORDER BY timestamp DESC LIMIT 10;"
+sqlite3 %LOCALAPPDATA%\\oryn\\db.sqlite "SELECT * FROM frames ORDER BY timestamp DESC LIMIT 10;"
 
 # View last 10 audio transcriptions:
-sqlite3 $env:APPDATA\\oryn\\db.sqlite "SELECT * FROM audio_transcriptions ORDER BY timestamp DESC LIMIT 10;"`
+sqlite3 %LOCALAPPDATA%\\oryn\\db.sqlite "SELECT * FROM audio_transcriptions ORDER BY timestamp DESC LIMIT 10;"`
       );
     } else if (os === "macos") {
       return (
