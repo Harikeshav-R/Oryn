@@ -3,17 +3,58 @@
 
 ## Troubleshooting / Product FAQ
 
+Any other issue? [Will solve your problem in less than 15 min](https://cal.com/Harikeshav-R/oryn) or [mail me](mailto:louis@oryn.app)
 
 
-<details>
+  <details>
+
+  <summary>WindowsCoreError HRESULT</summary>
+
+  Sometimes this happen when computer goes to sleep for long. Just restart. We're going to make it fix itself automatically soon.
+
+  </details>
   
-<summary>Windows Defender SmartScreen</summary>
+  <details>
+
+  <summary>Permission error in Windows</summary>
+
+  If you run into this error in your CMD terminal using CLI you should run the terminal as administrator (right click on the icon)
+  
+  </details>
+  
+  <details>
+
+  <summary>`TESSDATA_PREFIX` error</summary>
+
+  This can happen on Windows. 
+  
+  - Type "environment" in the search bar of Windows, and click environment variables.
+  - Click "new" (the first one).
+  - The key will be `TESSDATA_PREFIX` and the value will be the path you installed oryn (default is `C:\Users\<your username>\AppData\Local\oryn`)
+
+  You can also try our experimental Windows OCR engine by adding `--ocr-engine windows-native` which sould solve the above problem too
+
+  </details>
+
+  <details>
+
+  <summary>Windows Defender</summary>
+
+  Windows can sometimes delete oryn app, detected as a virus, this is obviously not a virus, and the code is here, open, you can check.
+
+  You can solve this by going to your Defender settings and classify oryn as authorized.
+
+  </details>
+
+  <details>
+
+  <summary>Windows Defender SmartScreen</summary>
 
   Windows will ask you this because we didn't sign the app yet. Be reassured, it's open source and secure, we have nothing to hide, press run anyway:
 
   ![image](https://github.com/user-attachments/assets/8e43d2e4-e178-4d3e-8210-712326d59c97)
 
-</details>
+  </details>
 
   <details>
   <summary>I can't install oryn</summary>
@@ -46,7 +87,7 @@
 </details>
 
 <details>
-  <summary>Audio does not work</summary>
+  <summary>MacOS Audio does not work</summary>
   
   Make sure to enable permissions in settings. 
   <img width="827" alt="Screenshot 2026-11-08 at 16 08 51" src="https://github.com/user-attachments/assets/799c0834-8d35-476b-80f8-67f94342b891">
@@ -60,7 +101,7 @@
 </details>
 
 <details>
-  <summary>Screen capture does not work</summary>
+  <summary>MacOS Screen capture does not work</summary>
   
    Make sure to enable permissions in settings. 
   <img width="827" alt="Screenshot 2026-11-08 at 16 08 51" src="https://github.com/user-attachments/assets/799c0834-8d35-476b-80f8-67f94342b891">

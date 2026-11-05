@@ -6,9 +6,12 @@ import { join } from "@tauri-apps/api/path";
 interface Settings {
   openaiApiKey: string;
   useOllama: boolean;
+  ollamaUrl: string;
   isLoading: boolean;
   useCloudAudio: boolean;
   useCloudOcr: boolean;
+  aiModel: string;
+  installedPipes: string[];
 }
 
 let store: Store | null = null;
@@ -17,9 +20,12 @@ export function useSettings() {
   const [settings, setSettings] = useState<Settings>({
     openaiApiKey: "",
     useOllama: false,
+    ollamaUrl: "http://localhost:11434",
     isLoading: true,
     useCloudAudio: false,
     useCloudOcr: false,
+    aiModel: "gpt-4o",
+    installedPipes: [],
   });
 
   useEffect(() => {
@@ -37,13 +43,22 @@ export function useSettings() {
           ((await store!.get("useCloudAudio")) as boolean) ?? false;
         const savedUseCloudOcr =
           ((await store!.get("useCloudOcr")) as boolean) ?? false;
-
+        const savedOllamaUrl =
+          ((await store!.get("ollamaUrl")) as string) ||
+          "http://localhost:11434";
+        const savedAiModel =
+          ((await store!.get("aiModel")) as string) || "gpt-4o";
+        const savedInstalledPipes =
+          ((await store!.get("installedPipes")) as string[]) || [];
         setSettings({
           openaiApiKey: savedKey,
           useOllama: savedUseOllama,
           isLoading: false,
           useCloudAudio: savedUseCloudAudio,
           useCloudOcr: savedUseCloudOcr,
+          ollamaUrl: savedOllamaUrl,
+          aiModel: savedAiModel,
+          installedPipes: savedInstalledPipes,
         });
       } catch (error) {
         console.error("Failed to load settings:", error);
@@ -64,6 +79,9 @@ export function useSettings() {
       await store!.set("useOllama", updatedSettings.useOllama);
       await store!.set("useCloudAudio", updatedSettings.useCloudAudio);
       await store!.set("useCloudOcr", updatedSettings.useCloudOcr);
+      await store!.set("ollamaUrl", updatedSettings.ollamaUrl);
+      await store!.set("aiModel", updatedSettings.aiModel);
+      await store!.set("installedPipes", updatedSettings.installedPipes);
       await store!.save();
       setSettings(updatedSettings);
     } catch (error) {

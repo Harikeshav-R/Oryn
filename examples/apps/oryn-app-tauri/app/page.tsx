@@ -17,6 +17,7 @@ import NotificationHandler from "@/components/notification-handler";
 import OrynInstanceChecker from "@/components/oryn-instance-checker";
 import Header from "@/components/header";
 import { checkForAppUpdates } from "@/components/updater";
+import UpdateNotification from "@/components/update-notification";
 
 export default function Home() {
   const { settings } = useSettings();
@@ -29,6 +30,7 @@ export default function Home() {
   return (
     <main className="flex min-h-screen flex-col items-center p-8">
       <NotificationHandler />
+      {/* <UpdateNotification checkIntervalHours={3} /> */}
       {/* <OrynInstanceChecker /> */}
       <Header />
       {settings.isLoading ? (
@@ -49,12 +51,13 @@ export default function Home() {
         <ChatList
           apiKey={settings.openaiApiKey}
           useOllama={settings.useOllama}
+          ollamaUrl={settings.ollamaUrl}
         />
       ) : (
         <div className="flex flex-col items-center justify-center h-[calc(60vh-200px)]">
           <Card className="w-[350px]">
             <CardHeader>
-              <CardTitle>Welcome to Oryn</CardTitle>
+              <CardTitle>Welcome to Oryn playground</CardTitle>
               <CardDescription>
                 Make sure to run oryn CLI first (check status above).
                 Also, please, set your AI provider settings to ask questions

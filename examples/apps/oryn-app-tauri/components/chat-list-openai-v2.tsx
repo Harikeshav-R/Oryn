@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { ChatMessage } from "./chat-message-v2";
 import { Message, generateText, nanoid, streamText, tool } from "ai";
 import { createOpenAI, openai } from "@ai-sdk/openai";
-import { ollama } from "ollama-ai-provider-fix"; // ! HACK TEMPORARY
+import { createOllama, ollama } from "ollama-ai-provider"; // ! HACK TEMPORARY
 
 import { IconOpenAI } from "./ui/icons";
 import { spinner } from "./spinner";
@@ -113,14 +113,17 @@ async function generateTextWithRetry(
 export function ChatList({
   apiKey,
   useOllama,
+  ollamaUrl,
 }: {
   apiKey: string;
   useOllama: boolean;
+  ollamaUrl: string;
 }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const { settings } = useSettings();
 
   const { messagesRef, scrollRef, visibilityRef, isAtBottom, scrollToBottom } =
     useScrollAnchor();
@@ -136,21 +139,24 @@ export function ChatList({
     setInputMessage("");
 
     try {
+      const baseUrl = ollamaUrl.includes("/api")
+        ? ollamaUrl
+        : ollamaUrl + "/api";
       const provider = useOllama
-        ? ollama
+        ? createOllama({ baseURL: baseUrl })
         : createOpenAI({
             apiKey: apiKey,
           });
 
-      const model = useOllama ? "llama3.1" : "gpt-4o";
+      const model = settings.aiModel;
 
       // Test Ollama connection
       if (useOllama) {
         try {
-          await fetch("http://localhost:11434/api/tags");
+          await fetch(`${ollamaUrl}/api/tags`);
         } catch (error) {
           console.log("error", error);
-          throw new Error("Cannot reach local Ollama instance");
+          throw new Error("Cannot reach local Ollama instance at " + ollamaUrl);
         }
       }
 
@@ -158,7 +164,7 @@ export function ChatList({
       console.log("model", model);
 
       const text = await generateTextWithRetry({
-        model: useOllama ? ollama(model) : provider(model),
+        model: provider(model),
         tools: {
           query_oryn: {
             description:
@@ -243,7 +249,7 @@ export function ChatList({
 
       const { textStream } = useOllama
         ? await streamText({
-            model: ollama(model),
+            model: provider(model),
             prompt: JSON.stringify([
               {
                 role: "user",
@@ -413,7 +419,7 @@ export function ChatList({
 export function SpinnerMessage() {
   const { settings } = useSettings();
   return (
-    <div className="group relative flex items-start md:-ml-12">
+    <div className="group relative flex items-start ">
       <div className="flex size-[24px] shrink-0 select-none items-center justify-center rounded-md border bg-primary text-primary-foreground shadow-sm">
         {settings.useOllama ? <>🦙</> : <IconOpenAI />}
       </div>
