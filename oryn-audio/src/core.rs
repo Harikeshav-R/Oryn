@@ -23,15 +23,24 @@ async fn get_macos_version() -> Option<f32> {
         .await
         .ok()?;
     let version = String::from_utf8(output.stdout).ok()?;
-    version.trim().parse().ok()
+    version.split('.').next()?.parse().ok()
 }
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum AudioTranscriptionEngine {
-    #[allow(dead_code)]
     Deepgram,
     WhisperTiny,
     WhisperDistilLargeV3,
+}
+
+impl fmt::Display for AudioTranscriptionEngine {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            AudioTranscriptionEngine::Deepgram => write!(f, "Deepgram"),
+            AudioTranscriptionEngine::WhisperTiny => write!(f, "WhisperTiny"),
+            AudioTranscriptionEngine::WhisperDistilLargeV3 => write!(f, "WhisperLarge"),
+        }
+    }
 }
 
 impl Default for AudioTranscriptionEngine {
@@ -54,8 +63,8 @@ pub enum DeviceType {
 
 #[derive(Clone, Eq, PartialEq, Hash, Serialize)]
 pub struct AudioDevice {
-    name: String,
-    device_type: DeviceType,
+    pub name: String,
+    pub device_type: DeviceType,
 }
 
 impl AudioDevice {
@@ -117,6 +126,8 @@ async fn get_device_and_config(
 
     info!("device: {:?}", audio_device.to_string());
 
+    let is_output_device = audio_device.device_type == DeviceType::Output;
+
     let audio_device = if audio_device.to_string() == "default" {
         match audio_device.device_type {
             DeviceType::Input => host.default_input_device(),
@@ -161,7 +172,11 @@ async fn get_device_and_config(
     }
     .ok_or_else(|| anyhow!("Audio device not found"))?;
 
-    let config = audio_device.default_input_config()?;
+    let mut config = audio_device.default_input_config()?;
+    // if output device and windows, using output config
+    if cfg!(target_os = "windows") && is_output_device {
+        config = audio_device.default_output_config()?;
+    }
     Ok((audio_device, config))
 }
 
@@ -272,9 +287,47 @@ pub async fn record_and_transcribe(
     let output_path_clone = Arc::new(output_path);
     let output_path_clone_2 = Arc::clone(&output_path_clone);
 
+    // Define the error callback function
+    let error_callback = move |err: StreamError| {
+        error!("An error occurred on the audio stream: {}", err);
+        if err.to_string().contains("device is no longer valid") {
+            warn!("Audio device disconnected. Stopping recording.");
+            is_running_clone_2.store(false, Ordering::Relaxed);
+        }
+    };
     // Spawn a thread to handle the non-Send stream
     thread::spawn(move || {
         let stream = match config.sample_format() {
+            cpal::SampleFormat::I8 => cpal_audio_device.build_input_stream(
+                &config.into(),
+                move |data: &[i8], _: &_| {
+                    if is_running_clone_3.load(Ordering::Relaxed) {
+                        let _ = tx.blocking_send(bytemuck::cast_slice(data).to_vec());
+                    }
+                },
+                error_callback,
+                None,
+            ),
+            cpal::SampleFormat::I16 => cpal_audio_device.build_input_stream(
+                &config.into(),
+                move |data: &[i16], _: &_| {
+                    if is_running_clone_3.load(Ordering::Relaxed) {
+                        let _ = tx.blocking_send(bytemuck::cast_slice(data).to_vec());
+                    }
+                },
+                error_callback,
+                None,
+            ),
+            cpal::SampleFormat::I32 => cpal_audio_device.build_input_stream(
+                &config.into(),
+                move |data: &[i32], _: &_| {
+                    if is_running_clone_3.load(Ordering::Relaxed) {
+                        let _ = tx.blocking_send(bytemuck::cast_slice(data).to_vec());
+                    }
+                },
+                error_callback,
+                None,
+            ),
             cpal::SampleFormat::F32 => cpal_audio_device.build_input_stream(
                 &config.into(),
                 move |data: &[f32], _: &_| {
@@ -282,16 +335,13 @@ pub async fn record_and_transcribe(
                         let _ = tx.blocking_send(bytemuck::cast_slice(data).to_vec());
                     }
                 },
-                move |err: StreamError| {
-                    error!("An error occurred on the audio stream: {}", err);
-                    if err.to_string().contains("device is no longer valid") {
-                        warn!("Audio device disconnected. Stopping recording.");
-                        is_running_clone_2.store(false, Ordering::Relaxed);
-                    }
-                },
+                error_callback,
                 None,
             ),
-            _ => Err(cpal::BuildStreamError::StreamConfigNotSupported),
+            _ => {
+                error!("Unsupported sample format: {:?}", config.sample_format());
+                return;
+            }
         };
 
         match stream {
