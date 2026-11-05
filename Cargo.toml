@@ -7,7 +7,7 @@ members = [
 
 ]
 exclude = [
-         "examples/apps/oryn-app-tauri/src-tauri",
+    "examples/apps/oryn-app-tauri/src-tauri",
 
 ]
 resolver = "2"

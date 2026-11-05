@@ -1,7 +1,6 @@
 // Prevents additional console window on Windows in release, DO NOT REMOVE!!
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-use dirs::home_dir;
 use log::{debug, error, info, LevelFilter};
 use logs::MultiWriter;
 use tauri::Config;
@@ -107,24 +106,58 @@ async fn spawn_oryn(
 
 fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
     let sidecar = app.shell().sidecar("oryn").unwrap();
-
     // Get the current settings
     let stores = app.state::<StoreCollection<Wry>>();
-    let base_dir = get_base_dir(None).expect("Failed to ensure local data directory");
+    let base_dir = get_base_dir(app, None).expect("Failed to ensure local data directory");
 
     let path = base_dir.join("store.bin");
 
-    let use_cloud_audio = with_store(app.clone(), stores, path, |store| {
+    let use_cloud_audio = with_store(app.clone(), stores.clone(), path.clone(), |store| {
         Ok(store
             .get("useCloudAudio")
             .and_then(|v| v.as_bool())
             .unwrap_or(true)) // Default to true if not set
     })
     .map_err(|e| e.to_string())?;
+    let use_cloud_ocr = with_store(app.clone(), stores, path, |store| {
+        Ok(store
+            .get("useCloudOcr")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true)) // Default to true if not set
+    })
+    .map_err(|e| e.to_string())?;
 
-    let mut args = vec!["--port", "3030", "--debug", "--self-healing"];
-    if !use_cloud_audio {
-        args.push("--cloud-audio-off");
+    let data_dir_str = base_dir.to_string_lossy();
+    let mut args = vec![
+        "--port",
+        "3030",
+        "--debug",
+        // "--self-healing",
+        "--data-dir",
+        &data_dir_str,
+    ];
+    if use_cloud_audio {
+        args.push("--cloud-audio-on");
+    }
+    if use_cloud_ocr {
+        args.push("--cloud-ocr-on");
+    }
+
+    // hardcode TESSDATA_PREFIX for windows
+    if cfg!(windows) {
+        let exe_dir = env::current_exe()
+            .expect("Failed to get current executable path")
+            .parent()
+            .expect("Failed to get parent directory of executable")
+            .to_path_buf();
+        let tessdata_path = exe_dir.join("tessdata");
+        let c = sidecar.env("TESSDATA_PREFIX", tessdata_path).args(&args);
+
+        let (_, child) = c.spawn().map_err(|e| e.to_string())?;
+
+        debug!("Spawned sidecar with args: {:?}", args);
+
+        return Ok(child);
     }
 
     let (_, child) = sidecar.args(&args).spawn().map_err(|e| e.to_string())?;
@@ -134,11 +167,8 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
     Ok(child)
 }
 
-fn get_base_dir(custom_path: Option<String>) -> anyhow::Result<PathBuf> {
-    let default_path = home_dir()
-        .ok_or("Failed to get home directory")
-        .unwrap()
-        .join(".oryn");
+fn get_base_dir(app: &tauri::AppHandle, custom_path: Option<String>) -> anyhow::Result<PathBuf> {
+    let default_path = app.path().local_data_dir().unwrap().join("oryn");
 
     let local_data_dir = custom_path.map(PathBuf::from).unwrap_or(default_path);
 
@@ -160,6 +190,7 @@ async fn main() {
     let sidecar_state = SidecarState(Arc::new(Mutex::new(None)));
 
     let app = tauri::Builder::default()
+        .plugin(tauri_plugin_os::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::new().build())
@@ -203,8 +234,10 @@ async fn main() {
             );
             // Disable autostart
             // let _ = autostart_manager.disable();
+            let app_handle = app.handle().clone();
 
-            let base_dir = get_base_dir(None).expect("Failed to ensure local data directory");
+            let base_dir =
+                get_base_dir(&app_handle, None).expect("Failed to ensure local data directory");
             let port = 3030;
 
             app.manage(port);

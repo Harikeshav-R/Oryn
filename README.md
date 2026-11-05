@@ -98,9 +98,13 @@ if you want to run oryn in debug mode to show more logs in terminal:
 ```bash
 oryn --debug
 ```
-by default oryn is using deepgram nova-t text-to-audio model via cloud api. To use whisper-tiny that runs locally you should add this flag:
+by default oryn is using whisper-tiny that runs LOCALLY to get better quality or lower compute you can use cloud model (we use Deepgram) via cloud api:
 ```bash
-oryn --cloud-audio-off
+oryn --cloud-audio-on 
+```
+by default oryn is using a local model for screen capture OCR processing to use the cloud (through unstructured.io) for better performance use this flag:
+```bash
+oryn --cloud-ocr-on
 ```
 
 you can combine multiple flags if needed
@@ -383,11 +387,7 @@ https://github.com/user-attachments/assets/edb503d4-6531-4527-9b05-0397fd8b5976
   - Monitor and log system activities for audit purposes
   - Detect potential security threats based on screen content
 
-## Example vercel/ai-chatbot that query oryn autonomously
-
-Check this example of oryn which is a chatbot that make requests to your data to answer your questions
-
-https://github.com/Harikeshav-R/oryn/assets/25003283/6a0d16f6-15fa-4b02-b3fe-f34479fdc45e
+[**Check other examples**](https://github.com/Harikeshav-R/oryn/tree/main/examples/typescript)
 
 ## Status 
 

@@ -58,30 +58,8 @@
     ]
   },
   "productName": "oryn",
-  "identifier": "com.oryn.app",
+  "identifier": "oryn.app",
   "plugins": {
-    "fs": {
-      "readFile": true,
-      "writeFile": true,
-      "readDir": true,
-      "copyFile": true,
-      "createDir": true,
-      "removeDir": true,
-      "removeFile": true,
-      "renameFile": true,
-      "exists": true,
-      "watch": true,
-      "readTextFile": true,
-      "scope": [
-        "$APPDATA/*",
-        "$APPCONFIG/*",
-        "$RESOURCE/*",
-        "$RESOURCE/.oryn/*",
-        "$HOME/*",
-        "$HOME/.oryn/*",
-        "$APP/*"
-      ]
-    },
     "updater": {
       "active": true,
       "dialog": true,
@@ -108,7 +86,8 @@
         "connect-src": "ipc: http://ipc.localhost https://api.openai.com http://localhost:3030 http://127.0.0.1:11434 http://localhost:11434 https://api.github.com https://github.com https://*.githubusercontent.com https://*.github.com",
         "font-src": [
           "https://fonts.gstatic.com",
-          "tauri://localhost"
+          "tauri://localhost",
+          "http://tauri.localhost"
         ],
         "media-src": "'self' mediadevices:",
         "img-src": "'self' asset: http://asset.localhost blob: data: https://*.githubusercontent.com https://*.github.com https://github.com https://*.s3.amazonaws.com",

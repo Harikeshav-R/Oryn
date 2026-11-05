@@ -7,9 +7,9 @@
 name: Release App
 
 on:
-  push:
-    tags:
-      - "v*"
+  # push:
+  #   tags:
+  #     - "v*"
   workflow_dispatch:
 
 jobs:
@@ -176,8 +176,9 @@ jobs:
           api-key: ${{ secrets.CN_API_KEY }}
           path: ./examples/apps/oryn-app-tauri/src-tauri
 
-      - name: Publish CrabNebula Cloud Release
-        uses: crabnebula-dev/cloud-release@v0.1.0
-        with:
-          command: release publish ${{ secrets.CN_APP_SLUG }} --framework tauri
-          api-key: ${{ secrets.CN_API_KEY }}
+      # - name: Publish CrabNebula Cloud Release
+      #   uses: crabnebula-dev/cloud-release@v0.1.0
+      #   with:
+      #     command: release publish ${{ secrets.CN_APP_SLUG }} --framework tauri
+      #     api-key: ${{ secrets.CN_API_KEY }}
+      # basically wait for macos manual add sset 
