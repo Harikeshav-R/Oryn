@@ -1,31 +1,31 @@
 class Oryn < Formula
-    desc "Library to build personalized AI powered by what you've seen, said, or heard."
-    homepage "https://github.com/Harikeshav-R/oryn"
-    url "https://github.com/Harikeshav-R/oryn/releases/download/v0.1.51/oryn-0.1.51-aarch64-apple-darwin.tar.gz"
-    version "0.1.51"
+  desc "Library to build personalized AI powered by what you've seen, said, or heard."
+  homepage "https://github.com/Harikeshav-R/oryn"
+  url "https://github.com/Harikeshav-R/oryn/releases/download/v0.1.49/oryn-0.1.49-aarch64-apple-darwin.tar.gz"
+  version "0.1.56"
 
-    on_macos do
-      if Hardware::CPU.arm?
-        url "https://github.com/Harikeshav-R/oryn/releases/download/v#{version}/oryn-#{version}-aarch64-apple-darwin.tar.gz"
-        sha256 "cb61fde8e430dd476ce971a106f4e97a7a066c1b58d172de19a8f0bbffbca358" # arm64
-      else
-        url "https://github.com/Harikeshav-R/oryn/releases/download/v#{version}/oryn-#{version}-x86_64-apple-darwin.tar.gz"
-        sha256 "76eb00c7bbbf4c397072534df8c2602df1177657688885f9f4df72054f46b56e" # x86_64
-      end
-    end
-    
-    depends_on "ffmpeg"
-    depends_on "tesseract"
-  
-    def install
-      bin.install "oryn"
-      lib.install "liboryn.dylib"
-    end
-  
-    test do
-      system "#{bin}/oryn", "-h"
+  on_macos do
+    if Hardware::CPU.arm?
+      url "https://github.com/Harikeshav-R/oryn/releases/download/v#{version}/oryn-#{version}-aarch64-apple-darwin.tar.gz"
+      sha256 "ba52b189602438147185e4181377cfbe7da7a61fede666c3a009c0eb3a9d6fbc" # arm64
+    else
+      url "https://github.com/Harikeshav-R/oryn/releases/download/v#{version}/oryn-#{version}-x86_64-apple-darwin.tar.gz"
+      sha256 "c297dfc3be694c71879da391d57b97f16e2b087f1c76bb40f251c1ed1f713a9e" # x86_64
     end
   end
+  
+  depends_on "ffmpeg"
+  depends_on "tesseract"
+
+  def install
+    bin.install Dir["bin/*"]
+    lib.install Dir["lib/*"]
+  end
+
+  test do
+    system "#{bin}/oryn", "-h"
+  end
+end
 
 # push stuff
 # VERSION=0.1.35
@@ -67,4 +67,3 @@ git push
 # brew install oryn
 
 # todo automate this in the future, not urgent for now ..
-

@@ -2,6 +2,8 @@ import CoreGraphics
 import Foundation
 import Vision
 
+// ! TODO long term we should use core_foundation or objc crate to be 100% rust
+
 @_cdecl("perform_ocr")
 public func performOCR(imageData: UnsafePointer<UInt8>, length: Int, width: Int, height: Int)
   -> UnsafeMutablePointer<CChar>? {
@@ -82,13 +84,12 @@ public func performOCR(imageData: UnsafePointer<UInt8>, length: Int, width: Int,
 }
 
 // # Compile for x86_64
-// swiftc -emit-library -target x86_64-apple-macosx10.15 -o liboryn_x86_64.dylib oryn-vision/src/ocr.swift
+// swiftc -emit-library -target x86_64-apple-macosx10.15 -o oryn-vision/lib/liboryn_x86_64.dylib oryn-vision/src/ocr.swift
 
 // # Compile for arm64 (aarch64)
-// swiftc -emit-library -target arm64-apple-macosx11.0 -o liboryn_arm64.dylib oryn-vision/src/ocr.swift
+// swiftc -emit-library -target arm64-apple-macosx11.0 -o oryn-vision/lib/liboryn_arm64.dylib oryn-vision/src/ocr.swift
 
 // # Combine into a universal binary
-// lipo -create liboryn_x86_64.dylib liboryn_arm64.dylib -output oryn-vision/lib/liboryn.dylib
+// lipo -create oryn-vision/lib/liboryn_x86_64.dylib oryn-vision/lib/liboryn_arm64.dylib -output oryn-vision/lib/liboryn.dylib
 
-// rm liboryn_x86_64.dylib liboryn_arm64.dylib
 

@@ -28,5 +28,5 @@ text_json/
 examples/typescript/vercel-ai-chatbot/package-lock.json
 
 # Unignore
-!oryn-vision/lib/liboryn.dylib
+!oryn-vision/lib/liboryn*.dylib
 
