@@ -64,18 +64,14 @@ Struggle to get it running? [I'll install it with you in a 15 min call.](https:/
   <summary>MacOS</summary>
 
 <details>
-  <summary>Option I: Library</summary>
+  <summary>Option I: brew</summary>
 
-⚠️ You need to build from source if you have an Intel mac
-
-1. Navigate to the folder where you want the data to be stored
-
-2. Install library
+1. Install CLI
 ```bash
 brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn.git
 brew install oryn
 ```
-3. Run it:
+2. Run it:
 ```bash
 oryn 
 ```
@@ -119,6 +115,12 @@ This runs a local SQLite DB + an API + screenshot, ocr, mic, stt, mp4 encoding
 cd oryn # enter cloned repo
 ```
 
+If you haven't built xcode projects before you have to sign xcode apple agreement by running this command
+```bash
+sudo xcodebuild -license
+```
+
+Build the project, takes 5-10 minutes depending on your hardware
 ```bash
 cargo build --release --features metal
 ```
@@ -203,6 +205,8 @@ cargo build --release --features cuda # remove "--features cuda" if you do not h
 </details>
 <br><br>
 </details>
+
+By default the data is stored in `$HOME/.oryn` (`C:\AppData\Users\<user>\.oryn` on Windows) you can change using `--data-dir <mydir>`
 
 <details>
   <summary>run example vercel/ai chatbot web interface</summary>

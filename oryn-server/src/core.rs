@@ -8,6 +8,7 @@ use oryn_audio::{
     TranscriptionResult,
 };
 use std::collections::HashMap;
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -108,6 +109,7 @@ async fn record_video(
             if let Err(e) = db_chunk_callback.insert_video_chunk(&file_path).await {
                 error!("Failed to insert new video chunk: {}", e);
             }
+            debug!("record_video: Inserted new video chunk: {}", file_path);
         });
     };
     // debug!("record_video: video_capture");
@@ -173,7 +175,7 @@ async fn record_audio(
     loop {
         // Non-blocking check for new device controls
         while let Some((audio_device, device_control)) = audio_devices_control.pop() {
-            info!("Received audio device: {}", &audio_device);
+            debug!("Received audio device: {}", &audio_device);
             let device_id = audio_device.to_string();
 
             if !device_control.is_running {
@@ -194,7 +196,7 @@ async fn record_audio(
             let handle = tokio::spawn(async move {
                 let audio_device_clone = Arc::clone(&audio_device);
                 let device_control_clone = Arc::clone(&device_control);
-                info!(
+                debug!(
                     "Starting audio capture thread for device: {}",
                     &audio_device
                 );
@@ -202,7 +204,7 @@ async fn record_audio(
                 let mut iteration = 0;
                 loop {
                     iteration += 1;
-                    info!(
+                    debug!(
                         "Starting iteration {} for device {}",
                         iteration, audio_device_clone
                     );
@@ -214,11 +216,12 @@ async fn record_audio(
                     let device_control_clone = device_control_clone.clone();
 
                     let new_file_name = Utc::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-                    let file_path = format!(
-                        "{}/{}_{}.mp4",
-                        output_path_clone, audio_device_clone, new_file_name
-                    );
-                    info!(
+                    let file_path = PathBuf::from(&*output_path_clone)
+                        .join(format!("{}_{}.mp4", audio_device_clone, new_file_name))
+                        .to_str()
+                        .expect("Failed to create valid path")
+                        .to_string();
+                        debug!(
                         "Starting record_and_transcribe for device {} (iteration {})",
                         audio_device_clone, iteration
                     );

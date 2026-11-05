@@ -63,11 +63,9 @@ const HealthStatus = ({ className }: { className?: string }) => {
         verbose_instructions:
           "If you're experiencing issues, please try the following steps:\n\
 1. Restart the application.\n\
-2. If using a desktop app, reset your Oryn OS permissions.\n\
-3. Check your system's audio and video input devices.\n\
-4. Ensure you have granted necessary permissions to the application.\n\
-5. If the problem persists, please contact support with the details of this health check at louis@oryn.app.\n\
-6. Last, here are some [FAQ](https://github.com/Harikeshav-R/oryn/blob/main/content/docs/NOTES.md) with visuals to help you troubleshoot.",
+2. If using a desktop app, reset your Oryn OS audio/screen recording permissions.\n\
+3. If the problem persists, please contact support with the details of this health check at louis@oryn.app.\n\
+4. Last, here are some [FAQ](https://github.com/Harikeshav-R/oryn/blob/main/content/docs/NOTES.md) with visuals to help you troubleshoot.",
       });
     }
   };

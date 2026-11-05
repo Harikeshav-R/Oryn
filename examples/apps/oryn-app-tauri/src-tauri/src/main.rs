@@ -8,6 +8,7 @@ use tauri::Config;
 use tauri_plugin_shell::ShellExt;
 
 use serde_json::Value;
+use std::env;
 use std::fs::File;
 use std::io::Write;
 
@@ -42,12 +43,13 @@ async fn use_cli(
         if let Some(child) = state.0.lock().unwrap().take() {
             child.kill().map_err(|e| e.to_string())?;
         }
+
         // hard kill the sidecar on port 3030
-        let _ = tokio::process::Command::new("pkill")
-            .arg("-f")
-            .arg("oryn")
-            .output()
-            .await;
+        // let _ = tokio::process::Command::new("pkill")
+        //     .arg("-f")
+        //     .arg("oryn")
+        //     .output()
+        //     .await;
         debug!("Killed sidecar thru cli");
     } else {
         // Check if sidecar is already running
@@ -64,6 +66,22 @@ async fn use_cli(
 }
 
 fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
+
+    // basically it user hard kill the app it does not kill the sidecar
+    // resulting in multiple oryn instances
+    // (hard kill = cli, right click bottom bar), otherwise click on windows close should
+    // properly kill the sidecar
+    // tauri::async_runtime::spawn(async {
+    //     let _ = tokio::process::Command::new("pkill")
+    //         .arg("-f")
+    //         .arg("oryn")
+    //         .output()
+    //         .await;
+    // });
+
+    // sleep 1s hack
+    std::thread::sleep(std::time::Duration::from_secs(1));
+
     let sidecar = app.shell().sidecar("oryn").unwrap();
     let (mut rx, child) = sidecar
         .args(["--port", "3030", "--debug"])
@@ -127,6 +145,22 @@ async fn main() {
         .manage(sidecar_state)
         .invoke_handler(tauri::generate_handler![use_cli])
         .setup(move |app| {
+            // run this on windows only
+            if cfg!(windows) {
+                // Get the directory of the executable
+                let exe_dir = env::current_exe()
+                    .expect("Failed to get current executable path")
+                    .parent()
+                    .expect("Failed to get parent directory of executable")
+                    .to_path_buf();
+
+                // Set the TESSDATA_PREFIX environment variable
+                let tessdata_path = exe_dir.join("tessdata");
+                env::set_var("TESSDATA_PREFIX", tessdata_path);
+
+                // ! hopefully it passes to CLI too
+            }
+
             // let cli = app.cli().matches().expect("Failed to get CLI matches");
 
             // Get the autostart manager
@@ -228,15 +262,6 @@ async fn main() {
 
                 Ok(())
             });
-
-            // tauri::async_runtime::spawn(async move {
-            //     // hard kill the sidecar on port 3030
-            //     let _ = tokio::process::Command::new("pkill")
-            //         .arg("-f")
-            //         .arg("oryn")
-            //         .output()
-            //             .await;
-            // });
 
             // Spawn the sidecar initially
             let sidecar_state = app.state::<SidecarState>();

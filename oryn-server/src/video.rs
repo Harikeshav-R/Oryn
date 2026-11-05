@@ -4,6 +4,7 @@ use log::{debug, error, info, warn};
 use oryn_core::find_ffmpeg_path;
 use oryn_vision::{continuous_capture, CaptureResult, ControlMessage};
 use std::collections::VecDeque;
+use std::path::PathBuf;
 use std::process::Stdio;
 use std::sync::Arc;
 use tokio::io::AsyncWriteExt;
@@ -185,7 +186,11 @@ async fn save_frames_as_video(
             let time = Utc::now();
             let formatted_time = time.format("%Y-%m-%d_%H-%M-%S").to_string();
             // Start new FFmpeg process with a new output file
-            let output_file = format!("{}/{}.mp4", output_path, formatted_time);
+            let output_file = PathBuf::from(output_path)
+                .join(format!("{}.mp4", formatted_time))
+                .to_str()
+                .expect("Failed to create valid path")
+                .to_string();
 
             // Call the callback with the new video chunk file path
             new_chunk_callback(&output_file);
@@ -289,6 +294,8 @@ async fn save_frames_as_video(
     }
 }
 
+use std::env;
+
 async fn start_ffmpeg_process(output_file: &str, fps: f64) -> Result<Child, anyhow::Error> {
     // Overriding fps with max fps if over the max and warning user
     let fps = if fps > MAX_FPS {
@@ -299,27 +306,39 @@ async fn start_ffmpeg_process(output_file: &str, fps: f64) -> Result<Child, anyh
     };
 
     info!("Starting FFmpeg process for file: {}", output_file);
+    let fps_str = fps.to_string();
     let mut command = Command::new(find_ffmpeg_path().unwrap());
-    command
-        .args(&[
-            "-f",
-            "image2pipe",
+    let mut args = vec![
+        "-f",
+        "image2pipe",
+        "-vcodec",
+        "png",
+        "-r",
+        &fps_str,
+        "-i",
+        "-",
+    ];
+
+    if env::consts::OS == "windows" {
+        // TODO switch back to libx264 when ffmpeg is updated in pre_build.js
+        // Use MPEG-4 encoder for Windows
+        args.extend_from_slice(&[
             "-vcodec",
-            "png",
-            "-r",
-            &fps.to_string(),
-            "-i",
-            "-",
-            "-vcodec",
-            "libx264",
+            "mpeg4",
+            "-q:v",
+            "5", // Adjust quality (1-31, lower is better)
             "-preset",
             "ultrafast",
-            "-pix_fmt",
-            "yuv420p",
-            "-crf",
-            "25",
-            output_file,
-        ])
+        ]);
+    } else {
+        // Use libx264 for other platforms
+        args.extend_from_slice(&["-vcodec", "libx264", "-preset", "ultrafast", "-crf", "23"]);
+    }
+
+    args.extend_from_slice(&["-pix_fmt", "yuv420p", output_file]);
+
+    command
+        .args(&args)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
