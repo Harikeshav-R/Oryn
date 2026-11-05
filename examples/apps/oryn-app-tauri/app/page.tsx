@@ -20,15 +20,16 @@ import { checkForAppUpdates } from "@/components/updater";
 import UpdateNotification from "@/components/update-notification";
 import { usePostHog } from "posthog-js/react";
 import Link from "next/link";
+import { useToast } from "@/components/ui/use-toast";
 
 export default function Home() {
   const { settings } = useSettings();
   const posthog = usePostHog();
   // console.log("settings", settings);
-
+  const { toast } = useToast();
   useEffect(() => {
-    checkForAppUpdates();
-  }, []);
+    checkForAppUpdates({ toast });
+  }, [toast]);
 
   useEffect(() => {
     if (settings.userId) {
@@ -63,17 +64,16 @@ export default function Home() {
           ollamaUrl={settings.ollamaUrl}
         />
       ) : (
-        <div className="flex flex-col items-center justify-center h-[calc(60vh-200px)]">
-          <Card className="w-[350px]">
+        <div className="flex flex-col items-center justify-center h-[calc(80vh-200px)]">
+          <Card className="w-[600px]">
             <CardHeader>
               <CardTitle>Welcome to Oryn playground</CardTitle>
               <CardDescription>
-                Make sure to run oryn CLI first (check status above).
-                Also, please, set your AI provider settings to ask questions
+                Make sure to set your AI provider settings to ask questions
                 about your data.
                 <br />
                 <br />
-                <Link
+                {/* <Link
                   // open new tab
                   href="https://youtu.be/WGnHmFFFJOc"
                   target="_blank"
@@ -81,7 +81,16 @@ export default function Home() {
                   className="font-bold underline"
                 >
                   Watch the onboarding video
-                </Link>
+                </Link> */}
+                <div className="aspect-w-16 aspect-h-9">
+                  <iframe
+                    src="https://www.youtube.com/embed/WGnHmFFFJOc"
+                    title="Onboarding Video"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    className="w-full h-[300px] rounded-lg shadow-lg"
+                  ></iframe>
+                </div>
               </CardDescription>
             </CardHeader>
             <CardContent>

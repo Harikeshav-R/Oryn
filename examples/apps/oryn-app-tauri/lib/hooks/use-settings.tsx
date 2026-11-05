@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Store } from "@tauri-apps/plugin-store";
-import { dataDir, homeDir, localDataDir } from "@tauri-apps/api/path";
+import { localDataDir } from "@tauri-apps/api/path";
 import { join } from "@tauri-apps/api/path";
 
 interface Settings {
@@ -13,6 +13,8 @@ interface Settings {
   aiModel: string;
   installedPipes: string[];
   userId: string;
+  customPrompt: string;
+  devMode: boolean;
 }
 
 let store: Store | null = null;
@@ -28,7 +30,10 @@ export function useSettings() {
     aiModel: "gpt-4o",
     installedPipes: [],
     userId: "",
+    customPrompt: "",
+    devMode: false,
   });
+  console.log("settings", settings);
 
   useEffect(() => {
     const loadSettings = async () => {
@@ -53,6 +58,10 @@ export function useSettings() {
         const savedInstalledPipes =
           ((await store!.get("installedPipes")) as string[]) || [];
         const savedUserId = ((await store!.get("userId")) as string) || "";
+        const savedCustomPrompt =
+          ((await store!.get("customPrompt")) as string) || "";
+        const savedDevMode =
+          ((await store!.get("devMode")) as boolean) || false;
         setSettings({
           openaiApiKey: savedKey,
           useOllama: savedUseOllama,
@@ -63,6 +72,8 @@ export function useSettings() {
           aiModel: savedAiModel,
           installedPipes: savedInstalledPipes,
           userId: savedUserId,
+          customPrompt: savedCustomPrompt,
+          devMode: savedDevMode,
         });
       } catch (error) {
         console.error("Failed to load settings:", error);
@@ -79,6 +90,7 @@ export function useSettings() {
 
     try {
       const updatedSettings = { ...settings, ...newSettings };
+      setSettings(updatedSettings);
       await store!.set("openaiApiKey", updatedSettings.openaiApiKey);
       await store!.set("useOllama", updatedSettings.useOllama);
       await store!.set("useCloudAudio", updatedSettings.useCloudAudio);
@@ -87,10 +99,13 @@ export function useSettings() {
       await store!.set("aiModel", updatedSettings.aiModel);
       await store!.set("installedPipes", updatedSettings.installedPipes);
       await store!.set("userId", updatedSettings.userId);
+      await store!.set("customPrompt", updatedSettings.customPrompt);
+      await store!.set("devMode", updatedSettings.devMode);
       await store!.save();
-      setSettings(updatedSettings);
     } catch (error) {
       console.error("Failed to update settings:", error);
+      // Revert local state if store update fails
+      setSettings(settings);
     }
   };
 

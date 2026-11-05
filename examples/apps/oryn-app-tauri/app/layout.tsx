@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import HealthStatus from "@/components/oryn-status";
 import { PHProvider } from "./providers";
+import { Toaster } from "@/components/ui/toaster";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -20,7 +21,11 @@ export default function RootLayout({
     <html lang="en">
       <PHProvider>
         {/* https://posthog.com/docs/libraries/next-js for more info */}
-        <body className={inter.className}>{children}</body>
+        <body className={inter.className}>
+          {children}
+
+          <Toaster />
+        </body>
       </PHProvider>
     </html>
   );

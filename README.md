@@ -1,3 +1,9 @@
+<p align="center">
+   <a href ="https://oryn.app">
+      <img src="https://github.com/user-attachments/assets/d3b1de26-c3c0-4c84-b9c4-b03213b97a30" alt="logo" width="200">
+   </a>
+</p>
+
 <pre align="center">
    ___  ___ _ __ ___  ___ _ __  _ __ (_)_ __   ___ 
   / __|/ __| '__/ _ \/ _ \ '_ \| '_ \| | '_ \ / _ \
@@ -32,21 +38,21 @@
 
 
 <p align="center">
- <img alt="demo" src="https://github.com/user-attachments/assets/39d27adc-e17e-4ca5-89c5-faf45a3ea20f" width="800" />
+   <a href ="https://oryn.app">
+       <img alt="demo" src="https://github.com/user-attachments/assets/39d27adc-e17e-4ca5-89c5-faf45a3ea20f" width="800" />
+   </a>
 </p>
 
 ---
 
 *Latest News* 🔥
+- [2026/08] We released video embedding. AI gives you links to your video recording in the chat!
 - [2026/08] We released the pipe store! Create, share, use plugins that get you the most out of your data in less than 30s, even if you are not technical.
 - [2026/08] We released Apple & Windows Native OCR.
 - [2026/08] **The Linux desktop app is here!**.
 - [2026/07] **The Windows desktop app is here! [Get it now!](https://oryn.app)**.
 - [2026/07] 🎁 Oryn won Friends (the AI necklace) hackathon at AGI House (integrations soon)
 - [2026/07] **We just launched the desktop app! [Download now!](https://oryn.app)**
-
-[![Screenshot 2026-11-08 at 12 13 15](https://github.com/user-attachments/assets/792c7f2b-e6a3-47da-8fd2-8276308f28b8)](https://oryn.app)
-
 
 ---
 

@@ -101,6 +101,35 @@ if (platform == 'linux') {
 	for (const name of config.linux.aptPackages) {
 		await $`sudo apt-get install -y ${name}`
 	}
+
+	// Copy oryn binary
+	console.log('Copying oryn binary for Linux...');
+	const potentialPaths = [
+		path.join(__dirname, '..', '..', '..', '..', 'target', 'release', 'oryn'),
+		path.join(__dirname, '..', '..', '..', '..', 'target', 'x86_64-unknown-linux-gnu', 'release', 'oryn'),
+		path.join(__dirname, '..', '..', '..', 'target', 'release', 'oryn'),
+		path.join(__dirname, '..', '..', 'target', 'release', 'oryn'),
+		'/home/runner/work/oryn/oryn/target/release/oryn',
+	];
+
+	let copied = false;
+	for (const orynSrc of potentialPaths) {
+		const orynDest = path.join(cwd, 'oryn-x86_64-unknown-linux-gnu');
+		try {
+			await fs.copyFile(orynSrc, orynDest);
+			console.log(`oryn binary copied successfully from ${orynSrc}`);
+			copied = true;
+			break;
+		} catch (error) {
+			console.warn(`failed to copy oryn binary from ${orynSrc}:`, error);
+		}
+	}
+
+	if (!copied) {
+		console.error("failed to copy oryn binary from any potential path.");
+		// uncomment the following line if you want the script to exit on failure
+		// process.exit(1);
+	}
 }
 
 /* ########## Windows ########## */
@@ -191,69 +220,84 @@ if (platform == 'windows') {
 	await $`C:\\vcpkg\\vcpkg.exe install ${config.windows.vcpkgPackages}`.quiet()
 }
 
+async function getMostRecentBinaryPath(targetArch, paths) {
+	const validPaths = await Promise.all(paths.map(async (path) => {
+		if (await fs.exists(path)) {
+			const { stdout } = await $`file ${path}`.quiet();
+			const binaryArch = stdout.includes('arm64') ? 'arm64' :
+				stdout.includes('x86_64') ? 'x86_64' : null;
+			if (binaryArch === targetArch) {
+				const stat = await fs.stat(path);
+				return { path, mtime: stat.mtime };
+			}
+		}
+		return null;
+	}));
+
+	const filteredPaths = validPaths.filter(Boolean);
+
+	if (filteredPaths.length === 0) {
+		return null;
+	}
+
+	return filteredPaths.reduce((mostRecent, current) =>
+		current.mtime > mostRecent.mtime ? current : mostRecent
+	).path;
+}
 /* ########## macOS ########## */
 if (platform == 'macos') {
-	// ! trash code that is going away soon :)
 
-	const nativeArch = os.arch();
 	const architectures = ['arm64', 'x86_64'];
-	// Additional steps for x86_64 build on ARM Mac
-	if (nativeArch === 'arm64') {
-		console.log('\nTo build for x86_64 on your ARM Mac:');
-		console.log('1. Install Rosetta 2 if not already installed:');
-		console.log('   softwareupdate --install-rosetta');
-		console.log('2. Set up an x86_64 Homebrew environment:');
-		console.log('   arch -x86_64 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/master/install.sh)"');
-		// console.log('3. When building, use this command:');
-		// console.log('   arch -x86_64 bunx tauri build -- --target x86_64-apple-darwin');
-	}
-	// ! trash code that is going away soon :)
+
 	for (const arch of architectures) {
-		const tesseractBinary = `./tesseract-${arch}-apple-darwin`;
-		console.log(`Setting up Tesseract & oryn bin for ${arch}...`);
+		if (process.env['SKIP_ORYN_SETUP']) {
+			break;
+		}
+		console.log(`Setting up oryn bin for ${arch}...`);
 
 		if (arch === 'arm64') {
-			// Native architecture or x86_64 on Intel Mac
-			if (!(await fs.exists(tesseractBinary))) {
+			const paths = [
+				"../../../../target/aarch64-apple-darwin/release/oryn",
+				"../../../../target/release/oryn"
+			];
 
-				await $`brew install tesseract`;
-				await $`cp $(brew --prefix)/bin/tesseract ${tesseractBinary}`;
-				await $`cp /usr/local/bin/tesseract ${tesseractBinary}`;
-			}
-			// copy oryn binary (more recent one)
-			const path1 = "../../../../target/aarch64-apple-darwin/release/oryn";
-			const path2 = "../../../../target/release/oryn";
-
-			if (await fs.exists(path1) && await fs.exists(path2)) {
-				const stat1 = await fs.stat(path1);
-				const stat2 = await fs.stat(path2);
-				const recentPath = stat1.mtime > stat2.mtime ? path1 : path2;
-				await $`cp ${recentPath} oryn-aarch64-apple-darwin`;
-				console.log(`copied more recent oryn binary from ${recentPath}`);
-			} else if (await fs.exists(path1)) {
-				await $`cp ${path1} oryn-aarch64-apple-darwin`;
-				console.log(`copied aarch64-apple-darwin oryn binary from ${path1}`);
-			} else if (await fs.exists(path2)) {
-				await $`cp ${path2} oryn-aarch64-apple-darwin`;
-				console.log(`copied release oryn binary from ${path2}`);
+			const mostRecentPath = await getMostRecentBinaryPath('arm64', paths);
+			if (mostRecentPath) {
+				await $`cp ${mostRecentPath} oryn-aarch64-apple-darwin`;
+				console.log(`Copied most recent arm64 oryn binary from ${mostRecentPath}`);
 			} else {
-				console.log("no oryn binary found");
+				console.error("No suitable arm64 oryn binary found");
 			}
-		} else if (arch === 'x86_64' && nativeArch === 'arm64') {
-			// x86_64 on ARM Mac
-			console.log('Installing x86_64 version using Rosetta 2...');
-			if (!(await fs.exists(tesseractBinary))) {
-				await $`arch -x86_64 /usr/local/bin/brew install tesseract`;
-				await $`cp /usr/local/bin/tesseract /tmp/tesseract`
-				await $`cp /tmp/tesseract ${tesseractBinary}`;
+			// if the binary exists, hard code the fucking dylib
+			if (await fs.exists('oryn-aarch64-apple-darwin')) {
+				await $`install_name_tool -change oryn-vision/lib/liboryn_arm64.dylib @rpath/../Frameworks/liboryn_arm64.dylib ./oryn-aarch64-apple-darwin`
+				await $`install_name_tool -change oryn-vision/lib/liboryn.dylib @rpath/../Frameworks/liboryn.dylib ./oryn-aarch64-apple-darwin`
+				console.log(`hard coded the FUCKING dylib`);
 			}
-			//check if exists
-			if (await fs.exists('../../../../target/x86_64-apple-darwin/release/oryn')) {
-				await $`cp ../../../../target/x86_64-apple-darwin/release/oryn oryn-x86_64-apple-darwin`;
+		} else if (arch === 'x86_64') {
+			// copy oryn binary (more recent one)
+			const paths = [
+				"../../../../target/x86_64-apple-darwin/release/oryn",
+				"../../../../target/release/oryn"
+			];
+
+			const mostRecentPath = await getMostRecentBinaryPath('x86_64', paths);
+
+			if (mostRecentPath) {
+				await $`cp ${mostRecentPath} oryn-x86_64-apple-darwin`;
+				console.log(`Copied most recent x86_64 oryn binary from ${mostRecentPath}`);
+			} else {
+				console.error("No suitable x86_64 oryn binary found");
+			}
+			// hard code the fucking dylib
+			if (await fs.exists('oryn-x86_64-apple-darwin')) {
+				await $`install_name_tool -change oryn-vision/lib/liboryn_x86_64.dylib @rpath/../Frameworks/liboryn_x86_64.dylib ./oryn-x86_64-apple-darwin`
+				await $`install_name_tool -change oryn-vision/lib/liboryn.dylib @rpath/../Frameworks/liboryn.dylib ./oryn-x86_64-apple-darwin`
+				console.log(`hard coded the FUCKING dylib`);
 			}
 		}
 
-		console.log(`Tesseract & oryn for ${arch} set up successfully.`);
+		console.log(`oryn for ${arch} set up successfully.`);
 	}
 
 

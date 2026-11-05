@@ -15,7 +15,7 @@ use crossbeam::queue::SegQueue;
 use dirs::home_dir;
 use log::{debug, error, info, LevelFilter};
 use oryn_audio::{
-    default_input_device, list_audio_devices, parse_audio_device, DeviceControl,
+    default_input_device, list_audio_devices, parse_audio_device, AudioDevice, DeviceControl
 };
 use oryn_vision::{monitor::{get_monitor_by_id, list_monitors}, OcrEngine};
 use std::io::Write;
@@ -24,15 +24,34 @@ use oryn_core::find_ffmpeg_path;
 use oryn_server::logs::MultiWriter;
 use oryn_server::{start_continuous_recording, DatabaseManager, ResourceMonitor, Server};
 use tokio::sync::mpsc::channel;
+use oryn_vision::utils::OcrEngine as CoreOcrEngine;
+use oryn_audio::AudioTranscriptionEngine as CoreAudioTranscriptionEngine;
 
 use clap::ValueEnum;
-use oryn_vision::utils::OcrEngine as CoreOcrEngine;
+
+#[derive(Clone, Debug, ValueEnum, PartialEq)]
+enum CliAudioTranscriptionEngine {
+    Deepgram,
+    WhisperTiny,
+}
+
+impl From<CliAudioTranscriptionEngine> for CoreAudioTranscriptionEngine {
+    fn from(cli_engine: CliAudioTranscriptionEngine) -> Self {
+        match cli_engine {
+            CliAudioTranscriptionEngine::Deepgram => CoreAudioTranscriptionEngine::Deepgram,
+            CliAudioTranscriptionEngine::WhisperTiny => CoreAudioTranscriptionEngine::WhisperTiny,
+        }
+    }
+}
 
 #[derive(Clone, Debug, ValueEnum, PartialEq)]
 enum CliOcrEngine {
     Unstructured,
+    #[cfg(not(target_os = "macos"))]
     Tesseract,
+    #[cfg(target_os = "windows")]
     WindowsNative,
+    #[cfg(target_os = "macos")]
     AppleNative,
 }
 
@@ -40,11 +59,24 @@ impl From<CliOcrEngine> for CoreOcrEngine {
     fn from(cli_engine: CliOcrEngine) -> Self {
         match cli_engine {
             CliOcrEngine::Unstructured => CoreOcrEngine::Unstructured,
+            #[cfg(not(target_os = "macos"))]
             CliOcrEngine::Tesseract => CoreOcrEngine::Tesseract,
+            #[cfg(target_os = "windows")]
             CliOcrEngine::WindowsNative => CoreOcrEngine::WindowsNative,
+            #[cfg(target_os = "macos")]
             CliOcrEngine::AppleNative => CoreOcrEngine::AppleNative,
         }
     }
+}
+
+fn print_devices(devices: &[AudioDevice]) {
+    println!("Available audio devices:");
+    for (_, device) in devices.iter().enumerate() {
+        println!("  {}", device);
+    }
+
+    #[cfg(target_os = "macos")]
+    println!("On macOS, it's not intuitive but output devices are your displays");
 }
 
 // keep in mind this is the most important feature ever // TODO: add a pipe and a ⭐️ e.g screen | ⭐️ somehow in ascii ♥️🤓
@@ -71,10 +103,11 @@ struct Cli {
     /// 1 FPS = 30 GB / month
     /// 5 FPS = 150 GB / month
     /// Optimise based on your needs.
-    /// You rarely change change more than 1 times within a second, right?
-    #[arg(short, long, default_value_t = 1.0)]
-    fps: f64,
-
+    /// Your screen rarely change more than 1 times within a second, right?
+    #[cfg_attr(not(target_os = "macos"), arg(short, long, default_value_t = 1.0))]
+    #[cfg_attr(target_os = "macos", arg(short, long, default_value_t = 0.2))] 
+    fps: f64, // ! not crazy about this (unconsistent behaviour across platforms) see https://github.com/Harikeshav-R/oryn/issues/173
+    
     /// Audio chunk duration in seconds
     #[arg(short, long, default_value_t = 30)]
     audio_chunk_duration: u64,
@@ -112,24 +145,36 @@ struct Cli {
     #[arg(long, default_value_t = false)]
     save_text_files: bool,
 
-    /// Enable cloud audio processing
-    #[arg(long, default_value_t = false)]
-    cloud_audio_on: bool,
+    /// Audio transcription engine to use.
+    /// Deepgram is a very high quality cloud-based transcription service (free of charge on us for now).
+    /// WhisperTiny is a local, lightweight transcription model.
+    #[arg(long, value_enum, default_value_t = CliAudioTranscriptionEngine::WhisperTiny)]
+    audio_transcription_engine: CliAudioTranscriptionEngine,
 
-    /// OCR engine to use. Tesseract is a local OCR engine (default).
+    /// OCR engine to use.
+    /// AppleNative is the default local OCR engine for macOS.
     /// WindowsNative is a local OCR engine for Windows.
-    /// Unstructured is a cloud OCR engine (free of charge on us)
-    #[arg(long, value_enum, default_value_t = CliOcrEngine::Tesseract)]
+    /// Unstructured is a cloud OCR engine (free of charge on us for now)
+    /// Tesseract is a local OCR engine (not supported on macOS)
+    #[cfg_attr(
+        target_os = "macos",
+        arg(long, value_enum, default_value_t = CliOcrEngine::AppleNative)
+    )]
+    #[cfg_attr(
+        not(target_os = "macos"),
+        arg(long, value_enum, default_value_t = CliOcrEngine::Tesseract)
+    )]
     ocr_engine: CliOcrEngine,
 
     /// UID key for sending data to friend wearable (if not provided, data won't be sent)
     #[arg(long)]
     friend_wearable_uid: Option<String>,
 
+    /// List available monitors, then you can use --monitor-id to select one (with the ID)
     #[arg(long)]
     list_monitors: bool,
 
-    /// Monitor ID to use
+    /// Monitor ID to use, this will be used to select the monitor to record
     #[arg(long)]
     monitor_id: Option<u32>,
 }
@@ -176,6 +221,7 @@ async fn main() -> anyhow::Result<()> {
     // tokio-console
     // console_subscriber::init();
     let local_data_dir = get_base_dir(cli.data_dir)?;
+    let local_data_dir_clone = local_data_dir.clone();
 
     let log_file = File::create(format!(
         "{}/oryn.log",
@@ -206,13 +252,10 @@ async fn main() -> anyhow::Result<()> {
                 .underline()
         );
     }
-    let all_audio_devices = list_audio_devices()?;
+    let all_audio_devices = list_audio_devices().await?;
     let mut devices_status = HashMap::new();
     if cli.list_audio_devices {
-        println!("Available audio devices:");
-        for (i, device) in all_audio_devices.iter().enumerate() {
-            println!("  {}. {}", i + 1, device);
-        }
+        print_devices(&all_audio_devices);
         return Ok(());
     }
     let all_monitors = list_monitors().await;
@@ -230,7 +273,6 @@ async fn main() -> anyhow::Result<()> {
 
     let audio_devices_control_server = audio_devices_control.clone();
 
-    info!("Available audio devices:");
     // Add all available audio devices to the controls
     for device in &all_audio_devices {
         let device_control = DeviceControl {
@@ -238,12 +280,10 @@ async fn main() -> anyhow::Result<()> {
             is_paused: false,
         };
         devices_status.insert(device.clone(), device_control);
-        info!("  {}", device);
     }
 
     if !cli.disable_audio {
         if cli.audio_device.is_empty() {
-            debug!("Using default devices");
             // Use default devices
             if let Ok(input_device) = default_input_device() {
                 audio_devices.push(Arc::new(input_device.clone()));
@@ -257,7 +297,7 @@ async fn main() -> anyhow::Result<()> {
             // see https://github.com/Harikeshav-R/oryn/pull/106
             if cfg!(target_os = "linux") {
                 use oryn_audio::default_output_device;
-                if let Ok(output_device) = default_output_device() {
+                if let Ok(output_device) = default_output_device().await {
                     audio_devices.push(Arc::new(output_device.clone()));
                     let device_control = DeviceControl {
                         is_running: true,
@@ -282,7 +322,6 @@ async fn main() -> anyhow::Result<()> {
         if audio_devices.is_empty() {
             eprintln!("No audio devices available. Audio recording will be disabled.");
         } else {
-            info!("Using audio devices:");
             for device in &audio_devices {
                 info!("  {}", device);
 
@@ -329,6 +368,7 @@ async fn main() -> anyhow::Result<()> {
     let friend_wearable_uid = cli.friend_wearable_uid.clone();
 
     let warning_ocr_engine_clone = cli.ocr_engine.clone();
+    let warning_audio_transcription_engine_clone = cli.audio_transcription_engine.clone();
     let monitor_id = cli.monitor_id.unwrap_or(all_monitors.first().unwrap().id());  
 
     // try to use the monitor selected, if not available throw an error
@@ -336,6 +376,7 @@ async fn main() -> anyhow::Result<()> {
         eprintln!("{}", format!("Monitor with id {} not found. Try 'oryn --list-monitors'", monitor_id).red());
         std::process::exit(1);
     });
+    let ocr_engine_clone = cli.ocr_engine.clone();
 
     // Function to start or restart the recording task
     let _start_recording = tokio::spawn(async move {
@@ -362,6 +403,9 @@ async fn main() -> anyhow::Result<()> {
             }
             let core_ocr_engine: CoreOcrEngine = cli.ocr_engine.clone().into();
             let ocr_engine = Arc::new(OcrEngine::from(core_ocr_engine));
+            let core_audio_transcription_engine: CoreAudioTranscriptionEngine = cli.audio_transcription_engine.clone().into();
+            let audio_transcription_engine = Arc::new(core_audio_transcription_engine);
+
             recording_task = tokio::spawn(async move {
                 let result = start_continuous_recording(
                     db_clone,
@@ -371,7 +415,7 @@ async fn main() -> anyhow::Result<()> {
                     vision_control,
                     audio_devices_control,
                     cli.save_text_files,
-                    cli.cloud_audio_on,
+                    audio_transcription_engine,
                     ocr_engine,
                     friend_wearable_uid_clone, // Use the cloned version
                     monitor_id
@@ -423,8 +467,56 @@ async fn main() -> anyhow::Result<()> {
         "Open source | Runs locally | Developer friendly".bright_green()
     );
 
+    println!("┌─────────────────────┬────────────────────────────────────┐");
+    println!("│ Setting             │ Value                              │");
+    println!("├─────────────────────┼────────────────────────────────────┤");
+    println!("│ FPS                 │ {:<34} │", cli.fps);
+    println!("│ Audio Chunk Duration│ {:<34} │", format!("{} seconds", cli.audio_chunk_duration));
+    println!("│ Port                │ {:<34} │", cli.port);
+    println!("│ Audio Disabled      │ {:<34} │", cli.disable_audio);
+    println!("│ Self Healing        │ {:<34} │", cli.self_healing);
+    println!("│ Save Text Files     │ {:<34} │", cli.save_text_files);
+    println!("│ Audio Engine        │ {:<34} │", format!("{:?}", warning_audio_transcription_engine_clone));
+    println!("│ OCR Engine          │ {:<34} │", format!("{:?}", ocr_engine_clone));
+    println!("│ Monitor ID          │ {:<34} │", monitor_id);
+    println!("│ Data Directory      │ {:<34} │", local_data_dir_clone.display());
+    println!("│ Debug Mode          │ {:<34} │", cli.debug);
+    const VALUE_WIDTH: usize = 34;
+
+    // Function to truncate and pad strings
+    fn format_cell(s: &str, width: usize) -> String {
+        if s.len() > width {
+            format!("{}...", &s[..width - 3])
+        } else {
+            format!("{:<width$}", s, width = width)
+        }
+    }
+
+    // In the main function, replace the audio devices section with:
+    println!("├─────────────────────┼────────────────────────────────────┤");
+    println!("│ Audio Devices       │                                    │");
+
+    if cli.disable_audio {
+        println!("│ {:<19} │ {:<34} │", "", "Disabled");
+    } else if audio_devices.is_empty() {
+        println!("│ {:<19} │ {:<34} │", "", "No devices available");
+    } else {
+        for (i, device) in audio_devices.iter().enumerate() {
+            let device_str = device.deref().to_string();
+            let formatted_device = format_cell(&device_str, VALUE_WIDTH);
+            if i == 0 {
+                println!("│ {:<19} │ {:<34} │", "", formatted_device);
+            } else {
+                println!("│ {:<19} │ {:<34} │", "", formatted_device);
+            }
+        }
+    }
+
+    println!("└─────────────────────┴────────────────────────────────────┘");
+
+
     // Add warning for cloud arguments
-    if cli.cloud_audio_on || warning_ocr_engine_clone == CliOcrEngine::Unstructured {
+    if warning_audio_transcription_engine_clone == CliAudioTranscriptionEngine::Deepgram || warning_ocr_engine_clone == CliOcrEngine::Unstructured {
         println!(
             "{}",
             "WARNING: You are using cloud now. Make sure to understand the data privacy risks."

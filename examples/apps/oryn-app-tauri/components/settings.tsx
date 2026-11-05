@@ -1,5 +1,5 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -24,6 +24,7 @@ import { MemoizedReactMarkdown } from "./markdown";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { platform } from "@tauri-apps/plugin-os";
+import { Textarea } from "./ui/textarea";
 
 export function Settings({ className }: { className?: string }) {
   const { settings, updateSettings } = useSettings();
@@ -51,6 +52,13 @@ export function Settings({ className }: { className?: string }) {
     updateSettings({ ...localSettings, aiModel: e.target.value });
   };
 
+  const handleCustomPromptChange = (
+    e: React.ChangeEvent<HTMLTextAreaElement>
+  ) => {
+    setLocalSettings({ ...localSettings, customPrompt: e.target.value });
+    updateSettings({ ...localSettings, customPrompt: e.target.value });
+  };
+
   React.useEffect(() => {
     setLocalSettings(settings);
     setCurrentPlatform(platform());
@@ -71,9 +79,9 @@ export function Settings({ className }: { className?: string }) {
       </DialogTrigger>
       <DialogContent className="max-w-[80vw] w-full max-h-[80vh] h-full overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Settings</DialogTitle>
+          <DialogTitle>settings</DialogTitle>
           <DialogDescription>
-            Choose your AI provider, enter necessary credentials, and more.
+            choose your AI provider, enter necessary credentials, and more.
           </DialogDescription>
           {localSettings.useOllama ? (
             <p className="text-sm font-medium text-grey-600 dark:text-grey-400">
@@ -88,7 +96,7 @@ export function Settings({ className }: { className?: string }) {
         <div className="mt-8 space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="text-center">ai model selection</CardTitle>
+              <CardTitle className="text-center">general ai settings</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col items-center">
               <div className="w-full max-w-md">
@@ -116,6 +124,27 @@ export function Settings({ className }: { className?: string }) {
                   {localSettings.useOllama
                     ? "recommended: llama3.1 for ollama (we only support models supporting tools like llama3.1, mistral-nemo, etc.)"
                     : "recommended: gpt-4o for openai"}
+                </p>
+              </div>
+              <Separator className="my-4" />
+              <div className="w-full max-w-md">
+                <div className="flex flex-col gap-2 mb-4">
+                  <Label htmlFor="customPrompt" className="text-sm font-medium">
+                    Enter your custom prompt (keep it short):
+                  </Label>
+                  <Textarea
+                    id="customPrompt"
+                    value={localSettings.customPrompt || ""}
+                    onChange={handleCustomPromptChange}
+                    className="w-full"
+                    placeholder="Enter additional instructions for the AI..."
+                    rows={4}
+                    maxLength={600}
+                  />
+                </div>
+                <p className="text-sm text-muted-foreground text-center">
+                  This prompt will be added to the system message for all your
+                  queries.
                 </p>
               </div>
             </CardContent>
@@ -168,38 +197,23 @@ export function Settings({ className }: { className?: string }) {
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="flex flex-col items-center space-y-2">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <div className="flex items-center space-x-4">
-                        <Switch
-                          id="use-ollama"
-                          checked={localSettings.useOllama}
-                          onCheckedChange={handleOllamaToggle}
-                        />
-                        <Label
-                          htmlFor="use-ollama"
-                          className="flex items-center space-x-2"
-                        >
-                          Use Ollama
-                          <Badge variant="outline" className="ml-2">
-                            Beta
-                          </Badge>
-                        </Label>
-                      </div>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>
-                        Toggle to use Ollama instead of OpenAI API. Expect
-                        errors as this is experimental.
-                        <br />
-                        Function calling was just announced and doesn&apos;t
-                        work well, usually requiring more prompt engineering
-                        compared to OpenAI.
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <div className="flex items-center space-x-4">
+                  <Switch
+                    id="use-ollama"
+                    checked={localSettings.useOllama}
+                    onCheckedChange={handleOllamaToggle}
+                  />
+                  <Label
+                    htmlFor="use-ollama"
+                    className="flex items-center space-x-2"
+                  >
+                    Use Ollama
+                    <Badge variant="outline" className="ml-2">
+                      Experimental
+                    </Badge>
+                  </Label>
+                </div>
+
                 {localSettings.useOllama && (
                   <div className="w-full max-w-md mt-2">
                     <div className="flex-col gap-2 mb-4">
@@ -218,7 +232,6 @@ export function Settings({ className }: { className?: string }) {
                           placeholder="Enter Ollama URL (e.g., http://localhost:11434)"
                         />
                       </div>
-                      {/* add small text to indicate only port 11434 is supported for security reasons */}
                       <p className="mt-1 text-sm text-muted-foreground text-center">
                         For now only port 11434 and 9000 are supported for
                         security reasons.
@@ -247,10 +260,18 @@ export function Settings({ className }: { className?: string }) {
                     }}
                   >
                     {currentPlatform === "windows"
-                      ? "You need to [install Ollama](https://ollama.com/) and run `set OLLAMA_ORIGINS=* && ollama run llama3.1` first. Currently only supports Llama 3.1"
-                      : "You need to [install Ollama](https://ollama.com/) and run `ollama run llama3.1` first. Currently only supports Llama 3.1"}
+                      ? "You need to [install Ollama](https://ollama.com/) and run `set OLLAMA_ORIGINS=* && ollama run llama3.1` first. \n\nCurrently only supports models supporting tools like llama3.1, mistral-nemo, etc."
+                      : "You need to [install Ollama](https://ollama.com/) and run `ollama run llama3.1` first. \n\nCurrently only supports models supporting tools like llama3.1, mistral-nemo, etc."}
                   </MemoizedReactMarkdown>
                 </div>
+                <a
+                  href="https://github.com/Harikeshav-R/oryn/issues/167"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-sm text-primary hover:underline"
+                >
+                  want to help make this well?
+                </a>
               </div>
 
               <Separator />

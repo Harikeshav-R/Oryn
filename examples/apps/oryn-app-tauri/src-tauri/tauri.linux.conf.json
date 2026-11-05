@@ -1,5 +1,8 @@
 {
     "bundle": {
+        "externalBin": [
+            "oryn"
+        ],
         "linux": {
             "deb": {
                 "depends": [

@@ -1,4 +1,3 @@
-// ignore all file ts errors
 "use client";
 import { useState } from "react";
 import { z } from "zod";
@@ -9,6 +8,7 @@ import {
   CoreMessage,
   CoreTool,
   GenerateTextResult,
+  GenerateObjectResult,
   Message,
   convertToCoreMessages,
   generateObject,
@@ -16,6 +16,8 @@ import {
   nanoid,
   streamText,
   tool,
+  ToolCallPart,
+  ToolResultPart,
 } from "ai";
 import { createOpenAI, openai } from "@ai-sdk/openai";
 import { createOllama, ollama } from "ollama-ai-provider"; // ! HACK TEMPORARY
@@ -30,15 +32,20 @@ import { usePostHog } from "posthog-js/react";
 import * as Sentry from "@sentry/nextjs";
 import { queryOrynNtimes, orynMultiQuery } from "@/lib/oryn";
 
+// function to generate a tool call id
+function generateToolCallId() {
+  return nanoid();
+}
+
 // Add this function outside of the ChatList component
 async function generateTextWithRetry(
-  params: any,
+  params: any, // TODO: typed
   maxRetries = 3,
   delay = 1000
 ) {
   for (let i = 0; i < maxRetries; i++) {
     try {
-      return await generateText(params);
+      return await generateObject(params);
     } catch (error) {
       // ignore if the error is "STREAM_COMPLETE"
       if (error instanceof Error && error.message === "STREAM_COMPLETE") {
@@ -67,10 +74,11 @@ export function ChatList({
   const [error, setError] = useState<string | null>(null);
   const { settings } = useSettings();
   const posthog = usePostHog();
+  const customPrompt = settings.customPrompt || "";
 
   const { messagesRef } = useScrollAnchor();
 
-  console.log("messages", messages);
+  // console.log("messages", messages);
   const handleSendMessage = async () => {
     if (!inputMessage.trim()) return;
 
@@ -121,11 +129,11 @@ export function ChatList({
           msg.content.some((item) => item.type === "tool-call")
       );
 
-      let text:
-        | GenerateTextResult<Record<string, CoreTool<any, any>>>
-        | undefined;
+      let toolCall: ToolCallPart | undefined;
+      let toolResult: ToolResultPart | undefined;
+
       if (!hasFunctionCalls) {
-        text = await generateTextWithRetry({
+        const generateObjectResult = await generateObject({
           model: provider(model),
           messages: [
             {
@@ -137,15 +145,66 @@ export function ChatList({
                 Based on the user request, use tools to query oryn to best help the user. 
                 Rules:
                 - q should be a single keyword that would properly find in the text found on the user screen some infomation that would help answering the user question.
-                - q contains a single query, again, for example instead of "life plan" just use "life"
-                - Respond with only the updated JSON object
                 - If you return something else than JSON the universe will come to an end
-                - DO NOT add \`\`\`json at the beginning or end of your response
-                - Do not use '"' around your response
-                - If the user ask about his morning do not use morning as query that's dumb, try to infer some keywords from the user question
-                - Very important: your output will be given to another LLM so make sure not to return too much data (typically each row returns lot of data)
-                - Use "all" for querying the same keyword over vision and audio
-                - When the user ask "show me what i was doing at 10.11 am" do not use "q" intent is not looking for specific content but for a time range
+                - your output will be given to another llm, so return concise data (1 to 4 queries max in the array)
+                - use "all" for querying the same keyword over vision and audio
+                - for time-specific queries, focus on the time range rather than content
+                - Do not add '"' around JSON arrays e.g. bad: "queries": "[ ... ]" good: "queries": [ ... ]
+                - adapt queries to the user's specific question, intent, and time range
+                - use 'app_name' when the user mentions a specific application but keep in mind user might use the app thru browser
+                - limit to 1-4 queries per response
+                - Current time: ${new Date().toLocaleString()}. Adjust start/end times to match user intent.
+                - Convert user times to UTC. User timezone: ${
+                  Intl.DateTimeFormat().resolvedOptions().timeZone
+                }
+                - To convert to UTC: ${
+                  new Date().getTimezoneOffset() / -60 > 0 ? "subtract" : "add"
+                } ${Math.abs(
+                new Date().getTimezoneOffset() / 60
+              )} hours from the user's local time.
+                - So if the user asks "show me what i was doing at 10:11 am" and the conversion between local and UTC is 2 hour difference, then the start_time should be 8:11 am and the end_time should be 8:12 am for example
+                - MAKE SURE TO ADAPT THE TIME RANGE PROPS TO THE USER'S INTENT
+                - Also make sure to follow the user's custom system prompt: "${customPrompt}"
+
+                examples of user queries and expected responses:
+
+                1. user: "what was i working on yesterday afternoon in vscode and chrome?"
+                {
+                  "queries": [
+                    { "content_type": "ocr", "app_name": "vscode", "start_time": "2026-11-08T12:00:00Z", "end_time": "2026-11-08T17:00:00Z" },
+                    { "content_type": "ocr", "app_name": "chrome", "start_time": "2026-11-08T12:00:00Z", "end_time": "2026-11-08T17:00:00Z" }
+                  ]
+                }
+
+                2. user: "find emails from john and mentions of project deadlines in my recent calls"
+                {
+                  "queries": [
+                    { "content_type": "ocr", "app_name": "gmail", "start_time": "2026-11-08T00:00:00Z", "end_time": "2026-11-08T23:59:59Z", "q": "john" },
+                    { "content_type": "audio", "start_time": "2026-11-08T00:00:00Z", "end_time": "2026-11-08T23:59:59Z", "q": "deadline" }
+                  ]
+                }
+
+                3. user: "show me what i was doing at 10:11 am today across all apps"
+                {
+                  "queries": [
+                    { "content_type": "all", "start_time": "2026-11-08T10:11:00Z", "end_time": "2026-11-08T10:12:00Z" }
+                  ]
+                }
+
+                4. user: "what did i work on in the last hour in vscode, notion, and slack?"
+                {
+                  "queries": [
+                    { "content_type": "ocr", "app_name": "vscode", "start_time": "2026-11-08T09:00:00Z", "end_time": "2026-11-08T10:00:00Z" },
+                    { "content_type": "ocr", "app_name": "notion", "start_time": "2026-11-08T09:00:00Z", "end_time": "2026-11-08T10:00:00Z" },
+                    { "content_type": "ocr", "app_name": "slack", "start_time": "2026-11-08T09:00:00Z", "end_time": "2026-11-08T10:00:00Z" }
+                  ]
+                }            
+                  
+                BAD RESPONSE: {"queries":"[{"content_type": "all", "start_time": "2026-11-08T11:48:00Z", "end_time": "2026-11-08T11:49:00Z"}]"}
+                You added '"' around the array, you should not do that.
+                DO NOT FUCKING ADD '"' AROUND JSON ARRAYS
+                - MAKE SURE TO ADAPT THE TIME RANGE PROPS TO THE USER'S INTENT VERY IMPORTANT
+
                 `,
             },
             // add prev messages but convert all tool role messages to assistant bcs not supported in generateText
@@ -159,50 +218,52 @@ export function ChatList({
               content: inputMessage,
             },
           ],
-          tools: {
-            query_oryn: {
-              description:
-                "Query the local oryn instance for relevant information. You will return multiple queries under the key 'queries'.",
-              parameters: orynMultiQuery,
-              execute: queryOrynNtimes,
-            },
-          },
-          toolChoice: "required",
+          schema: orynMultiQuery,
         });
+
+        // call query_oryn tool
+        const results = await queryOrynNtimes(
+          generateObjectResult.object
+        );
+        const toolCallId = generateToolCallId();
+        const toolCallArgs = generateObjectResult.object;
+
+        toolCall = {
+          toolCallId,
+          type: "tool-call",
+          toolName: "query_oryn",
+          args: toolCallArgs,
+        };
+
+        toolResult = {
+          toolCallId,
+          type: "tool-result",
+          toolName: "query_oryn",
+          result: results,
+        };
 
         setMessages((prevMessages) => [
           ...prevMessages,
           {
             role: "assistant",
-            content: [
-              {
-                toolCallId: text?.toolCalls?.[0]?.toolCallId!,
-                type: "tool-call",
-                toolName: "query_oryn",
-                args: text?.toolCalls?.[0]?.args ? text.toolCalls[0].args : {},
-              },
-            ],
+            content: [toolCall!],
           },
           {
             role: "tool",
-            content: [
-              {
-                toolCallId: text?.toolCalls?.[0]?.toolCallId!,
-                type: "tool-result",
-                toolName: "query_oryn",
-                result: text?.toolResults,
-              },
-            ],
+            content: [toolResult!],
           },
         ]);
       }
 
-      const { textStream } = await streamText({
-        model: provider(model),
-        messages: [
-          {
-            role: "system",
-            content: `You are a helpful assistant.
+      console.log("toolCall", toolCall);
+      console.log("toolResult", toolResult);
+
+      setIsLoading(false);
+
+      const streamMessages = [
+        {
+          role: "system",
+          content: `You are a helpful assistant.
             The user is using a product called "oryn" which records
             his screen and mics 24/7. The user ask you questions
             and you use his oryn recordings to answer him.
@@ -212,60 +273,71 @@ export function ChatList({
             - When the user mentions specific times (e.g., "9 to 10 am"), convert these to UTC before querying. Assume the user's local timezone is ${
               Intl.DateTimeFormat().resolvedOptions().timeZone
             }.
-
-            - You typically always query oryn in the first user message
-            - ALWAYS use the "stream_response" tool to stream the final response to the user
-            - ALWAYS use the "stream_response" tool to stream the final response to the user
-            - ALWAYS use the "stream_response" tool to stream the final response to the user
-            - ONLY USE query tool ONCE
+            - To convert to UTC: ${
+              new Date().getTimezoneOffset() / -60 > 0 ? "subtract" : "add"
+            } ${Math.abs(
+            new Date().getTimezoneOffset() / 60
+          )} hours from the user's local time.
             - Do not try to show screenshots
             - You can analyze/view/show/access videos to the user by putting .mp4 files in a code block (we'll render it) like this: \`/users/video.mp4\`
             - You can analyze/view/show/access videos BY JUST FUCKING PUTTING THE ABSOLUTE FILE PATH IN A CODE BLOCK
             - Always use the absolute file path to access videos
+            - When the user ask "show me what i was doing at 10.11 am" make sure to embed the path to the video in the response in a code block
+            - MAKE SURE TO FUCKING ANSWER THE USER QUESTION
+            - Also make sure to follow the user's custom system prompt: "${customPrompt}"
+            - If the data retuned by tools is empty or not relevant, make sure to tell the user that you could not find anything relevant to the user question and ask the user to try something more precise in a new chat
+            - Do not use [video](/path/to/video.mp4) in your responses, use \`/path/to/video.mp4\` instead (with appropriate path, not the example one)
+            - Never use links in your responses, only code blocks for video/audio
+
+            Example responses:
+
+            1. "You were coding in VSCode from 2-3 PM, working on 'UserProfile.js'. In Chrome, you researched React hooks. Need more details?"
+
+            2. "Found 2 emails from John about the project. In a call at 3 PM, the frontend deadline was moved to Friday. Video: \`/users/calls/2026-11-08-15-00.mp4\`"
+
+            3. "At 10:11 AM: Slack chat in #project-alpha, VSCode open to 'dataProcessor.js', Chrome on AWS docs. Video: \`/users/screen/2026-11-08-10-11.mp4\`"
+
+            4. "Last hour: VSCode - API integration, Notion - roadmap updates, Slack - code review discussion. More on any of these?"
             `,
-          },
+        },
+        // @ts-ignore
+        ...messages,
+        // @ts-ignore
+        ...(toolCall
+          ? [
+              {
+                role: "assistant",
+                content: [toolCall],
+              },
+              {
+                role: "tool",
+                content: [toolResult!],
+              },
+            ]
+          : []),
+        {
           // @ts-ignore
-          ...messages,
+          role: "user",
           // @ts-ignore
-          ...(text
-            ? [
-                {
-                  role: "assistant",
-                  content: [
-                    {
-                      // @ts-ignore
-                      toolCallId: text?.toolCalls?.[0]?.toolCallId!,
-                      type: "tool-call",
-                      toolName: "query_oryn",
-                      args: text?.toolCalls?.[0]?.args
-                        ? text.toolCalls[0].args
-                        : {},
-                    },
-                  ],
-                },
-                {
-                  role: "tool",
-                  content: [
-                    {
-                      toolCallId: text?.toolCalls?.[0]?.toolCallId!,
-                      type: "tool-result",
-                      toolName: "query_oryn",
-                      result: text?.toolResults,
-                    },
-                  ],
-                },
-              ]
-            : []),
-          {
+          content:
+            messages.findLast((msg) => msg.role === "user")?.content ||
+            inputMessage,
+        },
+      ];
+
+      console.log("streamMessages", streamMessages);
+
+      const { textStream } = useOllama
+        ? await streamText({
+            model: provider(model),
+            // ! hack because ollama does not support messages it seems
+            prompt: JSON.stringify(streamMessages),
+          })
+        : await streamText({
+            model: provider(model),
             // @ts-ignore
-            role: "user",
-            // @ts-ignore
-            content:
-              messages.findLast((msg) => msg.role === "user")?.content ||
-              inputMessage,
-          },
-        ],
-      });
+            messages: streamMessages,
+          });
 
       // create empty assistant message
       setMessages((prevMessages) => [
@@ -327,8 +399,14 @@ export function ChatList({
               ) {
                 // @ts-ignore
                 return <ChatMessage key={index} message={msg} />;
+              } else if (
+                // tool call message
+                msg.role === "assistant" &&
+                Array.isArray(msg.content)
+              ) {
+                return <FunctionCallMessage key={index} message={msg} />;
               } else if (msg.role === "tool") {
-                // @ts-ignore
+                // tool result message
                 return <FunctionCallMessage key={index} message={msg} />;
               }
               return null;
@@ -370,8 +448,8 @@ export function ChatList({
             </Button>
           </div>
           <p className="text-xs font-medium text-center text-neutral-700 mt-2">
-            oryn is in beta, base its answer on your computer activity and
-            can make errors.
+            oryn is in alpha, base its answer on your screen & audio
+            recordings and can make errors.
           </p>
         </div>
       </div>

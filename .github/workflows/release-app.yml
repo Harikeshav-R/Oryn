@@ -33,18 +33,18 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # ! manual release on mac for now
-          # - platform: "macos-latest" # for Arm based macs (M1 and above).
-          #   args: "--target aarch64-apple-darwin --features metal"
-          #   target: aarch64-apple-darwin
-          # - platform: "macos-latest" # for Intel based macs.
-          #   args: "--target x86_64-apple-darwin --features metal"
-          #   target: x86_64-apple-darwin
+          - platform: "macos-latest" # for Arm based macs (M1 and above).
+            args: "--target aarch64-apple-darwin --features metal"
+            target: aarch64-apple-darwin
+          - platform: "macos-latest" # for Intel based macs.
+            args: "--target x86_64-apple-darwin --features metal"
+            target: x86_64-apple-darwin
           - platform: "ubuntu-22.04" # Ubuntu x86_64
             args: "" # TODO CUDA
           - platform: "windows-latest" # Windows x86_64
             args: "--target x86_64-pc-windows-msvc" # TODO CUDA?  --features "openblas"
             pre-build-args: "" # --openblas
+            # windows arm: https://github.com/ahqsoftwares/tauri-ahq-store/blob/2fbc2103c222662b3c6ee0cd71fcde664824f0ef/.github/workflows/publish.yml#L136
 
     runs-on: ${{ matrix.platform }}
     steps:
@@ -125,6 +125,8 @@ jobs:
       # Run pre build
       - name: Run pre_build.js on ${{ matrix.platform }}
         shell: bash
+        env:
+          SKIP_ORYN_SETUP: true # avoid trying to copy oryn binaries, not yet built (next step)
         run: |
           bun ./scripts/pre_build.js ${{ matrix.pre-build-args }}
           ls -R .
@@ -198,4 +200,3 @@ jobs:
   #      with:
   #        command: release publish ${{ secrets.CN_APP_SLUG }} --framework tauri
   #        api-key: ${{ secrets.CN_API_KEY }}
-  

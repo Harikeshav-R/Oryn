@@ -7,7 +7,7 @@
     "lint": "next lint",
     "build": "next build",
     "tauri": "tauri",
-    "clean": "rm -rf out && cargo clean && rm -rf src-tauri/{oryn,tesseract,ffmpeg} node_modules"
+    "clean": "rm -rf out && cargo clean && rm -rf src-tauri/{oryn-*,tesseract-*,ffmpeg} node_modules"
   },
   "dependencies": {
     "@ai-sdk/openai": "^0.0.39",
@@ -22,6 +22,7 @@
     "@radix-ui/react-slot": "^1.1.0",
     "@radix-ui/react-switch": "^1.1.0",
     "@radix-ui/react-tabs": "^1.1.0",
+    "@radix-ui/react-toast": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.1.2",
     "@sentry/nextjs": "^8.21.0",
     "@tauri-apps/api": "^2.0.0-beta.15",
@@ -65,5 +66,6 @@
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
-  }
+  },
+  "packageManager": "pnpm@8.15.8+sha512.d1a029e1a447ad90bc96cd58b0fad486d2993d531856396f7babf2d83eb1823bb83c5a3d0fc18f675b2d10321d49eb161fece36fe8134aa5823ecd215feed392"
 }
