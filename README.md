@@ -1,4 +1,4 @@
-
+ 
 <p align="center">
     <img src="https://github.com/Harikeshav-R/oryn/assets/25003283/289bbee7-79bb-4251-9516-878a1c40dcd0" width="200"/>
 </p>
@@ -7,7 +7,9 @@
     <a href="https://oryn.app" target="_blank">
         <img src="https://img.shields.io/badge/Download%20The-Desktop%20App-blue?style=for-the-badge" alt="Download the Desktop App">
     </a>
+    
 </p>
+
 
 <p align="center">
     <a href="https://www.bensbites.com/">
@@ -19,12 +21,20 @@
         <a href="https://twitter.com/oryn"><img alt="X account" src="https://img.shields.io/twitter/url/https/twitter.com/diffuserslib.svg?style=social&label=Follow%20%40oryn"></a>
 </p>
 
+<p align="center">
+  <a href ="https://cal.com/Harikeshav-R/oryn">
+    <img alt="Let's chat" src="https://cal.com/book-with-cal-dark.svg" />
+  </a>
+    
+</p>
+
 ![Demo](./content/demo.gif)
 
 ---
 
 *Latest News* 🔥
-- [2026/07] 🎁 Oryn won Friends (the AI necklace) hackathon (integrations soon)
+- [2026/07] **The Windows desktop app is here! [Get it now!](https://oryn.app)** Due to high demand, we will increase price by 080224.
+- [2026/07] 🎁 Oryn won Friends (the AI necklace) hackathon at AGI House (integrations soon)
 - [2026/07] **We just launched the desktop app! [Download now!](https://oryn.app)**
 
 [![Screenshot 2026-11-08 at 12 13 15](https://github.com/user-attachments/assets/792c7f2b-e6a3-47da-8fd2-8276308f28b8)](https://oryn.app)
@@ -51,6 +61,7 @@ There are multiple ways to install oryn:
 - as a CLI (continue reading), for rather technical users
 - as a [paid desktop app](https://oryn.app) with updates, priority support, and features
 - as a free desktop app (but you need to build it yourself). We're 100% OSS.
+- as a Rust or WASM library (documentation WIP)
 
 This is the instructions to install the command line interface.
 
@@ -87,6 +98,10 @@ if you want to run oryn in debug mode to show more logs in terminal:
 ```bash
 oryn --debug
 ```
+by default oryn is using deepgram nova-t text-to-audio model via cloud api. To use whisper-tiny that runs locally you should add this flag:
+```bash
+oryn --cloud-audio-off
+```
 
 you can combine multiple flags if needed
 
@@ -115,19 +130,9 @@ This runs a local SQLite DB + an API + screenshot, ocr, mic, stt, mp4 encoding
 cd oryn # enter cloned repo
 ```
 
-If you haven't built xcode projects before you have to sign xcode apple agreement by running this command
-```bash
-sudo xcodebuild -license
-```
-
 Build the project, takes 5-10 minutes depending on your hardware
 ```bash
 cargo build --release --features metal
-```
-
-Sign the executable to avoid mac killing the process when it's running for too long
-```bash
-codesign --sign - --force --preserve-metadata=entitlements,requirements,flags,runtime ./target/release/oryn
 ```
 
 Then run it

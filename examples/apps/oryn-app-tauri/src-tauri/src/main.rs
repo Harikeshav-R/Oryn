@@ -33,75 +33,103 @@ mod logs;
 struct SidecarState(Arc<Mutex<Option<CommandChild>>>);
 
 #[tauri::command]
-async fn use_cli(
+async fn is_running_multiple_instances(
+    _state: State<'_, SidecarState>,
+    _app: tauri::AppHandle,
+) -> Result<u32, String> {
+    debug!("is_running_multiple_instances");
+
+    // list oryn processes
+    let output = if cfg!(windows) {
+        tokio::process::Command::new("tasklist")
+            .output()
+            .await
+            .map_err(|e| e.to_string())?
+    } else {
+        tokio::process::Command::new("ps")
+            .arg("-e")
+            .arg("-o")
+            .arg("pid,comm")
+            .output()
+            .await
+            .map_err(|e| e.to_string())?
+    };
+
+    // filter by oryn
+    let output = String::from_utf8_lossy(&output.stdout);
+    let lines = output.split('\n');
+    let mut count = 0;
+    for line in lines {
+        debug!("line: {}", line);
+        if line.contains("oryn") {
+            count += 1;
+        }
+    }
+
+    Ok(count)
+}
+
+#[tauri::command]
+async fn kill_all_sreenpipes(
+    state: State<'_, SidecarState>,
+    _app: tauri::AppHandle,
+) -> Result<(), String> {
+    debug!("Killing oryn");
+
+    if let Some(child) = state.0.lock().unwrap().take() {
+        child.kill().map_err(|e| e.to_string())?;
+    }
+    // hard kill the sidecar on port 3030
+    let _ = tokio::process::Command::new("pkill")
+        .arg("-f")
+        .arg("oryn")
+        .output()
+        .await
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+#[tauri::command]
+async fn spawn_oryn(
     state: State<'_, SidecarState>,
     app: tauri::AppHandle,
-    use_cli: bool,
 ) -> Result<(), String> {
-    if use_cli {
-        // Kill the sidecar if it's running
-        if let Some(child) = state.0.lock().unwrap().take() {
-            child.kill().map_err(|e| e.to_string())?;
-        }
-
-        // hard kill the sidecar on port 3030
-        // let _ = tokio::process::Command::new("pkill")
-        //     .arg("-f")
-        //     .arg("oryn")
-        //     .output()
-        //     .await;
-        debug!("Killed sidecar thru cli");
-    } else {
-        // Check if sidecar is already running
-        let sidecar_running = state.0.lock().unwrap().is_some();
-        if !sidecar_running {
-            // Spawn the sidecar
-            let child = spawn_sidecar(&app)?;
-            // Update the state after spawning
-            state.0.lock().unwrap().replace(child);
-        }
-        debug!("Spawned sidecar thru cli");
+    let sidecar_running = state.0.lock().unwrap().is_some();
+    if !sidecar_running {
+        // Spawn the sidecar
+        let child = spawn_sidecar(&app)?;
+        // Update the state after spawning
+        state.0.lock().unwrap().replace(child);
     }
+    debug!("Spawned sidecar thru cli");
     Ok(())
 }
 
 fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
-
-    // basically it user hard kill the app it does not kill the sidecar
-    // resulting in multiple oryn instances
-    // (hard kill = cli, right click bottom bar), otherwise click on windows close should
-    // properly kill the sidecar
-    // tauri::async_runtime::spawn(async {
-    //     let _ = tokio::process::Command::new("pkill")
-    //         .arg("-f")
-    //         .arg("oryn")
-    //         .output()
-    //         .await;
-    // });
-
-    // sleep 1s hack
-    std::thread::sleep(std::time::Duration::from_secs(1));
-
     let sidecar = app.shell().sidecar("oryn").unwrap();
-    let (mut rx, child) = sidecar
-        .args(["--port", "3030", "--debug"])
-        .spawn()
-        .map_err(|e| e.to_string())?;
 
-    debug!("Spawned sidecar");
-    tauri::async_runtime::spawn(async move {
-        while let Some(event) = rx.recv().await {
-            match event {
-                tauri_plugin_shell::process::CommandEvent::Stdout(_line) => {
-                    // debug!("{:?}", line); // TODO not u8
-                }
-                tauri_plugin_shell::process::CommandEvent::Stderr(_line) => {
-                    // debug!("{:?}", line);
-                }
-                _ => {}
-            }
-        }
-    });
+    // Get the current settings
+    let stores = app.state::<StoreCollection<Wry>>();
+    let base_dir = get_base_dir(None).expect("Failed to ensure local data directory");
+
+    let path = base_dir.join("store.bin");
+
+    let use_cloud_audio = with_store(app.clone(), stores, path, |store| {
+        Ok(store
+            .get("useCloudAudio")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(true)) // Default to true if not set
+    })
+    .map_err(|e| e.to_string())?;
+
+    let mut args = vec!["--port", "3030", "--debug", "--self-healing"];
+    if !use_cloud_audio {
+        args.push("--cloud-audio-off");
+    }
+
+    let (_, child) = sidecar.args(&args).spawn().map_err(|e| e.to_string())?;
+
+    debug!("Spawned sidecar with args: {:?}", args);
 
     Ok(child)
 }
@@ -132,7 +160,8 @@ async fn main() {
     let sidecar_state = SidecarState(Arc::new(Mutex::new(None)));
 
     let app = tauri::Builder::default()
-        // .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_dialog::init())
         .plugin(tauri_plugin_store::Builder::new().build())
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_notification::init())
@@ -143,7 +172,11 @@ async fn main() {
             None,
         ))
         .manage(sidecar_state)
-        .invoke_handler(tauri::generate_handler![use_cli])
+        .invoke_handler(tauri::generate_handler![
+            spawn_oryn,
+            kill_all_sreenpipes,
+            is_running_multiple_instances
+        ])
         .setup(move |app| {
             // run this on windows only
             if cfg!(windows) {
@@ -157,11 +190,7 @@ async fn main() {
                 // Set the TESSDATA_PREFIX environment variable
                 let tessdata_path = exe_dir.join("tessdata");
                 env::set_var("TESSDATA_PREFIX", tessdata_path);
-
-                // ! hopefully it passes to CLI too
             }
-
-            // let cli = app.cli().matches().expect("Failed to get CLI matches");
 
             // Get the autostart manager
             let autostart_manager = app.autolaunch();
@@ -186,15 +215,13 @@ async fn main() {
             builder
                 .filter(None, LevelFilter::Info)
                 .filter_module("tokenizers", LevelFilter::Error)
-                // .filter_module("rusty_tesseract", LevelFilter::Error)
+                .filter_module("rusty_tesseract", LevelFilter::Error)
                 .filter_module("symphonia", LevelFilter::Error);
 
             if debug {
                 builder.filter_module("oryn", LevelFilter::Debug);
                 builder.filter_module("app", LevelFilter::Debug);
             }
-
-            // debug!("all param: {:?}", cli.args);
 
             let log_file =
                 File::create(format!("{}/oryn-app.log", base_dir.to_string_lossy())).unwrap();
@@ -228,7 +255,8 @@ async fn main() {
                 |store| {
                     if store.keys().count() == 0 {
                         // Set default values
-                        store.insert("analytics_enabled".to_string(), Value::Bool(true))?;
+                        store.insert("analyticsEnabled".to_string(), Value::Bool(true))?;
+                        store.insert("useCloudAudio".to_string(), Value::Bool(true))?;
                         store.insert(
                             "config".to_string(),
                             serde_json::to_value(Config::default())?,
@@ -244,7 +272,7 @@ async fn main() {
                 store.save()?;
 
                 let is_analytics_enabled = store
-                    .get("analytics_enabled")
+                    .get("analyticsEnabled")
                     .unwrap_or(&Value::Bool(true))
                     .as_bool()
                     .unwrap_or(true);
@@ -279,33 +307,9 @@ async fn main() {
     app.run(|_app_handle, event| match event {
         tauri::RunEvent::Ready { .. } => {
             debug!("Ready event");
-            // tauri::async_runtime::spawn(async move {
-            //     // let _ = start_server().await;
-            //     start_oryn_server_new(app.app_handle().clone());
-            // });
         }
         tauri::RunEvent::ExitRequested { .. } => {
             debug!("ExitRequested event");
-            // tauri::async_runtime::spawn(async move {
-            //     tx.send(()).unwrap();
-            // });
-            // TODO less dirty stop :D
-            // tauri::async_runtime::spawn(async move {
-            //     let _ = tokio::process::Command::new("pkill")
-            //         .arg("-f")
-            //         .arg("oryn")
-            //         .output()
-            //         .await;
-            // });
-            // kill sidecar
-            // let sidecar_state = app.app_handle().state::<SidecarState>();
-            // let mut sidecar = sidecar_state.0.lock().unwrap();
-            // sidecar
-            //     .take()
-            //     .unwrap()
-            //     .kill()
-            //     .map_err(|e| e.to_string())
-            //     .unwrap();
         }
         _ => {}
     });

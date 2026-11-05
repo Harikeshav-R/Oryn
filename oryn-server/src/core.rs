@@ -49,10 +49,11 @@ pub async fn start_continuous_recording(
     vision_control: Arc<AtomicBool>,
     audio_devices_control: Arc<SegQueue<(AudioDevice, DeviceControl)>>,
     save_text_files: bool,
+    cloud_audio: bool, // Added cloud_audio parameter
 ) -> Result<()> {
     info!("Recording now");
 
-    let (whisper_sender, whisper_receiver) = create_whisper_channel().await?;
+    let (whisper_sender, whisper_receiver) = create_whisper_channel(cloud_audio).await?; // Pass cloud_audio
 
     let db_manager_video = Arc::clone(&db);
     let db_manager_audio = Arc::clone(&db);
@@ -221,7 +222,7 @@ async fn record_audio(
                         .to_str()
                         .expect("Failed to create valid path")
                         .to_string();
-                        debug!(
+                    debug!(
                         "Starting record_and_transcribe for device {} (iteration {})",
                         audio_device_clone, iteration
                     );
@@ -296,10 +297,16 @@ async fn process_audio_result(db: &DatabaseManager, result: TranscriptionResult)
         );
         return;
     }
-    info!("Inserting audio chunk: {:?}", result.transcription);
     let transcription = result.transcription.unwrap();
+
+    info!("Inserting audio chunk: {:?}", transcription);
     match db.insert_audio_chunk(&result.input.path).await {
         Ok(audio_chunk_id) => {
+            // if audio text is empty skip transcription insertion
+            if transcription.is_empty() {
+                return;
+            }
+
             if let Err(e) = db
                 .insert_audio_transcription(audio_chunk_id, &transcription, 0)
                 .await

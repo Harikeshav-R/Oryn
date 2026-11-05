@@ -18,6 +18,10 @@ import { CodeBlock } from "@/components/ui/codeblock";
 import { MemoizedReactMarkdown } from "./markdown";
 import { invoke } from "@tauri-apps/api/core";
 import { spinner } from "./spinner";
+import {
+  isPermissionGranted,
+  sendNotification,
+} from "@tauri-apps/plugin-notification";
 
 interface HealthCheckResponse {
   status: string;
@@ -35,6 +39,9 @@ const HealthStatus = ({ className }: { className?: string }) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
+  const [lastNotificationTime, setLastNotificationTime] = useState<
+    number | null
+  >(null);
 
   const fetchHealth = async () => {
     try {
@@ -77,6 +84,36 @@ const HealthStatus = ({ className }: { className?: string }) => {
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  useEffect(() => {
+    const checkAndNotify = async () => {
+      if (health && health.status === "Unhealthy") {
+        const now = Date.now();
+        const lastNotification = localStorage.getItem(
+          "lastUnhealthyNotification"
+        );
+        const lastNotificationTime = lastNotification
+          ? parseInt(lastNotification, 10)
+          : 0;
+
+        if (now - lastNotificationTime > 3600000) {
+          // 1 hour in milliseconds
+          const permissionGranted = await isPermissionGranted();
+          if (permissionGranted) {
+            sendNotification({
+              title: "Oryn Status Alert",
+              body: "Oryn is currently unhealthy. Please try to restart. It could also be useful to press 'Stop' in the status badge just in case.",
+            });
+            localStorage.setItem("lastUnhealthyNotification", now.toString());
+            setLastNotificationTime(now);
+          }
+        }
+      }
+    };
+
+    checkAndNotify();
+  }, [health]);
+
   const logCommands = `# Stream the log:
 tail -f $HOME/.oryn/oryn.log
 
@@ -94,7 +131,7 @@ sqlite3 $HOME/.oryn/db.sqlite \\
   const handleStop = async () => {
     setIsStopping(true);
     try {
-      await invoke("use_cli", { useCli: true });
+      await invoke("kill_all_sreenpipes");
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await fetchHealth();
     } catch (error) {
@@ -107,7 +144,7 @@ sqlite3 $HOME/.oryn/db.sqlite \\
   const handleStart = async () => {
     setIsStarting(true);
     try {
-      await invoke("use_cli", { useCli: false });
+      await invoke("spawn_oryn");
       await new Promise((resolve) => setTimeout(resolve, 2000));
       await fetchHealth();
     } catch (error) {

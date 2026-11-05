@@ -4,6 +4,7 @@ members = [
     "oryn-vision",
     "oryn-audio",
     "oryn-server",
+
 ]
 exclude = [
          "examples/apps/oryn-app-tauri/src-tauri",

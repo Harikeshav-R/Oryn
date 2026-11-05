@@ -19,30 +19,16 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Badge } from "@/components/ui/badge";
-import { PrettyLink } from "./pretty-link";
 import { MemoizedReactMarkdown } from "./markdown";
 import { Separator } from "@/components/ui/separator";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import remarkGfm from "remark-gfm";
-import remarkMath from "remark-math";
-import { CodeBlock } from "./ui/codeblock";
-import { ChatMessageActions } from "./chat-message-actions";
-import { useCopyToClipboard } from "@/lib/hooks/use-copy-to-clipboard";
-import { cn } from "@/lib/utils";
-import { IconCheck, IconCopy } from "./ui/icons";
 import { invoke } from "@tauri-apps/api/core";
 import { spinner } from "./spinner";
 
 export function Settings({ className }: { className?: string }) {
   const { settings, updateSettings } = useSettings();
   const [localSettings, setLocalSettings] = React.useState(settings);
-  const [isTogglingCli, setIsTogglingCli] = React.useState(false);
-  const [isTogglingCliError, setIsTogglingCliError] = React.useState("");
-  const [isStopping, setIsStopping] = useState(false);
-  const [isStarting, setIsStarting] = useState(false);
-
-  console.log("localSettings", localSettings);
-  console.log("settings", settings);
+  const [isLoading, setIsLoading] = React.useState(false);
 
   const handleApiKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setLocalSettings({ ...localSettings, openaiApiKey: e.target.value });
@@ -55,28 +41,31 @@ export function Settings({ className }: { className?: string }) {
     updateSettings({ ...localSettings, useOllama: checked });
   };
 
-  const handleStop = async () => {
-    setIsStopping(true);
+  const handleCloudAudioToggle = async (checked: boolean) => {
+    if (isLoading) return;
+    setIsLoading(true);
     try {
-      await invoke("use_cli", { useCli: true });
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      setLocalSettings({ ...localSettings, useCloudAudio: checked });
+      await updateSettings({ ...localSettings, useCloudAudio: checked });
+      // Restart oryn with new settings
+      await restartOryn();
+      // user feedback
+      await new Promise((resolve) => setTimeout(resolve, 1000));
     } catch (error) {
-      console.error("Failed to stop:", error);
-      // Handle error
+      console.error("Failed to update cloud audio setting:", error);
     } finally {
-      setIsStopping(false);
+      setIsLoading(false);
     }
   };
-  const handleStart = async () => {
-    setIsStarting(true);
+
+  const restartOryn = async () => {
     try {
-      await invoke("use_cli", { useCli: false });
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      await invoke("kill_all_sreenpipes");
+      // sleep 1s
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await invoke("spawn_oryn");
     } catch (error) {
-      console.error("Failed to start:", error);
-      // Handle error
-    } finally {
-      setIsStarting(false);
+      console.error("Failed to restart oryn:", error);
     }
   };
 
@@ -97,7 +86,7 @@ export function Settings({ className }: { className?: string }) {
           Settings
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-[80vw] w-full max-h-[100vh] h-full overflow-y-auto">
+      <DialogContent className="max-w-[80vw] w-full max-h-[80vh] h-full overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Settings</DialogTitle>
           <DialogDescription>
@@ -242,94 +231,36 @@ export function Settings({ className }: { className?: string }) {
                   </TooltipContent>
                 </Tooltip>
               </TooltipProvider>
-            </CardContent>
-          </Card>
 
-          <Separator />
-
-          <Card>
-            <CardHeader>
-              <CardTitle className="text-center">CLI Option</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center justify-center space-x-4">
-                {/* <Switch
-                  id="use-cli"
-                  checked={localSettings.useCli}
-                  onCheckedChange={handleCliToggle}
-                  disabled={isTogglingCli}
-                /> */}
-                <Label
-                  htmlFor="use-cli"
-                  className="flex items-center space-x-2"
-                >
-                  Use oryn as a CLI
-                  <Badge variant="destructive" className="ml-2">
-                    Experimental
-                  </Badge>
-                  <Badge variant="outline" className="ml-1">
-                    Expert Only
-                  </Badge>
-                </Label>
+              <div className="flex flex-col items-center space-y-2">
+                <div className="flex items-center space-x-4">
+                  <Switch
+                    id="use-cloud-audio"
+                    checked={localSettings.useCloudAudio}
+                    onCheckedChange={handleCloudAudioToggle}
+                    disabled={isLoading}
+                  />
+                  <Label
+                    htmlFor="use-cloud-audio"
+                    className="flex items-center space-x-2"
+                  >
+                    Use Cloud Audio Processing
+                  </Label>
+                  {isLoading && (
+                    <div className="ml-4 h-[24px] flex flex-row items-center flex-1 space-y-2 overflow-hidden px-1">
+                      {spinner}
+                    </div>
+                  )}
+                </div>
+                <div className="text-sm text-muted-foreground mt-1 text-center">
+                  <p>
+                    Toggle to use cloud-based audio processing instead of local
+                    processing. Cloud processing may provide better accuracy but
+                    requires an internet connection. This will restart
+                    oryn background process.
+                  </p>
+                </div>
               </div>
-              <p className="text-sm text-center text-muted-foreground">
-                By default, we run oryn in the background for you. Use
-                this option only if the status message keep showing red/error
-                even after restart.
-              </p>
-              <div className="flex justify-between mt-2 w-1/2 mx-auto">
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1 mr-1"
-                        onClick={handleStop}
-                        disabled={isStopping || isStarting}
-                      >
-                        {isStopping ? spinner : null}
-                        {isStopping ? "Stopping..." : "Stop"}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>This will kill any oryn instance running</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1 ml-1"
-                        onClick={handleStart}
-                        disabled={isStopping || isStarting}
-                      >
-                        {isStarting ? spinner : null}
-                        {isStarting ? "Starting..." : "Start"}
-                      </Button>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p>
-                        This will start a oryn instance in the background
-                      </p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
-              </div>
-              <p className="text-sm text-center text-muted-foreground">
-                Press stop then copy and paste this in your terminal and press
-                enter:
-              </p>
-              <CodeBlock
-                language="bash"
-                value={`brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn.git
-brew install oryn
-oryn`}
-              />
             </CardContent>
           </Card>
         </div>

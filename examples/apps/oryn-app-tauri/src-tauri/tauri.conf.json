@@ -58,7 +58,6 @@
     ]
   },
   "productName": "oryn",
-  "version": "0.1.0",
   "identifier": "com.oryn.app",
   "plugins": {
     "fs": {
@@ -82,6 +81,14 @@
         "$HOME/.oryn/*",
         "$APP/*"
       ]
+    },
+    "updater": {
+      "active": true,
+      "dialog": true,
+      "endpoints": [
+        "https://cdn.crabnebula.app/update/oryn/oryn/{{target}}-{{arch}}/{{current_version}}"
+      ],
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIyQjQ2RkQzMUNBOUFDMTcKUldRWHJLa2MwMiswSWl3RlBGUW5zYUE0Zm0vNFFRRTltNUZZTUVxR2FxUDNtSWdUSHgyL3JNcmcK"
     }
   },
   "app": {
