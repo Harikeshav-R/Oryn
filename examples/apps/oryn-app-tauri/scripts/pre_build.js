@@ -232,10 +232,10 @@ if (platform == 'macos') {
 				console.log(`copied more recent oryn binary from ${recentPath}`);
 			} else if (await fs.exists(path1)) {
 				await $`cp ${path1} oryn-aarch64-apple-darwin`;
-				console.log("copied aarch64-apple-darwin oryn binary");
+				console.log(`copied aarch64-apple-darwin oryn binary from ${path1}`);
 			} else if (await fs.exists(path2)) {
 				await $`cp ${path2} oryn-aarch64-apple-darwin`;
-				console.log("copied release oryn binary");
+				console.log(`copied release oryn binary from ${path2}`);
 			} else {
 				console.log("no oryn binary found");
 			}

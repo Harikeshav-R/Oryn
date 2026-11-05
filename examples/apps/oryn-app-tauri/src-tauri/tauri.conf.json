@@ -12,19 +12,19 @@
     "category": "DeveloperTool",
     "copyright": "",
     "targets": [
+      "app",
       "dmg",
       "appimage",
       "nsis"
     ],
     "externalBin": [],
     "icon": [
-      "icons/generated/Assets.xcassets/AppIcon.appiconset/32.png",
-      "icons/generated/Assets.xcassets/AppIcon.appiconset/128.png",
-      "icons/generated/Assets.xcassets/AppIcon.appiconset/256.png",
-      "icons/generated/Assets.xcassets/AppIcon.appiconset/512.png",
-      "icons/generated/Assets.xcassets/AppIcon.appiconset/1024.png",
-      "icons/generated/icon.icns",
-      "icons/generated/icon.ico"
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/1024x1024.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
     ],
     "longDescription": "",
     "resources": [],
@@ -80,9 +80,12 @@
       }
     ],
     "security": {
+      "assetProtocol": {
+        "enable": false
+      },
       "csp": {
         "default-src": "'self' customprotocol: asset:",
-        "connect-src": "ipc: http://ipc.localhost https://api.openai.com http://localhost:3030 https://web.crabnebula.cloud https://api.github.com https://github.com https://*.githubusercontent.com https://*.github.com http://*:11434",
+        "connect-src": "ipc: http://ipc.localhost https://api.openai.com http://localhost:3030 https://web.crabnebula.cloud https://api.github.com https://eu.i.posthog.com https://github.com https://*.githubusercontent.com https://*.github.com http://*:11434 http://*:9000",
         "font-src": [
           "https://fonts.gstatic.com",
           "tauri://localhost",

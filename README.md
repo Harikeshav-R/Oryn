@@ -65,8 +65,9 @@ There are numerous use cases that can be built on top of this layer. To simplify
 
 There are multiple ways to install oryn:
 - as a CLI (continue reading), for rather technical users
-- as a [paid desktop app](https://oryn.app) with updates, priority support, and features
-- as a free desktop app (but you need to build it yourself). We're 100% OSS.
+- as a [paid desktop app](https://oryn.app) with 1 year updates, priority support, and priority features
+- as a free forever desktop app (but you need to build it yourself). We're 100% OSS.
+- as a free forever desktop app - by sending a PR ([example](https://github.com/Harikeshav-R/oryn/issues/120#issuecomment-2275043418)) (or offer free app to a friend)
 - as a Rust or WASM library (documentation WIP)
 
 This is the instructions to install the command line interface.
@@ -91,6 +92,10 @@ brew install oryn
 2. Run it:
 ```bash
 oryn 
+```
+we just released experimental apple native OCR, to use it:
+```bash
+oryn --ocr-engine apple-native
 ```
 or if you don't want audio to be recorded
 ```bash
@@ -161,7 +166,7 @@ Then run it
 <details>
   <summary>Windows</summary>
 
-  NOT RECOMMENDED. Get the [desktop app](https://oryn.app/) instead.
+  NOT RECOMMENDED (Windows build is not straightforward). Get the [desktop app](https://oryn.app/) instead. (Which includes the CLI)
   
   1. Install dependencies:
 
@@ -185,6 +190,8 @@ cargo build --release --features cuda # remove "--features cuda" if you do not h
 
 # then run it
 ./target/release/oryn
+
+# add --ocr-engine windows-native to use native windows OCR
 ```
 </details>
 

@@ -1,16 +1,16 @@
 class Oryn < Formula
   desc "Library to build personalized AI powered by what you've seen, said, or heard."
   homepage "https://github.com/Harikeshav-R/oryn"
-  url "https://github.com/Harikeshav-R/oryn/releases/download/v0.1.49/oryn-0.1.49-aarch64-apple-darwin.tar.gz"
-  version "0.1.56"
+  url "https://github.com/Harikeshav-R/oryn/releases/download/v0.1.57/oryn-0.1.57-aarch64-apple-darwin.tar.gz"
+  version "0.1.57"
 
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/Harikeshav-R/oryn/releases/download/v#{version}/oryn-#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "ba52b189602438147185e4181377cfbe7da7a61fede666c3a009c0eb3a9d6fbc" # arm64
+      sha256 "ac7ee831cb4ba85915d7a563d5f8462634e4939c8a4648e2ff94d4f994e73da9" # arm64
     else
       url "https://github.com/Harikeshav-R/oryn/releases/download/v#{version}/oryn-#{version}-x86_64-apple-darwin.tar.gz"
-      sha256 "c297dfc3be694c71879da391d57b97f16e2b087f1c76bb40f251c1ed1f713a9e" # x86_64
+      sha256 "ecba2de59ec961dd5921a7813d33ed4e99f4bfa816671c2ad3882f4d9fe1db0d" # x86_64
     end
   end
   
