@@ -117,6 +117,10 @@ by default oryn is using a local model for screen capture OCR processing to use 
 ```bash
 oryn --ocr-engine unstructured
 ```
+friend wearable integration, in order to link your wearable you need to pass user ID from friend app:
+```bash
+oryn --friend-wearable-uid AC...........................F3
+```
 
 you can combine multiple flags if needed
 
@@ -129,10 +133,9 @@ you can combine multiple flags if needed
 
 1. Install dependencies:
 ```bash
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh # takes 5 minutes
 brew install pkg-config ffmpeg jq tesseract
 ```
-
-Install [Rust](https://www.rust-lang.org/tools/install).
 
 2. Clone the repo:
 
@@ -147,7 +150,9 @@ cd oryn # enter cloned repo
 
 Build the project, takes 5-10 minutes depending on your hardware
 ```bash
-cargo build --release --features metal
+# necessary to use apple native OCR
+export RUSTFLAGS="-C link-arg=-Wl,-rpath,@executable_path/../../oryn-vision/bin -C link-arg=-Wl,-rpath,@loader_path/../../oryn-vision/lib"
+cargo build --release --features metal # takes 3 minuttes
 ```
 
 Then run it

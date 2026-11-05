@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/lib/hooks/use-settings";
 import { z } from "zod";
-import { Input } from "./ui/input";
-import { Card, CardContent } from "./ui/card";
 import { Separator } from "./ui/separator";
 import { Pipe } from "@/lib/hooks/use-pipes";
 import { CheckIcon, CopyIcon } from "lucide-react";
@@ -17,6 +15,7 @@ import { ChatMessage } from "./chat-message-v2";
 import { Switch } from "./ui/switch";
 import { Label } from "./ui/label";
 import { Badge } from "./ui/badge";
+import { usePostHog } from "posthog-js/react";
 
 const orynQuery = z.object({
   q: z
@@ -109,7 +108,6 @@ const filterTranscriptErrors = (transcript: string): string => {
 
 export const MeetingSummarizer = ({ pipe }: { pipe: Pipe }) => {
   const [meetingStartTime, setMeetingStartTime] = useState<Date | null>(null);
-  const [manualEndTime, setManualEndTime] = useState("");
   const [transcript, setTranscript] = useState<string>("");
   const [isStreaming, setIsStreaming] = useState(false);
   const [processedTranscript, setProcessedTranscript] = useState<string>("");
@@ -126,6 +124,7 @@ export const MeetingSummarizer = ({ pipe }: { pipe: Pipe }) => {
   const transcriptQueueRef = useRef<string[]>([]);
   const processingPromiseRef = useRef<Promise<void> | null>(null);
   const [useAi, setUseAi] = useState(false);
+  const posthog = usePostHog();
 
   const handleStartMeeting = () => {
     const startDate = new Date();
@@ -134,14 +133,15 @@ export const MeetingSummarizer = ({ pipe }: { pipe: Pipe }) => {
     setIsStreaming(true);
     setTranscript("");
     setProcessedTranscript("");
-    setManualEndTime("");
     setLastProcessedTimestamp(null);
+    posthog.capture("meeting_started", {
+      userId: settings.userId,
+    });
   };
 
   const handleStopMeeting = () => {
     setIsStreaming(false);
     setMeetingStartTime(null);
-    setManualEndTime("");
   };
 
   const processTranscriptChunk = async (chunk: string) => {
@@ -297,7 +297,7 @@ export const MeetingSummarizer = ({ pipe }: { pipe: Pipe }) => {
   }, [isStreaming, meetingStartTime, settings]);
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto">
+    <div className="flex flex-col h-full ">
       <h2 className="text-2xl font-bold mb-2">
         Local First Meeting Summarizer
       </h2>
@@ -338,7 +338,7 @@ export const MeetingSummarizer = ({ pipe }: { pipe: Pipe }) => {
           )}
         </TabsList>
         <div className="flex-grow overflow-hidden">
-          <TabsContent value="controls" className="h-full overflow-y-auto">
+          <TabsContent value="controls" className="h-full ">
             <p className="mb-4">{pipe.description}</p>
             <div className="flex space-x-2 mb-4">
               <Button onClick={handleStartMeeting} disabled={isStreaming}>
@@ -354,7 +354,7 @@ export const MeetingSummarizer = ({ pipe }: { pipe: Pipe }) => {
               </p>
             )}
           </TabsContent>
-          <TabsContent value="transcript" className="h-full overflow-y-auto">
+          <TabsContent value="transcript" className="h-full ">
             <div className="space-y-4 space-x-4">
               <Button
                 variant="outline"

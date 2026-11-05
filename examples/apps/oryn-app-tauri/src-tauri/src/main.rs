@@ -21,7 +21,6 @@ use tauri_plugin_store::{with_store, StoreCollection};
 use tauri_plugin_autostart::MacosLauncher;
 use tauri_plugin_autostart::ManagerExt;
 
-use tauri::image::Image;
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder},
     tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent},
@@ -133,18 +132,18 @@ async fn main() {
             }
 
             // Add System Tray
-            let toggle = MenuItemBuilder::with_id("toggle", "Oryn").build(app)?;
+            let toggle = MenuItemBuilder::with_id("toggle", "oryn").build(app)?;
             let menu = MenuBuilder::new(app).items(&[&toggle]).build()?;
 
-            let icon_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("icons")
-                .join("32x32.png");
+            // let icon_path = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            //     .join("icons")
+            //     .join("32x32.png");
 
-            let icon = Image::from_path(icon_path).expect("Failed to load icon");
+            // let icon = Image::from_path(icon_path).expect("Failed to load icon");
 
             let _tray = TrayIconBuilder::new()
                 .menu(&menu)
-                .icon(icon)
+                // .icon(icon)
                 .on_menu_event(move |_app, event| match event.id().as_ref() {
                     "toggle" => {
                         println!("toggle clicked");
@@ -184,7 +183,7 @@ async fn main() {
                 },
             );
 
-            // // Now use the store
+            // Now use the store
             let _ = with_store(app.app_handle().clone(), stores, path, |store| {
                 store.save()?;
 
