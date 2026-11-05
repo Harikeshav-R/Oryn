@@ -351,6 +351,9 @@ curl "http://localhost:3030/search?q=QUERY_HERE&limit=10&offset=20"
 
 # 6. Search with no query (should return all results)
 curl "http://localhost:3030/search?limit=5&offset=0"
+
+# filter by app (wll only return OCR results)
+curl "http://localhost:3030/search?app_name=cursor"
   ```
 </details>
 <br><br>
@@ -400,6 +403,9 @@ Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
     - [x] [Fileorganizer2000](https://github.com/different-ai/file-organizer-2000)
     - [x] mem0
     - [ ] supermemory
+    - [x] deepgram
+    - [x] unstructured
+    - [x] excalidraw
     - [x] Obsidian
     - [x] Apple shortcut
     - [ ] multion
@@ -409,8 +415,12 @@ Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
     - [ ] Keyboard
     - [ ] Browser
     - [ ] Pipe Store (a list of "pipes" you can build, share & easily install to get more value out of your screen & mic data without effort)
-- [x] screenshots + OCR
-- [x] audio + STT (works with multi input & output devices, like your iPhone + mac mic)
+- [x] screenshots + OCR (different options for OCR engines, we're flexible)
+- [x] audio + STT (works with multi input devices, like your iPhone + mac mic, many STT engines)
+  - [x] Linux, MacOS, Windows input
+  - [x] Linux output
+  - [ ] MacOS output
+  - [ ] Windows output  
 - [x] [remote capture](https://github.com/Harikeshav-R/oryn/discussions/68) (run oryn on your cloud and it capture your local machine, only tested on Linux) for example when you have low compute laptop
 - [x] optimised screen & audio recording (mp4 encoding, estimating 30 gb/m with default settings)
 - [x] sqlite local db
@@ -426,6 +436,7 @@ Alpha: runs on my computer (`Macbook pro m3 32 GB ram`) 24/7.
 - [ ] data encryption options & higher security
 - [ ] fast, optimised, energy-efficient modes
 - [ ] webhooks/events (for automations)
+- [ ] abstractions for multiplayer usage (e.g. aggregate sales team data, company team data, partner, etc.)
 
 ## Why open source?
 

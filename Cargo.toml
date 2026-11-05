@@ -3,7 +3,7 @@ members = [
     "oryn-core",
     "oryn-vision",
     "oryn-audio",
-    "oryn-server",
+    "oryn-server", "oryn-integrations",
 
 ]
 exclude = [
