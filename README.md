@@ -44,7 +44,7 @@
 
 *Latest News* 🔥
 - [2026/08] We're running bounties! Contribute to oryn & make money, [check issues](https://github.com/Harikeshav-R/Oryn/issues)
-- [2026/08] Audio input & output now works perfect on Windows, Linux, MacOS (<15.0). We also support multi monitor capture 
+- [2026/08] Audio input & output now works perfect on Windows, Linux, MacOS (<15.0). We also support multi monitor capture and defaulting STT to Whisper Distil large v3
 - [2026/08] We released video embedding. AI gives you links to your video recording in the chat!
 - [2026/08] We released the pipe store! Create, share, use plugins that get you the most out of your data in less than 30s, even if you are not technical.
 - [2026/08] We released Apple & Windows Native OCR.
@@ -76,6 +76,7 @@ There are multiple ways to install oryn:
 - as a free forever desktop app (but you need to build it yourself). We're 100% OSS.
 - as a free forever desktop app - by sending a PR ([example](https://github.com/Harikeshav-R/Oryn/issues/120#issuecomment-2275043418)) (or offer free app to a friend)
 - as a Rust or WASM library (documentation WIP)
+- as a business - check [use cases](https://github.com/Harikeshav-R/Oryn?tab=readme-ov-file#use-cases) and [DM louis](https://www.linkedin.com/in/Harikeshav-R/)
 
 This is the instructions to install the command line interface.
 
@@ -93,7 +94,7 @@ Struggle to get it running? [I'll install it with you in a 15 min call.](https:/
 
 1. Install CLI
 ```bash
-brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/Oryn
+brew tap oryn-ai/oryn https://github.com/Harikeshav-R/Oryn
 brew install oryn
 ```
 2. Run it:

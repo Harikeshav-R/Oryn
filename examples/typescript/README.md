@@ -1,10 +1,10 @@
-# Oryn Examples
+# oryn examples
 
-This folder contains various examples demonstrating the usage of Oryn in different scenarios. Below is a table of the available examples:
+This folder contains various examples demonstrating the usage of oryn in different scenarios. Below is a table of the available examples:
 
 | Example | Description | Link |
 |---------|-------------|------|
-| TypeScript Daily Log | A daily activity logger using Oryn | [Daily Log](./daily-log) |
+| TypeScript Daily Log | A daily activity logger using oryn | [Daily Log](./daily-log) |
 | TypeScript Daily Tracker | An AI-powered daily activity tracker | [Daily Tracker](./daily-tracker) |
 | TypeScript RAG Over Your Life in Obsidian | Retrieval-Augmented Generation for personal knowledge management | [RAG in Obsidian](./rag-over-your-life-in-obsidian) |
 | TypeScript Meeting Summaries in Obsidian | Automated meeting summary generation for Obsidian | [Meeting Summaries](./meeting-summaries-in-obsidian) |

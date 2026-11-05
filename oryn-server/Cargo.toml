@@ -114,6 +114,10 @@ url = "2.4.0"
 name = "db_benchmarks"
 harness = false
 
+[[bench]]
+name = "new_db_benchmark"
+harness = false
+
 [features]
 default = []
 static-ffmpeg = ["ffmpeg-next/static"]
@@ -126,10 +130,6 @@ pipes = ["oryn-core/pipes"]
 [[bin]]
 name = "oryn"
 path = "src/bin/oryn-server.rs"
-
-[[bin]]
-name = "oryn-video"
-path = "src/bin/oryn-video.rs"
 
 [[bin]]
 name = "oryn-pipe-runner"
