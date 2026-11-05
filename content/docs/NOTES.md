@@ -8,6 +8,33 @@ Any other issue? [Will solve your problem in less than 15 min](https://cal.com/H
 
   <details>
 
+  <summary>Library not loaded</summary>
+
+  >dyld[60479]: Library not loaded: oryn-vision/lib/liboryn_arm64.dylib
+  Referenced from: <805CE854-929E-36F6-AC66-9CEBA7A073BC> /Applications/oryn.app/Contents/MacOS/oryn
+  Reason: tried: '/Users/louisbeaumont/.wasmedge/lib/liboryn_arm64.dylib' (no such file), 'oryn-vision/lib/liboryn_arm64.dylib' (no such file), '/System/Volumes/Preboot/Cryptexes/OSoryn-vision/lib/liboryn_arm64.dylib' (no such file), 'oryn-vision/lib/liboryn_arm64.dylib' (no such file)
+Abort trap: 6
+>
+
+  i'll investigate this issue now, in the meantime you can do this:
+  
+  ```
+  brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn.git
+  brew install oryn
+  ```
+  
+  
+  and then 
+  
+  ```
+  cd
+  oryn --ocr-engine apple-native
+  ```
+  
+  </details>
+
+  <details>
+
   <summary>WindowsCoreError HRESULT</summary>
 
   Sometimes this happen when computer goes to sleep for long. Just restart. We're going to make it fix itself automatically soon.

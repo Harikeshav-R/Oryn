@@ -17,6 +17,8 @@ use std::error::Error as StdError;
 use std::fmt;
 use oryn_integrations::unstructured_ocr::unstructured_chunking;
 use crate::filtering::filter_texts;
+use sqlx::sqlite::SqliteRow;
+use sqlx::Row;
 
 #[derive(Debug)]
 pub struct DatabaseError(String);
@@ -29,10 +31,23 @@ impl fmt::Display for DatabaseError {
 
 impl StdError for DatabaseError {}
 
+// Define the FTSSearchResult struct
+#[derive(Debug, Serialize)]
+pub struct FTSSearchResult {
+    pub text_id: i64,
+    pub matched_text: String,
+    pub frame_id: i64,
+    pub frame_timestamp: DateTime<Utc>,
+    pub app_name: String,
+    pub video_file_path: String,
+    pub original_frame_text: Option<String>,
+}
+
 #[derive(Debug, Serialize)]
 pub enum SearchResult {
     OCR(OCRResult),
     Audio(AudioResult),
+    FTS(FTSSearchResult),
 }
 
 #[derive(Debug, Serialize, FromRow)]
@@ -404,6 +419,11 @@ impl DatabaseManager {
     ) -> Result<Vec<SearchResult>, sqlx::Error> {
         let mut results = Vec::new();
 
+        // Add FTS search results
+        // let fts_results = self.search_fts(query, limit).await?;
+        // debug!("FTS search returned {} results", fts_results.len());
+        // results.extend(fts_results);
+
         // If app_name is specified, only search OCR content
         if app_name.is_some() {
             let ocr_results = self
@@ -432,16 +452,69 @@ impl DatabaseManager {
             let timestamp_a = match a {
                 SearchResult::OCR(ocr) => ocr.timestamp,
                 SearchResult::Audio(audio) => audio.timestamp,
+                SearchResult::FTS(fts) => fts.frame_timestamp,
             };
             let timestamp_b = match b {
                 SearchResult::OCR(ocr) => ocr.timestamp,
                 SearchResult::Audio(audio) => audio.timestamp,
+                SearchResult::FTS(fts) => fts.frame_timestamp,
             };
             timestamp_b.cmp(&timestamp_a)
         });
 
         // Apply limit after combining and sorting
         results.truncate(limit as usize);
+
+        Ok(results)
+    }
+
+    pub async fn search_fts(
+        &self,
+        query: &str,
+        limit: u32,
+    ) -> Result<Vec<SearchResult>, sqlx::Error> {
+        let sql = r#"
+        SELECT 
+            fts.text_id,
+            fts.text AS matched_text,
+            f.id AS frame_id,
+            f.timestamp AS frame_timestamp,
+            f.app_name,
+            vc.file_path AS video_file_path,
+            o.text AS original_frame_text
+        FROM chunked_text_index_fts fts
+        JOIN chunked_text_entries cte ON fts.text_id = cte.text_id
+        JOIN frames f ON cte.frame_id = f.id
+        JOIN video_chunks vc ON f.video_chunk_id = vc.id
+        LEFT JOIN ocr_text o ON f.id = o.frame_id
+        WHERE fts.text MATCH ?1
+        ORDER BY fts.rank
+        LIMIT ?2
+        "#;
+
+        // debug!("Executing FTS query: {}", sql);
+        // debug!("Query parameters: query={}, limit={}", query, limit);
+
+        let results = sqlx::query(sql)
+            .bind(query)
+            .bind(limit)
+            .map(|row: SqliteRow| {
+                let result = SearchResult::FTS(FTSSearchResult {
+                    text_id: row.get("text_id"),
+                    matched_text: row.get("matched_text"),
+                    frame_id: row.get("frame_id"),
+                    frame_timestamp: row.get("frame_timestamp"),
+                    app_name: row.get("app_name"),
+                    video_file_path: row.get("video_file_path"),
+                    original_frame_text: row.get("original_frame_text"),
+                });
+                // debug!("Mapped FTS result: {:?}", result);
+                result
+            })
+            .fetch_all(&self.pool)
+            .await?;
+
+        // debug!("FTS query returned {} results", results.len());
 
         Ok(results)
     }
@@ -858,10 +931,13 @@ impl DatabaseManager {
         let query = r#"
             INSERT INTO friend_wearable_requests (
                 request_id, memory_source, chunk_id_range, timestamp_range, friend_user_id,
-                filtered_text, structured_response, response_id, response_created_at
+                filtered_text, structured_response, response_id, response_created_at, is_successful
             )
-            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)
+            VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
         "#;
+        
+        let is_successful = !structured_response.contains("\"error\"");
+        
         sqlx::query(query)
             .bind(request_id)
             .bind(memory_source)
@@ -872,6 +948,7 @@ impl DatabaseManager {
             .bind(structured_response)
             .bind(response_id)
             .bind(response_created_at)
+            .bind(is_successful)
             .execute(&self.pool)
             .await
             .map(|_| ())

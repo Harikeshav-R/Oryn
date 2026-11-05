@@ -1,86 +1,127 @@
 import CoreGraphics
 import Foundation
 import Vision
+import CoreImage
 
-// ! TODO long term we should use core_foundation or objc crate to be 100% rust
-
+@available(macOS 10.15, *)
 @_cdecl("perform_ocr")
 public func performOCR(imageData: UnsafePointer<UInt8>, length: Int, width: Int, height: Int)
   -> UnsafeMutablePointer<CChar>? {
 
-  // print("Attempting to create image from raw data")
-  // print("Image dimensions: \(width)x\(height)")
-
-  guard let dataProvider = CGDataProvider(data: Data(bytes: imageData, count: length) as CFData)
+  guard let dataProvider = CGDataProvider(data: Data(bytes: imageData, count: length) as CFData),
+        let cgImage = CGImage(
+          width: width,
+          height: height,
+          bitsPerComponent: 8,
+          bitsPerPixel: 32,
+          bytesPerRow: width * 4,
+          space: CGColorSpaceCreateDeviceRGB(),
+          bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
+          provider: dataProvider,
+          decode: nil,
+          shouldInterpolate: false,
+          intent: .defaultIntent
+        )
   else {
-    // print("Failed to create CGDataProvider.")
-    return strdup("Error: Failed to create CGDataProvider")
-  }
-
-  guard
-    let cgImage = CGImage(
-      width: width,
-      height: height,
-      bitsPerComponent: 8,
-      bitsPerPixel: 32,
-      bytesPerRow: width * 4,
-      space: CGColorSpaceCreateDeviceRGB(),
-      bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
-      provider: dataProvider,
-      decode: nil,
-      shouldInterpolate: false,
-      intent: .defaultIntent
-    )
-  else {
-    // print("Failed to create CGImage.")
     return strdup("Error: Failed to create CGImage")
   }
 
-  // print("CGImage created successfully.")
+  // Preprocess the image
+  let ciImage = CIImage(cgImage: cgImage)
+  let context = CIContext(options: nil)
+  
+  // Apply preprocessing filters
+  let processed = ciImage
+    .applyingFilter("CIColorControls", parameters: [kCIInputSaturationKey: 0, kCIInputContrastKey: 1.1])
+    .applyingFilter("CIGaussianBlur", parameters: [kCIInputRadiusKey: 1])
+    .applyingFilter("CIColorControls", parameters: [kCIInputBrightnessKey: 0.1])
+  
+  guard let preprocessedCGImage = context.createCGImage(processed, from: processed.extent) else {
+    return strdup("Error: Failed to create preprocessed image")
+  }
 
   let semaphore = DispatchSemaphore(value: 0)
   var ocrResult = ""
+  var textElements: [[String: Any]] = []
+  var totalConfidence: Float = 0.0
+  var observationCount: Int = 0
 
-  let request = VNRecognizeTextRequest { request, error in
-    defer { semaphore.signal() }
+  // Slice the image horizontally with overlap
+  let sliceCount = 5 // Adjust this number based on your needs
+  let sliceHeight = height / sliceCount
+  let overlap = Int(Float(sliceHeight) * 0.1) // 10% overlap
 
-    if let error = error {
-      // print("Error in text recognition request: \(error)")
-      ocrResult = "Error: \(error.localizedDescription)"
-      return
+  for i in 0..<sliceCount {
+    let sliceY = max(0, i * sliceHeight - overlap)
+    let sliceHeight = min(height - sliceY, sliceHeight + overlap)
+    let sliceRect = CGRect(x: 0, y: sliceY, width: width, height: sliceHeight)
+    guard let sliceCGImage = preprocessedCGImage.cropping(to: sliceRect) else {
+      continue
     }
 
-    guard let observations = request.results as? [VNRecognizedTextObservation] else {
-      // print("Failed to process image or no text found.")
-      ocrResult = "Error: Failed to process image or no text found"
-      return
-    }
-
-    // print("Number of text observations: \(observations.count)")
-
-    for (_, observation) in observations.enumerated() {
-      guard let topCandidate = observation.topCandidates(1).first else {
-        // print("No top candidate for observation \(index)")
-        continue
+    let textRequest = VNRecognizeTextRequest { request, error in
+      if let error = error {
+        ocrResult = "Error: \(error.localizedDescription)"
+        semaphore.signal()
+        return
       }
-      ocrResult += "\(topCandidate.string)\n"
+
+      guard let observations = request.results as? [VNRecognizedTextObservation] else {
+        ocrResult = "Error: Failed to process image or no text found"
+        semaphore.signal()
+        return
+      }
+
+      for observation in observations {
+        guard let topCandidate = observation.topCandidates(1).first else {
+          continue
+        }
+        let text = topCandidate.string
+        let confidence = topCandidate.confidence
+        let boundingBox = observation.boundingBox
+        textElements.append([
+          "text": text,
+          "confidence": confidence,
+          "boundingBox": [
+            "x": boundingBox.origin.x,
+            "y": (CGFloat(sliceY) + boundingBox.origin.y * CGFloat(sliceHeight)) / CGFloat(height),
+            "width": boundingBox.size.width,
+            "height": boundingBox.size.height * CGFloat(sliceHeight) / CGFloat(height)
+          ]
+        ])
+
+        ocrResult += "\(text)\n"
+        totalConfidence += confidence
+        observationCount += 1
+      }
+      semaphore.signal()
     }
+
+    textRequest.recognitionLevel = .accurate
+
+    let handler = VNImageRequestHandler(cgImage: sliceCGImage, options: [:])
+    do {
+      try handler.perform([textRequest])
+    } catch {
+      return strdup("Error: Failed to perform OCR - \(error.localizedDescription)")
+    }
+
+    semaphore.wait()
   }
 
-  request.recognitionLevel = .accurate
+  let overallConfidence = observationCount > 0 ? totalConfidence / Float(observationCount) : 0.0
+  let result: [String: Any] = [
+    "ocrResult": ocrResult.isEmpty ? "No text found" : ocrResult,
+    "textElements": textElements,
+    "overallConfidence": overallConfidence
+  ]
 
-  let handler = VNImageRequestHandler(cgImage: cgImage, options: [:])
-  do {
-    // print("Performing OCR...")
-    try handler.perform([request])
-  } catch {
-    // print("Failed to perform OCR: \(error)")
-    return strdup("Error: Failed to perform OCR - \(error.localizedDescription)")
+  if let jsonData = try? JSONSerialization.data(withJSONObject: result, options: []),
+     let jsonString = String(data: jsonData, encoding: .utf8) {
+    return strdup(jsonString)
+  } else {
+    return strdup("Error: Failed to serialize result to JSON")
   }
-
-  semaphore.wait()
-
-  return strdup(ocrResult.isEmpty ? "No text found" : ocrResult)
 }
 
 // # Compile for x86_64
@@ -91,5 +132,3 @@ public func performOCR(imageData: UnsafePointer<UInt8>, length: Int, width: Int,
 
 // # Combine into a universal binary
 // lipo -create oryn-vision/lib/liboryn_x86_64.dylib oryn-vision/lib/liboryn_arm64.dylib -output oryn-vision/lib/liboryn.dylib
-
-

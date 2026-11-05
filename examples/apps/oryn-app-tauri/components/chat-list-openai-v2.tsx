@@ -5,7 +5,18 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { ChatMessage } from "./chat-message-v2";
-import { Message, generateText, nanoid, streamText, tool } from "ai";
+import {
+  CoreMessage,
+  CoreTool,
+  GenerateTextResult,
+  Message,
+  convertToCoreMessages,
+  generateObject,
+  generateText,
+  nanoid,
+  streamText,
+  tool,
+} from "ai";
 import { createOpenAI, openai } from "@ai-sdk/openai";
 import { createOllama, ollama } from "ollama-ai-provider"; // ! HACK TEMPORARY
 
@@ -50,15 +61,16 @@ export function ChatList({
   useOllama: boolean;
   ollamaUrl: string;
 }) {
-  const [messages, setMessages] = useState<Message[]>([]);
+  const [messages, setMessages] = useState<CoreMessage[]>([]);
   const [inputMessage, setInputMessage] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { settings } = useSettings();
   const posthog = usePostHog();
 
-  const { messagesRef, scrollRef, visibilityRef, isAtBottom, scrollToBottom } =
-    useScrollAnchor();
+  const { messagesRef } = useScrollAnchor();
+
+  console.log("messages", messages);
   const handleSendMessage = async () => {
     if (!inputMessage.trim()) return;
 
@@ -66,7 +78,6 @@ export function ChatList({
     setError(null);
     posthog.capture("send_message", {
       userId: settings.userId,
-      inputMessage,
     });
 
     const userMessage = { id: nanoid(), role: "user", content: inputMessage };
@@ -96,151 +107,181 @@ export function ChatList({
         }
       }
 
-      // console.log("provider", provider);
+      console.log(
+        "Intl.DateTimeFormat().resolvedOptions().timeZone",
+        Intl.DateTimeFormat().resolvedOptions().timeZone
+      );
+      console.log("new Date().toLocaleString()", new Date().toLocaleString());
       console.log("model", model);
 
-      await generateTextWithRetry({
+      const hasFunctionCalls = messages.some(
+        (msg) =>
+          msg.role === "assistant" &&
+          Array.isArray(msg.content) &&
+          msg.content.some((item) => item.type === "tool-call")
+      );
+
+      let text:
+        | GenerateTextResult<Record<string, CoreTool<any, any>>>
+        | undefined;
+      if (!hasFunctionCalls) {
+        text = await generateTextWithRetry({
+          model: provider(model),
+          messages: [
+            {
+              role: "system",
+              content: `You are a helpful assistant.
+                The user is using a product called "oryn" which records
+                his screen and mics 24/7. The user ask you questions
+                and you use his oryn recordings to answer him.
+                Based on the user request, use tools to query oryn to best help the user. 
+                Rules:
+                - q should be a single keyword that would properly find in the text found on the user screen some infomation that would help answering the user question.
+                - q contains a single query, again, for example instead of "life plan" just use "life"
+                - Respond with only the updated JSON object
+                - If you return something else than JSON the universe will come to an end
+                - DO NOT add \`\`\`json at the beginning or end of your response
+                - Do not use '"' around your response
+                - If the user ask about his morning do not use morning as query that's dumb, try to infer some keywords from the user question
+                - Very important: your output will be given to another LLM so make sure not to return too much data (typically each row returns lot of data)
+                - Use "all" for querying the same keyword over vision and audio
+                - When the user ask "show me what i was doing at 10.11 am" do not use "q" intent is not looking for specific content but for a time range
+                `,
+            },
+            // add prev messages but convert all tool role messages to assistant bcs not supported in generateText
+            ...messages.map((msg) => ({
+              ...msg,
+              role: msg.role === "tool" ? "assistant" : msg.role,
+              content: JSON.stringify(msg.content),
+            })),
+            {
+              role: "user",
+              content: inputMessage,
+            },
+          ],
+          tools: {
+            query_oryn: {
+              description:
+                "Query the local oryn instance for relevant information. You will return multiple queries under the key 'queries'.",
+              parameters: orynMultiQuery,
+              execute: queryOrynNtimes,
+            },
+          },
+          toolChoice: "required",
+        });
+
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            role: "assistant",
+            content: [
+              {
+                toolCallId: text?.toolCalls?.[0]?.toolCallId!,
+                type: "tool-call",
+                toolName: "query_oryn",
+                args: text?.toolCalls?.[0]?.args ? text.toolCalls[0].args : {},
+              },
+            ],
+          },
+          {
+            role: "tool",
+            content: [
+              {
+                toolCallId: text?.toolCalls?.[0]?.toolCallId!,
+                type: "tool-result",
+                toolName: "query_oryn",
+                result: text?.toolResults,
+              },
+            ],
+          },
+        ]);
+      }
+
+      const { textStream } = await streamText({
         model: provider(model),
-        tools: {
-          query_oryn: {
-            description: `Query the local oryn instance for relevant information. 
-              You will return multiple queries under the key 'queries'.
-              Make sure to return a list of queries, not a single query.
-
-              ONLY USE THIS TOOL ONCE
-              
-              - MAKE SURE TO RETURN AN ARRAY OF QUERIES e.g. {"queries": [ ... ]}
-
-              Example answers from you:
-              "{
-                "queries": [
-                  {"q": "goal", "offset": 0, "limit": 10, "content_type": "all", "start_date": "2026-11-08T11:30:25Z", "end_date": "2026-11-08T11:35:25Z", "app_name": "arc"},
-                  {"offset": 0, "limit": 50, "content_type": "ocr", "start_date": "2026-11-08T08:00:25Z", "end_date": "2026-11-08T09:00:25Z"},
-                  {"q": "customer", "offset": 0, "limit": 20, "content_type": "audio", "start_date": "2026-11-08T08:00:25Z", "end_date": "2026-11-08T09:00:25Z"}
-                ]
-              }"
-              
-              `,
-            parameters: orynMultiQuery,
-            execute: async (e: z.infer<typeof orynMultiQuery>) => {
-              // @ts-ignore
-              setMessages((prevMessages) => [
-                ...prevMessages,
-                {
-                  id: nanoid(),
-                  role: "tool",
-                  toolInvocations: e.queries,
-                  content: [
-                    {
-                      type: "function",
-                      toolName: "query_oryn",
-                      args: {
-                        queries: e.queries,
-                      },
-                    },
-                  ],
-                },
-              ]);
-              const result = await queryOrynNtimes(e);
-              // @ts-ignore
-              setMessages((prevMessages) => [
-                ...prevMessages,
-                {
-                  id: nanoid(),
-                  role: "tool",
-                  content: [
-                    {
-                      type: "function",
-                      toolName: "query_oryn",
-                      args: {
-                        queries: e.queries,
-                      },
-                      result: result,
-                    },
-                  ],
-                },
-              ]);
-              return result;
-            },
-          },
-          stream_response: {
-            description:
-              "Stream the final response to the user. ALWAYS FINISH WITH THIS TOOL. ALWAYS FINISH WITH THIS TOOL. ALWAYS FINISH WITH THIS TOOL",
-            parameters: z.object({
-              response: z
-                .string()
-                .describe("The final response to stream to the user"),
-            }),
-            execute: async ({ response }: { response: string }) => {
-              const { textStream } = await streamText({
-                model: provider(model),
-                messages: [{ role: "user", content: response }],
-              });
-              console.log("response", response);
-              const assistantMessageId = nanoid();
-              setMessages((prevMessages) => [
-                ...prevMessages,
-                { id: assistantMessageId, role: "assistant", content: "" },
-              ]);
-              let fullResponse = "";
-              for await (const chunk of textStream) {
-                fullResponse += chunk;
-                setMessages((prevMessages) =>
-                  prevMessages.map((msg) =>
-                    msg.id === assistantMessageId
-                      ? { ...msg, content: fullResponse }
-                      : msg
-                  )
-                );
-              }
-
-              throw new Error("STREAM_COMPLETE");
-            },
-          },
-        },
-        toolChoice: "auto",
         messages: [
           {
             role: "system",
             content: `You are a helpful assistant.
-          The user is using a product called "oryn" which records
-          his screen and mics 24/7. The user ask you questions
-          and you use his oryn recordings to answer him.
-          Based on the user request, use tools to query oryn to best help the user. 
-          Rules:
-          - q should be a single keyword that would properly find in the text found on the user screen some infomation that would help answering the user question.
-          Return a list of objects with the key "queries"
-          - q contains a single query, again, for example instead of "life plan" just use "life"
-          - Respond with only the updated JSON object
-          - If you return something else than JSON the universe will come to an end
-          - DO NOT add \`\`\`json at the beginning or end of your response
-          - Do not use '"' around your response
-          - Date & time now is ${new Date().toISOString()}. Adjust start_date and end_date to properly match the user intent time range.
-          - If the user ask about his morning do not use morning as query that's dumb, try to infer some keywords from the user question
-          - Very important: your output will be given to another LLM so make sure not to return too much data (typically each row returns lot of data)
-          - Use between 2-5 queries with very different keywords that could maximally match the user's screen text or audio transcript
-          - Use "all" for querying the same keyword over vision and audio
-          - You typically always query oryn in the first user message
-          - ALWAYS use the "stream_response" tool to stream the final response to the user
-          - ALWAYS use the "stream_response" tool to stream the final response to the user
-          - ALWAYS use the "stream_response" tool to stream the final response to the user
+            The user is using a product called "oryn" which records
+            his screen and mics 24/7. The user ask you questions
+            and you use his oryn recordings to answer him.
 
-          `,
+            Rules:
+            - Date & time now is ${new Date().toISOString()}. Adjust start_time and end_time to properly match the user intent time range.
+            - When the user mentions specific times (e.g., "9 to 10 am"), convert these to UTC before querying. Assume the user's local timezone is ${
+              Intl.DateTimeFormat().resolvedOptions().timeZone
+            }.
+
+            - You typically always query oryn in the first user message
+            - ALWAYS use the "stream_response" tool to stream the final response to the user
+            - ALWAYS use the "stream_response" tool to stream the final response to the user
+            - ALWAYS use the "stream_response" tool to stream the final response to the user
+            - ONLY USE query tool ONCE
+            - Do not try to show screenshots
+            - You can analyze/view/show/access videos to the user by putting .mp4 files in a code block (we'll render it) like this: \`/users/video.mp4\`
+            - You can analyze/view/show/access videos BY JUST FUCKING PUTTING THE ABSOLUTE FILE PATH IN A CODE BLOCK
+            - Always use the absolute file path to access videos
+            `,
           },
+          // @ts-ignore
           ...messages,
+          // @ts-ignore
+          ...(text
+            ? [
+                {
+                  role: "assistant",
+                  content: [
+                    {
+                      // @ts-ignore
+                      toolCallId: text?.toolCalls?.[0]?.toolCallId!,
+                      type: "tool-call",
+                      toolName: "query_oryn",
+                      args: text?.toolCalls?.[0]?.args
+                        ? text.toolCalls[0].args
+                        : {},
+                    },
+                  ],
+                },
+                {
+                  role: "tool",
+                  content: [
+                    {
+                      toolCallId: text?.toolCalls?.[0]?.toolCallId!,
+                      type: "tool-result",
+                      toolName: "query_oryn",
+                      result: text?.toolResults,
+                    },
+                  ],
+                },
+              ]
+            : []),
           {
+            // @ts-ignore
             role: "user",
-            content: inputMessage,
+            // @ts-ignore
+            content:
+              messages.findLast((msg) => msg.role === "user")?.content ||
+              inputMessage,
           },
         ],
-        maxToolRoundtrips: 2, // allow up to 5 tool roundtrips
       });
-    } catch (error) {
-      if (error instanceof Error && error.message === "STREAM_COMPLETE") {
-        console.log("Streaming completed");
-        return;
-      }
 
+      // create empty assistant message
+      setMessages((prevMessages) => [
+        ...prevMessages,
+        { id: nanoid(), role: "assistant", content: "" },
+      ]);
+
+      let fullResponse = "";
+      for await (const chunk of textStream) {
+        fullResponse += chunk;
+        setMessages((prevMessages) => [
+          ...prevMessages.slice(0, -1),
+          { id: nanoid(), role: "assistant", content: fullResponse },
+        ]);
+      }
+    } catch (error) {
       console.error(error);
       const errorMessage =
         error instanceof Error ? error.message : "An unknown error occurred";
@@ -284,8 +325,10 @@ export function ChatList({
                 msg.role === "user" ||
                 (msg.role === "assistant" && typeof msg.content === "string")
               ) {
+                // @ts-ignore
                 return <ChatMessage key={index} message={msg} />;
               } else if (msg.role === "tool") {
+                // @ts-ignore
                 return <FunctionCallMessage key={index} message={msg} />;
               }
               return null;

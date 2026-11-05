@@ -21,20 +21,28 @@ export const orynQuery = z.object({
     ),
   limit: z
     .number()
-    .default(100)
+    .default(20)
     .describe(
-      "Number of results to return (default: 10). Don't return more than 50 results as it will be fed to an LLM"
+      "Number of results to return (default: 20). Don't return more than 50 results as it will be fed to an LLM"
     ),
   offset: z.number().default(0).describe("Offset for pagination (default: 0)"),
   start_time: z
     .string()
     // 1 hour ago
     .default(new Date(Date.now() - 3600000).toISOString())
-    .describe("Start time for search range in ISO 8601 format"),
-  end_time: z
-    .string()
-    .default(new Date().toISOString())
-    .describe("End time for search range in ISO 8601 format"),
+    .describe(`Start time for search range in ISO 8601 format 
+      - Current time: ${new Date().toLocaleString()}. Adjust start/end times to match user intent.
+      - Convert user times to UTC. User timezone: ${
+        Intl.DateTimeFormat().resolvedOptions().timeZone
+      }
+      `),
+  end_time: z.string().default(new Date().toISOString())
+    .describe(`End time for search range in ISO 8601 format 
+      - Current time: ${new Date().toLocaleString()}. Adjust start/end times to match user intent.
+      - Convert user times to UTC. User timezone: ${
+        Intl.DateTimeFormat().resolvedOptions().timeZone
+      }
+      `),
   app_name: z
     .string()
     .describe(
@@ -68,8 +76,8 @@ export async function queryOryn(params: z.infer<typeof orynQuery>) {
         q: params.q,
         offset: params.offset.toString(),
         limit: params.limit.toString(),
-        start_date: params.start_time,
-        end_date: params.end_time,
+        start_time: params.start_time,
+        end_time: params.end_time,
         content_type: params.content_type,
         app_name: params.app_name,
       }).filter(([_, v]) => v != null) as [string, string][]

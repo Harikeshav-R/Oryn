@@ -75,17 +75,6 @@ where
     s.parse().map_err(serde::de::Error::custom)
 }
 
-#[derive(Deserialize)]
-struct DateRangeQuery {
-    #[allow(dead_code)] // TODO
-    start_date: Option<DateTime<Utc>>,
-    #[allow(dead_code)]
-    end_date: Option<DateTime<Utc>>,
-    #[serde(flatten)]
-    #[allow(dead_code)]
-    pagination: PaginationQuery,
-}
-
 // Response structs
 #[derive(Serialize)]
 pub(crate) struct PaginatedResponse<T> {
@@ -105,6 +94,7 @@ struct PaginationInfo {
 pub(crate) enum ContentItem {
     OCR(OCRContent),
     Audio(AudioContent),
+    FTS(FTSContent),
 }
 
 #[derive(Serialize)]
@@ -124,6 +114,17 @@ pub(crate) struct AudioContent {
     timestamp: DateTime<Utc>,
     file_path: String,
     offset_index: i64,
+}
+
+#[derive(Serialize)]
+pub(crate) struct FTSContent {
+    text_id: i64,
+    matched_text: String,
+    frame_id: i64,
+    timestamp: DateTime<Utc>,
+    app_name: String,
+    file_path: String,
+    original_frame_text: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -443,7 +444,7 @@ fn into_content_item(result: SearchResult) -> ContentItem {
             timestamp: ocr.timestamp,
             file_path: ocr.file_path,
             offset_index: ocr.offset_index,
-            app_name: ocr.app_name, // Add this line
+            app_name: ocr.app_name,
         }),
         SearchResult::Audio(audio) => ContentItem::Audio(AudioContent {
             chunk_id: audio.audio_chunk_id,
@@ -451,6 +452,15 @@ fn into_content_item(result: SearchResult) -> ContentItem {
             timestamp: audio.timestamp,
             file_path: audio.file_path,
             offset_index: audio.offset_index,
+        }),
+        SearchResult::FTS(fts) => ContentItem::FTS(FTSContent {
+            text_id: fts.text_id,
+            matched_text: fts.matched_text,
+            frame_id: fts.frame_id,
+            timestamp: fts.frame_timestamp,
+            app_name: fts.app_name,
+            file_path: fts.video_file_path,
+            original_frame_text: fts.original_frame_text,
         }),
     }
 }
@@ -623,7 +633,7 @@ curl "http://localhost:3030/search?limit=5&offset=0&content_type=all&start_time=
 curl "http://localhost:3030/search?q=test&limit=5&offset=0&content_type=all&end_time=$(date -u -v-1H +%Y-%m-%dT%H:%M:%SZ)" | jq
 
 # Search for content between 2 hours ago and 1 hour ago
-curl "http://localhost:3035/search?limit=50&offset=0&content_type=all&start_time=$(date -u -v-2H +%Y-%m-%dT%H:%M:%SZ)&end_time=$(date -u -v-1H +%Y-%m-%dT%H:%M:%SZ)" | jq
+curl "http://localhost:3030/search?limit=50&offset=0&content_type=all&start_time=$(date -u -v-2H +%Y-%m-%dT%H:%M:%SZ)&end_time=$(date -u -v-1H +%Y-%m-%dT%H:%M:%SZ)" | jq
 
 # Search for OCR content from yesterday
 curl "http://localhost:3030/search?limit=5&offset=0&content_type=ocr&start_time=$(date -u -v-1d -v0H -v0M -v0S +%Y-%m-%dT%H:%M:%SZ)&end_time=$(date -u -v-1d -v23H -v59M -v59S +%Y-%m-%dT%H:%M:%SZ)" | jq
@@ -632,5 +642,24 @@ curl "http://localhost:3030/search?limit=5&offset=0&content_type=ocr&start_time=
 curl "http://localhost:3030/search?q=libmp3&limit=5&offset=0&content_type=audio&start_time=$(date -u -v1d -v0H -v0M -v0S +%Y-%m-01T%H:%M:%SZ)" | jq
 
 curl "http://localhost:3030/search?app_name=cursor"
+
+curl 'http://localhost:3030/search?q=Matt&offset=0&limit=50&start_time=2026-11-08T04%3A00%3A00Z&end_time=2026-11-08T05%3A00%3A00Z' | jq .
+
+
+curl "http://localhost:3030/search?limit=50&offset=0&content_type=all&start_time=$(date -u -v-2H +%Y-%m-%dT%H:%M:%SZ)&end_time=$(date -u -v-1H +%Y-%m-%dT%H:%M:%SZ)" | jq
+
+date -u -v-2H +%Y-%m-%dT%H:%M:%SZ
+2026-11-08T06:51:54Z
+date -u -v-1H +%Y-%m-%dT%H:%M:%SZ
+2026-11-08T07:52:17Z
+
+curl 'http://localhost:3030/search?limit=50&offset=0&content_type=all&start_time=2026-11-08T06:48:18Z&end_time=2026-11-08T07:48:34Z' | jq .
+
+
+curl "http://localhost:3030/search?q=Matt&offset=0&limit=10&start_time=2026-11-08T04:00:00Z&end_time=2026-11-08T05:00:00Z&content_type=all" | jq .
+
+curl "http://localhost:3030/search?q=Matt&offset=0&limit=10&start_time=2026-11-08T06:43:53Z&end_time=2026-11-08T08:43:53Z&content_type=all" | jq .
+
+curl 'http://localhost:3030/search?offset=0&limit=10&start_time=2026-11-08T04%3A00%3A00Z&end_time=2026-11-08T05%3A00%3A00Z&content_type=all' | jq .
 
 */
