@@ -18,7 +18,7 @@ resolver = "2"
 version = "0.1.62"
 authors = ["Harikeshav-R <r.harikeshav@gmail.com>"]
 description = ""
-repository = "https://github.com/Harikeshav-R/oryn"
+repository = "https://github.com/Harikeshav-R/Oryn"
 license = "MIT OR Apache-2.0"
 edition = "2021"
 

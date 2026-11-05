@@ -25,7 +25,7 @@ Abort trap: 6
   i'll investigate this issue now, in the meantime you can do this:
   
   ```
-  brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn.git
+  brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/Oryn
   brew install oryn
   ```
   

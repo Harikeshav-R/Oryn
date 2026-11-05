@@ -61,7 +61,7 @@ const meetingSummarizerPipe: Pipe = {
   version: "1.0.0",
   author: "Louis",
   authorLink: "https://github.com/Harikeshav-R",
-  repository: "https://github.com/Harikeshav-R/oryn",
+  repository: "https://github.com/Harikeshav-R/Oryn",
   lastUpdate: new Date().toISOString(),
   description: "Summarize your meetings locally with AI",
   fullDescription: `# Local First Meeting Summarizer

@@ -9,7 +9,14 @@ import {
 } from "./ui/select";
 import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "./ui/popover";
-import { Check, ChevronsUpDown, Eye, Mic, Monitor } from "lucide-react";
+import {
+  Check,
+  ChevronsUpDown,
+  Eye,
+  HelpCircle,
+  Mic,
+  Monitor,
+} from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
   Command,
@@ -24,6 +31,14 @@ import { Settings, useSettings } from "@/lib/hooks/use-settings";
 import { useToast } from "@/components/ui/use-toast";
 import { useHealthCheck } from "@/lib/hooks/use-health-check";
 import { invoke } from "@tauri-apps/api/core";
+import { Badge } from "./ui/badge";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "./ui/tooltip";
+import { Switch } from "./ui/switch";
 
 interface AudioDevice {
   name: string;
@@ -124,7 +139,16 @@ export function RecordingSettings({
 
     try {
       console.log("localSettings", localSettings);
-      await updateSettings(localSettings);
+      // Only update specific fields
+      const settingsToUpdate = {
+        audioTranscriptionEngine: localSettings.audioTranscriptionEngine,
+        ocrEngine: localSettings.ocrEngine,
+        monitorId: localSettings.monitorId,
+        audioDevices: localSettings.audioDevices,
+        usePiiRemoval: localSettings.usePiiRemoval,
+      };
+      console.log("Settings to update:", settingsToUpdate);
+      await updateSettings(settingsToUpdate);
 
       await invoke("kill_all_sreenpipes");
 
@@ -168,6 +192,10 @@ export function RecordingSettings({
     setLocalSettings({ ...localSettings, audioDevices: updatedDevices });
   };
 
+  const handlePiiRemovalChange = (checked: boolean) => {
+    setLocalSettings({ ...localSettings, usePiiRemoval: checked });
+  };
+
   return (
     <>
       <div className="relative">
@@ -200,7 +228,12 @@ export function RecordingSettings({
                   <SelectValue placeholder="select audio transcription engine" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="deepgram">deepgram</SelectItem>
+                  <SelectItem value="deepgram">
+                    <div className="flex items-center justify-between w-full space-x-2">
+                      <span>deepgram</span>
+                      <Badge variant="secondary">cloud</Badge>
+                    </div>
+                  </SelectItem>
                   <SelectItem value="whisper-tiny">whisper-tiny</SelectItem>
                   <SelectItem value="whisper-large">whisper-large</SelectItem>
                 </SelectContent>
@@ -220,7 +253,12 @@ export function RecordingSettings({
                   <SelectValue placeholder="select ocr engine" />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="unstructured">unstructured</SelectItem>
+                  <SelectItem value="unstructured">
+                    <div className="flex items-center justify-between w-full space-x-2">
+                      <span>unstructured</span>
+                      <Badge variant="secondary">cloud</Badge>
+                    </div>
+                  </SelectItem>
                   {currentPlatform !== "macos" && (
                     <SelectItem value="tesseract">tesseract</SelectItem>
                   )}
@@ -322,6 +360,44 @@ export function RecordingSettings({
                   </Command>
                 </PopoverContent>
               </Popover>
+            </div>
+
+            <div className="flex flex-col space-y-2">
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="piiRemoval"
+                  checked={localSettings.usePiiRemoval}
+                  onCheckedChange={handlePiiRemovalChange}
+                />
+                <Label
+                  htmlFor="piiRemoval"
+                  className="flex items-center space-x-2"
+                >
+                  <span>remove personal information (PII)</span>
+                  <Badge variant="outline" className="ml-2">
+                    experimental
+                  </Badge>
+                  <TooltipProvider>
+                    <Tooltip>
+                      <TooltipTrigger>
+                        <HelpCircle className="h-4 w-4" />
+                      </TooltipTrigger>
+                      <TooltipContent>
+                        <p>
+                          removes sensitive information like credit card
+                          numbers, emails, and phone numbers from OCR text
+                          <br />
+                          before saving to the database or returning in search
+                          results
+                          <br />
+                          this will avoid sending these information to openai
+                          for example
+                        </p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                </Label>
+              </div>
             </div>
 
             <div className="flex flex-col space-y-2">

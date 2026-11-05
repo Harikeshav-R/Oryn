@@ -21,9 +21,6 @@
 
 
 <p align="center">
-    <a href="https://www.bensbites.com/">
-        <img src="https://img.shields.io/badge/Featured%20on-Ben's%20Bites-blue?style=flat-square" alt="Featured on Ben's Bites">
-    </a>
     <a href="https://discord.gg/dU9EBuw7Uq">
         <img src="https://img.shields.io/discord/823813159592001537?color=5865F2&logo=discord&logoColor=white&style=flat-square" alt="Join us on Discord">
     </a>
@@ -46,6 +43,8 @@
 ---
 
 *Latest News* 🔥
+- [2026/08] We're running bounties! Contribute to oryn & make money, [check issues](https://github.com/Harikeshav-R/Oryn/issues)
+- [2026/08] Audio input & output now works perfect on Windows, Linux, MacOS (<15.0). We also support multi monitor capture 
 - [2026/08] We released video embedding. AI gives you links to your video recording in the chat!
 - [2026/08] We released the pipe store! Create, share, use plugins that get you the most out of your data in less than 30s, even if you are not technical.
 - [2026/08] We released Apple & Windows Native OCR.
@@ -75,7 +74,7 @@ There are multiple ways to install oryn:
 - as a CLI (continue reading), for rather technical users
 - as a [paid desktop app](https://oryn.app) with 1 year updates, priority support, and priority features
 - as a free forever desktop app (but you need to build it yourself). We're 100% OSS.
-- as a free forever desktop app - by sending a PR ([example](https://github.com/Harikeshav-R/oryn/issues/120#issuecomment-2275043418)) (or offer free app to a friend)
+- as a free forever desktop app - by sending a PR ([example](https://github.com/Harikeshav-R/Oryn/issues/120#issuecomment-2275043418)) (or offer free app to a friend)
 - as a Rust or WASM library (documentation WIP)
 
 This is the instructions to install the command line interface.
@@ -94,7 +93,7 @@ Struggle to get it running? [I'll install it with you in a 15 min call.](https:/
 
 1. Install CLI
 ```bash
-brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn.git
+brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/Oryn
 brew install oryn
 ```
 2. Run it:
@@ -119,7 +118,7 @@ oryn --debug
 ```
 by default oryn is using whisper-tiny that runs LOCALLY to get better quality or lower compute you can use cloud model (we use Deepgram) via cloud api:
 ```bash
-oryn --cloud-audio-on 
+oryn -audio-transcription-engine deepgram
 ```
 by default oryn is using a local model for screen capture OCR processing to use the cloud (through unstructured.io) for better performance use this flag:
 ```bash
@@ -132,7 +131,7 @@ oryn --friend-wearable-uid AC...........................F3
 
 you can combine multiple flags if needed
 
-[Didn't work?](https://github.com/Harikeshav-R/oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=brew+install+oryn+didnt+work)
+[Didn't work?](https://github.com/Harikeshav-R/Oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=brew+install+oryn+didnt+work)
 
 </details>
 
@@ -148,7 +147,7 @@ brew install pkg-config ffmpeg jq tesseract
 2. Clone the repo:
 
 ```bash
-git clone https://github.com/Harikeshav-R/oryn
+git clone https://github.com/Harikeshav-R/Oryn
 ```
 
 This runs a local SQLite DB + an API + screenshot, ocr, mic, stt, mp4 encoding
@@ -171,7 +170,7 @@ Then run it
 # "--debug" if you want to run oryn in debug mode to show more logs in terminal
 ```
 
-[Didn't work?](https://github.com/Harikeshav-R/oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=cloning+oryn+didnt+work)
+[Didn't work?](https://github.com/Harikeshav-R/Oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=cloning+oryn+didnt+work)
 </details>
 
 <br><br>
@@ -179,34 +178,8 @@ Then run it
 
 <details>
   <summary>Windows</summary>
-
-  NOT RECOMMENDED (Windows build is not straightforward). Get the [desktop app](https://oryn.app/) instead. (Which includes the CLI)
-  
-  1. Install dependencies:
-
-```bash
-# Install first Chocolatey from https://chocolatey.org/install
-choco install ffmpeg pkgconfiglite rust git
-```
-
-  2. Clone the repo:
-
-```bash
-git clone https://github.com/Harikeshav-R/oryn
-cd oryn
-```
-
-  3. Run the API:
-
-```bash
-# This runs a local SQLite DB + an API + screenshot, ocr, mic, stt, mp4 encoding
-cargo build --release --features cuda # remove "--features cuda" if you do not have a NVIDIA GPU
-
-# then run it
-./target/release/oryn
-
-# add --ocr-engine windows-native to use native windows OCR
-```
+   
+   Currently updating the instructions for Windows which are not straightforward, please feel free to help
 </details>
 
 <details>
@@ -228,7 +201,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 2. Clone the repo:
 
 ```bash
-git clone https://github.com/Harikeshav-R/oryn
+git clone https://github.com/Harikeshav-R/Oryn
 cd oryn
 ```
 
@@ -285,14 +258,14 @@ By default the data is stored in `$HOME/.oryn` (`C:\AppData\Users\<user>\.oryn` 
 <details>
   <summary>run example vercel/ai chatbot web interface</summary>
 
-  This example uses OpenAI. If you're looking for ollama example check the [examples folder](https://github.com/Harikeshav-R/oryn/tree/main/examples/typescript)
+  This example uses OpenAI. If you're looking for ollama example check the [examples folder](https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript)
 
 The [desktop app](https://oryn.app/) fully support OpenAI & Ollama by default.
 
 To run Vercel chatbot, try this:
 
 ```bash
-git clone https://github.com/Harikeshav-R/oryn
+git clone https://github.com/Harikeshav-R/Oryn
 ```
 
 Navigate to app directory
@@ -303,7 +276,7 @@ Set up you OPENAI API KEY in .env
 ```bash
 echo "OPENAI_API_KEY=XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX" > .env
 ```
-[Didn't work?](https://github.com/Harikeshav-R/oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=vercel+app+didnt+work)
+[Didn't work?](https://github.com/Harikeshav-R/Oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=vercel+app+didnt+work)
 
 Install dependencies and run local web server
 ```bash
@@ -455,7 +428,7 @@ https://github.com/user-attachments/assets/edb503d4-6531-4527-9b05-0397fd8b5976
   - Monitor and log system activities for audit purposes
   - Detect potential security threats based on screen content
 
-[**Check other examples**](https://github.com/Harikeshav-R/oryn/tree/main/examples/typescript)
+[**Check other examples**](https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript)
 
 ## Status 
 
@@ -493,7 +466,7 @@ Alpha: runs on my computer `Macbook pro m3 32 GB ram` and a $400 Windows laptop,
   - [x] Linux output
   - [x] MacOS output 
   - [ ] Windows output (shipping on 19 august)
-- [x] [remote capture](https://github.com/Harikeshav-R/oryn/discussions/68) (run oryn on your cloud and it capture your local machine, only tested on Linux) for example when you have low compute laptop
+- [x] [remote capture](https://github.com/Harikeshav-R/Oryn/discussions/68) (run oryn on your cloud and it capture your local machine, only tested on Linux) for example when you have low compute laptop
 - [x] optimised screen & audio recording (mp4 encoding, estimating 30 gb/m with default settings)
 - [x] sqlite local db
 - [x] local api

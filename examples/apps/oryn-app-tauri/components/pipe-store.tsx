@@ -242,7 +242,7 @@ const PipeDialog: React.FC = () => {
             oryn&apos;s data.
             <br />
             <a
-              href="https://github.com/Harikeshav-R/oryn/tree/main/examples/typescript"
+              href="https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript"
               className="text-blue-500 hover:underline"
               target="_blank"
               rel="noopener noreferrer"

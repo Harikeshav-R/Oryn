@@ -15,7 +15,7 @@ npx tsx oryn.ts
 
 [need help?](https://cal.com/Harikeshav-R/oryn)
 
-[wants me to build something else like this? please let me know](https://github.com/Harikeshav-R/oryn/issues/new?title=example+idea)
+[wants me to build something else like this? please let me know](https://github.com/Harikeshav-R/Oryn/issues/new?title=example+idea)
 
 
 

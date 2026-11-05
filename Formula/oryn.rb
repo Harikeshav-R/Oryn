@@ -1,15 +1,15 @@
 class Oryn < Formula
   desc "Library to build personalized AI powered by what you've seen, said, or heard."
-  homepage "https://github.com/Harikeshav-R/oryn"
-  url "https://github.com/Harikeshav-R/oryn/releases/download/v0.1.63/oryn-0.1.63-aarch64-apple-darwin.tar.gz"
+  homepage "https://github.com/Harikeshav-R/Oryn"
+  url "https://github.com/Harikeshav-R/Oryn/releases/download/v0.1.63/oryn-0.1.63-aarch64-apple-darwin.tar.gz"
   version "0.1.63"
 
   on_macos do
     if Hardware::CPU.arm?
-      url "https://github.com/Harikeshav-R/oryn/releases/download/v#{version}/oryn-#{version}-aarch64-apple-darwin.tar.gz"
+      url "https://github.com/Harikeshav-R/Oryn/releases/download/v#{version}/oryn-#{version}-aarch64-apple-darwin.tar.gz"
       sha256 "86f285b1e3cd5e23bce294bd005aa0d4988a08ef92d30acb0407b415af9dd705" # arm64
     else
-      url "https://github.com/Harikeshav-R/oryn/releases/download/v#{version}/oryn-#{version}-x86_64-apple-darwin.tar.gz"
+      url "https://github.com/Harikeshav-R/Oryn/releases/download/v#{version}/oryn-#{version}-x86_64-apple-darwin.tar.gz"
       sha256 "4bb2c4a1d71654e8e10d48b0a9e60ecf01b1c27fa042988ff18b027a6bfea22c" # x86_64
     end
   end
@@ -63,7 +63,7 @@ git commit -m "chore: update brew to version ${VERSION}"
 git push
 =end
 
-# brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/oryn.git
+# brew tap Harikeshav-R/oryn https://github.com/Harikeshav-R/Oryn
 # brew install oryn
 
 # todo automate this in the future, not urgent for now ..

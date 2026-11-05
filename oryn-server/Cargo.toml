@@ -15,7 +15,7 @@ serde_json = "1.0"
 
 oryn-vision = { path = "../oryn-vision" }
 oryn-audio = { path = "../oryn-audio" }
-oryn-core = { path = "../oryn-core", features = ["pipes"] }
+oryn-core = { path = "../oryn-core", features = ["security"] }
 
 # Image processing
 image = { workspace = true }
@@ -105,12 +105,17 @@ tempfile = "3.3.0"
 criterion = { workspace = true }
 rand = "0.8"
 
+axum-test = "15.3.0"
+
+# Url encoding
+url = "2.4.0"
 
 [[bench]]
 name = "db_benchmarks"
 harness = false
 
 [features]
+default = []
 static-ffmpeg = ["ffmpeg-next/static"]
 
 metal = ["candle/metal", "candle-nn/metal", "candle-transformers/metal"]
