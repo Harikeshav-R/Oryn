@@ -1,4 +1,3 @@
-use anyhow::Result;
 use oryn_server::chunking::text_chunking_simple;
 
 #[test]

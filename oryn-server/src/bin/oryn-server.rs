@@ -31,8 +31,12 @@ use clap::ValueEnum;
 
 #[derive(Clone, Debug, ValueEnum, PartialEq)]
 enum CliAudioTranscriptionEngine {
+    #[clap(name = "deepgram")]
     Deepgram,
+    #[clap(name = "whisper-tiny")]
     WhisperTiny,
+    #[clap(name = "whisper-large")]
+    WhisperDistilLargeV3,
 }
 
 impl From<CliAudioTranscriptionEngine> for CoreAudioTranscriptionEngine {
@@ -40,6 +44,7 @@ impl From<CliAudioTranscriptionEngine> for CoreAudioTranscriptionEngine {
         match cli_engine {
             CliAudioTranscriptionEngine::Deepgram => CoreAudioTranscriptionEngine::Deepgram,
             CliAudioTranscriptionEngine::WhisperTiny => CoreAudioTranscriptionEngine::WhisperTiny,
+            CliAudioTranscriptionEngine::WhisperDistilLargeV3 => CoreAudioTranscriptionEngine::WhisperDistilLargeV3,
         }
     }
 }
@@ -109,11 +114,11 @@ struct Cli {
     fps: f64, // ! not crazy about this (unconsistent behaviour across platforms) see https://github.com/Harikeshav-R/oryn/issues/173
     
     /// Audio chunk duration in seconds
-    #[arg(short, long, default_value_t = 30)]
+    #[arg(short = 'd', long, default_value_t = 30)]
     audio_chunk_duration: u64,
 
     /// Port to run the server on
-    #[arg(short, long, default_value_t = 3030)]
+    #[arg(short = 'p', long, default_value_t = 3030)]
     port: u16,
 
     /// Disable audio recording
@@ -126,7 +131,7 @@ struct Cli {
     self_healing: bool,
 
     /// Audio devices to use (can be specified multiple times)
-    #[arg(long)]
+    #[arg(short = 'i', long)]
     audio_device: Vec<String>,
 
     /// List available audio devices
@@ -146,23 +151,24 @@ struct Cli {
     save_text_files: bool,
 
     /// Audio transcription engine to use.
-    /// Deepgram is a very high quality cloud-based transcription service (free of charge on us for now).
-    /// WhisperTiny is a local, lightweight transcription model.
-    #[arg(long, value_enum, default_value_t = CliAudioTranscriptionEngine::WhisperTiny)]
+    /// Deepgram is a very high quality cloud-based transcription service (free of charge on us for now), recommended for high quality audio.
+    /// WhisperTiny is a local, lightweight transcription model, recommended for high data privacy.
+    /// WhisperDistilLargeV3 is a local, lightweight transcription model (--a whisper-large), recommended for higher quality audio than tiny.
+    #[arg(short = 'a', long, value_enum, default_value_t = CliAudioTranscriptionEngine::WhisperTiny)]
     audio_transcription_engine: CliAudioTranscriptionEngine,
 
     /// OCR engine to use.
     /// AppleNative is the default local OCR engine for macOS.
     /// WindowsNative is a local OCR engine for Windows.
-    /// Unstructured is a cloud OCR engine (free of charge on us for now)
+    /// Unstructured is a cloud OCR engine (free of charge on us for now), recommended for high quality OCR.
     /// Tesseract is a local OCR engine (not supported on macOS)
     #[cfg_attr(
         target_os = "macos",
-        arg(long, value_enum, default_value_t = CliOcrEngine::AppleNative)
+        arg(short = 'o', long, value_enum, default_value_t = CliOcrEngine::AppleNative)
     )]
     #[cfg_attr(
         not(target_os = "macos"),
-        arg(long, value_enum, default_value_t = CliOcrEngine::Tesseract)
+        arg(short = 'o', long, value_enum, default_value_t = CliOcrEngine::Tesseract)
     )]
     ocr_engine: CliOcrEngine,
 
@@ -175,7 +181,7 @@ struct Cli {
     list_monitors: bool,
 
     /// Monitor ID to use, this will be used to select the monitor to record
-    #[arg(long)]
+    #[arg(short = 'm', long)]
     monitor_id: Option<u32>,
 }
 
@@ -293,9 +299,9 @@ async fn main() -> anyhow::Result<()> {
                 };
                 devices_status.insert(input_device, device_control);
             }
-            // audio output only supported on linux atm
+            // audio output only supported on linux and macos <15.0 atm
             // see https://github.com/Harikeshav-R/oryn/pull/106
-            if cfg!(target_os = "linux") {
+            if cfg!(any(target_os = "linux", target_os = "macos")) {
                 use oryn_audio::default_output_device;
                 if let Ok(output_device) = default_output_device().await {
                     audio_devices.push(Arc::new(output_device.clone()));

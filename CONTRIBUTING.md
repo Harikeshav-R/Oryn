@@ -83,6 +83,18 @@ Before submitting a pull request, run all the tests to ensure nothing has broken
 
 ```bash
 cargo test
+# on macos you need to set DYLD_LIBRARY_PATH for apple native OCR tests to run
+DYLD_LIBRARY_PATH=$(pwd)/oryn-vision/lib cargo test
+```
+
+You can add env var to `.vscode/settings.json`:
+
+```json
+{
+    "terminal.integrated.env.osx": {
+        "DYLD_LIBRARY_PATH": "$(pwd)/oryn-vision/lib"
+    }
+}
 ```
 
 

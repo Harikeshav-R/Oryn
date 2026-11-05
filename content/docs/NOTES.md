@@ -5,6 +5,12 @@
 
 Any other issue? [Will solve your problem in less than 15 min](https://cal.com/Harikeshav-R/oryn) or [mail me](mailto:louis@oryn.app)
 
+  <details>
+  <summary>Frames not recorded</summary>
+
+  Try a different monitor. `oryn --list-monitors` and `oryn --monitor-id <monitor id>`
+    
+  </details>
 
   <details>
 

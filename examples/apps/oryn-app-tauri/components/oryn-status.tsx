@@ -29,9 +29,7 @@ const getDebuggingCommands = (os: string | null) => {
   const cliInstructions =
     os === "windows"
       ? "# 1. Open Command Prompt as admin (search for 'cmd' in the Start menu, right click, 'Run as admin')\n# 2. Navigate to: %LOCALAPPDATA%\\oryn\\\n#    Type: cd %LOCALAPPDATA%\\oryn\n"
-      : os === "macos"
-      ? "# 1. Open Terminal app\n# 2. Navigate to: /Applications/oryn.app/Contents/MacOS/\n#    Type: cd /Applications/oryn.app/Contents/MacOS/\n"
-      : "# 1. Open Terminal\n# 2. Navigate to the Oryn installation directory\n";
+      : "# 1. Open Terminal\n# 2. Navigate to: $HOME/.oryn/\n#    Type: cd $HOME/.oryn\n";
 
   const baseInstructions = `# First, view the Oryn CLI arguments:
 ${cliInstructions}
@@ -41,64 +39,55 @@ ${cliInstructions}
 #    Example: oryn --data-dir `;
 
   const dataDir =
+    os === "windows" ? "%USERPROFILE%\\.oryn" : "$HOME/.oryn";
+
+  const logPath =
     os === "windows"
-      ? "%LOCALAPPDATA%\\oryn"
-      : os === "macos"
-      ? "$HOME/Library/Application\\ Support/oryn"
-      : "$HOME/.config/oryn";
+      ? "%USERPROFILE%\\.oryn\\oryn.log"
+      : "$HOME/.oryn/oryn.log";
+
+  const dbPath =
+    os === "windows"
+      ? "%USERPROFILE%\\.oryn\\db.sqlite"
+      : "$HOME/.oryn/db.sqlite";
 
   const baseCommand =
     baseInstructions +
     dataDir +
     (os === "windows"
-      ? "\n\n# We highly recommend adding --ocr-engine windows-native to your command.\n# This will use a very experimental but powerful engine to extract text from your screen instead of the default one.\n# Example: oryn --data-dir %LOCALAPPDATA%\\oryn --ocr-engine windows-native\n"
+      ? "\n\n# We highly recommend adding --ocr-engine windows-native to your command.\n# This will use a very experimental but powerful engine to extract text from your screen instead of the default one.\n# Example: oryn --data-dir %USERPROFILE%\\.oryn --ocr-engine windows-native\n"
       : "") +
     "\n\n# 5. If you've already started Oryn, try these debugging commands:\n";
 
   if (os === "windows") {
     return (
       baseCommand +
-      `# Stream the log (depending how you set the data-dir):
-type %LOCALAPPDATA%\\oryn\\oryn.log
+      `# Stream the log:
+type "${logPath}"
 
 # Scroll the logs:
-more %LOCALAPPDATA%\\oryn\\oryn.log
+more "${logPath}"
 
 # View last 10 frames:
-sqlite3 %LOCALAPPDATA%\\oryn\\db.sqlite "SELECT * FROM frames ORDER BY timestamp DESC LIMIT 10;"
+sqlite3 "${dbPath}" "SELECT * FROM frames ORDER BY timestamp DESC LIMIT 10;"
 
 # View last 10 audio transcriptions:
-sqlite3 %LOCALAPPDATA%\\oryn\\db.sqlite "SELECT * FROM audio_transcriptions ORDER BY timestamp DESC LIMIT 10;"`
+sqlite3 "${dbPath}" "SELECT * FROM audio_transcriptions ORDER BY timestamp DESC LIMIT 10;"`
     );
-  } else if (os === "macos") {
+  } else if (os === "macos" || os === "linux") {
     return (
       baseCommand +
-      `# Stream the log (depending how you set the data-dir):
-tail -f $HOME/Library/Application\\ Support/oryn/oryn.log
+      `# Stream the log:
+tail -f "${logPath}"
 
 # Scroll the logs:
-less $HOME/Library/Application\\ Support/oryn/oryn.log
+less "${logPath}"
 
 # View last 10 frames:
-sqlite3 $HOME/Library/Application\\ Support/oryn/db.sqlite "SELECT * FROM frames ORDER BY timestamp DESC LIMIT 10;"
+sqlite3 "${dbPath}" "SELECT * FROM frames ORDER BY timestamp DESC LIMIT 10;"
 
 # View last 10 audio transcriptions:
-sqlite3 $HOME/Library/Application\\ Support/oryn/db.sqlite "SELECT * FROM audio_transcriptions ORDER BY timestamp DESC LIMIT 10;"`
-    );
-  } else if (os === "linux") {
-    return (
-      baseCommand +
-      `# Stream the log (depending how you set the data-dir):
-tail -f $HOME/.config/oryn/oryn.log
-
-# Scroll the logs:
-less $HOME/.config/oryn/oryn.log
-
-# View last 10 frames:
-sqlite3 $HOME/.config/oryn/db.sqlite "SELECT * FROM frames ORDER BY timestamp DESC LIMIT 10;"
-
-# View last 10 audio transcriptions:
-sqlite3 $HOME/.config/oryn/db.sqlite "SELECT * FROM audio_transcriptions ORDER BY timestamp DESC LIMIT 10;"`
+sqlite3 "${dbPath}" "SELECT * FROM audio_transcriptions ORDER BY timestamp DESC LIMIT 10;"`
     );
   } else {
     return "OS not recognized. \n\nPlease check the documentation for your specific operating system.";
@@ -122,8 +111,8 @@ const DevModeSettings = () => {
   const handleStartOryn = async () => {
     setIsLoading(true);
     const toastId = toast({
-      title: "Starting Oryn",
-      description: "Please wait...",
+      title: "starting oryn",
+      description: "please wait...",
       duration: Infinity,
     });
     try {
@@ -131,16 +120,16 @@ const DevModeSettings = () => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       toastId.update({
         id: toastId.id,
-        title: "Oryn Started",
-        description: "Oryn is now running.",
+        title: "oryn started",
+        description: "oryn is now running.",
         duration: 3000,
       });
     } catch (error) {
-      console.error("Failed to start oryn:", error);
+      console.error("failed to start oryn:", error);
       toastId.update({
         id: toastId.id,
-        title: "Error",
-        description: "Failed to start Oryn.",
+        title: "error",
+        description: "failed to start oryn.",
         variant: "destructive",
         duration: 3000,
       });
@@ -153,8 +142,8 @@ const DevModeSettings = () => {
   const handleStopOryn = async () => {
     setIsLoading(true);
     const toastId = toast({
-      title: "Stopping Oryn",
-      description: "Please wait...",
+      title: "stopping oryn",
+      description: "please wait...",
       duration: Infinity,
     });
     try {
@@ -162,16 +151,16 @@ const DevModeSettings = () => {
       await new Promise((resolve) => setTimeout(resolve, 2000));
       toastId.update({
         id: toastId.id,
-        title: "Oryn Stopped",
-        description: "Oryn is now stopped.",
+        title: "oryn stopped",
+        description: "oryn is now stopped.",
         duration: 3000,
       });
     } catch (error) {
-      console.error("Failed to stop oryn:", error);
+      console.error("failed to stop oryn:", error);
       toastId.update({
         id: toastId.id,
-        title: "Error",
-        description: "Failed to stop Oryn.",
+        title: "error",
+        description: "failed to stop oryn.",
         variant: "destructive",
         duration: 3000,
       });
@@ -227,7 +216,7 @@ const DevModeSettings = () => {
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p>Stop Oryn backend</p>
+                          <p>stop oryn backend</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -246,7 +235,7 @@ const DevModeSettings = () => {
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p>Start Oryn backend</p>
+                          <p>start oryn backend</p>
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -269,7 +258,10 @@ const DevModeSettings = () => {
       <Separator orientation="vertical" />
       {settings.devMode === true && (
         <>
-          <p className="font-bold my-2">did you run oryn backend? either click start on the right, or thru CLI 👇</p>
+          <p className="font-bold my-2">
+            did you run oryn backend? either click start on the right, or
+            thru CLI 👇
+          </p>
           <CodeBlock language="bash" value={getDebuggingCommands(platform())} />
 
           <div className="mt-4 text-sm text-gray-500">
@@ -322,9 +314,7 @@ interface HealthCheckResponse {
 
 const HealthStatus = ({ className }: { className?: string }) => {
   const [health, setHealth] = useState<HealthCheckResponse | null>(null);
-  const [isBlinking, setIsBlinking] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
-  const { settings } = useSettings();
   const fetchHealth = async () => {
     try {
       const response = await fetch("http://localhost:3030/health");
@@ -336,10 +326,6 @@ const HealthStatus = ({ className }: { className?: string }) => {
       // only change blink and health if it changed
       if (health !== null && health.status === data.status) {
         return;
-      }
-      if (health && data.status !== health.status) {
-        setIsBlinking(true);
-        setTimeout(() => setIsBlinking(false), 5000); // Blink for 5 seconds on status change
       }
       setHealth(data);
       // setError(null);
@@ -358,7 +344,7 @@ const HealthStatus = ({ className }: { className?: string }) => {
   };
 
   useEffect(() => {
-    // fetchHealth();
+    fetchHealth();
     const interval = setInterval(fetchHealth, 1000); // Poll every 1 seconds
 
     return () => clearInterval(interval);
@@ -375,7 +361,7 @@ const HealthStatus = ({ className }: { className?: string }) => {
       case "Error":
         return "bg-red-500";
       default:
-        return "bg-gray-500";
+        return "bg-red-500";
     }
   };
 
@@ -401,7 +387,10 @@ const HealthStatus = ({ className }: { className?: string }) => {
               ? "animate-pulse"
               : ""
           }`}
-        />
+        />{" "}
+        {health.status === "Loading" && (
+          <span className="ml-1 text-xs">(up to 3m)</span>
+        )}
       </Badge>
       <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
         <DialogContent
@@ -413,8 +402,12 @@ const HealthStatus = ({ className }: { className?: string }) => {
           </DialogHeader>
           <div className="flex-grow overflow-auto">
             <p className="text-sm mb-2">{health.message.toLowerCase()}</p>
-            <p className="text-xs mb-1">frame: {health.frame_status}</p>
-            <p className="text-xs mb-1">audio: {health.audio_status}</p>
+            <p className="text-xs mb-1">
+              frame: {health.frame_status.toLowerCase()}
+            </p>
+            <p className="text-xs mb-1">
+              audio: {health.audio_status.toLowerCase()}
+            </p>
             <p className="text-xs mb-1">
               last frame: {formatTimestamp(health.last_frame_timestamp)}
             </p>
@@ -427,7 +420,7 @@ const HealthStatus = ({ className }: { className?: string }) => {
               <MarkdownWithExternalLinks className="prose prose-sm">
                 {`if you're experiencing issues, please try the following steps:
 1. restart oryn
-2. reset your Oryn OS audio/screen recording permissions
+2. reset your oryn OS audio/screen recording permissions
 3. if the problem persists, please contact support at [louis@oryn.app](mailto:louis@oryn.app) or @Harikeshav-R on Discord, X, or LinkedIn
 4. last, here are some [FAQ](https://github.com/Harikeshav-R/oryn/blob/main/content/docs/NOTES.md) with visuals to help you troubleshoot`}
               </MarkdownWithExternalLinks>

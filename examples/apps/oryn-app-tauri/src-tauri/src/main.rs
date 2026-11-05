@@ -74,44 +74,20 @@ async fn spawn_oryn(
 fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
     let sidecar = app.shell().sidecar("oryn").unwrap();
     // Get the current settings
-    let stores = app.state::<StoreCollection<Wry>>();
+    // let stores = app.state::<StoreCollection<Wry>>();
     let base_dir = get_base_dir(app, None).expect("Failed to ensure local data directory");
 
-    let path = base_dir.join("store.bin");
-
-    let use_cloud_audio = with_store(app.clone(), stores.clone(), path.clone(), |store| {
-        Ok(store
-            .get("useCloudAudio")
-            .and_then(|v| v.as_bool())
-            .unwrap_or(true)) // Default to true if not set
-    })
-    .map_err(|e| e.to_string())?;
-    let use_cloud_ocr = with_store(app.clone(), stores, path, |store| {
-        Ok(store
-            .get("useCloudOcr")
-            .and_then(|v| v.as_bool())
-            .unwrap_or(true)) // Default to true if not set
-    })
-    .map_err(|e| e.to_string())?;
+    // let path = base_dir.join("store.bin");
 
     let _data_dir_str = base_dir.to_string_lossy();
     let mut args = vec![
         "--port", "3030",
         "--debug",
-        // "--self-healing",
-        // "--data-dir",
-        // &data_dir_str,
     ];
     // if macos do --fps 0.2
     if cfg!(target_os = "macos") {
         args.push("--fps");
         args.push("0.2");
-    }
-    if use_cloud_audio {
-        args.push("--cloud-audio-on");
-    }
-    if use_cloud_ocr {
-        args.push("--ocr-engine unstructured");
     }
 
     // hardcode TESSDATA_PREFIX for windows
@@ -344,10 +320,10 @@ async fn main() {
                 },
             );
 
-            let mut use_embedded_oryn = false;
+            let mut use_dev_mode = false;
             let _ = with_store(app.app_handle().clone(), stores, path, |store| {
-                use_embedded_oryn = store
-                    .get("useEmbeddedOryn")
+                use_dev_mode = store
+                    .get("devMode")
                     .unwrap_or(&Value::Bool(false))
                     .as_bool()
                     .unwrap_or(false);
@@ -355,7 +331,7 @@ async fn main() {
                 Ok(())
             });
 
-            if use_embedded_oryn {
+            if !use_dev_mode {
                 // Spawn the sidecar initially
                 let sidecar_state = app.state::<SidecarState>();
                 let app_handle = app.handle().clone();
