@@ -4,6 +4,14 @@ pub use ffmpeg::find_ffmpeg_path;
 pub mod llm;
 #[cfg(feature = "llm")]
 pub use llm::*;
+#[cfg(feature = "llm")]
+pub mod google;
+#[cfg(feature = "llm")]
+pub use google::*;
+#[cfg(feature = "llm")]
+pub mod mistral;
+#[cfg(feature = "llm")]
+pub use mistral::*;
 #[cfg(feature = "pipes")]
 pub mod pipes;
 #[cfg(feature = "pipes")]

@@ -1,40 +1,28 @@
 ### phi3.5 engineering team logs
 
-this pipe automates logging of engineering work to notion using oryn and phi3.5 ai.
+![Rocks screenshot (56)](https://github.com/user-attachments/assets/9838f8ac-696d-43fc-b269-d3f40f16a76f)
 
-#### setup
 
-1. install oryn and git clone this repo
-    ```
-    git clone https://github.com/Harikeshav-R/Oryn
-    cd oryn
-    ```
+automates logging of engineering work to notion using oryn and phi3.5 ai.
 
-2. install and run ollama:
-   - follow instructions at https://github.com/jmorganca/ollama
-   - run `ollama run phi3.5`
+#### quick setup
 
-3. set up notion:
-   - create a notion integration: https://www.notion.so/my-integrations
-   - create a database with properties: Title, Description (rich text), Tags (multi-select), Date
-   - share database with your integration
-
-4. set environment variables:
+1. run ollama:
    ```
-   export ORYN_NOTION_API_KEY=your_notion_api_key
-   export ORYN_NOTION_DATABASE_ID=your_notion_database_id
+   ollama run phi3.5:3.8b-mini-instruct-q4_K_M
    ```
 
-5. run the pipe:
-   ```
-   oryn pipe download ./examples/typescript/pipe-phi3.5-engineering-team-logs
-   oryn pipe enable phi3.5-engineering-team-logs
-   oryn 
-   ```
+2. set up notion:
+   - create integration: https://www.notion.so/my-integrations (copy api key)
+   - make database with: Title, Description (rich text), Tags (multi-select), Date
+   - share database with your integration (click three dots, connections, your integration), open database in full screen mode, copy the database id e.g. https://www.notion.so/some-database-id?v=some-database-version-id
 
-the pipe will run continuously, logging engineering work to your notion database every hour.
+3. configure pipe in the app ui, save, enable, restart oryn recording
 
-#### customization
+<img width="1312" alt="Screenshot 2026-11-09 at 10 28 38" src="https://github.com/user-attachments/assets/08c79b70-dc85-45e8-bc59-eec6c7d58422">
 
-- adjust `INTERVAL` in pipe.ts to change logging frequency
-- modify the prompt to refine ai output
+boom! it'll log your work to notion every minute.
+
+wanna tweak it? check `pipe.ts` to change frequency or adjust the ai prompt.
+
+(can be used through CLI also)

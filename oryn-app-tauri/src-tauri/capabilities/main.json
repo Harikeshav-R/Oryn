@@ -95,6 +95,10 @@
         {
           "path": "$HOME/.oryn/data/**",
           "requireLiteralLeadingDot": false
+        },
+        {
+          "path": "$HOME/.oryn/pipes/**",
+          "requireLiteralLeadingDot": false
         }
       ]
     },

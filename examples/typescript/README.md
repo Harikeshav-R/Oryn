@@ -36,6 +36,14 @@ To run any of these examples:
    - Install the pipe through the oryn app or CLI
    - Follow the specific instructions in the pipe's README
 
+For example:
+
+```bash
+oryn pipe download https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript/pipe-stream-ocr-text
+oryn pipe enable pipe-stream-ocr-text
+oryn
+```
+
 2. For Standalone Scripts:
    - Navigate to the specific example folder
    - Install dependencies (usually with `pnpm install` or `npm install`)
