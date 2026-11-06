@@ -256,6 +256,22 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
 
     // args.push("--debug");
 
+    // macos /Applications/oryn.app/Contents/MacOS/
+    // linux /usr/local/bin
+    // windows %LOCALAPPDATA%\\oryn
+    let oryn_path = app
+        .path()
+        .local_data_dir()
+        .unwrap_or_default()
+        .join("oryn");
+    let path_to_sidecars = if cfg!(windows) {
+        oryn_path.to_str().unwrap_or_default()
+    } else if cfg!(target_os = "macos") {
+        "/Applications/oryn.app/Contents/MacOS/"
+    } else {
+        "/usr/local/bin"
+    };
+
     if cfg!(windows) {
         let exe_dir = env::current_exe()
             .expect("Failed to get current executable path")
@@ -273,7 +289,7 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
             c = c.env("HF_ENDPOINT", "https://hf-mirror.com");
         }
 
-        c = c.env("PATH", app.path().resource_dir().unwrap());
+        c = c.env("PATH", path_to_sidecars);
 
         let c = c.args(&args);
 
@@ -294,7 +310,7 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
     }
 
     // pass the sidecars PATH to the oryn process
-    command = command.env("PATH", app.path().resource_dir().unwrap());
+    command = command.env("PATH", path_to_sidecars);
 
     let command = command.args(&args);
 

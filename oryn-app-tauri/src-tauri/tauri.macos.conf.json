@@ -25,7 +25,8 @@
         "externalBin": [
             "oryn",
             "ffmpeg",
-            "deno"
+            "deno",
+            "ollama"
         ]
     }
 }
