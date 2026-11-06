@@ -120,9 +120,13 @@ if you want to run oryn in debug mode to show more logs in terminal:
 ```bash
 oryn --debug
 ```
-by default oryn is using whisper-tiny that runs LOCALLY to get better quality or lower compute you can use cloud model (we use Deepgram) via cloud api:
+by default oryn is using Silero-VAD to identify speech and non-speech tokens to improve audio transcription, bu you can use WebRTC if needed by passing the following command:
 ```bash
-oryn -audio-transcription-engine deepgram
+oryn --vad-engine webrtc
+```
+by default oryn is using whisper-large that runs LOCALLY to get better quality or lower compute you can use cloud model (we use Deepgram) via cloud api:
+```bash
+oryn --audio-transcription-engine deepgram
 ```
 by default oryn is using a local model for screen capture OCR processing to use the cloud (through unstructured.io) for better performance use this flag:
 ```bash

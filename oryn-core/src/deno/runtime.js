@@ -56,6 +56,17 @@ const pipe = {
             throw error;
         }
     },
+    sendNotification: async ({ title, body }) => {
+        const response = await ops.op_fetch("http://localhost:11435/notify", {
+            headers: {
+                "Content-Type": "application/json",
+            },
+            method: "POST",
+            body: JSON.stringify({ title, body })
+        });
+        console.log("Notification sent:", response);
+        return JSON.parse(response);
+    },
 };
 
 globalThis.setTimeout = (callback, delay) => {

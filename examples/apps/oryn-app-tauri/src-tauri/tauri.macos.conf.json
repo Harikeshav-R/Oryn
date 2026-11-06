@@ -15,15 +15,13 @@
                 "../../../../oryn-vision/lib/liboryn_arm64.dylib"
             ],
             "entitlements": "entitlements.plist",
-            "signingIdentity": "-",
-            "hardenedRuntime": false,
-            "exceptionDomain": "com.oryn.app"
-        },
-        "resources": {
-            "ffmpeg/bin/*": "./"
+            "hardenedRuntime": true,
+            "exceptionDomain": "oryn.app",
+            "provisioningProfile": null
         },
         "externalBin": [
-            "oryn"
+            "oryn",
+            "ffmpeg"
         ]
     }
 }
