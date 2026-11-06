@@ -84,7 +84,9 @@ There are multiple ways to install oryn:
 - as a Rust or WASM library (documentation WIP)
 - as a business - check [use cases](https://github.com/Harikeshav-R/Oryn?tab=readme-ov-file#use-cases) and [DM louis](https://www.linkedin.com/in/Harikeshav-R/)
 
-PS: we invest 80% of the paid app revenue in [bounties](https://github.com/Harikeshav-R/Oryn/issues?q=is:open+is:issue+label:%22%F0%9F%92%8E+Bounty%22), send PR, make money!
+we invest 80% of the paid app revenue in [bounties](https://github.com/Harikeshav-R/Oryn/issues?q=is:open+is:issue+label:%22%F0%9F%92%8E+Bounty%22), send PR, make money!
+
+think of oryn like a DAO, but without crypto
 
 This is the instructions to install the command line interface.
 
@@ -109,11 +111,8 @@ brew install oryn
 ```bash
 oryn 
 ```
-we just released experimental apple native OCR, to use it:
-```bash
-oryn --ocr-engine apple-native
-```
-or if you don't want audio to be recorded
+
+if you don't want audio to be recorded
 ```bash
 oryn --disable-audio
 ```
@@ -133,10 +132,7 @@ by default oryn is using whisper-large that runs LOCALLY to get better quality o
 ```bash
 oryn --audio-transcription-engine deepgram
 ```
-by default oryn is using a local model for screen capture OCR processing to use the cloud (through unstructured.io) for better performance use this flag:
-```bash
-oryn --ocr-engine unstructured
-```
+
 friend wearable integration, in order to link your wearable you need to pass user ID from friend app:
 ```bash
 oryn --friend-wearable-uid AC...........................F3
