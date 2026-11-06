@@ -7,8 +7,12 @@ mod pipes {
     use deno_core::error::AnyError;
     use deno_core::extension;
     use deno_core::op2;
+    use deno_core::v8;
+    use deno_core::v8::Platform;
+    use deno_core::v8::SharedRef;
     use deno_core::ModuleLoadResponse;
     use deno_core::ModuleSourceCode;
+    use deno_core::RuntimeOptions;
     use lettre::message::header::ContentType;
     use regex::Regex;
     use reqwest::header::HeaderMap;
@@ -23,6 +27,7 @@ mod pipes {
     use reqwest::Client;
     use serde_json::Value;
 
+    use deno_core::v8::CreateParams;
     use lettre::transport::smtp::authentication::Credentials;
     use lettre::{Message, SmtpTransport, Transport};
     use reqwest;
@@ -336,10 +341,20 @@ mod pipes {
         oryn_dir: PathBuf,
     ) -> anyhow::Result<()> {
         let main_module = deno_core::resolve_path(file_path, env::current_dir()?.as_path())?;
+
+        // Adjust these values as needed
+        let max_old_space_size = 2 * 1024 * 1024 * 1024; // 2GB
+        let initial_old_space_size = 512 * 1024 * 1024; // 512MB
+
+        let platform_params =
+            v8::CreateParams::default().heap_limits(initial_old_space_size, max_old_space_size);
+
         let mut js_runtime = deno_core::JsRuntime::new(deno_core::RuntimeOptions {
             module_loader: Some(Rc::new(TsModuleLoader)),
             startup_snapshot: Some(RUNTIME_SNAPSHOT),
+            create_params: Some(platform_params),
             extensions: vec![runjs::init_ops()],
+            v8_platform: Some(v8::new_default_platform(0, false).make_shared()),
             ..Default::default()
         });
 
