@@ -1,21 +1,20 @@
 class Oryn < Formula
   desc "Library to build personalized AI powered by what you've seen, said, or heard."
   homepage "https://github.com/Harikeshav-R/Oryn"
-  url "https://github.com/Harikeshav-R/Oryn/releases/download/v0.1.72/oryn-0.1.72-aarch64-apple-darwin.tar.gz"
-  version "0.1.72"
+  url "https://github.com/Harikeshav-R/Oryn/releases/download/v0.1.75/oryn-0.1.75-aarch64-apple-darwin.tar.gz"
+  version "0.1.75"
 
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/Harikeshav-R/Oryn/releases/download/v#{version}/oryn-#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "b334841820ff3d9fc4dc47c1b33a2f62cd961a02b999834a675dc8e4fae4b89b" # arm64
+      sha256 "676312b29923fd80a4b5ba6210364a899d56e17ddcd0a0924ccb11b592ae1bbb" # arm64
     else
       url "https://github.com/Harikeshav-R/Oryn/releases/download/v#{version}/oryn-#{version}-x86_64-apple-darwin.tar.gz"
-      sha256 "538fdeb9024a041d29b6647a47381ef701c0fe46841b5bced98038fffa816fd4" # x86_64
+      sha256 "3ba1c0421bff3c3b2aec8f3ea364f086bdca0574eb3057151253aa59c4a5a1dc" # x86_64
     end
   end
   
   depends_on "ffmpeg"
-  depends_on "tesseract"
 
   def install
     bin.install Dir["bin/*"]
