@@ -9,7 +9,6 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use std::{fmt, thread};
-use tokio::sync::mpsc::UnboundedSender;
 use tokio::sync::Mutex;
 
 #[derive(Clone, Debug, PartialEq)]
@@ -158,7 +157,7 @@ async fn get_device_and_config(
 pub async fn record_and_transcribe(
     audio_device: Arc<AudioDevice>,
     duration: Duration,
-    whisper_sender: UnboundedSender<AudioInput>,
+    whisper_sender: crossbeam::channel::Sender<AudioInput>,
     is_running: Arc<AtomicBool>,
 ) -> Result<()> {
     let (cpal_audio_device, config) = get_device_and_config(&audio_device).await?;
@@ -298,7 +297,7 @@ pub async fn record_and_transcribe(
     let data = audio_data.lock().await;
     debug!("Sending audio of length {} to audio model", data.len());
     if let Err(e) = whisper_sender.send(AudioInput {
-        data: data.clone(),
+        data: Arc::new(data.to_vec()),
         device: audio_device.clone(),
         sample_rate,
         channels,
@@ -322,7 +321,14 @@ pub async fn list_audio_devices() -> Result<Vec<AudioDevice>> {
 
     // Filter function to exclude macOS speakers and AirPods for output devices
     fn should_include_output_device(name: &str) -> bool {
-        !name.to_lowercase().contains("speakers") && !name.to_lowercase().contains("airpods")
+        #[cfg(target_os = "macos")]
+        {
+            !name.to_lowercase().contains("speakers") && !name.to_lowercase().contains("airpods")
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            true
+        }
     }
 
     // macos hack using screen capture kit for output devices - does not work well
@@ -347,6 +353,15 @@ pub async fn list_audio_devices() -> Result<Vec<AudioDevice>> {
             if should_include_output_device(&name) {
                 devices.push(AudioDevice::new(name, DeviceType::Output));
             }
+        }
+    }
+
+    // last, add devices that are listed in .devices() which are not already in the devices vector
+    let other_devices = host.devices().unwrap();
+    for device in other_devices {
+        if !devices.iter().any(|d| d.name == device.name().unwrap()) {
+            // TODO: not sure if it can be input, usually aggregate or multi output
+            devices.push(AudioDevice::new(device.name().unwrap(), DeviceType::Output));
         }
     }
 

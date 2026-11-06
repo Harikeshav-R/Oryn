@@ -138,6 +138,8 @@ swiftc -emit-library -target x86_64-apple-macosx11.0 -o oryn-vision/lib/liboryn_
 && swiftc -emit-library -target arm64-apple-macosx11.0 -o oryn-vision/lib/liboryn_arm64.dylib oryn-vision/src/ocr.swift -framework Metal -framework MetalPerformanceShaders -framework Vision -framework CoreImage \
 && lipo -create oryn-vision/lib/liboryn_x86_64.dylib oryn-vision/lib/liboryn_arm64.dylib -output oryn-vision/lib/liboryn.dylib
 
+atm dirty hack: cp oryn-vision/lib* /usr/local/lib
+
 How to optimise this code:
 
 1. run cargo bench --bench ocr_benchmark
