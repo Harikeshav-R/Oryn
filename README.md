@@ -84,7 +84,7 @@ There are multiple ways to install oryn:
 - as a free forever desktop app (but you need to build it yourself). We're 100% OSS.
 - as a free forever desktop app - by sending a PR ([example](https://github.com/Harikeshav-R/Oryn/issues/120#issuecomment-2275043418)) or [sharing about oryn online](https://oryn.app/onboarding/free-community)
 - as a Rust or WASM library - check this [websocket](https://github.com/Harikeshav-R/Oryn/blob/main/oryn-vision/examples/websocket.rs) to stream frames + OCR to your app
-- as a business - check [use cases](https://github.com/Harikeshav-R/Oryn?tab=readme-ov-file#use-cases) and [DM louis](https://www.linkedin.com/in/Harikeshav-R/)
+- [as a business](https://cal.com/Harikeshav-R/oryn-for-businesses) 
 
 [**👉 install oryn now**](https://docs.oryn.app/docs/getting-started)
 

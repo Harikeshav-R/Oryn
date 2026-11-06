@@ -29,12 +29,13 @@ import {
   Power,
   Link,
   Heart,
+  Puzzle,
 } from "lucide-react";
 import { PipeConfigForm } from "./pipe-config-form";
 import { useHealthCheck } from "@/lib/hooks/use-health-check";
 import posthog from "posthog-js";
 import { open } from "@tauri-apps/plugin-dialog";
-
+import { Command, open as openUrl } from "@tauri-apps/plugin-shell";
 import {
   Tooltip,
   TooltipContent,
@@ -67,6 +68,12 @@ interface CorePipe {
 
 const corePipes: CorePipe[] = [
   {
+    id: "pipe-meeting-summary-by-email",
+    description:
+      "send you regular emails summarizing your meetings using ollama+llama3.2",
+    url: "https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript/pipe-meeting-summary-by-email",
+  },
+  {
     id: "pipe-phi3.5-engineering-team-logs",
     description:
       "continuously write logs of your days in a notion table using ollama+llama3.2",
@@ -84,7 +91,6 @@ const PipeDialog: React.FC = () => {
   const [newRepoUrl, setNewRepoUrl] = useState("");
   const [selectedPipe, setSelectedPipe] = useState<Pipe | null>(null);
   const [pipes, setPipes] = useState<Pipe[]>([]);
-  const { settings, updateSettings } = useSettings();
   const { health } = useHealthCheck();
   const [isLogOpen, setIsLogOpen] = useState(false);
 
@@ -94,12 +100,11 @@ const PipeDialog: React.FC = () => {
 
   const handleResetAllPipes = async () => {
     try {
-      // stop oryn
-      if (!settings?.devMode) {
-        await invoke("kill_all_sreenpipes");
-      }
       // reset pipes
-      await invoke("reset_all_pipes");
+      // await invoke("reset_all_pipes");
+      // instead use oryn pipe purge -y
+      const cmd = Command.sidecar("oryn", ["pipe", "purge", "-y"]);
+      await cmd.execute();
       await new Promise((resolve) => setTimeout(resolve, 1000));
       toast({
         title: "All pipes deleted",
@@ -118,10 +123,6 @@ const PipeDialog: React.FC = () => {
     } finally {
       setSelectedPipe(null);
       setPipes([]);
-      // start oryn
-      if (!settings?.devMode) {
-        await invoke("spawn_oryn");
-      }
     }
   };
   // console.log("pipes", pipes);
@@ -147,11 +148,23 @@ const PipeDialog: React.FC = () => {
           pipe.id,
           "README.md"
         );
-        const readme = await readFile(pathToReadme);
-        const readmeString = new TextDecoder().decode(readme);
-        pipe.fullDescription = convertHtmlToMarkdown(readmeString);
+        try {
+          const readme = await readFile(pathToReadme);
+          const readmeString = new TextDecoder().decode(readme);
+          pipe.fullDescription = convertHtmlToMarkdown(readmeString);
+        } catch (error) {
+          console.warn(`no readme found for pipe ${pipe.id}`);
+          pipe.fullDescription = "no description available for this pipe.";
+        }
       }
       setPipes(data);
+      // Update selectedPipe if it exists in the new data
+      if (selectedPipe) {
+        const updatedSelectedPipe = data.find(
+          (pipe: Pipe) => pipe.id === selectedPipe.id
+        );
+        setSelectedPipe(updatedSelectedPipe || null);
+      }
     } catch (error) {
       console.error("Error fetching installed pipes:", error);
       toast({
@@ -340,14 +353,6 @@ const PipeDialog: React.FC = () => {
     }
   };
 
-  const formatUpdatedTime = (date: string) => {
-    const now = new Date();
-    const updated = new Date(date);
-    const diffTime = Math.abs(now.getTime() - updated.getTime());
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-    return `${diffDays} day${diffDays > 1 ? "s" : ""} ago`;
-  };
-
   const renderPipeContent = () => {
     if (!selectedPipe) {
       return (
@@ -369,18 +374,6 @@ const PipeDialog: React.FC = () => {
     return (
       <>
         <h2 className="text-2xl font-bold mb-2">{selectedPipe.id}</h2>
-        <div className="flex justify-between items-center mb-4">
-          <div>
-            <a
-              href={selectedPipe.source}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline"
-            >
-              repository
-            </a>
-          </div>
-        </div>
 
         <div className="flex space-x-2 mb-4">
           <Button
@@ -411,19 +404,25 @@ const PipeDialog: React.FC = () => {
             </TooltipProvider>
           )}
 
-          <Button disabled variant="outline">
-            <Link className="mr-2 h-4 w-4" />
-            copy share link
-            <Badge variant="secondary" className="ml-2">
-              soon
-            </Badge>
-          </Button>
-          <Button disabled variant="outline">
+          {selectedPipe.source.startsWith("http") && (
+            <Button
+              onClick={() => openUrl(selectedPipe.source, "_blank")}
+              variant="outline"
+            >
+              <ExternalLink className="mr-2 h-4 w-4" />
+              view source
+            </Button>
+          )}
+          <Button
+            onClick={() =>
+              openUrl(
+                "https://twitter.com/intent/tweet?text=here's%20how%20i%20use%20@oryn%20...%20%5Bscreenshot%5D%20an%20awesome%20tool%20for%20..."
+              )
+            }
+            variant="outline"
+          >
             <Heart className="mr-2 h-4 w-4" />
-            donate
-            <Badge variant="secondary" className="ml-2">
-              soon
-            </Badge>
+            support us
           </Button>
         </div>
         <Separator className="my-4" />
@@ -488,7 +487,59 @@ const PipeDialog: React.FC = () => {
                     />
                   );
                 },
+                a({ href, children }) {
+                  const isDirectVideo =
+                    href?.match(/\.(mp4|webm|ogg)$/) ||
+                    href?.includes("user-attachments/assets");
+                  const youtubeMatch = href?.match(
+                    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com|youtu\.be)\/(?:watch\?v=)?(.+)/
+                  );
+
+                  if (isDirectVideo) {
+                    return (
+                      <video
+                        src={href}
+                        controls
+                        className="max-w-full h-auto"
+                        style={{ maxHeight: "400px" }}
+                      >
+                        your browser does not support the video tag.
+                      </video>
+                    );
+                  } else if (youtubeMatch) {
+                    const videoId = youtubeMatch[1];
+                    return (
+                      <iframe
+                        width="100%"
+                        height="315"
+                        src={`https://www.youtube.com/embed/${videoId}`}
+                        frameBorder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                        allowFullScreen
+                        className="max-w-full"
+                        style={{ maxHeight: "400px" }}
+                      ></iframe>
+                    );
+                  }
+
+                  return (
+                    <a href={href} target="_blank" rel="noopener noreferrer">
+                      {children}
+                    </a>
+                  );
+                },
+                video({ src }) {
+                  console.log("vid", src);
+                  return (
+                    <video
+                      src={src}
+                      className="max-w-full h-auto"
+                      style={{ maxHeight: "400px" }}
+                    />
+                  );
+                },
                 img({ src, alt }) {
+                  console.log("img", src);
                   return (
                     <img
                       src={src}
@@ -639,7 +690,10 @@ const PipeDialog: React.FC = () => {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="ghost">pipe store</Button>
+        <Button variant="ghost">
+          <Puzzle className="mr-2 h-4 w-4" />
+          pipe store
+        </Button>
       </DialogTrigger>
       <DialogContent className="max-w-[90vw] w-full max-h-[90vh] h-full ">
         <DialogHeader>
@@ -689,27 +743,7 @@ const PipeDialog: React.FC = () => {
               read the docs
             </a>
           </DialogDescription>
-
-          {/* {selectedPipe && <FeatureRequestLink className="w-80" />} */}
         </DialogHeader>
-        {/* center message in big */}
-        {/* <div className="flex flex-col justify-center items-center h-[500px]">
-          <p className="text-center">
-            currently you need to enable pipes through `oryn pipe`
-            commands or `/pipes` api
-            <br />
-            we&apos;re going to make this nontechnical next week.
-          </p>
-          <br />
-          <a
-            href="https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript"
-            className="text-blue-500 hover:underline"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            check out more examples on github
-          </a>
-        </div> */}
         {renderContent()}
       </DialogContent>
     </Dialog>
