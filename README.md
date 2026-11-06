@@ -54,7 +54,7 @@
 ---
 
 *Latest News* 🔥
-- [2026/09] [oryn is top github repo & on hackernews!](https://x.com/Harikeshav-R/status/1840859691754344483)
+- [2026/09] [oryn is number 1 github trending repo & on hackernews!](https://x.com/Harikeshav-R/status/1840859691754344483)
 - [2026/09] 70 users run oryn 24/7!
 - [2026/09] Released a v0 of our [documentation](https://docs.oryn.app/)
 - [2026/08] Anyone can now [create, share, install pipes](https://youtu.be/iCqHgZgQHyA?si=DjKJir7HfZoQKItK) (plugins) from the app interface based on a github repo/dir
@@ -105,7 +105,7 @@ oryn has a plugin system called "pipe" which lets you run code in a sandboxed en
 
 ## star history
 
-![GitHub Star History (5)](https://github.com/user-attachments/assets/fd8968fb-e59c-4d81-a42d-059c94ce9c71)
+![GitHub Star History (6)](https://github.com/user-attachments/assets/91cdc7a6-19ea-4156-a7bf-a2bef4cc946f)
 
 
 ## Contributing

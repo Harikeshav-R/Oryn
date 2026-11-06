@@ -1,6 +1,5 @@
 "use client";
 
-import { ChatList } from "@/components/chat-list-openai-v2";
 import { Settings } from "@/components/settings";
 import { useSettings } from "@/lib/hooks/use-settings";
 import {
@@ -29,9 +28,9 @@ export default function Home() {
   const posthog = usePostHog();
   const { toast } = useToast();
 
-  useEffect(() => {
-    checkForAppUpdates({ toast });
-  }, [toast]);
+  // useEffect(() => {
+  //   checkForAppUpdates({ toast });
+  // }, [toast]);
 
   useEffect(() => {
     if (settings.userId) {

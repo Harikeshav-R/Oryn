@@ -47,37 +47,12 @@ for users preferring full control or customization, building the app manually fr
 
 <MotionDiv delay={1.2}>
 
-### **option 1: homebrew installation (recommended)**
-
-1. to install oryn using homebrew, simply execute the following commands:
-   ```bash
-   brew tap oryn-ai/oryn https://github.com/Harikeshav-R/Oryn
-   brew install oryn
-   ```
-
-2. once installed, run oryn with the following:
-   ```bash
-   oryn
-   ```
-
-3. optional flags:
-   ```bash
-   oryn -h
-   ```
-
-
-if you require additional configurations such as running in debug mode or switching to webrtc for audio processing, you can refer to the official [oryn cli documentation](https://github.com/Harikeshav-R/Oryn).
-
-</MotionDiv>
-
-<MotionDiv delay={1.5}>
-
-### **option 2: build from source (for advanced users)**
+### **option 1: build from source (for advanced users)**
 
 1. start by installing rust and all necessary dependencies:
    ```bash
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-   brew install pkg-config ffmpeg jq tesseract
+   brew install pkg-config ffmpeg jq tesseract cmake wget
    ```
 
 2. clone the oryn repository:
@@ -96,7 +71,61 @@ if you require additional configurations such as running in debug mode or switch
    ./target/release/oryn
    ```
 
+5. to build the desktop app:
+
+add this to your vscode settings in the root of the project `.vscode/settings.json`:
+
+```json
+{
+   "rust-analyzer.cargo.features": [
+      "metal",
+      "pipes"
+   ],
+   "rust-analyzer.server.extraEnv": {
+      "DYLD_LIBRARY_PATH": "${workspaceFolder}/oryn-vision/lib:${env:DYLD_LIBRARY_PATH}",
+      "ORYN_APP_DEV": "true"
+   },
+   "rust-analyzer.cargo.extraEnv": {
+      "DYLD_LIBRARY_PATH": "${workspaceFolder}/oryn-vision/lib:${env:DYLD_LIBRARY_PATH}",
+      "ORYN_APP_DEV": "true"
+   },
+   "terminal.integrated.env.osx": {
+      "DYLD_LIBRARY_PATH": "${workspaceFolder}/oryn-vision/lib:${env:DYLD_LIBRARY_PATH}",
+      "ORYN_APP_DEV": "true"
+   }
+}
+```
+
+```bash
+cd oryn-app-tauri
+bun install
+bun run tauri build
+```
+
 [need help? open an issue on github.](https://github.com/Harikeshav-R/Oryn/issues/new)
+
+
+---
+
+### **option 2: homebrew installation (installs only CLI)**
+
+1. to install oryn using homebrew, simply execute the following commands:
+   ```bash
+   brew tap oryn-ai/oryn https://github.com/Harikeshav-R/Oryn
+   brew install oryn
+   ```
+
+2. once installed, run oryn with the following:
+   ```bash
+   oryn
+   ```
+
+3. optional flags:
+   ```bash
+   oryn -h
+   ```
+
+if you require additional configurations such as running in debug mode or switching to webrtc for audio processing, you can refer to the official [oryn cli documentation](https://github.com/Harikeshav-R/Oryn).
 
 </MotionDiv>
 
@@ -113,24 +142,12 @@ if you require additional configurations such as running in debug mode or switch
 
 If this does not work for you, please [open an issue](https://github.com/Harikeshav-R/Oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=windows+install+oryn+didnt+work) or get the pre-built [desktop app](https://oryn.app)
 
-- Install chocolatey
-- Install git
-- Install CUDA Toolkit (if using NVIDIA and building with cuda)
-- Install MS Visual Studio Build Tools (below are the components I have installed)
-	- Desktop development with C++
-		- MSVC v143
-		- Windows 11 SDK
-		- C++ Cmake tools for Windows
-		- Testing tools core features - Build tools
-		- C++ AddressSanitizer
-		- C++ ATL for latest v143
-	- Individual components
-		- C++ ATL for latest v143 build tools (x86 & x64)
-		- MSBuild support for LLVM (clang-c) toolset
-		- C++ Clang Compiler for Windows
+Install 7zip: https://www.7-zip.org/download.html
 
 ```batch
-choco install pkgconfiglite rust
+choco install pkgconfiglite
+winget install -e --id GnuWin32.UnZip
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 cd V:\projects
 git clone https://github.com/Harikeshav-R/Oryn
 cd V:\packages
@@ -146,6 +163,11 @@ SET LIBCLANG_PATH=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools
 cd V:\projects\oryn
 
 cargo build --release --features cuda
+
+cd oryn-app-tauri
+bun install
+bun scripts\pre_build.js # (you might wget not retriving error, if so use '-O' flag)
+bun tauri build
 ```
 
 </MotionDiv>
@@ -174,11 +196,20 @@ cargo build --release --features cuda
    ./target/release/oryn
    ```
 
+4. to build the desktop app:
+
+```bash
+cd oryn-app-tauri
+bun install
+bun scripts/pre_build.js
+bun tauri build 
+```
+
 </MotionDiv>
 
 <MotionDiv delay={2.3}>
 
-### **option 2: install via nix**
+### **option 2: install CLI via nix**
 
 oryn can be easily installed on nix-based systems. follow the instructions below:
 
@@ -200,3 +231,18 @@ after editing the configuration, rebuild your system using:
    ```
 
 </MotionDiv>
+
+### other options 
+
+- check this [docker setup](https://github.com/sabrehagen/desktop-environment/blob/d273442143260b414c581d7a53be0618ca822bc0/docker/Dockerfile#L409-L421)
+
+## for businesses 
+
+you can use oryn in your business either by:
+- running the CLI on your customer's computer
+- running the app on your customer's computer
+- embedding the library or CLI in your own software
+- running the CLI in the cloud and forward the video/audio through SSH
+
+[book a demo with our team](https://cal.com/Harikeshav-R/oryn-for-businesses)
+
