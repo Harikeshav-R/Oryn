@@ -212,8 +212,17 @@ pub struct Cli {
     #[arg(long, value_enum, default_value_t = CliVadSensitivity::High)]
     pub vad_sensitivity: CliVadSensitivity,
 
+    /// Disable telemetry
+    #[arg(long, default_value_t = false)]
+    pub disable_telemetry: bool,
+
+    /// Enable Local LLM API
+    #[arg(long, default_value_t = false)]
+    pub enable_llm: bool,
+
     #[command(subcommand)]
     pub command: Option<Command>,
+
 }
 
 #[derive(Subcommand)]
