@@ -124,22 +124,10 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
             .unwrap_or(false))
     })
     .map_err(|e| e.to_string())?;
-
-    let pipes = with_store(app.clone(), stores.clone(), path.clone(), |store| {
-        Ok(store
-            .get("installedPipes")
-            .and_then(|v| v.as_array())
-            .map(|arr| arr.to_vec()))
-    })
-    .map_err(|e| e.to_string())?
-    .unwrap_or_default();
-
-    debug!("pipes: {:?}", pipes);
     let port = with_store(app.clone(), stores.clone(), path.clone(), |store| {
         Ok(store.get("port").and_then(|v| v.as_u64()).unwrap_or(3030))
     })
     .map_err(|e| e.to_string())?;
-
     let data_dir = with_store(app.clone(), stores.clone(), path.clone(), |store| {
         Ok(store
             .get("dataDir")
@@ -155,6 +143,26 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
             .unwrap_or(false))
     })
     .map_err(|e| e.to_string())?;
+
+    let ignored_windows = with_store(app.clone(), stores.clone(), path.clone(), |store| {
+        Ok(store
+            .get("ignoredWindows")
+            .and_then(|v| v.as_array())
+            .map(|arr| arr.iter().filter_map(|v| v.as_str()).map(String::from).collect::<Vec<_>>())
+            .unwrap_or_default())
+    })
+    .map_err(|e| e.to_string())?;
+
+    let included_windows = with_store(app.clone(), stores.clone(), path.clone(), |store| {
+        Ok(store
+            .get("includedWindows")
+            .and_then(|v| v.as_array())
+            .map(|arr| arr.iter().filter_map(|v| v.as_str()).map(String::from).collect::<Vec<_>>())
+            .unwrap_or_default())
+    })
+    .map_err(|e| e.to_string())?;
+
+
 
     let port_str = port.to_string();
     let mut args = vec!["--port", port_str.as_str()];
@@ -197,25 +205,25 @@ fn spawn_sidecar(app: &tauri::AppHandle) -> Result<CommandChild, String> {
         args.push("--use-pii-removal");
     }
 
-    if !pipes.is_empty() {
-        info!("adding pipes: {:?}", pipes);
-        let mut added_pipes = std::collections::HashSet::new();
-        for pipe in &pipes {
-            if let Some(obj) = pipe.as_object() {
-                if let Some(main_file) = obj.get("mainFile").and_then(Value::as_str) {
-                    if added_pipes.insert(main_file) {
-                        args.push("--pipe");
-                        args.push(main_file);
-                        info!("adding pipe: {}", main_file);
-                    }
-                }
-            }
-        }
-    }
-
     if disable_audio {
         args.push("--disable-audio");
     }
+
+    if !ignored_windows.is_empty() {
+        for window in &ignored_windows {
+            args.push("--ignored-windows");
+            args.push(window);
+        }
+    }
+
+    if !included_windows.is_empty() {
+        for window in &included_windows {
+            args.push("--included-windows");
+            args.push(window);
+        }
+    }
+
+    // args.push("--debug");
 
     if cfg!(windows) {
         let exe_dir = env::current_exe()

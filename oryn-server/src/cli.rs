@@ -1,4 +1,4 @@
-use clap::Parser;
+use clap::{Parser, Subcommand};
 use oryn_audio::AudioTranscriptionEngine as CoreAudioTranscriptionEngine;
 use oryn_vision::utils::OcrEngine as CoreOcrEngine;
 use clap::ValueEnum;
@@ -139,11 +139,6 @@ pub struct Cli {
     #[arg(short = 'm', long)]
     pub monitor_id: Option<u32>,
 
-    #[cfg(feature = "pipes")]
-    /// File path for the pipe
-    #[arg(long)]
-    pub pipe: Vec<String>,
-
     /// Enable PII removal from OCR text property that is saved to db and returned in search results
     #[arg(long, default_value_t = false)]
     pub use_pii_removal: bool,
@@ -155,4 +150,63 @@ pub struct Cli {
     /// Disable vision recording
     #[arg(long, default_value_t = false)]
     pub disable_vision: bool,
+
+    /// List of windows to ignore (by title) for screen recording - we use contains to match, example:
+    /// --ignored-windows "Spotify" --ignored-windows "Bit" will ignore both "Bitwarden" and "Bittorrent"
+    /// --ignored-windows "porn" will ignore "pornhub" and "youporn"
+    #[arg(long)]
+    pub ignored_windows: Vec<String>,
+
+    /// List of windows to include (by title) for screen recording - we use contains to match, example:
+    /// --included-windows "Chrome" will include "Google Chrome"
+    /// --included-windows "WhatsApp" will include "WhatsApp"
+    #[arg(long)]
+    pub included_windows: Vec<String>,
+
+    #[command(subcommand)]
+    pub command: Option<Command>,
+}
+
+#[derive(Subcommand)]
+pub enum Command {
+    /// Pipe management commands
+    Pipe {
+        #[command(subcommand)]
+        subcommand: PipeCommand,
+    },
+    // ... (other top-level commands if any)
+}
+
+
+#[derive(Subcommand)]
+pub enum PipeCommand {
+    /// List all pipes
+    List,
+    /// Download a new pipe
+    Download {
+        /// URL of the pipe to download
+        url: String,
+    },
+    /// Get info for a specific pipe
+    Info {
+        /// ID of the pipe
+        id: String,
+    },
+    /// Enable a pipe
+    Enable {
+        /// ID of the pipe to enable
+        id: String,
+    },
+    /// Disable a pipe
+    Disable {
+        /// ID of the pipe to disable
+        id: String,
+    },
+    /// Update pipe configuration
+    Update {
+        /// ID of the pipe to update
+        id: String,
+        /// New configuration as a JSON string
+        config: String,
+    },
 }

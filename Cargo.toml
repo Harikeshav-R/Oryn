@@ -5,15 +5,18 @@ members = [
     "oryn-audio",
     "oryn-server", 
     "oryn-integrations",
+
 ]
 exclude = [
     "examples/apps/oryn-app-tauri/src-tauri",
+
+
 ]
 resolver = "2"
 
 
 [workspace.package]
-version = "0.1.78"
+version = "0.1.80"
 authors = ["Harikeshav-R <r.harikeshav@gmail.com>"]
 description = ""
 repository = "https://github.com/Harikeshav-R/Oryn"
