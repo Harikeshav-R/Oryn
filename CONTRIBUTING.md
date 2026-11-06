@@ -125,6 +125,8 @@ Then open the file in `target/release/instruments` using Xcode -> Open Developer
 cargo bench
 ```
 
+[Check benchmark visuals](https://oryn-ai.github.io/oryn/dev/bench/)
+
 ### Creating new migrations
 
 ```bash

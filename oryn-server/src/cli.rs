@@ -2,7 +2,6 @@ use clap::Parser;
 use oryn_audio::AudioTranscriptionEngine as CoreAudioTranscriptionEngine;
 use oryn_vision::utils::OcrEngine as CoreOcrEngine;
 use clap::ValueEnum;
-use oryn_audio::vad_engine::VadEngineEnum;
 
 #[derive(Clone, Debug, ValueEnum, PartialEq)]
 pub enum CliAudioTranscriptionEngine {
@@ -47,23 +46,6 @@ impl From<CliOcrEngine> for CoreOcrEngine {
             CliOcrEngine::WindowsNative => CoreOcrEngine::WindowsNative,
             #[cfg(target_os = "macos")]
             CliOcrEngine::AppleNative => CoreOcrEngine::AppleNative,
-        }
-    }
-}
-
-#[derive(Clone, Debug, ValueEnum, PartialEq)]
-pub enum CliVadEngine {
-    #[clap(name = "webrtc")]
-    WebRtc,
-    #[clap(name = "silero")]
-    Silero,
-}
-
-impl From<CliVadEngine> for VadEngineEnum {
-    fn from(cli_engine: CliVadEngine) -> Self {
-        match cli_engine {
-            CliVadEngine::WebRtc => VadEngineEnum::WebRtc,
-            CliVadEngine::Silero => VadEngineEnum::Silero,
         }
     }
 }
@@ -170,7 +152,7 @@ pub struct Cli {
     #[arg(long, default_value_t = 0)]
     pub restart_interval: u64,
 
-    /// VAD engine to use for speech detection
-    #[arg(long, value_enum, default_value_t = CliVadEngine::Silero)] // Silero or WebRtc
-    pub vad_engine: CliVadEngine,
+    /// Disable vision recording
+    #[arg(long, default_value_t = false)]
+    pub disable_vision: bool,
 }

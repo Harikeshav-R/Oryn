@@ -16,7 +16,12 @@
     <a href="https://oryn.app" target="_blank">
         <img src="https://img.shields.io/badge/Download%20The-Desktop%20App-blue?style=for-the-badge" alt="Download the Desktop App">
     </a>
-    
+</p>
+
+<p align="center">
+    <a href="https://www.youtube.com/@mediar_ai" target="_blank">
+        <img src="https://img.shields.io/endpoint?style=for-the-badge&url=https%3A%2F%2Fyoutube-channel-badge.ngoldack.vercel.app%2Fapi%2Fsubscriber" alt="Subs">
+    </a>
 </p>
 
 
@@ -120,13 +125,9 @@ if you want to run oryn in debug mode to show more logs in terminal:
 ```bash
 oryn --debug
 ```
-by default oryn is using Silero-VAD to identify speech and non-speech tokens to improve audio transcription, bu you can use WebRTC if needed by passing the following command:
+by default oryn is using whisper-tiny that runs LOCALLY to get better quality or lower compute you can use cloud model (we use Deepgram) via cloud api:
 ```bash
-oryn --vad-engine webrtc
-```
-by default oryn is using whisper-large that runs LOCALLY to get better quality or lower compute you can use cloud model (we use Deepgram) via cloud api:
-```bash
-oryn --audio-transcription-engine deepgram
+oryn -audio-transcription-engine deepgram
 ```
 by default oryn is using a local model for screen capture OCR processing to use the cloud (through unstructured.io) for better performance use this flag:
 ```bash
@@ -186,8 +187,47 @@ Then run it
 
 <details>
   <summary>Windows</summary>
+
+
+> [!note]
+> This is experimental support for Windows build. This assumes you already have the CUDA Toolkit installed and the CUDA_PATH set to my CUDA v12.6 folder.
+> Replace `V:\projects` and `V:\packages` with your own folders.
+
+- Install chocolatey
+- Install git
+- Install CUDA Toolkit (if using NVIDIA and building with cuda)
+- Install MS Visual Studio Build Tools (below are the components I have installed)
+	- Desktop development with C++
+		- MSVC v143
+		- Windows 11 SDK
+		- C++ Cmake tools for Windows
+		- Testing tools core features - Build tools
+		- C++ AddressSanitizer
+		- C++ ATL for latest v143
+	- Individual components
+		- C++ ATL for latest v143 build tools (x86 & x64)
+		- MSBuild support for LLVM (clang-c) toolset
+		- C++ Clang Compiler for Windows
+
+```batch
+choco install pkgconfiglite rust
+cd V:\projects
+git clone https://github.com/Harikeshav-R/oryn
+cd V:\packages
+git clone https://github.com/microsoft/vcpkg.git
+cd vcpkg
+bootstrap-vcpkg.bat -disableMetrics
+vcpkg.exe integrate install --disable-metrics
+vcpkg.exe install ffmpeg
+
+SET PKG_CONFIG_PATH=V:\packages\vcpkg\packages\ffmpeg_x64-windows\lib\pkgconfig
+SET VCPKG_ROOT=V:\packages\vcpkg
+SET LIBCLANG_PATH=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools\VC\Tools\Llvm\x64\bin
+cd V:\projects\oryn
+
+cargo build --release --features cuda
+```
    
-   Currently updating the instructions for Windows which are not straightforward, please feel free to help
 </details>
 
 <details>

@@ -1,4 +1,3 @@
-use crate::cli::CliVadEngine;
 use crate::{DatabaseManager, VideoCapture};
 use anyhow::Result;
 use chrono::Utc;
@@ -7,7 +6,6 @@ use log::{debug, error, info, warn};
 use oryn_audio::{
     create_whisper_channel, record_and_transcribe, AudioDevice, AudioInput,
     AudioTranscriptionEngine, DeviceControl, TranscriptionResult,
-    vad_engine::VadEngineEnum,
 };
 use oryn_core::pii_removal::remove_pii;
 use oryn_integrations::friend_wearable::initialize_friend_wearable_loop;
@@ -34,7 +32,7 @@ pub async fn start_continuous_recording(
     friend_wearable_uid: Option<String>,
     monitor_id: u32,
     use_pii_removal: bool,
-    vad_engine: CliVadEngine,
+    vision_disabled: bool,
 ) -> Result<()> {
     let (whisper_sender, whisper_receiver, whisper_shutdown_flag) = if audio_disabled {
         // Create a dummy channel if no audio devices are available, e.g. audio disabled
@@ -50,7 +48,7 @@ pub async fn start_continuous_recording(
             Arc::new(AtomicBool::new(false)),
         )
     } else {
-        create_whisper_channel(audio_transcription_engine.clone(), VadEngineEnum::from(vad_engine)).await?
+        create_whisper_channel(audio_transcription_engine.clone()).await?
     };
     let whisper_sender_clone = whisper_sender.clone();
     let db_manager_video = Arc::clone(&db);
@@ -71,34 +69,48 @@ pub async fn start_continuous_recording(
         ));
     }
 
-    let video_handle = tokio::spawn(async move {
-        record_video(
-            db_manager_video,
-            output_path_video,
-            fps,
-            is_running_video,
-            save_text_files,
-            ocr_engine,
-            friend_wearable_uid_video,
-            monitor_id,
-            use_pii_removal,
-        )
-        .await
-    });
+    let video_handle = if !vision_disabled {
+        tokio::spawn(async move {
+            record_video(
+                db_manager_video,
+                output_path_video,
+                fps,
+                is_running_video,
+                save_text_files,
+                ocr_engine,
+                friend_wearable_uid_video,
+                monitor_id,
+                use_pii_removal,
+            )
+            .await
+        })
+    } else {
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(60)).await;
+            Ok(())
+        })
+    };
 
-    let audio_handle = tokio::spawn(async move {
-        record_audio(
-            db_manager_audio,
-            output_path_audio,
-            audio_chunk_duration,
-            whisper_sender,
-            whisper_receiver,
-            audio_devices_control,
-            friend_wearable_uid,
-            audio_transcription_engine,
-        )
-        .await
-    });
+    let audio_handle = if !audio_disabled {
+        tokio::spawn(async move {
+            record_audio(
+                db_manager_audio,
+                output_path_audio,
+                audio_chunk_duration,
+                whisper_sender,
+                whisper_receiver,
+                audio_devices_control,
+                friend_wearable_uid,
+                audio_transcription_engine,
+            )
+            .await
+        })
+    } else {
+        tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(60)).await;
+            Ok(())
+        })
+    };
 
     // Wait for both tasks to complete
     let (video_result, audio_result) = tokio::join!(video_handle, audio_handle);
@@ -258,7 +270,8 @@ async fn record_audio(
                     let device_control_clone = device_control_clone.clone();
 
                     let new_file_name = Utc::now().format("%Y-%m-%d_%H-%M-%S").to_string();
-                    let sanitized_device_name = audio_device_clone.to_string().replace(['/', '\\'], "_");
+                    let sanitized_device_name =
+                        audio_device_clone.to_string().replace(['/', '\\'], "_");
                     let file_path = PathBuf::from(&*output_path_clone)
                         .join(format!("{}_{}.mp4", sanitized_device_name, new_file_name))
                         .to_str()
