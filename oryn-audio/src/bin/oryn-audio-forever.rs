@@ -30,6 +30,9 @@ struct Args {
 
     #[clap(long, help = "Audio chunk duration in seconds")]
     audio_chunk_duration: f32,
+
+    #[clap(long, help = "Deepgram API key")]
+    deepgram_api_key: Option<String>,
 }
 
 fn print_devices(devices: &[AudioDevice]) {
@@ -80,7 +83,12 @@ async fn main() -> Result<()> {
     let (whisper_sender, mut whisper_receiver, _) =
         create_whisper_channel(
             Arc::new(AudioTranscriptionEngine::WhisperDistilLargeV3),
+            // non windows use silero
+            #[cfg(not(target_os = "windows"))]
             VadEngineEnum::Silero, // Or VadEngineEnum::WebRtc, hardcoded for now
+            #[cfg(target_os = "windows")]
+            VadEngineEnum::WebRtc,
+            args.deepgram_api_key,
         ).await?;
     // Spawn threads for each device
     let _recording_threads: Vec<_> = devices

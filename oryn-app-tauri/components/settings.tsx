@@ -26,7 +26,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Textarea } from "./ui/textarea";
 
 import { platform } from "@tauri-apps/plugin-os";
-import { Eye, EyeOff, RefreshCw } from "lucide-react";
+import { Eye, EyeOff, HelpCircle, RefreshCw } from "lucide-react";
 import { RecordingSettings } from "./recording-settings";
 
 export function Settings({ className }: { className?: string }) {
@@ -40,10 +40,19 @@ export function Settings({ className }: { className?: string }) {
     setLocalSettings((prev) => ({ ...prev, aiUrl: newValue }));
     updateSettings({ aiUrl: newValue });
   };
+
   const handleApiKeyChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
     setLocalSettings((prev) => ({ ...prev, openaiApiKey: newValue }));
     updateSettings({ openaiApiKey: newValue });
+  };
+
+  const handleDeepgramApiKeyChange = (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const newValue = e.target.value;
+    setLocalSettings((prev) => ({ ...prev, deepgramApiKey: newValue }));
+    updateSettings({ deepgramApiKey: newValue });
   };
 
   const handleModelChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -108,14 +117,34 @@ export function Settings({ className }: { className?: string }) {
                   <Label htmlFor="aiUrl" className="min-w-[80px] text-right">
                     ai url
                   </Label>
-                  <Input
-                    id="aiUrl"
-                    value={localSettings.aiUrl}
-                    onChange={handleApiUrlChange}
-                    className="flex-grow"
-                    placeholder="enter ai url"
-                    type="url"
-                  />
+                  <div className="flex-grow flex items-center">
+                    <Input
+                      id="aiUrl"
+                      value={localSettings.aiUrl}
+                      onChange={handleApiUrlChange}
+                      className="flex-grow"
+                      placeholder="enter ai url"
+                      type="url"
+                    />
+                    <TooltipProvider>
+                      <Tooltip>
+                        <TooltipTrigger asChild>
+                          <Button variant="ghost" size="icon" className="ml-2">
+                            <HelpCircle className="h-4 w-4" />
+                          </Button>
+                        </TooltipTrigger>
+                        <TooltipContent side="left">
+                          <p>
+                            the url of your ai provider&apos;s api endpoint. for
+                            openai: <pre className="bg-gray-100 p-1 rounded-md">https://api.openai.com/v1</pre>
+                            <br />
+                            for local providers like ollama usually it&apos;s
+                            <pre className="bg-gray-100 p-1 rounded-md">http://localhost:11434/v1</pre>
+                          </p>
+                        </TooltipContent>
+                      </Tooltip>
+                    </TooltipProvider>
+                  </div>
                 </div>
               </div>
               <div className="w-full">
@@ -211,6 +240,60 @@ export function Settings({ className }: { className?: string }) {
               <p className="mt-2 text-sm text-muted-foreground text-center">
                 for ollama, or any other provider, use the url running on your
                 local machine or elsewhere and the exact model name.
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="text-center">deepgram</CardTitle>
+            </CardHeader>
+            <CardContent className="flex flex-col items-center">
+              <div className="w-full ">
+                <div className="flex items-center gap-4 mb-4">
+                  <Label htmlFor="apiKey" className="min-w-[80px] text-right">
+                    api key
+                  </Label>
+                  <div className="flex-grow relative">
+                    <Input
+                      id="apiKey"
+                      type={showApiKey ? "text" : "password"}
+                      value={settings.deepgramApiKey}
+                      onChange={handleDeepgramApiKeyChange}
+                      className="pr-10"
+                      placeholder="Enter your Deepgram API Key"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="absolute right-0 top-0 h-full"
+                      onClick={() => setShowApiKey(!showApiKey)}
+                    >
+                      {showApiKey ? (
+                        <EyeOff className="h-4 w-4" />
+                      ) : (
+                        <Eye className="h-4 w-4" />
+                      )}
+                    </Button>
+                  </div>
+                </div>
+              </div>
+              <p className="mt-2 text-sm text-muted-foreground text-center">
+                deepgram&apos;s transcription models are currently the most
+                reliable for this application.
+              </p>
+              <p className="mt-1 text-sm text-muted-foreground text-center">
+                don&apos;t have an API key? get one from{" "}
+                <a
+                  href="https://console.deepgram.com/"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-primary hover:underline"
+                >
+                  deepgram&apos;s website
+                </a>
+                {" "} or DM us on discord, it&apos;s on us!
               </p>
             </CardContent>
           </Card>
