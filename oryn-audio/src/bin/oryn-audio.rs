@@ -7,6 +7,7 @@ use oryn_audio::default_output_device;
 use oryn_audio::list_audio_devices;
 use oryn_audio::parse_audio_device;
 use oryn_audio::record_and_transcribe;
+use oryn_audio::vad_engine::VadSensitivity;
 use oryn_audio::AudioDevice;
 use oryn_audio::AudioTranscriptionEngine;
 use oryn_audio::VadEngineEnum;
@@ -89,6 +90,7 @@ async fn main() -> Result<()> {
         VadEngineEnum::WebRtc, // Or VadEngineEnum::WebRtc, hardcoded for now
         deepgram_api_key,
         &output_path,
+        VadSensitivity::Medium,
     )
     .await?;
     // Spawn threads for each device

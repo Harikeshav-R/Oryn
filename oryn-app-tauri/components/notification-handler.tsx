@@ -25,20 +25,14 @@ const NotificationHandler: React.FC = () => {
       }
 
       if (permission) {
-        const lastNotificationTime = localStorage.getItem(
-          "lastNotificationTime"
-        );
-        const currentTime = Date.now();
+        const welcomeShown = localStorage.getItem("welcomeNotificationShown");
 
-        if (
-          !lastNotificationTime ||
-          currentTime - parseInt(lastNotificationTime) > 3600000
-        ) {
+        if (!welcomeShown) {
           sendNotification({
-            title: "Welcome to Oryn",
-            body: "Thank you for using Oryn! We're dedicated to help you get the most out of oryn.",
+            title: "welcome to oryn",
+            body: "thank you for using oryn! we're dedicated to help you get the most out of oryn.",
           });
-          localStorage.setItem("lastNotificationTime", currentTime.toString());
+          localStorage.setItem("welcomeNotificationShown", "true");
         }
       }
 

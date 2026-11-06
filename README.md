@@ -48,6 +48,8 @@
 ---
 
 *Latest News* 🔥
+- [2026/09] Oryn hit 60 daily active users!
+- [2026/09] Released a v0 of our [documentation](https://docs.oryn.app/)
 - [2026/08] Anyone can now [create, share, install pipes](https://youtu.be/iCqHgZgQHyA?si=DjKJir7HfZoQKItK) (plugins) from the app interface based on a github repo/dir
 - [2026/08] We're running bounties! Contribute to oryn & make money, [check issues](https://github.com/Harikeshav-R/Oryn/issues)
 - [2026/08] Audio input & output now works perfect on Windows, Linux, MacOS (<15.0). We also support multi monitor capture and defaulting STT to Whisper Distil large v3
@@ -446,8 +448,7 @@ curl "http://localhost:3030/search?app_name=cursor"
   ```
 </details>
 <br><br>
-Keep in mind that it's still experimental.
-<br><br>
+
 
 ![0910244](https://github.com/user-attachments/assets/6025ef71-43b9-4151-a34c-155c30236a57)
 
