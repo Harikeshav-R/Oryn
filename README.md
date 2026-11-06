@@ -54,17 +54,14 @@
 ---
 
 *Latest News* 🔥
+- [2026/10] oryn has been backed by [Founders, Inc](https://f.inc/)
+- [2026/10] oryn can now be used in China without VPN, and supports Chinese OCR
 - [2026/09] [oryn is number 1 github trending repo & on hackernews!](https://x.com/Harikeshav-R/status/1840859691754344483)
 - [2026/09] 150 users run oryn 24/7!
-- [2026/09] Released a v0 of our [documentation](https://docs.oryn.app/)
-- [2026/08] Anyone can now [create, share, install pipes](https://youtu.be/iCqHgZgQHyA?si=DjKJir7HfZoQKItK) (plugins) from the app interface based on a github repo/dir
+- [2026/09] Released our [documentation](https://docs.oryn.app/)
+- [2026/08] Anyone can now [create, share, install pipes](https://docs.oryn.app/docs/plugins) (plugins) from the app interface based on a github repo/dir
 - [2026/08] We're running bounties! Contribute to oryn & make money, [check issues](https://github.com/Harikeshav-R/Oryn/issues)
-- [2026/08] Audio input & output now works perfect on Windows, Linux, MacOS (<15.0). We also support multi monitor capture and defaulting STT to Whisper Distil large v3
-- [2026/08] We released video embedding. AI gives you links to your video recording in the chat!
-- [2026/08] We released the pipe store! Create, share, use plugins that get you the most out of your data in less than 30s, even if you are not technical.
 - [2026/08] We released Apple & Windows Native OCR.
-- [2026/08] **The Linux desktop app is here!**.
-- [2026/07] **The Windows desktop app is here! [Get it now!](https://oryn.app)**.
 - [2026/07] 🎁 Oryn won Friends (the AI necklace) hackathon at AGI House (integrations soon)
 - [2026/07] **We just launched the desktop app! [Download now!](https://oryn.app)**
 

@@ -202,9 +202,9 @@ async fn main() {
 
             // Tray setup
             if let Some(main_tray) = app.tray_by_id("oryn_main") {
-                let show = MenuItemBuilder::with_id("show", "Show Oryn").build(app)?;
+                let show = MenuItemBuilder::with_id("show", "show oryn").build(app)?;
                 let menu_divider = PredefinedMenuItem::separator(app)?;
-                let quit = MenuItemBuilder::with_id("quit", "Quit Oryn").build(app)?;
+                let quit = MenuItemBuilder::with_id("quit", "quit oryn").build(app)?;
                 let menu = MenuBuilder::new(app)
                     .items(&[
                         &show,
@@ -302,7 +302,7 @@ async fn main() {
                 });
 
             if is_analytics_enabled {
-                match start_analytics(unique_id, posthog_api_key, interval_hours) {
+                match start_analytics(unique_id, posthog_api_key, interval_hours, "http://localhost:3030".to_string()) {
                     Ok(analytics_manager) => {
                         app.manage(analytics_manager);
                     }
