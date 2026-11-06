@@ -2,6 +2,7 @@ use clap::{Parser, Subcommand};
 use oryn_audio::AudioTranscriptionEngine as CoreAudioTranscriptionEngine;
 use oryn_vision::utils::OcrEngine as CoreOcrEngine;
 use clap::ValueEnum;
+use oryn_audio::vad_engine::VadEngineEnum;
 
 #[derive(Clone, Debug, ValueEnum, PartialEq)]
 pub enum CliAudioTranscriptionEngine {
@@ -46,6 +47,22 @@ impl From<CliOcrEngine> for CoreOcrEngine {
             CliOcrEngine::WindowsNative => CoreOcrEngine::WindowsNative,
             #[cfg(target_os = "macos")]
             CliOcrEngine::AppleNative => CoreOcrEngine::AppleNative,
+        }
+    }
+}
+#[derive(Clone, Debug, ValueEnum, PartialEq)]
+pub enum CliVadEngine {
+    #[clap(name = "webrtc")]
+    WebRtc,
+    #[clap(name = "silero")]
+    Silero,
+}
+
+impl From<CliVadEngine> for VadEngineEnum {
+    fn from(cli_engine: CliVadEngine) -> Self {
+        match cli_engine {
+            CliVadEngine::WebRtc => VadEngineEnum::WebRtc,
+            CliVadEngine::Silero => VadEngineEnum::Silero,
         }
     }
 }
@@ -135,9 +152,9 @@ pub struct Cli {
     #[arg(long)]
     pub list_monitors: bool,
 
-    /// Monitor ID to use, this will be used to select the monitor to record
+    /// Monitor IDs to use, these will be used to select the monitors to record
     #[arg(short = 'm', long)]
-    pub monitor_id: Option<u32>,
+    pub monitor_id: Vec<u32>,
 
     /// Enable PII removal from OCR text property that is saved to db and returned in search results
     #[arg(long, default_value_t = false)]
@@ -150,6 +167,10 @@ pub struct Cli {
     /// Disable vision recording
     #[arg(long, default_value_t = false)]
     pub disable_vision: bool,
+
+    /// VAD engine to use for speech detection
+    #[arg(long, value_enum, default_value_t = CliVadEngine::Silero)] // Silero or WebRtc
+    pub vad_engine: CliVadEngine,
 
     /// List of windows to ignore (by title) for screen recording - we use contains to match, example:
     /// --ignored-windows "Spotify" --ignored-windows "Bit" will ignore both "Bitwarden" and "Bittorrent"

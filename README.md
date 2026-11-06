@@ -125,9 +125,13 @@ if you want to run oryn in debug mode to show more logs in terminal:
 ```bash
 oryn --debug
 ```
-by default oryn is using whisper-tiny that runs LOCALLY to get better quality or lower compute you can use cloud model (we use Deepgram) via cloud api:
+by default oryn is using Silero-VAD to identify speech and non-speech tokens to improve audio transcription, bu you can use WebRTC if needed by passing the following command:
 ```bash
-oryn -audio-transcription-engine deepgram
+oryn --vad-engine webrtc
+```
+by default oryn is using whisper-large that runs LOCALLY to get better quality or lower compute you can use cloud model (we use Deepgram) via cloud api:
+```bash
+oryn --audio-transcription-engine deepgram
 ```
 by default oryn is using a local model for screen capture OCR processing to use the cloud (through unstructured.io) for better performance use this flag:
 ```bash
@@ -347,9 +351,8 @@ npm run dev
 
 You can use terminal commands to query and view your data as shown below. Also, we recommend Tableplus.com to view the database, it has a free tier.
 
-Here's a pseudo code to illustrate how to use oryn, after a meeting for example (automatically with our webhooks):
+Here's a pseudo code to illustrate how to use oryn, to summarize meetings:
 ```js
-
 // 1h ago
 const startDate = "<some time 1h ago..>"
 // 10m ago
@@ -365,10 +368,9 @@ const summary = fetchOllama("{results} create a summary from these transcription
 // add the meeting summary to your notes
 addToNotion(summary)
 // or your favourite note taking app
-
 ```
 
-Or thousands of other usages of all your screen & mic data!
+Or thousands of other usages of all your screen & mic data! [Check examples](https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript), oryns makes it easy to write plugins in JS for example that runs directly in the Rust code through Deno engine.
 
 
 <details>
@@ -440,6 +442,9 @@ curl "http://localhost:3030/search?q=QUERY_HERE&limit=10&offset=20"
 # 6. Search with no query (should return all results)
 curl "http://localhost:3030/search?limit=5&offset=0"
 
+# Display first frame from 30m to 25m ago (macos, translate to your OS with AI)
+curl "http://localhost:3030/search?limit=1&offset=0&content_type=ocr&include_frames=true&start_time=$(date -u -v-220M +%Y-%m-%dT%H:%M:%SZ)&end_time=$(date -u -v-120M +%Y-%m-%dT%H:%M:%SZ)" | jq -r '.data[0].content.frame' | base64 --decode > /tmp/frame.png && open /tmp/frame.png
+
 # filter by app (wll only return OCR results)
 curl "http://localhost:3030/search?app_name=cursor"
   ```
@@ -448,7 +453,8 @@ curl "http://localhost:3030/search?app_name=cursor"
 Keep in mind that it's still experimental.
 <br><br>
 
-https://github.com/user-attachments/assets/edb503d4-6531-4527-9b05-0397fd8b5976
+![0910244](https://github.com/user-attachments/assets/6025ef71-43b9-4151-a34c-155c30236a57)
+
 
 ## Use cases:
 
@@ -483,6 +489,8 @@ https://github.com/user-attachments/assets/edb503d4-6531-4527-9b05-0397fd8b5976
 ## Status 
 
 Alpha: runs on my computer `Macbook pro m3 32 GB ram` and a $400 Windows laptop, 24/7.
+
+Uses 600 MB, 10% CPU.
 
 - [ ] Integrations
     - [x] ollama
