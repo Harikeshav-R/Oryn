@@ -35,6 +35,9 @@ clap = { version = "4.0", features = ["derive"] }
 # Integrations
 oryn-integrations = { path = "../oryn-integrations" }
 
+# Lanuage specification
+oryn-core = { path = "../oryn-core" }
+
 tracing-subscriber = { workspace = true }
 tracing = { workspace = true }
 

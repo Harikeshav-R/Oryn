@@ -3,6 +3,7 @@ use oryn_audio::{vad_engine::VadSensitivity, AudioTranscriptionEngine as CoreAud
 use oryn_vision::utils::OcrEngine as CoreOcrEngine;
 use clap::ValueEnum;
 use oryn_audio::vad_engine::VadEngineEnum;
+use oryn_core::Language;
 
 #[derive(Clone, Debug, ValueEnum, PartialEq)]
 pub enum CliAudioTranscriptionEngine {
@@ -178,6 +179,9 @@ pub struct Cli {
     #[arg(short = 'm', long)]
     pub monitor_id: Vec<u32>,
 
+    #[arg(short = 'l', long, value_enum)]
+    pub language: Vec<Language>,
+
     /// Enable PII removal from OCR text property that is saved to db and returned in search results
     #[arg(long, default_value_t = false)]
     pub use_pii_removal: bool,
@@ -226,6 +230,11 @@ pub struct Cli {
     #[arg(long, default_value_t = false)]
     pub enable_llm: bool,
 
+    /// Enable beta features
+    #[cfg(feature = "beta")]
+    #[arg(long, default_value_t = false)]
+    pub enable_beta: bool,
+
     #[command(subcommand)]
     pub command: Option<Command>,
 
@@ -239,7 +248,12 @@ pub enum Command {
         subcommand: PipeCommand,
     },
     /// Setup oryn environment
-    Setup,
+    Setup {
+        /// Enable beta features
+        // #[cfg(feature = "beta")] // ! TODO
+        #[arg(long, default_value_t = false)]
+        enable_beta: bool,
+    },
 }
 
 

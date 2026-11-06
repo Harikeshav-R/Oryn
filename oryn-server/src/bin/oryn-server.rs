@@ -1,7 +1,6 @@
 use std::{
-    collections::HashMap, fs, io, net::SocketAddr, ops::Deref, path::PathBuf, sync::{atomic::AtomicBool, Arc}, time::Duration, env
+    collections::HashMap, fs, io, net::SocketAddr, ops::Deref, path::PathBuf, sync::{atomic::AtomicBool, Arc}, time::Duration, env, io::Write
 };
-use std::io::Write;
 
 use clap::Parser;
 #[allow(unused_imports)]
@@ -10,7 +9,7 @@ use crossbeam::queue::SegQueue;
 use dirs::home_dir;
 use futures::{pin_mut, stream::FuturesUnordered, StreamExt};
 use oryn_audio::{
-    default_input_device, default_output_device, list_audio_devices, parse_audio_device, vad_engine::SileroVad, whisper::WhisperModel, AudioDevice, DeviceControl
+    default_input_device, default_output_device, list_audio_devices, parse_audio_device, AudioDevice, DeviceControl
 };
 use oryn_core::find_ffmpeg_path;
 use oryn_server::{
@@ -106,8 +105,10 @@ fn setup_logging(local_data_dir: &PathBuf, cli: &Cli) -> anyhow::Result<WorkerGu
 
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
+
     debug!("starting oryn server");
     let cli = Cli::parse();
+
     let local_data_dir = get_base_dir(&cli.data_dir)?;
     let local_data_dir_clone = local_data_dir.clone();
 
@@ -121,7 +122,39 @@ async fn main() -> anyhow::Result<()> {
                 handle_pipe_command(subcommand, &pipe_manager).await?;
                 return Ok(());
             }
-            Command::Setup => {
+            #[allow(unused_variables)]
+            Command::Setup { enable_beta } => {
+                #[cfg(feature = "beta")]
+                if enable_beta {
+                    use oryn_actions::type_and_animate::trigger_keyboard_permission;
+
+                    // Trigger keyboard permission request
+                    if let Err(e) = trigger_keyboard_permission() {
+                        error!("Failed to trigger keyboard permission: {:?}", e);
+                        error!("Please grant keyboard permission manually in System Preferences.");
+                    } else {
+                        info!("Keyboard permission requested. Please grant permission if prompted.");
+                    }
+                }
+                use oryn_audio::{trigger_audio_permission, vad_engine::SileroVad, whisper::WhisperModel};
+                use oryn_vision::core::trigger_screen_capture_permission;
+
+                // Trigger audio permission request
+                if let Err(e) = trigger_audio_permission() {
+                    error!("Failed to trigger audio permission: {:?}", e);
+                    error!("Please grant microphone permission manually in System Preferences.");
+                } else {
+                    info!("Audio permission requested. Please grant permission if prompted.");
+                }
+
+                // Trigger screen capture permission request
+                if let Err(e) = trigger_screen_capture_permission() {
+                    error!("Failed to trigger screen capture permission: {:?}", e);
+                    error!("Please grant screen recording permission manually in System Preferences.");
+                } else {
+                    info!("Screen capture permission requested. Please grant permission if prompted.");
+                }
+
                 // this command just download models and stuff (useful to have specific step to display in UI)
 
                 // ! should prob skip if deepgram?
@@ -129,7 +162,7 @@ async fn main() -> anyhow::Result<()> {
                 // ! assuming silero is used
                 SileroVad::new().await.unwrap();
 
-                println!("oryn setup complete");
+                info!("oryn setup complete");
                 // TODO: ffmpeg sidecar thing here
                 return Ok(());
             }
@@ -259,6 +292,8 @@ async fn main() -> anyhow::Result<()> {
         cli.monitor_id.clone()
     };
 
+    let languages = cli.language.clone();
+
     let ocr_engine_clone = cli.ocr_engine.clone();
     let vad_engine = cli.vad_engine.clone();
     let vad_engine_clone = vad_engine.clone();
@@ -318,6 +353,7 @@ async fn main() -> anyhow::Result<()> {
                     &cli.included_windows,
                     cli.deepgram_api_key.clone(),
                     cli.vad_sensitivity.clone(),
+                    languages.clone(),
                 );
 
                 let result = tokio::select! {
@@ -453,10 +489,32 @@ async fn main() -> anyhow::Result<()> {
         }
     }
 
+    // Add languages section
+    println!("├─────────────────────┼────────────────────────────────────┤");
+    println!("│ languages           │                                    │");
+    const MAX_ITEMS_TO_DISPLAY: usize = 5;
+
+    if cli.language.is_empty() {
+        println!("│ {:<19} │ {:<34} │", "", "all languages");
+    } else {
+        let total_languages = cli.language.len();
+        for (_, language) in cli.language.iter().enumerate().take(MAX_ITEMS_TO_DISPLAY) {
+            let language_str = format!("id: {}", language);
+            let formatted_language = format_cell(&language_str, VALUE_WIDTH);
+            println!("│ {:<19} │ {:<34} │", "", formatted_language);
+        }
+        if total_languages > MAX_ITEMS_TO_DISPLAY {
+            println!(
+                "│ {:<19} │ {:<34} │",
+                "",
+                format!("... and {} more", total_languages - MAX_ITEMS_TO_DISPLAY)
+            );
+        }
+    }
+
     // Add monitors section
     println!("├─────────────────────┼────────────────────────────────────┤");
     println!("│ monitors            │                                    │");
-    const MAX_ITEMS_TO_DISPLAY: usize = 5;
 
     if cli.disable_vision {
         println!("│ {:<19} │ {:<34} │", "", "vision disabled");
@@ -598,6 +656,8 @@ async fn main() -> anyhow::Result<()> {
         info!("watching pid {} for auto-destruction", pid);
         let shutdown_tx_clone = shutdown_tx.clone();
         tokio::spawn(async move {
+            // sleep for 5 seconds 
+            tokio::time::sleep(std::time::Duration::from_secs(5)).await;
             if watch_pid(pid).await {
                 info!("watched pid {} has stopped, initiating shutdown", pid);
                 let _ = shutdown_tx_clone.send(());
@@ -607,6 +667,32 @@ async fn main() -> anyhow::Result<()> {
 
     let ctrl_c_future = signal::ctrl_c();
     pin_mut!(ctrl_c_future);
+
+    // only in beta and on macos
+    #[cfg(feature = "beta")]
+    {
+        if cli.enable_beta && cfg!(target_os = "macos") {
+            use oryn_actions::run;
+
+            info!("beta feature enabled, starting oryn actions");
+
+            let shutdown_tx_clone = shutdown_tx.clone();
+            tokio::spawn(async move {
+                let mut shutdown_rx = shutdown_tx_clone.subscribe();
+                
+                tokio::select! {
+                    result = run() => {
+                        if let Err(e) = result {
+                            error!("Error running oryn actions: {}", e);
+                        }
+                    }
+                    _ = shutdown_rx.recv() => {
+                        info!("Received shutdown signal, stopping oryn actions");
+                    }
+                }
+            });
+        }
+    }
 
     tokio::select! {
         _ = handle => info!("recording completed"),

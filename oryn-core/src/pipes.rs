@@ -15,7 +15,7 @@ mod pipes {
     use std::path::Path;
     use std::pin::Pin;
     use tokio::io::{AsyncBufReadExt, BufReader};
-    use tracing::{error, info};
+    use tracing::{debug, error, info};
     use url::Url;
 
     // Update this function near the top of the file
@@ -103,7 +103,13 @@ mod pipes {
             let mut lines = reader.lines();
             while let Ok(line) = lines.next_line().await {
                 if let Some(line) = line {
-                    error!("[pipe][error][{}] {}", pipe_clone, line);
+                    if line.contains("Download") {
+                        // Log download messages as info instead of error
+                        debug!("[pipe][download][{}] {}", pipe_clone, line);
+                    } else {
+                        // Keep other messages as errors
+                        error!("[pipe][error][{}] {}", pipe_clone, line);
+                    }
                 }
             }
         });
