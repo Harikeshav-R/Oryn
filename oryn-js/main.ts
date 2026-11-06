@@ -3,7 +3,7 @@ import process from "node:process";
 
 // Type definitions
 export interface PipeConfig {
-  [key: string]: object | string | number | boolean;
+  [key: string]: any;
 }
 
 export interface NotificationOptions {
@@ -103,6 +103,17 @@ export interface OrynResponse {
 }
 
 /**
+ * Parsed config
+ */
+export interface ParsedConfig<T = unknown> {
+  fields: {
+    name: string;
+    value?: T;
+    default?: T;
+  }[]
+}
+
+/**
  * Utility function to convert snake_case to camelCase
  */
 function toCamelCase(str: string): string {
@@ -156,9 +167,9 @@ export function loadPipeConfig(): PipeConfig {
   try {
     const configPath = `${process.env.ORYN_DIR}/pipes/${process.env.PIPE_ID}/pipe.json`;
     const configContent = fs.readFileSync(configPath, "utf8");
-    const parsedConfig = JSON.parse(configContent);
+    const parsedConfig: ParsedConfig = JSON.parse(configContent);
     const config: PipeConfig = {};
-    parsedConfig.fields.forEach((field: any) => {
+    parsedConfig.fields.forEach((field) => {
       config[field.name] =
         field.value !== undefined ? field.value : field.default;
     });
@@ -227,3 +238,37 @@ export function extractJsonFromLlmResponse(response: string): any {
     }
   }
 }
+
+export interface InboxMessage {
+  title: string;
+  body: string;
+  actions?: InboxMessageAction[];
+}
+
+export interface InboxMessageAction {
+  label: string;
+  action: string;
+}
+
+export const pipe = {
+  sendDesktopNotification,
+  loadPipeConfig,
+  queryOryn,
+  inbox: {
+    send: async (message: InboxMessage): Promise<boolean> => {
+      const notificationApiUrl =
+        process.env.ORYN_SERVER_URL || "http://localhost:11435";
+      try {
+        const response = await fetch(`${notificationApiUrl}/inbox`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ ...message, type: "inbox" }),
+        });
+        return response.ok;
+      } catch (error) {
+        console.error("failed to send inbox message:", error);
+        return false;
+      }
+    },
+  },
+};

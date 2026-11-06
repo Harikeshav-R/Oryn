@@ -55,23 +55,28 @@ for users preferring full control or customization, building the app manually fr
    brew install pkg-config ffmpeg jq tesseract cmake wget
    ```
 
-2. clone the oryn repository:
+2. install deno cli (required for building):
+   ```bash
+   curl -fsSL https://deno.land/install.sh | sh
+   ```
+
+3. clone the oryn repository:
    ```bash
    git clone https://github.com/Harikeshav-R/Oryn
    cd oryn
    ```
 
-3. build the project with:
+4. build the project with:
    ```bash
    cargo build --release --features metal
    ```
 
-4. finally, run oryn:
+5. finally, run oryn:
    ```bash
    ./target/release/oryn
    ```
 
-5. to build the desktop app:
+6. to build the desktop app:
 
 add this to your vscode settings in the root of the project `.vscode/settings.json`:
 
@@ -146,7 +151,7 @@ If this does not work for you, please [open an issue](https://github.com/Harikes
 Install 7zip: https://www.7-zip.org/download.html
 
 ```batch
-choco install pkgconfiglite
+choco install pkgconfiglite deno
 winget install -e --id GnuWin32.UnZip
 curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 cd V:\projects
@@ -185,19 +190,24 @@ bun tauri build
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
    ```
 
-2. clone the repository and build the application:
+2. install deno cli (required for building):
+   ```bash
+   curl -fsSL https://deno.land/install.sh | sh
+   ```
+
+3. clone the repository and build the application:
    ```bash
    git clone https://github.com/Harikeshav-R/Oryn
    cd oryn
    cargo build --release
    ```
 
-3. to run the application, use:
+4. to run the application, use:
    ```bash
    ./target/release/oryn
    ```
 
-4. to build the desktop app:
+5. to build the desktop app:
 
 ```bash
 cd oryn-app-tauri
