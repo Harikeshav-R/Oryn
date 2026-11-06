@@ -20,7 +20,7 @@
 
 <p align="center">
     <a href="https://www.youtube.com/@mediar_ai" target="_blank">
-        <img src="https://img.shields.io/endpoint?style=for-the-badge&url=https%3A%2F%2Fyoutube-channel-badge.ngoldack.vercel.app%2Fapi%2Fsubscriber" alt="Subs">
+       <img alt="YouTube Channel Subscribers" src="https://img.shields.io/youtube/channel/subscribers/UCwjkpAsb70_mENKvy7hT5bw">
     </a>
 </p>
 
@@ -29,7 +29,13 @@
     <a href="https://discord.gg/dU9EBuw7Uq">
         <img src="https://img.shields.io/discord/823813159592001537?color=5865F2&logo=discord&logoColor=white&style=flat-square" alt="Join us on Discord">
     </a>
-        <a href="https://twitter.com/oryn"><img alt="X account" src="https://img.shields.io/twitter/url/https/twitter.com/diffuserslib.svg?style=social&label=Follow%20%40oryn"></a>
+   <a href="https://twitter.com/oryn"><img alt="X account" src="https://img.shields.io/twitter/url/https/twitter.com/diffuserslib.svg?style=social&label=Follow%20%40oryn"></a>
+   <a href="https://console.algora.io/org/oryn-ai/bounties?status=completed">
+       <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fconsole.algora.io%2Fapi%2Fshields%2Foryn-ai%2Fbounties%3Fstatus%3Dcompleted" alt="Rewarded Bounties">
+   </a>
+   <a href="https://console.algora.io/org/oryn-ai/bounties?status=open">
+       <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fconsole.algora.io%2Fapi%2Fshields%2Foryn-ai%2Fbounties%3Fstatus%3Dopen" alt="Open Bounties">
+   </a>
 </p>
 
 <p align="center">
@@ -48,6 +54,7 @@
 ---
 
 *Latest News* 🔥
+- [2026/09] [oryn is top github repo & on hackernews!](https://x.com/Harikeshav-R/status/1840859691754344483)
 - [2026/09] 70 users run oryn 24/7!
 - [2026/09] Released a v0 of our [documentation](https://docs.oryn.app/)
 - [2026/08] Anyone can now [create, share, install pipes](https://youtu.be/iCqHgZgQHyA?si=DjKJir7HfZoQKItK) (plugins) from the app interface based on a github repo/dir
@@ -82,7 +89,7 @@ There are multiple ways to install oryn:
 - as a CLI for technical users
 - as a [paid desktop app](https://oryn.app/onboarding) with 1 year updates, priority support, and priority features
 - as a free forever desktop app (but you need to build it yourself). We're 100% OSS.
-- as a free forever desktop app - by sending a PR ([example](https://github.com/Harikeshav-R/Oryn/issues/120#issuecomment-2275043418)) or [sharing about oryn online](https://oryn.app/onboarding/free-community)
+- get the desktop app 1 year license by sending a PR ([example](https://github.com/Harikeshav-R/Oryn/issues/120#issuecomment-2275043418)) or [sharing about oryn online](https://oryn.app/onboarding/free-community)
 - as a Rust or WASM library - check this [websocket](https://github.com/Harikeshav-R/Oryn/blob/main/oryn-vision/examples/websocket.rs) to stream frames + OCR to your app
 - [as a business](https://cal.com/Harikeshav-R/oryn-for-businesses) 
 
@@ -96,6 +103,18 @@ oryn has a plugin system called "pipe" which lets you run code in a sandboxed en
 
 [check examples](https://docs.oryn.app/docs/examples)
 
+## star history
+
+![GitHub Star History (5)](https://github.com/user-attachments/assets/fd8968fb-e59c-4d81-a42d-059c94ce9c71)
+
+
 ## Contributing
 
 Contributions are welcome! If you'd like to contribute, please read [CONTRIBUTING.md](CONTRIBUTING.md).
+
+   <a href="https://console.algora.io/org/oryn-ai/bounties?status=completed">
+       <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fconsole.algora.io%2Fapi%2Fshields%2Foryn-ai%2Fbounties%3Fstatus%3Dcompleted" alt="Rewarded Bounties">
+   </a>
+   <a href="https://console.algora.io/org/oryn-ai/bounties?status=open">
+       <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fconsole.algora.io%2Fapi%2Fshields%2Foryn-ai%2Fbounties%3Fstatus%3Dopen" alt="Open Bounties">
+   </a>

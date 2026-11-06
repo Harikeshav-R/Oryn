@@ -1,6 +1,7 @@
 use anyhow::Result;
 #[cfg(feature = "llm")]
 use oryn_core::mistral::MistralConfig;
+#[cfg(feature = "llm")]
 use oryn_core::stream_text;
 
 fn main() -> Result<()> {

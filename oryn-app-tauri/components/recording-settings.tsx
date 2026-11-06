@@ -59,6 +59,7 @@ import {
 } from "./ui/dialog";
 import { CodeBlock } from "./ui/codeblock";
 import { useCopyToClipboard } from "@/lib/hooks/use-copy-to-clipboard";
+import { platform } from "@tauri-apps/plugin-os";
 
 interface AudioDevice {
   name: string;
@@ -76,11 +77,9 @@ interface MonitorDevice {
 export function RecordingSettings({
   localSettings,
   setLocalSettings,
-  currentPlatform,
 }: {
   localSettings: Settings;
   setLocalSettings: (settings: Settings) => void;
-  currentPlatform: string;
 }) {
   const { settings, updateSettings } = useSettings();
   const [openAudioDevices, setOpenAudioDevices] = React.useState(false);
@@ -98,9 +97,7 @@ export function RecordingSettings({
   const isDisabled = health?.status_code === 500;
   const [isCopyDialogOpen, setIsCopyDialogOpen] = useState(false);
   const { copyToClipboard } = useCopyToClipboard({ timeout: 2000 });
-  console.log("localSettings", localSettings);
-  console.log("settings", settings);
-  console.log("availableMonitors", availableMonitors);
+
   useEffect(() => {
     const loadDevices = async () => {
       try {
@@ -180,7 +177,7 @@ export function RecordingSettings({
     };
 
     loadDevices();
-  }, [localSettings, setLocalSettings]);
+  }, [settings]);
 
   const handleUpdate = async () => {
     setIsUpdating(true);
@@ -205,6 +202,7 @@ export function RecordingSettings({
         deepgramApiKey: localSettings.deepgramApiKey,
         fps: localSettings.fps,
         vadSensitivity: localSettings.vadSensitivity,
+        audioChunkDuration: localSettings.audioChunkDuration,
       };
       console.log("Settings to update:", settingsToUpdate);
       await updateSettings(settingsToUpdate);
@@ -327,6 +325,10 @@ export function RecordingSettings({
     return sensitivityMap[sensitivity];
   };
 
+  const handleAudioChunkDurationChange = (value: number[]) => {
+    setLocalSettings({ ...localSettings, audioChunkDuration: value[0] });
+  };
+
   const generateCliCommand = () => {
     const cliPath = getCliPath();
     let args = [];
@@ -391,6 +393,29 @@ export function RecordingSettings({
       title: "CLI command copied",
       description: "The CLI command has been copied to your clipboard.",
     });
+  };
+
+  const renderOcrEngineOptions = () => {
+    const currentPlatform = platform();
+    return (
+      <>
+        {/* <SelectItem value="unstructured">
+          <div className="flex items-center justify-between w-full space-x-2">
+            <span>unstructured</span>
+            <Badge variant="secondary">cloud</Badge>
+          </div>
+        </SelectItem> */}
+        {currentPlatform === "linux" && (
+          <SelectItem value="tesseract">tesseract</SelectItem>
+        )}
+        {currentPlatform === "windows" && (
+          <SelectItem value="windows-native">windows native</SelectItem>
+        )}
+        {currentPlatform === "macos" && (
+          <SelectItem value="apple-native">apple native</SelectItem>
+        )}
+      </>
+    );
   };
 
   return (
@@ -460,25 +485,7 @@ export function RecordingSettings({
                 <SelectTrigger>
                   <SelectValue placeholder="select ocr engine" />
                 </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="unstructured">
-                    <div className="flex items-center justify-between w-full space-x-2">
-                      <span>unstructured</span>
-                      <Badge variant="secondary">cloud</Badge>
-                    </div>
-                  </SelectItem>
-                  {currentPlatform !== "macos" && (
-                    <SelectItem value="tesseract">tesseract</SelectItem>
-                  )}
-                  {currentPlatform === "windows" && (
-                    <SelectItem value="windows-native">
-                      windows native
-                    </SelectItem>
-                  )}
-                  {currentPlatform === "macos" && (
-                    <SelectItem value="apple-native">apple native</SelectItem>
-                  )}
-                </SelectContent>
+                <SelectContent>{renderOcrEngineOptions()}</SelectContent>
               </Select>
             </div>
 
@@ -934,6 +941,49 @@ export function RecordingSettings({
                 <span>low</span>
                 <span>medium</span>
                 <span>high</span>
+              </div>
+            </div>
+
+            <div className="flex flex-col space-y-2">
+              <Label
+                htmlFor="audioChunkDuration"
+                className="flex items-center space-x-2"
+              >
+                <span>audio chunk duration (seconds)</span>
+                <TooltipProvider>
+                  <Tooltip>
+                    <TooltipTrigger>
+                      <HelpCircle className="h-4 w-4 cursor-default" />
+                    </TooltipTrigger>
+                    <TooltipContent side="right">
+                      <p>
+                        adjust the duration of each audio chunk.
+                        <br />
+                        shorter durations may lower resource usage spikes,
+                        <br />
+                        while longer durations may increase transcription
+                        quality.
+                        <br />
+                        deepgram in general works better than whisper if you
+                        want higher quality transcription.
+                      </p>
+                    </TooltipContent>
+                  </Tooltip>
+                </TooltipProvider>
+              </Label>
+              <div className="flex items-center space-x-4">
+                <Slider
+                  id="audioChunkDuration"
+                  min={5}
+                  max={3000}
+                  step={1}
+                  value={[localSettings.audioChunkDuration]}
+                  onValueChange={handleAudioChunkDurationChange}
+                  className="flex-grow"
+                />
+                <span className="w-12 text-right">
+                  {localSettings.audioChunkDuration} s
+                </span>
               </div>
             </div>
 
