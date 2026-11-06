@@ -1,0 +1,7 @@
+{
+    "imports": {
+        "fs": "node:fs",
+        "nodemailer": "npm:nodemailer",
+        "oryn": "https://raw.githubusercontent.com/oryn-ai/oryn/main/oryn-js/main.ts"
+    }
+}

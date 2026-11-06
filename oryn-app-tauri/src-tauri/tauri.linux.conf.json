@@ -1,7 +1,8 @@
 {
     "bundle": {
         "externalBin": [
-            "oryn"
+            "oryn",
+            "deno"
         ],
         "linux": {
             "deb": {

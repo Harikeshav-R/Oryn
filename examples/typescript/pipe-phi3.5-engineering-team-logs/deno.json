@@ -1,0 +1,5 @@
+{
+    "imports": {
+        "oryn": "https://raw.githubusercontent.com/oryn-ai/oryn/main/oryn-js/main.ts"
+    }
+}

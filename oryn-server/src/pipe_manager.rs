@@ -1,5 +1,5 @@
 use anyhow::Result;
-use oryn_core::{download_pipe, run_pipe};
+use oryn_core::download_pipe;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::future::Future;
@@ -35,7 +35,7 @@ impl PipeManager {
             let pipe_id = id.to_string();
             let oryn_dir = self.oryn_dir.clone();
 
-            let future = run_pipe(pipe_id.clone(), oryn_dir);
+            let future = async move { oryn_core::run_pipe(&pipe_id, oryn_dir).await };
 
             self.update_config(
                 id,

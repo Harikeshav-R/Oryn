@@ -1,0 +1,8 @@
+{
+    "imports": {
+        "zod": "npm:zod",
+        "ai": "npm:ai",
+        "ollama-ai-provider": "npm:ollama-ai-provider",
+        "oryn": "https://raw.githubusercontent.com/oryn-ai/oryn/main/oryn-js/main.ts"
+    }
+}
