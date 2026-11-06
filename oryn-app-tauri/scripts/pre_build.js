@@ -145,9 +145,9 @@ if (platform == 'windows') {
 	console.log('Copying oryn binary...');
 
 	const potentialPaths = [
-		path.join(__dirname, '..', '..', '..', '..', 'target', 'release', 'oryn.exe'),
-		path.join(__dirname, '..', '..', '..', '..', 'target', 'x86_64-pc-windows-msvc', 'release', 'oryn.exe'),
-		path.join(__dirname, '..', '..', '..', 'target', 'release', 'oryn.exe'),
+		path.join(__dirname, '..', '..', 'target', 'release', 'oryn.exe'),
+		path.join(__dirname, '..', '..', 'target', 'x86_64-pc-windows-msvc', 'release', 'oryn.exe'),
+		path.join(__dirname, '..', 'target', 'release', 'oryn.exe'),
 		path.join(__dirname, '..', '..', 'target', 'release', 'oryn.exe'),
 		'D:\\a\\oryn\\oryn\\target\\release\\oryn.exe',
 	];
@@ -264,8 +264,8 @@ if (platform == 'macos') {
 
 		if (arch === 'arm64') {
 			const paths = [
-				"../../../../target/aarch64-apple-darwin/release/oryn",
-				"../../../../target/release/oryn"
+				"../../target/aarch64-apple-darwin/release/oryn",
+				"../../target/release/oryn"
 			];
 
 			const mostRecentPath = await getMostRecentBinaryPath('arm64', paths);
@@ -291,8 +291,8 @@ if (platform == 'macos') {
 		} else if (arch === 'x86_64') {
 			// copy oryn binary (more recent one)
 			const paths = [
-				"../../../../target/x86_64-apple-darwin/release/oryn",
-				"../../../../target/release/oryn"
+				"../../target/x86_64-apple-darwin/release/oryn",
+				"../../target/release/oryn"
 			];
 
 			const mostRecentPath = await getMostRecentBinaryPath('x86_64', paths);

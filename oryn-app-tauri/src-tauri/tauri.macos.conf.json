@@ -10,14 +10,17 @@
                 "ffmpeg/lib/libffmpeg.7.dylib",
                 "ffmpeg/lib/libswresample.5.dylib",
                 "ffmpeg/lib/libswscale.8.dylib",
-                "../../../../oryn-vision/lib/liboryn.dylib",
-                "../../../../oryn-vision/lib/liboryn_x86_64.dylib",
-                "../../../../oryn-vision/lib/liboryn_arm64.dylib"
+                "../../oryn-vision/lib/liboryn.dylib",
+                "../../oryn-vision/lib/liboryn_x86_64.dylib",
+                "../../oryn-vision/lib/liboryn_arm64.dylib"
             ],
             "entitlements": "entitlements.plist",
             "hardenedRuntime": true,
             "exceptionDomain": "oryn.app",
-            "provisioningProfile": null
+            "provisioningProfile": null,
+            "dmg": {
+                "background": "assets/dmg-background.png"
+            }
         },
         "externalBin": [
             "oryn",

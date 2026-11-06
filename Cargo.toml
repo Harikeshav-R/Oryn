@@ -5,12 +5,9 @@ members = [
     "oryn-audio",
     "oryn-server", 
     "oryn-integrations",
-
 ]
 exclude = [
-    "examples/apps/oryn-app-tauri/src-tauri",
-
-
+    "oryn-app-tauri/src-tauri",
 ]
 resolver = "2"
 
