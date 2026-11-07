@@ -1,4 +1,5 @@
-### **Fixes:**\n- **Fixed focus issue:** Resolved focus problem with combobox items, improving user interaction.\n- **Fixed release usage:** Ensure the correct usage of published releases for stability.
+### **Fixes:**
+- **Attempted fix for UI monitoring:** Attempted to resolve UI monitoring issues for better user experience.
 
-#### **Full Changelog:** [f80f9..e8b71](https://github.com/Harikeshav-R/Oryn/compare/f80f9..e8b71)
+#### **Full Changelog:** [2ff0a..f6f2a](https://github.com/Harikeshav-R/Oryn/compare/2ff0a..f6f2a)
 

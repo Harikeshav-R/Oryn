@@ -62,11 +62,9 @@ English | [简体中文](README-zh_CN.md) | [日本語](README-ja_JP.md)
 ---
 
 *news* 🔥
+- [2026/11] [oryn is number 1 github trending repo (again)](https://x.com/Harikeshav-R/status/1859628763425931479)
 - [2026/10] oryn has been backed by [Founders, Inc](https://f.inc/)
-- [2026/10] oryn can now be used in China without VPN, and supports Chinese OCR
 - [2026/09] [oryn is number 1 github trending repo & on hackernews!](https://x.com/Harikeshav-R/status/1840859691754344483)
-- [2026/09] 150 users run oryn 24/7!
-- [2026/09] released our [documentation](https://docs.oryn.app/)
 - [2026/08] anyone can now [create, share, install pipes](https://docs.oryn.app/docs/plugins) (plugins) from the app interface based on a github repo/dir
 - [2026/08] we're running bounties! contribute to oryn & make money, [check issues](https://github.com/Harikeshav-R/Oryn/issues)
 - [2026/08] we released Apple & Windows Native OCR.
