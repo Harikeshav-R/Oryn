@@ -67,31 +67,31 @@ for users preferring full control or customization, building the app manually fr
 ### **option 1: build from source (for advanced users)**
 
 1. start by installing rust and all necessary dependencies:
-   ```bash copy
-   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-   brew install pkg-config ffmpeg jq cmake wget
-   ```
+```bash copy
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+brew install pkg-config ffmpeg jq cmake wget
+```
 
 2. install bun cli (required for building):
-   ```bash copy
-   curl -fsSL https://bun.sh/install | bash
-   ```
+```bash copy
+curl -fsSL https://bun.sh/install | bash
+```
 
 3. clone the oryn repository:
-   ```bash copy
-   git clone https://github.com/Harikeshav-R/Oryn
-   cd oryn
-   ```
+```bash copy
+git clone https://github.com/Harikeshav-R/Oryn
+cd oryn
+```
 
 4. build the project with:
-   ```bash copy
-   cargo build --release --features metal
-   ```
+```bash copy
+cargo build --release --features metal
+```
 
 5. finally, run oryn:
-   ```bash copy
-   ./target/release/oryn
-   ```
+```bash copy
+./target/release/oryn
+```
 
 
 add this to your vscode settings in the root of the project `.vscode/settings.json`:
@@ -132,20 +132,20 @@ bun tauri build
 ### **option 2: homebrew installation (installs only CLI)**
 
 1. to install oryn using homebrew, simply execute the following commands:
-   ```bash copy
-   brew update
-   brew install oryn
-   ```
+```bash copy
+brew tap oryn-ai/oryn https://github.com/Harikeshav-R/Oryn
+brew install oryn
+```
 
 2. once installed, run oryn with the following:
-   ```bash copy
-   oryn
-   ```
+```bash copy
+oryn
+```
 
 3. optional flags:
-   ```bash copy
-   oryn -h
-   ```
+```bash copy
+oryn -h
+```
 
 if you require additional configurations such as running in debug mode or switching to webrtc for audio processing, you can refer to the official [oryn cli documentation](https://github.com/Harikeshav-R/Oryn).
 
@@ -159,15 +159,12 @@ if you require additional configurations such as running in debug mode or switch
 
 ### **steps to install on windows**
 
-> This is experimental support for Windows build. This assumes you already have the CUDA Toolkit installed and the CUDA_PATH set to my CUDA v12.6 folder.
-> Replace `V:\projects` and `V:\packages` with your own folders.
-
 If this does not work for you, please [open an issue](https://github.com/Harikeshav-R/Oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=windows+install+oryn+didnt+work) or get the pre-built [desktop app](https://oryn.app)
 
 Install 7zip: https://www.7-zip.org/download.html
 
 ```batch copy
-choco install pkgconfiglite bun
+choco install pkgconfiglite bun llvm
 winget install -e --id GnuWin32.UnZip
 winget install -e --id Rustlang.Rustup
 cd V:\projects
@@ -185,7 +182,9 @@ SET LIBCLANG_PATH=C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools
 cd V:\projects\oryn
 
 rustup default stable
-cargo build --release --features cuda
+cargo build --release 
+# add --features cuda for gpu support (experimental)
+# add --features mkl for intel accelerated cpu support (experimental)
 
 cd oryn-app-tauri
 bun install
@@ -202,27 +201,29 @@ bun tauri build
 ### **option 1: build from source**
 
 1. install dependencies with the following commands:
-   ```bash copy
-   sudo apt-get install -y ffmpeg tesseract-ocr cmake libavformat-dev libavfilter-dev libavdevice-dev libtesseract-dev libxdo-dev libsdl2-dev libclang-dev libxtst-dev
-   curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-   ```
+```bash copy
+sudo apt-get install -y ffmpeg tesseract-ocr cmake libavformat-dev libavfilter-dev libavdevice-dev libtesseract-dev libxdo-dev libsdl2-dev libclang-dev libxtst-dev
+curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+```
 
 2. install bun cli (required for building):
-   ```bash copy
-   curl -fsSL https://bun.sh/install | bash
-   ```
+```bash copy
+curl -fsSL https://bun.sh/install | bash
+```
 
 3. clone the repository and build the application:
-   ```bash copy
-   git clone https://github.com/Harikeshav-R/Oryn
-   cd oryn
-   cargo build --release
-   ```
+```bash copy
+git clone https://github.com/Harikeshav-R/Oryn
+cd oryn
+cargo build --release
+# add --features cuda for gpu support (experimental)
+# add --features mkl for intel accelerated cpu support (experimental)
+```
 
 4. to run the application, use:
-   ```bash copy
-   ./target/release/oryn
-   ```
+```bash copy
+./target/release/oryn
+```
 
 5. to build the desktop app:
 
@@ -242,21 +243,21 @@ bun tauri build
 oryn can be easily installed on nix-based systems. follow the instructions below:
 
 1. run in a nix shell:
-   ```bash copy
-   nix-shell -p oryn
-   ```
+```bash copy
+nix-shell -p oryn
+```
 
 2. or add it to your system packages:
-   ```nix copy
-   environment.systemPackages = with pkgs; [
-     oryn
-   ];
-   ```
+```nix copy
+environment.systemPackages = with pkgs; [
+   oryn
+];
+```
 
 after editing the configuration, rebuild your system using:
-   ```bash copy
-   sudo nixos-rebuild switch
-   ```
+```bash copy
+sudo nixos-rebuild switch
+```
 
 </MotionDiv>
 
@@ -295,6 +296,7 @@ you can use oryn in your business either by:
 - running the app on your customer's computer
 - embedding the library or CLI in your own software
 - running the CLI in the cloud and forward the video/audio through SSH
+- using our Microsoft Remote Desktop integration 
 
 [book a demo with our team](https://cal.com/Harikeshav-R/oryn-for-businesses)
 

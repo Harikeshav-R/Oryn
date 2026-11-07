@@ -41,8 +41,7 @@ const config = {
 			'libavfilter-dev',
 			'libavdevice-dev', // FFMPEG
 			'libasound2-dev', // cpal
-			'libxdo-dev',
-			'intel-openmp'
+			'libxdo-dev'
 		],
 	},
 	macos: {
@@ -596,6 +595,8 @@ async function installOllamaSidecar() {
 		console.log('Downloading Ollama...');
 		if (platform === 'windows') {
 			await $`powershell -command "Invoke-WebRequest -Uri '${ollamaUrl}' -OutFile '${downloadPath}'"`;
+		} else if (platform === 'linux') {
+			await $`wget --no-config -q ${ollamaUrl} -O ${downloadPath}`;
 		} else {
 			await $`wget --no-config -q --show-progress ${ollamaUrl} -O ${downloadPath}`;
 		}
