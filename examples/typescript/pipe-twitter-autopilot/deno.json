@@ -1,0 +1,10 @@
+{
+    "imports": {
+        "fs": "node:fs",
+        "oryn": "https://raw.githubusercontent.com/oryn-ai/oryn/main/oryn-js/main.ts",
+        "ai": "npm:ai",
+        "ollama-ai-provider": "npm:ollama-ai-provider",
+        "zod": "npm:zod",
+        "twitter-api-v2": "npm:twitter-api-v2"
+    }
+}

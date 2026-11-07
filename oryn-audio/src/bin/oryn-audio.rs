@@ -9,6 +9,7 @@ use oryn_audio::parse_audio_device;
 use oryn_audio::record_and_transcribe;
 use oryn_audio::vad_engine::VadSensitivity;
 use oryn_audio::AudioDevice;
+use oryn_audio::AudioStream;
 use oryn_audio::AudioTranscriptionEngine;
 use oryn_audio::VadEngineEnum;
 use oryn_core::Language;
@@ -112,9 +113,13 @@ async fn main() -> Result<()> {
             tokio::spawn(async move {
                 let device_control_clone = Arc::clone(&device_control);
                 let device_clone_2 = Arc::clone(&device_clone);
+                let audio_stream =
+                    AudioStream::from_device(device_clone_2, device_control_clone.clone())
+                        .await
+                        .unwrap();
 
                 record_and_transcribe(
-                    device_clone_2,
+                    Arc::new(audio_stream),
                     chunk_duration,
                     whisper_sender,
                     device_control_clone,

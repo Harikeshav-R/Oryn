@@ -14,7 +14,7 @@ const themeConfig = {
   project: {
     link: "https://github.com/Harikeshav-R/Oryn", // Project link
   },
-  docsRepositoryBase: "https://github.com/Harikeshav-R/Oryn/", // Documentation repo link
+  docsRepositoryBase: "https://github.com/Harikeshav-R/Oryn/tree/main/content/docs", // Documentation repo link
   footer: {
     text: "oryn docs",
   },

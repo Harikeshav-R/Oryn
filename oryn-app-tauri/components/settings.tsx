@@ -188,9 +188,17 @@ export function Settings({ className }: { className?: string }) {
   const handleEmbeddedLLMModelChange = (
     e: React.ChangeEvent<HTMLInputElement>
   ) => {
-    const newValue = { ...localSettings.embeddedLLM, model: e.target.value };
-    setLocalSettings({ ...localSettings, embeddedLLM: newValue });
-    updateSettings({ embeddedLLM: newValue });
+    const newModel = e.target.value;
+    const newEmbeddedLLM = { ...localSettings.embeddedLLM, model: newModel };
+    setLocalSettings({
+      ...localSettings,
+      embeddedLLM: newEmbeddedLLM,
+      aiModel: newModel, // Update the general AI model as well
+    });
+    updateSettings({
+      embeddedLLM: newEmbeddedLLM,
+      aiModel: newModel, // Update the general AI model in the global settings
+    });
   };
 
   const handleEmbeddedLLMPortChange = (
@@ -212,10 +220,15 @@ export function Settings({ className }: { className?: string }) {
     setOllamaStatus("running");
     toast({
       title: "starting ai",
-      description: "initializing the embedded ai...",
+      description:
+        "downloading and initializing the embedded ai, may take a while (check $HOME/.ollama/models)...",
     });
 
     try {
+      console.log(
+        "starting ollama sidecar with settings:",
+        localSettings.embeddedLLM
+      );
       const result = await invoke<string>("start_ollama_sidecar", {
         settings: {
           enabled: localSettings.embeddedLLM.enabled,
@@ -271,6 +284,7 @@ export function Settings({ className }: { className?: string }) {
 
   const handleAiProviderChange = (newValue: AIProviderType) => {
     let newUrl = "";
+    let newModel = localSettings.aiModel;
     switch (newValue) {
       case "openai":
         newUrl = "https://api.openai.com/v1";
@@ -280,6 +294,7 @@ export function Settings({ className }: { className?: string }) {
         break;
       case "embedded":
         newUrl = `http://localhost:${localSettings.embeddedLLM.port}/v1`;
+        newModel = localSettings.embeddedLLM.model;
         break;
       case "oryn-cloud":
         newUrl = "https://ai-proxy.i-f9f.workers.dev/v1";
@@ -293,10 +308,12 @@ export function Settings({ className }: { className?: string }) {
       ...localSettings,
       aiProviderType: newValue,
       aiUrl: newUrl,
+      aiModel: newModel,
     });
     updateSettings({
       aiProviderType: newValue,
       aiUrl: newUrl,
+      aiModel: newModel,
     });
   };
 
@@ -812,7 +829,7 @@ export function Settings({ className }: { className?: string }) {
                           <X className="h-4 w-4 mr-2" />
                           stop ai
                         </Button>
-                        <LogFileButton />
+                        <LogFileButton isAppLog={true} />
                         <Badge>{embeddedAIStatus}</Badge>
                       </>
                     )}
