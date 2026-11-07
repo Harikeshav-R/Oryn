@@ -50,6 +50,7 @@ import {
   CollapsibleTrigger,
 } from "@/components/ui/collapsible";
 import { LogFileButton } from "./log-file-button";
+import { useSettings } from "@/lib/hooks/use-settings";
 
 export interface Pipe {
   enabled: boolean;
@@ -67,16 +68,16 @@ interface CorePipe {
 
 const corePipes: CorePipe[] = [
   {
+    id: "pipe-obsidian-time-logs",
+    description:
+      "continuously write logs of your days in an obsidian table using ollama+llama3.2",
+    url: "https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript/pipe-obsidian-time-logs",
+  },
+  {
     id: "pipe-post-questions-on-reddit",
     description:
       "get more followers, promote your content/product while being useful, without doing any work",
     url: "https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript/pipe-post-questions-on-reddit",
-  },
-  {
-    id: "pipe-meeting-summary-by-email",
-    description:
-      "send you regular emails summarizing your meetings using ollama+llama3.2",
-    url: "https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript/pipe-meeting-summary-by-email",
   },
   {
     id: "pipe-phi3.5-engineering-team-logs",
@@ -84,18 +85,14 @@ const corePipes: CorePipe[] = [
       "continuously write logs of your days in a notion table using ollama+llama3.2",
     url: "https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript/pipe-phi3.5-engineering-team-logs",
   },
-  {
-    id: "pipe-email-daily-log",
-    description:
-      "send a daily log of your screen time to your email using ollama+llama3.2",
-    url: "https://github.com/Harikeshav-R/Oryn/tree/main/examples/typescript/pipe-email-daily-log",
-  },
+
 ];
 const PipeDialog: React.FC = () => {
   const [newRepoUrl, setNewRepoUrl] = useState("");
   const [selectedPipe, setSelectedPipe] = useState<Pipe | null>(null);
   const [pipes, setPipes] = useState<Pipe[]>([]);
   const { health } = useHealthCheck();
+  const { getDataDir } = useSettings();
 
   useEffect(() => {
     fetchInstalledPipes();
@@ -133,7 +130,7 @@ const PipeDialog: React.FC = () => {
     if (!health || health?.status === "error") {
       return;
     }
-
+    const dataDir = await getDataDir();
     try {
       const response = await fetch("http://localhost:3030/pipes/list");
 
@@ -143,10 +140,8 @@ const PipeDialog: React.FC = () => {
       const data = await response.json();
       for (const pipe of data) {
         // read the README.md file from disk and set the fullDescription
-        const home = await homeDir();
         const pathToReadme = await join(
-          home,
-          ".oryn",
+          dataDir,
           "pipes",
           pipe.id,
           "README.md"
