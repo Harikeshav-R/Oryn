@@ -1,21 +1,21 @@
 class Oryn < Formula
   desc "Library to build personalized AI powered by what you've seen, said, or heard."
   homepage "https://github.com/Harikeshav-R/Oryn"
-  url "https://github.com/Harikeshav-R/Oryn/releases/download/v0.1.96/oryn-0.1.96-aarch64-apple-darwin.tar.gz"
-  version "0.1.96"
+  url "https://github.com/Harikeshav-R/Oryn/releases/download/v0.1.97/oryn-0.1.97-aarch64-apple-darwin.tar.gz"
+  version "0.1.97"
 
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/Harikeshav-R/Oryn/releases/download/v#{version}/oryn-#{version}-aarch64-apple-darwin.tar.gz"
-      sha256 "8fff1b31922a383e2e097dce46eb09e69d7358b4e6b0bd64c029b2dc1ee4f516" # arm64
+      sha256 "564f0927b392e6375b3964246948c20b641cdf34af5844b703287b865d5ad2f1" # arm64
     else
       url "https://github.com/Harikeshav-R/Oryn/releases/download/v#{version}/oryn-#{version}-x86_64-apple-darwin.tar.gz"
-      sha256 "276cff5d1787881fc6cd08200a9548c342b2968b3d3a788ef5e0bc2234e0f450" # x86_64
+      sha256 "a6fa5c46025f35eeb0290f050f95d37614d2cd5c54f1b8ed2c381705744938be" # x86_64
     end
   end
   
   depends_on "ffmpeg"
-  depends_on "deno"
+  depends_on "bun"
 
   def install
     bin.install Dir["bin/*"]

@@ -2,7 +2,7 @@
     "bundle": {
         "externalBin": [
             "oryn",
-            "deno",
+            "bun",
             "ollama"
         ],
         "resources": [

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { streamText } from "ai";
 import { ollama } from "ollama-ai-provider";
-import { queryOryn } from "https://raw.githubusercontent.com/oryn-ai/oryn/deno-thru-cli/oryn-js/main.ts";
+import { queryOryn } from "@oryn/js";
 
 const simpleOllamaChat = async () => {
   console.log(

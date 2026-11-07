@@ -3,7 +3,7 @@ import {
   loadPipeConfig,
   ContentItem,
   extractJsonFromLlmResponse,
-} from "oryn";
+} from "@oryn/js";
 import nodemailer from "nodemailer";
 
 async function summarizeAudio(

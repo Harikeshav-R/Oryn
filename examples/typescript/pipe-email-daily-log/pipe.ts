@@ -1,11 +1,10 @@
-import * as fs from "fs";
+import * as fs from "node:fs";
 import nodemailer from "nodemailer";
-import { queryOryn, loadPipeConfig, ContentItem } from "oryn";
+import { queryOryn, loadPipeConfig, ContentItem, pipe } from "@oryn/js";
 import process from "node:process";
 import { z } from "zod";
 import { generateObject, generateText } from "ai";
 import { createOllama } from "ollama-ai-provider";
-import { pipe } from "oryn";
 
 interface DailyLog {
   activity: string;

@@ -1,9 +1,8 @@
-import { ContentItem } from "oryn";
-import { Client } from "npm:@notionhq/client";
+import { Client } from "@notionhq/client";
 import { z } from "zod";
 import { generateObject } from "ai";
 import { createOllama } from "ollama-ai-provider";
-import { pipe } from "oryn";
+import { pipe, ContentItem } from "@oryn/js";
 
 const engineeringLog = z.object({
   title: z.string(),
