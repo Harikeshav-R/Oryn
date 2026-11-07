@@ -27,4 +27,10 @@ rustflags = ["-C", "link-arg=-Wl,--allow-multiple-definition"]
 #     "-C", "link-arg=-Wl,-rpath,${CARGO_MANIFEST_DIR}/oryn-vision/lib"
 # ]
 
+[target.aarch64-apple-darwin]
+rustflags = ["-L", "oryn-vision/lib"]
+
+[target.x86_64-apple-darwin]
+rustflags = ["-L", "oryn-vision/lib"]
+
 

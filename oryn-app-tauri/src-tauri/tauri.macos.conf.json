@@ -17,7 +17,8 @@
         "externalBin": [
             "oryn",
             "bun",
-            "ollama"
+            "ollama",
+            "ui_monitor"
         ]
     }
 }

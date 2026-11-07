@@ -17,7 +17,7 @@ else
   CN_CMD=cn
 fi
 
-LAST_RELEASE=$($CN_CMD release list oryn --api-key $CN_API_KEY --format json | jq '.[0]')
+LAST_RELEASE=$($CN_CMD release list oryn --api-key $CN_API_KEY --format json | jq '.[0] | select(.status == "Published")')
 COMMIT_DATE_LAST_RELEASE=$(echo $LAST_RELEASE | jq '.createdAt')
 
 # Format date for git (remove quotes if present)
@@ -81,7 +81,7 @@ fi
 mkdir -p content/changelogs
 
 # Create a new file with the current release as the name
-echo ${CONTENT//\"/} > content/changelogs/$CURRENT_RELEASE.md
+echo -e ${CONTENT//\"/} > content/changelogs/$CURRENT_RELEASE.md
 SHORT_COMMIT_LAST_RELEASE=$(echo $COMMIT_LAST_RELEASE | cut -c 1-5)
 SHORT_COMMIT_CURRENT_RELEASE=$(echo $COMMIT_CURRENT_RELEASE | cut -c 1-5)
 
