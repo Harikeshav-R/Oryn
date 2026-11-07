@@ -4,9 +4,9 @@
 name: Release App
 
 on:
-  push:
-    tags:
-      - "v*"
+  # push:
+  #   tags:
+  #     - "v*"
   workflow_dispatch:
     inputs:
       commit_hash:
@@ -93,7 +93,7 @@ jobs:
             target: x86_64-apple-darwin
             tauri-args: "--target x86_64-apple-darwin"
           - platform: [self-hosted, Windows, X64] # Windows x86_64
-            args: "--target x86_64-pc-windows-msvc" # TODO CUDA --features "openblas"
+            args: "--target x86_64-pc-windows-msvc --features mkl" # TODO CUDA --features "openblas"
             pre-build-args: "" # --openblas
             tauri-args: "--target x86_64-pc-windows-msvc"
 
@@ -173,7 +173,7 @@ jobs:
       - name: Install dependencies
         if: matrix.platform == 'macos-latest'
         run: |
-          brew install ffmpeg 
+          brew install ffmpeg
 
       - name: Install frontend dependencies
         shell: bash
@@ -213,7 +213,6 @@ jobs:
           CARGO_PROFILE_RELEASE_STRIP: ${{ matrix.tauri-args == '--target x86_64-pc-windows-msvc' && 'symbols' || 'none' }}
           CARGO_PROFILE_RELEASE_PANIC: ${{ matrix.tauri-args == '--target x86_64-pc-windows-msvc' && 'abort' || 'unwind' }}
           CARGO_PROFILE_RELEASE_INCREMENTAL: ${{ matrix.tauri-args == '--target x86_64-pc-windows-msvc' && 'false' || 'true' }}
-          CARGO_BUILD_JOBS: "12"
         run: |
           if [[ "${{ matrix.platform }}" == "macos-latest" ]]; then
             export PKG_CONFIG_PATH="/usr/local/opt/ffmpeg/lib/pkgconfig:$PKG_CONFIG_PATH"
@@ -229,12 +228,17 @@ jobs:
           bun ./scripts/pre_build.js ${{ matrix.pre-build-args }}
         working-directory: ./oryn-app-tauri
 
-      # - name: Copy library for MKL
-      #   if: matrix.tauri-args == '--target x86_64-pc-windows-msvc'
-      #   run: |
-      #     $iomp_path = Get-ChildItem -Path . -Filter libiomp5md.dll -Recurse -ErrorAction SilentlyContinue -Force | % { $_.fullname }
-      #     mkdir oryn-app-tauri/src-tauri/mkl/
-      #     cp $iomp_path oryn-app-tauri/src-tauri/mkl/
+      - name: Copy library for MKL
+        if: matrix.tauri-args == '--target x86_64-pc-windows-msvc'
+        run: |
+          # Install pip first
+          Invoke-WebRequest -Uri https://bootstrap.pypa.io/get-pip.py -OutFile get-pip.py
+          python get-pip.py
+          # Continue with existing steps
+          mkdir omp
+          pip install intel-openmp --target omp
+          mkdir oryn-app-tauri/src-tauri/mkl/
+          ls -Path ./omp -Recurse -Filter *.dll | cp -Destination oryn-app-tauri/src-tauri/mkl/
 
       - name: Build
         uses: tauri-apps/tauri-action@v0
@@ -253,7 +257,6 @@ jobs:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           # https://tauri.app/v1/guides/distribution/sign-macos
           CI: true
-          CARGO_BUILD_JOBS: "12"
           # Optimize for build speed on Windows
           CARGO_PROFILE_RELEASE_LTO: ${{ matrix.tauri-args == '--target x86_64-pc-windows-msvc' && 'thin' || 'false' }}
           CARGO_PROFILE_RELEASE_OPT_LEVEL: ${{ matrix.tauri-args == '--target x86_64-pc-windows-msvc' && '2' || '3' }}
@@ -279,25 +282,25 @@ jobs:
           VERSION=$(grep '^version = ' oryn-app-tauri/src-tauri/Cargo.toml | sed 's/version = "\(.*\)"/\1/')
           echo "VERSION=$VERSION" >> $GITHUB_ENV
 
-      - name: Upload oryn binary for signing
-        id: upload-unsigned-artifact
-        if: matrix.tauri-args == '--target x86_64-pc-windows-msvc'
-        uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-oryn
-          path: ./oryn-app-tauri/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/oryn_${{ env.VERSION }}_x64-setup.exe
+      # - name: Upload oryn binary for signing
+      #   id: upload-unsigned-artifact
+      #   if: matrix.tauri-args == '--target x86_64-pc-windows-msvc'
+      #   uses: actions/upload-artifact@v4
+      #   with:
+      #     name: unsigned-oryn
+      #     path: ./oryn-app-tauri/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/oryn_${{ env.VERSION }}_x64-setup.exe
 
-      - name: Sign artifact
-        if: matrix.tauri-args == '--target x86_64-pc-windows-msvc'
-        uses: signpath/github-action-submit-signing-request@v1
-        with:
-          api-token: "${{ secrets.SIGNPATH_API_TOKEN }}"
-          organization-id: "9cd36272-53da-46a4-9d5c-a0870243ba97"
-          project-slug: "oryn"
-          signing-policy-slug: "test-signing"
-          github-artifact-id: "${{ steps.upload-unsigned-artifact.outputs.artifact-id }}"
-          wait-for-completion: true
-          output-artifact-directory: "./oryn-app-tauri/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/oryn_${{ env.VERSION }}_x64-setup.exe"
+      # - name: Sign artifact
+      #   if: matrix.tauri-args == '--target x86_64-pc-windows-msvc'
+      #   uses: signpath/github-action-submit-signing-request@v1
+      #   with:
+      #     api-token: "${{ secrets.SIGNPATH_API_TOKEN }}"
+      #     organization-id: "9cd36272-53da-46a4-9d5c-a0870243ba97"
+      #     project-slug: "oryn"
+      #     signing-policy-slug: "test-signing"
+      #     github-artifact-id: "${{ steps.upload-unsigned-artifact.outputs.artifact-id }}"
+      #     wait-for-completion: true
+      #     output-artifact-directory: "./oryn-app-tauri/src-tauri/target/x86_64-pc-windows-msvc/release/bundle/nsis/oryn_${{ env.VERSION }}_x64-setup.exe"
 
       - name: Upload Assets to CrabNebula Cloud
         uses: crabnebula-dev/cloud-release@v0.2.6

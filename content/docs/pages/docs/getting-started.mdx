@@ -1,4 +1,5 @@
 import MotionDiv from '../../components/motion-div'
+import { Tabs, Tab } from 'nextra/components'
 
 # getting started
 
@@ -8,14 +9,29 @@ oryn offers multiple installation methods depending on user needs and technical 
 
 for non technical users or those who want to get started quickly, we recommend getting the [desktop app here](https://oryn.app/onboarding).
 
-quickly start the CLI on MacOS with:
-```bash copy
-brew tap oryn-ai/oryn https://github.com/Harikeshav-R/Oryn
-brew install oryn
-oryn
-```
+<Tabs items={['macos', 'linux', 'windows']}>
+  <Tab>
+    ```bash copy
+    brew tap oryn-ai/oryn https://github.com/Harikeshav-R/Oryn
+    brew install oryn
+    oryn
+    ```
+  </Tab>
+  <Tab>
+   ```bash
+    brew install oryn
+    oryn
+   ```
+  </Tab>
+  <Tab>
+    ```powershell copy
+    # run as administrator
+    irm https://raw.githubusercontent.com/oryn-ai/oryn/main/install.ps1 | iex
+    ```
+  </Tab>
+</Tabs>
 
-then 
+then open the simple timeline UI:
 
 ```bash copy
 git clone https://github.com/Harikeshav-R/Oryn
@@ -23,7 +39,6 @@ open oryn-server/examples/timeline_ui_simple/index.html # or open manually in yo
 ```
 
 this will open a rewind.ai alike timeline powered by a single html file :) that you can tweak around!
-
 
 </MotionDiv>
 
