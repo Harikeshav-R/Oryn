@@ -3,6 +3,7 @@ use oryn_audio::stt::stt;
 use oryn_audio::vad_engine::{SileroVad, VadEngine};
 use oryn_audio::whisper::WhisperModel;
 use oryn_audio::{AudioInput, AudioTranscriptionEngine};
+use oryn_core::Language;
 use std::path::PathBuf;
 use std::sync::Arc;
 use strsim::levenshtein;
@@ -94,6 +95,7 @@ async fn main() {
                 None,
                 &output_path,
                 true,
+                vec![Language::English],
             )
             .await
             .unwrap();

@@ -4,7 +4,7 @@ import { localDataDir, join } from "@tauri-apps/api/path";
 import { platform } from "@tauri-apps/plugin-os";
 import { Pipe } from "./use-pipes";
 import posthog from "posthog-js";
-import {Language} from "@/lib/language";
+import { Language } from "@/lib/language";
 
 export type VadSensitivity = "low" | "medium" | "high";
 export type EmbeddedLLMConfig = {
@@ -43,6 +43,7 @@ export interface Settings {
   embeddedLLM: EmbeddedLLMConfig;
   languages: Language[];
   enableBeta: boolean;
+  showOrynShortcut: string;
 }
 
 const defaultSettings: Settings = {
@@ -85,6 +86,7 @@ const defaultSettings: Settings = {
     port: 11438,
   },
   enableBeta: false,
+  showOrynShortcut: "Super+Alt+S",
 };
 
 let store: Awaited<ReturnType<typeof createStore>> | null = null;
@@ -186,24 +188,51 @@ export function useSettings() {
         };
 
         const savedLanguages =
-            (await store!.get<Language[]>("languages")) || [];
+          (await store!.get<Language[]>("languages")) || [];
 
         const currentPlatform = await platform();
+        const ignoredWindowsInAllOS = [
+          "bit",
+          "VPN",
+          "Trash",
+          "Private",
+          "Incognito",
+          "Wallpaper",
+          "Settings",
+          "Keepass",
+          "Recorder",
+          "Vaults",
+          "OBS Studio",
+        ];
         const defaultIgnoredWindows =
-          currentPlatform === "macos" // TODO: windows and linux
+          currentPlatform === "macos"
             ? [
-                "bit",
-                ".env",
-                "Item-0",
-                "App Icon Window",
-                "Battery",
-                "Shortcuts",
-                "WiFi",
-                "BentoBox",
-                "Clock",
-                "Dock",
-                "DeepL",
-              ]
+              ...ignoredWindowsInAllOS,
+              ".env",
+              "Item-0",
+              "App Icon Window",
+              "Battery",
+              "Shortcuts",
+              "WiFi",
+              "BentoBox",
+              "Clock",
+              "Dock",
+              "DeepL",
+            ]
+            : currentPlatform === "windows" 
+            ? [
+              ...ignoredWindowsInAllOS,
+              "Nvidia",
+              "Control Panel",
+              "System Properties",
+            ]
+            : currentPlatform === "linux"
+            ? [
+              ...ignoredWindowsInAllOS,
+              "Info center",
+              "Discover",
+              "Parted",
+            ]
             : [];
 
         const savedIgnoredWindows = await store!.get<string[]>(
@@ -214,7 +243,11 @@ export function useSettings() {
             ? savedIgnoredWindows
             : defaultIgnoredWindows;
 
-        const savedEnableBeta = (await store!.get<boolean>("enableBeta")) || false;
+        const savedEnableBeta =
+          (await store!.get<boolean>("enableBeta")) || false;
+
+        const savedShowOrynShortcut =
+          (await store!.get<string>("showOrynShortcut")) || "Super+Alt+S";
 
         setSettings({
           openaiApiKey: savedKey,
@@ -246,6 +279,7 @@ export function useSettings() {
           embeddedLLM: savedEmbeddedLLM,
           languages: savedLanguages,
           enableBeta: savedEnableBeta,
+          showOrynShortcut: savedShowOrynShortcut,
         });
       } catch (error) {
         console.error("failed to load settings:", error);

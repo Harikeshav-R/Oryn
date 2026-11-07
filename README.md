@@ -1,4 +1,4 @@
-English | [简体中文](README-zh_CN.md)
+English | [简体中文](README-zh_CN.md) | [日本語](README-ja_JP.md)
 
 <p align="center">
    <a href ="https://oryn.app">
@@ -55,36 +55,34 @@ English | [简体中文](README-zh_CN.md)
 
 ---
 
-*Latest News* 🔥
+*news* 🔥
 - [2026/10] oryn has been backed by [Founders, Inc](https://f.inc/)
 - [2026/10] oryn can now be used in China without VPN, and supports Chinese OCR
 - [2026/09] [oryn is number 1 github trending repo & on hackernews!](https://x.com/Harikeshav-R/status/1840859691754344483)
 - [2026/09] 150 users run oryn 24/7!
-- [2026/09] Released our [documentation](https://docs.oryn.app/)
-- [2026/08] Anyone can now [create, share, install pipes](https://docs.oryn.app/docs/plugins) (plugins) from the app interface based on a github repo/dir
-- [2026/08] We're running bounties! Contribute to oryn & make money, [check issues](https://github.com/Harikeshav-R/Oryn/issues)
-- [2026/08] We released Apple & Windows Native OCR.
-- [2026/07] 🎁 Oryn won Friends (the AI necklace) hackathon at AGI House (integrations soon)
-- [2026/07] **We just launched the desktop app! [Download now!](https://oryn.app)**
+- [2026/09] released our [documentation](https://docs.oryn.app/)
+- [2026/08] anyone can now [create, share, install pipes](https://docs.oryn.app/docs/plugins) (plugins) from the app interface based on a github repo/dir
+- [2026/08] we're running bounties! contribute to oryn & make money, [check issues](https://github.com/Harikeshav-R/Oryn/issues)
+- [2026/08] we released Apple & Windows Native OCR.
+- [2026/07] 🎁 oryn won Friends (the AI necklace) hackathon at AGI House (integrations soon)
+- [2026/07] **we just launched the desktop app! [Download now!](https://oryn.app)**
 
 ---
 
-# 24/7 Screen & Audio Capture
+# 24/7 local AI screen & audio capture
 
-Library to build personalized AI powered by what you've seen, said, or heard. Works with Ollama. Alternative to Rewind.ai. Open. Secure. You own your data. Rust.  
-We are shipping daily, make suggestions, post bugs, [give feedback](mailto:louis@oryn.app?subject=Oryn%20Feedback&body=I'd%20like%20to%20use%20Oryn%20for%20...%0D%0A%0D%0AI%20cannot%20because%20of%20...%0D%0A%0D%0AWe%20can%20also%20have%20a%20call,%20book%20at%20https://cal.com/Harikeshav-R/oryn).
+library to build personalized AI powered by what you've seen, said, or heard. works with Ollama. alternative to Rewind.ai. open. secure. you own your data. rust.  
+we are shipping daily, make suggestions, post bugs, [give feedback](mailto:louis@oryn.app?subject=Oryn%20Feedback&body=I'd%20like%20to%20use%20Oryn%20for%20...%0D%0A%0D%0AI%20cannot%20because%20of%20...%0D%0A%0D%0AWe%20can%20also%20have%20a%20call,%20book%20at%20https://cal.com/Harikeshav-R/oryn).
 
 ![diagram](./content/diagram2.png)
 
-# Why?
+# why?
 
-Building a reliable stream of audio and screenshot data, where a user simply clicks a button and the script runs in the background 24/7, collecting and extracting data from screen and audio input/output, can be frustrating. 
+AI is dumb and always will be without the context of your activity or the activity of others in your environment.
 
-There are numerous use cases that can be built on top of this layer. To simplify life for other developers, we decided to solve this non-trivial problem. It's still in its early stages, but it works end-to-end. We're working on this full-time and would love to hear your feedback and suggestions.
+## get started
 
-## Get started
-
-There are multiple ways to install oryn:
+there are multiple ways to install oryn:
 - as a CLI for technical users
 - as a [paid desktop app](https://oryn.app/onboarding) with 1 year updates, priority support, and priority features
 - as a free forever desktop app (but you need to build it yourself). We're 100% OSS.
@@ -107,9 +105,9 @@ oryn has a plugin system called "pipe" which lets you run code in a sandboxed en
 ![GitHub Star History (10)](https://github.com/user-attachments/assets/5d5c9672-d2d3-4e4c-8734-a7e0c2fee246)
 
 
-## Contributing
+## contributing
 
-Contributions are welcome! If you'd like to contribute, please read [CONTRIBUTING.md](CONTRIBUTING.md).
+contributions are welcome! if you'd like to contribute, please read [CONTRIBUTING.md](CONTRIBUTING.md).
 
    <a href="https://console.algora.io/org/oryn-ai/bounties?status=completed">
        <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fconsole.algora.io%2Fapi%2Fshields%2Foryn-ai%2Fbounties%3Fstatus%3Dcompleted" alt="Rewarded Bounties">
