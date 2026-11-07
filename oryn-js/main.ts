@@ -99,10 +99,10 @@ export interface PaginationInfo {
 /**
  * Structure of the response from a Oryn query.
  */
-export interface OrynResponse {
-  data: ContentItem[];
-  pagination: PaginationInfo;
-}
+  export interface OrynResponse {
+    data: ContentItem[];
+    pagination: PaginationInfo;
+  }
 
 /**
  * Parsed config
