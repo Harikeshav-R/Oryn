@@ -4,4 +4,9 @@ export PULSE_SERVER=unix:${XDG_RUNTIME_DIR}/pulse/native
 ./target/release/oryn --debug > oryn_output.log 2>&1 &
 ORYN_PID=$!
 echo $ORYN_PID > oryn.pid
-sleep 60
+# Check resource usage every 10 seconds, for 1 minute
+for i in {1..6}
+do
+   sleep 10
+   ps -p $ORYN_PID -o %cpu,%mem,cmd
+done

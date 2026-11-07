@@ -131,7 +131,7 @@ async fn main() -> anyhow::Result<()> {
             error!("oryn PATH check failed: {}", e);
             error!("please ensure oryn is installed correctly and is in your PATH");
             h.capture_error("please ensure oryn is installed correctly and is in your PATH");
-            return Err(e.into());
+            // do not crash
         }
     }
 
@@ -185,6 +185,13 @@ async fn main() -> anyhow::Result<()> {
                 SileroVad::new().await.unwrap();
 
                 // Check if FFmpeg is working properly
+                if let Some(ffmpeg_path) = find_ffmpeg_path() {
+                    println!("ffmpeg found at: {:?}", ffmpeg_path);
+                } else {
+                    eprintln!("failed to find or install ffmpeg.");
+                    return Err(anyhow::anyhow!("ffmpeg installation failed"));
+                }
+
                 match check_ffmpeg().await {
                     Ok(_) => info!("FFmpeg is working properly"),
                     Err(e) => {
@@ -196,7 +203,6 @@ async fn main() -> anyhow::Result<()> {
                 }
 
                 info!("oryn setup complete");
-                // TODO: ffmpeg sidecar thing here
                 return Ok(());
             }
         }
@@ -321,7 +327,8 @@ async fn main() -> anyhow::Result<()> {
         cli.monitor_id.clone()
     };
 
-    let languages = cli.language.clone();
+    let languages = cli.unique_languages().unwrap();
+    let languages_clone = languages.clone();
 
     let ocr_engine_clone = cli.ocr_engine.clone();
     let vad_engine = cli.vad_engine.clone();
@@ -535,7 +542,7 @@ async fn main() -> anyhow::Result<()> {
         println!("│ {:<19} │ {:<34} │", "", "all languages");
     } else {
         let total_languages = cli.language.len();
-        for (_, language) in cli.language.iter().enumerate().take(MAX_ITEMS_TO_DISPLAY) {
+        for (_, language) in languages_clone.iter().enumerate().take(MAX_ITEMS_TO_DISPLAY) {
             let language_str = format!("id: {}", language);
             let formatted_language = format_cell(&language_str, VALUE_WIDTH);
             println!("│ {:<19} │ {:<34} │", "", formatted_language);
