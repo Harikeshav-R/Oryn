@@ -1,35 +1,50 @@
+import { StreamTimeSeriesResponse } from "@/app/timeline/page";
 import { useMemo } from "react";
 
 interface TimeBlock {
   appName: string;
+  windowName: string;
   startTime: Date;
   endTime: Date;
   color: string;
 }
 
 interface TimelineBlocksProps {
-  frames: any[]; // Replace with your StreamTimeSeriesResponse type
-  timeRange: { start: Date; end: Date };
+  frames: StreamTimeSeriesResponse[];
+  timeRange: {
+    start: Date;
+    end: Date;
+    visibleStart?: Date;
+    visibleEnd?: Date;
+  };
 }
 
 export function TimelineBlocks({ frames, timeRange }: TimelineBlocksProps) {
-  // Move helper functions inside component
+  // Cache colors to avoid recalculating
+  const colorCache = useMemo(() => new Map<string, string>(), []);
+
   const getAppColor = (appName: string): string => {
+    const cached = colorCache.get(appName);
+    if (cached) return cached;
+
     let hash = 0;
     for (let i = 0; i < appName.length; i++) {
       hash = appName.charCodeAt(i) + ((hash << 5) - hash);
     }
     const hue = Math.abs(hash) % 360;
-    return `hsl(${hue}, 70%, 50%)`;
+    const color = `hsl(${hue}, 70%, 50%)`;
+    colorCache.set(appName, color);
+    return color;
   };
 
-  // Memoize the heavy calculation
+  // Calculate blocks without sampling
   const blocks = useMemo(() => {
     if (frames.length === 0) return [];
 
     const blocks: TimeBlock[] = [];
     let currentBlock: TimeBlock | null = null;
 
+    // Sort frames by timestamp first
     const sortedFrames = [...frames].sort(
       (a, b) =>
         new Date(a.timestamp).getTime() - new Date(b.timestamp).getTime()
@@ -37,24 +52,26 @@ export function TimelineBlocks({ frames, timeRange }: TimelineBlocksProps) {
 
     sortedFrames.forEach((frame) => {
       const timestamp = new Date(frame.timestamp);
-      const appName = frame.devices[0].metadata.app_name;
+      // Ensure we have devices data
+      if (!frame.devices?.[0]?.metadata?.app_name) return;
 
-      if (timestamp < timeRange.start || timestamp > timeRange.end) {
-        return;
-      }
+      const appName = frame.devices[0].metadata.app_name;
+      const windowName = frame.devices[0].metadata.window_name;
+      if (timestamp < timeRange.start || timestamp > timeRange.end) return;
 
       if (!currentBlock) {
         currentBlock = {
           appName,
+          windowName,
           startTime: timestamp,
           endTime: timestamp,
           color: getAppColor(appName),
         };
       } else if (currentBlock.appName !== appName) {
-        currentBlock.endTime = timestamp;
         blocks.push(currentBlock);
         currentBlock = {
           appName,
+          windowName,
           startTime: timestamp,
           endTime: timestamp,
           color: getAppColor(appName),
@@ -64,40 +81,49 @@ export function TimelineBlocks({ frames, timeRange }: TimelineBlocksProps) {
       }
     });
 
-    if (currentBlock) {
-      blocks.push(currentBlock);
-    }
-
+    if (currentBlock) blocks.push(currentBlock);
     return blocks;
-  }, [frames, timeRange]);
+  }, [frames, timeRange, getAppColor]);
+
+  // Debug output
+  console.log("timeline blocks:", blocks);
 
   return (
-    <>
+    <div className="absolute inset-0 flex flex-col">
       {blocks.map((block, index) => {
-        const totalMs = timeRange.end.getTime() - timeRange.start.getTime();
-        const blockStart =
-          ((block.startTime.getTime() - timeRange.start.getTime()) / totalMs) *
-          100;
-        const blockWidth =
-          ((block.endTime.getTime() - block.startTime.getTime()) / totalMs) *
-          100;
+        // Calculate position relative to visible range instead of 24-hour scale
+        const visibleStartTime = timeRange.visibleStart || timeRange.start;
+        const visibleEndTime = timeRange.visibleEnd || timeRange.end;
+        const visibleRangeMs =
+          visibleEndTime.getTime() - visibleStartTime.getTime();
+
+        const blockStartMs =
+          block.startTime.getTime() - visibleStartTime.getTime();
+        const blockDurationMs =
+          block.endTime.getTime() - block.startTime.getTime();
+
+        // Calculate percentages based on visible range
+        const blockStart = (blockStartMs / visibleRangeMs) * 100;
+        const blockWidth = (blockDurationMs / visibleRangeMs) * 100;
+
+        if (blockWidth < 0.01) return null; // Skip tiny blocks
 
         return (
           <div
-            key={index}
-            className="absolute top-0 h-full"
+            key={`${block.appName}-${index}`}
+            className="absolute top-0 bottom-0 opacity-50 hover:opacity-80 transition-opacity z-10"
             style={{
-              left: `${Math.max(0, Math.min(100, blockStart))}%`,
-              width: `${Math.max(0, Math.min(100 - blockStart, blockWidth))}%`,
+              left: `${blockStart}%`,
+              width: `${blockWidth}%`,
               backgroundColor: block.color,
-              transition: "all 0.1s ease-in-out",
+              willChange: "transform",
             }}
-            title={`${
-              block.appName
+            title={`${block.appName}\n${
+              block.windowName
             }\n${block.startTime.toLocaleTimeString()} - ${block.endTime.toLocaleTimeString()}`}
           />
         );
       })}
-    </>
+    </div>
   );
 }
