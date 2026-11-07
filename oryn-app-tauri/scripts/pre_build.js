@@ -3,10 +3,7 @@ import fs from 'fs/promises'
 import os from 'os'
 import path from 'path'
 
-const isDevMode = process.env.ORYN_APP_DEV === 'true' ||
-	process.argv.includes('--dev') ||
-	process.env.CARGO_PROFILE_DEV_DEBUG === 'true' ||
-	false;
+const isDevMode = process.env.ORYN_APP_DEV === 'true' || false;
 
 const originalCWD = process.cwd()
 // Change CWD to src-tauri
@@ -19,7 +16,6 @@ const platform = {
 const cwd = process.cwd()
 console.log('cwd', cwd)
 
-const mkdirp = async (dir) => await fs.mkdir(dir, { recursive: true });
 
 const config = {
 	ffmpegRealname: 'ffmpeg',
@@ -50,8 +46,8 @@ const config = {
 		],
 	},
 	macos: {
-		ffmpegName: 'ffmpeg-7.0-macOS-default',
-		ffmpegUrl: 'https://master.dl.sourceforge.net/project/avbuild/macOS/ffmpeg-7.0-macOS-default.tar.xz?viasf=1',
+		ffmpegName: 'ffmpeg-7.1',
+		ffmpegUrl: 'https://evermeet.cx/ffmpeg/ffmpeg-7.1.7z',
 	},
 }
 
@@ -343,25 +339,6 @@ if (platform == 'windows') {
 
 	// Setup vcpkg packages with environment variables set inline
 	await $`SystemDrive=${process.env.SYSTEMDRIVE} SystemRoot=${process.env.SYSTEMROOT} windir=${process.env.WINDIR} C:\\vcpkg\\vcpkg.exe install ${config.windows.vcpkgPackages}`.quiet()
-
-	// Clean up unnecessary files
-	const cleanupPaths = [
-		'ffmpeg/doc',
-		'ffmpeg/presets',
-		'ffmpeg/licenses',
-		path.join(onnxRuntimeName, 'docs'),
-		path.join(onnxRuntimeName, 'examples'),
-		path.join(onnxRuntimeName, 'LICENSE'),
-	];
-
-	for (const cleanupPath of cleanupPaths) {
-		try {
-			await fs.rm(cleanupPath, { recursive: true, force: true });
-			console.log(`cleaned up ${cleanupPath}`);
-		} catch (error) {
-			console.warn(`failed to clean up ${cleanupPath}:`, error.message);
-		}
-	}
 }
 
 async function getMostRecentBinaryPath(targetArch, paths) {
@@ -393,43 +370,11 @@ if (platform == 'macos') {
 
 	const architectures = ['arm64', 'x86_64'];
 
-	// Near the top of the file, add target detection
-	const getTargetArchs = () => {
-		// Check Cargo target
-		const cargoTarget = process.env.CARGO_BUILD_TARGET;
-		if (cargoTarget) {
-			if (cargoTarget.includes('aarch64')) return ['arm64'];
-			if (cargoTarget.includes('x86_64')) return ['x86_64'];
-		}
-
-		// Check if we're doing a universal build
-		const isUniversal = process.env.CARGO_BUILD_TARGET === undefined &&
-			process.platform === 'darwin';
-		if (isUniversal) return ['arm64', 'x86_64'];
-
-		// Default to host architecture
-		const hostArch = process.arch === 'arm64' ? 'arm64' : 'x86_64';
-		console.log(`defaulting to host architecture: ${hostArch}`);
-		return [hostArch];
-	};
-
-	const targetArchs = getTargetArchs();
-	console.log('building for architectures:', targetArchs);
-
-	await mkdirp(path.join(cwd, '..', 'Frameworks'));
-
 	for (const arch of architectures) {
-		if (!targetArchs.includes(arch)) {
-			console.log(`skipping ${arch} (not in target architectures)`);
-			continue;
-		}
-
 		if (process.env['SKIP_ORYN_SETUP']) {
-			console.log(`skipping ${arch} setup (SKIP_ORYN_SETUP=true)`);
-			continue;
+			break;
 		}
-
-		console.log(`setting up oryn bin for ${arch}...`);
+		console.log(`Setting up oryn bin for ${arch}...`);
 
 		if (arch === 'arm64') {
 			const paths = [
@@ -446,64 +391,19 @@ if (platform == 'macos') {
 			}
 
 			try {
-				if (await fs.exists('oryn-aarch64-apple-darwin')) {
-					// Get existing rpaths
-					const otoolOutput = await $`otool -l ./oryn-aarch64-apple-darwin`.catch(() => ({ stdout: '' }));
-					const rpathRegex = /LC_RPATH.*?\n.*?path\s+(.*?)\s/gs;
-					const existingRpaths = [];
-					let match;
-					const outputStr = String(otoolOutput);
-
-					while ((match = rpathRegex.exec(outputStr)) !== null) {
-						existingRpaths.push(match[1]);
-					}
-
-					console.log('existing rpaths:', existingRpaths);
-
-					// Remove existing rpaths
-					for (const rpath of existingRpaths) {
-						await $`install_name_tool -delete_rpath "${rpath}" ./oryn-aarch64-apple-darwin`.catch(() => {
-							console.log(`note: couldn't delete rpath ${rpath}`);
-						});
-					}
-
-					// Add the rpaths we need
-					const rpathsToAdd = [
-						'@executable_path/../Frameworks',
-						'@loader_path/../Frameworks',
-						'@rpath/../Frameworks',
-						'@executable_path/oryn-vision/lib',
-						'@rpath/oryn-vision/lib'
-					];
-
-					for (const rpath of rpathsToAdd) {
-						await $`install_name_tool -add_rpath "${rpath}" ./oryn-aarch64-apple-darwin`.catch(() => {
-							console.log(`note: couldn't add rpath ${rpath}`);
-						});
-					}
-
-					// Update the dylib reference
-					await $`install_name_tool -change oryn-vision/lib/liboryn_arm64.dylib @rpath/../Frameworks/liboryn_arm64.dylib ./oryn-aarch64-apple-darwin`;
-
-					// Copy dylib to Frameworks
-					const dylib = 'liboryn_arm64.dylib';
-					const dyLibSrc = path.join(cwd, 'oryn-vision', 'lib', dylib);
-					const dyLibDest = path.join(cwd, '..', 'Frameworks', dylib);
-
-					if (await fs.exists(dyLibSrc)) {
-						await fs.copyFile(dyLibSrc, dyLibDest);
-						console.log(`copied ${dylib} to Frameworks directory`);
-					} else {
-						console.error(`${dylib} not found at ${dyLibSrc}`);
-					}
-
-					console.log('verifying final configuration:');
-					await $`otool -L ./oryn-aarch64-apple-darwin`;
-					await $`otool -l ./oryn-aarch64-apple-darwin | grep -A2 LC_RPATH`;
+				// if the binary exists, hard code the fucking dylib
+				if (await fs.exists('oryn-aarch64-apple-darwin') && !isDevMode) {
+					await $`install_name_tool -change oryn-vision/lib/liboryn_arm64.dylib @rpath/../Frameworks/liboryn_arm64.dylib ./oryn-aarch64-apple-darwin`
+					await $`install_name_tool -change oryn-vision/lib/liboryn.dylib @rpath/../Frameworks/liboryn.dylib ./oryn-aarch64-apple-darwin`
+					console.log(`hard coded the dylib`);
+				} else if (await fs.exists('oryn-aarch64-apple-darwin') && isDevMode) {
+					await $`install_name_tool -change oryn-vision/lib/liboryn_arm64.dylib @executable_path/../Frameworks/liboryn_arm64.dylib ./oryn-aarch64-apple-darwin`
+					await $`install_name_tool -change oryn-vision/lib/liboryn.dylib @executable_path/../Frameworks/liboryn.dylib ./oryn-aarch64-apple-darwin`
+					await $`install_name_tool -add_rpath @executable_path/../Frameworks ./oryn-aarch64-apple-darwin`
+					console.log(`Updated dylib paths for arm64 in dev mode`);
 				}
 			} catch (error) {
-				console.error('error updating dylib paths:', error);
-				if (error.stack) console.error(error.stack);
+				console.error('Error updating dylib paths:', error);
 			}
 
 
@@ -519,22 +419,21 @@ if (platform == 'macos') {
 			if (mostRecentPath) {
 				await $`cp ${mostRecentPath} oryn-x86_64-apple-darwin`;
 				console.log(`Copied most recent x86_64 oryn binary from ${mostRecentPath}`);
-
-				try {
-					// hard code the dylib
-					if (await fs.exists('oryn-x86_64-apple-darwin') && !isDevMode) {
-						await $`install_name_tool -change oryn-vision/lib/liboryn_x86_64.dylib @rpath/../Frameworks/liboryn_x86_64.dylib ./oryn-x86_64-apple-darwin`;
-						await $`install_name_tool -change oryn-vision/lib/liboryn.dylib @rpath/../Frameworks/liboryn.dylib ./oryn-x86_64-apple-darwin`;
-						console.log(`hard coded the dylib`);
-					}
-					console.log('oryn for x86_64 set up successfully.');
-				} catch (error) {
-					console.error('Error updating dylib paths:', error);
-				}
 			} else {
-				console.log("no x86_64 binary found - skipping x86_64 setup");
-				// Don't print "set up successfully" if we didn't actually set anything up
+				console.error("No suitable x86_64 oryn binary found");
 			}
+
+			try {
+				// hard code the dylib
+				if (await fs.exists('oryn-x86_64-apple-darwin') && !isDevMode) {
+					await $`install_name_tool -change oryn-vision/lib/liboryn_x86_64.dylib @rpath/../Frameworks/liboryn_x86_64.dylib ./oryn-x86_64-apple-darwin`
+					await $`install_name_tool -change oryn-vision/lib/liboryn.dylib @rpath/../Frameworks/liboryn.dylib ./oryn-x86_64-apple-darwin`
+					console.log(`hard coded the dylib`);
+				}
+			} catch (error) {
+				console.error('Error updating dylib paths:', error);
+			}
+
 		}
 
 		console.log(`oryn for ${arch} set up successfully.`);
@@ -543,10 +442,10 @@ if (platform == 'macos') {
 
 	// Setup FFMPEG
 	if (!(await fs.exists(config.ffmpegRealname))) {
-		await $`wget --no-config -nc ${config.macos.ffmpegUrl} -O ${config.macos.ffmpegName}.tar.xz`
-		await $`tar xf ${config.macos.ffmpegName}.tar.xz`
+		await $`wget --no-config -nc ${config.macos.ffmpegUrl} -O ${config.macos.ffmpegName}.7z`
+		await $`7z e ${config.macos.ffmpegName}.7z -o ./${config.macos.ffmpegName}`
 		await $`mv ${config.macos.ffmpegName} ${config.ffmpegRealname}`
-		await $`rm ${config.macos.ffmpegName}.tar.xz`
+		await $`rm ${config.macos.ffmpegName}.7z`
 	} else {
 		console.log('FFMPEG already exists');
 	}
@@ -561,6 +460,7 @@ if (platform == 'macos') {
 	await fs.copyFile(ffmpegSrc, path.join(cwd, 'ffmpeg-aarch64-apple-darwin'));
 
 	console.log('Moved and renamed ffmpeg binary for externalBin');
+
 }
 
 
@@ -623,46 +523,11 @@ async function installOllamaSidecar() {
 		throw new Error('Unsupported platform');
 	}
 
+
 	if ((platform === 'macos' && await fs.exists(path.join(ollamaDir, "ollama-aarch64-apple-darwin"))
 		&& await fs.exists(path.join(ollamaDir, "ollama-x86_64-apple-darwin"))) ||
 		(platform !== 'macos' && await fs.exists(path.join(ollamaDir, ollamaExe)))) {
 		console.log('ollama sidecar already exists. skipping installation.');
-
-		// Remove older library versions to save storage
-		const libDir = path.join(ollamaDir, 'lib', 'ollama');
-		const oldLibs = [
-			'cublas64_11.dll',
-			'cublasLt64_11.dll',
-			'cudart64_110.dll',
-			'ggml_cuda_v11.dll',
-			'rocblas',
-			'rocblas.dll',
-			'ggml_rocm.dll'
-		];
-
-		for (const lib of oldLibs) {
-			try {
-				const libPath = path.join(libDir, lib);
-				const stat = await fs.stat(libPath);
-				if (stat.isDirectory()) {
-					await fs.rm(libPath, { recursive: true, force: true });
-				} else {
-					await fs.unlink(libPath);
-				}
-				console.log(`removed old library: ${lib}`);
-			} catch (error) {
-				console.warn(`failed to remove ${lib}:`, error.message);
-			}
-		}
-
-		return;
-	}
-
-	// For our self-hosted runners
-	if (platform === 'windows' && await fs.exists('C:\\ollama\\')) {
-		console.log('ollama sidecar already exists. skipping installation.');
-		await fs.cp('C:\\ollama\\', ollamaDir, { recursive: true });
-		await fs.rename(path.join(ollamaDir, 'ollama.exe'), path.join(ollamaDir, ollamaExe));
 		return;
 	}
 
@@ -761,5 +626,3 @@ if (action?.includes('--build' || action.includes('--dev'))) {
 	await $`bun install`
 	await $`bunx tauri ${action.includes('--dev') ? 'dev' : 'build'}`
 }
-
-
