@@ -47,11 +47,15 @@ this section guides you through submitting an enhancement suggestion for oryn, i
 
 ### rust styleguide
 
-all rust code must adhere to [rust style guide](https://github.com/rust-lang/style-team/blob/master/guide/guide.md).
+all rust code must adhere to [rust style guide](https://github.com/rust-lang/rust/tree/4f2f477fded0a47b21ed3f6aeddeafa5db8bf518/src/doc/style-guide/src).
 
 we follow [this](https://doc.rust-lang.org/cargo/guide/project-layout.html) folder structure.
 
 ## additional notes
+
+### try to keep files small (under 600 lines of code)
+
+AI is quite bad when files are big, we should try to keep small so we move faster (also it's nice for humans too 🤓)
 
 ### ai system prompt
 
