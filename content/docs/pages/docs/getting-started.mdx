@@ -9,7 +9,7 @@ oryn offers multiple installation methods depending on user needs and technical 
 for non technical users or those who want to get started quickly, we recommend getting the [desktop app here](https://oryn.app/onboarding).
 
 quickly start the CLI on MacOS with:
-```bash
+```bash copy
 brew tap oryn-ai/oryn https://github.com/Harikeshav-R/Oryn
 brew install oryn
 oryn
@@ -17,7 +17,7 @@ oryn
 
 then 
 
-```bash
+```bash copy
 open oryn-server/examples/timeline_ui/index.html # or open manually in your browser
 ```
 
@@ -66,36 +66,36 @@ for users preferring full control or customization, building the app manually fr
 ### **option 1: build from source (for advanced users)**
 
 1. start by installing rust and all necessary dependencies:
-   ```bash
+   ```bash copy
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
    brew install pkg-config ffmpeg jq cmake wget
    ```
 
 2. install bun cli (required for building):
-   ```bash
+   ```bash copy
    curl -fsSL https://bun.sh/install | bash
    ```
 
 3. clone the oryn repository:
-   ```bash
+   ```bash copy
    git clone https://github.com/Harikeshav-R/Oryn
    cd oryn
    ```
 
 4. build the project with:
-   ```bash
+   ```bash copy
    cargo build --release --features metal
    ```
 
 5. finally, run oryn:
-   ```bash
+   ```bash copy
    ./target/release/oryn
    ```
 
 
 add this to your vscode settings in the root of the project `.vscode/settings.json`:
 
-```json
+```json copy
 {
    "rust-analyzer.cargo.features": [
       "metal",
@@ -116,7 +116,7 @@ add this to your vscode settings in the root of the project `.vscode/settings.js
 }
 ```
 
-```bash
+```bash copy
 cd oryn-app-tauri
 bun install
 bun scripts/pre_build.js # <- this is important to copy the CLI into the app
@@ -131,18 +131,18 @@ bun tauri build
 ### **option 2: homebrew installation (installs only CLI)**
 
 1. to install oryn using homebrew, simply execute the following commands:
-   ```bash
+   ```bash copy
    brew tap oryn-ai/oryn https://github.com/Harikeshav-R/Oryn
    brew install oryn
    ```
 
 2. once installed, run oryn with the following:
-   ```bash
+   ```bash copy
    oryn
    ```
 
 3. optional flags:
-   ```bash
+   ```bash copy
    oryn -h
    ```
 
@@ -165,7 +165,7 @@ If this does not work for you, please [open an issue](https://github.com/Harikes
 
 Install 7zip: https://www.7-zip.org/download.html
 
-```batch
+```batch copy
 choco install pkgconfiglite bun
 winget install -e --id GnuWin32.UnZip
 winget install -e --id Rustlang.Rustup
@@ -201,31 +201,31 @@ bun tauri build
 ### **option 1: build from source**
 
 1. install dependencies with the following commands:
-   ```bash
+   ```bash copy
    sudo apt-get install -y ffmpeg tesseract-ocr cmake libavformat-dev libavfilter-dev libavdevice-dev libtesseract-dev libxdo-dev
    curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
    ```
 
 2. install bun cli (required for building):
-   ```bash
+   ```bash copy
    curl -fsSL https://bun.sh/install | bash
    ```
 
 3. clone the repository and build the application:
-   ```bash
+   ```bash copy
    git clone https://github.com/Harikeshav-R/Oryn
    cd oryn
    cargo build --release
    ```
 
 4. to run the application, use:
-   ```bash
+   ```bash copy
    ./target/release/oryn
    ```
 
 5. to build the desktop app:
 
-```bash
+```bash copy
 cd oryn-app-tauri
 bun install
 bun scripts/pre_build.js # <- this is important to copy the CLI into the app
@@ -241,19 +241,19 @@ bun tauri build
 oryn can be easily installed on nix-based systems. follow the instructions below:
 
 1. run in a nix shell:
-   ```bash
+   ```bash copy
    nix-shell -p oryn
    ```
 
 2. or add it to your system packages:
-   ```nix
+   ```nix copy
    environment.systemPackages = with pkgs; [
      oryn
    ];
    ```
 
 after editing the configuration, rebuild your system using:
-   ```bash
+   ```bash copy
    sudo nixos-rebuild switch
    ```
 
@@ -280,7 +280,7 @@ you can probably remove the updater config in your fork if you don't need it.
 
 - check this [docker setup](https://github.com/sabrehagen/desktop-environment/blob/d273442143260b414c581d7a53be0618ca822bc0/docker/Dockerfile#L409-L421)
 - use 
-```bash
+```bash copy
 export CARGO_PROFILE_RELEASE_LTO=true
 export CARGO_PROFILE_RELEASE_OPT_LEVEL=z
 export CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1
