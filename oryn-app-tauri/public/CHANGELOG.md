@@ -1,5 +1,5 @@
 ### **Fixes:**
-- **Fixed ffmpeg issue on macOS Tauri app:** Resolved a bug causing issues with ffmpeg on macOS Tauri app for smoother functionality.
+- **Fixed UI monitoring accessibility setting:** Resolved issue with UI monitoring accessibility setting for improved user experience.
 
-#### **Full Changelog:** [19498..fb8e2](https://github.com/Harikeshav-R/Oryn/compare/19498..fb8e2)
+#### **Full Changelog:** [648c8..589c8](https://github.com/Harikeshav-R/Oryn/compare/648c8..589c8)
 

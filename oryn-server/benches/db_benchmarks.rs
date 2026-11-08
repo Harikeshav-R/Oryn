@@ -3,7 +3,7 @@
 use criterion::{criterion_group, criterion_main, Criterion};
 use rand::Rng;
 use oryn_audio::AudioDevice;
-use oryn_server::{ContentType, DatabaseManager};
+use oryn_server::{db_types::ContentType, DatabaseManager};
 use oryn_vision::OcrEngine;
 use std::sync::Arc;
 use tokio::runtime::Runtime;
