@@ -1,24 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  transpilePackages: ['@oryn/js'],
+  transpilePackages: ["@oryn/js"],
   webpack: (config, { isServer }) => {
-    if (!isServer) {
-      // don't resolve 'fs' module on the client to prevent this error on build --> Error: Can't resolve 'fs'
-      config.resolve.fallback = {
-        fs: false,
-        net: false,
-        tls: false,
-        child_process: false,
-        "stream": false,
-        "crypto": false,
-        "zlib": false,
-        "http": false,
-        "https": false,
-        "path": false,
-      }
-    }
-    return config
+    config.resolve.alias = {
+      ...config.resolve.alias,
+      "@oryn/js": isServer
+        ? "@oryn/js/dist/node.js"
+        : "@oryn/js/dist/browser.js",
+    };
+    return config;
   },
 };
 
