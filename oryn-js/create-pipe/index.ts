@@ -150,7 +150,7 @@ async function main() {
         "oryn-ai",
         "oryn",
         "main",
-        "pipes/pipe-simple-nextjs",
+        "pipes/obsidian",
         directory
       );
 

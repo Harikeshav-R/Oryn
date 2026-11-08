@@ -89,6 +89,33 @@ const corePipes: CorePipe[] = [
     paid: false,
   },
   {
+    id: "identify-speakers",
+    name: "speaker identification",
+    description:
+      "automatically identify and label different speakers in your recordings using AI voice recognition",
+    url: "https://github.com/Harikeshav-R/Oryn/tree/main/pipes/identify-speakers",
+    credits: 0,
+    paid: false,
+  },
+  {
+    id: "obsidian",
+    name: "obsidian v2",
+    description:
+      "write logs of your day in obsidian with local AI features, customization, and user friendly UI",
+    url: "https://github.com/Harikeshav-R/Oryn/tree/main/pipes/obsidian",
+    credits: 10,
+    paid: true,
+  },
+  {
+    id: "meeting",
+    name: "meeting assistant",
+    description:
+      "organize and summarize your meetings with AI - get transcripts, action items, and key insights, 100% local or using cloud models",
+    url: "https://github.com/Harikeshav-R/Oryn/tree/main/pipes/meeting",
+    credits: 15,
+    paid: true,
+  },
+  {
     id: "pipe-linkedin-ai-assistant",
     name: "linkedin ai assistant (preview)",
     description:
@@ -131,24 +158,6 @@ const corePipes: CorePipe[] = [
     url: "https://github.com/Harikeshav-R/Oryn/tree/main/pipes/pipe-notion-table-logs",
     credits: 0,
     paid: false,
-  },
-  {
-    id: "meeting",
-    name: "meeting assistant",
-    description:
-      "organize and summarize your meetings with AI - get transcripts, action items, and key insights, 100% local or using cloud models",
-    url: "https://github.com/Harikeshav-R/Oryn/tree/main/pipes/meeting",
-    credits: 15,
-    paid: true,
-  },
-  {
-    id: "identify-speakers",
-    name: "speaker identification",
-    description:
-      "automatically identify and label different speakers in your recordings using AI voice recognition",
-    url: "https://github.com/Harikeshav-R/Oryn/tree/main/pipes/identify-speakers",
-    credits: 10,
-    paid: true,
   },
   {
     id: "pipe-simple-nextjs",
@@ -949,14 +958,15 @@ const PipeStore: React.FC = () => {
                 </div>
               </div>
 
-              {selectedPipe.enabled && (
-                <div className="space-y-3 pt-4 border-t">
-                  <PipeConfigForm
-                    pipe={selectedPipe}
-                    onConfigSave={handleConfigSave}
-                  />
-                </div>
-              )}
+              {selectedPipe.enabled &&
+                selectedPipe.config?.fields?.length > 0 && (
+                  <div className="space-y-3 pt-4 border-t">
+                    <PipeConfigForm
+                      pipe={selectedPipe}
+                      onConfigSave={handleConfigSave}
+                    />
+                  </div>
+                )}
             </div>
           </div>
 

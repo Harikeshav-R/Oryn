@@ -24,6 +24,7 @@ import {
   EyeOff,
   Key,
   Terminal,
+  Asterisk,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -68,6 +69,7 @@ import { Separator } from "./ui/separator";
 import { MultiSelect } from "@/components/ui/multi-select";
 import { Alert, AlertDescription, AlertTitle } from "./ui/alert";
 import { useSqlAutocomplete } from "@/lib/hooks/use-sql-autocomplete";
+import { relaunch } from "@tauri-apps/plugin-process";
 
 type PermissionsStatus = {
   screenRecording: string;
@@ -87,6 +89,30 @@ interface MonitorDevice {
   width: number;
   height: number;
 }
+
+const createWindowOptions = (
+  windowItems: { name: string }[],
+  existingPatterns: string[]
+) => {
+  const windowOptions = windowItems
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((item) => ({
+      value: item.name,
+      label: item.name,
+      icon: AppWindowMac,
+    }));
+
+  // Only add custom patterns that aren't already in windowItems
+  const customOptions = existingPatterns
+    .filter((pattern) => !windowItems.some((item) => item.name === pattern))
+    .map((pattern) => ({
+      value: pattern,
+      label: pattern,
+      icon: Asterisk,
+    }));
+
+  return [...windowOptions, ...customOptions];
+};
 
 export function RecordingSettings() {
   const { settings, updateSettings, getDataDir } = useSettings();
@@ -273,14 +299,19 @@ export function RecordingSettings() {
 
       await invoke("kill_all_sreenpipes");
 
+      await new Promise((resolve) => setTimeout(resolve, 1000));
       // Start a new instance with updated settings
       await invoke("spawn_oryn");
+
       await new Promise((resolve) => setTimeout(resolve, 2000));
+      // await relaunch();
 
       toast({
         title: "settings updated successfully",
         description: "oryn has been restarted with new settings.",
       });
+
+      window.location.reload();
     } catch (error) {
       console.error("failed to update settings:", error);
       toast({
@@ -873,16 +904,18 @@ export function RecordingSettings() {
                 </TooltipProvider>
               </Label>
               <MultiSelect
-                options={windowItems.map((item) => ({
-                  value: item.name,
-                  label: item.name,
-                  icon: AppWindowMac,
-                }))}
+                options={createWindowOptions(
+                  windowItems,
+                  settings.ignoredWindows
+                )}
                 defaultValue={settings.ignoredWindows}
                 onValueChange={handleIgnoredWindowsChange}
                 placeholder="add windows to ignore"
                 variant="default"
+                modalPopover={true}
                 animation={2}
+                allowCustomValues={true}
+                validateCustomValue={(value) => value.length >= 2}
               />
             </div>
 
@@ -912,16 +945,18 @@ export function RecordingSettings() {
                 </TooltipProvider>
               </Label>
               <MultiSelect
-                options={windowItems.map((item) => ({
-                  value: item.name,
-                  label: item.name,
-                  icon: AppWindowMac,
-                }))}
+                options={createWindowOptions(
+                  windowItems,
+                  settings.includedWindows
+                )}
                 defaultValue={settings.includedWindows}
                 onValueChange={handleIncludedWindowsChange}
                 placeholder="add window to include"
                 variant="default"
+                modalPopover={true}
                 animation={2}
+                allowCustomValues={true}
+                validateCustomValue={(value) => value.length >= 2}
               />
             </div>
           </div>
@@ -951,9 +986,9 @@ export function RecordingSettings() {
           <div className="flex flex-col space-y-2">
             <Label
               htmlFor="audioTranscriptionModel"
-              className="flex items-center"
+              className="flex items-center space-x-2"
             >
-              <Mic className="pl-2 h-4 w-4" />
+              <Mic className="h-4 w-4" />
               <span>audio transcription model</span>
             </Label>
             <Select
@@ -997,10 +1032,10 @@ export function RecordingSettings() {
               <div className="flex flex-col space-y-2">
                 <Label
                   htmlFor="deepgramApiKey"
-                  className="flex items-center space-x-2"
+                  className="flex items-center gap-2"
                 >
-                  <Key className="pl-2 h-4 w-4" />
-                  api key
+                  <Key className="h-4 w-4" />
+                  <span>api key</span>
                 </Label>
                 <div className="flex-grow relative">
                   <Input
@@ -1081,7 +1116,7 @@ export function RecordingSettings() {
                         <CommandItem
                           key={device.name}
                           value={device.name}
-                          onSelect={handleAudioDeviceChange}
+                          onSelect={() => handleAudioDeviceChange(device.name)}
                         >
                           <div className="flex items-center">
                             <Check
