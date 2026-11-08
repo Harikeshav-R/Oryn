@@ -39,6 +39,7 @@ import { PublishDialog } from "./publish-dialog";
 import { invoke } from "@tauri-apps/api/core";
 import { Progress } from "@/components/ui/progress";
 import supabase from "@/lib/supabase/client";
+import { CreditPurchaseDialog } from "./store/credit-purchase-dialog";
 
 export interface Pipe {
   enabled: boolean;
@@ -60,6 +61,23 @@ interface CorePipe {
 }
 
 const corePipes: CorePipe[] = [
+  {
+    id: "data-table",
+    name: "data table",
+    description: "explore your data in a powerful table view with filtering, sorting, and more",
+    url: "https://github.com/Harikeshav-R/Oryn/tree/main/pipes/data-table",
+    credits: 0,
+    paid: false,
+  },
+  {
+    id: "timeline",
+    name: "timeline",
+    description:
+      "visualize your day with a beautiful AI-powered timeline of your activities, perfect for time tracking and productivity analysis",
+    url: "https://github.com/Harikeshav-R/Oryn/tree/main/pipes/timeline",
+    credits: 20,
+    paid: true,
+  },
   {
     id: "pipe-linkedin-ai-assistant",
     name: "linkedin ai assistant (preview)",
@@ -113,7 +131,7 @@ const corePipes: CorePipe[] = [
     paid: false,
   },
   {
-    id: "pipe-search",
+    id: "search",
     name: "search",
     description:
       "search through your screen recordings and audio transcripts with AI",
@@ -189,6 +207,11 @@ const getFriendlyName = (id: string, corePipes: CorePipe[]): string => {
     .join(" ");
 };
 
+const normalizeId = (id: string): string => {
+  // Remove 'pipe-' prefix if it exists and convert to lowercase
+  return id.replace(/^pipe-/, "").toLowerCase();
+};
+
 const PipeStore: React.FC = () => {
   const [newRepoUrl, setNewRepoUrl] = useState("");
   const [selectedPipe, setSelectedPipe] = useState<Pipe | null>(null);
@@ -197,7 +220,8 @@ const PipeStore: React.FC = () => {
   const [showInstalledOnly, setShowInstalledOnly] = useState(false);
   const { health } = useHealthCheck();
   const { getDataDir } = useSettings();
-  const { user } = useUser();
+  const { user, refreshUser } = useUser();
+  const [showCreditDialog, setShowCreditDialog] = useState(false);
 
   useEffect(() => {
     fetchInstalledPipes();
@@ -325,6 +349,13 @@ const PipeStore: React.FC = () => {
       });
 
       await fetchInstalledPipes();
+
+      const freshPipe = pipes.find(
+        (p) => normalizeId(p.id) === normalizeId(url)
+      );
+      if (freshPipe) {
+        setSelectedPipe(freshPipe);
+      }
     } catch (error) {
       console.error("Failed to download pipe:", error);
       toast({
@@ -367,18 +398,17 @@ const PipeStore: React.FC = () => {
           return;
         }
 
-        // NEW: Check if they already purchased
+        // Check if user already purchased this pipe
         const hasSubscription = await checkExistingSubscription(pipe.id);
         if (!hasSubscription) {
           const userCredits = user.credits?.amount || 0;
-
-          // If not enough credits, redirect to buy more
           if (userCredits < corePipe.credits) {
-            openUrl("https://buy.stripe.com/5kA6p79qefweacg5kJ");
+            // Show the dialog instead of redirecting
+            setShowCreditDialog(true);
             return;
           }
 
-          // If they have enough credits, try to purchase
+          // If enough credits, proceed with purchase
           const purchaseSuccess = await handlePipePurchase(
             pipe,
             corePipe.credits
@@ -437,7 +467,6 @@ const PipeStore: React.FC = () => {
         setSelectedPipe(freshPipe);
       }
 
-
       toast({
         title: `pipe ${endpoint}d`,
       });
@@ -457,15 +486,41 @@ const PipeStore: React.FC = () => {
   };
 
   const handleAddOwnPipe = async () => {
-    posthog.capture("add_own_pipe", {
-      newRepoUrl,
-    });
     if (newRepoUrl) {
       try {
-        toast({
-          title: "adding custom pipe",
-          description: "please wait...",
+        posthog.capture("add_own_pipe", {
+          newRepoUrl,
         });
+
+        // Create initial toast with progress bar
+        const t = toast({
+          title: "adding custom pipe",
+          description: (
+            <div className="space-y-2">
+              <Progress value={0} className="h-1" />
+              <p className="text-xs">starting installation...</p>
+            </div>
+          ),
+          duration: 100000, // long duration
+        });
+
+        let value = 0;
+
+        // Update progress periodically
+        const progressInterval = setInterval(() => {
+          value += 3;
+          t.update({
+            id: t.id,
+            title: "adding custom pipe",
+            description: (
+              <div className="space-y-2">
+                <Progress value={value} className="h-1" />
+                <p className="text-xs">installing dependencies...</p>
+              </div>
+            ),
+            duration: 100000,
+          });
+        }, 500);
 
         const response = await fetch("http://localhost:3030/pipes/download", {
           method: "POST",
@@ -477,16 +532,27 @@ const PipeStore: React.FC = () => {
 
         const data = await response.json();
 
+        clearInterval(progressInterval);
+
         if (!data.success) {
           throw new Error(data.error || "Failed to download pipe");
         }
 
-        await fetchInstalledPipes();
-
-        toast({
-          title: "custom pipe added",
-          description: "your pipe has been successfully added.",
+        t.update({
+          id: t.id,
+          title: "pipe added",
+          description: (
+            <div className="space-y-2">
+              <Progress value={100} className="h-1" />
+              <p className="text-xs">completed successfully</p>
+            </div>
+          ),
+          duration: 2000,
         });
+
+        await fetchInstalledPipes();
+        setNewRepoUrl("");
+
       } catch (error) {
         console.error("failed to add custom pipe:", error);
         toast({
@@ -494,8 +560,6 @@ const PipeStore: React.FC = () => {
           description: "please check the url and try again.",
           variant: "destructive",
         });
-      } finally {
-        setNewRepoUrl("");
       }
     }
   };
@@ -598,7 +662,9 @@ const PipeStore: React.FC = () => {
   const allPipes = [
     ...pipes,
     ...corePipes
-      .filter((cp) => !pipes.some((p) => p.id === cp.id))
+      .filter(
+        (cp) => !pipes.some((p) => normalizeId(p.id) === normalizeId(cp.id))
+      )
       .map((cp) => ({
         id: cp.id,
         fullDescription: cp.description,
@@ -623,6 +689,17 @@ const PipeStore: React.FC = () => {
 
     return (
       <div className="fixed inset-0 bg-background transform transition-transform duration-200 ease-in-out flex flex-col">
+        <CreditPurchaseDialog
+          open={showCreditDialog}
+          onOpenChange={setShowCreditDialog}
+          requiredCredits={
+            selectedPipe !== null
+              ? corePipes.find((cp) => cp.id === selectedPipe.id)?.credits || 0
+              : 0
+          }
+          currentCredits={user?.credits?.amount || 0}
+          onCreditsUpdated={refreshUser}
+        />
         <div className="flex items-center justify-between p-4 border-b bg-muted/30 flex-shrink-0">
           <div className="flex items-center gap-3">
             <Button
