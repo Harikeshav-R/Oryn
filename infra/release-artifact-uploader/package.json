@@ -1,7 +1,0 @@
-{
-	"name": "@oryn/release-artifact-uploader",
-	"private": true,
-	"scripts": {
-		"test": "bun test"
-	}
-}
