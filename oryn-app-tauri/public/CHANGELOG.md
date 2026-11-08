@@ -1,12 +1,13 @@
 ### **New Features:**
-- **Added speaker to SDK:** Enhanced the SDK by adding speaker functionality for improved audio management.
+- **Added H.265 support for macOS:** Enabled H.265 support on macOS for improved video compression.
+- **Made oryn-js Next.js client/server compatible:** Ensured compatibility with Next.js framework for a smoother client/server experience.
 
 ### **Improvements:**
-- **Updated API reference:** Ensured the API reference is up-to-date for easier integration with external services.
+- **Enhanced search functionality:** Fixed issue with search and pipe store for better search results.
+- **Improved speaker argument in oryn-js:** Resolved speaker argument issue in oryn-js for better audio handling.
 
 ### **Fixes:**
-- **Resolved app build errors:** Fixed app build errors related to User object inconsistencies for a smoother user experience.
-- **Fixed package resolving error:** Addressed package resolving error in the pipeline to prevent further disruptions.
+- No relevant fixes were identified from the provided commits.
 
-#### **Full Changelog:** [86b2f..f7529](https://github.com/Harikeshav-R/Oryn/compare/86b2f..f7529)
+#### **Full Changelog:** [ddac8..34f5e](https://github.com/Harikeshav-R/Oryn/compare/ddac8..34f5e)
 
