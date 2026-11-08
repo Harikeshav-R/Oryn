@@ -228,50 +228,11 @@ if ! mkdir -p "$INSTALL_DIR/oryn-vision/lib"; then
     exit 1
 fi
 
-# Download and install libraries for macOS
-if [ "$(uname)" = "Darwin" ]; then
-    echo "downloading required libraries..."
-    
-    if [ "$arch" = "aarch64" ]; then
-        LIB_URL="https://raw.githubusercontent.com/oryn-ai/oryn/main/oryn-vision/lib/liboryn_arm64.dylib"
-        if ! curl -sL "$LIB_URL" -o "$INSTALL_DIR/oryn-vision/lib/liboryn_arm64.dylib"; then
-            echo "Failed to download arm64 library"
-            exit 1
-        fi
-    elif [ "$arch" = "x86_64" ]; then
-        LIB_URL="https://raw.githubusercontent.com/oryn-ai/oryn/main/oryn-vision/lib/liboryn_x86_64.dylib"
-        if ! curl -sL "$LIB_URL" -o "$INSTALL_DIR/oryn-vision/lib/liboryn_x86_64.dylib"; then
-            echo "Failed to download x86_64 library"
-            exit 1
-        fi
-    fi
-fi
 
 # Copy binary
 if ! cp bin/oryn "$INSTALL_DIR/"; then
     echo "Failed to copy binary"
     exit 1
-fi
-
-# Fix binary linking on macOS
-if [ "$(uname)" = "Darwin" ]; then
-    echo "fixing binary linking..."
-    cd "$INSTALL_DIR" || exit 1
-
-    # Remove any existing rpaths
-    install_name_tool -delete_rpath "@executable_path/oryn-vision/lib" "./oryn" 2>/dev/null || true
-
-    # Add new rpath
-    install_name_tool -add_rpath "@executable_path/oryn-vision/lib" "./oryn"
-
-    # Change the library path in the binary
-    if [ "$arch" = "aarch64" ]; then
-        install_name_tool -change "oryn-vision/lib/liboryn_arm64.dylib" "@rpath/liboryn_arm64.dylib" "./oryn"
-        install_name_tool -id "@rpath/liboryn_arm64.dylib" "$INSTALL_DIR/oryn-vision/lib/liboryn_arm64.dylib"
-    elif [ "$arch" = "x86_64" ]; then
-        install_name_tool -change "oryn-vision/lib/liboryn_x86_64.dylib" "@rpath/liboryn_x86_64.dylib" "./oryn"
-        install_name_tool -id "@rpath/liboryn_x86_64.dylib" "$INSTALL_DIR/oryn-vision/lib/liboryn_x86_64.dylib"
-    fi
 fi
 
 # Remove quarantine attributes on macOS

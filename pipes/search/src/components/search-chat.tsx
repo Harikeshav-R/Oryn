@@ -655,7 +655,7 @@ export function SearchChat() {
               results.filter((_, index) => selectedResults.has(index))
             )
           )}
-          
+
           User query: ${floatingInput}`,
         },
       ];
@@ -992,7 +992,11 @@ export function SearchChat() {
                       {item.content.filePath &&
                       item.content.filePath.trim() !== "" ? (
                         <div className="flex justify-center mt-4">
-                          <VideoComponent filePath={item.content.filePath} />
+                          <VideoComponent
+                            filePath={item.content.filePath}
+                            startTime={item.content.startTime}
+                            endTime={item.content.endTime}
+                          />
                         </div>
                       ) : (
                         <p className="text-gray-500 italic mt-2">
@@ -1573,7 +1577,7 @@ export function SearchChat() {
                   <CommandList>
                     <CommandEmpty>no speakers found.</CommandEmpty>
                     <CommandGroup>
-                      {speakers.map((speaker: Speaker) => (
+                      {[...new Set(speakers)].map((speaker: Speaker) => (
                         <CommandItem
                           key={speaker.id}
                           value={speaker.name}

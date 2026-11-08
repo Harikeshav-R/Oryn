@@ -1,11 +1,6 @@
 {
     "bundle": {
         "macOS": {
-            "frameworks": [
-                "../../oryn-vision/lib/liboryn.dylib",
-                "../../oryn-vision/lib/liboryn_x86_64.dylib",
-                "../../oryn-vision/lib/liboryn_arm64.dylib"
-            ],
             "entitlements": "entitlements.plist",
             "hardenedRuntime": true,
             "exceptionDomain": "oryn.app",

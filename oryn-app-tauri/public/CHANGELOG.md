@@ -1,4 +1,4 @@
 
 
-#### **Full Changelog:** [22632..647c9](https://github.com/Harikeshav-R/Oryn/compare/22632..647c9)
+#### **Full Changelog:** [02b62..b0dcd](https://github.com/Harikeshav-R/Oryn/compare/02b62..b0dcd)
 

@@ -80,17 +80,7 @@ jobs:
       - name: Create deployment package
         run: |
           mkdir -p oryn-${{ env.VERSION }}-${{ matrix.target }}/bin
-          mkdir -p oryn-${{ env.VERSION }}-${{ matrix.target }}/lib
           cp target/${{ matrix.target }}/release/oryn oryn-${{ env.VERSION }}-${{ matrix.target }}/bin/
-          cp oryn-vision/lib/liboryn.dylib oryn-${{ env.VERSION }}-${{ matrix.target }}/lib/liboryn.dylib
-          if [ "${{ matrix.target }}" = "x86_64-apple-darwin" ]; then
-            cp oryn-vision/lib/liboryn_x86_64.dylib oryn-${{ env.VERSION }}-${{ matrix.target }}/lib/liboryn_x86_64.dylib
-          elif [ "${{ matrix.target }}" = "aarch64-apple-darwin" ]; then
-            cp oryn-vision/lib/liboryn_arm64.dylib oryn-${{ env.VERSION }}-${{ matrix.target }}/lib/liboryn_arm64.dylib
-          else
-            echo "Unknown target: ${{ matrix.target }}"
-            exit 1
-          fi
           tar -czf oryn-${{ env.VERSION }}-${{ matrix.target }}.tar.gz -C oryn-${{ env.VERSION }}-${{ matrix.target }} .
 
       - name: Calculate SHA256
