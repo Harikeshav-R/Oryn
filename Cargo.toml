@@ -7,7 +7,9 @@ members = [
     "oryn-integrations",
     "oryn-actions",
 ]
-exclude = ["oryn-app-tauri/src-tauri"]
+exclude = [
+    "oryn-app-tauri/src-tauri"
+]
 resolver = "2"
 
 
