@@ -129,13 +129,17 @@ jobs:
           ref: ${{ github.event.inputs.commit_hash || github.ref }}
 
       - name: Update version in Cargo.toml
-        if: github.event.inputs.commit_hash && github.event.inputs.version
+        if: github.event.inputs.commit_hash && github.event.inputs.version && matrix.platform != 'macos-latest'
+        shell: pwsh
         run: |
-          if [[ "$OSTYPE" == "darwin"* ]]; then
-            sed -i '' 's/^version = ".*"/version = "${{ github.event.inputs.version }}"/' oryn-app-tauri/src-tauri/Cargo.toml
-          else
-            sed -i 's/^version = ".*"/version = "${{ github.event.inputs.version }}"/' oryn-app-tauri/src-tauri/Cargo.toml
-          fi
+          $content = Get-Content oryn-app-tauri/src-tauri/Cargo.toml
+          $content = $content -replace '^version = ".*"', ('version = "' + '${{ github.event.inputs.version }}' + '"')
+          $content | Set-Content oryn-app-tauri/src-tauri/Cargo.toml -Force
+
+      - name: Update version in Cargo.toml
+        if: github.event.inputs.commit_hash && github.event.inputs.version && matrix.platform == 'macos-latest'
+        run: |
+          sed -i '' 's/^version = ".*"/version = "${{ github.event.inputs.version }}"/' oryn-app-tauri/src-tauri/Cargo.toml
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -293,7 +297,8 @@ jobs:
           # Continue with existing steps
           mkdir omp
           pip install intel-openmp --target omp
-          mkdir oryn-app-tauri/src-tauri/mkl/
+          # Create mkl directory if it doesn't exist (ignore error if it does)
+          mkdir oryn-app-tauri/src-tauri/mkl/ -ErrorAction SilentlyContinue
           ls -Path ./omp -Recurse -Filter *.dll | cp -Destination oryn-app-tauri/src-tauri/mkl/
 
       - name: Build

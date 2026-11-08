@@ -80,12 +80,34 @@ every second you are not recording is a missing context for AGI
 
 ## get started
 
+macos, linux:
+
+```bash
+brew install oryn
+```
+
+or on windows
+
+```bash
+irm https://raw.githubusercontent.com/oryn-ai/oryn/main/install.ps1 | iex
+```
+
+then
+
+```bash
+oryn
+```
+
 - [get the desktop app](https://oryn.app/)
-- [get the CLI or build from source](https://docs.oryn.app/docs/getting-started)
+- [docs & build from source](https://docs.oryn.app/docs/getting-started)
 
 ## create plugins
 
-oryn has a plugin system called "pipe" which lets you run code in a sandboxed environment within the Rust code, [get started](https://docs.oryn.app/docs/plugins)
+```bash
+bunx @oryn/create-pipe@latest
+```
+
+oryn has a plugin system called "pipe" which lets you run code in a sandboxed environment within the Rust code, [read more](https://docs.oryn.app/docs/plugins)
 
 ## other examples
 

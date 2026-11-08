@@ -27,7 +27,8 @@
       "icons/1024x1024.png",
       "icons/icon.icns",
       "icons/icon.ico",
-      "icons/oryn-logo-tray-failed.png"
+      "icons/oryn-logo-tray-failed.png",
+      "icons/oryn-logo-tray-black.png"
     ],
     "longDescription": "",
     "resources": [
