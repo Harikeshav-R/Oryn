@@ -9,17 +9,12 @@ oryn offers multiple installation methods depending on user needs and technical 
 
 for non technical users or those who want to get started quickly, we recommend getting the [desktop app here](https://oryn.app).
 
-<Tabs items={['macos', 'linux', 'windows']}>
+<Tabs items={['macos & linux', 'windows']}>
   <Tab>
     ```bash copy
-    brew install oryn
+    curl -fsSL https://raw.githubusercontent.com/oryn-ai/oryn/main/install.sh | bash
     oryn
-    ```
-  </Tab>
-  <Tab>
-    ```bash copy
-    brew install oryn
-    oryn
+    # make sure to allow permissions on macos (screen, mic)
     ```
   </Tab>
   <Tab>

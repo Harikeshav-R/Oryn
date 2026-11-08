@@ -1,5 +1,4 @@
-// import { pipe, ContentItem } from "@oryn/js";
-import { pipe, ContentItem } from "/Users/louisbeaumont/Documents/oryn/oryn-js/main.ts";
+import { pipe, ContentItem } from "@oryn/js";
 
 async function monitorScreenAndNotify(): Promise<void> {
   console.log("starting screen monitor");
