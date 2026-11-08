@@ -1,8 +1,11 @@
+### **New Features:**
+- **Added memory gallery pipe:** Introduced a new memory gallery feature similar to Google Photos for enhanced media organization.
+
 ### **Improvements:**
-- **Increased default FPS on macOS:** Enhanced screen recording performance by increasing the default frames per second setting on macOS.
+- **Simplified Authorization header handling:** Refactored the Authorization header processing for better integration with the oryn-cloud AI provider.
 
 ### **Fixes:**
-- **Fixed build and create-pipe issues:** Resolved problems related to the application build process and the create-pipe functionality.
+- **Fixed pipe search header:** Resolved issues related to the search header functionality for improved usability.
 
-#### **Full Changelog:** [5cf86..69940](https://github.com/Harikeshav-R/Oryn/compare/5cf86..69940)
+#### **Full Changelog:** [276cb..0ebbc](https://github.com/Harikeshav-R/Oryn/compare/276cb..0ebbc)
 
