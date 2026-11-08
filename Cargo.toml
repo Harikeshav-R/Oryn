@@ -14,7 +14,7 @@ resolver = "2"
 
 
 [workspace.package]
-version = "0.2.20"
+version = "0.2.22"
 authors = ["Harikeshav-R <r.harikeshav@gmail.com>"]
 description = ""
 repository = "https://github.com/Harikeshav-R/Oryn"

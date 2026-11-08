@@ -1,16 +1,8 @@
-Based on the provided commits, here is the changelog for the new Oryn update:
-
-### **New Features:**
-- **Multi-select enhancements:** Added functionality to improve the multi-selection process within the application.
-- **Used Ollama API to fetch models:** Integrated Ollama API to enhance model retrieval capabilities.
-
 ### **Improvements:**
-- **Make application binary smaller:** Optimized the application binary to reduce size, improving download and installation speed.
+- **Increased default FPS on macOS:** Enhanced screen recording performance by increasing the default frames per second setting on macOS.
 
 ### **Fixes:**
-- **Fixed Deepgram integration issue:** Resolved a problem with the Deepgram integration in Oryn Cloud.
-- **Fixed Windows NSIS error:** Addressed an error with the Windows NSIS installer.
-- **Fixed Obsidian pipe cron functionality:** Corrected issues with the cron job functionality for the Obsidian pipe.
+- **Fixed build and create-pipe issues:** Resolved problems related to the application build process and the create-pipe functionality.
 
-#### **Full Changelog:** [b914d..36866](https://github.com/Harikeshav-R/Oryn/compare/b914d..36866)
+#### **Full Changelog:** [5cf86..69940](https://github.com/Harikeshav-R/Oryn/compare/5cf86..69940)
 

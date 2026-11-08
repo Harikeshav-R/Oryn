@@ -2,11 +2,13 @@
 #[cfg(feature = "pipes")]
 mod pipes {
     use regex::Regex;
+    use std::collections::HashMap;
     use std::future::Future;
     use std::path::PathBuf;
     use std::pin::Pin;
     use std::time::{SystemTime, UNIX_EPOCH};
     use tokio::process::Command;
+    use tokio::sync::watch;
 
     use reqwest::Client;
     use serde_json::Value;
@@ -33,6 +35,19 @@ mod pipes {
     use rand::{thread_rng, Rng};
     use reqwest::header::{HeaderMap, HeaderValue, AUTHORIZATION};
     use std::str::FromStr;
+
+    pub struct CronHandle {
+        shutdown: watch::Sender<bool>,
+    }
+
+    impl CronHandle {
+        pub fn stop(&self) {
+            let _ = self.shutdown.send(true);
+        }
+    }
+
+    static CRON_HANDLES: Lazy<tokio::sync::Mutex<HashMap<String, Vec<CronHandle>>>> =
+        Lazy::new(|| tokio::sync::Mutex::new(HashMap::new()));
 
     // Add this function to generate a secure cron secret
     fn generate_cron_secret() -> String {
@@ -138,16 +153,11 @@ mod pipes {
                     let base_url = format!("http://localhost:{}", port);
                     debug!("using base url: {} for cron jobs", base_url);
 
-                    // Generate a CRON_SECRET if not exists
                     let cron_secret = generate_cron_secret();
                     debug!("generated cron secret for pipe: {}", pipe);
-
-                    // Add CRON_SECRET to environment variables
                     env_vars.push(("CRON_SECRET".to_string(), cron_secret.clone()));
 
-                    // Clone the crons array and oryn_dir before the loop
-                    let crons = crons.to_vec();
-                    let oryn_dir = oryn_dir.clone();
+                    let mut handles = Vec::new();
 
                     for cron in crons {
                         let path = cron["path"]
@@ -159,35 +169,31 @@ mod pipes {
                             .ok_or_else(|| anyhow::anyhow!("missing schedule"))?
                             .to_string();
 
-                        debug!("setting up cron job: {} with schedule: {}", path, schedule);
+                        let (tx, rx) = watch::channel(false);
+                        let handle = CronHandle { shutdown: tx };
+                        handles.push(handle);
 
-                        // Validate cron expression
-                        match cron::Schedule::from_str(&schedule) {
-                            Ok(_) => {
-                                let base_url = base_url.clone();
-                                let pipe_clone = pipe.to_string();
-                                let secret_clone = cron_secret.clone();
-                                let oryn_dir = oryn_dir.clone();
+                        let base_url = base_url.clone();
+                        let pipe_clone = pipe.to_string();
+                        let secret_clone = cron_secret.clone();
+                        let oryn_dir = oryn_dir.clone();
 
-                                debug!("spawning cron task for path: {}", path);
-                                tokio::spawn(async move {
-                                    run_cron_schedule(
-                                        &pipe_clone,
-                                        &base_url,
-                                        &path,
-                                        &secret_clone,
-                                        &schedule,
-                                        &oryn_dir,
-                                    )
-                                    .await;
-                                });
-                            }
-                            Err(e) => {
-                                error!("invalid cron expression '{}': {}", schedule, e);
-                                anyhow::bail!("invalid cron expression '{}': {}", schedule, e);
-                            }
-                        }
+                        tokio::spawn(async move {
+                            run_cron_schedule(
+                                &pipe_clone,
+                                &base_url,
+                                &path,
+                                &secret_clone,
+                                &schedule,
+                                &oryn_dir,
+                                rx,
+                            )
+                            .await;
+                        });
                     }
+
+                    // Store handles for later cleanup
+                    CRON_HANDLES.lock().await.insert(pipe.to_string(), handles);
                 }
 
                 // Install dependencies using bun
@@ -798,6 +804,7 @@ mod pipes {
         secret: &str,
         schedule: &str,
         oryn_dir: &Path,
+        mut shutdown: watch::Receiver<bool>,
     ) {
         let schedule = match cron::Schedule::from_str(schedule) {
             Ok(s) => s,
@@ -817,16 +824,16 @@ mod pipes {
         // Get pipe directory for state persistence
         let pipe_dir = oryn_dir.join("pipes").join(pipe);
 
-        // Get last execution time
-        let last_run = match get_last_cron_execution(&pipe_dir, path).await {
-            Ok(time) => time,
-            Err(e) => {
-                error!("failed to get last cron execution: {}", e);
-                None
-            }
-        };
-
         loop {
+            // Get last execution time at the start of each loop
+            let last_run = match get_last_cron_execution(&pipe_dir, path).await {
+                Ok(time) => time,
+                Err(e) => {
+                    error!("failed to get last cron execution: {}", e);
+                    None
+                }
+            };
+
             let now = chrono::Utc::now();
             let next = if let Some(last) = last_run {
                 // Get next occurrence after the last execution
@@ -838,38 +845,73 @@ mod pipes {
 
             let next = match next {
                 Some(next) => next,
-                None => continue,
+                None => {
+                    error!("no next execution time found for cron schedule");
+                    break;
+                }
             };
 
-            let duration = (next - now)
-                .to_std()
-                .unwrap_or(tokio::time::Duration::from_secs(1));
-            tokio::time::sleep(duration).await;
+            let duration = match (next - now).to_std() {
+                Ok(duration) => duration,
+                Err(e) => {
+                    error!("invalid duration: {}", e);
+                    tokio::time::Duration::from_secs(60) // fallback to 1 minute
+                }
+            };
 
-            debug!("executing cron job for pipe {} at path {}", pipe, path);
+            debug!(
+                "next cron execution for pipe {} at path {} in {} seconds",
+                pipe,
+                path,
+                duration.as_secs()
+            );
 
-            match client
-                .get(&format!("{}{}", base_url, path))
-                .headers(headers.clone())
-                .send()
-                .await
-            {
-                Ok(res) => {
-                    if res.status().is_success() {
-                        // Save successful execution time
-                        if let Err(e) = save_cron_execution(&pipe_dir, path).await {
-                            error!("failed to save cron execution time: {}", e);
+            // Wait for either the next execution time or shutdown signal
+            tokio::select! {
+                _ = tokio::time::sleep(duration) => {
+                    debug!("executing cron job for pipe {} at path {}", pipe, path);
+                    match client
+                        .get(&format!("{}{}", base_url, path))
+                        .headers(headers.clone())
+                        .send()
+                        .await
+                    {
+                        Ok(res) => {
+                            if res.status().is_success() {
+                                // Save successful execution time
+                                if let Err(e) = save_cron_execution(&pipe_dir, path).await {
+                                    error!("failed to save cron execution time: {}", e);
+                                }
+                                debug!("cron job executed successfully");
+                            } else {
+                                error!("cron job failed with status: {}", res.status());
+                                if let Ok(text) = res.text().await {
+                                    error!("error response: {}", text);
+                                }
+                            }
                         }
-                    } else {
-                        error!("cron job failed with status: {}", res.status());
-                        if let Ok(text) = res.text().await {
-                            error!("error response: {}", text);
-                        }
+                        Err(e) => error!("failed to execute cron job: {}", e),
                     }
                 }
-                Err(e) => error!("failed to execute cron job: {}", e),
+                Ok(()) = shutdown.changed() => {
+                    if *shutdown.borrow() {
+                        info!("shutting down cron job for pipe at path: {}", path);
+                        break;
+                    }
+                }
             }
         }
+    }
+
+    pub async fn cleanup_pipe_crons(pipe: &str) -> Result<()> {
+        if let Some(handles) = CRON_HANDLES.lock().await.remove(pipe) {
+            info!("cleaning up {} cron jobs for pipe {}", handles.len(), pipe);
+            for handle in handles {
+                handle.stop();
+            }
+            info!("stopped all cron jobs for pipe: {}", pipe);
+        }
+        Ok(())
     }
 }
 

@@ -13,6 +13,7 @@ import {
 import { LazyStore, LazyStore as TauriStore } from "@tauri-apps/plugin-store";
 import { localDataDir } from "@tauri-apps/api/path";
 import { flattenObject, unflattenObject } from "../utils";
+import { invoke } from "@tauri-apps/api/core";
 
 export type VadSensitivity = "low" | "medium" | "high";
 
@@ -31,6 +32,8 @@ export type EmbeddedLLMConfig = {
 
 export enum Shortcut {
   SHOW_ORYN = "show_oryn",
+  START_RECORDING = "start_recording",
+  STOP_RECORDING = "stop_recording",
 }
 
 export interface User {
@@ -76,13 +79,15 @@ export type Settings = {
   embeddedLLM: EmbeddedLLMConfig;
   languages: Language[];
   enableBeta: boolean;
-  showOrynShortcut: string;
   isFirstTimeUser: boolean;
   enableFrameCache: boolean; // Add this line
   enableUiMonitoring: boolean; // Add this line
   platform: string; // Add this line
   disabledShortcuts: Shortcut[];
   user: User;
+  showOrynShortcut: string;
+  startRecordingShortcut: string;
+  stopRecordingShortcut: string;
 };
 
 const DEFAULT_SETTINGS: Settings = {
@@ -126,13 +131,15 @@ const DEFAULT_SETTINGS: Settings = {
     port: 11438,
   },
   enableBeta: false,
-  showOrynShortcut: "Super+Alt+S",
   isFirstTimeUser: true,
   enableFrameCache: true, // Add this line
   enableUiMonitoring: false, // Change from true to false
   platform: "unknown", // Add this line
   disabledShortcuts: [],
   user: {},
+  showOrynShortcut: "Super+Alt+S",
+  startRecordingShortcut: "Super+Alt+R",
+  stopRecordingShortcut: "Super+Alt+X",
 };
 
 const DEFAULT_IGNORED_WINDOWS_IN_ALL_OS = [
@@ -188,7 +195,7 @@ function createDefaultSettingsObject(): Settings {
         : "tesseract";
 
     defaultSettings.ocrEngine = ocrModel;
-    defaultSettings.fps = currentPlatform === "macos" ? 0.2 : 1;
+    defaultSettings.fps = currentPlatform === "macos" ? 0.5 : 1;
     defaultSettings.platform = currentPlatform;
 
     defaultSettings.ignoredWindows = [
@@ -198,7 +205,6 @@ function createDefaultSettingsObject(): Settings {
 
     return defaultSettings;
   } catch (e) {
-    console.error("failed to get platform", e);
     return DEFAULT_SETTINGS;
   }
 }
@@ -304,9 +310,7 @@ export function useSettings() {
     let p = "macos";
     try {
       p = platform();
-    } catch (e) {
-      console.error("failed to get platform", e);
-    }
+    } catch (e) {}
 
     return p === "macos" || p === "linux"
       ? `${homeDirPath}/.oryn`
