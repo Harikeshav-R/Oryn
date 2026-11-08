@@ -18,25 +18,43 @@ for non technical users or those who want to get started quickly, we recommend g
     ```
   </Tab>
   <Tab>
-   ```bash
+    ```bash copy
     brew install oryn
     oryn
-   ```
+    ```
   </Tab>
   <Tab>
     ```powershell copy
     # run as administrator
     irm https://raw.githubusercontent.com/oryn-ai/oryn/main/install.ps1 | iex
+    # in a new terminal
+    oryn.exe
     ```
   </Tab>
 </Tabs>
 
 then open the simple timeline UI:
 
-```bash copy
-git clone https://github.com/Harikeshav-R/Oryn
-open oryn-server/examples/timeline_ui_simple/index.html # or open manually in your browser
-```
+<Tabs items={['macos', 'linux', 'windows']}>
+  <Tab>
+    ```bash copy
+    git clone https://github.com/Harikeshav-R/Oryn
+    open oryn-server/examples/timeline_ui_simple/index.html
+    ```
+  </Tab>
+  <Tab>
+    ```bash copy
+    git clone https://github.com/Harikeshav-R/Oryn
+    xdg-open oryn-server/examples/timeline_ui_simple/index.html
+    ```
+  </Tab>
+  <Tab>
+    ```powershell copy
+    git clone https://github.com/Harikeshav-R/Oryn
+    start oryn-server/examples/timeline_ui_simple/index.html
+    ```
+  </Tab>
+</Tabs>
 
 this will open a rewind.ai alike timeline powered by a single html file :) that you can tweak around!
 
@@ -177,6 +195,9 @@ if you require additional configurations such as running in debug mode or switch
 If this does not work for you, please [open an issue](https://github.com/Harikeshav-R/Oryn/issues/new?assignees=&labels=dislike&template=dislike.yml&title=windows+install+oryn+didnt+work) or get the pre-built [desktop app](https://oryn.app)
 
 Install 7zip: https://www.7-zip.org/download.html
+
+Install visual studio with cpp https://visualstudio.microsoft.com/
+
 
 ```batch copy
 choco install pkgconfiglite bun llvm

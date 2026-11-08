@@ -75,6 +75,9 @@ we are shipping daily, make suggestions, post bugs, [give feedback](mailto:louis
 
 ![diagram](./content/diagram2.png)
 
+![image](https://github.com/user-attachments/assets/da5b8583-550f-4a1f-b211-058e7869bc91)
+
+
 # why?
 
 in 2026, context won't be an issue anymore.
@@ -83,15 +86,8 @@ will you have the data ready?
 
 ## get started
 
-there are multiple ways to install oryn:
-- as a CLI for technical users
-- as a [paid desktop app](https://oryn.app/onboarding) with 1 year updates, priority support, and priority features
-- as a free forever desktop app (but you need to build it yourself). We're 100% OSS.
-- get the desktop app 1 year license by sending a PR ([example](https://github.com/Harikeshav-R/Oryn/issues/120#issuecomment-2275043418)) or [sharing about oryn online](https://oryn.app/onboarding/free-community)
-- as a Rust or WASM library - check this [websocket](https://github.com/Harikeshav-R/Oryn/blob/main/oryn-vision/examples/websocket.rs) to stream frames + OCR to your app
-- [as a business](https://cal.com/Harikeshav-R/oryn-for-businesses) 
-
-[**👉 install oryn now**](https://docs.oryn.app/docs/getting-started)
+- [get the desktop app](https://oryn.app/)
+- [get the CLI or build from source](https://docs.oryn.app/docs/getting-started)
 
 ## create plugins
 
