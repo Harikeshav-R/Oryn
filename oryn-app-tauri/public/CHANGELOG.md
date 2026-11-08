@@ -1,5 +1,5 @@
 ### **Fixes:**
-- **Fixed UI monitoring accessibility setting:** Resolved issue with UI monitoring accessibility setting for improved user experience.
+- **Fixed clickable issue with status button on Windows:** Resolved the issue where the status button on Windows could not be clicked.
 
-#### **Full Changelog:** [648c8..589c8](https://github.com/Harikeshav-R/Oryn/compare/648c8..589c8)
+#### **Full Changelog:** [c47b5..6817d](https://github.com/Harikeshav-R/Oryn/compare/c47b5..6817d)
 

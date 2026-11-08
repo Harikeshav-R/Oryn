@@ -3,9 +3,7 @@ const nextConfig = {
   images: {
     domains: ['oryn.app'],
   },
-  experimental: {
-    darkMode: false,
-  },
+  experimental: {},
 };
 
 export default nextConfig;
