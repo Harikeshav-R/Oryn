@@ -264,21 +264,54 @@ jobs:
             sudo mkdir -Force $llvmPath
             sudo chmod 777 $llvmPath
           }
-          
+
           # Download LLVM installer
           $installerPath = "$env:TEMP\LLVM-10.0.0-win64.exe"
           Invoke-WebRequest -Uri "https://github.com/llvm/llvm-project/releases/download/llvmorg-10.0.0/LLVM-10.0.0-win64.exe" -OutFile $installerPath
-          
+
           # Run installer silently
           Start-Process -FilePath $installerPath -ArgumentList "/S /D=$llvmPath" -Wait
-          
+
           # Clean up
           Remove-Item $installerPath -Force
-          
+
           # Verify installation
           if (!(Test-Path "$llvmPath\bin\clang.exe")) {
             throw "LLVM installation failed"
           }
+
+      - name: Install wget on Windows
+        if: matrix.tauri-args == '--target x86_64-pc-windows-msvc'
+        shell: powershell
+        env:
+          SKIP_ORYN_SETUP: true
+        run: |
+          # Remove wget alias if it exists
+          if (Test-Path Alias:wget) {
+            Remove-Item Alias:wget -Force
+          }
+
+          # Create wget directory
+          $wgetDir = "C:\wget"
+          New-Item -ItemType Directory -Force -Path $wgetDir
+
+          # Download wget executable
+          $wgetUrl = "https://eternallybored.org/misc/wget/releases/wget-1.21.4-win64.zip"
+          $wgetZip = "$wgetDir\wget.zip"
+
+          # Use Invoke-WebRequest to download
+          Invoke-WebRequest -Uri $wgetUrl -OutFile $wgetZip
+
+          # Extract wget
+          Expand-Archive -Path $wgetZip -DestinationPath $wgetDir -Force
+          Remove-Item $wgetZip
+
+          # Add to PATH
+          $env:Path = "$wgetDir;$env:Path"
+          [Environment]::SetEnvironmentVariable("Path", $env:Path, [System.EnvironmentVariableTarget]::Machine)
+
+          # Verify installation
+          & "$wgetDir\wget.exe" --version
 
       - name: Run pre_build.js
         env:
