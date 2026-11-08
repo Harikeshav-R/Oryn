@@ -89,7 +89,7 @@ every second you are not recording is a missing context for AGI
 macos, linux:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/oryn-ai/oryn/main/install.sh | bash
+curl -fsSL raw.githubusercontent.com/oryn-ai/oryn/main/install.sh | sh
 ```
 
 or on windows

@@ -40,16 +40,16 @@ get_os_arch() {
     esac
 }
 
-echo "Fetching latest version from GitHub..."
+echo "fetching latest version from github..."
 LATEST_RELEASE=$(curl -s https://api.github.com/repos/oryn-ai/oryn/releases/latest)
 VERSION=$(echo "$LATEST_RELEASE" | grep -o '"tag_name": "v[^"]*"' | cut -d'"' -f4 | sed 's/^v//')
 
 if [ -z "$VERSION" ]; then
-    echo "Failed to fetch latest version"
+    echo "failed to fetch latest version"
     exit 1
 fi
 
-echo "Latest version: $VERSION"
+echo "latest version: $VERSION"
 
 if ! OS_ARCH=$(get_os_arch); then
     # get_os_arch already printed the error message
@@ -110,30 +110,58 @@ fi
 
 # Check macOS dependencies
 if [ "$(uname)" = "Darwin" ]; then
-
     # Check if Xcode tools are installed
-    xcode-select -p &
-    >/dev/null
+    xcode-select -p &>/dev/null
     if [ $? -ne 0 ]; then
-        echo "Command Line Tools for Xcode not found. Installing from softwareupdate…"
-        # This temporary file prompts the 'softwareupdate' utility to list the Command Line Tools
+        echo "command line tools for xcode not found. installing from softwareupdate…"
         touch /tmp/.com.apple.dt.CommandLineTools.installondemand.in-progress
         PROD=$(softwareupdate -l | grep "\*.*Command Line" | tail -n 1 | sed 's/^[^C]* //')
         softwareupdate -i "$PROD" --verbose
     else
-        echo "Command Line Tools for Xcode have been installed."
+        echo "command line tools for xcode have been installed."
     fi
 
     # Check if ffmpeg is installed
     if ! command -v ffmpeg >/dev/null 2>&1; then
         echo "installing ffmpeg..."
-        FFMPEG_VERSION="7.1"
-        FFMPEG_URL="https://evermeet.cx/ffmpeg/ffmpeg-${FFMPEG_VERSION}.zip"
 
-        # Download and extract ffmpeg
-        curl -L "$FFMPEG_URL" -o ffmpeg.zip
-        unzip -q ffmpeg.zip
+        if [ "$arch" = "aarch64" ]; then
+            FFMPEG_URL="https://ffmpeg.martin-riedl.de/redirect/latest/macos/arm64/release/ffmpeg.zip"
+        else
+            FFMPEG_URL="https://ffmpeg.martin-riedl.de/redirect/latest/macos/amd64/release/ffmpeg.zip"
+        fi
+
+        echo "downloading ffmpeg from: $FFMPEG_URL"
+        if ! curl -sL "$FFMPEG_URL" -o ffmpeg.zip; then
+            echo "failed to download ffmpeg"
+            exit 1
+        fi
+
+        if ! unzip -q ffmpeg.zip; then
+            echo "failed to extract ffmpeg"
+            exit 1
+        fi
         rm ffmpeg.zip
+
+        # Verify code signing on macOS
+        echo "verifying code signature..."
+        if ! codesign -v ./ffmpeg 2>/dev/null; then
+            echo "warning: binary is not signed or signature is invalid"
+            read -p "do you want to continue anyway? (y/N) " -n 1 -r
+            echo
+            if [[ ! $REPLY =~ ^[Yy]$ ]]; then
+                echo "installation aborted"
+                exit 1
+            fi
+        fi
+
+        # Verify the binary runs and check version
+        echo "verifying binary..."
+        if ! FFMPEG_VERSION=$(./ffmpeg -version | head -n1); then
+            echo "binary verification failed"
+            exit 1
+        fi
+        echo "detected version: $FFMPEG_VERSION"
 
         # Move to local bin
         mkdir -p "$HOME/.local/bin"
@@ -147,28 +175,48 @@ if [ "$(uname)" = "Darwin" ]; then
     fi
 fi
 
-echo "Downloading oryn v${VERSION} for ${arch}-${os}..."
+# Install Bun if not present
+if ! command -v bun >/dev/null 2>&1; then
+    echo "installing bun..."
+    if [ "$(uname)" = "Darwin" ] || [ "$os" = "unknown-linux-gnu" ]; then
+        curl -fsSL https://bun.sh/install | bash
+        
+        # Source the updated profile to make bun available
+        if [ -f "$HOME/.bashrc" ]; then
+            . "$HOME/.bashrc"
+        elif [ -f "$HOME/.zshrc" ]; then
+            . "$HOME/.zshrc"
+        fi
+        
+        echo "bun installed successfully"
+    else
+        echo "error: unsupported operating system for bun installation"
+        exit 1
+    fi
+fi
+
+echo "downloading oryn v${VERSION} for ${arch}-${os}..."
 
 # Add debug output for download
-echo "Downloading from URL: $URL"
-if ! curl -L "$URL" -o "$FILENAME"; then
-    echo "Download failed"
+echo "downloading from url: $URL"
+if ! curl -sL "$URL" -o "$FILENAME"; then
+    echo "download failed"
     exit 1
 fi
 
 # Verify download
 if ! gzip -t "$FILENAME" 2>/dev/null; then
-    echo "Downloaded file is not in valid gzip format"
+    echo "downloaded file is not in valid gzip format"
     exit 1
 fi
 
-echo "Extracting..."
+echo "extracting..."
 if ! tar xzf "$FILENAME"; then
-    echo "Extraction failed"
+    echo "extraction failed"
     exit 1
 fi
 
-echo "Installing..."
+echo "installing..."
 INSTALL_DIR="$HOME/.local/oryn"
 
 # Remove existing installation
@@ -180,14 +228,26 @@ if ! mkdir -p "$INSTALL_DIR/oryn-vision/lib"; then
     exit 1
 fi
 
-# Copy files
+# Download and install libraries for macOS
 if [ "$(uname)" = "Darwin" ]; then
-    if ! cp lib/liboryn_arm64.dylib "$INSTALL_DIR/oryn-vision/lib/"; then
-        echo "Failed to copy library"
-        exit 1
+    echo "downloading required libraries..."
+    
+    if [ "$arch" = "aarch64" ]; then
+        LIB_URL="https://raw.githubusercontent.com/oryn-ai/oryn/main/oryn-vision/lib/liboryn_arm64.dylib"
+        if ! curl -sL "$LIB_URL" -o "$INSTALL_DIR/oryn-vision/lib/liboryn_arm64.dylib"; then
+            echo "Failed to download arm64 library"
+            exit 1
+        fi
+    elif [ "$arch" = "x86_64" ]; then
+        LIB_URL="https://raw.githubusercontent.com/oryn-ai/oryn/main/oryn-vision/lib/liboryn_x86_64.dylib"
+        if ! curl -sL "$LIB_URL" -o "$INSTALL_DIR/oryn-vision/lib/liboryn_x86_64.dylib"; then
+            echo "Failed to download x86_64 library"
+            exit 1
+        fi
     fi
 fi
 
+# Copy binary
 if ! cp bin/oryn "$INSTALL_DIR/"; then
     echo "Failed to copy binary"
     exit 1
@@ -195,7 +255,7 @@ fi
 
 # Fix binary linking on macOS
 if [ "$(uname)" = "Darwin" ]; then
-    echo "Fixing binary linking..."
+    echo "fixing binary linking..."
     cd "$INSTALL_DIR" || exit 1
 
     # Remove any existing rpaths
@@ -205,15 +265,18 @@ if [ "$(uname)" = "Darwin" ]; then
     install_name_tool -add_rpath "@executable_path/oryn-vision/lib" "./oryn"
 
     # Change the library path in the binary
-    install_name_tool -change "oryn-vision/lib/liboryn_arm64.dylib" "@rpath/liboryn_arm64.dylib" "./oryn"
-
-    # Also try changing the library id
-    install_name_tool -id "@rpath/liboryn_arm64.dylib" "$INSTALL_DIR/oryn-vision/lib/liboryn_arm64.dylib"
+    if [ "$arch" = "aarch64" ]; then
+        install_name_tool -change "oryn-vision/lib/liboryn_arm64.dylib" "@rpath/liboryn_arm64.dylib" "./oryn"
+        install_name_tool -id "@rpath/liboryn_arm64.dylib" "$INSTALL_DIR/oryn-vision/lib/liboryn_arm64.dylib"
+    elif [ "$arch" = "x86_64" ]; then
+        install_name_tool -change "oryn-vision/lib/liboryn_x86_64.dylib" "@rpath/liboryn_x86_64.dylib" "./oryn"
+        install_name_tool -id "@rpath/liboryn_x86_64.dylib" "$INSTALL_DIR/oryn-vision/lib/liboryn_x86_64.dylib"
+    fi
 fi
 
 # Remove quarantine attributes on macOS
 if [ "$(uname)" = "Darwin" ]; then
-    echo "Removing quarantine attributes..."
+    echo "removing quarantine attributes..."
     xattr -r -d com.apple.quarantine "$INSTALL_DIR" 2>/dev/null || true
 fi
 
@@ -224,7 +287,7 @@ if ! ln -sf "$INSTALL_DIR/oryn" "$HOME/.local/bin/oryn"; then
     exit 1
 fi
 
-echo "Adding ~/.local/bin to PATH..."
+echo "adding ~/.local/bin to path..."
 
 # Detect shell and update appropriate config file
 SHELL_CONFIG=""
@@ -237,7 +300,7 @@ case "$SHELL" in
         ;;
 esac
 
-echo "SHELL_CONFIG: $SHELL_CONFIG"
+echo "shell_config: $SHELL_CONFIG"
 
 if [ -n "$SHELL_CONFIG" ]; then
     echo "" >>"$SHELL_CONFIG"
@@ -251,4 +314,25 @@ fi
 cd || exit 1
 rm -rf "$TMP_DIR"
 
-echo "Installation complete!"
+echo "
+███████╗ ██████╗██████╗ ███████╗███████╗███╗   ██╗██████╗ ██╗██████╗ ███████╗
+██╔════╝██╔════╝██╔══██╗██╔════╝██╔════╝████╗  ██║██╔══██╗██║██╔══██╗██╔════╝
+███████╗██║     ██████╔╝█████╗  █████╗  ██╔██╗ ██║██████╔╝██║██████╔╝█████╗  
+╚════██║██║     ██╔══██╗██╔══╝  ██╔══╝  ██║╚██╗██║██╔═══╝ ██║██╔═══╝ ██╔══╝  
+███████║╚██████╗██║  ██║███████╗███████╗██║ ╚████║██║     ██║██║     ███████╗
+╚══════╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚══════╝╚═╝  ╚═══╝╚═╝     ╚═╝╚═╝     ╚══════╝
+"
+
+echo "installation complete! 🚀"
+echo "to get started:"
+echo "1. restart your terminal or run: source $SHELL_CONFIG"
+echo "2. run: oryn"
+echo "3. allow permissions on macos (screen, mic) if needed"
+echo ""
+echo "╭──────────────────────────────────────────╮"
+echo "│  join our discord:                       │"
+echo "│  --> https://discord.gg/dU9EBuw7Uq       │"
+echo "│                                          │"
+echo "│  check the docs:                         │"
+echo "│  --> https://docs.oryn.app            │"
+echo "╰──────────────────────────────────────────╯"
