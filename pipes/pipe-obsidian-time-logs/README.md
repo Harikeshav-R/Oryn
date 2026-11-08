@@ -9,10 +9,10 @@ automates logging of work to obsidian using oryn and openai/ollama
 #### quick setup
 
 1. install oryn and git clone this repo
-    ```
-    git clone https://github.com/Harikeshav-R/Oryn
-    cd oryn
-    ```
+```
+git clone https://github.com/Harikeshav-R/Oryn
+cd oryn
+```
 
 2. set up AI provider:
    Option 1 - OpenAI:
@@ -33,11 +33,11 @@ automates logging of work to obsidian using oryn and openai/ollama
    - pageSize: number of screen records to process
 
 5. run the pipe:
-   ```
-   oryn pipe download ./pipes/pipe-obsidian-time-logs
-   oryn pipe enable pipe-obsidian-time-logs
-   oryn
-   ```
+```
+oryn pipe download ./pipes/pipe-obsidian-time-logs
+oryn pipe enable pipe-obsidian-time-logs
+oryn
+```
 
 The pipe will:
 - Monitor your screen activity at the configured interval

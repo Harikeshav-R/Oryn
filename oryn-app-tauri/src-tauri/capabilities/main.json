@@ -4,7 +4,8 @@
   "local": true,
   "windows": [
     "main",
-    "timeline"
+    "timeline",
+    "search"
   ],
   "permissions": [
     "core:event:allow-listen",
@@ -209,6 +210,132 @@
     "os:allow-os-type",
     "core:path:default",
     "process:default",
-    "store:default"
+    "store:default",
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "oryn-pipe-list",
+          "cmd": "oryn",
+          "args": [
+            "pipe",
+            "list",
+            "--output",
+            "json"
+          ],
+          "sidecar": true
+        }
+      ]
+    },
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "oryn-pipe-download",
+          "cmd": "oryn",
+          "args": [
+            "pipe",
+            "download",
+            {
+              "validator": "\\S+"
+            },
+            "--output",
+            "json"
+          ],
+          "sidecar": true
+        }
+      ]
+    },
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "oryn-pipe-enable",
+          "cmd": "oryn",
+          "args": [
+            "pipe",
+            "enable",
+            {
+              "validator": "\\S+"
+            }
+          ],
+          "sidecar": true
+        }
+      ]
+    },
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "oryn-pipe-disable",
+          "cmd": "oryn",
+          "args": [
+            "pipe",
+            "disable",
+            {
+              "validator": "\\S+"
+            }
+          ],
+          "sidecar": true
+        }
+      ]
+    },
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "oryn-pipe-update",
+          "cmd": "oryn",
+          "args": [
+            "pipe",
+            "update",
+            {
+              "validator": "\\S+"
+            },
+            {
+              "validator": "\\{.*\\}"
+            }
+          ],
+          "sidecar": true
+        }
+      ]
+    },
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "oryn-pipe-delete",
+          "cmd": "oryn",
+          "args": [
+            "pipe",
+            "delete",
+            {
+              "validator": "\\S+"
+            },
+            "--yes"
+          ],
+          "sidecar": true
+        }
+      ]
+    },
+    {
+      "identifier": "shell:allow-execute",
+      "allow": [
+        {
+          "name": "oryn-pipe-info",
+          "cmd": "oryn",
+          "args": [
+            "pipe",
+            "info",
+            {
+              "validator": "\\S+"
+            },
+            "--output",
+            "json"
+          ],
+          "sidecar": true
+        }
+      ]
+    }
   ]
 }
