@@ -8,7 +8,7 @@ export default function Header() {
         src="/128x128.png"
         alt="oryn-logo"
       />
-      <h1 className="font-bold text-center text-2xl">Oryn</h1>
+      <h1 className="font-bold text-center text-2xl">oryn</h1>
     </div>
   );
 }

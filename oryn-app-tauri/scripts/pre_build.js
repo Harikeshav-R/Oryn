@@ -308,21 +308,17 @@ async function getMostRecentBinaryPath(targetArch, paths) {
 }
 /* ########## macOS ########## */
 if (platform == 'macos') {
-
 	const architectures = ['arm64', 'x86_64'];
-
 	for (const arch of architectures) {
 		if (process.env['SKIP_ORYN_SETUP']) {
 			break;
 		}
 		console.log(`Setting up oryn bin for ${arch}...`);
-
 		if (arch === 'arm64') {
 			const paths = [
 				"../../target/aarch64-apple-darwin/release/oryn",
 				"../../target/release/oryn"
 			];
-
 			const mostRecentPath = await getMostRecentBinaryPath('arm64', paths);
 			if (mostRecentPath) {
 				await $`cp ${mostRecentPath} oryn-aarch64-apple-darwin`;
@@ -330,7 +326,6 @@ if (platform == 'macos') {
 			} else {
 				console.error("No suitable arm64 oryn binary found");
 			}
-
 			try {
 				// if the binary exists, hard code the fucking dylib
 				if (await fs.exists('oryn-aarch64-apple-darwin') && !isDevMode) {
@@ -346,24 +341,19 @@ if (platform == 'macos') {
 			} catch (error) {
 				console.error('Error updating dylib paths:', error);
 			}
-
-
 		} else if (arch === 'x86_64') {
 			// copy oryn binary (more recent one)
 			const paths = [
 				"../../target/x86_64-apple-darwin/release/oryn",
 				"../../target/release/oryn"
 			];
-
 			const mostRecentPath = await getMostRecentBinaryPath('x86_64', paths);
-
 			if (mostRecentPath) {
 				await $`cp ${mostRecentPath} oryn-x86_64-apple-darwin`;
 				console.log(`Copied most recent x86_64 oryn binary from ${mostRecentPath}`);
 			} else {
 				console.error("No suitable x86_64 oryn binary found");
 			}
-
 			try {
 				// hard code the dylib
 				if (await fs.exists('oryn-x86_64-apple-darwin') && !isDevMode) {
@@ -374,9 +364,7 @@ if (platform == 'macos') {
 			} catch (error) {
 				console.error('Error updating dylib paths:', error);
 			}
-
 		}
-
 		console.log(`oryn for ${arch} set up successfully.`);
 	}
 

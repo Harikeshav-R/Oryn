@@ -57,8 +57,9 @@ export default function Home() {
   useEffect(() => {
     registerShortcuts({
       showOrynShortcut: settings.showOrynShortcut,
+      disabledShortcuts: settings.disabledShortcuts,
     });
-  }, [settings.showOrynShortcut]);
+  }, [settings.showOrynShortcut, settings.disabledShortcuts]);
 
   useEffect(() => {
     if (settings.userId) {

@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "0.14.7"
+version = "0.14.13"
 description = ""
 authors = ["you"]
 license = ""

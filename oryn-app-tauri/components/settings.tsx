@@ -11,7 +11,11 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useSettings, AIProviderType } from "@/lib/hooks/use-settings";
+import {
+  useSettings,
+  AIProviderType,
+  Shortcut,
+} from "@/lib/hooks/use-settings";
 import {
   Tooltip,
   TooltipContent,
@@ -55,9 +59,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { useInterval } from "@/lib/hooks/use-interval";
+import { useHealthCheck } from "@/lib/hooks/use-health-check";
 
 export function Settings({ className }: { className?: string }) {
   const { settings, updateSettings, resetSetting } = useSettings();
+  const { debouncedFetchHealth } = useHealthCheck();
   const [localSettings, setLocalSettings] = React.useState(settings);
   const [showApiKey, setShowApiKey] = React.useState(false);
   const [ollamaStatus, setOllamaStatus] = useState<
@@ -73,6 +79,10 @@ export function Settings({ className }: { className?: string }) {
   const [embeddedAIStatus, setEmbeddedAIStatus] = useState<
     "idle" | "running" | "error"
   >("idle");
+
+  const [disabledShortcuts, setDisabledShortcuts] = useState<Shortcut[]>(
+    settings.disabledShortcuts
+  );
 
   useEffect(() => {
     setCurrentShortcut(settings.showOrynShortcut);
@@ -121,6 +131,7 @@ export function Settings({ className }: { className?: string }) {
     updateSettings({ showOrynShortcut: newShortcut });
     registerShortcuts({
       showOrynShortcut: newShortcut,
+      disabledShortcuts,
     });
 
     setCurrentShortcut(newShortcut);
@@ -473,12 +484,57 @@ export function Settings({ className }: { className?: string }) {
   // Use the useInterval hook to periodically check the status
   useInterval(checkEmbeddedAIStatus, 10000); // Check every 10 seconds
 
+
+  const handleShortcutToggle = (checked: boolean) => {
+    console.log("handleShortcutToggle", checked);
+    let newDisabledShortcuts = [...localSettings.disabledShortcuts];
+    if (!checked) {
+      newDisabledShortcuts.push(Shortcut.SHOW_ORYN);
+    } else {
+      newDisabledShortcuts = newDisabledShortcuts.filter(
+        (shortcut) => shortcut !== Shortcut.SHOW_ORYN
+      );
+    }
+
+    setLocalSettings({
+      ...localSettings,
+      disabledShortcuts: newDisabledShortcuts,
+    });
+    updateSettings({
+      disabledShortcuts: newDisabledShortcuts,
+    });
+
+    registerShortcuts({
+      showOrynShortcut: settings.showOrynShortcut,
+      disabledShortcuts: newDisabledShortcuts,
+    });
+  };
+
+  useEffect(() => {
+    const handleSettingsUpdate = () => {
+      debouncedFetchHealth();
+    };
+
+    window.addEventListener('settings-updated', handleSettingsUpdate);
+    
+    return () => {
+      window.removeEventListener('settings-updated', handleSettingsUpdate);
+    };
+  }, [debouncedFetchHealth]);
+
+
   return (
     <Dialog
       onOpenChange={(open) => {
         if (!open) {
-          // hack bcs something does not update settings for some reason
-          window.location.reload(); // TODO: event trigger
+          // Use a more reliable state update mechanism
+          const event = new CustomEvent('settings-updated');
+          window.dispatchEvent(event);
+          
+          // Add a small delay before refetching health
+          setTimeout(() => {
+            debouncedFetchHealth();
+          }, 500);
         }
       }}
     >
@@ -490,10 +546,7 @@ export function Settings({ className }: { className?: string }) {
       </DialogTrigger>
       <DialogContent className="max-w-[80vw] w-full max-h-[80vh] h-full overflow-y-auto">
         <DialogHeader>
-          <div className="flex items-center justify-between">
-            <DialogTitle>settings</DialogTitle>
-            <Badge className="mr-4">$200 cloud credits</Badge>
-          </div>
+          <DialogTitle>settings</DialogTitle>
           <DialogDescription>
             choose your AI provider, enter necessary credentials, and more.
           </DialogDescription>
@@ -940,46 +993,71 @@ export function Settings({ className }: { className?: string }) {
               <CardTitle className="text-center">shortcuts</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col items-center">
-              <h2 className="text-lg font-semibold mb-4">
-                set shortcut for oryn overlay
-              </h2>
-              <p className="text-sm text-muted-foreground mb-4">
-                use the following options to set a keyboard shortcut for showing
-                the oryn overlay.
-              </p>
-              <div className="flex items-center gap-2 mb-4">
-                {["ctrl", "alt", "shift", "super"].map((modifier) => (
-                  <label key={modifier} className="flex items-center">
-                    <input
-                      type="checkbox"
-                      checked={selectedModifiers.includes(modifier)}
-                      onChange={() => toggleModifier(modifier)}
-                    />
-                    <span className="ml-2">
-                      {parseKeyboardShortcut(modifier)}
-                    </span>
-                  </label>
-                ))}
-                <input
-                  type="text"
-                  value={nonModifierKey}
-                  onChange={handleNonModifierKeyChange}
-                  placeholder="enter key"
-                  className="border p-1"
-                />
-                <button
-                  onClick={handleSetShortcut}
-                  className={`btn btn-primary ${
-                    !isShortcutChanged ? "opacity-50 cursor-not-allowed" : ""
-                  }`}
-                  disabled={!isShortcutChanged}
-                >
-                  set shortcut
-                </button>
+              <div
+                className={
+                  settings.disabledShortcuts.includes(Shortcut.SHOW_ORYN)
+                    ? "opacity-50 pointer-events-none"
+                    : ""
+                }
+              >
+                <h2 className="text-lg font-semibold mb-4">
+                  set shortcut for oryn overlay
+                </h2>
+                <p className="text-sm text-muted-foreground mb-4">
+                  use the following options to set a keyboard shortcut for
+                  showing the oryn overlay.
+                </p>
+                <div className="flex items-center gap-2 mb-4">
+                  {["ctrl", "alt", "shift", "super"].map((modifier) => (
+                    <label key={modifier} className="flex items-center">
+                      <input
+                        type="checkbox"
+                        checked={selectedModifiers.includes(modifier)}
+                        onChange={() => toggleModifier(modifier)}
+                      />
+                      <span className="ml-2">
+                        {parseKeyboardShortcut(modifier)}
+                      </span>
+                    </label>
+                  ))}
+                  <input
+                    type="text"
+                    value={nonModifierKey}
+                    onChange={handleNonModifierKeyChange}
+                    placeholder="enter key"
+                    className="border p-1"
+                  />
+                  <button
+                    onClick={handleSetShortcut}
+                    className={`btn btn-primary ${
+                      !isShortcutChanged ? "opacity-50 cursor-not-allowed" : ""
+                    }`}
+                    disabled={!isShortcutChanged}
+                  >
+                    set shortcut
+                  </button>
+                </div>
+                <p className="mt-2 text-sm text-muted-foreground text-center">
+                  current shortcut: {parseKeyboardShortcut(currentShortcut)}
+                </p>
               </div>
-              <p className="mt-2 text-sm text-muted-foreground text-center">
-                current shortcut: {parseKeyboardShortcut(currentShortcut)}
-              </p>
+              <div className="w-full flex justify-center gap-2 items-center">
+                <Label htmlFor="shortcutEnabled" className="mt-2 text-sm">
+                  {settings.disabledShortcuts.includes(Shortcut.SHOW_ORYN)
+                    ? "enable shortcut"
+                    : "disable shortcut"}
+                </Label>
+                <Switch
+                  id="shortcutEnabled"
+                  checked={
+                    !settings.disabledShortcuts.includes(
+                      Shortcut.SHOW_ORYN
+                    )
+                  }
+                  onCheckedChange={handleShortcutToggle}
+                  className="mt-2"
+                />
+              </div>
             </CardContent>
           </Card>
         </div>
