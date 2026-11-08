@@ -11,8 +11,8 @@ English | [简体中文](README-zh_CN.md) | [日本語](README-ja_JP.md)
 <!-- Oryn Title and Subtitle -->
 <p align="center" style="font-family: 'Press Start 2P', monospace;">
    <h1 align="center">[ oryn ]</h1>
-   <p align="center">rewind.ai x cursor.com = your AI assistant that has all the context. </p>
-   <p align="center">24/7 screen & voice recording for the age of super intelligence. get your data ready or be left behind</p>
+   <p align="center">one API to get all user desktop data  (local, cross platform, 24/7, screen, voice, keyboard, mouse, camera recording)</p>
+   <p align="center">sandboxed js plugin system. keyboard and mouse control</p>
 </p>
 
 <!-- Slogan -->
@@ -49,11 +49,7 @@ English | [简体中文](README-zh_CN.md) | [日本語](README-ja_JP.md)
 <p align="center">
    
 
-<p align="center">
-   <a href ="https://oryn.app">
-      <img alt="demo" src="https://github.com/user-attachments/assets/6f4e80d9-89b6-4ed3-a82c-121abc849852" width="800" />
-   </a>
-</p>
+
 
 ---
 
@@ -80,9 +76,7 @@ we are shipping daily, make suggestions, post bugs, [give feedback](mailto:louis
 
 # why?
 
-in 2026, context won't be an issue anymore.
-
-will you have the data ready?
+every second you are not recording is a missing context for AGI
 
 ## get started
 

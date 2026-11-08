@@ -1,13 +1,24 @@
 #[cfg(target_os = "macos")]
-use std::{fs, process::Command};
+use std::{fs, process::Command, env};
 
 fn main() {
     // Copies executables and hardcodes the dylibs
-    #[cfg(target_os = "macos")]
+    /* #[cfg(target_os = "macos")]
     {
         #[cfg(target_arch = "x86_64")]
         {
-            fs::copy("../../target/x86_64-apple-darwin/release/oryn", "oryn-x86_64-apple-darwin").unwrap();
+            let primary_path = "../../target/x86_64-apple-darwin/release/oryn";
+            let fallback_path = "../../target/release/oryn";
+
+            let source_path = if fs::metadata(primary_path).is_ok() {
+                primary_path
+            } else {
+                fallback_path
+            };
+
+            fs::copy(source_path, "oryn-x86_64-apple-darwin")
+                .expect("failed to copy oryn binary");
+
             Command::new("install_name_tool")
                 .args(["-change", "../../oryn-vision/lib/liboryn_x86_64.dylib",
                        "@executable_path/../Frameworks/liboryn_x86_64.dylib", "./oryn-x86_64-apple-darwin"])
@@ -20,10 +31,10 @@ fn main() {
                 .expect("failed to execute process");
         }
         #[cfg(target_arch = "aarch64")]
-        {
+        if env::var("TARGET").unwrap() == "aarch64-apple-darwin" {
             let primary_path = "../../target/aarch64-apple-darwin/release/oryn";
             let fallback_path = "../../target/release/oryn";
-            
+
             let source_path = if fs::metadata(primary_path).is_ok() {
                 primary_path
             } else {
@@ -32,7 +43,7 @@ fn main() {
 
             fs::copy(source_path, "oryn-aarch64-apple-darwin")
                 .expect("failed to copy oryn binary");
-            
+
             Command::new("install_name_tool")
                 .args(["-change", "../../oryn-vision/lib/liboryn_arm64.dylib",
                        "@executable_path/../Frameworks/liboryn_arm64.dylib", "./oryn-aarch64-apple-darwin"])
@@ -44,6 +55,6 @@ fn main() {
                 .status()
                 .expect("failed to execute process");
         }
-    }
+    } */
     tauri_build::build()
 }
