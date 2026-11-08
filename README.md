@@ -54,6 +54,7 @@ English | [简体中文](README-zh_CN.md) | [日本語](README-ja_JP.md)
 ---
 
 *news* 🔥
+- [2026/12] pipe store stripe integration: devs build cool shit - few lines of JS and make passive income (available Loom pipe, LinkedIn agent ...)
 - [2026/11] [oryn is number 1 github trending repo (again)](https://x.com/Harikeshav-R/status/1859628763425931479)
 - [2026/10] oryn has been backed by [Founders, Inc](https://f.inc/)
 - [2026/09] [oryn is number 1 github trending repo & on hackernews!](https://x.com/Harikeshav-R/status/1840859691754344483)

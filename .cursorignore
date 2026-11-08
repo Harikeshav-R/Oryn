@@ -1,0 +1,14 @@
+# Add directories or file patterns to ignore during indexing (e.g. foo/ or *.csv)
+data/
+
+oryn-app-tauri/public 
+oryn-app-tauri/src-tauri/capabilities
+oryn-app-tauri/src-tauri/gen
+models/
+
+
+package-lock.json
+bun.lockb
+pnpm-lock.yaml
+
+
