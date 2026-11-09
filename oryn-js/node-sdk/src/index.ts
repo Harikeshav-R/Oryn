@@ -117,7 +117,7 @@ class NodePipe {
       return convertToCamelCase(data) as OrynResponse;
     } catch (error) {
       console.error("error querying oryn:", error);
-      return null;
+      throw error;
     }
   }
 

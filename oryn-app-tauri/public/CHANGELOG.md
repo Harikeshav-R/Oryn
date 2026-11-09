@@ -1,14 +1,11 @@
-Based on the provided commits, here is the changelog for the new Oryn update:
-
 ### **New Features:**
-- **Added production configuration file:** Implemented a new production configuration file for improved deployment setup.
-- **Added permissions guard:** Introduced a permissions guard in the sidecar to enhance security before starting the application.
+- **Added browser_url to SDK responses:** Enhanced the SDK by including the browser URL in the responses for better context and usability.
 
 ### **Improvements:**
-- **Reenabled event API:** Restored functionality of the event API for better interaction and integration.
+- **Reduced noise in Windows vision data:** Improved the quality of Windows vision data by reducing noise, resulting in clearer visual recordings.
 
 ### **Fixes:**
-- **Fixed CLI issue:** Addressed a small fix in the command-line interface for improved usability.
+- *(No relevant fixes noted in the provided commits.)*
 
-#### **Full Changelog:** [d0f98..ae40f](https://github.com/Harikeshav-R/Oryn/compare/d0f98..ae40f)
+#### **Full Changelog:** [89e40..a26c4](https://github.com/Harikeshav-R/Oryn/compare/89e40..a26c4)
 
