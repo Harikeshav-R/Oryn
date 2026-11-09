@@ -1,15 +1,11 @@
 ### **New Features:**
-- **Added functionality of oryn cloud:** Introduced enhanced capabilities for managing and integrating with oryn cloud.
-- **Added button to share logs:** Implemented a new feature that allows users to easily share their logs.
-- **Added sentry plugin:** Integrated a Sentry plugin for improved error tracking and monitoring.
+- **Enabled publishing without Stripe integration:** Users can now publish pipes without needing to set up Stripe integration immediately, allowing for reduced friction in the publishing process. 
 
 ### **Improvements:**
-- *(No improvements noted in the commits)*
+- No relevant improvements reported.
 
 ### **Fixes:**
-- **Resolved CORS issue in Cloudflare worker:** Addressed a CORS issue to improve compatibility with Cloudflare.
-- **Fixed Cloudflare check:** Corrected the functionality of the Cloudflare check to ensure accurate operation.
-- **Fixed all warnings in tests:** Cleared all warnings found during testing to enhance code quality.
+- No relevant fixes reported.
 
-#### **Full Changelog:** [275a8..1b672](https://github.com/Harikeshav-R/Oryn/compare/275a8..1b672)
+#### **Full Changelog:** [11b95..5def9](https://github.com/Harikeshav-R/Oryn/compare/11b95..5def9)
 

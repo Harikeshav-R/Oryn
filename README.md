@@ -96,13 +96,13 @@
 macos, linux:
 
 ```bash
-curl -fsSL raw.githubusercontent.com/oryn-ai/oryn/main/install.sh | sh
+curl -fsSL get.oryn.app/cli | sh
 ```
 
 or on windows
 
 ```bash
-irm https://raw.githubusercontent.com/oryn-ai/oryn/main/install.ps1 | iex
+iwr get.oryn.app/cli.ps1 | iex
 ```
 
 then
@@ -123,6 +123,14 @@ bunx @oryn/create-pipe@latest
 ```
 
 oryn has a plugin system called "pipe" which lets you create desktop app in nextjs in a sandboxed environment within our Rust code, [read more](https://docs.oryn.app/docs/plugins)
+
+you can then publish these to our store and make money:
+
+```bash
+bunx @oryn/dev create --name foo [--paid --price 50] # subscription
+bun run build
+bunx @oryn/dev publish --name foo
+```
 
 ## star history
 
