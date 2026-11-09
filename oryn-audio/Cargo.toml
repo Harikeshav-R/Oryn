@@ -62,6 +62,7 @@ webrtc-vad = "0.4.0"
 reqwest = { workspace = true }
 
 oryn-core = { path = "../oryn-core" }
+oryn-events = { path = "../oryn-events" }
 
 # crossbeam
 crossbeam = { workspace = true }
