@@ -1,11 +1,12 @@
-### **New Features:**
-- **Added disk usage in app:** Implemented a feature to display disk usage directly within the application for better resource management.
+Based on your commits, here is the changelog for the new Oryn update:
 
 ### **Improvements:**
-- **Refactored LinkedIn v6 integration:** Improved the organization and maintainability of the LinkedIn v6 integration code.
+- **Bunch of small UX improvements:** Various enhancements to improve overall user experience.
 
 ### **Fixes:**
-(No fixes indicated in the provided commits.)
+- **Fixed small UI issues:** Addressed various minor UI bugs for a smoother user experience.
+- **Fixed weird accordion behavior:** Resolved issues related to accordion interactions.
+- **Removed Whisper support for streaming:** Eliminated Whisper support that was no longer needed, streamlining functionality.
 
-#### **Full Changelog:** [5c509..733fd](https://github.com/Harikeshav-R/Oryn/compare/5c509..733fd)
+#### **Full Changelog:** [82ec7..14761](https://github.com/Harikeshav-R/Oryn/compare/82ec7..14761)
 
