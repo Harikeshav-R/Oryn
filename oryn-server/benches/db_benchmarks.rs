@@ -2,7 +2,7 @@
 
 use criterion::{criterion_group, criterion_main, Criterion};
 use rand::Rng;
-use oryn_audio::AudioDevice;
+use oryn_core::AudioDevice;
 use oryn_server::{db_types::ContentType, DatabaseManager};
 use oryn_vision::OcrEngine;
 use std::sync::Arc;
@@ -41,7 +41,7 @@ async fn setup_large_db(size: usize) -> DatabaseManager {
             "test_engine",
             &AudioDevice::new(
                 "test_device".to_string(),
-                oryn_audio::DeviceType::Input,
+                oryn_core::AudioDeviceType::Input,
             ),
             None,
             None,

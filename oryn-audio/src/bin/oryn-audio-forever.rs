@@ -1,5 +1,6 @@
 use anyhow::{anyhow, Result};
 use clap::Parser;
+use dashmap::DashMap;
 use log::info;
 use oryn_audio::create_whisper_channel;
 use oryn_audio::default_input_device;
@@ -8,10 +9,10 @@ use oryn_audio::list_audio_devices;
 use oryn_audio::parse_audio_device;
 use oryn_audio::record_and_transcribe;
 use oryn_audio::vad_engine::VadSensitivity;
-use oryn_audio::AudioDevice;
 use oryn_audio::AudioStream;
 use oryn_audio::AudioTranscriptionEngine;
 use oryn_audio::VadEngineEnum;
+use oryn_core::AudioDevice;
 use oryn_core::Language;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
@@ -88,14 +89,14 @@ async fn main() -> Result<()> {
     }
 
     let chunk_duration = Duration::from_secs_f32(args.audio_chunk_duration);
-    let (whisper_sender, whisper_receiver, _) = create_whisper_channel(
+    let (whisper_sender, whisper_receiver) = create_whisper_channel(
         Arc::new(AudioTranscriptionEngine::WhisperDistilLargeV3),
         VadEngineEnum::Silero, // Or VadEngineEnum::WebRtc, hardcoded for now
         args.deepgram_api_key,
         &PathBuf::from("output.mp4"),
         VadSensitivity::Medium,
         languages,
-        None,
+        DashMap::new(),
     )
     .await?;
 

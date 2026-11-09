@@ -1,16 +1,12 @@
-Based on your commits, here is the changelog for the new Oryn update:
-
 ### **New Features:**
-- **Introduced broken icon in tray menu:** The tray menu now shows a broken icon when Oryn is down, enhancing user awareness of the application's status.
-- **New logging worker implemented:** Added a new worker for improved logging functionality.
+- **Added feature to always record all monitors:** Users can now continuously record from all connected monitors without interruption.
+- **Start and stop vision device on demand through /vision/start:** Introduced an endpoint that allows users to control the vision device by starting and stopping it as needed.
 
 ### **Improvements:**
-- **Updated getting started documentation:** Enhanced the documentation to provide clearer guidance for new users.
+- **Improved multi-monitor experience:** Enhanced functionality to better support users with multiple monitors, ensuring a smoother recording process.
 
 ### **Fixes:**
-- **Fixed CLI CI issues:** Resolved issues with the command line interface continuous integration.
-- **Resolved Obsidian pipe and pipes logging issues:** Fixed bugs related to logging in the Obsidian pipe functionality.
-- **Corrected video rendering bug:** Fixed a bug that affected video rendering performance.
+- **Fixed Windows health icon:** Addressed an issue with the health icon on Windows to ensure proper display and functionality.
 
-#### **Full Changelog:** [22ced..5c6d8](https://github.com/Harikeshav-R/Oryn/compare/22ced..5c6d8)
+#### **Full Changelog:** [a65c0..2f266](https://github.com/Harikeshav-R/Oryn/compare/a65c0..2f266)
 
