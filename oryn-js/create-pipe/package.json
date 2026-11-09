@@ -1,6 +1,6 @@
 {
   "name": "@oryn/create-pipe",
-  "version": "0.0.10",
+  "version": "0.0.11",
   "description": "create a new oryn pipe with nextjs",
   "type": "module",
   "bin": {

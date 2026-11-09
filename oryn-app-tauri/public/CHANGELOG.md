@@ -1,15 +1,16 @@
-Based on your commits, here is the changelog for the new oryn update:
+Based on your commits, here is the changelog for the new Oryn update:
 
 ### **New Features:**
-- **Reenabled intelligence in Obsidian Pipe:** The intelligence feature has been reactivated to enhance user experience with the Obsidian Pipe integration.
+- **Added API endpoint in Tauri app:** Implemented an API endpoint allowing developers to change the window size of the applications.
 
 ### **Improvements:**
-- **Improved flow when Oryn is down:** Enhanced the user flow to provide better feedback and guidance when Oryn is not operational.
+- **Enhanced Obsidian prompt:** Improved the prompt in Obsidian to link notes using the Obsidian format.
+- **Updated documentation for JS SDK:** Added documentation for the JavaScript SDK to assist developers.
 
 ### **Fixes:**
-- **Improved onboarding popup:** Fixed issues in the onboarding popup to ensure a smoother and more informative initial user experience. 
+- **Refactored timeline to rewind:** Renamed and streamlined the timeline feature to improve clarity and usability. 
 
-Please let me know if you need further assistance!
+Please let me know if you need any further assistance!
 
-#### **Full Changelog:** [2f05b..ccfcb](https://github.com/Harikeshav-R/Oryn/compare/2f05b..ccfcb)
+#### **Full Changelog:** [884a9..135df](https://github.com/Harikeshav-R/Oryn/compare/884a9..135df)
 
