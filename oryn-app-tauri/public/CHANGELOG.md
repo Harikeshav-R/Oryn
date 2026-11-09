@@ -1,15 +1,16 @@
 ### **New Features:**
-- **Added real-time availability of AI models:** Users can now view a list of available AI models in real-time on the oryn-cloud.
-- **Implemented model list endpoint:** Introduced a new endpoint in the oryn-cloud for accessing the list of AI models.
-- **Enhanced data-table with AI search:** Significantly improved the data-table functionality by incorporating AI-powered search capabilities.
+- **Implemented AI query generation:** Enhanced the search pipe with AI features to speed up querying.
+- **Added regular logs and Tokio console support:** Introduced support for regular logs and added a Tokio console for better monitoring and performance insights.
+- **Added shebang to CLI:** Improved the command-line interface by adding a shebang for easier execution.
 
 ### **Improvements:**
-- **Improved data-table clarity:** Made the data-table 10 times cleaner for better usability.
-- **Enhanced onboarding process:** Fixed various issues to streamline the onboarding experience.
-- **Improved Obsidian settings loading:** Optimized the loading of settings in Obsidian for better performance.
+- **Updated health check:** Tuned the health check for better performance and reliability.
+- **Improved logging configuration and tracing setup:** Refactored and enhanced the logging configuration and tracing for better diagnostics.
 
 ### **Fixes:**
-- **Made identify-speakers feature free:** Removed charges for the identify-speakers feature, making it accessible to all users.
+- **Fixed Linux build issue:** Resolved issues preventing successful builds on Linux.
+- **Handled exit errors gracefully in CLI:** Ensured the CLI exits without errors when the user terminates the prompt.
+- **Fixed shutdown process:** Corrected shutdown issues to ensure the application closes cleanly.
 
-#### **Full Changelog:** [c40b4..8de59](https://github.com/Harikeshav-R/Oryn/compare/c40b4..8de59)
+#### **Full Changelog:** [b3b85..b7d50](https://github.com/Harikeshav-R/Oryn/compare/b3b85..b7d50)
 

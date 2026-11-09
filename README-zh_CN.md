@@ -98,7 +98,7 @@ oryn
 ## 创建插件
 
 ```bash
-bunx @oryn/dev@latest create
+bunx --bun @oryn/dev@latest create
 ```
 
 oryn有一个名为"pipe"的插件系统，允许你在Rust代码的沙盒环境中运行代码，[了解更多](https://docs.oryn.app/docs/plugins)
