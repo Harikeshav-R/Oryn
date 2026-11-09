@@ -6,7 +6,7 @@ import {
 } from "../actions/get-oryn-app-settings";
 
 const DEFAULT_SETTINGS: Partial<Settings> = {
-  prompt: `yo, you're my personal data detective! 🕵️‍♂️
+  prompt: `yo, you're my personal data detective! 🕵
 
 rules for the investigation:
 - extract names of people i interact with and what we discussed, when i encounter a person, make sure to extract their name like this [[John Doe]] so it's linked in my notes
@@ -39,20 +39,31 @@ export function usePipeSettings() {
   const [settings, setSettings] = useState<Partial<Settings> | null>(null);
   const [loading, setLoading] = useState(true);
 
-  console.log("settings", settings);
-
   useEffect(() => {
     loadSettings();
   }, []);
 
   const loadSettings = async () => {
     try {
-      // Load notion settings from localStorage
-      const storedSettings = localStorage.getItem(STORAGE_KEY);
-      const notionSettings = storedSettings ? JSON.parse(storedSettings) : {};
-
       // Load oryn app settings
       const orynSettings = await getOrynAppSettings();
+
+      console.log(orynSettings);
+
+      // Load notion settings from localStorage
+      //const storedSettings = localStorage.getItem(STORAGE_KEY);
+      //const notionSettings = storedSettings
+      //  ? JSON.parse(storedSettings)
+      //  : {
+      //      ...(orynSettings.customSettings?.obsidian && {
+      //        ...orynSettings.customSettings?.obsidian,
+      //      }),
+      //    };
+      const notionSettings = {
+        ...(orynSettings.customSettings?.obsidian && {
+          ...orynSettings.customSettings?.obsidian,
+        }),
+      };
 
       // Merge everything together
       setSettings({
@@ -78,18 +89,16 @@ export function usePipeSettings() {
       };
 
       // Update oryn settings if provided
-      if (orynAppSettings) {
-        await updateOrynAppSettings({
-          ...orynAppSettings,
-          customSettings: {
-            ...orynAppSettings.customSettings,
-            obsidian: mergedObsidianSettings,
-          },
-        });
-      }
+      await updateOrynAppSettings({
+        ...orynAppSettings,
+        customSettings: {
+          ...orynAppSettings?.customSettings,
+          obsidian: obsidianSettings,
+        },
+      });
 
       // Update notion settings in localStorage
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedObsidianSettings));
+      // localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedObsidianSettings));
 
       // Update state with everything
       setSettings({

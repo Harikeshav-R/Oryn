@@ -41,12 +41,25 @@ export function useNotionSettings() {
 
   const loadSettings = async () => {
     try {
-      // Load notion settings from localStorage
-      const storedSettings = localStorage.getItem(STORAGE_KEY);
-      const notionSettings = storedSettings ? JSON.parse(storedSettings) : {};
-
       // Load oryn app settings
       const orynSettings = await getOrynAppSettings();
+
+      console.log(orynSettings);
+      // Load notion settings from localStorage
+      // const storedSettings = localStorage.getItem(STORAGE_KEY);
+      // const notionSettings = storedSettings
+      //   ? JSON.parse(storedSettings)
+      //   : {
+      //       ...(orynSettings.customSettings?.notion && {
+      //         ...orynSettings.customSettings?.notion,
+      //       }),
+      //     };
+      const notionSettings = {
+        ...(orynSettings.customSettings?.notion && {
+          ...orynSettings.customSettings?.notion,
+        }),
+      };
+
       // Merge everything together
       setSettings({
         ...DEFAULT_SETTINGS,
@@ -72,17 +85,15 @@ export function useNotionSettings() {
       };
 
       // Update oryn settings if provided
-      if (orynAppSettings) {
-        await updateOrynAppSettings({
-          ...orynAppSettings,
-          customSettings: {
-            ...orynAppSettings.customSettings,
-            notion: mergedNotionSettings,
-          },
-        });
-      }
+      await updateOrynAppSettings({
+        ...orynAppSettings,
+        customSettings: {
+          ...orynAppSettings?.customSettings,
+          notion: notionSettings,
+        },
+      });
 
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedNotionSettings));
+      // localStorage.setItem(STORAGE_KEY, JSON.stringify(mergedNotionSettings));
 
       // Update state with everything
       setSettings({
