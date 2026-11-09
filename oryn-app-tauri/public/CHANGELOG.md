@@ -1,11 +1,16 @@
+Based on your commits, here is the changelog for the new Oryn update:
+
 ### **New Features:**
-- **Enabled publishing without Stripe integration:** Users can now publish pipes without needing to set up Stripe integration immediately, allowing for reduced friction in the publishing process. 
+- **Introduced broken icon in tray menu:** The tray menu now shows a broken icon when Oryn is down, enhancing user awareness of the application's status.
+- **New logging worker implemented:** Added a new worker for improved logging functionality.
 
 ### **Improvements:**
-- No relevant improvements reported.
+- **Updated getting started documentation:** Enhanced the documentation to provide clearer guidance for new users.
 
 ### **Fixes:**
-- No relevant fixes reported.
+- **Fixed CLI CI issues:** Resolved issues with the command line interface continuous integration.
+- **Resolved Obsidian pipe and pipes logging issues:** Fixed bugs related to logging in the Obsidian pipe functionality.
+- **Corrected video rendering bug:** Fixed a bug that affected video rendering performance.
 
-#### **Full Changelog:** [11b95..5def9](https://github.com/Harikeshav-R/Oryn/compare/11b95..5def9)
+#### **Full Changelog:** [22ced..5c6d8](https://github.com/Harikeshav-R/Oryn/compare/22ced..5c6d8)
 

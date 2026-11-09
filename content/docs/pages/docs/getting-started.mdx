@@ -14,7 +14,7 @@ for non technical users or those who want to get started quickly, we recommend g
 <Tabs items={['macos & linux', 'windows']}>
   <Tab>
     ```bash copy
-    curl -fsSL raw.githubusercontent.com/oryn-ai/oryn/main/install.sh | sh
+    curl -fsSL get.oryn.app/cli | sh
     oryn
     # make sure to allow permissions on macos (screen, mic)
     ```
@@ -22,7 +22,7 @@ for non technical users or those who want to get started quickly, we recommend g
   <Tab>
     ```powershell copy
     # run as administrator
-    irm https://raw.githubusercontent.com/oryn-ai/oryn/main/install.ps1 | iex
+    iwr get.oryn.app/cli.ps1 | iex
     # in a new terminal
     oryn.exe
     ```
@@ -94,29 +94,7 @@ cargo build --release --features metal
 ./target/release/oryn
 ```
 
-
-add this to your vscode settings in the root of the project `.vscode/settings.json`:
-
-```json copy
-{
-   "rust-analyzer.cargo.features": [
-      "metal",
-      "pipes"
-   ],
-   "rust-analyzer.server.extraEnv": {
-      "DYLD_LIBRARY_PATH": "${workspaceFolder}/oryn-vision/lib:${env:DYLD_LIBRARY_PATH}",
-      "ORYN_APP_DEV": "true"
-   },
-   "rust-analyzer.cargo.extraEnv": {
-      "DYLD_LIBRARY_PATH": "${workspaceFolder}/oryn-vision/lib:${env:DYLD_LIBRARY_PATH}",
-      "ORYN_APP_DEV": "true"
-   },
-   "terminal.integrated.env.osx": {
-      "DYLD_LIBRARY_PATH": "${workspaceFolder}/oryn-vision/lib:${env:DYLD_LIBRARY_PATH}",
-      "ORYN_APP_DEV": "true"
-   }
-}
-```
+6. to build the desktop app:
 
 ```bash copy
 cd oryn-app-tauri
