@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import type { Settings } from "@oryn/js";
+import type { Settings } from "@oryn/browser";
 
 export function useSettings() {
   const defaultSettings: Settings = {

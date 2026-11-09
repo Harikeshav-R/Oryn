@@ -1,6 +1,6 @@
 import * as fs from "node:fs";
 import nodemailer from "nodemailer";
-import { ContentItem, pipe } from "@oryn/js";
+import { type ContentItem, pipe } from "@oryn/js";
 import process from "node:process";
 import Exa from "exa-js"
 import { z } from "zod";

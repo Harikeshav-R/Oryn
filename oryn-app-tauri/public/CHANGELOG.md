@@ -1,11 +1,13 @@
 ### **New Features:**
-- **Added memory gallery pipe:** Introduced a new memory gallery feature similar to Google Photos for enhanced media organization.
+- **Breaking change dialog and CLI telemetry installation:** Introduced a dialog for breaking changes and added telemetry installation via CLI, enhancing user awareness and debugging support.
+- **Updated oryn/js to 1.0.0:** Major update to the oryn-js library, bringing new features and improvements.
 
 ### **Improvements:**
-- **Simplified Authorization header handling:** Refactored the Authorization header processing for better integration with the oryn-cloud AI provider.
+- **Run Next.js pipes in production mode:** Enhanced performance by allowing Next.js pipes to run in production mode.
+- **Oryn JS refactor:** Conducted a refactor of the Oryn JS codebase to improve organization and fix build issues.
 
 ### **Fixes:**
-- **Fixed pipe search header:** Resolved issues related to the search header functionality for improved usability.
+- **Removed in-memory logging:** Eliminated in-memory logging to improve performance and resource management.
 
-#### **Full Changelog:** [276cb..0ebbc](https://github.com/Harikeshav-R/Oryn/compare/276cb..0ebbc)
+#### **Full Changelog:** [2b133..a250d](https://github.com/Harikeshav-R/Oryn/compare/2b133..a250d)
 
