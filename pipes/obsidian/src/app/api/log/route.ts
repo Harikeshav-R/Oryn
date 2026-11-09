@@ -3,7 +3,7 @@ import { z } from "zod";
 import { generateObject } from "ai";
 import { ollama } from "ollama-ai-provider";
 import { ContentItem } from "@oryn/js";
-import { pipe } from "@oryn/js/node";
+import { pipe } from "@oryn/js";
 import * as fs from "fs/promises";
 import * as path from "path";
 

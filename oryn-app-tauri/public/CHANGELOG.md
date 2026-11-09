@@ -1,13 +1,9 @@
 ### **New Features:**
-- **Breaking change dialog and CLI telemetry installation:** Introduced a dialog for breaking changes and added telemetry installation via CLI, enhancing user awareness and debugging support.
-- **Updated oryn/js to 1.0.0:** Major update to the oryn-js library, bringing new features and improvements.
-
-### **Improvements:**
-- **Run Next.js pipes in production mode:** Enhanced performance by allowing Next.js pipes to run in production mode.
-- **Oryn JS refactor:** Conducted a refactor of the Oryn JS codebase to improve organization and fix build issues.
+- **Added AI descriptions for memory pipe:** The memory pipe now provides intelligent descriptions of recent memories, enhancing user experience (requires reinstallation).
 
 ### **Fixes:**
-- **Removed in-memory logging:** Eliminated in-memory logging to improve performance and resource management.
+- **Fixed tray menu behavior on Windows:** Adjusted the tray menu to handle unhealthy states correctly, improving functionality and user interaction.
+- **Memory pipe recent memories display issue resolved:** Fixed the issue where recent memories were incorrectly displayed, ensuring accurate information is presented to users.
 
-#### **Full Changelog:** [2b133..a250d](https://github.com/Harikeshav-R/Oryn/compare/2b133..a250d)
+#### **Full Changelog:** [1c48f..97377](https://github.com/Harikeshav-R/Oryn/compare/1c48f..97377)
 
