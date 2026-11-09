@@ -1,12 +1,15 @@
-Based on your commits, here is the changelog for the new Oryn update:
+Based on your commits, here is the changelog for the new oryn update:
+
+### **New Features:**
+- **Reenabled intelligence in Obsidian Pipe:** The intelligence feature has been reactivated to enhance user experience with the Obsidian Pipe integration.
 
 ### **Improvements:**
-- **Bunch of small UX improvements:** Various enhancements to improve overall user experience.
+- **Improved flow when Oryn is down:** Enhanced the user flow to provide better feedback and guidance when Oryn is not operational.
 
 ### **Fixes:**
-- **Fixed small UI issues:** Addressed various minor UI bugs for a smoother user experience.
-- **Fixed weird accordion behavior:** Resolved issues related to accordion interactions.
-- **Removed Whisper support for streaming:** Eliminated Whisper support that was no longer needed, streamlining functionality.
+- **Improved onboarding popup:** Fixed issues in the onboarding popup to ensure a smoother and more informative initial user experience. 
 
-#### **Full Changelog:** [82ec7..14761](https://github.com/Harikeshav-R/Oryn/compare/82ec7..14761)
+Please let me know if you need further assistance!
+
+#### **Full Changelog:** [2f05b..ccfcb](https://github.com/Harikeshav-R/Oryn/compare/2f05b..ccfcb)
 

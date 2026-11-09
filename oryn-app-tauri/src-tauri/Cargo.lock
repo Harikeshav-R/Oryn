@@ -5165,7 +5165,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "0.25.9"
+version = "0.26.1"
 dependencies = [
  "anyhow",
  "axum",
