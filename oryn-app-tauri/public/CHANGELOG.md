@@ -1,20 +1,15 @@
-Based on the provided commits, here is the changelog for the new Oryn update:
-
 ### **New Features:**
-- **Added experimental perplexity-style AI search in rewind timeline:** Introduced a new AI-driven search feature to enhance user experience while navigating the rewind timeline.
-- **Supported json_object in oryn-cloud/anthropic non-streaming OpenAI SDK:** Enhanced integration with the Anthropic OpenAI SDK to support JSON objects.
-- **Listed available Obsidian vaults on your computer:** Added functionality to list available Obsidian vaults to reduce friction and improve user navigation.
+- **Added functionality of oryn cloud:** Introduced enhanced capabilities for managing and integrating with oryn cloud.
+- **Added button to share logs:** Implemented a new feature that allows users to easily share their logs.
+- **Added sentry plugin:** Integrated a Sentry plugin for improved error tracking and monitoring.
 
 ### **Improvements:**
-- **Improved UX for Obsidian pipe:** Made small user experience adjustments to enhance the usability of the Obsidian pipe.
-- **Enhanced error handling for Anthropoc provider:** Integrated Sentry for better error tracking and handling in the oryn-cloud environment.
+- *(No improvements noted in the commits)*
 
 ### **Fixes:**
-- **Resolved compilation issues on some pipes:** Fixed compilation problems that affected certain pipes.
-- **Validated Obsidian vault presence:** Properly validated folder paths for Obsidian vaults and provided user messages based on the existence of the vault.
-- **Fixed telemetry issue:** Addressed issues related to telemetry data collection.
-- **Fixed Obsidian prompt:** Resolved bugs affecting the Obsidian prompt functionality.
-- **Fixed various Obsidian-related issues:** Addressed multiple fixes related to the Obsidian integration.
+- **Resolved CORS issue in Cloudflare worker:** Addressed a CORS issue to improve compatibility with Cloudflare.
+- **Fixed Cloudflare check:** Corrected the functionality of the Cloudflare check to ensure accurate operation.
+- **Fixed all warnings in tests:** Cleared all warnings found during testing to enhance code quality.
 
-#### **Full Changelog:** [9e0cb..3dcf7](https://github.com/Harikeshav-R/Oryn/compare/9e0cb..3dcf7)
+#### **Full Changelog:** [275a8..1b672](https://github.com/Harikeshav-R/Oryn/compare/275a8..1b672)
 

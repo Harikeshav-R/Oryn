@@ -11,9 +11,7 @@ mod tests {
     use oryn_vision::OcrEngine;
 
     async fn setup_test_db() -> DatabaseManager {
-        let db = DatabaseManager::new("sqlite::memory:").await.unwrap();
-
-        db
+        DatabaseManager::new("sqlite::memory:").await.unwrap()
     }
 
     #[tokio::test]

@@ -2,11 +2,7 @@
     "bundle": {
         "externalBin": [
             "oryn",
-            "bun",
-            "ollama"
-        ],
-        "resources": [
-            "lib/ollama/*"
+            "bun"
         ],
         "linux": {
             "deb": {

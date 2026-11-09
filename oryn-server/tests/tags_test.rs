@@ -4,7 +4,6 @@ use axum::{
     Router,
 };
 use chrono::Utc;
-use crossbeam::queue::SegQueue;
 use oryn_audio::{AudioDevice, DeviceType};
 use oryn_vision::OcrEngine;
 use serde_json::json;
@@ -155,7 +154,7 @@ async fn test_add_tags_and_search() {
                 assert!(audio.tags.contains(&"audio".to_string()));
             }
             ContentItem::UI(_) => {
-                assert!(false);
+                unreachable!()
             }
         }
     }
