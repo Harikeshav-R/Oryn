@@ -120,7 +120,7 @@ make sure to allow permissions on macos (screen, mic)
 ## create plugins
 
 ```bash
-bunx @oryn/dev create
+bunx @oryn/dev@latest create
 ```
 
 oryn has a plugin system called "pipe" which lets you create desktop app in nextjs in a sandboxed environment within our Rust code, [read more](https://docs.oryn.app/docs/plugins)
@@ -128,9 +128,9 @@ oryn has a plugin system called "pipe" which lets you create desktop app in next
 you can then publish these to our store and make money:
 
 ```bash
-bunx @oryn/dev register --name foo [--paid --price 50] # subscription
+bunx @oryn/dev@latest register --name foo [--paid --price 50] # subscription
 bun run build
-bunx @oryn/dev publish --name foo
+bunx @oryn/dev@latest publish --name foo
 ```
 
 ## community 

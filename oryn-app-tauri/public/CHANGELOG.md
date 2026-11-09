@@ -1,12 +1,11 @@
 ### **New Features:**
-- **Added feature to always record all monitors:** Users can now continuously record from all connected monitors without interruption.
-- **Start and stop vision device on demand through /vision/start:** Introduced an endpoint that allows users to control the vision device by starting and stopping it as needed.
+- **Added sub-command for path persistence:** Introduced a new sub-command `oryn add-to-path` for managing path persistence efficiently.
 
 ### **Improvements:**
-- **Improved multi-monitor experience:** Enhanced functionality to better support users with multiple monitors, ensuring a smoother recording process.
+- **Enhanced auto destruct behavior:** Ensured that all pipes stop correctly when auto destruct is initiated.
 
 ### **Fixes:**
-- **Fixed Windows health icon:** Addressed an issue with the health icon on Windows to ensure proper display and functionality.
+- No specific fixes were noted in the provided commits.
 
-#### **Full Changelog:** [a65c0..2f266](https://github.com/Harikeshav-R/Oryn/compare/a65c0..2f266)
+#### **Full Changelog:** [7031c..c5e17](https://github.com/Harikeshav-R/Oryn/compare/7031c..c5e17)
 

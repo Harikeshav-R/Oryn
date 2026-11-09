@@ -46,7 +46,7 @@ The fastest way to create a new pipe is using our CLI:
 <Tabs items={['bun', 'npm', , 'yarn', 'pnpm']}>
   <Tab>
     ```bash copy
-bunx @oryn/dev create
+bunx @oryn/dev@latest create
     ```
   </Tab>
   <Tab>
@@ -84,14 +84,14 @@ available commands:
 
 ```bash copy
 # authenticate with your API key
-bunx @oryn/dev login --apiKey <your-key>
+bunx @oryn/dev@latest login --apiKey <your-key>
 
 # create a new pipe
-bunx @oryn/dev register --name my-pipe [--paid --price 9.99] # MAKE SURE TO SET THE PRICE IF YOU WANT TO SELL IT - IRREVERSIBLE
+bunx @oryn/dev@latest register --name my-pipe [--paid --price 9.99] # MAKE SURE TO SET THE PRICE IF YOU WANT TO SELL IT - IRREVERSIBLE
 # you'll receive payouts to your stripe account on a daily basis
 
 # add predefined components to your pipe
-bunx @oryn/dev components add
+bunx @oryn/dev@latest components add
 # select components from the interactive menu:
 # - use-health: health monitoring hooks
 # - use-settings: settings management
@@ -102,18 +102,18 @@ bunx @oryn/dev components add
 # - use-ai-provider: AI integration hooks
 
 # publish your pipe to the store
-bunx @oryn/dev publish --name my-pipe
+bunx @oryn/dev@latest publish --name my-pipe
 # our team will review your pipe and publish it to the store
 # if approved, your pipe will be available in the store to everyone
 
 # list all versions of your pipe
-bunx @oryn/dev list-versions --name my-pipe
+bunx @oryn/dev@latest list-versions --name my-pipe
 
 # end current session
-bunx @oryn/dev logout
+bunx @oryn/dev@latest logout
 ```
 
-you can deploy your pipe to your oryn app through the UI or using `oryn install <path>` and `oryn enable <id/folder of your pipe>`.
+you can deploy your pipe to your oryn app through the UI or using `oryn pipe install <path>` and `oryn pipe enable <id/folder of your pipe>`.
 
 when you're ready to deploy, send a PR to the [oryn repo](https://github.com/Harikeshav-R/Oryn) to add your pipe to the store.
 
