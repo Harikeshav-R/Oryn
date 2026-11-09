@@ -1,5 +1,11 @@
-### **Fixes:**
-- **Fixed npm registry issue:** Resolved a case where users with a different npm registry setup could not install pipes, ensuring smoother installation for all users.
+### **New Features:**
+- **Added disk usage in app:** Implemented a feature to display disk usage directly within the application for better resource management.
 
-#### **Full Changelog:** [991dc..eddc2](https://github.com/Harikeshav-R/Oryn/compare/991dc..eddc2)
+### **Improvements:**
+- **Refactored LinkedIn v6 integration:** Improved the organization and maintainability of the LinkedIn v6 integration code.
+
+### **Fixes:**
+(No fixes indicated in the provided commits.)
+
+#### **Full Changelog:** [5c509..733fd](https://github.com/Harikeshav-R/Oryn/compare/5c509..733fd)
 
