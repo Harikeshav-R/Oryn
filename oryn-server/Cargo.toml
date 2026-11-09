@@ -17,6 +17,7 @@ oryn-vision = { path = "../oryn-vision" }
 oryn-audio = { path = "../oryn-audio" }
 oryn-core = { path = "../oryn-core", features = ["security"] }
 oryn-actions = { path = "../oryn-actions", optional = true }
+killport = { version = "1.1.0" }
 
 # Image processing
 image = { workspace = true }

@@ -1,11 +1,13 @@
-### **New Features:**
-- **Enabled realtime transcription streaming option:** Users can now have their screen recordings transcribed in real-time for better accessibility and usability.
+Based on the provided commits, here is the changelog for the new Oryn update:
 
 ### **Improvements:**
-- **Disabled 'publish your own pipe' option if Oryn is not running:** This improves user experience by preventing confusion when Oryn is not active. 
+- **Improved Obsidian pipe:** Enhanced functionality and performance of the Obsidian integration.
+- **Refined Obsidian cron jobs:** Improved the scheduling and reliability of Obsidian-related cron tasks.
 
 ### **Fixes:**
-- *(No fixable issues were mentioned in the provided commits.)*
+- **Fixed issue with killing pipes:** Resolved a problem where pipes were not being terminated correctly, improving overall system stability. 
 
-#### **Full Changelog:** [7f408..ab703](https://github.com/Harikeshav-R/Oryn/compare/7f408..ab703)
+Please let me know if you need further assistance!
+
+#### **Full Changelog:** [4a969..24e64](https://github.com/Harikeshav-R/Oryn/compare/4a969..24e64)
 

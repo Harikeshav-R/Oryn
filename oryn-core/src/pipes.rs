@@ -38,6 +38,13 @@ mod pipes {
     use reqwest_middleware::ClientBuilder;
     use http_cache_reqwest::{CACacheManager, Cache, CacheMode, HttpCache, HttpCacheOptions};
 
+    #[derive(Clone, Debug, Copy)]
+    pub enum PipeState {
+        Port(u16),
+        Pid(i32),
+    }
+    
+
     pub struct CronHandle {
         shutdown: watch::Sender<bool>,
     }
@@ -73,7 +80,7 @@ mod pipes {
             .to_string()
     }
 
-    pub async fn run_pipe(pipe: &str, oryn_dir: PathBuf) -> Result<tokio::process::Child> {
+    pub async fn run_pipe(pipe: &str, oryn_dir: PathBuf) -> Result<(tokio::process::Child, PipeState)> {
         let bun_path = find_bun_path().ok_or_else(|| anyhow::anyhow!("bun not found"))?;
         let pipe_dir = oryn_dir.join("pipes").join(pipe);
         let pipe_json_path = pipe_dir.join("pipe.json");
@@ -131,15 +138,32 @@ mod pipes {
                 "setting up next.js specific configuration for pipe: {}",
                 pipe
             );
+            
+            let mut assigned_port = None;
+            
             // Handle Next.js specific setup including crons
             if pipe_json_path.exists() {
                 debug!("reading pipe.json for next.js configuration");
                 let pipe_json = tokio::fs::read_to_string(&pipe_json_path).await?;
                 let pipe_config: Value = serde_json::from_str(&pipe_json)?;
 
-                // Update pipe.json with the port
-                let port = pick_unused_port().expect("No ports free");
-                debug!("picked unused port {} for next.js pipe", port);
+                // Try to use user-configured port first
+                if let Some(user_port) = pipe_config.get("port").and_then(|p| p.as_u64()) {
+                    debug!("found user-configured port: {}", user_port);
+                    // Verify port is available
+                    if is_port_available(user_port as u16) {
+                        assigned_port = Some(user_port as u16);
+                        debug!("user-configured port {} is available", user_port);
+                    } else {
+                        debug!("user-configured port {} is in use, will assign random port", user_port);
+                    }
+                }
+
+                // Fallback to random port if needed
+                let port = assigned_port.unwrap_or_else(|| pick_unused_port().expect("No ports free"));
+                info!("using port {} for next.js pipe", port);
+
+                // Update pipe.json with the actual port being used
                 let mut updated_config = pipe_config.clone();
                 updated_config["port"] = json!(port);
                 let updated_pipe_json = serde_json::to_string_pretty(&updated_config)?;
@@ -216,7 +240,7 @@ mod pipes {
                 debug!("successfully installed dependencies for next.js pipe");
             } else {
                 let port = pick_unused_port().expect("No ports free");
-                debug!("no pipe.json found, using port {} for next.js pipe", port);
+                debug!("no pipe.json found, using random port {} for next.js pipe", port);
                 env_vars.push(("PORT".to_string(), port.to_string()));
             }
 
@@ -228,7 +252,8 @@ mod pipes {
                 .find(|(k, _)| k == "PORT")
                 .map(|(_, v)| v)
                 .unwrap()
-                .clone();
+                .parse::<u16>()
+                .expect("Invalid port number");
 
             // Run the Next.js project
             info!(
@@ -250,7 +275,7 @@ mod pipes {
 
             command
                 .arg("--port")
-                .arg(port)
+                .arg(port.to_string())
                 .current_dir(&pipe_dir)
                 .envs(env_vars)
                 .stdout(std::process::Stdio::piped())
@@ -261,7 +286,7 @@ mod pipes {
             debug!("streaming logs for next.js pipe");
             stream_logs(pipe, &mut child).await?;
 
-            return Ok(child);
+            return Ok((child, PipeState::Port(port)));
         }
 
         // If it's not a Next.js project, run as regular pipe
@@ -285,7 +310,8 @@ mod pipes {
         // Stream logs
         stream_logs(pipe, &mut child).await?;
 
-        Ok(child)
+        let child_id = child.id().unwrap();
+        Ok((child, PipeState::Pid(child_id as i32))) // Return 0 or handle port differently for non-Next.js projects
     }
 
     async fn stream_logs(pipe: &str, child: &mut tokio::process::Child) -> Result<()> {
@@ -1031,6 +1057,12 @@ mod pipes {
             );
             Ok(false)
         }
+    }
+
+    // Add this helper function to check if a port is available
+    fn is_port_available(port: u16) -> bool {
+        use std::net::TcpListener;
+        TcpListener::bind(("127.0.0.1", port)).is_ok()
     }
 }
 

@@ -14,8 +14,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Search • Oryn",
-  description: "Search your spent time through Oryn",
+  title: "Obsidian • Oryn",
+  description: "Turn your screen time into a living knowledge base with AI",
 };
 
 export default function RootLayout({
