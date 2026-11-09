@@ -1,10 +1,13 @@
-Based on the provided commits, here is the changelog for the new Oryn update:
-
 ### **New Features:**
-- **Added endpoint to start and stop sidecar for pipes:** Introduced a new endpoint to enhance control over pipe management.
+- **Introduced pipe update version endpoint:** Added a new endpoint to prevent loss of configuration during updates and facilitate smoother updates.
 
 ### **Improvements:**
-- **Updated storage functions:** Improved storage functions for better performance and reliability.
+- **Documented LMStudio and Ollama usage:** Added documentation to assist users in utilizing LMStudio and Ollama effectively.
+- **Reduced auto destruct polling:** Decreased the polling duration for auto destruct to enhance performance during Windows updates.
 
-#### **Full Changelog:** [754fa..6e9ef](https://github.com/Harikeshav-R/Oryn/compare/754fa..6e9ef)
+### **Fixes:**
+- **Fixed search with custom AI provider:** Resolved an issue where search functionality was not compatible with custom AI providers lacking an API key.
+- **Fixed hydration errors:** Addressed hydration errors to improve stability and performance.
+
+#### **Full Changelog:** [f025f..6336b](https://github.com/Harikeshav-R/Oryn/compare/f025f..6336b)
 
