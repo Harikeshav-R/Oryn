@@ -9,19 +9,19 @@ a cli for adding oryn components to your project.
 use the `add` command to adds a component to your project and install all required dependencies.
 
 ```bash
-bunx oryn-cli add [component]
+bunx --bun @oryn/dev@latest components add [component]
 ```
 
 ### Example
 
 ```bash
-bunx oryn-cli add use-health
+bunx --bun @oryn/dev@latest components use-health
 ```
 
 you can also run the command without any arguments to view a list of all available components:
 
 ```bash
-bunx oryn-cli add
+bunx --bun @oryn/dev@latest components add
 ```
 
 ### Registry

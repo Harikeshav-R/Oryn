@@ -1,14 +1,15 @@
 ### **New Features:**
-- **Added support for Deepgram live transcription:** Enabled live transcription in Oryn Cloud to enhance accessibility and usability for users.
+- **Added real-time availability of AI models:** Users can now view a list of available AI models in real-time on the oryn-cloud.
+- **Implemented model list endpoint:** Introduced a new endpoint in the oryn-cloud for accessing the list of AI models.
+- **Enhanced data-table with AI search:** Significantly improved the data-table functionality by incorporating AI-powered search capabilities.
 
 ### **Improvements:**
-- **Improved user experience for logged-in indication:** Enhanced UX to clearly display when a user is logged in.
-- **Refactored OBSIDIAN prompt linking:** Improved the prompt to link individuals using OBSIDIAN syntax for better clarity.
+- **Improved data-table clarity:** Made the data-table 10 times cleaner for better usability.
+- **Enhanced onboarding process:** Fixed various issues to streamline the onboarding experience.
+- **Improved Obsidian settings loading:** Optimized the loading of settings in Obsidian for better performance.
 
 ### **Fixes:**
-- **Fixed memory leak:** Resolved a memory leak issue (#1269) to improve performance.
-- **Fixed known bug with CLI publish:** Added retry mechanism to CLI publish to handle known Bun error with fetch.
-- **Fixed issues related to CI:** Addressed problems affecting Continuous Integration processes for better reliability.
+- **Made identify-speakers feature free:** Removed charges for the identify-speakers feature, making it accessible to all users.
 
-#### **Full Changelog:** [4214e..b341f](https://github.com/Harikeshav-R/Oryn/compare/4214e..b341f)
+#### **Full Changelog:** [c40b4..8de59](https://github.com/Harikeshav-R/Oryn/compare/c40b4..8de59)
 

@@ -71,7 +71,7 @@
     "dependencies": [
       "@oryn/browser"
     ],
-    "devDependencies": [],
-    "registryDependencies": []
+    "registryDependencies": [],
+    "devDependencies": []
   }
 }
