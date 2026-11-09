@@ -1,5 +1,11 @@
-### **Improvements:**
-- **Enhanced app launch conditions:** Ensured the user cannot open the app unless the build process is complete and functioning correctly.
+### **New Features:**
+- **Enabled realtime transcription streaming option:** Users can now have their screen recordings transcribed in real-time for better accessibility and usability.
 
-#### **Full Changelog:** [c4d4e..011a3](https://github.com/Harikeshav-R/Oryn/compare/c4d4e..011a3)
+### **Improvements:**
+- **Disabled 'publish your own pipe' option if Oryn is not running:** This improves user experience by preventing confusion when Oryn is not active. 
+
+### **Fixes:**
+- *(No fixable issues were mentioned in the provided commits.)*
+
+#### **Full Changelog:** [7f408..ab703](https://github.com/Harikeshav-R/Oryn/compare/7f408..ab703)
 

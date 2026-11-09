@@ -5,6 +5,7 @@ import type { Settings } from "@oryn/browser";
 
 export function useSettings() {
   const defaultSettings: Settings = {
+    analyticsEnabled: true,
     openaiApiKey: "",
     deepgramApiKey: "",
     aiModel: "gpt-4",
