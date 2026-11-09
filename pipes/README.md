@@ -1,1 +1,1 @@
-check [docs](https://docs.oryn.app/docs/plugins)
+check [docs](https://docs.oryn.app/docs/plugins).

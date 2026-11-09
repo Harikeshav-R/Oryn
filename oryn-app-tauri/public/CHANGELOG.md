@@ -1,11 +1,14 @@
 ### **New Features:**
-- **Added sub-command for path persistence:** Introduced a new sub-command `oryn add-to-path` for managing path persistence efficiently.
+- **Added support for Deepgram live transcription:** Enabled live transcription in Oryn Cloud to enhance accessibility and usability for users.
 
 ### **Improvements:**
-- **Enhanced auto destruct behavior:** Ensured that all pipes stop correctly when auto destruct is initiated.
+- **Improved user experience for logged-in indication:** Enhanced UX to clearly display when a user is logged in.
+- **Refactored OBSIDIAN prompt linking:** Improved the prompt to link individuals using OBSIDIAN syntax for better clarity.
 
 ### **Fixes:**
-- No specific fixes were noted in the provided commits.
+- **Fixed memory leak:** Resolved a memory leak issue (#1269) to improve performance.
+- **Fixed known bug with CLI publish:** Added retry mechanism to CLI publish to handle known Bun error with fetch.
+- **Fixed issues related to CI:** Addressed problems affecting Continuous Integration processes for better reliability.
 
-#### **Full Changelog:** [7031c..c5e17](https://github.com/Harikeshav-R/Oryn/compare/7031c..c5e17)
+#### **Full Changelog:** [4214e..b341f](https://github.com/Harikeshav-R/Oryn/compare/4214e..b341f)
 
