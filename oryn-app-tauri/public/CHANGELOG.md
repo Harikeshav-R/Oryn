@@ -1,9 +1,5 @@
-### **New Features:**
-- **Added AI descriptions for memory pipe:** The memory pipe now provides intelligent descriptions of recent memories, enhancing user experience (requires reinstallation).
+### **Improvements:**
+- **Enhanced app launch conditions:** Ensured the user cannot open the app unless the build process is complete and functioning correctly.
 
-### **Fixes:**
-- **Fixed tray menu behavior on Windows:** Adjusted the tray menu to handle unhealthy states correctly, improving functionality and user interaction.
-- **Memory pipe recent memories display issue resolved:** Fixed the issue where recent memories were incorrectly displayed, ensuring accurate information is presented to users.
-
-#### **Full Changelog:** [1c48f..97377](https://github.com/Harikeshav-R/Oryn/compare/1c48f..97377)
+#### **Full Changelog:** [c4d4e..011a3](https://github.com/Harikeshav-R/Oryn/compare/c4d4e..011a3)
 

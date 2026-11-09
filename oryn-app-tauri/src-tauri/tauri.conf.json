@@ -81,6 +81,10 @@
         {
           "host": "oryn.app",
           "pathPrefix": ["/auth"]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": ["/stripe-connect"]
         }
       ]
     }
