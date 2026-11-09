@@ -65,6 +65,7 @@ oryn-core = { path = "../oryn-core" }
 
 # crossbeam
 crossbeam = { workspace = true }
+dashmap = { workspace = true }
 
 # Directories
 dirs = "5.0.1"

@@ -1,13 +1,5 @@
-Based on the provided commits, here is the changelog for the new Oryn update:
-
-### **Improvements:**
-- **Improved Obsidian pipe:** Enhanced functionality and performance of the Obsidian integration.
-- **Refined Obsidian cron jobs:** Improved the scheduling and reliability of Obsidian-related cron tasks.
-
 ### **Fixes:**
-- **Fixed issue with killing pipes:** Resolved a problem where pipes were not being terminated correctly, improving overall system stability. 
+- **Fixed npm registry issue:** Resolved a case where users with a different npm registry setup could not install pipes, ensuring smoother installation for all users.
 
-Please let me know if you need further assistance!
-
-#### **Full Changelog:** [4a969..24e64](https://github.com/Harikeshav-R/Oryn/compare/4a969..24e64)
+#### **Full Changelog:** [991dc..eddc2](https://github.com/Harikeshav-R/Oryn/compare/991dc..eddc2)
 

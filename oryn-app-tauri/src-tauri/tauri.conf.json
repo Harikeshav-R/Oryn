@@ -30,36 +30,8 @@
       "icons/oryn-logo-tray-failed.png",
       "icons/oryn-logo-tray-black.png"
     ],
-    "longDescription": "",
     "resources": [
       "assets/*"
-    ],
-    "shortDescription": "",
-    "fileAssociations": [
-      {
-        "description": "Video files",
-        "ext": [
-          "mp4",
-          "mkv",
-          "avi",
-          "mov",
-          "wmv",
-          "webm"
-        ]
-      },
-      {
-        "description": "Audio files",
-        "ext": [
-          "mp3",
-          "wav",
-          "aac",
-          "flac",
-          "oga",
-          "ogg",
-          "opic",
-          "opus"
-        ]
-      }
     ]
   },
   "productName": "oryn",
@@ -75,16 +47,22 @@
     },
     "deep-link": {
       "desktop": {
-        "schemes": ["oryn"]
+        "schemes": [
+          "oryn"
+        ]
       },
       "mobile": [
         {
           "host": "oryn.app",
-          "pathPrefix": ["/auth"]
+          "pathPrefix": [
+            "/auth"
+          ]
         },
         {
           "host": "oryn.app",
-          "pathPrefix": ["/stripe-connect"]
+          "pathPrefix": [
+            "/stripe-connect"
+          ]
         }
       ]
     }
