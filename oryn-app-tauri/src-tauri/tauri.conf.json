@@ -69,6 +69,30 @@
           "pathPrefix": [
             "/purchase-successful"
           ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/settings"
+          ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/changelog"
+          ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/onboarding"
+          ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/status"
+          ]
         }
       ]
     }

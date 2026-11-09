@@ -4,7 +4,10 @@ import path from "path";
 
 export async function updatePipeConfig(intervalMinutes: number) {
   try {
-    const orynDir = process.env.ORYN_DIR || process.cwd();
+    const orynDir =
+      process.env.ORYN_DIR ||
+      (process.env.HOME && path.join(process.env.HOME, ".oryn")) ||
+      process.cwd();
     const pipeConfigPath = path.join(
       orynDir,
       "pipes",

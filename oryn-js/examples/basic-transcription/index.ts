@@ -1,4 +1,4 @@
-import { pipe } from "@oryn/js";
+import { pipe } from "@oryn/browser";
 
 async function monitorTranscriptions() {
   console.log("starting transcription monitor...");
