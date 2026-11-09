@@ -1,6 +1,5 @@
 use anyhow::{anyhow, Result};
 use clap::Parser;
-use dashmap::DashMap;
 use log::info;
 use oryn_audio::create_whisper_channel;
 use oryn_audio::default_input_device;
@@ -13,6 +12,7 @@ use oryn_audio::AudioStream;
 use oryn_audio::AudioTranscriptionEngine;
 use oryn_audio::VadEngineEnum;
 use oryn_core::AudioDevice;
+use oryn_core::DeviceManager;
 use oryn_core::Language;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
@@ -96,7 +96,7 @@ async fn main() -> Result<()> {
         &PathBuf::from("output.mp4"),
         VadSensitivity::Medium,
         languages,
-        DashMap::new(),
+        Arc::new(DeviceManager::default()),
     )
     .await?;
 

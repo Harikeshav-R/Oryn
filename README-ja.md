@@ -109,7 +109,7 @@ macOSでは画面とマイクの許可を必ず設定してください
 ## プラグインの作成
 
 ```bash
-bunx @oryn/create-pipe@latest
+bunx @oryn/dev create
 ```
 
 Orynには「パイプ」と呼ばれるプラグインシステムがあり、Rustコード内のサンドボックス環境でNext.jsデスクトップアプリを作成できます。[詳細はこちら](https://docs.oryn.app/docs/plugins)

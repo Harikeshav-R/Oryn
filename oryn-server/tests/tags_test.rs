@@ -4,7 +4,7 @@ use axum::{
     Router,
 };
 use chrono::Utc;
-use oryn_core::{AudioDevice, AudioDeviceType};
+use oryn_core::{AudioDevice, AudioDeviceType, DeviceManager};
 use oryn_vision::OcrEngine;
 use serde_json::json;
 use std::path::PathBuf;
@@ -12,8 +12,8 @@ use std::sync::Arc;
 use tower::ServiceExt;
 
 use oryn_server::{
-    core::DeviceManager, create_router, video_cache::FrameCache, AppState, ContentItem,
-    DatabaseManager, PaginatedResponse, PipeManager,
+    create_router, video_cache::FrameCache, AppState, ContentItem, DatabaseManager,
+    PaginatedResponse, PipeManager,
 };
 
 // Add this function to initialize the logger
@@ -36,9 +36,7 @@ async fn setup_test_app() -> (Router, Arc<AppState>) {
             FrameCache::new(PathBuf::from(""), db).await.unwrap(),
         )),
         ui_monitoring_enabled: false,
-        realtime_transcription_sender: Arc::new(tokio::sync::broadcast::channel(1000).0),
-        realtime_transcription_enabled: false,
-        realtime_vision_sender: Arc::new(tokio::sync::broadcast::channel(1000).0),
+        frame_image_cache: None,
     });
 
     let app = create_router().with_state(app_state.clone());

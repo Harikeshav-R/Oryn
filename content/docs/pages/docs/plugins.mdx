@@ -46,22 +46,22 @@ The fastest way to create a new pipe is using our CLI:
 <Tabs items={['bun', 'npm', , 'yarn', 'pnpm']}>
   <Tab>
     ```bash copy
-    bunx @oryn/create-pipe@latest
+bunx @oryn/dev create
     ```
   </Tab>
   <Tab>
     ```bash copy
-    npx @oryn/create-pipe@latest
+    npx @oryn/dev create
     ```
   </Tab>
   <Tab>
     ```bash copy
-    yarn @oryn/create-pipe
+    yarn @oryn/dev create
     ```
   </Tab>
   <Tab>
     ```bash copy
-    pnpx @oryn/create-pipe
+    pnpx @oryn/dev create
     ```
   </Tab>
 </Tabs>
@@ -87,8 +87,19 @@ available commands:
 bunx @oryn/dev login --apiKey <your-key>
 
 # create a new pipe
-bunx @oryn/dev create --name my-pipe [--paid --price 9.99] # MAKE SURE TO SET THE PRICE IF YOU WANT TO SELL IT - IRREVERSIBLE
+bunx @oryn/dev register --name my-pipe [--paid --price 9.99] # MAKE SURE TO SET THE PRICE IF YOU WANT TO SELL IT - IRREVERSIBLE
 # you'll receive payouts to your stripe account on a daily basis
+
+# add predefined components to your pipe
+bunx @oryn/dev components add
+# select components from the interactive menu:
+# - use-health: health monitoring hooks
+# - use-settings: settings management
+# - route-settings: settings page routing
+# - use-sql-autocomplete: SQL query assistance
+# - sql-autocomplete-input: SQL input component
+# - use-search-history: search history management
+# - use-ai-provider: AI integration hooks
 
 # publish your pipe to the store
 bunx @oryn/dev publish --name my-pipe

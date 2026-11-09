@@ -8,7 +8,7 @@ mod tests {
     use chrono::{Duration, Utc};
     use oryn_core::AudioDevice;
     use oryn_core::AudioDeviceType;
-    use oryn_server::core::DeviceManager;
+    use oryn_core::DeviceManager;
     use oryn_server::db_types::ContentType;
     use oryn_server::db_types::SearchResult;
     use oryn_server::video_cache::FrameCache;
@@ -42,9 +42,7 @@ mod tests {
                 FrameCache::new(PathBuf::from(""), db).await.unwrap(),
             )),
             ui_monitoring_enabled: false,
-            realtime_transcription_sender: Arc::new(tokio::sync::broadcast::channel(1000).0),
-            realtime_transcription_enabled: false,
-            realtime_vision_sender: Arc::new(tokio::sync::broadcast::channel(1000).0),
+            frame_image_cache: None,
         });
 
         let router = create_router();
