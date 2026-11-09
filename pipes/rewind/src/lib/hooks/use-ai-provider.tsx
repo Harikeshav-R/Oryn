@@ -15,6 +15,10 @@ export function useAiProvider(settings: Settings): AIProviderStatus {
   useEffect(() => {
     const checkAiProvider = async () => {
       try {
+        if (!settings.aiProviderType) {
+          setStatus({ isAvailable: false, error: "no ai-provider is set" });
+          return;
+        }
         switch (settings.aiProviderType) {
           case "openai":
             if (!settings.openaiApiKey) {

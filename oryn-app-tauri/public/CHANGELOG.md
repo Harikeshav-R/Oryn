@@ -1,16 +1,20 @@
-Based on your commits, here is the changelog for the new Oryn update:
+Based on the provided commits, here is the changelog for the new Oryn update:
 
 ### **New Features:**
-- **Added API endpoint in Tauri app:** Implemented an API endpoint allowing developers to change the window size of the applications.
+- **Added experimental perplexity-style AI search in rewind timeline:** Introduced a new AI-driven search feature to enhance user experience while navigating the rewind timeline.
+- **Supported json_object in oryn-cloud/anthropic non-streaming OpenAI SDK:** Enhanced integration with the Anthropic OpenAI SDK to support JSON objects.
+- **Listed available Obsidian vaults on your computer:** Added functionality to list available Obsidian vaults to reduce friction and improve user navigation.
 
 ### **Improvements:**
-- **Enhanced Obsidian prompt:** Improved the prompt in Obsidian to link notes using the Obsidian format.
-- **Updated documentation for JS SDK:** Added documentation for the JavaScript SDK to assist developers.
+- **Improved UX for Obsidian pipe:** Made small user experience adjustments to enhance the usability of the Obsidian pipe.
+- **Enhanced error handling for Anthropoc provider:** Integrated Sentry for better error tracking and handling in the oryn-cloud environment.
 
 ### **Fixes:**
-- **Refactored timeline to rewind:** Renamed and streamlined the timeline feature to improve clarity and usability. 
+- **Resolved compilation issues on some pipes:** Fixed compilation problems that affected certain pipes.
+- **Validated Obsidian vault presence:** Properly validated folder paths for Obsidian vaults and provided user messages based on the existence of the vault.
+- **Fixed telemetry issue:** Addressed issues related to telemetry data collection.
+- **Fixed Obsidian prompt:** Resolved bugs affecting the Obsidian prompt functionality.
+- **Fixed various Obsidian-related issues:** Addressed multiple fixes related to the Obsidian integration.
 
-Please let me know if you need any further assistance!
-
-#### **Full Changelog:** [884a9..135df](https://github.com/Harikeshav-R/Oryn/compare/884a9..135df)
+#### **Full Changelog:** [9e0cb..3dcf7](https://github.com/Harikeshav-R/Oryn/compare/9e0cb..3dcf7)
 

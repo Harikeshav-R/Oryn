@@ -72,6 +72,37 @@ follow installation instructions & test your pipe locally
 bun dev
 ```
 
+### developer CLI
+
+for developers wanting to publish pipes to the store, we provide a dedicated CLI tool:
+
+![developer account](https://raw.githubusercontent.com/oryn-ai/oryn/main/content/developer-account.png)
+
+```bash copy
+npm install -g @oryn/dev
+```
+
+prerequisite: connect your Stripe account in settings/account to obtain your developer API key.
+
+available commands:
+
+```bash copy
+# authenticate with your API key
+oryn login --apiKey <your-key>
+
+# create a new pipe
+oryn create --name my-pipe [--paid --price 9.99]
+
+# publish your pipe to the store
+oryn publish --name my-pipe
+
+# list all versions of your pipe
+oryn list-versions --name my-pipe
+
+# end current session
+oryn logout
+```
+
 you can deploy your pipe to your oryn app through the UI or using `oryn install <path>` and `oryn enable <id/folder of your pipe>`.
 
 when you're ready to deploy, send a PR to the [oryn repo](https://github.com/Harikeshav-R/Oryn) to add your pipe to the store.
