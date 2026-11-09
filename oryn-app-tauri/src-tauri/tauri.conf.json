@@ -1,8 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/schema.json",
-  "productName": "oryn - development",
-  "identifier": "oryn.app.dev",
-  "mainBinaryName": "oryn - development",
+  "productName": "oryn",
+  "identifier": "oryn.app",
   "build": {
     "beforeDevCommand": "bun run dev",
     "beforeBuildCommand": "bun run build",
