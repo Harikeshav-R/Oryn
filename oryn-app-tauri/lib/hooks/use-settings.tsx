@@ -156,7 +156,7 @@ const DEFAULT_SETTINGS: Settings = {
 - Always answer my question/intent, do not make up things
 `,
 	devMode: false,
-	audioTranscriptionEngine: "deepgram",
+	audioTranscriptionEngine: "whisper-large-v3-turbo",
 	ocrEngine: "default",
 	monitorIds: ["default"],
 	audioDevices: ["default"],
@@ -195,11 +195,11 @@ const DEFAULT_SETTINGS: Settings = {
 	startAudioShortcut: "",
 	stopAudioShortcut: "",
 	pipeShortcuts: {},
-	enableRealtimeAudioTranscription: false,
-	realtimeAudioTranscriptionEngine: "whisper-large-v3-turbo",
+	enableRealtimeAudioTranscription: true,
+	realtimeAudioTranscriptionEngine: "deepgram",
 	disableVision: false,
 	useAllMonitors: false,
-	enableRealtimeVision: false,
+	enableRealtimeVision: true,
 };
 
 const DEFAULT_IGNORED_WINDOWS_IN_ALL_OS = [
