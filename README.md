@@ -143,6 +143,7 @@ oryn has a plugin system called "pipe" which lets you create desktop app in next
 you can then publish these to our store and make money:
 
 ```bash
+cd foo
 bunx --bun @oryn/dev@latest pipe register --name foo [--paid --price 50] # subscription
 bun run build
 bunx --bun @oryn/dev@latest pipe publish --name foo

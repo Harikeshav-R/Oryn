@@ -1,11 +1,10 @@
-### **New Features:**
-- **Added browser_url to SDK responses:** Enhanced the SDK by including the browser URL in the responses for better context and usability.
-
-### **Improvements:**
-- **Reduced noise in Windows vision data:** Improved the quality of Windows vision data by reducing noise, resulting in clearer visual recordings.
+Based on your provided commits, here is the changelog for the new Oryn update:
 
 ### **Fixes:**
-- *(No relevant fixes noted in the provided commits.)*
+- **Fixed Salty Posthog integration:** Resolved issues with the Salty Posthog integration for improved performance.
+- **Updated README:** Corrected and improved the documentation in the README file for better clarity. 
 
-#### **Full Changelog:** [89e40..a26c4](https://github.com/Harikeshav-R/Oryn/compare/89e40..a26c4)
+Please let me know if you have any other questions!
+
+#### **Full Changelog:** [d3d65..99697](https://github.com/Harikeshav-R/Oryn/compare/d3d65..99697)
 
