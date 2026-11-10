@@ -7,6 +7,7 @@ use crate::monitor::SafeMonitor;
 use image::DynamicImage;
 use image_compare::{Algorithm, Metric, Similarity};
 use log::{debug, error, warn};
+use oryn_db::CustomOcrConfig as DBCustomOcrConfig;
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::time::{Duration, Instant};
 
@@ -18,6 +19,32 @@ pub enum OcrEngine {
     WindowsNative,
     AppleNative,
     Custom(CustomOcrConfig),
+}
+
+impl From<OcrEngine> for oryn_db::OcrEngine {
+    fn from(val: OcrEngine) -> Self {
+        match val {
+            OcrEngine::Unstructured => oryn_db::OcrEngine::Unstructured,
+            OcrEngine::Tesseract => oryn_db::OcrEngine::Tesseract,
+            OcrEngine::WindowsNative => oryn_db::OcrEngine::WindowsNative,
+            OcrEngine::AppleNative => oryn_db::OcrEngine::AppleNative,
+            OcrEngine::Custom(config) => {
+                oryn_db::OcrEngine::Custom(DBCustomOcrConfig::from(config))
+            }
+        }
+    }
+}
+
+impl From<oryn_db::OcrEngine> for OcrEngine {
+    fn from(engine: oryn_db::OcrEngine) -> Self {
+        match engine {
+            oryn_db::OcrEngine::Unstructured => OcrEngine::Unstructured,
+            oryn_db::OcrEngine::Tesseract => OcrEngine::Tesseract,
+            oryn_db::OcrEngine::WindowsNative => OcrEngine::WindowsNative,
+            oryn_db::OcrEngine::AppleNative => OcrEngine::AppleNative,
+            oryn_db::OcrEngine::Custom(config) => OcrEngine::Custom(config.into()),
+        }
+    }
 }
 
 pub fn calculate_hash(image: &DynamicImage) -> u64 {

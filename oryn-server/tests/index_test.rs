@@ -5,7 +5,8 @@ use std::{
 
 use anyhow::Result;
 use dirs::home_dir;
-use oryn_server::{cli::OutputFormat, handle_index_command, DatabaseManager};
+use oryn_db::DatabaseManager;
+use oryn_server::{cli::OutputFormat, handle_index_command};
 use tempfile::tempdir;
 use tokio::fs;
 use tracing::debug;
@@ -72,7 +73,7 @@ async fn test_index_command_with_sql() -> Result<()> {
         None,
         db.clone(),
         OutputFormat::Text,
-        None,
+        Some(oryn_server::cli::CliOcrEngine::Custom),
         None,
         false,
         false,

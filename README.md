@@ -154,6 +154,7 @@ bunx --bun @oryn/dev@latest pipe publish --name foo
 
 - [template to build oryn-powered desktop native app using Tauri](https://github.com/LorenzoBloedow/oryn-tauri-template-dev)
 - [template to build oryn-powered desktop native app using Electron](https://github.com/neo773/oryn-electron)
+- [community projects](https://www.sprint.dev/hackathons/oryn)
 
 ## star history
 

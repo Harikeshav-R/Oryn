@@ -37,6 +37,7 @@ oryn-events = { path = "../oryn-events" }
 
 # Lanuage specification
 oryn-core = { path = "../oryn-core" }
+oryn-db = { path = "../oryn-db" }
 
 tracing-subscriber = { workspace = true }
 tracing = { workspace = true }

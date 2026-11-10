@@ -1,7 +1,9 @@
 use futures::StreamExt;
-use oryn_audio::realtime::RealtimeTranscriptionEvent;
-use oryn_audio::{deepgram::start_deepgram_stream, AudioDevice};
-use oryn_audio::{pcm_decode, DeviceType};
+use oryn_audio::core::device::AudioDevice;
+use oryn_audio::core::device::DeviceType;
+use oryn_audio::pcm_decode;
+use oryn_audio::transcription::deepgram::streaming::start_deepgram_stream;
+use oryn_audio::transcription::deepgram::streaming::RealtimeTranscriptionEvent;
 use oryn_events::subscribe_to_event;
 use std::{
     sync::{atomic::AtomicBool, Arc},

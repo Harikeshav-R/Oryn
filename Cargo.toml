@@ -6,6 +6,7 @@ members = [
     "oryn-server",
     "oryn-integrations",
     "oryn-events",
+    "oryn-db",
 ]
 exclude = ["oryn-app-tauri/src-tauri"]
 resolver = "2"

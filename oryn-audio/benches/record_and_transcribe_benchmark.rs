@@ -1,9 +1,8 @@
 use criterion::{black_box, criterion_group, criterion_main, BenchmarkId, Criterion};
-use oryn_audio::vad_engine::VadSensitivity;
-use oryn_audio::{
-    create_whisper_channel, default_input_device, record_and_transcribe, AudioDevice, AudioInput,
-    AudioStream, AudioTranscriptionEngine,
-};
+use oryn_audio::core::device::{default_input_device, AudioDevice};
+use oryn_audio::core::record_and_transcribe;
+use oryn_audio::core::stream::AudioStream;
+use oryn_audio::AudioInput;
 use std::path::PathBuf;
 use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
@@ -17,18 +16,7 @@ async fn setup_test() -> (
 ) {
     let audio_device = default_input_device().unwrap(); // TODO feed voice in automatically somehow
     let output_path = PathBuf::from("/tmp/test_audio.mp4");
-    // let (whisper_sender, _) = mpsc::unbounded_channel();
-    let (whisper_sender, _, _) = create_whisper_channel(
-        Arc::new(AudioTranscriptionEngine::WhisperDistilLargeV3),
-        oryn_audio::VadEngineEnum::Silero,
-        None,
-        &output_path,
-        VadSensitivity::High,
-        vec![],
-        None,
-    )
-    .await
-    .unwrap();
+    let (whisper_sender, _) = crossbeam::channel::bounded(1000);
     let is_running = Arc::new(AtomicBool::new(true));
 
     (
@@ -66,7 +54,7 @@ fn bench_record_and_transcribe(c: &mut Criterion) {
                 let result = record_and_transcribe(
                     black_box(Arc::new(audio_stream)),
                     black_box(duration),
-                    black_box(whisper_sender),
+                    black_box(Arc::new(whisper_sender)),
                     black_box(is_running),
                 )
                 .await;
