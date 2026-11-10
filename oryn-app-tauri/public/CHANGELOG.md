@@ -1,8 +1,6 @@
-### **Improvements:**
-- **Fixed icon bouncing issue on macOS:** Resolved an issue causing icons to bounce unnecessarily.
+Based on the provided commits, it seems that there are no contributions that bring clear customer value. The updates related to the release application and documentation do not directly enhance features, improve performance, or fix issues that users would experience.
 
-### **Fixes:**
-- **Fixed dead link in documentation:** Corrected a broken link in the documentation for better user guidance.
+Therefore, there are no relevant changes to include in the changelog at this time.
 
-#### **Full Changelog:** [6acb5..bf445](https://github.com/Harikeshav-R/Oryn/compare/6acb5..bf445)
+#### **Full Changelog:** [89f83..87cef](https://github.com/Harikeshav-R/Oryn/compare/89f83..87cef)
 
