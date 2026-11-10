@@ -102,7 +102,7 @@
     "withGlobalTauri": true,
     "trayIcon": {
       "id": "oryn_main",
-      "iconPath": "icons/oryn-logo-tray-black.png",
+      "iconPath": "assets/oryn-logo-tray-white.png",
       "iconAsTemplate": true
     },
     "windows": [
