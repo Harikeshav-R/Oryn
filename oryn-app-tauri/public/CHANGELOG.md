@@ -1,6 +1,11 @@
-Based on the provided commits, it seems that there are no contributions that bring clear customer value. The updates related to the release application and documentation do not directly enhance features, improve performance, or fix issues that users would experience.
+### **Improvements:**
+- **Fixed Windows installation path:** Corrected the installation path for Oryn on Windows to ensure proper functionality.
 
-Therefore, there are no relevant changes to include in the changelog at this time.
+### **Fixes:**
+- **Resolved CLI failure on Windows:** Fixed an issue where the CLI was failing on Windows due to a scarf-related problem.
+- **Fixed CLI browser login:** Addressed a bug that affected the CLI browser login process.
+- **Resolved Sentry integration issue with Cloudflare:** Fixed an issue with Sentry integration when used in conjunction with Cloudflare.
+- **Updated documentation:** Improved documentation for better user guidance and clarity.
 
-#### **Full Changelog:** [89f83..87cef](https://github.com/Harikeshav-R/Oryn/compare/89f83..87cef)
+#### **Full Changelog:** [7e94c..e17ce](https://github.com/Harikeshav-R/Oryn/compare/7e94c..e17ce)
 
