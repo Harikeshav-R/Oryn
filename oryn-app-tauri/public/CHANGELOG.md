@@ -1,16 +1,13 @@
-Based on the provided commits, here's the changelog for the new Oryn update:
+Based on the provided commits, here is the changelog for the new Oryn update:
 
 ### **New Features:**
-- **Updated Mintlify documentation:** Enhanced clarity and coverage of features in the Mintlify documentation.
-- **Updated Nextra documentation:** Improved information and usability in the Nextra documentation.
+- **Added more tools to MCP:** Enhanced functionality by introducing additional tools to the MCP.
 
 ### **Improvements:**
-- **General documentation updates:** Multiple updates made to ensure all documentation is current and helpful for users.
+- **Documentation edits made through Mintlify:** Improved clarity and accessibility of documentation for better user understanding.
 
 ### **Fixes:**
-- No specific fixes were noted in the provided commits. 
+(No relevant fixes were found in the provided commits.)
 
-This changelog emphasizes the value to end-users through updates and improvements in documentation.
-
-#### **Full Changelog:** [baff6..b0b8f](https://github.com/Harikeshav-R/Oryn/compare/baff6..b0b8f)
+#### **Full Changelog:** [479de..3b944](https://github.com/Harikeshav-R/Oryn/compare/479de..3b944)
 
