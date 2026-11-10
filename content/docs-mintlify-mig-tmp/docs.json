@@ -7,31 +7,57 @@
     "light": "#333333",
     "dark": "#000000"
   },
-  "favicon": "/favicon.ico",
+  "favicon": "public/favicon.ico",
   "navigation": {
     "tabs": [
       {
         "tab": "Documentation",
+        "icon": "book",
         "pages": [
-          "pages/index",
-          "pages/getting-started",
-          "pages/sdk-reference",
-          "pages/architecture",
-          "pages/cli-reference",
-          "pages/plugins",
-          "pages/contributing",
-          "pages/faq"
+          {
+            "group": "Getting Started",
+            "icon": "rocket",
+            "pages": [
+              "index",
+              "getting-started"
+            ]
+          },
+          {
+            "group": "Reference",
+            "icon": "code",
+            "pages": [
+              "sdk-reference",
+              "architecture",
+              "cli-reference"
+            ]
+          },
+          {
+            "group": "Extend",
+            "icon": "puzzle-piece",
+            "pages": [
+              "plugins",
+              "contributing"
+            ]
+          },
+          {
+            "group": "Help",
+            "icon": "question-circle",
+            "pages": [
+              "faq"
+            ]
+          }
         ]
       },
       {
         "tab": "API Reference",
+        "icon": "terminal",
         "openapi": "openapi.yaml"
       }
     ]
   },
   "logo": {
-    "light": "/favicon.ico",
-    "dark": "/favicon.ico"
+    "light": "public/favicon.ico",
+    "dark": "public/favicon.ico"
   },
   "navbar": {
     "links": [
@@ -42,19 +68,22 @@
     ],
     "primary": {
       "type": "button",
-      "label": "download",
-      "href": "https://oryn.co/download"
+      "label": "get app",
+      "href": "https://oryn.app/onboarding"
     }
   },
   "footer": {
     "socials": {
-      "github": "https://github.com/oryn"
+      "github": "https://github.com/Harikeshav-R/Oryn"
     }
-  },
-  "modeToggle": {
-    "default": "dark"
   },
   "search": {
     "prompt": "search documentation..."
+  },
+  "integrations": {
+    "posthog": {
+      "apiKey": "phc_Bt8GoTBPgkCpDrbaIZzJIEYt0CrJjhBiuLaBck1clce",
+      "apiHost": "https://eu.i.posthog.com"
+    }
   }
 }

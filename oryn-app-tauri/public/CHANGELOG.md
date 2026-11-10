@@ -1,15 +1,6 @@
-Based on the provided commits, here is the changelog for the new oryn update:
-
-### **New Features:**
-- **Released Oryn MCP setup CLI:** Introduced a command-line interface for easier setup of the Claude MCP.
-- **Brought MCP server to limelight:** Enhanced visibility and functionality of the MCP server within the application.
-
-### **Improvements:**
-- **Improved benchmarks and platform-specific handling:** Enhanced performance benchmarks and refined management of platform-specific code for better compatibility.
-- **Control computer functionality:** Implemented improved functionalities to allow users to control their computer more efficiently through the app.
-
 ### **Fixes:**
-- **Removed development code:** Cleaned up the codebase by removing unnecessary development code to improve overall performance and maintainability.
+- **Fixed operator find by ID:** Resolved an issue with finding operators by their ID for improved reliability.
+- **Fixed syntax error in install.ps1:** Corrected a syntax error in the PowerShell installation script to ensure successful installations.
 
-#### **Full Changelog:** [adb69..8800b](https://github.com/Harikeshav-R/Oryn/compare/adb69..8800b)
+#### **Full Changelog:** [659b5..e63be](https://github.com/Harikeshav-R/Oryn/compare/659b5..e63be)
 

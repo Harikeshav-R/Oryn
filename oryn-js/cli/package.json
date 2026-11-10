@@ -1,6 +1,6 @@
 {
   "name": "@oryn/dev",
-  "version": "1.2.3",
+  "version": "1.2.7",
   "description": "oryn development CLI",
   "type": "module",
   "main": "dist/index.js",
