@@ -1,13 +1,11 @@
-Based on the provided commits, here is the changelog for the new Oryn update:
-
 ### **New Features:**
-- **Example pipe logs:** Added example pipe logs to improve user understanding and demonstration of features.
+- **Improved pipe update functionality:** Enhanced the update process for better user experience and efficiency.
 
 ### **Improvements:**
-- No significant improvements were noted from the provided commits.
+- **Updated user experience:** Made UX improvements to streamline interactions with the application. 
 
 ### **Fixes:**
-- No fixes were noted from the provided commits.
+(No relevant fixes were noted in the commits provided.)
 
-#### **Full Changelog:** [b0670..8043e](https://github.com/Harikeshav-R/Oryn/compare/b0670..8043e)
+#### **Full Changelog:** [7a52e..d8350](https://github.com/Harikeshav-R/Oryn/compare/7a52e..d8350)
 
