@@ -598,7 +598,7 @@ export default Sentry.withSentry(
 /*
 terminal 1
 
-cd oryn-actions/ai-proxy
+cd oryn-js/ai-proxy
 wrangler dev
 
 

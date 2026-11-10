@@ -13,12 +13,7 @@
     "active": true,
     "category": "DeveloperTool",
     "copyright": "",
-    "targets": [
-      "app",
-      "dmg",
-      "appimage",
-      "nsis"
-    ],
+    "targets": ["app", "dmg", "appimage", "nsis"],
     "externalBin": [],
     "icon": [
       "icons/32x32.png",
@@ -32,9 +27,7 @@
       "icons/oryn-logo-tray-failed.png",
       "icons/oryn-logo-tray-black.png"
     ],
-    "resources": [
-      "assets/*"
-    ]
+    "resources": ["assets/*"]
   },
   "plugins": {
     "updater": {
@@ -47,52 +40,36 @@
     },
     "deep-link": {
       "desktop": {
-        "schemes": [
-          "oryn"
-        ]
+        "schemes": ["oryn"]
       },
       "mobile": [
         {
           "host": "oryn.app",
-          "pathPrefix": [
-            "/auth"
-          ]
+          "pathPrefix": ["/auth"]
         },
         {
           "host": "oryn.app",
-          "pathPrefix": [
-            "/stripe-connect"
-          ]
+          "pathPrefix": ["/stripe-connect"]
         },
         {
           "host": "oryn.app",
-          "pathPrefix": [
-            "/purchase-successful"
-          ]
+          "pathPrefix": ["/purchase-successful"]
         },
         {
           "host": "oryn.app",
-          "pathPrefix": [
-            "/settings"
-          ]
+          "pathPrefix": ["/settings"]
         },
         {
           "host": "oryn.app",
-          "pathPrefix": [
-            "/changelog"
-          ]
+          "pathPrefix": ["/changelog"]
         },
         {
           "host": "oryn.app",
-          "pathPrefix": [
-            "/onboarding"
-          ]
+          "pathPrefix": ["/onboarding"]
         },
         {
           "host": "oryn.app",
-          "pathPrefix": [
-            "/status"
-          ]
+          "pathPrefix": ["/status"]
         }
       ]
     }
@@ -108,17 +85,13 @@
         "title": "oryn",
         "width": 1200,
         "height": 850,
-        "minWidth": 1200,
-        "minHeight": 850,
         "resizable": true
       }
     ],
     "security": {
       "assetProtocol": {
         "enable": true,
-        "scope": [
-          "$APPDATA/**"
-        ]
+        "scope": ["$APPDATA/**"]
       },
       "csp": null
     },

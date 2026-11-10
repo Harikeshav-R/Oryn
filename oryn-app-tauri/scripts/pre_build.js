@@ -204,6 +204,7 @@ if (platform == 'linux') {
 	const potentialPaths = [
 		path.join(__dirname, '..', '..', '..', '..', 'target', 'release', 'oryn'),
 		path.join(__dirname, '..', '..', '..', '..', 'target', 'x86_64-unknown-linux-gnu', 'release', 'oryn'),
+                path.join(__dirname, '..', '..', 'target', 'x86_64-unknown-linux-gnu', 'release', 'oryn'),
 		path.join(__dirname, '..', '..', '..', 'target', 'release', 'oryn'),
 		path.join(__dirname, '..', '..', 'target', 'release', 'oryn'),
 		path.join(__dirname, '..', 'target', 'release', 'oryn'),

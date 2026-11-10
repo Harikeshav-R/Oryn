@@ -241,55 +241,6 @@ before submitting a pull request, run all the tests to ensure nothing has broken
 
 ```bash
 cargo test
-# on macos you need to set DYLD_LIBRARY_PATH for apple native OCR tests to run
-DYLD_LIBRARY_PATH=$(pwd)/oryn-vision/lib cargo test
-```
-
-you can add env var to `.vscode/settings.json`:
-
-```json
-{
-    "terminal.integrated.env.osx": {
-        "DYLD_LIBRARY_PATH": "$(pwd)/oryn-vision/lib"
-    }
-}
-```
-
-this is @Harikeshav-R whole `.vscode/settings.json` file:
-
-```json
-{
-    "rust-analyzer.server.extraEnv": {
-        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-        "PKG_CONFIG_PATH": "/opt/homebrew/lib/pkgconfig:/opt/homebrew/share/pkgconfig",
-        "PATH": "/usr/bin:/opt/homebrew/bin:${env:PATH}",
-        "DYLD_LIBRARY_PATH": "${workspaceFolder}/oryn-vision/lib:${env:DYLD_LIBRARY_PATH}"
-    },
-    "rust-analyzer.cargo.extraEnv": {
-        "PKG_CONFIG_ALLOW_SYSTEM_LIBS": "1",
-        "PKG_CONFIG_ALLOW_SYSTEM_CFLAGS": "1",
-        "PKG_CONFIG_PATH": "/opt/homebrew/lib/pkgconfig:/opt/homebrew/share/pkgconfig",
-        "PATH": "/usr/bin:/opt/homebrew/bin:${env:PATH}",
-        "DYLD_LIBRARY_PATH": "${workspaceFolder}/oryn-vision/lib:${env:DYLD_LIBRARY_PATH}"
-    },
-    // add env to integrated terminal
-    "terminal.integrated.env.osx": {
-        "DYLD_LIBRARY_PATH": "${workspaceFolder}/oryn-vision/lib:${env:DYLD_LIBRARY_PATH}",
-        "ORYN_APP_DEV": "true",
-    },
-    "rust-analyzer.cargo.features": [
-        "pipes"
-    ],
-    "rust-analyzer.cargo.runBuildScripts": true,
-    "rust-analyzer.checkOnSave.command": "clippy",
-    "rust-analyzer.checkOnSave.extraArgs": [
-        "--features",
-        "pipes"
-    ],
-    "rust-analyzer.cargo.allFeatures": false,
-    "rust-analyzer.cargo.noDefaultFeatures": false
-}
 ```
 
 ## other hacks
