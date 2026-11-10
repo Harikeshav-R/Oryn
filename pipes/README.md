@@ -7,4 +7,4 @@ crons won't work unless you are installing the pipe to oryn:
 oryn pipe install <path/to/pipe>
 ```
 
-check [docs](https://docs.oryn.app/docs/plugins).
+check [docs](https://docs.oryn.app/plugins).

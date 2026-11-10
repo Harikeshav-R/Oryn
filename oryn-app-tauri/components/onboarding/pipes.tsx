@@ -47,7 +47,7 @@ const OnboardingPipes: React.FC<OnboardingPipesProps> = ({
         <a
           onClick={() =>
             open(
-              "https://docs.oryn.app/docs/plugins#quick-tour---developing-pipes-in-oryn"
+              "https://docs.oryn.app/plugins"
             )
           }
           href="#"

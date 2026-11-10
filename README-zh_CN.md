@@ -52,7 +52,7 @@
 - [2024/11] [oryn再次成为GitHub趋势榜第一](https://x.com/Harikeshav-R/status/1859628763425931479)
 - [2024/10] oryn获得[Founders, Inc](https://f.inc/)支持
 - [2024/09] [oryn登上GitHub趋势榜第一并登上Hacker News！](https://x.com/Harikeshav-R/status/1840859691754344483)
-- [2024/08] 现在任何人都可以通过应用界面基于GitHub仓库/目录[创建、分享、安装pipes](https://docs.oryn.app/docs/plugins)（插件）
+- [2024/08] 现在任何人都可以通过应用界面基于GitHub仓库/目录[创建、分享、安装pipes](https://docs.oryn.app/plugins)（插件）
 - [2024/08] 我们正在进行赏金计划！为oryn做贡献并赚钱，[查看issues](https://github.com/Harikeshav-R/Oryn/issues)
 - [2024/08] 我们发布了Apple和Windows原生OCR
 - [2024/07] 🎁 oryn在AGI House赢得Friends（AI项链）黑客马拉松（即将推出集成）
@@ -101,7 +101,7 @@ oryn
 bunx --bun @oryn/dev@latest pipe create
 ```
 
-oryn有一个名为"pipe"的插件系统，允许你在Rust代码的沙盒环境中运行代码，[了解更多](https://docs.oryn.app/docs/plugins)
+oryn有一个名为"pipe"的插件系统，允许你在Rust代码的沙盒环境中运行代码，[了解更多](https://docs.oryn.app/plugins)
 
 ## Star历史
 

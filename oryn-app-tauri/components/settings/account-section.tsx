@@ -494,7 +494,7 @@ export function AccountSection() {
                   </div>
                 </div>
                 <a
-                  href="https://docs.oryn.app/docs/plugins"
+                  href="https://docs.oryn.app/plugins"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium transition-colors rounded-md bg-secondary hover:bg-secondary/80"

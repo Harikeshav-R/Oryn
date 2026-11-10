@@ -83,7 +83,7 @@ https://github.com/user-attachments/assets/973ee8e5-5240-4d36-83fe-d38c53efe6a9
 - [2026/11] [oryn is number 1 github trending repo (again)](https://x.com/Harikeshav-R/status/1859628763425931479)
 - [2026/10] oryn has been backed by [Founders, Inc](https://f.inc/)
 - [2026/09] [oryn is number 1 github trending repo & on hackernews!](https://x.com/Harikeshav-R/status/1840859691754344483)
-- [2026/08] anyone can now [create, share, install pipes](https://docs.oryn.app/docs/plugins) (plugins) from the app interface based on a github repo/dir
+- [2026/08] anyone can now [create, share, install pipes](https://docs.oryn.app/plugins) (plugins) from the app interface based on a github repo/dir
 - [2026/08] we're running bounties! contribute to oryn & make money, [check issues](https://github.com/Harikeshav-R/Oryn/issues)
 - [2026/08] we released Apple & Windows Native OCR.
 - [2026/07] **we just launched the desktop app! [Download now!](https://oryn.app)**
@@ -132,7 +132,7 @@ oryn
 make sure to allow permissions on macos (screen, mic)
 
 - [get the desktop app](https://oryn.app/)
-- [docs & build from source](https://docs.oryn.app/docs/getting-started)
+- [docs & build from source](https://docs.oryn.app/getting-started)
 
 ## create plugins
 
@@ -140,7 +140,7 @@ make sure to allow permissions on macos (screen, mic)
 bunx --bun @oryn/dev@latest pipe create
 ```
 
-oryn has a plugin system called "pipe" which lets you create desktop app in nextjs in a sandboxed environment within our Rust code, [read more](https://docs.oryn.app/docs/plugins)
+oryn has a plugin system called "pipe" which lets you create desktop app in nextjs in a sandboxed environment within our Rust code, [read more](https://docs.oryn.app/plugins)
 
 you can then publish these to our store and make money:
 

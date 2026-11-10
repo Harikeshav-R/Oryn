@@ -1,6 +1,16 @@
-### **Fixes:**
-- **Fixed operator find by ID:** Resolved an issue with finding operators by their ID for improved reliability.
-- **Fixed syntax error in install.ps1:** Corrected a syntax error in the PowerShell installation script to ensure successful installations.
+Based on the provided commits, here's the changelog for the new Oryn update:
 
-#### **Full Changelog:** [659b5..e63be](https://github.com/Harikeshav-R/Oryn/compare/659b5..e63be)
+### **New Features:**
+- **Updated Mintlify documentation:** Enhanced clarity and coverage of features in the Mintlify documentation.
+- **Updated Nextra documentation:** Improved information and usability in the Nextra documentation.
+
+### **Improvements:**
+- **General documentation updates:** Multiple updates made to ensure all documentation is current and helpful for users.
+
+### **Fixes:**
+- No specific fixes were noted in the provided commits. 
+
+This changelog emphasizes the value to end-users through updates and improvements in documentation.
+
+#### **Full Changelog:** [baff6..b0b8f](https://github.com/Harikeshav-R/Oryn/compare/baff6..b0b8f)
 

@@ -104,7 +104,7 @@ oryn
 macOSでは画面とマイクの許可を必ず設定してください
 
 - [デスクトップアプリをダウンロード](https://oryn.app/)
-- [ドキュメント & ソースからビルド](https://docs.oryn.app/docs/getting-started)
+- [ドキュメント & ソースからビルド](https://docs.oryn.app/getting-started)
 
 ## プラグインの作成
 
@@ -112,7 +112,7 @@ macOSでは画面とマイクの許可を必ず設定してください
 bunx --bun @oryn/dev@latest pipe create
 ```
 
-Orynには「パイプ」と呼ばれるプラグインシステムがあり、Rustコード内のサンドボックス環境でNext.jsデスクトップアプリを作成できます。[詳細はこちら](https://docs.oryn.app/docs/plugins)
+Orynには「パイプ」と呼ばれるプラグインシステムがあり、Rustコード内のサンドボックス環境でNext.jsデスクトップアプリを作成できます。[詳細はこちら](https://docs.oryn.app/plugins)
 
 ## スター履歴
 

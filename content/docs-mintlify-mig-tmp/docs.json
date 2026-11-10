@@ -1,13 +1,14 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Oryn Documentation",
+  "name": "oryn documentation",
   "colors": {
     "primary": "#000000",
     "light": "#333333",
     "dark": "#000000"
   },
   "favicon": "public/favicon.ico",
+  "logo": "public/favicon.ico",
   "navigation": {
     "tabs": [
       {
@@ -18,7 +19,7 @@
             "group": "Getting Started",
             "icon": "rocket",
             "pages": [
-              "index",
+              "home",
               "getting-started"
             ]
           },
@@ -27,6 +28,7 @@
             "icon": "code",
             "pages": [
               "sdk-reference",
+              "operator-api",
               "architecture",
               "cli-reference"
             ]
@@ -36,6 +38,7 @@
             "icon": "puzzle-piece",
             "pages": [
               "plugins",
+              "mcp-server",
               "contributing"
             ]
           },
@@ -55,20 +58,25 @@
       }
     ]
   },
-  "logo": {
-    "light": "public/favicon.ico",
-    "dark": "public/favicon.ico"
+  "api": {
+    "playground": {
+      "display": "none"
+    }
   },
   "navbar": {
     "links": [
       {
-        "label": "support",
-        "href": "mailto:support@oryn.co"
+        "label": "Support",
+        "href": "https://discord.gg/dU9EBuw7Uq"
+      },
+      {
+        "label": "GitHub",
+        "href": "https://github.com/Harikeshav-R/Oryn"
       }
     ],
     "primary": {
       "type": "button",
-      "label": "get app",
+      "label": "Get App",
       "href": "https://oryn.app/onboarding"
     }
   },
@@ -78,12 +86,6 @@
     }
   },
   "search": {
-    "prompt": "search documentation..."
-  },
-  "integrations": {
-    "posthog": {
-      "apiKey": "phc_Bt8GoTBPgkCpDrbaIZzJIEYt0CrJjhBiuLaBck1clce",
-      "apiHost": "https://eu.i.posthog.com"
-    }
+    "prompt": "Search documentation..."
   }
 }

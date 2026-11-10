@@ -57,7 +57,7 @@ export const AddPipeForm: React.FC<AddPipeFormProps> = ({
       </div>
       <div className="text-sm text-muted-foreground">
         <a
-          href="https://docs.oryn.app/docs/plugins"
+          href="https://docs.oryn.app/plugins"
           target="_blank"
           rel="noopener noreferrer"
           className="hover:underline flex items-center gap-1"

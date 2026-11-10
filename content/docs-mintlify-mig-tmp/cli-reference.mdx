@@ -1,5 +1,6 @@
 ---
-title: "cli reference for oryn"
+title: "CLI"
+icon: "terminal"
 ---
 
 below is the detailed cli reference for oryn's core functionality.
@@ -274,45 +275,43 @@ The `oryn` CLI supports generating shell completions for popular shells. Follow 
 
 1. Add the following to your `.bashrc` profile:
 
-   ```bash
-   eval "$(oryn completions bash)" 
-   ```
+```bash
+eval "$(oryn completions bash)" 
+```
 2. Reload your profile:
 
-   ```bash
-   source ~/.bashrc  
-   ```
+```bash
+source ~/.bashrc  
+```
 
 #### Zsh
 
 1. Add the following to your `.zshrc` profile:
 
-   ```bash
-   eval "$(oryn completions zsh)"
-   ```
+```bash
+eval "$(oryn completions zsh)"
+```
 2. Reload your profile:
 
-   ```bash
-   source ~/.zshrc  
-   ```
-
-\`
+```bash
+source ~/.zshrc  
+```
 
 #### Fish
 
 1. Create `\~/.config/fish/conf.d/oryn.fish` and add this line to it:
 
-   ```fish
-   oryn completions fish | source  
-   ```
+```fish
+oryn completions fish | source  
+```
 
 #### PowerShell
 
 1. Add the following to the end of your profile file:
 
-   ```powershell
-   oryn completions powershell | Out-String | Invoke-Expression 
-   ```
+```powershell
+oryn completions powershell | Out-String | Invoke-Expression 
+```
 
 - For macOS/Linux, the profile is located at `\~/.config/powershell/Microsoft.PowerShell_profile.ps1`
 - For Windows location is either:
@@ -320,24 +319,24 @@ The `oryn` CLI supports generating shell completions for popular shells. Follow 
   - `%userprofile%\\Documents\\PowerShell\\Microsoft.PowerShell_profile.ps1` Powershell 6+
 - To create the profile file you can run this in PowerShell:
 
-  ```powershell
-  if (-not (Test-Path $profile)) { New-Item $profile -Force }
-  ```
+```powershell
+if (-not (Test-Path $profile)) { New-Item $profile -Force }
+```
 - To edit your profile run this in PowerShell:
 
-  ```powershell
-  Invoke-Item $profile
-  ```
+```powershell
+Invoke-Item $profile
+```
 
 1. Reload your profile:
 
-   ```powershell
-   . $PROFILE  
-   ```
+```powershell
+. $PROFILE  
+```
 
 ### LLM links
 
 paste these links into your Cursor chat for context:
 
-- <https://github.com/Harikeshav-R/Oryn/blob/main/oryn-server/src/bin/oryn-server.rs>
-- <https://github.com/Harikeshav-R/Oryn/blob/main/oryn-server/src/cli.rs>
+- https://github.com/Harikeshav-R/Oryn/blob/main/oryn-server/src/bin/oryn-server.rs
+- https://github.com/Harikeshav-R/Oryn/blob/main/oryn-server/src/cli.rs
