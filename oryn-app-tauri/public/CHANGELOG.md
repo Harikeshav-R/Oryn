@@ -1,12 +1,8 @@
-### **New Features:**
-- **Added Think Markdown component:** Introduced a new component to enhance markdown rendering capabilities.
-- **Implemented FTS for window and app names:** Added Full-Text Search functionality to improve window and application name accessibility.
-
 ### **Improvements:**
-- **Bunch of small UI improvements:** Various enhancements made to the user interface for a better user experience.
+- **Fixed icon bouncing issue on macOS:** Resolved an issue causing icons to bounce unnecessarily.
 
 ### **Fixes:**
-- **Fixed ffmpeg directory not writable issue:** Resolved permission issues preventing ffmpeg directory access.
+- **Fixed dead link in documentation:** Corrected a broken link in the documentation for better user guidance.
 
-#### **Full Changelog:** [a9f4f..5687f](https://github.com/Harikeshav-R/Oryn/compare/a9f4f..5687f)
+#### **Full Changelog:** [6acb5..bf445](https://github.com/Harikeshav-R/Oryn/compare/6acb5..bf445)
 
