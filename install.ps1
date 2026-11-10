@@ -56,28 +56,14 @@ try {
     [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072
     iex ((New-Object System.Net.WebClient).DownloadString('https://vcredist.com/install.ps1'))
 
-    Write-Host @"
-
-███████╗ ██████╗██████╗ ███████╗███████╗███╗   ██╗██████╗ ██╗██████╗ ███████╗
-██╔════╝██╔════╝██╔══██╗██╔════╝██╔════╝████╗  ██║██╔══██╗██║██╔══██╗██╔════╝
-███████╗██║     ██████╔╝█████╗  █████╗  ██╔██╗ ██║█████╔╝██║██████╔╝█████╗
-╚════██║██║     ██╔══██╗██╔══╝  ██╔══╝  ██║╚██╗██║██╔═══╝ ██║██╔═══╝ ██╔══╝
-███████║╚██████╗██║  ██║███████╗███████╗██║ ╚████║██║     ██║██║     ███████╗
-╚══════╝ ╚═════╝╚═╝  ╚═╝╚══════╝╚══════╝╚═╝  ╚═══╝╚═╝     ╚═╝╚═╝     ╚══════╝
-"@
-
-    Write-Host "installation complete! 🚀"
+    Write-Host "Installation Complete"
+    Write-Host ""
     Write-Host "to get started:"
     Write-Host "1. restart your terminal"
     Write-Host "2. run: oryn"
     Write-Host ""
-    Write-Host "╭──────────────────────────────────────────╮"
-    Write-Host "│  join our discord:                       │"
-    Write-Host "│  --> https://discord.gg/dU9EBuw7Uq       │"
-    Write-Host "│                                          │"
-    Write-Host "│  check the docs:                         │"
-    Write-Host "│  --> https://docs.oryn.app            │"
-    Write-Host "╰──────────────────────────────────────────╯"
+    Write-Host "join our discord: https://discord.gg/dU9EBuw7Uq"
+    Write-Host "check the docs: https://docs.oryn.app"
 
     try {
         $postHogData = @{

@@ -200,7 +200,9 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
       await invoke("stop_oryn");
       await new Promise((resolve) => setTimeout(resolve, 1_000));
 
-      await invoke("spawn_oryn");
+      await invoke("spawn_oryn", {
+        overrideArgs: ["--enable-realtime-vision"],
+      });
       await new Promise((resolve) => setTimeout(resolve, 5_000));
       toastId.update({
         id: toastId.id,
