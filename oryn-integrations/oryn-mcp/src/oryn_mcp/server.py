@@ -6,6 +6,7 @@ from mcp.server import NotificationOptions, Server
 from mcp.server.models import InitializationOptions
 import mcp.types as types
 import mcp.server.stdio
+import argparse
 
 import json
 
@@ -13,11 +14,16 @@ import json
 # Enable nested event loops (needed for some environments)
 nest_asyncio.apply()
 
+# Parse command line arguments
+parser = argparse.ArgumentParser(description='Oryn MCP Server')
+parser.add_argument('--port', type=int, default=3030, help='Port number for the oryn API (default: 3030)')
+args = parser.parse_args()
+
 # Initialize server
 server = Server("oryn")
 
 # Constants
-ORYN_API = "http://localhost:3030"
+ORYN_API = f"http://localhost:{args.port}"
 
 @server.list_tools()
 async def handle_list_tools() -> list[types.Tool]:

@@ -230,17 +230,13 @@ pub async fn capture_all_visible_windows(
             };
 
             let process_id = match window.pid() {
-                Ok(pid) => pid,
+                Ok(pid) => pid as i32,
                 Err(e) => {
                     error!(
                         "Failed to get process ID for window {} ({}): {}",
                         app_name, title, e
                     );
-                    // on linux return 0 as process id (happens in server/ci/cd)
-                    #[cfg(target_os = "linux")]
-                    return 0;
-                    #[cfg(not(target_os = "linux"))]
-                    return None;
+                    -1
                 }
             };
 

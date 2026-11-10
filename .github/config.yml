@@ -32,3 +32,5 @@ requestInfoOn:
 # exclude certain users (add your main contributors)
 requestInfoUserstoExclude:
   - Harikeshav-R
+  - m13v
+
