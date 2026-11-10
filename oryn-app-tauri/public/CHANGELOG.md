@@ -1,18 +1,15 @@
-Based on your commits, here's the updated changelog:
+Based on the provided commits, here is the changelog for the new oryn update:
 
 ### **New Features:**
-- **Automatically pause vision capture on sleep:** Implemented a feature that automatically pauses vision capture when the computer goes to sleep and resumes when waking up.
+- **Released Oryn MCP setup CLI:** Introduced a command-line interface for easier setup of the Claude MCP.
+- **Brought MCP server to limelight:** Enhanced visibility and functionality of the MCP server within the application.
 
 ### **Improvements:**
-- **Bumped search enhancements:** Improved search capabilities for a better user experience.
+- **Improved benchmarks and platform-specific handling:** Enhanced performance benchmarks and refined management of platform-specific code for better compatibility.
+- **Control computer functionality:** Implemented improved functionalities to allow users to control their computer more efficiently through the app.
 
 ### **Fixes:**
-- **Fixed search filter generator:** Resolved an issue where the search filter generator was not functioning properly.
-- **Fixed AI search functionality:** Addressed a bug that caused the AI-based search not to work correctly.
-- **Fixed CLI command on Windows:** Corrected functionality of CLI command specific to Windows.
-- **Fixed longevity issues:** Resolved various longevity-related problems to improve overall stability.
+- **Removed development code:** Cleaned up the codebase by removing unnecessary development code to improve overall performance and maintainability.
 
-This changelog should provide clear value to your users based on the identified commits.
-
-#### **Full Changelog:** [848d6..52ed8](https://github.com/Harikeshav-R/Oryn/compare/848d6..52ed8)
+#### **Full Changelog:** [adb69..8800b](https://github.com/Harikeshav-R/Oryn/compare/adb69..8800b)
 
