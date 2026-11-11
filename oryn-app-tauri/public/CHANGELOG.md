@@ -1,14 +1,22 @@
 ### **New Features:**
-- **Add device_name in frame table:** Implemented retrieval of device name in the frame table and search query return.
-- **Make pipe manager optional:** Users can now choose whether to use the pipe manager, allowing for more flexible configurations.
-- **Added e2e test for Windows and Linux:** Introduced end-to-end tests to enhance testing coverage and reliability on both platforms.
+- **Added grid layout for search results:** Enhanced visual organization of search results with a grid layout.
+- **Added submenu with icons to tray menu:** Improved user interface for the tray menu with a new submenu design that includes icons.
+- **Added search page:** Introduced a dedicated search page to enhance user navigation and accessibility.
+- **Added window overlay for onboarding:** Implemented a new overlay feature for onboarding, improving user guidance during the initial setup.
+- **Improved shortcuts to onboarding:** Added and optimized shortcuts to streamline user onboarding experience.
 
 ### **Improvements:**
-- **Bundle Tesseract and FFmpeg for Linux:** Improved installation experience by bundling Tesseract and FFmpeg, enabling users to utilize these tools seamlessly.
+- **Enhanced onboarding UX:** Improved the flow and user experience of the onboarding process for a more intuitive setup.
+- **Refined settings modal UI:** Upgraded the user interface of the settings modal for better usability and appearance.
+- **Clarified monthly data usage:** Provided clearer information regarding the 15 GB/month usage to avoid user confusion.
 
 ### **Fixes:**
-- **Fix getting app icons on Linux:** Resolved an issue with retrieving application icons on Linux.
-- **Ignore minimized windows during capture:** Fixed the capture function to ignore minimized windows, improving the quality of recordings.
+- **Fixed updater URL:** Corrected the updater URL to ensure it points to the correct Oryn resources.
+- **Resolved permission pop-up issue:** Fixed an issue related to permission pop-ups for a smoother user experience.
+- **Fixed zoomed-in view:** Addressed problems with the view being zoomed in to restore the intended display.
+- **Fixed fetching frames issue:** Resolved issues that caused problems when fetching frames from recordings.
+- **Fixed onboarding window issue:** Corrected an issue with the onboarding window to ensure it displays correctly. 
+- **Fixed escape shortcut functionality:** Fixed the ESC shortcut to properly close pop-ups during onboarding.
 
-#### **Full Changelog:** [9478a..22fd2](https://github.com/Harikeshav-R/Oryn/compare/9478a..22fd2)
+#### **Full Changelog:** [36ca2..9b1b9](https://github.com/Harikeshav-R/Oryn/compare/36ca2..9b1b9)
 
