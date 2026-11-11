@@ -9,7 +9,6 @@ import { motion } from "framer-motion";
 import { useSettings, DEFAULT_PROMPT } from "@/lib/hooks/use-settings";
 import { open as openPath, open as openUrl } from "@tauri-apps/plugin-shell";
 import { homeDir, join } from "@tauri-apps/api/path";
-import { scheduleFirstRunNotification } from "@/lib/notifications";
 import { TimelineAIDemo } from "./timeline-ai-demo";
 import { readTextFile } from "@tauri-apps/plugin-fs";
 import { getVersion } from "@tauri-apps/api/app";
@@ -157,12 +156,7 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
 
   const handleComplete = async () => {
     await ensureDefaultPreset();
-    // Show native shortcut reminder window
-    if (settings.showOrynShortcut) {
-      commands.showShortcutReminder(settings.showOrynShortcut);
-    }
-    // Schedule 2-hour reminder notification (first run only)
-    scheduleFirstRunNotification();
+    // Note: Shortcut reminder and notification are shown after entire onboarding completes (in page.tsx)
     handleNextSlide();
   };
 
@@ -261,15 +255,27 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
     }
   };
 
-  const openSystemPreferences = async (type: "screen" | "audio") => {
+  const requestPermission = async (type: "screen" | "audio") => {
+    // Check if permission is already granted - don't show any popup
+    const permStatus = type === "screen"
+      ? permissions?.screenRecording
+      : permissions?.microphone;
+    const isGranted = permStatus === "granted" || permStatus === "notNeeded";
+
+    if (isGranted) {
+      return; // Already have permission, do nothing
+    }
+
     try {
+      // Just open System Settings - let user toggle there
+      // Don't call commands.requestPermission() as it triggers annoying native popup
       if (type === "screen") {
         await commands.openPermissionSettings("screenRecording");
       } else {
         await commands.openPermissionSettings("microphone");
       }
     } catch (error) {
-      console.error("Failed to open preferences:", error);
+      console.error("Failed to open permission settings:", error);
     }
   };
 
@@ -307,7 +313,7 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
 
           <div className="space-y-3 w-full">
             <button
-              onClick={() => openSystemPreferences("screen")}
+              onClick={() => requestPermission("screen")}
               className="w-full flex items-center justify-between p-4 border border-border hover:bg-foreground hover:text-background transition-all group"
             >
               <div className="flex items-center space-x-3">
@@ -322,7 +328,7 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
             </button>
 
             <button
-              onClick={() => openSystemPreferences("audio")}
+              onClick={() => requestPermission("audio")}
               className="w-full flex items-center justify-between p-4 border border-border hover:bg-foreground hover:text-background transition-all group"
             >
               <div className="flex items-center space-x-3">
@@ -358,11 +364,11 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
 
           {isStuck && (
             <motion.div
-              className="flex flex-col items-center space-y-4 mt-4 p-4 border border-yellow-500/30 bg-yellow-500/5 rounded-lg max-w-md"
+              className="flex flex-col items-center space-y-4 mt-4 p-4 border border-border bg-muted/50 rounded-lg max-w-md"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <div className="flex items-center space-x-2 text-yellow-600 dark:text-yellow-500">
+              <div className="flex items-center space-x-2 text-muted-foreground">
                 <AlertTriangle className="w-4 h-4" />
                 <span className="font-mono text-sm">taking longer than expected</span>
               </div>
@@ -486,11 +492,11 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
 
           {isStuck && (
             <motion.div
-              className="flex flex-col items-center space-y-4 mt-4 p-4 border border-yellow-500/30 bg-yellow-500/5 rounded-lg max-w-md"
+              className="flex flex-col items-center space-y-4 mt-4 p-4 border border-border bg-muted/50 rounded-lg max-w-md"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
             >
-              <div className="flex items-center space-x-2 text-yellow-600 dark:text-yellow-500">
+              <div className="flex items-center space-x-2 text-muted-foreground">
                 <AlertTriangle className="w-4 h-4" />
                 <span className="font-mono text-sm">taking longer than expected</span>
               </div>
@@ -504,7 +510,7 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={() => openSystemPreferences("screen")}
+                      onClick={() => requestPermission("screen")}
                       className="font-mono text-xs"
                     >
                       check permissions

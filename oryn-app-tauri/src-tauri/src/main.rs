@@ -689,9 +689,13 @@ async fn main() {
     // Set permanent OLLAMA_ORIGINS env var on Windows if not present
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+
         if env::var("OLLAMA_ORIGINS").is_err() {
             let output = std::process::Command::new("setx")
                 .args(&["OLLAMA_ORIGINS", "*"])
+                .creation_flags(CREATE_NO_WINDOW)
                 .output()
                 .expect("failed to execute process");
 
@@ -737,6 +741,7 @@ async fn main() {
                 commands::get_onboarding_status,
                 commands::complete_onboarding,
                 commands::reset_onboarding,
+                commands::set_onboarding_step,
                 commands::show_onboarding_window,
                 commands::open_search_window,
                 // Shortcut reminder commands
@@ -824,6 +829,7 @@ async fn main() {
             commands::get_onboarding_status,
             commands::complete_onboarding,
             commands::reset_onboarding,
+            commands::set_onboarding_step,
             commands::show_onboarding_window,
             commands::open_search_window,
             // Shortcut reminder commands
@@ -847,6 +853,44 @@ async fn main() {
                 app.deep_link().register_all()?;
             }
             let app_handle = app.handle();
+
+            // Create macOS app menu with Settings
+            #[cfg(target_os = "macos")]
+            {
+                use tauri::menu::{MenuBuilder, SubmenuBuilder, PredefinedMenuItem, MenuItemBuilder};
+
+                let app_submenu = SubmenuBuilder::new(app, "oryn")
+                    .item(&PredefinedMenuItem::about(app, Some("About oryn"), None)?)
+                    .separator()
+                    .item(&MenuItemBuilder::with_id("settings", "Settings...")
+                        .accelerator("CmdOrCtrl+,")
+                        .build(app)?)
+                    .separator()
+                    .item(&PredefinedMenuItem::quit(app, Some("Quit oryn"))?)
+                    .build()?;
+
+                let edit_submenu = SubmenuBuilder::new(app, "Edit")
+                    .item(&PredefinedMenuItem::undo(app, None)?)
+                    .item(&PredefinedMenuItem::redo(app, None)?)
+                    .separator()
+                    .item(&PredefinedMenuItem::cut(app, None)?)
+                    .item(&PredefinedMenuItem::copy(app, None)?)
+                    .item(&PredefinedMenuItem::paste(app, None)?)
+                    .item(&PredefinedMenuItem::select_all(app, None)?)
+                    .build()?;
+
+                let menu = MenuBuilder::new(app)
+                    .item(&app_submenu)
+                    .item(&edit_submenu)
+                    .build()?;
+
+                app.set_menu(menu)?;
+                app.on_menu_event(|app_handle, event| {
+                    if event.id().as_ref() == "settings" {
+                        let _ = ShowRewindWindow::Settings { page: None }.show(app_handle);
+                    }
+                });
+            }
 
             // Logging setup
             let base_dir =
@@ -920,8 +964,9 @@ async fn main() {
                 let _ = ShowRewindWindow::Main.show(&app.handle());
             }
 
-            // Show shortcut reminder overlay on app startup if enabled
-            if store.show_shortcut_overlay {
+            // Show shortcut reminder overlay on app startup if enabled AND onboarding is completed
+            // Don't show reminder during first-time onboarding to reduce overwhelm
+            if store.show_shortcut_overlay && onboarding_store.is_completed {
                 let shortcut = store.show_oryn_shortcut.clone();
                 let app_handle_reminder = app.handle().clone();
                 tauri::async_runtime::spawn(async move {

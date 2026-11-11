@@ -6,11 +6,14 @@ import OnboardingStatus from "@/components/onboarding/status";
 import OnboardingIntro from "@/components/onboarding/introduction";
 import OnboardingSelection from "@/components/onboarding/usecases-selection";
 import OnboardingLogin from "@/components/onboarding/login";
+import OnboardingShortcuts from "@/components/onboarding/shortcuts";
 import { useOnboarding } from "@/lib/hooks/use-onboarding";
+import { useSettings } from "@/lib/hooks/use-settings";
+import { scheduleFirstRunNotification } from "@/lib/notifications";
 import posthog from "posthog-js";
 import { commands } from "@/lib/utils/tauri";
 
-type SlideKey = "login" | "intro" | "usecases" | "status";
+type SlideKey = "login" | "intro" | "usecases" | "status" | "shortcuts";
 
 // Window size configurations for each slide - consistent size to avoid resizing issues
 const SLIDE_WINDOW_SIZES: Record<SlideKey, { width: number; height: number }> = {
@@ -18,9 +21,10 @@ const SLIDE_WINDOW_SIZES: Record<SlideKey, { width: number; height: number }> = 
   intro: { width: 900, height: 800 },
   usecases: { width: 900, height: 800 },
   status: { width: 900, height: 800 },
+  shortcuts: { width: 900, height: 800 },
 };
 
-// 4-step flow: login → intro → usecases → status → done
+// 5-step flow: login → intro → usecases → status → shortcuts → done
 const getNextSlide = (currentSlide: SlideKey): SlideKey | null => {
   switch (currentSlide) {
     case "login":
@@ -30,6 +34,8 @@ const getNextSlide = (currentSlide: SlideKey): SlideKey | null => {
     case "usecases":
       return "status";
     case "status":
+      return "shortcuts";
+    case "shortcuts":
       return null; // Complete onboarding
     default:
       return null;
@@ -46,6 +52,8 @@ const getPrevSlide = (currentSlide: SlideKey): SlideKey | null => {
       return "intro";
     case "status":
       return "usecases";
+    case "shortcuts":
+      return "status";
     default:
       return null;
   }
@@ -93,16 +101,29 @@ export default function OnboardingPage() {
     completeOnboarding,
     isLoading
   } = useOnboarding();
+  const { settings } = useSettings();
 
   const handleUsecaseClick = (option: string) => {
     // Single-select: clicking the same option deselects it, otherwise select the new one
     setSelectedUsecase((prev) => prev === option ? null : option);
   };
 
-  // Load onboarding status on mount
+  // Load onboarding status and restore saved step on mount
   useEffect(() => {
-    const { loadOnboardingStatus } = useOnboarding.getState();
-    loadOnboardingStatus();
+    const init = async () => {
+      const { loadOnboardingStatus } = useOnboarding.getState();
+      await loadOnboardingStatus();
+      const { onboardingData } = useOnboarding.getState();
+      // Restore saved step if exists (e.g., after app restart during permissions)
+      if (onboardingData.currentStep && !onboardingData.isCompleted) {
+        const savedStep = onboardingData.currentStep as SlideKey;
+        if (["login", "intro", "usecases", "status", "shortcuts"].includes(savedStep)) {
+          setCurrentSlide(savedStep);
+          console.log(`Restored onboarding to step: ${savedStep}`);
+        }
+      }
+    };
+    init();
   }, []);
 
   // Set window size when slide changes
@@ -171,6 +192,8 @@ export default function OnboardingPage() {
       }
 
       if (nextSlide) {
+        // Save the next step to persist across app restarts
+        await commands.setOnboardingStep(nextSlide);
         setIsVisible(false);
         setTimeout(async () => {
           setCurrentSlide(nextSlide);
@@ -222,21 +245,17 @@ export default function OnboardingPage() {
 
       // Complete onboarding in backend (only store completion status)
       await completeOnboarding();
-      
+
+      // Now that onboarding is complete, show the shortcut reminder overlay
+      if (settings.showOrynShortcut && settings.showShortcutOverlay !== false) {
+        commands.showShortcutReminder(settings.showOrynShortcut);
+      }
+
+      // Schedule 2-hour reminder notification (first run only)
+      scheduleFirstRunNotification();
+
       showSuccessToast("Onboarding completed successfully!");
-      
-    //   // Small delay for user to see success message
-    //   setTimeout(async () => {
-    //     try {
-    //       // Show main window and close onboarding window
-    //       await commands.closeWindow("Onboarding");
-    //       await commands.showWindow("Main");
-    //     } catch (windowError) {
-    //       console.error("Error managing windows:", windowError);
-    //       showErrorToast("Onboarding completed but failed to switch windows");
-    //     }
-    //   }, 1500);
-      
+
     } catch (error) {
       console.error("Error completing onboarding:", error);
       showErrorToast("Failed to complete onboarding");
@@ -291,6 +310,14 @@ export default function OnboardingPage() {
           )}
           {currentSlide === "status" && (
             <OnboardingStatus
+              className={`transition-opacity duration-300 w-full
+              ${isVisible ? "opacity-100 ease-out" : "opacity-0 ease-in"}`}
+              handlePrevSlide={handlePrevSlide}
+              handleNextSlide={handleNextSlide}
+            />
+          )}
+          {currentSlide === "shortcuts" && (
+            <OnboardingShortcuts
               className={`transition-opacity duration-300 w-full
               ${isVisible ? "opacity-100 ease-out" : "opacity-0 ease-in"}`}
               handlePrevSlide={handlePrevSlide}
