@@ -2,8 +2,42 @@
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "oryn",
   "identifier": "oryn.app",
+  "build": {
+    "beforeDevCommand": "bun run dev",
+    "beforeBuildCommand": "bun run build",
+    "frontendDist": "../out",
+    "devUrl": "http://localhost:3000"
+  },
   "bundle": {
     "createUpdaterArtifacts": true,
+    "active": true,
+    "category": "DeveloperTool",
+    "shortDescription": "24/7 memory for your desktop",
+    "longDescription": "24/7 memory for your desktop. 100% local. You own your data.",
+    "copyright": "",
+    "targets": [
+      "app",
+      "dmg",
+      "deb",
+      "appimage",
+      "nsis"
+    ],
+    "externalBin": [],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/256x256.png",
+      "icons/512x512.png",
+      "icons/1024x1024.png",
+      "icons/icon.icns",
+      "icons/icon.ico",
+      "icons/oryn-logo-tray-failed.png",
+      "icons/oryn-logo-tray-black.png"
+    ],
+    "resources": [
+      "assets/*"
+    ],
     "macOS": {
       "entitlements": "entitlements.plist"
     }
@@ -16,6 +50,76 @@
         "https://cdn.crabnebula.app/update/oryn/oryn/{{target}}-{{arch}}/{{current_version}}"
       ],
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDIyQjQ2RkQzMUNBOUFDMTcKUldRWHJLa2MwMiswSWl3RlBGUW5zYUE0Zm0vNFFRRTltNUZZTUVxR2FxUDNtSWdUSHgyL3JNcmcK"
+    },
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "oryn"
+        ]
+      },
+      "mobile": [
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/auth"
+          ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/stripe-connect"
+          ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/purchase-successful"
+          ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/settings"
+          ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/changelog"
+          ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/onboarding"
+          ]
+        },
+        {
+          "host": "oryn.app",
+          "pathPrefix": [
+            "/status"
+          ]
+        }
+      ]
     }
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "trayIcon": {
+      "id": "oryn_main",
+      "iconPath": "assets/oryn-logo-tray-white.png",
+      "iconAsTemplate": true,
+      "menuOnLeftClick": true
+    },
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": [
+          "$APPDATA/**"
+        ]
+      },
+      "csp": null
+    },
+    "macOSPrivateApi": true
   }
 }

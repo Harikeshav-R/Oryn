@@ -1,6 +1,4 @@
 use crate::{get_data_dir, window_api::ShowRewindWindow, store::OnboardingStore};
-use serde::Serialize;
-use specta::Type;
 use tauri::Manager;
 use tracing::{error, info};
 
@@ -46,10 +44,10 @@ pub fn hide_main_window(app_handle: &tauri::AppHandle) {
 /// When enabled, mouse events pass through to windows below
 #[tauri::command]
 #[specta::specta]
-pub fn enable_overlay_click_through(app_handle: tauri::AppHandle) -> Result<(), String> {
+pub fn enable_overlay_click_through(_app_handle: tauri::AppHandle) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        if let Some(window) = app_handle.get_webview_window("main") {
+        if let Some(window) = _app_handle.get_webview_window("main") {
             crate::windows_overlay::enable_click_through(&window)?;
         }
     }
@@ -60,10 +58,10 @@ pub fn enable_overlay_click_through(app_handle: tauri::AppHandle) -> Result<(), 
 /// When disabled, the overlay receives mouse events normally
 #[tauri::command]
 #[specta::specta]
-pub fn disable_overlay_click_through(app_handle: tauri::AppHandle) -> Result<(), String> {
+pub fn disable_overlay_click_through(_app_handle: tauri::AppHandle) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     {
-        if let Some(window) = app_handle.get_webview_window("main") {
+        if let Some(window) = _app_handle.get_webview_window("main") {
             crate::windows_overlay::disable_click_through(&window)?;
         }
     }
@@ -73,10 +71,10 @@ pub fn disable_overlay_click_through(app_handle: tauri::AppHandle) -> Result<(),
 /// Check if click-through is currently enabled (Windows only)
 #[tauri::command]
 #[specta::specta]
-pub fn is_overlay_click_through(app_handle: tauri::AppHandle) -> bool {
+pub fn is_overlay_click_through(_app_handle: tauri::AppHandle) -> bool {
     #[cfg(target_os = "windows")]
     {
-        if let Some(window) = app_handle.get_webview_window("main") {
+        if let Some(window) = _app_handle.get_webview_window("main") {
             return crate::windows_overlay::is_click_through_enabled(&window);
         }
     }
@@ -151,13 +149,6 @@ pub fn update_show_oryn_shortcut(
     }
 
     Ok(())
-}
-
-// Add these new structs
-#[derive(Debug, Serialize, Type)]
-pub struct AuthStatus {
-    authenticated: bool,
-    message: Option<String>,
 }
 
 #[tauri::command]
@@ -423,16 +414,21 @@ pub async fn show_shortcut_reminder(
     #[cfg(target_os = "macos")]
     {
         use tauri_nspanel::WebviewWindowExt;
-        use tauri_nspanel::ManagerExt;
 
         if let Ok(_panel) = window.to_panel() {
             info!("Successfully converted shortcut-reminder to panel");
 
-            let app_clone = app_handle.clone();
+            // Show the window first (required - order_front_regardless doesn't make invisible windows visible)
+            let _ = window.show();
+
+            // Clone window to pass into main thread closure
+            let window_clone = window.clone();
             let _ = app_handle.run_on_main_thread(move || {
                 use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
 
-                if let Ok(panel) = app_clone.get_webview_panel(label) {
+                // Use to_panel() on window_clone directly instead of get_webview_panel
+                // This avoids race conditions with panel registration
+                if let Ok(panel) = window_clone.to_panel() {
                     // Level 1001 = above CGShieldingWindowLevel, shows over fullscreen
                     panel.set_level(1001);
                     panel.set_style_mask(0);
@@ -445,10 +441,14 @@ pub async fn show_shortcut_reminder(
                     // Order front regardless to show above fullscreen
                     panel.order_front_regardless();
                     info!("Panel configured for fullscreen support");
+                } else {
+                    error!("Failed to get panel in main thread");
                 }
             });
         } else {
             error!("Failed to convert shortcut-reminder to panel");
+            // Fallback: just show the window
+            let _ = window.show();
         }
     }
 
