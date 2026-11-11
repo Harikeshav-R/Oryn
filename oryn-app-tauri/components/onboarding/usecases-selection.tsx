@@ -1,12 +1,12 @@
 import React from "react";
-import { DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import {
   Brain,
   CircleCheck,
   Search,
   Calendar,
-  Users,
-  MessageSquare,
+  Code,
+  Shield,
+  Sparkles,
 } from "lucide-react";
 import OnboardingNavigation from "@/components/onboarding/navigation";
 import posthog from "posthog-js";
@@ -22,33 +22,41 @@ interface OnboardingSelectionProps {
 
 const OPTIONS = [
   {
-    key: "findInfo",
-    icon: Search,
-    label: "Find information quickly",
-    description: "Search through your recorded activities and conversations",
-    example: '"What was discussed in my morning meeting?"'
-  },
-  {
-    key: "meetingSummaries",
-    icon: Users,
-    label: "Get meeting summaries",
-    description: "Automatically summarize meetings and conversations",
-    example: '"Summarize my call with the client yesterday"'
-  },
-  {
-    key: "rememberContext",
+    key: "memory",
     icon: Brain,
-    label: "Remember context",
-    description: "Recall details about projects, decisions, and conversations",
-    example: '"What was the reason we chose option A?"'
+    label: "personal memory",
+    description: "i forget things and want to search my past screen activity",
   },
   {
-    key: "trackActivities",
+    key: "meetings",
     icon: Calendar,
-    label: "Track daily activities",
-    description: "See how you spend your time and improve productivity",
-    example: '"How much time did I spend coding today?"'
-  }
+    label: "meeting summaries",
+    description: "i need help remembering what was discussed in meetings",
+  },
+  {
+    key: "productivity",
+    icon: Search,
+    label: "productivity tracking",
+    description: "i want to understand how i spend my time on my computer",
+  },
+  {
+    key: "developer",
+    icon: Code,
+    label: "building/developing",
+    description: "i'm a developer and want to build on top of oryn",
+  },
+  {
+    key: "privacy",
+    icon: Shield,
+    label: "privacy-focused alternative",
+    description: "i want a local/private alternative to cloud services",
+  },
+  {
+    key: "curious",
+    icon: Sparkles,
+    label: "just curious",
+    description: "trying it out to see what it does",
+  },
 ];
 
 const SelectionItem: React.FC<{
@@ -57,13 +65,13 @@ const SelectionItem: React.FC<{
   onClick: () => void;
   index: number;
 }> = ({ option, isSelected, onClick, index }) => {
-  const { icon: Icon, label, description, example } = option;
+  const { icon: Icon, label, description } = option;
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: index * 0.1 }}
-      className={`w-full max-w-md flex flex-col border rounded-xl p-4 m-2 hover:shadow-lg cursor-pointer transition-all duration-300
+      className={`w-full flex flex-col border rounded-xl p-4 hover:shadow-lg cursor-pointer transition-all duration-300
         ${
           isSelected
             ? "bg-primary text-primary-foreground border-primary shadow-lg transform scale-105"
@@ -71,22 +79,17 @@ const SelectionItem: React.FC<{
         }`}
       onClick={onClick}
     >
-      <div className="flex items-start justify-between mb-3">
+      <div className="flex items-start justify-between mb-2">
         <div className="flex items-center">
           <Icon className={`h-5 w-5 mr-3 ${isSelected ? 'text-primary-foreground' : 'text-primary'}`} />
           <span className="font-medium">{label}</span>
         </div>
         {isSelected && <CircleCheck className="h-5 w-5 flex-shrink-0" />}
       </div>
-      
-      <p className={`text-sm mb-2 ${isSelected ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
+
+      <p className={`text-sm ${isSelected ? 'text-primary-foreground/90' : 'text-muted-foreground'}`}>
         {description}
       </p>
-      
-      <div className={`text-xs italic ${isSelected ? 'text-primary-foreground/75' : 'text-muted-foreground/75'} bg-opacity-20 rounded p-2 ${isSelected ? 'bg-white/10' : 'bg-muted/50'}`}>
-        <MessageSquare className="h-3 w-3 inline mr-1" />
-        {example}
-      </div>
     </motion.div>
   );
 };
@@ -110,7 +113,7 @@ const OnboardingSelection: React.FC<OnboardingSelectionProps> = ({
 
   return (
     <div className={`${className} flex flex-col h-full`}>
-      <DialogHeader className="flex flex-col px-2 justify-center items-center mb-6">
+      <div className="flex flex-col px-2 justify-center items-center mb-6">
         <motion.img
           className="w-20 h-20 justify-center mb-4"
           src="/128x128.png"
@@ -119,16 +122,16 @@ const OnboardingSelection: React.FC<OnboardingSelectionProps> = ({
           animate={{ scale: 1, opacity: 1 }}
           transition={{ duration: 0.5 }}
         />
-        <DialogTitle className="text-center text-2xl font-bold">
-          What would you like to do with your recorded data?
-        </DialogTitle>
+        <h2 className="text-center text-2xl font-bold">
+          what brought you to oryn?
+        </h2>
         <p className="text-center text-muted-foreground mt-2">
-          Select the features that interest you most (you can choose multiple)
+          help us understand what you&apos;re looking for (select all that apply)
         </p>
-      </DialogHeader>
+      </div>
 
-      <div className="flex-1 flex flex-col items-center justify-center">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl">
+      <div className="flex-1 flex flex-col items-center justify-center overflow-y-auto">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-3xl w-full px-4">
           {OPTIONS.map((option, index) => (
             <SelectionItem
               key={option.key}
@@ -139,14 +142,14 @@ const OnboardingSelection: React.FC<OnboardingSelectionProps> = ({
             />
           ))}
         </div>
-        
+
         {selectedOptions && selectedOptions.length > 0 && (
           <motion.div
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mt-6 text-center text-sm text-muted-foreground"
+            className="mt-4 text-center text-sm text-muted-foreground"
           >
-            Great! We&apos;ll customize your experience for these features.
+            Thanks! This helps us improve Oryn for you.
           </motion.div>
         )}
       </div>

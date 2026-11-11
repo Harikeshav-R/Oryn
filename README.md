@@ -24,6 +24,9 @@
     <a href="https://oryn.app" target="_blank">
         <img src="https://img.shields.io/badge/download-desktop%20app-black?style=for-the-badge" alt="download">
     </a>
+    <a href="https://github.com/Harikeshav-R/Oryn/raw/main/oryn-integrations/oryn-mcp/oryn-mcp.mcpb" target="_blank">
+        <img src="https://img.shields.io/badge/install-Claude%20Extension-D97706?style=for-the-badge&logo=anthropic&logoColor=white" alt="install claude extension">
+    </a>
 </p>
 
 <p align="center">

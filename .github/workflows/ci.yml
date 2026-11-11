@@ -35,7 +35,7 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.1.43
+          bun-version: 1.2.2
 
       - name: Install dependencies
         run: .github/scripts/install_dependencies.sh
@@ -85,7 +85,7 @@ jobs:
       - name: setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.1.43
+          bun-version: 1.2.2
 
       - name: Install vcpkg
         uses: lukka/run-vcpkg@v11
@@ -112,10 +112,16 @@ jobs:
           cp oryn-vision/tests/testing_OCR.png target/debug/deps/
 
       - name: Run specific Windows OCR cargo test
-        run: cargo test test_process_ocr_task_windows
+        run: cargo test test_process_ocr_task_windows --release
+
+      - name: Run PII removal tests
+        run: cargo test -p oryn-core pii_removal --release
+
+      - name: Run PII redaction tests
+        run: cargo test -p oryn-server --lib pii_redaction_tests --release
 
       - name: Run pipes_test
-        run: cargo test --package pipes_test
+        run: cargo test -p oryn-core --test pipes_test --release
 
   test-macos:
     runs-on: macos-latest
@@ -139,7 +145,7 @@ jobs:
       - name: setup Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: 1.1.43
+          bun-version: 1.2.2
 
       - name: Run pre_build.js
         shell: bash
@@ -158,4 +164,12 @@ jobs:
         shell: bash
         env:
           DYLD_LIBRARY_PATH: /Users/runner/work/oryn/oryn/oryn-vision/lib
-        run: cargo test test_apple_native_ocr
+        # Only test vision package to avoid whisper-rs build issues on macOS CI
+        run: cargo test -p oryn-vision test_apple_native_ocr
+
+      - name: Run PII removal tests
+        run: cargo test -p oryn-core pii_removal
+
+      # PII redaction tests skipped on macOS due to whisper-rs build issues
+      # - name: Run PII redaction tests
+      #   run: cargo test -p oryn-server --lib pii_redaction_tests

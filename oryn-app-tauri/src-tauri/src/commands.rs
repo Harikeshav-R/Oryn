@@ -352,3 +352,122 @@ pub async fn open_search_window(app_handle: tauri::AppHandle, query: Option<Stri
     ShowRewindWindow::Search { query }.show(&app_handle).map_err(|e| e.to_string())?;
     Ok(())
 }
+
+#[tauri::command]
+#[specta::specta]
+pub async fn show_shortcut_reminder(
+    app_handle: tauri::AppHandle,
+    shortcut: String,
+) -> Result<(), String> {
+    use tauri::{Emitter, WebviewWindowBuilder};
+
+    let label = "shortcut-reminder";
+
+    info!("show_shortcut_reminder called");
+
+    // If window exists, just show it and update shortcut
+    if let Some(window) = app_handle.get_webview_window(label) {
+        info!("shortcut-reminder window exists, showing and focusing");
+        let _ = app_handle.emit_to(label, "shortcut-reminder-update", &shortcut);
+        let _ = window.show();
+        return Ok(());
+    }
+
+    // Get primary monitor dimensions for positioning
+    let monitor = app_handle
+        .primary_monitor()
+        .map_err(|e| e.to_string())?
+        .ok_or("No primary monitor found")?;
+
+    let screen_size = monitor.size();
+    let scale_factor = monitor.scale_factor();
+
+    // Compact window dimensions
+    let window_width = 180.0;
+    let window_height = 28.0;
+
+    // Position at top center of screen
+    let x = ((screen_size.width as f64 / scale_factor) - window_width) / 2.0;
+    let y = 12.0; // 12px from top
+
+    // CRITICAL: Set Accessory activation policy for fullscreen support on macOS
+    #[cfg(target_os = "macos")]
+    {
+        let _ = app_handle.set_activation_policy(tauri::ActivationPolicy::Accessory);
+    }
+
+    info!("Creating new shortcut-reminder window");
+    let window = WebviewWindowBuilder::new(
+        &app_handle,
+        label,
+        tauri::WebviewUrl::App("shortcut-reminder".into()),
+    )
+    .title("")
+    .inner_size(window_width, window_height)
+    .position(x, y)
+    .visible_on_all_workspaces(true)
+    .always_on_top(true)
+    .decorations(false)
+    .skip_taskbar(true)
+    .focused(false)
+    .transparent(true)
+    .visible(false)
+    .shadow(false)
+    .resizable(false)
+    .build()
+    .map_err(|e| format!("Failed to create shortcut reminder window: {}", e))?;
+
+    info!("shortcut-reminder window created");
+
+    // Convert to NSPanel on macOS for fullscreen support
+    #[cfg(target_os = "macos")]
+    {
+        use tauri_nspanel::WebviewWindowExt;
+        use tauri_nspanel::ManagerExt;
+
+        if let Ok(_panel) = window.to_panel() {
+            info!("Successfully converted shortcut-reminder to panel");
+
+            let app_clone = app_handle.clone();
+            let _ = app_handle.run_on_main_thread(move || {
+                use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
+
+                if let Ok(panel) = app_clone.get_webview_panel(label) {
+                    // Level 1001 = above CGShieldingWindowLevel, shows over fullscreen
+                    panel.set_level(1001);
+                    panel.set_style_mask(0);
+                    panel.set_collection_behaviour(
+                        NSWindowCollectionBehavior::NSWindowCollectionBehaviorCanJoinAllSpaces |
+                        NSWindowCollectionBehavior::NSWindowCollectionBehaviorIgnoresCycle |
+                        NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary |
+                        NSWindowCollectionBehavior::NSWindowCollectionBehaviorStationary
+                    );
+                    // Order front regardless to show above fullscreen
+                    panel.order_front_regardless();
+                    info!("Panel configured for fullscreen support");
+                }
+            });
+        } else {
+            error!("Failed to convert shortcut-reminder to panel");
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    {
+        let _ = window.show();
+    }
+
+    // Send the shortcut info to the window
+    let _ = app_handle.emit_to(label, "shortcut-reminder-update", &shortcut);
+
+    Ok(())
+}
+
+#[tauri::command]
+#[specta::specta]
+pub async fn hide_shortcut_reminder(app_handle: tauri::AppHandle) -> Result<(), String> {
+    if let Some(window) = app_handle.get_webview_window("shortcut-reminder") {
+        let _ = window.hide();
+    }
+    Ok(())
+}
