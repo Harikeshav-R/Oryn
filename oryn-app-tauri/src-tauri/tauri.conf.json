@@ -9,7 +9,6 @@
     "devUrl": "http://localhost:3000"
   },
   "bundle": {
-    "createUpdaterArtifacts": false,
     "active": true,
     "category": "DeveloperTool",
     "shortDescription": "24/7 memory for your desktop",
@@ -41,7 +40,7 @@
   },
   "plugins": {
     "updater": {
-      "active": false,
+      "endpoints": [],
       "pubkey": ""
     },
     "deep-link": {

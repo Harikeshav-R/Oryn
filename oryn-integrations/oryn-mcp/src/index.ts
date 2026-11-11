@@ -51,7 +51,7 @@ const ORYN_API = `http://localhost:${port}`;
 const server = new Server(
   {
     name: "oryn",
-    version: "0.3.1",
+    version: "0.4.0",
   },
   {
     capabilities: {

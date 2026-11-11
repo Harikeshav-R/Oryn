@@ -17,6 +17,7 @@ use oryn_db::{
     create_migration_worker, DatabaseManager, MigrationCommand, MigrationConfig, MigrationStatus,
 };
 use oryn_server::{
+    analytics,
     cli::{
         AudioCommand, Cli, CliAudioTranscriptionEngine, CliOcrEngine, Command, McpCommand,
         MigrationSubCommand, OutputFormat, PipeCommand, VisionCommand,
@@ -188,7 +189,7 @@ async fn main() -> anyhow::Result<()> {
             sentry_release_name_append
         );
         Some(sentry::init((
-            "https://aece4a4136d0e4907c59bbc6634505ab@o4505591122886656.ingest.us.sentry.io/4510755391406080",
+            "https://123656092b01a72b0417355ebbfb471f@o4505591122886656.ingest.us.sentry.io/4510761360949248",
             sentry::ClientOptions {
                 release: Some(release_name.into()),
                 traces_sample_rate: 0.1,
@@ -629,6 +630,9 @@ async fn main() -> anyhow::Result<()> {
     let audio_devices_clone = audio_devices.clone();
     let resource_monitor = ResourceMonitor::new(!cli.disable_telemetry);
     resource_monitor.start_monitoring(Duration::from_secs(30), Some(Duration::from_secs(60)));
+
+    // Initialize analytics for API tracking
+    analytics::init(!cli.disable_telemetry);
 
     let db = Arc::new(
         DatabaseManager::new(&format!("{}/db.sqlite", local_data_dir.to_string_lossy()))
