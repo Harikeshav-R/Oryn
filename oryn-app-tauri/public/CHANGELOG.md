@@ -1,13 +1,16 @@
-### **New Features:**
-- **Added Pixel API to Hello World:** Introduced a Pixel API to enhance functionality in the Hello World example.
+Based on the provided commits, here is the changelog for the new Oryn update:
 
-### **Improvements:**
-- **Updated example pipes:** Improved and updated multiple example pipes for better user guidance.
-- **Refactored input API:** Moved input API to Pixel API for better documentation and integration with MCP.
+### **New Features:**
+- **Added H1 and Pulse Badge:** Introduced new visual indicators to enhance user experience.
 
 ### **Fixes:**
-- **Fixed Hello World Custom AI issues:** Resolved multiple issues related to the Hello World custom AI implementation.
-- **Fixed prompts:** Corrected issues with prompts to ensure accurate responses.
+- **Fixed ffmpeg shipping issue:** Ensured that the application ships with the necessary ffmpeg components.
+- **Fixed .oryn folder upload issue:** Addressed the problem of the .oryn folder not being uploaded correctly.
+- **Fixed tray icon behavior:** Resolved issue with the tray icon not changing on failed health checks.
+- **Fixed headphones/AirPods configuration issue:** Corrected configuration settings for headphones and AirPods to ensure proper functionality.
+- **Updated CONTRIBUTING.md for Windows:** Fixed inaccuracies in the Windows section of the contributing guidelines.
 
-#### **Full Changelog:** [fbddd..b2d54](https://github.com/Harikeshav-R/Oryn/compare/fbddd..b2d54)
+This summary highlights the valuable updates and fixes for end-users.
+
+#### **Full Changelog:** [ea5fa..ef7c7](https://github.com/Harikeshav-R/Oryn/compare/ea5fa..ef7c7)
 

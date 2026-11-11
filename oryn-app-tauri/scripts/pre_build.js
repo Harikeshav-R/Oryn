@@ -45,8 +45,10 @@ const config = {
 		],
 	},
 	macos: {
-		ffmpegName: 'ffmpeg-7.0-macOS-default',
-		ffmpegUrl: 'https://master.dl.sourceforge.net/project/avbuild/macOS/ffmpeg-7.0-macOS-default.tar.xz?viasf=1',
+		ffmpegUrlArm: 'https://www.osxexperts.net/ffmpeg7arm.zip',
+		ffprobeUrlArm: 'https://www.osxexperts.net/ffprobe71arm.zip',
+		ffmpegUrlx86_64: 'https://evermeet.cx/ffmpeg/getrelease/zip',
+		ffprobeUrlx86_64: 'https://www.osxexperts.net/ffprobe71intel.zip',
 	},
 }
 
@@ -88,8 +90,13 @@ async function copyBunBinary() {
 	let bunSrc, bunDest1, bunDest2;
 	if (platform === 'windows') {
 		// Get and log npm global prefix
-		const npmGlobalPrefix = (await $`npm config get prefix`.text()).trim();
-		console.log('npm global prefix:', npmGlobalPrefix);
+		let npmGlobalPrefix = null;
+		try {
+			npmGlobalPrefix = (await $`npm config get prefix`.text()).trim();
+			console.log('npm global prefix:', npmGlobalPrefix);
+		} catch (error) {
+			console.log('failed to get npm global prefix:', error.message);
+		}
 
 		// Try to find bun location using system commands
 		let bunPathFromSystem;
@@ -107,15 +114,12 @@ async function copyBunBinary() {
 			console.log('found bun using system command at:', bunPathFromSystem);
 		}
 
+		// Start with basic paths that don't depend on npmGlobalPrefix
 		const possibleBunPaths = [
 			// Add system-found path if it exists
 			bunPathFromSystem,
 			// Bun's default installer location
 			path.join(os.homedir(), '.bun', 'bin', 'bun.exe'),
-			// npm global paths
-			path.join(npmGlobalPrefix, 'node_modules', 'bun', 'bin', 'bun.exe'),
-			path.join(npmGlobalPrefix, 'bun.exe'),
-			path.join(npmGlobalPrefix, 'bin', 'bun.exe'),
 			// AppData paths
 			path.join(os.homedir(), 'AppData', 'Local', 'bun', 'bun.exe'),
 			// Direct paths
@@ -124,6 +128,15 @@ async function copyBunBinary() {
 			// System path
 			'bun.exe'
 		].filter(Boolean);
+
+		// Add npm paths only if npmGlobalPrefix was successfully retrieved
+		if (npmGlobalPrefix) {
+			possibleBunPaths.push(
+				path.join(npmGlobalPrefix, 'node_modules', 'bun', 'bin', 'bun.exe'),
+				path.join(npmGlobalPrefix, 'bun.exe'),
+				path.join(npmGlobalPrefix, 'bin', 'bun.exe')
+			);
+		}
 
 		console.log('searching bun in these locations:');
 		possibleBunPaths.forEach(p => console.log('- ' + p));
@@ -366,17 +379,41 @@ if (platform == 'macos') {
 		console.log(`oryn for ${arch} set up successfully.`);
 	}
 
-	// Setup FFMPEG
-	if (!(await fs.exists(config.ffmpegRealname))) {
-		await $`wget --no-config -nc ${config.macos.ffmpegUrl} -O ${config.macos.ffmpegName}.tar.xz`
-		await $`tar xf ${config.macos.ffmpegName}.tar.xz`
-		await $`mv ${config.macos.ffmpegName} ${config.ffmpegRealname}`
-		await $`rm ${config.macos.ffmpegName}.tar.xz`
-	} else {
-		console.log('FFMPEG already exists');
-	}
+  // Setup ffmpeg and ffprobe for both arm64 and x86_64
+  // ref: https://github.com/nathanbabcock/ffmpeg-sidecar/blob/b0ab2e1233451f219e302bf78cbbb6a5a8e85aa4/src/download.rs#L31
+  if (!(await fs.exists(`ffmpeg-aarch64-apple-darwin`))) {
+    await $`wget --no-config ${config.macos.ffmpegUrlArm} -O ffmpeg-aarch64.zip`;
+    await $`unzip -o ffmpeg-aarch64.zip -d ffmpeg-aarch64`;
+    await $`cp ffmpeg-aarch64/ffmpeg ffmpeg-aarch64-apple-darwin`;
+    await $`rm ffmpeg-aarch64.zip`;
+    await $`rm -rf ffmpeg-aarch64`;
+  }
 
+  if (!(await fs.exists(`ffprobe-aarch64-apple-darwin`))) {
+    await $`wget --no-config ${config.macos.ffprobeUrlArm} -O ffprobe-aarch64.zip`;
+    await $`unzip -o ffprobe-aarch64.zip -d ffprobe-aarch64`;
+    await $`cp ffprobe-aarch64/ffprobe ffprobe-aarch64-apple-darwin`;
+    await $`rm ffprobe-aarch64.zip`;
+    await $`rm -rf ffprobe-aarch64`;
+  }
 
+  if (!(await fs.exists(`ffmpeg-x86_64-apple-darwin`))) {
+    await $`wget --no-config ${config.macos.ffmpegUrlx86_64} -O ffmpeg-x86_64.zip`;
+    await $`unzip -o ffmpeg-x86_64.zip -d ffmpeg-x86_64`;
+    await $`cp ffmpeg-x86_64/ffmpeg ffmpeg-x86_64-apple-darwin`;
+    await $`rm ffmpeg-x86_64.zip`;
+    await $`rm -rf ffmpeg-x86_64`;
+  }
+
+  if (!(await fs.exists(`ffprobe-x86_64-apple-darwin`))) {
+    await $`wget --no-config ${config.macos.ffprobeUrlx86_64} -O ffprobe-x86_64.zip`;
+    await $`unzip -o ffprobe-x86_64.zip -d ffprobe-x86_64`;
+    await $`cp ffprobe-x86_64/ffprobe ffprobe-x86_64-apple-darwin`;
+    await $`rm ffprobe-x86_64.zip`;
+    await $`rm -rf ffprobe-x86_64`;
+  }
+
+  console.log('FFMPEG and FFPROBE checks completed');
 	console.log('Moved and renamed ffmpeg binary for externalBin');
 
 	// Setup Swift UI monitoring

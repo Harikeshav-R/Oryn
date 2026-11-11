@@ -108,12 +108,21 @@ jobs:
         Get-Content "oryn_output.log" -Tail 100
         Get-Content "oryn_error.log"
 
-    - name: Upload logs and data
+    - name: Upload logs
       uses: actions/upload-artifact@v4
       if: always()
       with:
-        name: windows-logs-and-data
+        name: oryn-logs
+        include-hidden-files: true
         path: |
           oryn_output.log
           oryn_error.log
-          ${{ env.USERPROFILE }}\.oryn\data\
+
+    - name: Upload data
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: oryn-data
+        include-hidden-files: true
+        path: |
+          ~/.oryn/*

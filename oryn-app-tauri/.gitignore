@@ -39,6 +39,7 @@ next-env.d.ts
 
 
 ffmpeg*
+ffprobe*
 *src-tauri/oryn* 
 *src-tauri/tesseract* 
 *src-tauri/deno* 
