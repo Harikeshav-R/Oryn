@@ -76,10 +76,11 @@ https://github.com/user-attachments/assets/973ee8e5-5240-4d36-83fe-d38c53efe6a9
 ---
 
 *news* 🔥
+- [2026/07] [we raised $2.8m to give AI hands to every desktop](https://x.com/Harikeshav-R/status/1948745185178914929)
 - [2026/03] introducing [oryn terminator](https://github.com/Harikeshav-R/terminator): playwright but for your desktop. the fastest and most reliable computer use SDK on the internet (100x faster, based on OS APIs instead of vision)
 - [2026/02] we're throwing an [hackathon](https://www.nosu.io/hackathons/oryn), $12k in cash prizes, 28 Feb
 - [2026/01] we're partnering with Different AI to bring you [financial automations based on your screen](https://github.com/different-ai/hypr-v0) and [drop-in replacement for granola within obsidian](https://github.com/different-ai/file-organizer-2000)
-- [2026/12] pipe store stripe integration: devs build cool shit - few lines of JS and make passive income (available Reddit agent, LinkedIn agent, Timeline ...)
+- [2026/12] pipe store stripe integration: devs build cool shit - few lines of JS and make passive income (available Reddit agent, Timeline ...)
 - [2026/11] [oryn is number 1 github trending repo (again)](https://x.com/Harikeshav-R/status/1859628763425931479)
 - [2026/10] oryn has been backed by [Founders, Inc](https://f.inc/)
 - [2026/09] [oryn is number 1 github trending repo & on hackernews!](https://x.com/Harikeshav-R/status/1840859691754344483)
@@ -92,7 +93,7 @@ https://github.com/user-attachments/assets/973ee8e5-5240-4d36-83fe-d38c53efe6a9
 
 # how it works?
 
-- we record everything 24/7, 100% locally, uses 10% CPU, 4 GB ram, 15 gb/m
+- we record everything 24/7, 100% locally, uses 10% CPU, 4 GB ram, 15 GB/month
 - we index it into an api
 - dev build ai apps w user's full context, desktop native, nextjs, publish, monetize
 

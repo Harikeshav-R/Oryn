@@ -48,7 +48,7 @@
 ---
 
 *新闻* 🔥
-- [2024/12] pipe商店stripe集成：开发者用几行JS代码构建酷炫功能并获得被动收入（已有Loom pipe、LinkedIn代理等）
+- [2024/12] pipe商店stripe集成：开发者用几行JS代码构建酷炫功能并获得被动收入（已有Loom pipe）
 - [2024/11] [oryn再次成为GitHub趋势榜第一](https://x.com/Harikeshav-R/status/1859628763425931479)
 - [2024/10] oryn获得[Founders, Inc](https://f.inc/)支持
 - [2024/09] [oryn登上GitHub趋势榜第一并登上Hacker News！](https://x.com/Harikeshav-R/status/1840859691754344483)
