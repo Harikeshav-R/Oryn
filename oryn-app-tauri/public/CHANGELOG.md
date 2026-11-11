@@ -1,8 +1,11 @@
 ### **New Features:**
-- **Blocked unsupported models for oryn-cloud AI preset:** Prevented the use of unsupported models to enhance compatibility and performance.
+- (No new features added in this update)
 
 ### **Improvements:**
-- **Added release skill for monorepo:** Improved the release process for better management of the codebase.
+- (No improvements added in this update)
 
-#### **Full Changelog:** [04c20..927e8](https://github.com/Harikeshav-R/Oryn/compare/04c20..927e8)
+### **Fixes:**
+- **Fixed search by app showing blank menu:** Resolved an issue where the search feature was returning a blank menu when searching for applications.
+
+#### **Full Changelog:** [319e1..cc3bb](https://github.com/Harikeshav-R/Oryn/compare/319e1..cc3bb)
 

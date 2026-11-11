@@ -1091,7 +1091,9 @@ async fn get_pipe_info_handler(
 }
 
 #[oasgen]
-async fn list_pipes_handler(State(state): State<Arc<AppState>>) -> Result<JsonResponse<Value>, (StatusCode, JsonResponse<Value>)> {
+async fn list_pipes_handler(
+    State(state): State<Arc<AppState>>,
+) -> Result<JsonResponse<Value>, (StatusCode, JsonResponse<Value>)> {
     if !state.enable_pipe_manager {
         return Err((
             StatusCode::FORBIDDEN,
@@ -1160,7 +1162,7 @@ impl SCServer {
             app.into_make_service_with_connect_info::<SocketAddr>(),
         )
         .await
-        .map_err(|e| std::io::Error::new(std::io::ErrorKind::Other, e))?;
+        .map_err(|e| std::io::Error::other(e))?;
 
         Ok(())
     }
@@ -3849,7 +3851,7 @@ async fn list_interactable_elements_handler(
         timestamp: now.to_rfc3339(),
         expires_at: expires_at.to_rfc3339(),
         element_count: elements.len(),
-        ttl_seconds: ttl_seconds,
+        ttl_seconds,
     };
 
     Ok(JsonResponse(ListInteractableElementsResponse {

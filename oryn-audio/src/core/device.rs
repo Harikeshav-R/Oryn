@@ -198,21 +198,25 @@ pub async fn get_cpal_device_and_config(
         let configs = cpal_audio_device.supported_output_configs()?;
         let best_config = configs
             .max_by(|a, b| {
-                a.max_sample_rate().0.cmp(&b.max_sample_rate().0)
+                a.max_sample_rate()
+                    .0
+                    .cmp(&b.max_sample_rate().0)
                     .then(a.channels().cmp(&b.channels()))
             })
             .ok_or_else(|| anyhow!("No supported output configurations found"))?;
-        
+
         best_config.with_sample_rate(best_config.max_sample_rate())
     } else {
         let configs = cpal_audio_device.supported_input_configs()?;
         let best_config = configs
             .max_by(|a, b| {
-                a.max_sample_rate().0.cmp(&b.max_sample_rate().0)
+                a.max_sample_rate()
+                    .0
+                    .cmp(&b.max_sample_rate().0)
                     .then(a.channels().cmp(&b.channels()))
             })
             .ok_or_else(|| anyhow!("No supported input configurations found"))?;
-        
+
         best_config.with_sample_rate(best_config.max_sample_rate())
     };
 
@@ -308,7 +312,7 @@ pub async fn default_output_device() -> Result<AudioDevice> {
         let device = host
             .default_output_device()
             .ok_or_else(|| anyhow!("No default output device found"))?;
-        return Ok(AudioDevice::new(device.name()?, DeviceType::Output));
+        Ok(AudioDevice::new(device.name()?, DeviceType::Output))
     }
 
     #[cfg(not(target_os = "macos"))]
