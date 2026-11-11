@@ -505,9 +505,22 @@ export const Chat = () => {
           })(preset.model)
         : preset.provider === "native-ollama"
         ? ollama(preset.model)
-        : createOpenAI({
+        : preset.provider === "custom"
+        ? createOpenAI({
+            baseURL: preset.url,
             apiKey: apiKey,
-          })(preset.model);
+          })(preset.model)
+        : preset.provider === "oryn-cloud"
+        ? createOpenAI({
+            baseURL: preset.url,
+            apiKey: apiKey,
+          })(preset.model)
+        : null;
+
+    if (!model) {
+      toast.message("please select a valid provider");
+      return;
+    }
 
     console.log("model", model);
     const messages = [

@@ -1,13 +1,13 @@
-Based on the provided commits, here is the changelog for the new Oryn update:
-
 ### **New Features:**
-- **Added more tools to MCP:** Enhanced functionality by introducing additional tools to the MCP.
+- **Added Pixel API to Hello World:** Introduced a Pixel API to enhance functionality in the Hello World example.
 
 ### **Improvements:**
-- **Documentation edits made through Mintlify:** Improved clarity and accessibility of documentation for better user understanding.
+- **Updated example pipes:** Improved and updated multiple example pipes for better user guidance.
+- **Refactored input API:** Moved input API to Pixel API for better documentation and integration with MCP.
 
 ### **Fixes:**
-(No relevant fixes were found in the provided commits.)
+- **Fixed Hello World Custom AI issues:** Resolved multiple issues related to the Hello World custom AI implementation.
+- **Fixed prompts:** Corrected issues with prompts to ensure accurate responses.
 
-#### **Full Changelog:** [479de..3b944](https://github.com/Harikeshav-R/Oryn/compare/479de..3b944)
+#### **Full Changelog:** [fbddd..b2d54](https://github.com/Harikeshav-R/Oryn/compare/fbddd..b2d54)
 
