@@ -1,0 +1,69 @@
+{
+  "manifest_version": "0.3",
+  "name": "oryn",
+  "display_name": "Oryn",
+  "version": "0.2.0",
+  "description": "Search your screen recordings, audio transcriptions, and control your computer with AI",
+  "long_description": "Oryn is a 24/7 screen and audio recorder that lets you search everything you've seen or heard. This extension connects Claude to your local oryn instance, enabling AI-powered search through your digital memory and computer control capabilities.",
+  "author": {
+    "name": "Oryn AI",
+    "url": "https://oryn.app"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Harikeshav-R/Oryn"
+  },
+  "homepage": "https://oryn.app",
+  "documentation": "https://github.com/Harikeshav-R/Oryn/tree/main/oryn-integrations/oryn-mcp",
+  "support": "https://github.com/Harikeshav-R/Oryn/issues",
+  "license": "MIT",
+  "server": {
+    "type": "node",
+    "entry_point": "dist/index.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/dist/index.js"]
+    }
+  },
+  "tools": [
+    {
+      "name": "search-content",
+      "description": "Search through recorded screen content, audio transcriptions, and UI elements"
+    },
+    {
+      "name": "pixel-control",
+      "description": "Control mouse and keyboard (type text, press keys, move mouse, click)"
+    },
+    {
+      "name": "find-elements",
+      "description": "Find UI elements in applications by role (macOS only)"
+    },
+    {
+      "name": "click-element",
+      "description": "Click UI elements by ID (macOS only)"
+    },
+    {
+      "name": "fill-element",
+      "description": "Type text into UI elements (macOS only)"
+    },
+    {
+      "name": "scroll-element",
+      "description": "Scroll UI elements (macOS only)"
+    },
+    {
+      "name": "open-application",
+      "description": "Open applications by name (macOS only)"
+    },
+    {
+      "name": "open-url",
+      "description": "Open URLs in browser (macOS only)"
+    }
+  ],
+  "compatibility": {
+    "platforms": ["darwin", "win32", "linux"],
+    "runtimes": {
+      "node": ">=18.0.0"
+    }
+  },
+  "keywords": ["screen-recording", "ocr", "audio-transcription", "automation", "memory", "search"]
+}

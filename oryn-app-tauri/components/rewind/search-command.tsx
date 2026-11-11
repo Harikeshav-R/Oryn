@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { listen } from "@tauri-apps/api/event";
 
 import { useState } from "react";
 import {
@@ -52,6 +53,19 @@ export function SearchCommand() {
 		document.addEventListener("keydown", down, true); // Use capture phase
 		return () => document.removeEventListener("keydown", down, true);
 	}, [open]);
+
+	// Close dialog when Tauri window loses focus
+	React.useEffect(() => {
+		const unlisten = listen<boolean>("window-focused", (event) => {
+			if (!event.payload && open) {
+				setOpen(false);
+			}
+		});
+		return () => {
+			unlisten.then((fn) => fn());
+		};
+	}, [open]);
+
 
 	const handleKeyDown = (e: React.KeyboardEvent) => {
 		if (e.key === "Enter") {

@@ -1,6 +1,7 @@
 use crate::commands::show_main_window;
 use crate::health::{get_recording_status, RecordingStatus};
-use crate::store::get_store;
+use crate::store::{get_store, OnboardingStore};
+use crate::window_api::ShowRewindWindow;
 use anyhow::Result;
 use once_cell::sync::Lazy;
 use std::collections::HashMap;
@@ -9,9 +10,8 @@ use tauri::tray::{MouseButton, MouseButtonState, TrayIcon};
 use tauri::Emitter;
 use tauri::{
     menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem},
-    AppHandle, Manager, Wry,
+    AppHandle, Wry,
 };
-use tauri_plugin_opener::OpenerExt;
 
 use tracing::{debug, error};
 
@@ -51,7 +51,7 @@ fn create_dynamic_menu(
     let show_shortcut = store
         .get("showOrynShortcut")
         .and_then(|v| v.as_str().map(String::from))
-        .unwrap_or_else(|| "Super+Alt+S".to_string());
+        .unwrap_or_else(|| "Super+Ctrl+S".to_string());
 
     // Show item with formatted shortcut in label
     menu_builder = menu_builder.item(
@@ -99,10 +99,8 @@ fn create_dynamic_menu(
     // Settings and quit
     menu_builder = menu_builder
         .item(&PredefinedMenuItem::separator(app)?)
-        .item(&MenuItemBuilder::with_id("quick_start", "quick start").build(app)?)
         .item(&MenuItemBuilder::with_id("settings", "settings").build(app)?)
-        .item(&MenuItemBuilder::with_id("changelog", "changelog").build(app)?)
-        .item(&MenuItemBuilder::with_id("status", "status").build(app)?)
+        .item(&MenuItemBuilder::with_id("onboarding", "onboarding").build(app)?)
         .item(&PredefinedMenuItem::separator(app)?)
         .item(&MenuItemBuilder::with_id("quit", "quit oryn").build(app)?);
 
@@ -128,30 +126,15 @@ fn handle_menu_event(app_handle: &AppHandle, event: tauri::menu::MenuEvent) {
         "stop_recording" => {
             let _ = app_handle.emit("shortcut-stop-recording", ());
         }
-        "quick_start" => {
-            // focus on the main window
-            let _ = app_handle.get_webview_window("main").unwrap().set_focus();
-            let _ = app_handle
-                .opener()
-                .open_url("oryn://onboarding", None::<&str>);
-        }
         "settings" => {
-            let _ = app_handle.get_webview_window("main").unwrap().set_focus();
-            let _ = app_handle
-                .opener()
-                .open_url("oryn://settings", None::<&str>);
+            let _ = ShowRewindWindow::Settings { page: None }.show(app_handle);
         }
-        "changelog" => {
-            let _ = app_handle.get_webview_window("main").unwrap().set_focus();
-            let _ = app_handle
-                .opener()
-                .open_url("oryn://changelog", None::<&str>);
-        }
-        "status" => {
-            let _ = app_handle.get_webview_window("main").unwrap().set_focus();
-            let _ = app_handle
-                .opener()
-                .open_url("oryn://status", None::<&str>);
+        "onboarding" => {
+            // Reset onboarding state so it shows even if previously completed
+            let _ = OnboardingStore::update(app_handle, |onboarding| {
+                onboarding.reset();
+            });
+            let _ = ShowRewindWindow::Onboarding.show(app_handle);
         }
         "quit" => {
             debug!("Quit requested");

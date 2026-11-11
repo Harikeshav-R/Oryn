@@ -3,6 +3,7 @@ use std::{path::PathBuf, str::FromStr};
 use axum::{extract::State, http::StatusCode, Json};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, Size, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
+#[cfg(target_os = "macos")]
 use tauri_nspanel::ManagerExt;
 use tracing::{error, info};
 #[cfg(target_os = "macos")]
@@ -201,7 +202,7 @@ impl RewindWindowId {
             RewindWindowId::Main => (1200.0, 850.0),
             RewindWindowId::Settings => (1200.0, 850.0),
             RewindWindowId::Search => (1200.0, 850.0),
-            RewindWindowId::Onboarding => (1000.0, 640.0),
+            RewindWindowId::Onboarding => (900.0, 800.0),
         })
     }
 
@@ -285,13 +286,19 @@ impl ShowRewindWindow {
 
             if id.label() == RewindWindowId::Main.label() {
                     info!("showing panel");
-                    let app_clone = app.clone();
-                     
-                    app.run_on_main_thread(move || {
-                        if let Ok(panel) = app_clone.get_webview_panel(RewindWindowId::Main.label()) {
-                            panel.show();
-                        }
-                    }).ok();
+                    #[cfg(target_os = "macos")]
+                    {
+                        let app_clone = app.clone();
+                        app.run_on_main_thread(move || {
+                            if let Ok(panel) = app_clone.get_webview_panel(RewindWindowId::Main.label()) {
+                                panel.show();
+                            }
+                        }).ok();
+                    }
+                    #[cfg(not(target_os = "macos"))]
+                    {
+                        window.show().ok();
+                    }
                     return Ok(window);
             }
 
@@ -325,25 +332,66 @@ impl ShowRewindWindow {
                 if !onboarding_store.is_completed {
                     return ShowRewindWindow::Onboarding.show(app);
                 }
-                
-                let monitor = app.primary_monitor().unwrap().unwrap();
-                let logical_size = monitor.size().to_logical(monitor.scale_factor());
-                let builder = self.window_builder(app, "/")
-                    .hidden_title(true)
-                    .visible_on_all_workspaces(true)
-                    .always_on_top(true)
-                    .decorations(false)
-                    .skip_taskbar(true)
-                    .focused(false)
-                    .transparent(true)
-                    .visible(false)
-                    .inner_size(logical_size.width, logical_size.height)
-                    .max_inner_size(logical_size.width, logical_size.height)
-                    .position(0.0, 0.0);
-                    
-                    
-                
-                let window = builder.build()?;
+
+                // macOS uses fullscreen transparent panel overlay
+                #[cfg(target_os = "macos")]
+                let window = {
+                    let monitor = app.primary_monitor().unwrap().unwrap();
+                    let logical_size = monitor.size().to_logical(monitor.scale_factor());
+                    let builder = self.window_builder(app, "/")
+                        .visible_on_all_workspaces(true)
+                        .always_on_top(true)
+                        .decorations(false)
+                        .skip_taskbar(true)
+                        .focused(false)
+                        .transparent(true)
+                        .visible(false)
+                        .hidden_title(true)
+                        .inner_size(logical_size.width, logical_size.height)
+                        .max_inner_size(logical_size.width, logical_size.height)
+                        .position(0.0, 0.0);
+                    builder.build()?
+                };
+
+                // Windows uses a fullscreen transparent overlay with Win32 click-through
+                #[cfg(target_os = "windows")]
+                let window = {
+                    let monitor = app.primary_monitor().unwrap().unwrap();
+                    let logical_size = monitor.size().to_logical(monitor.scale_factor());
+                    let builder = self.window_builder(app, "/")
+                        .title("oryn")
+                        .visible_on_all_workspaces(true)
+                        .always_on_top(true)
+                        .decorations(false)
+                        .skip_taskbar(true)
+                        .focused(true)
+                        .transparent(true)
+                        .visible(false)
+                        .inner_size(logical_size.width, logical_size.height)
+                        .max_inner_size(logical_size.width, logical_size.height)
+                        .position(0.0, 0.0);
+                    let win = builder.build()?;
+
+                    // Setup Win32 overlay with click-through disabled so user can interact
+                    if let Err(e) = crate::windows_overlay::setup_overlay(&win, false) {
+                        error!("Failed to setup Windows overlay: {}", e);
+                    }
+
+                    win
+                };
+
+                // Linux uses a normal decorated window (overlay not yet implemented)
+                #[cfg(target_os = "linux")]
+                let window = {
+                    let builder = self.window_builder(app, "/")
+                        .title("oryn")
+                        .inner_size(1200.0, 800.0)
+                        .min_inner_size(800.0, 600.0)
+                        .decorations(true)
+                        .visible(true)
+                        .focused(true);
+                    builder.build()?
+                };
 
                 #[cfg(target_os = "macos")]
                 {
@@ -419,7 +467,9 @@ impl ShowRewindWindow {
                 window
             }
             ShowRewindWindow::Settings {  page: _  } => {
-                let builder = self.window_builder(app, "/settings").hidden_title(true).focused(true);
+                let builder = self.window_builder(app, "/settings").focused(true);
+                #[cfg(target_os = "macos")]
+                let builder = builder.hidden_title(true);
                 let window = builder.build()?;
                 window
             }
@@ -431,9 +481,12 @@ impl ShowRewindWindow {
                     // let encoded_query = q.replace(' ', "%20").replace('#', "%23").replace('&', "%26");
                     url.push_str(&format!("{}", q));
                 }
-                let builder = self.window_builder(app, url).hidden_title(true).focused(true);
 
+                let builder = self.window_builder(app, url.clone()).focused(true);
+                #[cfg(target_os = "macos")]
+                let builder = builder.hidden_title(true);
                 let window = builder.build()?;
+
                 window
             }
             ShowRewindWindow::Onboarding => {

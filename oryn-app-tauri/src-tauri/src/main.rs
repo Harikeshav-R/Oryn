@@ -5,6 +5,7 @@ use analytics::AnalyticsManager;
 use commands::show_main_window;
 use serde_json::json;
 use serde_json::Value;
+#[cfg(target_os = "macos")]
 use tauri_nspanel::ManagerExt;
 use std::env;
 use std::fs::File;
@@ -48,6 +49,8 @@ mod store;
 mod tray;
 mod updates;
 mod window_api;
+#[cfg(target_os = "windows")]
+mod windows_overlay;
 
 pub use server::*;
 
@@ -175,21 +178,45 @@ async fn apply_shortcuts(app: &AppHandle, config: &ShortcutConfig) -> Result<(),
     // Register show shortcut
     register_shortcut(app, &config.show, config.is_disabled("show"), |app| {
         info!("show shortcut triggered");
-        if let Ok(window) = app.get_webview_panel("main") {
-            match window.is_visible() {
-                true => {
-                    info!("window is visible, hiding main window");
-                    hide_main_window(app)
+        #[cfg(target_os = "macos")]
+        {
+            if let Ok(window) = app.get_webview_panel("main") {
+                match window.is_visible() {
+                    true => {
+                        info!("window is visible, hiding main window");
+                        hide_main_window(app)
+                    }
+                    false => {
+                        info!(
+                            "window is not visible or error checking visibility, showing main window"
+                        );
+                        show_main_window(app, false)
+                    }
                 }
-                false => {
-                    info!(
-                        "window is not visible or error checking visibility, showing main window"
-                    );
-                    show_main_window(app, false)
-                }
+            } else {
+                debug!("main window not found, creating it");
+                show_main_window(app, false)
             }
-        } else {
-            debug!("main window not found");
+        }
+        #[cfg(not(target_os = "macos"))]
+        {
+            if let Some(window) = app.get_webview_window("main") {
+                match window.is_visible() {
+                    Ok(true) => {
+                        info!("window is visible, hiding main window");
+                        hide_main_window(app)
+                    }
+                    _ => {
+                        info!(
+                            "window is not visible or error checking visibility, showing main window"
+                        );
+                        show_main_window(app, false)
+                    }
+                }
+            } else {
+                debug!("main window not found, creating it");
+                show_main_window(app, false)
+            }
         }
     })
     .await?;
@@ -696,9 +723,12 @@ async fn main() {
         }))
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_sentry::init(&sentry_guard))
-        .plugin(tauri_nspanel::init())
-        .manage(sidecar_state)
+        .plugin(tauri_plugin_sentry::init(&sentry_guard));
+
+        #[cfg(target_os = "macos")]
+        let app = app.plugin(tauri_nspanel::init());
+
+        let app = app.manage(sidecar_state)
         .invoke_handler(tauri::generate_handler![
             spawn_oryn,
             stop_oryn,
@@ -719,6 +749,10 @@ async fn main() {
             commands::reset_onboarding,
             commands::show_onboarding_window,
             commands::open_search_window,
+            // Overlay commands (Windows)
+            commands::enable_overlay_click_through,
+            commands::disable_overlay_click_through,
+            commands::is_overlay_click_through,
             get_log_files,
             get_media_file,
             upload_file_to_s3,
