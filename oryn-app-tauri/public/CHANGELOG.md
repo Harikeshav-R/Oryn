@@ -1,16 +1,14 @@
-Based on the provided commits, here is the changelog for the new Oryn update:
-
 ### **New Features:**
-- **Added H1 and Pulse Badge:** Introduced new visual indicators to enhance user experience.
+- **Add device_name in frame table:** Implemented retrieval of device name in the frame table and search query return.
+- **Make pipe manager optional:** Users can now choose whether to use the pipe manager, allowing for more flexible configurations.
+- **Added e2e test for Windows and Linux:** Introduced end-to-end tests to enhance testing coverage and reliability on both platforms.
+
+### **Improvements:**
+- **Bundle Tesseract and FFmpeg for Linux:** Improved installation experience by bundling Tesseract and FFmpeg, enabling users to utilize these tools seamlessly.
 
 ### **Fixes:**
-- **Fixed ffmpeg shipping issue:** Ensured that the application ships with the necessary ffmpeg components.
-- **Fixed .oryn folder upload issue:** Addressed the problem of the .oryn folder not being uploaded correctly.
-- **Fixed tray icon behavior:** Resolved issue with the tray icon not changing on failed health checks.
-- **Fixed headphones/AirPods configuration issue:** Corrected configuration settings for headphones and AirPods to ensure proper functionality.
-- **Updated CONTRIBUTING.md for Windows:** Fixed inaccuracies in the Windows section of the contributing guidelines.
+- **Fix getting app icons on Linux:** Resolved an issue with retrieving application icons on Linux.
+- **Ignore minimized windows during capture:** Fixed the capture function to ignore minimized windows, improving the quality of recordings.
 
-This summary highlights the valuable updates and fixes for end-users.
-
-#### **Full Changelog:** [ea5fa..ef7c7](https://github.com/Harikeshav-R/Oryn/compare/ea5fa..ef7c7)
+#### **Full Changelog:** [9478a..22fd2](https://github.com/Harikeshav-R/Oryn/compare/9478a..22fd2)
 
