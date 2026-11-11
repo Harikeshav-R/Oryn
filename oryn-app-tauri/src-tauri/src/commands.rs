@@ -388,7 +388,7 @@ pub async fn show_shortcut_reminder(
     }
 
     info!("Creating new shortcut-reminder window");
-    let window = WebviewWindowBuilder::new(
+    let mut builder = WebviewWindowBuilder::new(
         &app_handle,
         label,
         tauri::WebviewUrl::App("shortcut-reminder".into()),
@@ -404,9 +404,19 @@ pub async fn show_shortcut_reminder(
     .transparent(true)
     .visible(false)
     .shadow(false)
-    .resizable(false)
-    .build()
-    .map_err(|e| format!("Failed to create shortcut reminder window: {}", e))?;
+    .resizable(false);
+
+    // Hide title bar on macOS
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder
+            .hidden_title(true)
+            .title_bar_style(tauri::TitleBarStyle::Overlay);
+    }
+
+    let window = builder
+        .build()
+        .map_err(|e| format!("Failed to create shortcut reminder window: {}", e))?;
 
     info!("shortcut-reminder window created");
 

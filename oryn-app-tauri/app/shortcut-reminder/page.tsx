@@ -5,21 +5,38 @@ import { listen } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import posthog from "posthog-js";
 import { usePlatform } from "@/lib/hooks/use-platform";
+import { getStore } from "@/lib/hooks/use-settings";
 
 export default function ShortcutReminderPage() {
   const { isMac, isLoading } = usePlatform();
   const [shortcut, setShortcut] = useState<string | null>(null);
   const [rawShortcut, setRawShortcut] = useState<string | null>(null);
-  const [hovered, setHovered] = useState(false);
 
-  // Set default shortcut once platform is detected
+  // Load shortcut from store on mount
   useEffect(() => {
-    if (!isLoading && shortcut === null) {
-      setShortcut(isMac ? "⌘⌃S" : "Win+Ctrl+S");
-    }
-  }, [isMac, isLoading, shortcut]);
+    const loadShortcutFromStore = async () => {
+      try {
+        const store = await getStore();
+        const settings = await store.get<{ showOrynShortcut?: string }>("settings");
+        if (settings?.showOrynShortcut) {
+          setRawShortcut(settings.showOrynShortcut);
+        }
+      } catch (e) {
+        console.error("Failed to load shortcut from store:", e);
+      }
+    };
+    loadShortcutFromStore();
+  }, []);
 
-  // Re-format shortcut when platform is detected
+  // Set default shortcut once platform is detected (fallback if store fails)
+  useEffect(() => {
+    if (!isLoading && shortcut === null && rawShortcut === null) {
+      // Default matches Super+Alt+S from settings
+      setShortcut(isMac ? "⌘⌥S" : "Win+Alt+S");
+    }
+  }, [isMac, isLoading, shortcut, rawShortcut]);
+
+  // Re-format shortcut when platform is detected or rawShortcut changes
   useEffect(() => {
     if (!isLoading && rawShortcut) {
       setShortcut(formatShortcut(rawShortcut, isMac));
@@ -59,20 +76,13 @@ export default function ShortcutReminderPage() {
     >
       <div
         onMouseDown={handleMouseDown}
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
         className="select-none"
         style={{ cursor: "grab" }}
       >
         <div className="relative">
-          {/* Subtle glow */}
-          <div
-            className={`absolute inset-0 bg-pink-500/20 rounded-full blur-md transition-opacity duration-300 ${hovered ? 'opacity-100' : 'opacity-40'}`}
-          />
-
           {/* Main pill */}
           <div
-            className="relative flex items-center gap-1.5 py-1 px-2.5 bg-black/80 backdrop-blur-xl rounded-full border border-white/10 shadow-xl"
+            className="relative flex items-center gap-1.5 py-1 px-2.5 bg-neutral-900 rounded-full border border-white/10 shadow-lg"
           >
             {/* Pulsing dot */}
             <span className="relative flex h-1 w-1 flex-shrink-0">
@@ -87,15 +97,8 @@ export default function ShortcutReminderPage() {
               {shortcut ?? "..."}
             </span>
 
-            {/* Expanded text on hover */}
-            <span
-              className={`
-                text-[9px] text-white/50 whitespace-nowrap overflow-hidden
-                transition-all duration-300 ease-out
-                ${hovered ? 'max-w-[100px] opacity-100' : 'max-w-0 opacity-0'}
-              `}
-            >
-              open oryn
+            <span className="text-[9px] text-white/50 whitespace-nowrap">
+              oryn
             </span>
           </div>
         </div>
@@ -105,7 +108,8 @@ export default function ShortcutReminderPage() {
 }
 
 function formatShortcut(shortcut: string, isMac: boolean): string {
-  if (!shortcut) return isMac ? "⌘⌃S" : "Win+Ctrl+S";
+  // Default matches Super+Alt+S from settings
+  if (!shortcut) return isMac ? "⌘⌥S" : "Win+Alt+S";
   if (isMac) {
     return shortcut
       .replace(/Super|Command|Cmd/gi, "⌘")

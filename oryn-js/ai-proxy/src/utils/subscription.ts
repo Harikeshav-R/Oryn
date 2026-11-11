@@ -85,5 +85,32 @@ export async function validateSubscription(env: Env, userId: string): Promise<bo
     return true;
   }
 
+  // Check for JWT token (from oryn desktop app) - validate against oryn API
+  if (userId.startsWith('eyJ')) {
+    try {
+      const response = await fetch('https://oryn.app/api/user', {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${userId}`,
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (response.ok) {
+        const userData = await response.json();
+        console.log('Valid oryn user token, user:', userData?.email);
+        subscriptionCache.set(userId, true);
+        return true;
+      } else {
+        console.log('Invalid oryn user token');
+        subscriptionCache.set(userId, false);
+        return false;
+      }
+    } catch (error) {
+      console.error('Error validating oryn token:', error);
+      return false;
+    }
+  }
+
   return false;
 }
