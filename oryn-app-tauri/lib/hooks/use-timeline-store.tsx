@@ -22,6 +22,12 @@ let requestRetryCount = 0;
 const REQUEST_TIMEOUT_MS = 5000; // 5 seconds to receive frames
 const MAX_REQUEST_RETRIES = 3; // Retry request 3 times before giving up
 
+// Reconnect timeout - must be tracked to prevent cascade
+let reconnectTimeout: ReturnType<typeof setTimeout> | null = null;
+
+// Track the current WebSocket instance to ignore events from old connections
+let currentWsId = 0;
+
 interface TimelineState {
 	frames: StreamTimeSeriesResponse[];
 	frameTimestamps: Set<string>; // For O(1) deduplication lookups
@@ -44,6 +50,7 @@ interface TimelineState {
 	fetchNextDayData: (date: Date) => void;
 	hasDateBeenFetched: (date: Date) => boolean;
 	flushFrameBuffer: () => void;
+	onWindowFocus: () => void;
 }
 
 export const useTimelineStore = create<TimelineState>((set, get) => ({
@@ -131,6 +138,16 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 	},
 
 	connectWebSocket: () => {
+		// Cancel any pending reconnect timeout to prevent cascade
+		if (reconnectTimeout) {
+			clearTimeout(reconnectTimeout);
+			reconnectTimeout = null;
+		}
+
+		// Increment WebSocket ID to invalidate old connection handlers
+		currentWsId++;
+		const thisWsId = currentWsId;
+
 		// Close existing websocket if any (including CONNECTING state to handle React Strict Mode double-render)
 		const existingWs = get().websocket;
 		if (existingWs && (existingWs.readyState === WebSocket.OPEN || existingWs.readyState === WebSocket.CONNECTING)) {
@@ -161,6 +178,9 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 		const ws = new WebSocket("ws://localhost:3030/stream/frames");
 
 		ws.onopen = () => {
+			// Ignore events from old WebSocket instances
+			if (thisWsId !== currentWsId) return;
+
 			// Reset retry counter on successful connection
 			connectionAttempts = 0;
 			if (errorGraceTimer) {
@@ -192,6 +212,9 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 		};
 
 		ws.onmessage = (event) => {
+			// Ignore events from old WebSocket instances
+			if (thisWsId !== currentWsId) return;
+
 			try {
 				const data = JSON.parse(event.data);
 
@@ -268,6 +291,9 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 		};
 
 		ws.onerror = (error) => {
+			// Ignore events from old WebSocket instances
+			if (thisWsId !== currentWsId) return;
+
 			console.error("WebSocket error:", error);
 			connectionAttempts++;
 
@@ -291,6 +317,12 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 		};
 
 		ws.onclose = () => {
+			// Ignore events from old WebSocket instances (e.g., when refresh button is clicked)
+			if (thisWsId !== currentWsId) {
+				console.log("Ignoring onclose from old WebSocket instance");
+				return;
+			}
+
 			// Flush any remaining frames before closing
 			if (flushTimer) {
 				clearTimeout(flushTimer);
@@ -315,8 +347,9 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 				});
 			}
 
-			// Reset attempts and reconnect after delay
-			setTimeout(() => {
+			// Reset attempts and reconnect after delay (tracked to prevent cascade)
+			reconnectTimeout = setTimeout(() => {
+				reconnectTimeout = null;
 				connectionAttempts = 0; // Fresh start for reconnection
 				get().connectWebSocket();
 			}, 5000);
@@ -416,6 +449,33 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 			set((state) => ({
 				sentRequests: new Set(state.sentRequests).add(requestKey),
 			}));
+		}
+	},
+
+	onWindowFocus: () => {
+		const { currentDate, websocket, fetchTimeRange, connectWebSocket } = get();
+
+		// Clear current date from sentRequests to allow re-fetch
+		const dateKey = `${currentDate.getDate()}-${currentDate.getMonth()}-${currentDate.getFullYear()}`;
+		set((state) => {
+			const newSentRequests = new Set(state.sentRequests);
+			newSentRequests.delete(dateKey);
+			return { sentRequests: newSentRequests };
+		});
+
+		console.log("Window focused, cleared sentRequests for:", dateKey);
+
+		// If WebSocket is open, fetch fresh data
+		if (websocket && websocket.readyState === WebSocket.OPEN) {
+			const startTime = new Date(currentDate);
+			startTime.setHours(0, 0, 0, 0);
+			const endTime = new Date(currentDate);
+			endTime.setHours(23, 59, 59, 999);
+			fetchTimeRange(startTime, endTime);
+		} else {
+			// WebSocket is closed, reconnect (which will fetch on open)
+			console.log("WebSocket not open, reconnecting...");
+			connectWebSocket();
 		}
 	},
 }));
