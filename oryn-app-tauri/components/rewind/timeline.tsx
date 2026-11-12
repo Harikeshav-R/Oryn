@@ -64,7 +64,7 @@ const easeOutCubic = (x: number): number => {
 export default function Timeline() {
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const [showAudioTranscript, setShowAudioTranscript] = useState(true);
-	const containerRef = useRef<HTMLDivElement | null>(null);
+		const containerRef = useRef<HTMLDivElement | null>(null);
 	// const [searchResults, setSearchResults] = useState<number[]>([]);
 	const [startAndEndDates, setStartAndEndDates] = useState<TimeRange>({
 		// Default to 1 year ago so navigation works even if getStartDate fails
@@ -254,6 +254,23 @@ export default function Timeline() {
 	// Track timeline opened
 	useEffect(() => {
 		posthog.capture("timeline_opened");
+	}, []);
+
+	// Keyboard shortcut for search window (/ or Cmd+K)
+	useEffect(() => {
+		const handleKeyDown = (e: KeyboardEvent) => {
+			// Don't trigger if already in an input
+			if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+
+			// / key or Cmd+K - open search window
+			if (e.key === "/" || (e.key === "k" && (e.metaKey || e.ctrlKey))) {
+				e.preventDefault();
+				commands.openSearchWindow(null);
+			}
+		};
+
+		window.addEventListener("keydown", handleKeyDown);
+		return () => window.removeEventListener("keydown", handleKeyDown);
 	}, []);
 
 	useEffect(() => {
@@ -631,14 +648,17 @@ export default function Timeline() {
 						onDateChange={handleDateChange}
 						onJumpToday={handleJumpToday}
 					/>
-					{/* Refresh button - top right */}
-					<button
-						onClick={handleRefresh}
-						className="absolute top-[calc(env(safe-area-inset-top)+16px)] right-4 p-2 bg-background/80 hover:bg-background border border-border rounded-md transition-colors"
-						title="Refresh timeline"
-					>
-						<RotateCcw className="w-4 h-4 text-muted-foreground" />
-					</button>
+					{/* Top right buttons */}
+					<div className="absolute top-[calc(env(safe-area-inset-top)+16px)] right-4 flex items-center gap-2">
+						{/* Refresh button */}
+						<button
+							onClick={handleRefresh}
+							className="p-2 bg-background/80 hover:bg-background border border-border rounded-md transition-colors"
+							title="Refresh timeline"
+						>
+							<RotateCcw className="w-4 h-4 text-muted-foreground" />
+						</button>
+					</div>
 				</div>
 
 				{/* Loading/Error States - Progressive loading: only block when no frames yet */}
@@ -806,6 +826,7 @@ export default function Timeline() {
 						</button>
 					</div>
 				</div>
+
 			</div>
 		</TimelineProvider>
 	);

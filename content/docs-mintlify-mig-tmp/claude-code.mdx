@@ -5,131 +5,137 @@ description: "Use oryn with Claude Code CLI to give Claude access to your screen
 icon: "terminal"
 ---
 
-[Claude Code](https://docs.anthropic.com/en/docs/claude-code) is Anthropic's official CLI for agentic coding. with oryn integration, Claude can reference what you've been working on, recall information from your screen, and access meeting transcriptions.
+[Claude Code](https://code.claude.com) is Anthropic's official CLI for agentic coding. with oryn integration, Claude can reference what you've been working on, recall information from your screen, and access meeting transcriptions.
 
 ## setup
 
-Claude Code uses [Agent Skills](https://opencode.ai/docs/skills) via the `.claude/agents/` folder. oryn provides pre-built agents you can copy to your project or home directory.
+Claude Code connects to oryn via MCP (Model Context Protocol). there are two ways to set this up:
 
-### option 1: copy agents to your project
+### option 1: one-click from oryn app (recommended)
 
-```bash
-# clone oryn repo
-git clone https://github.com/Harikeshav-R/Oryn
+1. open the **oryn app**
+2. go to **settings** → **connections**
+3. click **"install extension"** next to Claude Code
+4. done! Claude Code now has access to oryn
 
-# copy agents to your project
-cp -r oryn/.claude/agents/* your-project/.claude/agents/
-```
-
-### option 2: copy to home directory (global)
+### option 2: CLI command
 
 ```bash
-# copy to home directory for all projects
-mkdir -p ~/.claude/agents
-cp -r oryn/.claude/agents/* ~/.claude/agents/
+# add oryn MCP server to Claude Code
+claude mcp add oryn --transport stdio -- npx -y oryn-mcp
 ```
 
-## available agents
-
-oryn provides these specialized agents:
-
-| agent | description |
-|-------|-------------|
-| `oryn-query` | search screen OCR, audio transcriptions, UI elements |
-| `oryn-health` | check status, diagnose issues, verify permissions |
-| `oryn-logs` | retrieve and analyze oryn logs for debugging |
-
-## usage
-
-once agents are installed, Claude Code automatically discovers them. reference them in your prompts:
+### option 3: add from JSON config
 
 ```bash
-# in Claude Code CLI
-claude
-
-> use oryn-query to find what I was reading about kubernetes yesterday
-
-> check oryn-health to see if recording is working
-
-> use oryn-logs to find any errors from today
+claude mcp add-json oryn '{"type":"stdio","command":"npx","args":["-y","oryn-mcp"]}'
 ```
 
-## agent capabilities
+<Tip>
+use `--scope user` to make oryn available in all your projects:
+```bash
+claude mcp add oryn --transport stdio --scope user -- npx -y oryn-mcp
+```
+</Tip>
 
-### oryn-query
+## verify connection
 
-searches your recorded data:
+check that oryn is connected:
 
 ```bash
-# REST API queries
-curl "http://localhost:3030/search?q=QUERY&limit=20"
-curl "http://localhost:3030/search?q=QUERY&content_type=ocr"
-curl "http://localhost:3030/search?q=QUERY&app_name=Cursor"
+# list MCP servers
+claude mcp list
 
-# direct SQL queries
-sqlite3 ~/.oryn/db.sqlite "SELECT * FROM ocr_text ORDER BY frame_id DESC LIMIT 10"
+# or inside Claude Code, use
+/mcp
 ```
 
-### oryn-health
+## available tools
 
-diagnoses issues:
+once connected, Claude Code has access to these tools:
 
-- checks if oryn process is running
-- verifies API is responding
-- checks disk usage and database integrity
-- validates macos permissions (screen recording, microphone)
+| tool | description |
+|------|-------------|
+| `search-content` | search screen OCR, audio transcriptions, UI elements with time/app filters |
+| `export-video` | create video exports from screen recordings |
 
-### oryn-logs
+## usage examples
 
-analyzes logs for debugging:
+ask Claude Code to use oryn naturally:
 
-- retrieves today's logs from `~/.oryn/`
-- filters errors and warnings
-- searches for specific issues
+```
+> what was I looking at in my browser an hour ago?
+
+> find mentions of "kubernetes" from my screen today
+
+> show me audio transcriptions from my last meeting
+
+> what code was I reading in VS Code yesterday about async?
+
+> export a video of my screen from 2-3pm today
+```
+
+## search parameters
+
+the `search-content` tool supports these parameters:
+
+| parameter | description |
+|-----------|-------------|
+| `q` | search query (optional - omit to get all content) |
+| `content_type` | `ocr`, `audio`, `ui`, or `all` (default: `all`) |
+| `limit` | max results (default: 10) |
+| `offset` | pagination offset |
+| `start_time` | ISO 8601 UTC start time |
+| `end_time` | ISO 8601 UTC end time |
+| `app_name` | filter by app (e.g., "Chrome", "Slack") |
+| `window_name` | filter by window title |
+| `include_frames` | include base64 screenshots |
+| `speaker_ids` | comma-separated speaker IDs for audio filtering |
+| `speaker_name` | filter audio by speaker name |
 
 ## example workflows
 
 **recall context from earlier:**
 ```
 > I was reading a blog post about rust async earlier today,
-> use oryn to find it and summarize the key points
+> search oryn and summarize the key points
 ```
 
 **reference meeting discussion:**
 ```
-> use oryn to find what was discussed in my standup
+> search my audio transcriptions for what was discussed in standup
 > about the API refactor, then help me implement it
 ```
 
 **debug with screen history:**
 ```
-> I saw an error message flash on screen, use oryn
+> I saw an error message flash on screen, search oryn
 > to find it and help me fix the issue
 ```
 
 **find code examples:**
 ```
-> use oryn to find the python code I was looking at
+> search oryn for the python code I was looking at
 > in the browser yesterday about asyncio patterns
 ```
 
 ## requirements
 
 - oryn running on localhost:3030
-- Claude Code CLI installed (`npm install -g @anthropic-ai/claude-code`)
-- agents copied to `.claude/agents/` (project or home directory)
+- Claude Code CLI installed
+- Node.js >= 18.0.0
 
 ## troubleshooting
 
-**agents not showing up?**
-- verify files exist in `.claude/agents/` or `~/.claude/agents/`
-- check yaml frontmatter is valid in each agent file
-- restart Claude Code
+**MCP not connecting?**
+- verify oryn is running: `curl http://localhost:3030/health`
+- check MCP status in Claude Code: `/mcp`
+- remove and re-add: `claude mcp remove oryn && claude mcp add oryn --transport stdio -- npx -y oryn-mcp`
 
 **queries returning empty?**
-- verify oryn is running: `curl http://localhost:3030/health`
 - check oryn has data: `curl "http://localhost:3030/search?limit=1"`
 - ensure screen recording permissions are granted
+- verify the time range you're querying
 
 **permission errors?**
 - macos: check System Settings > Privacy & Security > Screen Recording

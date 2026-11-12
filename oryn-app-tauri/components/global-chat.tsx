@@ -32,6 +32,67 @@ import { UpgradeDialog } from "@/components/upgrade-dialog";
 const ORYN_API = "http://localhost:3030";
 
 // ============================================================================
+// SHORTCUT FORMATTING - Consistent modifier ordering (⌘ → ⌃ → ⌥ → ⇧ → key)
+// ============================================================================
+
+/**
+ * Format a shortcut string for display with consistent modifier ordering.
+ * On macOS: Command (⌘) → Control (⌃) → Option (⌥) → Shift (⇧) → Key
+ * On Windows/Linux: Ctrl → Alt → Shift → Key
+ */
+export function formatShortcutDisplay(shortcut: string, isMac: boolean): string {
+  if (!shortcut) return "";
+
+  // Parse the shortcut into parts
+  const parts = shortcut.split("+").map(p => p.trim().toLowerCase());
+
+  // Define modifier priorities (lower = comes first)
+  const modifierPriority: Record<string, number> = {
+    "super": 0, "command": 0, "cmd": 0,
+    "ctrl": 1, "control": 1,
+    "alt": 2, "option": 2,
+    "shift": 3,
+  };
+
+  // Separate modifiers from the key
+  const modifiers: string[] = [];
+  let key = "";
+
+  for (const part of parts) {
+    if (modifierPriority[part] !== undefined) {
+      modifiers.push(part);
+    } else {
+      key = part;
+    }
+  }
+
+  // Sort modifiers by priority
+  modifiers.sort((a, b) => (modifierPriority[a] ?? 99) - (modifierPriority[b] ?? 99));
+
+  if (isMac) {
+    // Convert to Mac symbols
+    const macSymbols: Record<string, string> = {
+      "super": "⌘", "command": "⌘", "cmd": "⌘",
+      "ctrl": "⌃", "control": "⌃",
+      "alt": "⌥", "option": "⌥",
+      "shift": "⇧",
+    };
+    const formattedMods = modifiers.map(m => macSymbols[m] || m).join("");
+    return formattedMods + key.toUpperCase();
+  } else {
+    // Windows/Linux: readable format
+    const winNames: Record<string, string> = {
+      "super": "Win", "command": "Ctrl", "cmd": "Ctrl",
+      "ctrl": "Ctrl", "control": "Ctrl",
+      "alt": "Alt", "option": "Alt",
+      "shift": "Shift",
+    };
+    const formattedMods = modifiers.map(m => winNames[m] || m);
+    return [...formattedMods, key.toUpperCase()].join("+");
+  }
+}
+
+// ============================================================================
 // @MENTION SYSTEM - Time, Content Type, and App filters
 // ============================================================================
 
@@ -1052,6 +1113,8 @@ export function GlobalChat() {
 
       let accumulatedText = "";
       let toolCalls: any[] = [];
+      let streamCompleted = false;
+      let lastChunkTime = Date.now();
 
       // First request with streaming
       const stream = await openai.chat.completions.create(
@@ -1064,8 +1127,18 @@ export function GlobalChat() {
         { signal: abortControllerRef.current.signal }
       );
 
+      // Stream timeout - 60 seconds without receiving a chunk
+      const STREAM_TIMEOUT_MS = 60000;
+
       for await (const chunk of stream) {
+        lastChunkTime = Date.now();
         const delta = chunk.choices[0]?.delta;
+        const finishReason = chunk.choices[0]?.finish_reason;
+
+        // Track stream completion
+        if (finishReason) {
+          streamCompleted = true;
+        }
 
         // Handle text content
         if (delta?.content) {
@@ -1094,6 +1167,20 @@ export function GlobalChat() {
             if (toolCall.function?.arguments) toolCalls[index].function.arguments += toolCall.function.arguments;
           }
         }
+      }
+
+      // Check for incomplete stream (no finish_reason and no tool calls)
+      if (!streamCompleted && toolCalls.length === 0 && accumulatedText) {
+        console.warn("Stream ended without finish_reason - possible connection issue");
+        // Append a note that the response may be incomplete
+        accumulatedText += "\n\n*(Response may be incomplete due to connection issue)*";
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantMessageId
+              ? { ...m, content: accumulatedText }
+              : m
+          )
+        );
       }
 
       // Handle tool calls if any
@@ -1158,6 +1245,7 @@ export function GlobalChat() {
 
         // Continue conversation with tool results
         accumulatedText = "";
+        streamCompleted = false;
         const continueStream = await openai.chat.completions.create(
           {
             model: activePreset.model || "gpt-4",
@@ -1169,6 +1257,12 @@ export function GlobalChat() {
 
         for await (const chunk of continueStream) {
           const content = chunk.choices[0]?.delta?.content;
+          const finishReason = chunk.choices[0]?.finish_reason;
+
+          if (finishReason) {
+            streamCompleted = true;
+          }
+
           if (content) {
             accumulatedText += content;
             setMessages((prev) =>
@@ -1179,6 +1273,19 @@ export function GlobalChat() {
               )
             );
           }
+        }
+
+        // Check for incomplete continuation stream
+        if (!streamCompleted && accumulatedText) {
+          console.warn("Continuation stream ended without finish_reason");
+          accumulatedText += "\n\n*(Response may be incomplete due to connection issue)*";
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantMessageId
+                ? { ...m, content: accumulatedText }
+                : m
+            )
+          );
         }
       }
 
@@ -1220,8 +1327,14 @@ export function GlobalChat() {
         errorMessage = "Invalid API key. Please check your preset configuration.";
       } else if (errorMessage.includes("429")) {
         errorMessage = "Rate limit exceeded. Please wait a moment and try again.";
-      } else if (errorMessage.includes("Failed to fetch") || errorMessage.includes("NetworkError")) {
-        errorMessage = "Network error. Please check your internet connection and that the API endpoint is correct.";
+      } else if (
+        errorMessage.includes("Failed to fetch") ||
+        errorMessage.includes("NetworkError") ||
+        errorMessage.includes("network") ||
+        errorMessage.includes("ECONNRESET") ||
+        errorMessage.includes("stream")
+      ) {
+        errorMessage = "Connection error. The AI response was interrupted. Please try again.";
       } else if (
         errorMessage.includes("context") ||
         errorMessage.includes("token") ||
@@ -1300,15 +1413,17 @@ export function GlobalChat() {
             </motion.button>
           )}
 
-          {/* AI Chat button */}
+          {/* AI Chat button - opens standalone chat window */}
           <button
-            onClick={() => setOpen(true)}
+            onClick={() => commands.showWindow("Chat")}
             className="group flex items-center gap-2 px-3 py-2 rounded-lg bg-background/90 backdrop-blur-md border border-border/50 hover:border-foreground/20 text-xs text-muted-foreground hover:text-foreground transition-all duration-200 shadow-lg shadow-black/5"
           >
             <div className="p-1 rounded bg-foreground/5 group-hover:bg-foreground/10 transition-colors">
               <PipeAIIcon size={14} animated={false} />
             </div>
-            <span className="font-mono text-[10px] uppercase tracking-wider">{isMac ? "⌘L" : "Ctrl+L"}</span>
+            <span className="font-mono text-[10px] uppercase tracking-wider">
+              {formatShortcutDisplay(settings.showChatShortcut || "", isMac)}
+            </span>
           </button>
         </motion.div>
       )}
@@ -1332,7 +1447,7 @@ export function GlobalChat() {
               <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">Screen Activity Assistant</p>
             </div>
             <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono text-muted-foreground bg-muted/50 border border-border/50 rounded">
-              {isMac ? "⌘" : "Ctrl"}+L
+              {formatShortcutDisplay(settings.showChatShortcut || "", isMac)}
             </kbd>
           </div>
 
