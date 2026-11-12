@@ -45,14 +45,16 @@ const OnboardingAPISetup: React.FC<OnboardingAPISetupProps> = ({
     
     // Check if the preset has the required fields
     const { url, model, provider } = defaultPreset;
-    const isApiKeyRequired = 
-      url !== "https://ai-proxy.i-f9f.workers.dev/v1" && 
+    const isApiKeyRequired =
+      url !== "https://api.oryn.app/v1" &&
       url !== "http://localhost:11434/v1";
-      
+
     // Check if API key is required and present
-    const hasRequiredApiKey = !isApiKeyRequired || 
-      ((provider === "openai" || provider === "custom") && 
-       "apiKey" in defaultPreset && 
+    // Oryn Cloud no longer requires API key - works with free tier
+    const hasRequiredApiKey = !isApiKeyRequired ||
+      provider === "oryn-cloud" ||
+      ((provider === "openai" || provider === "custom") &&
+       "apiKey" in defaultPreset &&
        defaultPreset.apiKey?.trim() !== "");
       
     return url?.trim() !== "" && 
@@ -80,24 +82,31 @@ const OnboardingAPISetup: React.FC<OnboardingAPISetupProps> = ({
       const { url, model, provider } = defaultPreset;
 
       // Get API key if available based on provider
-      const apiKey = (provider === "openai" || provider === "custom") && "apiKey" in defaultPreset 
-        ? defaultPreset.apiKey 
+      // For oryn-cloud, use "anonymous" if not logged in (free tier)
+      const apiKey = (provider === "openai" || provider === "custom") && "apiKey" in defaultPreset
+        ? defaultPreset.apiKey
         : provider === "oryn-cloud"
-          ? settings?.user?.token
+          ? settings?.user?.token || "anonymous"
           : "";
-      
+
       const t = toast({
         title: "Validating AI provider",
         description: "Please wait...",
         duration: 10000,
       });
-      
+
+      // Build headers - include device ID for oryn-cloud usage tracking
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      };
+      if (provider === "oryn-cloud" && settings?.deviceId) {
+        headers["X-Device-Id"] = settings.deviceId;
+      }
+
       const response = await fetch(`${url}/chat/completions`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${apiKey}`,
-        },
+        headers,
         body: JSON.stringify({
           model: model,
           messages: [

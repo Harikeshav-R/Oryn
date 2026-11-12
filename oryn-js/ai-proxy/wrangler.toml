@@ -2,8 +2,14 @@
 name = "ai-proxy"
 main = "src/index.ts"
 compatibility_date = "2026-11-09"
+workers_dev = true
 compatibility_flags = ["nodejs_compat"]
 upload_source_maps = true
+
+# Custom domain
+routes = [
+  { pattern = "api.oryn.app/*", zone_name = "oryn.app" }
+]
 
 # tail_consumers = [{service = "ai-proxy-tail"}]
 
@@ -51,10 +57,12 @@ VERTEX_REGION = "us-east5"
 
 # Bind a D1 database. D1 is Cloudflare's native serverless SQL database.
 # Docs: https://developers.cloudflare.com/workers/wrangler/configuration/#d1-databases
-# [[d1_databases]]
-# binding = "MY_DB"
-# database_name = "my-database"
-# database_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+# NOTE: Create database with: wrangler d1 create oryn-usage
+# Then update the database_id below with the returned ID
+[[d1_databases]]
+binding = "DB"
+database_name = "oryn-usage"
+database_id = "5496f4b2-03c9-496f-b8ca-675961c0622a"
 
 # Bind a dispatch namespace. Use Workers for Platforms to deploy serverless functions programmatically on behalf of your customers.
 # Docs: https://developers.cloudflare.com/workers/wrangler/configuration/#dispatch-namespace-bindings-workers-for-platforms
@@ -128,6 +136,6 @@ bindings = [
 ]
 
 [[migrations]]
-tag = "v1"
-new_classes = ["RateLimiter"]
+tag = "v2"
+new_sqlite_classes = ["RateLimiter"]
 

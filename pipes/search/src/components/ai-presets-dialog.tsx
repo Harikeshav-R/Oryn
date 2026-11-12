@@ -291,7 +291,7 @@ export function AIProviderConfig({
 			fetchOllamaModels(baseUrl);
 		} else if (selectedProvider === "oryn-cloud") {
 			fetchOpenAIModels(
-				"https://ai-proxy.i-f9f.workers.dev/v1",
+				"https://api.oryn.app/v1",
 				settings?.user?.token ?? "",
 			);
 		} else if (
@@ -404,7 +404,7 @@ export function AIProviderConfig({
 						onClick={() => {
 							setSelectedProvider("oryn-cloud");
 							setFormData({ ...formData, provider: "oryn-cloud",
-								baseUrl: "https://ai-proxy.i-f9f.workers.dev/v1",
+								baseUrl: "https://api.oryn.app/v1",
 							 });
 						}}
 					>
@@ -1183,7 +1183,7 @@ export const AIPresetsDialog = ({ children, recommendedPresets, pipeName, aiKey 
 																		url: preset.provider === "openai" 
 																			? "https://api.openai.com/v1" 
 																			: preset.provider === "oryn-cloud"
-																			? "https://ai-proxy.i-f9f.workers.dev/v1"
+																			? "https://api.oryn.app/v1"
 																			: preset.provider === "native-ollama"
 																			? "http://localhost:11434/v1"
 																			: "",

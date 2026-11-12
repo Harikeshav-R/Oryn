@@ -359,7 +359,7 @@ const AISection = ({
         newUrl = "http://localhost:11434/v1";
         break;
       case "oryn-cloud":
-        newUrl = "https://ai-proxy.i-f9f.workers.dev/v1";
+        newUrl = "https://api.oryn.app/v1";
         // Set default model for oryn-cloud if not already set
         if (!newModel) {
           newModel = "claude-haiku-4-5@20251001";
@@ -378,7 +378,7 @@ const AISection = ({
   }, [settingsPreset?.url, settingsPreset?.model, updateSettingsPreset]);
 
   const isApiKeyRequired =
-    settingsPreset?.url !== "https://ai-proxy.i-f9f.workers.dev/v1" &&
+    settingsPreset?.url !== "https://api.oryn.app/v1" &&
     settingsPreset?.url !== "http://localhost:11434/v1" &&
     settingsPreset?.url !== "embedded";
 
@@ -391,7 +391,7 @@ const AISection = ({
       switch (settingsPreset?.provider) {
         case "oryn-cloud":
           const response = await fetch(
-            "https://ai-proxy.i-f9f.workers.dev/v1/models",
+            "https://api.oryn.app/v1/models",
             {
               headers: {
                 Authorization: `Bearer ${settings.user?.id || ""}`,
@@ -537,17 +537,17 @@ const AISection = ({
           <AIProviderCard
             type="oryn-cloud"
             title="Oryn Cloud"
-            description="Use OpenAI, Anthropic and Google models without worrying about API keys or usage"
+            description="Use AI models instantly. Free: 25 queries/day. Login for 50/day. Subscribe for unlimited."
             imageSrc="/images/oryn.png"
             selected={settingsPreset?.provider === "oryn-cloud"}
             onClick={() => handleAiProviderChange("oryn-cloud")}
-            disabled={!settings.user}
+            disabled={false}
             warningText={
               !settings.user
-                ? "Login required"
-                : !settings.user?.credits?.amount
-                ? "Requires credits"
-                : undefined
+                ? "Free: 25/day"
+                : settings.user?.cloud_subscribed
+                ? "Unlimited"
+                : "50/day"
             }
           />
 
@@ -653,19 +653,13 @@ const AISection = ({
                   !settingsPreset?.model && "text-muted-foreground"
                 )}
                 disabled={
-                  (settingsPreset?.provider === "openai" &&
-                    !settingsPreset?.apiKey) ||
-                  (settingsPreset?.provider === "oryn-cloud" &&
-                    (!settings.user ||
-                      settings.user.cloud_subscribed === false))
+                  settingsPreset?.provider === "openai" &&
+                  !settingsPreset?.apiKey
                 }
               >
                 {settingsPreset?.provider === "openai" &&
                 !settingsPreset?.apiKey
                   ? "API key required to fetch models"
-                  : settingsPreset?.provider === "oryn-cloud" &&
-                    (!settings.user || settings.user.cloud_subscribed === false)
-                  ? "Subscription required to access models"
                   : settingsPreset?.model || "Select model..."}
                 <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
               </Button>
