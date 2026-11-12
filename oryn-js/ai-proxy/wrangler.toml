@@ -27,7 +27,7 @@ enabled = true
 # - https://developers.cloudflare.com/workers/configuration/secrets/
 [vars]
 # add any non-secret environment variables here
-# Default Vertex AI region (us-east5 has Claude models)
+# Default Vertex AI region - us-east5 has Claude models
 VERTEX_REGION = "us-east5"
 
 # Secrets (set via `wrangler secret put <NAME>`):

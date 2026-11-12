@@ -146,9 +146,10 @@ impl DatabaseManager {
         let text_length = transcription.len() as i64;
         let mut tx = self.pool.begin().await?;
 
-        // Insert the full transcription
-        let id = sqlx::query(
-            "INSERT INTO audio_transcriptions (audio_chunk_id, transcription, offset_index, timestamp, transcription_engine, device, is_input_device, speaker_id, start_time, end_time, text_length) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
+        // Insert the transcription, ignoring duplicates (same audio_chunk_id + transcription)
+        // This prevents duplicates from VAD segment overlap issues
+        let result = sqlx::query(
+            "INSERT OR IGNORE INTO audio_transcriptions (audio_chunk_id, transcription, offset_index, timestamp, transcription_engine, device, is_input_device, speaker_id, start_time, end_time, text_length) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
         )
         .bind(audio_chunk_id)
         .bind(transcription)
@@ -162,13 +163,19 @@ impl DatabaseManager {
         .bind(end_time)
         .bind(text_length)
         .execute(&mut *tx)
-        .await?
-        .last_insert_rowid();
+        .await?;
 
-        // Commit the transaction for the full transcription
+        // Commit the transaction
         tx.commit().await?;
 
-        Ok(id)
+        // Returns 0 if the insert was ignored (duplicate), otherwise returns the new id
+        // Note: last_insert_rowid() returns the previous successful insert's id when ignored,
+        // so we check rows_affected() to detect ignored inserts
+        if result.rows_affected() == 0 {
+            Ok(0)
+        } else {
+            Ok(result.last_insert_rowid())
+        }
     }
 
     pub async fn update_audio_transcription(
@@ -444,6 +451,7 @@ impl DatabaseManager {
         frame_name: Option<&str>,
         browser_url: Option<&str>,
         focused: Option<bool>,
+        speaker_name: Option<&str>,
     ) -> Result<Vec<SearchResult>, sqlx::Error> {
         let mut results = Vec::new();
 
@@ -480,7 +488,8 @@ impl DatabaseManager {
                                 end_time,
                                 min_length,
                                 max_length,
-                                speaker_ids
+                                speaker_ids,
+                                speaker_name,
                             ),
                             self.search_ui_monitoring(
                                 query,
@@ -560,6 +569,7 @@ impl DatabaseManager {
                             min_length,
                             max_length,
                             speaker_ids,
+                            speaker_name,
                         )
                         .await?;
                     results.extend(audio_results.into_iter().map(SearchResult::Audio));
@@ -590,6 +600,7 @@ impl DatabaseManager {
                         min_length,
                         max_length,
                         speaker_ids,
+                        speaker_name,
                     )
                     .await?;
                 let ui_results = self
@@ -650,6 +661,7 @@ impl DatabaseManager {
                         min_length,
                         max_length,
                         speaker_ids,
+                        speaker_name,
                     )
                     .await?;
                 let ocr_results = self
@@ -863,6 +875,7 @@ impl DatabaseManager {
         min_length: Option<usize>,
         max_length: Option<usize>,
         speaker_ids: Option<Vec<i64>>,
+        speaker_name: Option<&str>,
     ) -> Result<Vec<AudioResult>, sqlx::Error> {
         // base query for audio search
         let mut base_sql = String::from(
@@ -911,6 +924,9 @@ impl DatabaseManager {
         if speaker_ids.is_some() {
             conditions.push("(json_array_length(?) = 0 OR audio_transcriptions.speaker_id IN (SELECT value FROM json_each(?)))");
         }
+        if speaker_name.is_some() {
+            conditions.push("speakers.name LIKE '%' || ? || '%' COLLATE NOCASE");
+        }
 
         let where_clause = if conditions.is_empty() {
             "WHERE 1=1".to_owned()
@@ -952,6 +968,9 @@ impl DatabaseManager {
             query_builder = query_builder
                 .bind(&speaker_ids_json)
                 .bind(&speaker_ids_json);
+        }
+        if let Some(name) = speaker_name {
+            query_builder = query_builder.bind(name);
         }
         query_builder = query_builder.bind(limit as i64).bind(offset as i64);
 
@@ -1066,6 +1085,7 @@ impl DatabaseManager {
         frame_name: Option<&str>,
         browser_url: Option<&str>,
         focused: Option<bool>,
+        speaker_name: Option<&str>,
     ) -> Result<usize, sqlx::Error> {
         // if focused or browser_url is present, we run only on OCR
         if focused.is_some() || browser_url.is_some() {
@@ -1087,6 +1107,7 @@ impl DatabaseManager {
                 frame_name,
                 browser_url,
                 focused,
+                None,
             ));
 
             let ui_future = Box::pin(self.count_search_results(
@@ -1098,6 +1119,7 @@ impl DatabaseManager {
                 window_name,
                 min_length,
                 max_length,
+                None,
                 None,
                 None,
                 None,
@@ -1118,6 +1140,7 @@ impl DatabaseManager {
                     None,
                     None,
                     None,
+                    speaker_name,
                 ));
 
                 let (ocr_count, audio_count, ui_count) =
@@ -1219,17 +1242,24 @@ impl DatabaseManager {
             ContentType::Audio => format!(
                 r#"SELECT COUNT(DISTINCT audio_transcriptions.id)
                    FROM {table}
+                   {speaker_join}
                    WHERE {match_condition}
                        AND (?2 IS NULL OR audio_transcriptions.timestamp >= ?2)
                        AND (?3 IS NULL OR audio_transcriptions.timestamp <= ?3)
                        AND (?4 IS NULL OR COALESCE(audio_transcriptions.text_length, LENGTH(audio_transcriptions.transcription)) >= ?4)
                        AND (?5 IS NULL OR COALESCE(audio_transcriptions.text_length, LENGTH(audio_transcriptions.transcription)) <= ?5)
                        AND (json_array_length(?6) = 0 OR audio_transcriptions.speaker_id IN (SELECT value FROM json_each(?6)))
+                       AND (?7 IS NULL OR speakers.name LIKE '%' || ?7 || '%' COLLATE NOCASE)
                 "#,
                 table = if query.is_empty() {
                     "audio_transcriptions"
                 } else {
                     "audio_transcriptions_fts JOIN audio_transcriptions ON audio_transcriptions_fts.audio_chunk_id = audio_transcriptions.audio_chunk_id"
+                },
+                speaker_join = if speaker_name.is_some() {
+                    "LEFT JOIN speakers ON audio_transcriptions.speaker_id = speakers.id"
+                } else {
+                    ""
                 },
                 match_condition = if query.is_empty() {
                     "1=1"
@@ -1275,7 +1305,8 @@ impl DatabaseManager {
                     .bind(end_time)
                     .bind(min_length.map(|l| l as i64))
                     .bind(max_length.map(|l| l as i64))
-                    .bind(json_array)
+                    .bind(&json_array)
+                    .bind(speaker_name)
                     .fetch_one(&self.pool)
                     .await?
             }
@@ -1576,13 +1607,17 @@ impl DatabaseManager {
             at.device as audio_device,
             at.is_input_device,
             ac.file_path as audio_path,
+            ac.id as audio_chunk_id,
             at.start_time,
             at.end_time,
+            at.speaker_id,
+            s.name as speaker_name,
             CAST((julianday(datetime(at.timestamp, '+' || at.end_time || ' seconds')) -
                   julianday(datetime(at.timestamp, '+' || at.start_time || ' seconds'))) * 86400
                  as REAL) as duration_secs
         FROM audio_transcriptions at
         JOIN audio_chunks ac ON at.audio_chunk_id = ac.id
+        LEFT JOIN speakers s ON at.speaker_id = s.id
         WHERE at.timestamp >= ?1 AND at.timestamp <= ?2
         ORDER BY at.timestamp DESC
         "#;
@@ -1645,6 +1680,9 @@ impl DatabaseManager {
                         is_input: row.get("is_input_device"),
                         audio_file_path: row.get("audio_path"),
                         duration_secs: row.get("duration_secs"),
+                        audio_chunk_id: row.get("audio_chunk_id"),
+                        speaker_id: row.try_get("speaker_id").ok(),
+                        speaker_name: row.try_get("speaker_name").ok(),
                     });
                 }
             }
@@ -2429,6 +2467,288 @@ LIMIT ? OFFSET ?
                 }
             })
             .collect())
+    }
+
+    // ===== Speaker Reassignment Functions =====
+
+    /// Find a speaker by exact name match
+    pub async fn find_speaker_by_name(&self, name: &str) -> Result<Option<Speaker>, sqlx::Error> {
+        sqlx::query_as::<_, Speaker>(
+            "SELECT id, name, metadata FROM speakers WHERE name = ? AND hallucination = 0",
+        )
+        .bind(name)
+        .fetch_optional(&self.pool)
+        .await
+    }
+
+    /// Count the number of embeddings for a speaker
+    pub async fn count_embeddings_for_speaker(&self, speaker_id: i64) -> Result<i64, sqlx::Error> {
+        let count = sqlx::query_scalar::<_, i64>(
+            "SELECT COUNT(*) FROM speaker_embeddings WHERE speaker_id = ?",
+        )
+        .bind(speaker_id)
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(count)
+    }
+
+    /// Get the embedding ID associated with an audio chunk (transcription)
+    pub async fn get_embedding_id_for_audio_chunk(
+        &self,
+        audio_chunk_id: i64,
+    ) -> Result<Option<i64>, sqlx::Error> {
+        // Audio transcriptions are linked to speakers, and speakers have embeddings
+        // We need to find the embedding that was used to identify this transcription
+        // The relationship is: audio_transcription -> speaker_id -> speaker_embeddings
+        // But we need to find which specific embedding matched this transcription
+        // For now, we get the speaker_id and find any embedding for that speaker
+        let result = sqlx::query_scalar::<_, i64>(
+            r#"
+            SELECT se.id
+            FROM audio_transcriptions at
+            JOIN speaker_embeddings se ON at.speaker_id = se.speaker_id
+            WHERE at.audio_chunk_id = ?
+            LIMIT 1
+            "#,
+        )
+        .bind(audio_chunk_id)
+        .fetch_optional(&self.pool)
+        .await?;
+        Ok(result)
+    }
+
+    /// Move an embedding from one speaker to another
+    pub async fn move_embedding(
+        &self,
+        embedding_id: i64,
+        to_speaker_id: i64,
+    ) -> Result<(), sqlx::Error> {
+        sqlx::query("UPDATE speaker_embeddings SET speaker_id = ? WHERE id = ?")
+            .bind(to_speaker_id)
+            .bind(embedding_id)
+            .execute(&self.pool)
+            .await?;
+        Ok(())
+    }
+
+    /// Update the speaker_id for all transcriptions in an audio chunk
+    pub async fn update_transcriptions_speaker(
+        &self,
+        audio_chunk_id: i64,
+        new_speaker_id: i64,
+    ) -> Result<u64, sqlx::Error> {
+        let result =
+            sqlx::query("UPDATE audio_transcriptions SET speaker_id = ? WHERE audio_chunk_id = ?")
+                .bind(new_speaker_id)
+                .bind(audio_chunk_id)
+                .execute(&self.pool)
+                .await?;
+        Ok(result.rows_affected())
+    }
+
+    /// Create a new speaker with a name (no embedding)
+    pub async fn create_speaker_with_name(&self, name: &str) -> Result<Speaker, sqlx::Error> {
+        let id = sqlx::query("INSERT INTO speakers (name) VALUES (?)")
+            .bind(name)
+            .execute(&self.pool)
+            .await?
+            .last_insert_rowid();
+
+        Ok(Speaker {
+            id,
+            name: name.to_string(),
+            metadata: String::new(),
+        })
+    }
+
+    /// Find embeddings similar to the embeddings of a given speaker
+    /// Returns a list of (embedding_id, speaker_id) pairs
+    pub async fn find_similar_embedding_ids(
+        &self,
+        source_speaker_id: i64,
+        threshold: f64,
+    ) -> Result<Vec<(i64, i64)>, sqlx::Error> {
+        // Get embeddings that are similar to any embedding of the source speaker
+        // but belong to different speakers
+        let rows = sqlx::query(
+            r#"
+            SELECT DISTINCT se2.id as embedding_id, se2.speaker_id
+            FROM speaker_embeddings se1
+            JOIN speaker_embeddings se2 ON se1.speaker_id != se2.speaker_id
+            WHERE se1.speaker_id = ?
+              AND vec_distance_cosine(se1.embedding, se2.embedding) < ?
+            "#,
+        )
+        .bind(source_speaker_id)
+        .bind(threshold)
+        .fetch_all(&self.pool)
+        .await?;
+
+        let results: Vec<(i64, i64)> = rows
+            .iter()
+            .map(|row| {
+                let embedding_id: i64 = row.get("embedding_id");
+                let speaker_id: i64 = row.get("speaker_id");
+                (embedding_id, speaker_id)
+            })
+            .collect();
+
+        Ok(results)
+    }
+
+    /// Reassign a speaker: move transcriptions and embeddings to a new or existing speaker
+    /// This is the main function for the correction flow
+    /// Returns (new_speaker_id, transcriptions_updated, embeddings_moved)
+    pub async fn reassign_speaker(
+        &self,
+        audio_chunk_id: i64,
+        new_speaker_name: &str,
+        propagate_similar: bool,
+    ) -> Result<(i64, u64, u64), sqlx::Error> {
+        let mut tx = self.pool.begin().await?;
+
+        // 1. Get the current speaker_id for this audio chunk
+        let current_speaker_id: Option<i64> = sqlx::query_scalar(
+            "SELECT speaker_id FROM audio_transcriptions WHERE audio_chunk_id = ? LIMIT 1",
+        )
+        .bind(audio_chunk_id)
+        .fetch_optional(&mut *tx)
+        .await?;
+
+        let current_speaker_id = match current_speaker_id {
+            Some(id) => id,
+            None => {
+                tx.rollback().await?;
+                return Err(sqlx::Error::RowNotFound);
+            }
+        };
+
+        // 2. Find or create the target speaker
+        let target_speaker: Speaker = match sqlx::query_as::<_, Speaker>(
+            "SELECT id, name, metadata FROM speakers WHERE name = ? AND hallucination = 0",
+        )
+        .bind(new_speaker_name)
+        .fetch_optional(&mut *tx)
+        .await?
+        {
+            Some(speaker) => speaker,
+            None => {
+                // Create new speaker
+                let id = sqlx::query("INSERT INTO speakers (name) VALUES (?)")
+                    .bind(new_speaker_name)
+                    .execute(&mut *tx)
+                    .await?
+                    .last_insert_rowid();
+
+                Speaker {
+                    id,
+                    name: new_speaker_name.to_string(),
+                    metadata: String::new(),
+                }
+            }
+        };
+
+        // 3. Update the transcription's speaker_id
+        let transcriptions_updated =
+            sqlx::query("UPDATE audio_transcriptions SET speaker_id = ? WHERE audio_chunk_id = ?")
+                .bind(target_speaker.id)
+                .bind(audio_chunk_id)
+                .execute(&mut *tx)
+                .await?
+                .rows_affected();
+
+        // 4. Move the embedding from old speaker to new speaker
+        let embedding_id: Option<i64> = sqlx::query_scalar(
+            "SELECT id FROM speaker_embeddings WHERE speaker_id = ? LIMIT 1",
+        )
+        .bind(current_speaker_id)
+        .fetch_optional(&mut *tx)
+        .await?;
+
+        let mut embeddings_moved = 0u64;
+        if let Some(emb_id) = embedding_id {
+            sqlx::query("UPDATE speaker_embeddings SET speaker_id = ? WHERE id = ?")
+                .bind(target_speaker.id)
+                .bind(emb_id)
+                .execute(&mut *tx)
+                .await?;
+            embeddings_moved = 1;
+        }
+
+        // 5. If propagate_similar, find and reassign similar embeddings
+        if propagate_similar {
+            let threshold = 0.5; // Same as speaker matching threshold
+
+            // Find similar embeddings from other speakers
+            let similar_rows = sqlx::query(
+                r#"
+                SELECT se2.id as embedding_id, se2.speaker_id
+                FROM speaker_embeddings se1
+                JOIN speaker_embeddings se2 ON se1.speaker_id != se2.speaker_id
+                WHERE se1.speaker_id = ?
+                  AND vec_distance_cosine(se1.embedding, se2.embedding) < ?
+                  AND se2.speaker_id != ?
+                "#,
+            )
+            .bind(target_speaker.id)
+            .bind(threshold)
+            .bind(target_speaker.id)
+            .fetch_all(&mut *tx)
+            .await?;
+
+            for row in similar_rows {
+                let emb_id: i64 = row.get("embedding_id");
+                let old_speaker_id: i64 = row.get("speaker_id");
+
+                // Move the embedding
+                sqlx::query("UPDATE speaker_embeddings SET speaker_id = ? WHERE id = ?")
+                    .bind(target_speaker.id)
+                    .bind(emb_id)
+                    .execute(&mut *tx)
+                    .await?;
+                embeddings_moved += 1;
+
+                // Move transcriptions from the old speaker
+                sqlx::query("UPDATE audio_transcriptions SET speaker_id = ? WHERE speaker_id = ?")
+                    .bind(target_speaker.id)
+                    .bind(old_speaker_id)
+                    .execute(&mut *tx)
+                    .await?;
+
+                // Check if old speaker has no more embeddings, delete if empty
+                let remaining: i64 = sqlx::query_scalar(
+                    "SELECT COUNT(*) FROM speaker_embeddings WHERE speaker_id = ?",
+                )
+                .bind(old_speaker_id)
+                .fetch_one(&mut *tx)
+                .await?;
+
+                if remaining == 0 {
+                    sqlx::query("DELETE FROM speakers WHERE id = ?")
+                        .bind(old_speaker_id)
+                        .execute(&mut *tx)
+                        .await?;
+                }
+            }
+        }
+
+        // 6. Clean up: if original speaker has no embeddings left, delete it
+        let remaining: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM speaker_embeddings WHERE speaker_id = ?")
+                .bind(current_speaker_id)
+                .fetch_one(&mut *tx)
+                .await?;
+
+        if remaining == 0 && current_speaker_id != target_speaker.id {
+            sqlx::query("DELETE FROM speakers WHERE id = ?")
+                .bind(current_speaker_id)
+                .execute(&mut *tx)
+                .await?;
+        }
+
+        tx.commit().await?;
+
+        Ok((target_speaker.id, transcriptions_updated, embeddings_moved))
     }
 }
 

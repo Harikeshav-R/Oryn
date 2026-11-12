@@ -164,7 +164,11 @@ export class VertexAIProvider implements AIProvider {
 		// Convert model ID format: claude-opus-4-5-20251101 -> claude-opus-4-5@20251101
 		const vertexModel = mapModelToVertex(model);
 		const method = streaming ? 'streamRawPredict' : 'rawPredict';
-		return `https://${this.region}-aiplatform.googleapis.com/v1/projects/${this.projectId}/locations/${this.region}/publishers/anthropic/models/${vertexModel}:${method}`;
+		// Global endpoint uses different hostname format
+		const hostname = this.region === 'global'
+			? 'aiplatform.googleapis.com'
+			: `${this.region}-aiplatform.googleapis.com`;
+		return `https://${hostname}/v1/projects/${this.projectId}/locations/${this.region}/publishers/anthropic/models/${vertexModel}:${method}`;
 	}
 
 	/**
@@ -388,14 +392,16 @@ export class VertexAIProvider implements AIProvider {
 	}
 
 	/**
-	 * List available models - Vertex AI doesn't have a public API for this
-	 * Users should check Model Garden: https://console.cloud.google.com/vertex-ai/model-garden
+	 * List available models - all get mapped to claude-sonnet-4@20250514
 	 */
 	async listModels(): Promise<{ id: string; name: string; provider: string }[]> {
-		// Vertex AI doesn't expose an API to list Anthropic models
-		// Return empty - the app should let users input any model ID
-		// Invalid models will get a clear error from Vertex when used
-		return [];
+		const models = [
+			{ id: 'gemini-3-pro-preview', name: 'Gemini 3 Pro', provider: 'google' },
+			{ id: 'gemini-3-flash-preview', name: 'Gemini 3 Flash', provider: 'google' },
+			{ id: 'claude-opus-4-5@20251101', name: 'Claude Opus 4.5', provider: 'vertex' },
+			{ id: 'claude-haiku-4-5@20251001', name: 'Claude Haiku 4.5', provider: 'vertex' },
+		];
+		return models;
 	}
 }
 
@@ -447,7 +453,11 @@ export async function proxyToVertex(
 		const vertexModel = mapModelToVertex(model);
 		console.log('proxyToVertex: mapped model', model, '->', vertexModel);
 		const method = isStreaming ? 'streamRawPredict' : 'rawPredict';
-		const vertexUrl = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/anthropic/models/${vertexModel}:${method}`;
+		// Global endpoint uses different hostname format
+		const hostname = region === 'global'
+			? 'aiplatform.googleapis.com'
+			: `${region}-aiplatform.googleapis.com`;
+		const vertexUrl = `https://${hostname}/v1/projects/${projectId}/locations/${region}/publishers/anthropic/models/${vertexModel}:${method}`;
 
 		// Prepare the body for Vertex AI
 		const vertexBody = {
@@ -501,18 +511,33 @@ export async function proxyToVertex(
 	}
 }
 
-// Model aliases - map common names to Vertex AI format
-// Only used for simple aliases, not format conversion
+// Model aliases - map requested models to what's actually available in the GCP project
+// Currently only claude-sonnet-4@20250514 is enabled
 const MODEL_ALIASES: Record<string, string> = {
-	// Simple aliases without dates -> latest version
-	'claude-haiku': 'claude-haiku-4-5@20251001',
+	// Map all Claude models to the one that works
+	'claude-sonnet-4-5@20250929': 'claude-sonnet-4@20250514',
+	'claude-sonnet-4-5': 'claude-sonnet-4@20250514',
+	'claude-opus-4-5@20251101': 'claude-sonnet-4@20250514',
+	'claude-opus-4-5': 'claude-sonnet-4@20250514',
+	'claude-haiku-4-5@20251001': 'claude-sonnet-4@20250514',
+	'claude-haiku-4-5': 'claude-sonnet-4@20250514',
+	'claude-opus-4@20250514': 'claude-sonnet-4@20250514',
+	'claude-opus-4': 'claude-sonnet-4@20250514',
+	'claude-haiku-4': 'claude-sonnet-4@20250514',
+	// Simple aliases
+	'claude-haiku': 'claude-sonnet-4@20250514',
 	'claude-sonnet': 'claude-sonnet-4@20250514',
-	'claude-opus': 'claude-opus-4@20250514',
+	'claude-opus': 'claude-sonnet-4@20250514',
 };
 
-// Convert model ID format: claude-haiku-4-5-20251001 -> claude-haiku-4-5@20251001
+// Convert model ID format and apply aliases
 export function mapModelToVertex(model: string): string {
-	// Check for simple aliases (no date)
+	// Check for exact alias match first
+	if (MODEL_ALIASES[model]) {
+		return MODEL_ALIASES[model];
+	}
+
+	// Check lowercase alias
 	const lowerModel = model.toLowerCase();
 	if (MODEL_ALIASES[lowerModel]) {
 		return MODEL_ALIASES[lowerModel];
@@ -521,7 +546,17 @@ export function mapModelToVertex(model: string): string {
 	// Convert date suffix: model-YYYYMMDD -> model@YYYYMMDD
 	const match = model.match(/^(.+)-(\d{8})$/);
 	if (match) {
-		return `${match[1]}@${match[2]}`;
+		const converted = `${match[1]}@${match[2]}`;
+		// Check if converted model has an alias
+		if (MODEL_ALIASES[converted]) {
+			return MODEL_ALIASES[converted];
+		}
+		return converted;
+	}
+
+	// Default fallback to the working model for any claude request
+	if (model.toLowerCase().includes('claude')) {
+		return 'claude-sonnet-4@20250514';
 	}
 
 	return model;

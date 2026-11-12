@@ -10,7 +10,9 @@ import { Button } from "@/components/ui/button";
 import { CustomDialogContent } from "@/components/rewind/custom-dialog-content";
 import { useSettings } from "@/lib/hooks/use-settings";
 import { cn } from "@/lib/utils";
-import { Loader2, Send, Square, User, X, Settings, ExternalLink } from "lucide-react";
+import { Loader2, Send, Square, User, X, Settings, ExternalLink, Video } from "lucide-react";
+import { toast } from "@/components/ui/use-toast";
+import { parseInt } from "lodash";
 import { motion, AnimatePresence } from "framer-motion";
 import { PipeAIIcon, PipeAIIconLarge } from "@/components/pipe-ai-icon";
 import { MemoizedReactMarkdown } from "@/components/markdown";
@@ -43,6 +45,7 @@ interface ParsedMentions {
   contentType: "all" | "ocr" | "audio" | null;
   appName: string | null;
   usedSelection: boolean;
+  speakerName: string | null;
 }
 
 interface ParseMentionsOptions {
@@ -86,6 +89,7 @@ function parseMentions(input: string, options?: ParseMentionsOptions): ParsedMen
   let contentType: "all" | "ocr" | "audio" | null = null;
   let appName: string | null = null;
   let usedSelection = false;
+  let speakerName: string | null = null;
 
   // === TIME MENTIONS ===
 
@@ -184,7 +188,33 @@ function parseMentions(input: string, options?: ParseMentionsOptions): ParsedMen
     }
   }
 
-  return { cleanedInput, timeRanges, contentType, appName, usedSelection };
+  // === SPEAKER MENTIONS ===
+  // Match @speaker:Name or just a capitalized name after @ that isn't a known tag
+  // Pattern: @Name or @"Full Name" (quoted for multi-word names)
+  const quotedSpeakerPattern = /@"([^"]+)"/g;
+  const quotedMatch = quotedSpeakerPattern.exec(cleanedInput);
+  if (quotedMatch) {
+    speakerName = quotedMatch[1].trim();
+    cleanedInput = cleanedInput.replace(quotedMatch[0], "").trim();
+  } else {
+    // Match @CapitalizedName (single word, must start with capital to distinguish from app tags)
+    const simpleSpeakerPattern = /@([A-Z][a-zA-Z]+)(?:\s|$|,)/;
+    const simpleMatch = simpleSpeakerPattern.exec(cleanedInput);
+    if (simpleMatch) {
+      const potentialName = simpleMatch[1];
+      // Check if it's not a known app or time tag
+      const knownTags = [
+        "today", "yesterday", "selection", "audio", "screen", "ocr",
+        ...Object.keys(APP_MAPPINGS).map(k => k.toLowerCase())
+      ];
+      if (!knownTags.includes(potentialName.toLowerCase())) {
+        speakerName = potentialName;
+        cleanedInput = cleanedInput.replace(`@${potentialName}`, "").trim();
+      }
+    }
+  }
+
+  return { cleanedInput, timeRanges, contentType, appName, usedSelection, speakerName };
 }
 
 // ============================================================================
@@ -194,10 +224,11 @@ function parseMentions(input: string, options?: ParseMentionsOptions): ParsedMen
 interface MentionSuggestion {
   tag: string;
   description: string;
-  category: "time" | "content" | "app";
+  category: "time" | "content" | "app" | "speaker";
 }
 
-const MENTION_SUGGESTIONS: MentionSuggestion[] = [
+// Static suggestions - speakers are loaded dynamically
+const STATIC_MENTION_SUGGESTIONS: MentionSuggestion[] = [
   // Time
   { tag: "@today", description: "today's activity", category: "time" },
   { tag: "@yesterday", description: "yesterday", category: "time" },
@@ -219,6 +250,13 @@ const MENTION_SUGGESTIONS: MentionSuggestion[] = [
   { tag: "@arc", description: "Arc browser", category: "app" },
   { tag: "@cursor", description: "Cursor", category: "app" },
 ];
+
+// Speaker interface for dynamic suggestions
+interface Speaker {
+  id: number;
+  name: string;
+  metadata?: string;
+}
 
 // Suggestion badges for timeline selection
 const TIMELINE_SUGGESTIONS = [
@@ -279,6 +317,10 @@ EXAMPLES:
           window_name: {
             type: "string",
             description: "Filter by window title substring. Useful for specific tabs/documents.",
+          },
+          speaker_name: {
+            type: "string",
+            description: "Filter audio transcriptions by speaker name. Use when user asks about what a specific person said. Case-insensitive partial match.",
           },
         },
       },
@@ -347,19 +389,234 @@ export function GlobalChat() {
   const [showMentionDropdown, setShowMentionDropdown] = useState(false);
   const [mentionFilter, setMentionFilter] = useState("");
   const [selectedMentionIndex, setSelectedMentionIndex] = useState(0);
+  const [speakerSuggestions, setSpeakerSuggestions] = useState<MentionSuggestion[]>([]);
+  const [isLoadingSpeakers, setIsLoadingSpeakers] = useState(false);
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Export state
+  const [isExporting, setIsExporting] = useState(false);
+  const [exportProgress, setExportProgress] = useState(0);
+
+  // Handle video export
+  const handleExport = async () => {
+    if (!selectionRange?.frameIds?.length) {
+      toast({
+        title: "no frames selected",
+        description: "drag on the timeline to select frames to export",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    setIsExporting(true);
+    setExportProgress(0);
+
+    const startTime = selectionRange.start.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const endTime = selectionRange.end.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+    toast({
+      title: "exporting video",
+      description: `${startTime} - ${endTime} (${selectionRange.frameIds.length} frames)`,
+    });
+
+    try {
+      let isClosingManually = false;
+      let ws: WebSocket | null = null;
+
+      const sortedFrameIds = selectionRange.frameIds.sort(
+        (a, b) => parseInt(a) - parseInt(b),
+      );
+
+      const closeWebSocket = () => {
+        if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+          isClosingManually = true;
+          try { ws.close(); } catch (e) { console.error("Error closing WebSocket:", e); }
+        }
+        ws = null;
+      };
+
+      ws = new WebSocket(
+        `ws://localhost:3030/frames/export?frame_ids=${sortedFrameIds.join(",")}&fps=${settings.fps ?? 0.5}`,
+      );
+
+      const connectionTimeout = setTimeout(() => {
+        if (ws && ws.readyState !== WebSocket.OPEN) {
+          toast({ title: "connection timeout", description: "failed to connect to server", variant: "destructive" });
+          closeWebSocket();
+          setIsExporting(false);
+          setExportProgress(0);
+        }
+      }, 10000);
+
+      ws.onopen = () => clearTimeout(connectionTimeout);
+
+      ws.onmessage = async (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          switch (data.status) {
+            case "extracting":
+              setExportProgress(data.progress * 100);
+              break;
+            case "encoding":
+              setExportProgress(50 + data.progress * 50);
+              break;
+            case "completed":
+              if (data.video_data) {
+                closeWebSocket();
+                const filename = `oryn_export_${new Date().toISOString().replace(/[:.]/g, "-")}.mp4`;
+
+                try {
+                  if ("__TAURI__" in window) {
+                    const tauri = window.__TAURI__ as any;
+                    const { save } = tauri.dialog;
+                    const { writeFile } = tauri.fs;
+                    const filePath = await save({
+                      filters: [{ name: "Video", extensions: ["mp4"] }],
+                      defaultPath: filename,
+                    });
+                    if (filePath) {
+                      await writeFile(filePath, new Uint8Array(data.video_data));
+                      toast({ title: "video exported", description: filePath });
+                    }
+                  } else {
+                    const blob = new Blob([new Uint8Array(data.video_data)], { type: "video/mp4" });
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement("a");
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    window.URL.revokeObjectURL(url);
+                    a.remove();
+                    toast({ title: "video exported", description: filename });
+                  }
+                } catch (downloadError) {
+                  console.error("Download error:", downloadError);
+                  toast({ title: "download failed", description: "failed to save video", variant: "destructive" });
+                }
+              }
+              setIsExporting(false);
+              setExportProgress(0);
+              break;
+            case "error":
+              toast({ title: "export failed", description: data.error || "failed to export video", variant: "destructive" });
+              setIsExporting(false);
+              setExportProgress(0);
+              closeWebSocket();
+              break;
+          }
+        } catch (parseError) {
+          console.error("Error parsing message:", parseError);
+          toast({ title: "export failed", description: "failed to process server response", variant: "destructive" });
+          setIsExporting(false);
+          setExportProgress(0);
+          closeWebSocket();
+        }
+      };
+
+      ws.onclose = (event) => {
+        clearTimeout(connectionTimeout);
+        if (isExporting && !isClosingManually) {
+          toast({ title: "connection closed", description: "server connection closed unexpectedly", variant: "destructive" });
+          setIsExporting(false);
+          setExportProgress(0);
+        }
+      };
+
+      ws.onerror = (event) => {
+        clearTimeout(connectionTimeout);
+        if (isClosingManually) return;
+        console.error("WebSocket error:", event);
+        toast({ title: "export failed", description: "connection error", variant: "destructive" });
+        setIsExporting(false);
+        setExportProgress(0);
+        closeWebSocket();
+      };
+    } catch (error) {
+      console.error("Export setup error:", error);
+      toast({ title: "export failed", description: "failed to start export", variant: "destructive" });
+      setIsExporting(false);
+      setExportProgress(0);
+    }
+  };
+
+  // Export shortcut handler (Cmd+E / Ctrl+E)
+  useEffect(() => {
+    if (!isOnTimeline) return;
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "e" && !isExporting) {
+        e.preventDefault();
+        if (selectionRange?.frameIds?.length) {
+          handleExport();
+        }
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOnTimeline, isExporting, selectionRange]);
+
+  // Fetch speakers dynamically when filter changes
+  useEffect(() => {
+    if (!mentionFilter || mentionFilter.length < 1) {
+      setSpeakerSuggestions([]);
+      return;
+    }
+
+    // Check if filter matches any static suggestion - if so, don't search speakers
+    const matchesStatic = STATIC_MENTION_SUGGESTIONS.some(
+      s => s.tag.toLowerCase().includes(`@${mentionFilter.toLowerCase()}`)
+    );
+    if (matchesStatic && mentionFilter.length < 3) {
+      setSpeakerSuggestions([]);
+      return;
+    }
+
+    const searchSpeakers = async () => {
+      setIsLoadingSpeakers(true);
+      try {
+        const response = await fetch(
+          `${ORYN_API}/speakers/search?name=${encodeURIComponent(mentionFilter)}`
+        );
+        if (response.ok) {
+          const speakers: Speaker[] = await response.json();
+          const suggestions: MentionSuggestion[] = speakers
+            .filter(s => s.name) // Only include speakers with names
+            .slice(0, 5) // Limit to 5 speakers
+            .map(s => ({
+              tag: s.name.includes(" ") ? `@"${s.name}"` : `@${s.name}`,
+              description: `speaker`,
+              category: "speaker" as const,
+            }));
+          setSpeakerSuggestions(suggestions);
+        }
+      } catch (error) {
+        console.error("Error searching speakers:", error);
+      } finally {
+        setIsLoadingSpeakers(false);
+      }
+    };
+
+    const debounceTimeout = setTimeout(searchSpeakers, 300);
+    return () => clearTimeout(debounceTimeout);
+  }, [mentionFilter]);
+
   // Filter suggestions based on what user is typing after @
   const filteredMentions = React.useMemo(() => {
-    if (!mentionFilter) return MENTION_SUGGESTIONS;
-    const filter = mentionFilter.toLowerCase();
-    return MENTION_SUGGESTIONS.filter(
-      s => s.tag.toLowerCase().includes(filter) || s.description.toLowerCase().includes(filter)
-    );
-  }, [mentionFilter]);
+    const staticSuggestions = !mentionFilter
+      ? STATIC_MENTION_SUGGESTIONS
+      : STATIC_MENTION_SUGGESTIONS.filter(
+          s => s.tag.toLowerCase().includes(mentionFilter.toLowerCase()) ||
+               s.description.toLowerCase().includes(mentionFilter.toLowerCase())
+        );
+
+    // Combine static and dynamic speaker suggestions
+    return [...staticSuggestions, ...speakerSuggestions];
+  }, [mentionFilter, speakerSuggestions]);
 
   // Handle input changes and detect @ mentions
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -528,6 +785,7 @@ export function GlobalChat() {
       if (args.end_time) params.append("end_time", String(args.end_time));
       if (args.app_name) params.append("app_name", String(args.app_name));
       if (args.window_name) params.append("window_name", String(args.window_name));
+      if (args.speaker_name) params.append("speaker_name", String(args.speaker_name));
 
       // Add timeout to prevent hanging - 30s to handle large datasets
       const controller = new AbortController();
@@ -668,6 +926,11 @@ export function GlobalChat() {
       // App filter from @appname
       if (mentions.appName) {
         mentionContext.push(`APP FILTER: ${mentions.appName} (use app_name: "${mentions.appName}")`);
+      }
+
+      // Speaker filter from @SpeakerName
+      if (mentions.speakerName) {
+        mentionContext.push(`SPEAKER FILTER: ${mentions.speakerName} (use speaker_name: "${mentions.speakerName}" and content_type: "audio")`);
       }
 
       if (mentionContext.length > 0) {
@@ -896,21 +1159,49 @@ export function GlobalChat() {
 
   return (
     <>
-      {/* Floating indicator when dialog is closed - only on timeline */}
+      {/* Floating buttons when dialog is closed - only on timeline */}
       <AnimatePresence>
       {!open && isOnTimeline && (
-        <motion.button
+        <motion.div
           initial={{ opacity: 0, scale: 0.9 }}
           animate={{ opacity: 1, scale: 1 }}
           exit={{ opacity: 0, scale: 0.9 }}
-          onClick={() => setOpen(true)}
-          className="fixed bottom-4 right-4 z-50 group flex items-center gap-2 px-3 py-2 rounded-lg bg-background/90 backdrop-blur-md border border-border/50 hover:border-foreground/20 text-xs text-muted-foreground hover:text-foreground transition-all duration-200 shadow-lg shadow-black/5"
+          className="fixed bottom-4 right-4 z-50 flex flex-col gap-2"
         >
-          <div className="p-1 rounded bg-foreground/5 group-hover:bg-foreground/10 transition-colors">
-            <PipeAIIcon size={14} animated={false} />
-          </div>
-          <span className="font-mono text-[10px] uppercase tracking-wider">{isMac ? "⌘L" : "Ctrl+L"}</span>
-        </motion.button>
+          {/* Export button - only when frames selected */}
+          {(selectionRange?.frameIds?.length ?? 0) > 0 && (
+            <motion.button
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 10 }}
+              onClick={handleExport}
+              disabled={isExporting}
+              className="group flex items-center gap-2 px-3 py-2 rounded-lg bg-background/90 backdrop-blur-md border border-border/50 hover:border-foreground/20 text-xs text-muted-foreground hover:text-foreground transition-all duration-200 shadow-lg shadow-black/5 disabled:opacity-50"
+            >
+              <div className="p-1 rounded bg-foreground/5 group-hover:bg-foreground/10 transition-colors">
+                {isExporting ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  <Video size={14} />
+                )}
+              </div>
+              <span className="font-mono text-[10px] uppercase tracking-wider">
+                {isExporting ? `${Math.round(exportProgress)}%` : (isMac ? "⌘E" : "Ctrl+E")}
+              </span>
+            </motion.button>
+          )}
+
+          {/* AI Chat button */}
+          <button
+            onClick={() => setOpen(true)}
+            className="group flex items-center gap-2 px-3 py-2 rounded-lg bg-background/90 backdrop-blur-md border border-border/50 hover:border-foreground/20 text-xs text-muted-foreground hover:text-foreground transition-all duration-200 shadow-lg shadow-black/5"
+          >
+            <div className="p-1 rounded bg-foreground/5 group-hover:bg-foreground/10 transition-colors">
+              <PipeAIIcon size={14} animated={false} />
+            </div>
+            <span className="font-mono text-[10px] uppercase tracking-wider">{isMac ? "⌘L" : "Ctrl+L"}</span>
+          </button>
+        </motion.div>
       )}
       </AnimatePresence>
       <Dialog open={open} onOpenChange={setOpen}>
@@ -1206,13 +1497,13 @@ export function GlobalChat() {
                         className="absolute bottom-full left-0 right-0 mb-1 bg-background border border-border rounded-lg shadow-lg overflow-hidden z-50 max-h-[240px] overflow-y-auto"
                       >
                         {/* Group by category */}
-                        {["time", "content", "app"].map(category => {
+                        {["time", "content", "app", "speaker"].map(category => {
                           const items = filteredMentions.filter(m => m.category === category);
                           if (items.length === 0) return null;
                           return (
                             <div key={category}>
                               <div className="px-2 py-1 text-[10px] font-medium uppercase tracking-wider text-muted-foreground bg-muted/30 border-b border-border/50">
-                                {category === "time" ? "time" : category === "content" ? "content type" : "apps"}
+                                {category === "time" ? "time" : category === "content" ? "content type" : category === "speaker" ? "speakers" : "apps"}
                               </div>
                               {items.map((suggestion) => {
                                 const globalIndex = filteredMentions.indexOf(suggestion);
@@ -1236,6 +1527,13 @@ export function GlobalChat() {
                             </div>
                           );
                         })}
+                        {/* Loading indicator for speaker search */}
+                        {isLoadingSpeakers && (
+                          <div className="px-3 py-2 text-[10px] text-muted-foreground flex items-center gap-2">
+                            <Loader2 className="h-3 w-3 animate-spin" />
+                            <span>Searching speakers...</span>
+                          </div>
+                        )}
                         <div className="px-2 py-1 text-[10px] text-muted-foreground border-t border-border/50 bg-muted/20">
                           <kbd className="px-1 bg-muted rounded text-[9px]">↑↓</kbd> navigate
                           <kbd className="px-1 bg-muted rounded text-[9px] ml-2">tab</kbd> select
