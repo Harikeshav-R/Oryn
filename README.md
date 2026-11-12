@@ -100,25 +100,42 @@ or [download the desktop app](https://oryn.app)
 - ~15gb storage/month
 - works offline
 
-## sync to remote ai agents
+## connect to ai agents
 
-sync your oryn data to a remote server (e.g., [clawdbot](https://github.com/moltinginstar/moltbot), [claude code](https://claude.ai/code)):
+give your ai agent (clawdbot, moltbot, etc.) access to your screen memory:
 
 ```bash
-# one-liner: permanent background sync (survives reboot)
+# one-liner: full setup with daily morning summaries
+bunx @oryn/agent --setup user@server --morning 08:00
+```
+
+this sets up:
+- permanent background sync (survives reboot)
+- oryn skills (recall, search, digest, context)
+- morning summary cron job
+
+your agent can now answer: "what was I working on yesterday?"
+
+### manual setup
+
+```bash
+# just sync data
 bunx @oryn/sync --daemon --remote user@server:~/.oryn/
 
-# manual sync
-bunx @oryn/sync --db --remote user@server:~/.oryn/
+# just install skills
+bunx @oryn/skills install --remote user@server
 
-# stop daemon
-bunx @oryn/sync --stop
-```
-
-your ai agent can then query your full screen history via sqlite:
-```bash
+# query directly via sqlite
 sqlite3 ~/.oryn/db.sqlite "SELECT text FROM ocr_text WHERE text LIKE '%meeting%' LIMIT 10;"
 ```
+
+### packages
+
+| package | description |
+|---------|-------------|
+| [@oryn/agent](https://www.npmjs.com/package/@oryn/agent) | one-liner full setup |
+| [@oryn/sync](https://www.npmjs.com/package/@oryn/sync) | sync data to remote |
+| [@oryn/skills](https://www.npmjs.com/package/@oryn/skills) | install agent skills |
 
 ---
 

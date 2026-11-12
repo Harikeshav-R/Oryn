@@ -191,15 +191,16 @@ async function validateOrynToken(token: string): Promise<{ isValid: boolean; use
 
   try {
     const response = await fetch('https://oryn.app/api/user', {
-      method: 'GET',
+      method: 'POST',
       headers: {
-        Authorization: `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
+      body: JSON.stringify({ token }),
     });
 
     if (response.ok) {
-      const userData = await response.json() as OrynUserData;
+      const data = await response.json() as { success?: boolean; user?: OrynUserData };
+      const userData = data.user;
       console.log('Valid oryn user token, user:', userData?.email);
       return {
         isValid: true,
