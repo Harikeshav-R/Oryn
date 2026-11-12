@@ -1,4 +1,12 @@
-## Bug Fixes
-- Fixed crash on M1 Macs caused by incompatible ARM64 instructions in whisper.cpp
+## New Features
+- Added accessibility permission request in onboarding for macOS keyboard shortcuts
+- Shortcuts now work reliably after granting accessibility permission
 
-#### **Full Changelog:** [77a7d66d..6fd653ba](https://github.com/Harikeshav-R/Oryn/compare/77a7d66d..6fd653ba)
+## Improvements
+- Cleaner permission UI with descriptions for each permission type
+- Permission status now polls for accessibility alongside microphone
+
+## Bug Fixes
+- Fixed keyboard shortcuts not working on macOS due to missing accessibility permission
+
+#### **Full Changelog:** [75d55ed0..HEAD](https://github.com/Harikeshav-R/Oryn/compare/75d55ed0..HEAD)
