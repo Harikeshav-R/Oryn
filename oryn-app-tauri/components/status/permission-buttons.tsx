@@ -9,10 +9,12 @@ import localforage from "localforage";
 
 interface PermissionButtonsProps {
   type: "screen" | "audio";
+  hideWindowOnClick?: boolean;
 }
 
 export const PermissionButtons: React.FC<PermissionButtonsProps> = ({
   type,
+  hideWindowOnClick = false,
 }) => {
   const { settings } = useSettings();
   const [permissions, setPermissions] = useState<OSPermissionsCheck | null>(
@@ -60,6 +62,11 @@ export const PermissionButtons: React.FC<PermissionButtonsProps> = ({
           ? "screenRecording"
           : "microphone";
 
+      // Hide the main window so user can see the system settings
+      if (hideWindowOnClick) {
+        await commands.closeWindow("Main");
+      }
+
       await commands.requestPermission(permissionType);
 
       // Refresh permissions after request
@@ -94,6 +101,11 @@ export const PermissionButtons: React.FC<PermissionButtonsProps> = ({
         type === "screen"
           ? "screenRecording"
           : "microphone";
+
+      // Hide the main window so user can see the system settings
+      if (hideWindowOnClick) {
+        await commands.closeWindow("Main");
+      }
 
       await commands.openPermissionSettings(permissionType);
     } catch (error) {
