@@ -19,6 +19,29 @@ Automate releasing all components of the oryn monorepo.
 | JS Node SDK | `oryn-js/node-sdk/package.json` | `"version": "X.Y.Z"` | npm publish |
 | JS CLI | `oryn-js/cli/package.json` | `"version": "X.Y.Z"` | npm publish |
 
+## When to Release What
+
+**Always release CLI** when there are changes to core oryn code:
+- `oryn-core/`
+- `oryn-vision/`
+- `oryn-audio/`
+- `oryn-server/`
+- `oryn-db/`
+- `oryn-events/`
+- `oryn-integrations/`
+
+**App-only release** is fine when changes are only in:
+- `oryn-app-tauri/` (UI/frontend changes)
+
+To check what changed since last CLI release:
+```bash
+# Find last CLI release commit
+git log --oneline --all | grep -E "CLI to v" | head -1
+
+# Check if core code changed since then
+git diff <COMMIT>..HEAD --stat -- oryn-core oryn-vision oryn-audio oryn-server oryn-db oryn-events oryn-integrations
+```
+
 ## Release Workflow
 
 ### 1. Check Current Versions

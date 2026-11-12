@@ -1,11 +1,14 @@
 import { StreamTimeSeriesResponse } from "@/components/rewind/timeline";
-import React, { FC, useState, useRef, useCallback } from "react";
+import React, { FC, useState, useRef } from "react";
 import { useFrameOcrData } from "@/lib/hooks/use-frame-ocr-data";
 import { TextOverlay } from "@/components/text-overlay";
-import { ExternalLink } from "lucide-react";
+import { FileX, ImageOff, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 
 interface CurrentFrameTimelineProps {
 	currentFrame: StreamTimeSeriesResponse;
+	onNavigate?: (direction: "prev" | "next") => void;
+	canNavigatePrev?: boolean;
+	canNavigateNext?: boolean;
 }
 
 export const SkeletonLoader: FC = () => {
@@ -24,6 +27,9 @@ export const SkeletonLoader: FC = () => {
 
 export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 	currentFrame,
+	onNavigate,
+	canNavigatePrev = true,
+	canNavigateNext = true,
 }) => {
 	const [isLoading, setIsLoading] = useState(true);
 	const [hasError, setHasError] = useState(false);
@@ -43,24 +49,12 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 	const containerRef = useRef<HTMLDivElement>(null);
 
 	const frameId = currentFrame?.devices?.[0]?.frame_id;
-	const browserUrl = currentFrame?.devices?.[0]?.metadata?.browser_url;
-	// Simple image URL without cache busting
 	const imageUrl = `http://localhost:3030/frames/${frameId}`;
 
 	// Fetch OCR text positions for text selection overlay
 	const { textPositions } = useFrameOcrData(
 		frameId ? parseInt(frameId, 10) : null
 	);
-
-	const handleOpenInBrowser = useCallback(() => {
-		if (browserUrl) {
-			window.open(browserUrl, "_blank", "noopener,noreferrer");
-		}
-	}, [browserUrl]);
-
-	// Only show "Open in Browser" for actual HTTP/HTTPS URLs
-	const hasValidUrl = browserUrl &&
-		(browserUrl.startsWith("http://") || browserUrl.startsWith("https://"));
 
 	// Reset loading state when frame changes, but be smarter about it
 	React.useEffect(() => {
@@ -122,10 +116,47 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 
 	if (!frameId) {
 		return (
-			<div className="absolute inset-0 flex items-center justify-center bg-gray-900">
-				<div className="text-center text-muted-foreground">
-					<h3 className="text-lg font-medium mb-2">No Frame ID</h3>
-					<p className="text-sm">Frame data is missing or invalid</p>
+			<div className="absolute inset-0 overflow-hidden bg-background">
+				<div className="absolute inset-0 flex items-center justify-center">
+					<div className="max-w-sm w-full mx-4">
+						<div className="bg-card border border-border p-8">
+							<div className="flex justify-center mb-6">
+								<div className="w-16 h-16 border border-border flex items-center justify-center">
+									<ImageOff className="w-8 h-8 text-muted-foreground" />
+								</div>
+							</div>
+
+							<div className="text-center space-y-3">
+								<h3 className="text-xl font-mono font-semibold text-foreground uppercase tracking-wide">
+									No Frame Selected
+								</h3>
+								<p className="text-sm font-mono text-muted-foreground leading-relaxed">
+									Select a point on the timeline to view a recorded frame.
+								</p>
+							</div>
+
+							{onNavigate && (
+								<div className="mt-8 flex gap-2">
+									<button
+										onClick={() => onNavigate("prev")}
+										disabled={!canNavigatePrev}
+										className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-background hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed border border-border text-foreground text-sm font-mono uppercase transition-colors"
+									>
+										<ChevronLeft className="w-4 h-4" />
+										Previous
+									</button>
+									<button
+										onClick={() => onNavigate("next")}
+										disabled={!canNavigateNext}
+										className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-background hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed border border-border text-foreground text-sm font-mono uppercase transition-colors"
+									>
+										Next
+										<ChevronRight className="w-4 h-4" />
+									</button>
+								</div>
+							)}
+						</div>
+					</div>
 				</div>
 			</div>
 		);
@@ -197,38 +228,73 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 					</div>
 				</div>
 			)}
-			{/* Open in Browser button for captured browser URLs - temporarily disabled */}
-			{/* {hasValidUrl && !isLoading && !hasError && (
-				<button
-					onClick={handleOpenInBrowser}
-					className="absolute top-4 right-4 z-10 flex items-center gap-1.5 px-3 py-2 bg-black/70 hover:bg-black/90 text-white text-sm font-medium rounded-lg transition-colors backdrop-blur-sm"
-					title={`Open ${browserUrl}`}
-				>
-					<ExternalLink className="h-4 w-4" />
-					Open in Browser
-				</button>
-			)} */}
 			{hasError && !isLoading && (
-				<div className="absolute inset-0 flex items-center justify-center bg-gray-900/90 z-10">
-					<div className="text-center text-muted-foreground">
-						<h3 className="text-lg font-medium mb-2">Image Failed to Load</h3>
-						<p className="text-sm">Could not load frame image</p>
-						<p className="text-xs mt-2 opacity-50 font-mono">{frameId}</p>
-						<div className="flex gap-2 mt-3">
-							{retryCount < 3 && (
-								<button
-									onClick={handleRetry}
-									className="px-3 py-1 bg-blue-600/80 hover:bg-blue-600 rounded text-xs transition-colors"
-								>
-									Retry ({retryCount}/3)
-								</button>
-							)}
-							<button
-								onClick={() => window.open(`http://localhost:3030/frames/${frameId}`, '_blank')}
-								className="px-3 py-1 bg-white/10 hover:bg-white/20 rounded text-xs transition-colors"
-							>
-								Open in browser
-							</button>
+				<div className="absolute inset-0 z-10 overflow-hidden bg-background">
+					<div className="absolute inset-0 flex items-center justify-center">
+						<div className="max-w-sm w-full mx-4">
+							<div className="bg-card border border-border p-8">
+								<div className="flex justify-center mb-6">
+									<div className="w-16 h-16 border border-destructive/50 flex items-center justify-center">
+										<FileX className="w-8 h-8 text-destructive" />
+									</div>
+								</div>
+
+								<div className="text-center space-y-3">
+									<h3 className="text-xl font-mono font-semibold text-foreground uppercase tracking-wide">
+										Frame Unavailable
+									</h3>
+									<p className="text-sm font-mono text-muted-foreground leading-relaxed">
+										This recording could not be loaded. The video file may be temporarily unavailable or still processing.
+									</p>
+
+									<div className="inline-flex items-center gap-2 px-3 py-1.5 bg-muted border border-border">
+										<span className="text-xs font-mono text-muted-foreground uppercase">Frame</span>
+										<span className="text-xs font-mono text-foreground">{frameId}</span>
+									</div>
+								</div>
+
+								<div className="mt-8 space-y-3">
+									{retryCount < 3 ? (
+										<button
+											onClick={handleRetry}
+											className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-background hover:bg-accent border border-border text-foreground text-sm font-mono uppercase transition-colors"
+										>
+											<RefreshCw className="w-4 h-4" />
+											Try Again
+											<span className="text-muted-foreground text-xs">({3 - retryCount} left)</span>
+										</button>
+									) : (
+										<div className="text-center text-sm font-mono text-muted-foreground py-2 uppercase">
+											Retries exhausted
+										</div>
+									)}
+
+									{onNavigate && (
+										<div className="flex gap-2">
+											<button
+												onClick={() => onNavigate("prev")}
+												disabled={!canNavigatePrev}
+												className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-background hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed border border-border text-foreground text-sm font-mono uppercase transition-colors"
+											>
+												<ChevronLeft className="w-4 h-4" />
+												Previous
+											</button>
+											<button
+												onClick={() => onNavigate("next")}
+												disabled={!canNavigateNext}
+												className="flex-1 flex items-center justify-center gap-2 px-4 py-3 bg-background hover:bg-accent disabled:opacity-30 disabled:cursor-not-allowed border border-border text-foreground text-sm font-mono uppercase transition-colors"
+											>
+												Next
+												<ChevronRight className="w-4 h-4" />
+											</button>
+										</div>
+									)}
+								</div>
+							</div>
+
+							<p className="text-center text-xs font-mono text-muted-foreground mt-4">
+								If this persists, try restarting the oryn server
+							</p>
 						</div>
 					</div>
 				</div>

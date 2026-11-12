@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
 import { Loader2, Video } from "lucide-react";
 import { useTimelineSelection } from "@/lib/hooks/use-timeline-selection";
 import { toast } from "@/components/ui/use-toast";
 import { useSettings } from "@/lib/hooks/use-settings";
 import { parseInt } from "lodash";
 import posthog from "posthog-js";
+import { cn } from "@/lib/utils";
 
 export function ExportButton() {
 	const [isExporting, setIsExporting] = useState(false);
@@ -234,22 +234,30 @@ export function ExportButton() {
 		}
 	};
 
+	const isDisabled = isExporting || !selectionRange?.frameIds.length;
+
 	return (
-		<Button
-			variant="outline"
+		<button
 			onClick={handleExport}
-			className="h-auto px-3 py-1 bg-background hover:bg-accent border text-foreground text-xs rounded flex items-center gap-2 transition-colors"
-			disabled={isExporting || !selectionRange?.frameIds.length}
+			disabled={isDisabled}
+			className={cn(
+				"w-full px-3 py-1.5 border border-border text-xs uppercase tracking-wide font-mono flex items-center justify-center gap-2 transition-colors duration-150",
+				isDisabled
+					? "bg-muted text-muted-foreground cursor-not-allowed"
+					: "bg-background text-foreground hover:bg-foreground hover:text-background"
+			)}
 		>
 			{isExporting ? (
-				<div className="flex items-center">
-					<Loader2 className="h-4 w-4 animate-spin mr-2" />
-					{progress > 0 && `${Math.round(progress)}%`}
-				</div>
+				<>
+					<Loader2 className="h-4 w-4 animate-spin" />
+					<span>{progress > 0 ? `${Math.round(progress)}%` : "EXPORTING..."}</span>
+				</>
 			) : (
-				<Video className="h-4 w-4 mr-2" />
+				<>
+					<Video className="h-4 w-4" />
+					<span>EXPORT VIDEO</span>
+				</>
 			)}
-			Export Video
-		</Button>
+		</button>
 	);
 }

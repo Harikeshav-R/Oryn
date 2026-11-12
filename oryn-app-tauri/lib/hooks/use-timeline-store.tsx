@@ -16,6 +16,12 @@ let errorGraceTimer: ReturnType<typeof setTimeout> | null = null;
 const MAX_SILENT_RETRIES = 3; // Retry 3 times before showing error
 const RETRY_DELAY_MS = 2000; // Wait 2 seconds between retries
 
+// Request timeout logic - retry if no frames arrive
+let requestTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
+let requestRetryCount = 0;
+const REQUEST_TIMEOUT_MS = 5000; // 5 seconds to receive frames
+const MAX_REQUEST_RETRIES = 3; // Retry request 3 times before giving up
+
 interface TimelineState {
 	frames: StreamTimeSeriesResponse[];
 	frameTimestamps: Set<string>; // For O(1) deduplication lookups
@@ -88,6 +94,13 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 				};
 			}
 
+			// Frames received - clear the request timeout (no need to retry)
+			if (requestTimeoutTimer) {
+				clearTimeout(requestTimeoutTimer);
+				requestTimeoutTimer = null;
+			}
+			requestRetryCount = 0; // Reset retry count on success
+
 			// Add new timestamps to the Set
 			const updatedTimestamps = new Set(state.frameTimestamps);
 			newUniqueFrames.forEach((frame) => {
@@ -118,9 +131,9 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 	},
 
 	connectWebSocket: () => {
-		// Close existing websocket if any
+		// Close existing websocket if any (including CONNECTING state to handle React Strict Mode double-render)
 		const existingWs = get().websocket;
-		if (existingWs && existingWs.readyState === WebSocket.OPEN) {
+		if (existingWs && (existingWs.readyState === WebSocket.OPEN || existingWs.readyState === WebSocket.CONNECTING)) {
 			existingWs.close();
 		}
 
@@ -135,9 +148,14 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 			message: null,
 		});
 		frameBuffer = [];
+		requestRetryCount = 0; // Reset retry counter on reconnection
 		if (progressUpdateTimer) {
 			clearTimeout(progressUpdateTimer);
 			progressUpdateTimer = null;
+		}
+		if (requestTimeoutTimer) {
+			clearTimeout(requestTimeoutTimer);
+			requestTimeoutTimer = null;
 		}
 
 		const ws = new WebSocket("ws://localhost:3030/stream/frames");
@@ -166,11 +184,9 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 				const startTime = new Date(currentDate);
 				startTime.setHours(0, 0, 0, 0);
 				const endTime = new Date(currentDate);
-				if (endTime.getDate() === new Date().getDate()) {
-					// For today: use current time for real-time polling
-				} else {
-					endTime.setHours(23, 59, 59, 999);
-				}
+				// Always use end of day so server keeps polling for new frames
+				// Server checks `now <= end_time` to decide whether to poll
+				endTime.setHours(23, 59, 59, 999);
 				fetchTimeRange(startTime, endTime);
 			}, 100);
 		};
@@ -284,6 +300,10 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 				clearTimeout(progressUpdateTimer);
 				progressUpdateTimer = null;
 			}
+			if (requestTimeoutTimer) {
+				clearTimeout(requestTimeoutTimer);
+				requestTimeoutTimer = null;
+			}
 			get().flushFrameBuffer();
 
 			// Only show "Connection closed" if we had a successful connection before
@@ -313,7 +333,7 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 		}
 
 		if (websocket && websocket.readyState === WebSocket.OPEN) {
-			console.log("sending");
+			console.log("sending request for", requestKey);
 			websocket.send(
 				JSON.stringify({
 					start_time: startTime.toISOString(),
@@ -325,6 +345,37 @@ export const useTimelineStore = create<TimelineState>((set, get) => ({
 			set((state) => ({
 				sentRequests: new Set(state.sentRequests).add(requestKey),
 			}));
+
+			// Start timeout - if no frames arrive, retry
+			if (requestTimeoutTimer) {
+				clearTimeout(requestTimeoutTimer);
+			}
+			requestTimeoutTimer = setTimeout(() => {
+				requestTimeoutTimer = null;
+				const currentFrames = get().frames;
+
+				// If still no frames and we haven't exceeded retries, retry
+				if (currentFrames.length === 0 && requestRetryCount < MAX_REQUEST_RETRIES) {
+					requestRetryCount++;
+					console.log(`No frames received, retrying (${requestRetryCount}/${MAX_REQUEST_RETRIES})...`);
+
+					// Clear this date from sentRequests to allow retry
+					set((state) => {
+						const newSentRequests = new Set(state.sentRequests);
+						newSentRequests.delete(requestKey);
+						return { sentRequests: newSentRequests };
+					});
+
+					// Retry the request
+					get().fetchTimeRange(startTime, endTime);
+				} else if (currentFrames.length === 0 && requestRetryCount >= MAX_REQUEST_RETRIES) {
+					console.log("Max retries reached, no frames available");
+					set({
+						isLoading: false,
+						message: "No data available for this time range"
+					});
+				}
+			}, REQUEST_TIMEOUT_MS);
 		}
 	},
 

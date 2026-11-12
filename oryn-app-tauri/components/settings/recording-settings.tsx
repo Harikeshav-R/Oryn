@@ -1529,7 +1529,7 @@ export function RecordingSettings() {
             <div className="space-y-1">
               <Label htmlFor="analyticsEnabled">Enable analytics</Label>
               <p className="text-sm text-muted-foreground">
-                Help improve Oryn by sharing anonymous usage data
+                Help improve Oryn by sharing anonymous usage data and error reports
               </p>
             </div>
             <Switch
