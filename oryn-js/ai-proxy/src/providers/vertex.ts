@@ -30,6 +30,11 @@ interface TokenCache {
 
 let tokenCache: TokenCache | null = null;
 
+// Export for testing purposes
+export function resetTokenCache() {
+	tokenCache = null;
+}
+
 export class VertexAIProvider implements AIProvider {
 	supportsTools = true;
 	supportsVision = true;
@@ -156,24 +161,9 @@ export class VertexAIProvider implements AIProvider {
 	 * Get the Vertex AI endpoint URL for a model
 	 */
 	private getEndpointUrl(model: string, streaming: boolean = false): string {
-		// Map common model names to Vertex AI model IDs
-		const modelMapping: Record<string, string> = {
-			'claude-3-opus': 'claude-3-opus@20240229',
-			'claude-3-sonnet': 'claude-3-sonnet@20240229',
-			'claude-3-haiku': 'claude-3-haiku@20240307',
-			'claude-3-5-sonnet': 'claude-3-5-sonnet@20240620',
-			'claude-3-5-sonnet-20240620': 'claude-3-5-sonnet@20240620',
-			'claude-3-5-sonnet-20241022': 'claude-3-5-sonnet-v2@20241022',
-			'claude-3-5-sonnet-v2': 'claude-3-5-sonnet-v2@20241022',
-			'claude-3-5-haiku': 'claude-3-5-haiku@20241022',
-			'claude-sonnet-4-20250514': 'claude-sonnet-4@20250514',
-			'claude-opus-4-20250514': 'claude-opus-4@20250514',
-		};
-
-		const vertexModel = modelMapping[model] || model;
+		// No mapping - pass model directly. User picks exact model ID from /v1/models.
 		const method = streaming ? 'streamRawPredict' : 'rawPredict';
-
-		return `https://${this.region}-aiplatform.googleapis.com/v1/projects/${this.projectId}/locations/${this.region}/publishers/anthropic/models/${vertexModel}:${method}`;
+		return `https://${this.region}-aiplatform.googleapis.com/v1/projects/${this.projectId}/locations/${this.region}/publishers/anthropic/models/${model}:${method}`;
 	}
 
 	/**
@@ -238,6 +228,9 @@ export class VertexAIProvider implements AIProvider {
 		const reader = response.body!.getReader();
 		const decoder = new TextDecoder();
 
+		let toolCallIndex = 0;
+		const toolCallsById: Record<string, { index: number; id: string; name: string; arguments: string }> = {};
+
 		return new ReadableStream({
 			async pull(controller) {
 				const { done, value } = await reader.read();
@@ -254,6 +247,8 @@ export class VertexAIProvider implements AIProvider {
 					if (line.startsWith('data: ')) {
 						try {
 							const data = JSON.parse(line.slice(6));
+
+							// Handle text content
 							if (data.type === 'content_block_delta' && data.delta?.type === 'text_delta') {
 								controller.enqueue(
 									new TextEncoder().encode(
@@ -262,6 +257,34 @@ export class VertexAIProvider implements AIProvider {
 										})}\n\n`
 									)
 								);
+							}
+
+							// Handle tool use start
+							if (data.type === 'content_block_start' && data.content_block?.type === 'tool_use') {
+								const tc = data.content_block;
+								toolCallsById[tc.id] = { index: toolCallIndex++, id: tc.id, name: tc.name, arguments: '' };
+								controller.enqueue(
+									new TextEncoder().encode(
+										`data: ${JSON.stringify({
+											choices: [{ delta: { tool_calls: [{ index: toolCallsById[tc.id].index, id: tc.id, function: { name: tc.name, arguments: '' } }] } }],
+										})}\n\n`
+									)
+								);
+							}
+
+							// Handle tool use input delta
+							if (data.type === 'content_block_delta' && data.delta?.type === 'input_json_delta') {
+								const lastToolId = Object.keys(toolCallsById).pop();
+								if (lastToolId && toolCallsById[lastToolId]) {
+									toolCallsById[lastToolId].arguments += data.delta.partial_json;
+									controller.enqueue(
+										new TextEncoder().encode(
+											`data: ${JSON.stringify({
+												choices: [{ delta: { tool_calls: [{ index: toolCallsById[lastToolId].index, function: { arguments: data.delta.partial_json } }] } }],
+											})}\n\n`
+										)
+									);
+								}
 							}
 						} catch (e) {
 							// Skip invalid JSON
@@ -279,13 +302,54 @@ export class VertexAIProvider implements AIProvider {
 		const systemMessage = body.messages.find((m) => m.role === 'system');
 		const otherMessages = body.messages.filter((m) => m.role !== 'system');
 
+		// Convert messages handling tool calls and tool results
+		const convertedMessages: any[] = [];
+		for (const msg of otherMessages) {
+			if (msg.role === 'assistant') {
+				// Handle assistant messages with potential tool calls
+				const content: any[] = [];
+				if (msg.content) {
+					content.push({ type: 'text', text: msg.content });
+				}
+				if (msg.tool_calls) {
+					for (const tc of msg.tool_calls) {
+						content.push({
+							type: 'tool_use',
+							id: tc.id,
+							name: tc.function?.name || tc.name,
+							input: typeof tc.function?.arguments === 'string'
+								? JSON.parse(tc.function.arguments)
+								: tc.function?.arguments || tc.input || {},
+						});
+					}
+				}
+				convertedMessages.push({
+					role: 'assistant',
+					content: content.length === 1 && content[0].type === 'text' ? content[0].text : content,
+				});
+			} else if (msg.role === 'tool') {
+				// Convert tool results to Anthropic format (as user message with tool_result)
+				convertedMessages.push({
+					role: 'user',
+					content: [{
+						type: 'tool_result',
+						tool_use_id: msg.tool_call_id,
+						content: typeof msg.content === 'string' ? msg.content : JSON.stringify(msg.content),
+					}],
+				});
+			} else {
+				// Regular user message
+				convertedMessages.push({
+					role: 'user',
+					content: typeof msg.content === 'string' ? msg.content : msg.content,
+				});
+			}
+		}
+
 		return {
 			anthropic_version: 'vertex-2026-11-07',
-			max_tokens: 4096,
-			messages: otherMessages.map((m) => ({
-				role: m.role === 'assistant' ? 'assistant' : 'user',
-				content: typeof m.content === 'string' ? m.content : m.content,
-			})),
+			max_tokens: body.max_tokens || 4096,
+			messages: convertedMessages,
 			...(systemMessage && { system: typeof systemMessage.content === 'string' ? systemMessage.content : '' }),
 			...(body.temperature !== undefined && { temperature: body.temperature }),
 			...(body.tools && { tools: this.formatTools(body.tools) }),
@@ -341,24 +405,17 @@ export class VertexAIProvider implements AIProvider {
 	}
 
 	/**
-	 * List available models
+	 * List available models - exact Vertex AI model IDs
 	 */
 	async listModels(): Promise<{ id: string; name: string; provider: string }[]> {
 		return [
-			// Claude (latest - Nov 2026)
-			{ id: 'claude-opus-4-5', name: 'Claude Opus 4.5', provider: 'vertex' },
-			{ id: 'claude-sonnet-4-5', name: 'Claude Sonnet 4.5', provider: 'vertex' },
-			{ id: 'claude-haiku-4-5', name: 'Claude Haiku 4.5', provider: 'vertex' },
-			{ id: 'claude-opus-4', name: 'Claude Opus 4', provider: 'vertex' },
-			{ id: 'claude-sonnet-4', name: 'Claude Sonnet 4', provider: 'vertex' },
-			// Gemini 3 (latest - Nov 2026, preview)
-			{ id: 'gemini-3-pro', name: 'Gemini 3 Pro', provider: 'vertex' },
-			{ id: 'gemini-3-flash', name: 'Gemini 3 Flash', provider: 'vertex' },
-			// Gemini 2.5 (GA)
-			{ id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro', provider: 'vertex' },
-			{ id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', provider: 'vertex' },
-			// Gemini 2.0
-			{ id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash', provider: 'vertex' },
+			// Claude 4.5
+			{ id: 'claude-opus-4-5@20251101', name: 'Claude Opus 4.5', provider: 'vertex' },
+			{ id: 'claude-sonnet-4-5@20250929', name: 'Claude Sonnet 4.5', provider: 'vertex' },
+			{ id: 'claude-haiku-4-5@20251001', name: 'Claude Haiku 4.5', provider: 'vertex' },
+			// Claude 4
+			{ id: 'claude-opus-4@20250514', name: 'Claude Opus 4', provider: 'vertex' },
+			{ id: 'claude-sonnet-4@20250514', name: 'Claude Sonnet 4', provider: 'vertex' },
 		];
 	}
 }
@@ -388,6 +445,7 @@ export async function proxyToVertex(
 	}
 
 	try {
+		console.log('proxyToVertex: parsing request body');
 		const body = (await request.json()) as {
 			model?: string;
 			stream?: boolean;
@@ -397,14 +455,18 @@ export async function proxyToVertex(
 			temperature?: number;
 			[key: string]: any;
 		};
+		console.log('proxyToVertex: model=', body.model, 'stream=', body.stream, 'messages count=', body.messages?.length);
 		const isStreaming = body.stream === true;
 
 		// Get access token
+		console.log('proxyToVertex: getting access token');
 		const accessToken = await (provider as any).getAccessToken();
+		console.log('proxyToVertex: got access token');
 
 		// Map model to Vertex format
 		const model = body.model || 'claude-sonnet-4@20250514';
 		const vertexModel = mapModelToVertex(model);
+		console.log('proxyToVertex: mapped model', model, '->', vertexModel);
 		const method = isStreaming ? 'streamRawPredict' : 'rawPredict';
 		const vertexUrl = `https://${region}-aiplatform.googleapis.com/v1/projects/${projectId}/locations/${region}/publishers/anthropic/models/${vertexModel}:${method}`;
 
@@ -415,7 +477,7 @@ export async function proxyToVertex(
 		};
 		delete vertexBody.model; // Vertex doesn't use model in body
 
-		console.log('Proxying to Vertex AI:', vertexUrl);
+		console.log('proxyToVertex: calling Vertex AI:', vertexUrl);
 
 		const response = await fetch(vertexUrl, {
 			method: 'POST',
@@ -452,32 +514,15 @@ export async function proxyToVertex(
 			headers: { 'Content-Type': 'application/json' },
 		});
 	} catch (error: any) {
-		console.error('Proxy error:', error);
-		return new Response(JSON.stringify({ error: error.message }), {
+		console.error('proxyToVertex error:', error.message, error.stack);
+		return new Response(JSON.stringify({ error: error.message, stack: error.stack }), {
 			status: 500,
 			headers: { 'Content-Type': 'application/json' },
 		});
 	}
 }
 
+// No mapping - pass through directly. User picks from /v1/models list.
 function mapModelToVertex(model: string): string {
-	const mapping: Record<string, string> = {
-		'claude-3-opus-20240229': 'claude-3-opus@20240229',
-		'claude-3-sonnet-20240229': 'claude-3-sonnet@20240229',
-		'claude-3-haiku-20240307': 'claude-3-haiku@20240307',
-		'claude-3-5-sonnet-20240620': 'claude-3-5-sonnet@20240620',
-		'claude-3-5-sonnet-20241022': 'claude-3-5-sonnet-v2@20241022',
-		'claude-3-5-haiku-20241022': 'claude-3-5-haiku@20241022',
-		'claude-sonnet-4-20250514': 'claude-sonnet-4@20250514',
-		'claude-opus-4-20250514': 'claude-opus-4@20250514',
-		'claude-opus-4-5-20251101': 'claude-opus-4-5@20251101',
-		// Short names
-		'claude-3-opus': 'claude-3-opus@20240229',
-		'claude-3-sonnet': 'claude-3-sonnet@20240229',
-		'claude-3-haiku': 'claude-3-haiku@20240307',
-		'claude-3-5-sonnet': 'claude-3-5-sonnet-v2@20241022',
-		'claude-3-5-haiku': 'claude-3-5-haiku@20241022',
-	};
-
-	return mapping[model] || model;
+	return model;
 }

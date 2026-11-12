@@ -21,6 +21,7 @@ pub fn get_store(
 }
 
 #[derive(Serialize, Deserialize, Type, Clone)]
+#[serde(default)]
 pub struct OnboardingStore {
     #[serde(rename = "isCompleted")]
     pub is_completed: bool,
@@ -418,6 +419,9 @@ impl Default for SettingsStore {
                 contact: None,
                 cloud_subscribed: None,
             },
+            #[cfg(target_os = "windows")]
+            show_oryn_shortcut: "Alt+S".to_string(),
+            #[cfg(not(target_os = "windows"))]
             show_oryn_shortcut: "Super+Ctrl+S".to_string(),
             start_recording_shortcut: "Super+Ctrl+U".to_string(),
             stop_recording_shortcut: "Super+Ctrl+X".to_string(),
@@ -479,10 +483,11 @@ pub fn init_store(app: &AppHandle) -> Result<SettingsStore, String> {
     let store = match SettingsStore::get(app) {
         Ok(Some(store)) => store,
         Ok(None) => SettingsStore::default(),
-
         Err(e) => {
-            error!("Failed to get settings store: {}", e);
-            return Err(e);
+            // Fallback to defaults when deserialization fails (e.g., corrupted store)
+            // This prevents crashes from invalid values like negative integers in u32 fields
+            error!("Failed to deserialize settings, using defaults: {}", e);
+            SettingsStore::default()
         }
     };
 
@@ -496,10 +501,10 @@ pub fn init_onboarding_store(app: &AppHandle) -> Result<OnboardingStore, String>
     let onboarding = match OnboardingStore::get(app) {
         Ok(Some(onboarding)) => onboarding,
         Ok(None) => OnboardingStore::default(),
-
         Err(e) => {
-            error!("Failed to get onboarding store: {}", e);
-            return Err(e);
+            // Fallback to defaults when deserialization fails
+            error!("Failed to deserialize onboarding, using defaults: {}", e);
+            OnboardingStore::default()
         }
     };
 
