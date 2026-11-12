@@ -33,7 +33,8 @@
       "icons/beta/icon.icns",
       "icons/beta/icon.ico",
       "icons/oryn-logo-tray-failed.png",
-      "icons/oryn-logo-tray-black.png"
+      "icons/oryn-logo-tray-black.png",
+      "icons/oryn-logo-tray-beta.png"
     ],
     "resources": [
       "assets/*"
@@ -107,7 +108,7 @@
     "withGlobalTauri": true,
     "trayIcon": {
       "id": "oryn_main",
-      "iconPath": "assets/oryn-logo-tray-white.png",
+      "iconPath": "assets/oryn-logo-tray-beta-white.png",
       "iconAsTemplate": true,
       "menuOnLeftClick": true
     },

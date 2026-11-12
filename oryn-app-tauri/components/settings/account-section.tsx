@@ -235,7 +235,7 @@ export function AccountSection() {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => openUrl("https://accounts.oryn.app/user")}
+                onClick={() => openUrl("https://oryn.app/user-dashboard")}
                 className="hover:bg-secondary/80"
               >
                 manage account <UserCog className="w-4 h-4 ml-2" />

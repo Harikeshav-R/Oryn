@@ -169,12 +169,12 @@ let DEFAULT_SETTINGS: Settings = {
 				contact: null,
 				cloud_subscribed: null
 			},
-			showOrynShortcut: "Super+Alt+S",
+			showOrynShortcut: "Control+Super+S",
 			startRecordingShortcut: "Super+Alt+U",
 			stopRecordingShortcut: "Super+Alt+X",
 			startAudioShortcut: "",
 			stopAudioShortcut: "",
-			showChatShortcut: "Super+Alt+L",
+			showChatShortcut: "Control+Super+L",
 			enableRealtimeAudioTranscription: false,
 			realtimeAudioTranscriptionEngine: "deepgram",
 			disableVision: false,
@@ -191,8 +191,8 @@ export function createDefaultSettingsObject(): Settings {
 		DEFAULT_SETTINGS.disabledShortcuts.push(...(DEFAULT_IGNORED_WINDOWS_PER_OS[p] ?? []));
 		DEFAULT_SETTINGS.ocrEngine = p === "macos" ? "apple-native" : p === "windows" ? "windows-native" : "tesseract";
 		DEFAULT_SETTINGS.fps = p === "macos" ? 0.5 : 1;
-		DEFAULT_SETTINGS.showOrynShortcut = p === "windows" ? "Alt+S" : "Super+Alt+S";
-		DEFAULT_SETTINGS.showChatShortcut = p === "windows" ? "Alt+L" : "Super+Alt+L";
+		DEFAULT_SETTINGS.showOrynShortcut = p === "windows" ? "Alt+S" : "Control+Super+S";
+		DEFAULT_SETTINGS.showChatShortcut = p === "windows" ? "Alt+L" : "Control+Super+L";
 
 		return DEFAULT_SETTINGS;
 	} catch (e) {

@@ -119,7 +119,7 @@ pub fn is_overlay_click_through(_app_handle: tauri::AppHandle) -> bool {
 #[cfg(target_os = "windows")]
 const DEFAULT_SHORTCUT: &str = "Alt+S";
 #[cfg(not(target_os = "windows"))]
-const DEFAULT_SHORTCUT: &str = "Super+Alt+S";
+const DEFAULT_SHORTCUT: &str = "Control+Super+S";
 
 #[tauri::command(rename_all = "snake_case")]
 #[specta::specta]
@@ -265,10 +265,11 @@ pub async fn open_pipe_window(
 #[specta::specta]
 pub async fn get_disk_usage(
     app_handle: tauri::AppHandle,
+    force_refresh: Option<bool>,
 ) -> Result<serde_json::Value, String> {
     let oryn_dir_path = get_data_dir(&app_handle)
         .unwrap_or_else(|_| dirs::home_dir().unwrap().join(".oryn"));
-    match crate::disk_usage::disk_usage(&oryn_dir_path).await {
+    match crate::disk_usage::disk_usage(&oryn_dir_path, force_refresh.unwrap_or(false)).await {
         Ok(Some(disk_usage)) => match serde_json::to_value(&disk_usage) {
             Ok(json_value) => Ok(json_value),
             Err(e) => {
@@ -432,9 +433,9 @@ pub async fn show_shortcut_reminder(
     let screen_size = monitor.size();
     let scale_factor = monitor.scale_factor();
 
-    // Compact window dimensions
-    let window_width = 180.0;
-    let window_height = 28.0;
+    // Window dimensions for dual-shortcut display
+    let window_width = 220.0;
+    let window_height = 24.0;
 
     // Position at top center of screen
     let x = ((screen_size.width as f64 / scale_factor) - window_width) / 2.0;
@@ -534,7 +535,7 @@ pub async fn show_shortcut_reminder(
             if let Ok(Some(monitor)) = app_handle_clone.primary_monitor() {
                 let screen_size = monitor.size();
                 let scale_factor = monitor.scale_factor();
-                let new_x = ((screen_size.width as f64 / scale_factor) - 180.0) / 2.0;
+                let new_x = ((screen_size.width as f64 / scale_factor) - 220.0) / 2.0;
                 let new_y = 12.0;
 
                 if let Some(window) = app_handle_clone.get_webview_window("shortcut-reminder") {
@@ -603,24 +604,10 @@ pub fn register_window_shortcuts(app_handle: tauri::AppHandle) -> Result<(), Str
         }
     }
 
-    // Register Cmd+L (macOS) / Ctrl+L (Windows/Linux) to open AI chat
-    #[cfg(target_os = "macos")]
-    let chat_shortcut = Shortcut::new(Some(Modifiers::SUPER), Code::KeyL);
-    #[cfg(not(target_os = "macos"))]
-    let chat_shortcut = Shortcut::new(Some(Modifiers::CONTROL), Code::KeyL);
+    // Note: Chat shortcut (Ctrl+Cmd+L) is now global-only, not window-specific
+    // This allows one consistent shortcut for chat everywhere
 
-    if let Err(e) = global_shortcut.on_shortcut(chat_shortcut, |app, _, event| {
-        if matches!(event.state, ShortcutState::Pressed) {
-            info!("Chat shortcut triggered (Cmd+L / Ctrl+L)");
-            let _ = app.emit("open-chat", ());
-        }
-    }) {
-        if !e.to_string().contains("already registered") {
-            error!("Failed to register chat shortcut: {}", e);
-        }
-    }
-
-    info!("Window-specific shortcuts registered (Escape, Cmd+K, Cmd+L)");
+    info!("Window-specific shortcuts registered (Escape, Cmd+K)");
     Ok(())
 }
 
@@ -644,12 +631,7 @@ pub fn unregister_window_shortcuts(app_handle: tauri::AppHandle) -> Result<(), S
     let search_shortcut = Shortcut::new(Some(Modifiers::CONTROL), Code::KeyK);
     let _ = global_shortcut.unregister(search_shortcut);
 
-    // Unregister Cmd+L / Ctrl+L
-    #[cfg(target_os = "macos")]
-    let chat_shortcut = Shortcut::new(Some(Modifiers::SUPER), Code::KeyL);
-    #[cfg(not(target_os = "macos"))]
-    let chat_shortcut = Shortcut::new(Some(Modifiers::CONTROL), Code::KeyL);
-    let _ = global_shortcut.unregister(chat_shortcut);
+    // Note: Chat shortcut (Ctrl+Cmd+L) is global-only, no need to unregister here
 
     info!("Window-specific shortcuts unregistered");
     Ok(())

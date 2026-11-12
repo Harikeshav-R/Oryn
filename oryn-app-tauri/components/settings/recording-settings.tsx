@@ -127,7 +127,7 @@ const createWindowOptions = (
 };
 
 export function RecordingSettings() {
-  const { settings, updateSettings, getDataDir } = useSettings();
+  const { settings, updateSettings, getDataDir, loadUser } = useSettings();
   const [openAudioDevices, setOpenAudioDevices] = React.useState(false);
   const [openLanguages, setOpenLanguages] = React.useState(false);
   const [dataDirInputVisible, setDataDirInputVisible] = React.useState(false);
@@ -154,6 +154,7 @@ export function RecordingSettings() {
   const isDisabled = health?.status_code === 500;
   const [isMacOS, setIsMacOS] = useState(false);
   const [showApiKey, setShowApiKey] = useState(false);
+  const [isRefreshingSubscription, setIsRefreshingSubscription] = useState(false);
   const { checkLogin } = useLoginDialog();
 
   // Add new state to track if settings have changed
@@ -748,40 +749,6 @@ export function RecordingSettings() {
       )}
 
 
-      {/* Enhanced Deepgram API Key Section */}
-      {settings.audioTranscriptionEngine === "deepgram" && (
-        <div className="space-y-4">
-          <h4 className="text-lg font-semibold">Deepgram Configuration</h4>
-          
-          <ValidatedInput
-            id="deepgramApiKey"
-            label="Deepgram API Key"
-            type={showApiKey ? "text" : "password"}
-            value={settings.deepgramApiKey || ""}
-            onChange={handleDeepgramApiKeyChange}
-            validation={validateDeepgramApiKey}
-            placeholder="Enter your Deepgram API key"
-            required={true}
-            helperText="Don&apos;t have an API key? Get one from Deepgram&apos;s website or use oryn cloud"
-            className="pr-10"
-          />
-          
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="absolute right-0 top-0 h-full"
-            onClick={() => setShowApiKey(!showApiKey)}
-          >
-            {showApiKey ? (
-              <EyeOff className="h-4 w-4" />
-            ) : (
-              <Eye className="h-4 w-4" />
-            )}
-          </Button>
-        </div>
-      )}
-
       {/* Enhanced Data Directory Section */}
       <div className="space-y-4">
         <div className="flex items-center gap-2 mb-2">
@@ -935,6 +902,35 @@ export function RecordingSettings() {
                 <span className="text-sm text-muted-foreground">
                   Oryn Cloud: {settings.user.cloud_subscribed ? "Subscribed" : "Not subscribed"}
                 </span>
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="h-6 w-6"
+                  disabled={isRefreshingSubscription}
+                  onClick={async () => {
+                    if (!settings.user?.token) return;
+                    setIsRefreshingSubscription(true);
+                    try {
+                      await loadUser(settings.user.token, true);
+                      toast({
+                        title: "Subscription status refreshed",
+                        description: settings.user.cloud_subscribed
+                          ? "Your subscription is active"
+                          : "Subscription status updated",
+                      });
+                    } catch (error) {
+                      toast({
+                        title: "Failed to refresh",
+                        description: "Please try again",
+                        variant: "destructive",
+                      });
+                    } finally {
+                      setIsRefreshingSubscription(false);
+                    }
+                  }}
+                >
+                  <RefreshCw className={cn("h-3 w-3", isRefreshingSubscription && "animate-spin")} />
+                </Button>
               </div>
               {!settings.user.cloud_subscribed && (
                 <Button
@@ -989,6 +985,37 @@ export function RecordingSettings() {
               </SelectContent>
             </Select>
           </div>
+
+          {/* Deepgram API Key - shown only when Deepgram is selected */}
+          {settings.audioTranscriptionEngine === "deepgram" && (
+            <div className="relative">
+              <ValidatedInput
+                id="deepgramApiKey"
+                label="Deepgram API Key"
+                type={showApiKey ? "text" : "password"}
+                value={settings.deepgramApiKey || ""}
+                onChange={handleDeepgramApiKeyChange}
+                validation={validateDeepgramApiKey}
+                placeholder="Enter your Deepgram API key"
+                required={true}
+                helperText="Get an API key from deepgram.com or use Oryn Cloud"
+                className="pr-10"
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon"
+                className="absolute right-2 top-7 h-8 w-8"
+                onClick={() => setShowApiKey(!showApiKey)}
+              >
+                {showApiKey ? (
+                  <EyeOff className="h-4 w-4" />
+                ) : (
+                  <Eye className="h-4 w-4" />
+                )}
+              </Button>
+            </div>
+          )}
 
         </div>
       </div>

@@ -18,9 +18,10 @@ interface PermissionRowProps {
   onFix: () => void;
   onReset: () => void;
   isFixing: boolean;
+  isAnyFixing: boolean;
 }
 
-function PermissionRow({ icon, label, description, status, onFix, onReset, isFixing }: PermissionRowProps) {
+function PermissionRow({ icon, label, description, status, onFix, onReset, isFixing, isAnyFixing }: PermissionRowProps) {
   return (
     <div className="flex items-center justify-between p-4 border border-border rounded-lg bg-card">
       <div className="flex items-center space-x-3">
@@ -44,7 +45,7 @@ function PermissionRow({ icon, label, description, status, onFix, onReset, isFix
               variant="outline"
               size="sm"
               onClick={onReset}
-              disabled={isFixing}
+              disabled={isAnyFixing}
               className="font-mono text-xs"
             >
               {isFixing ? (
@@ -63,7 +64,7 @@ function PermissionRow({ icon, label, description, status, onFix, onReset, isFix
               variant="ghost"
               size="sm"
               onClick={onFix}
-              disabled={isFixing}
+              disabled={isAnyFixing}
               className="font-mono text-xs"
             >
               <ExternalLink className="w-3 h-3 mr-1" />
@@ -130,14 +131,27 @@ export default function PermissionRecoveryPage() {
       setJustFixed(newJustFixed);
     }
 
-    // Close window if all critical permissions are granted
+    // Close window and restart oryn if all critical permissions are granted
     if (screenOk && micOk) {
-      // Wait a moment to show success state
+      // Wait a moment to show success state, then restart oryn
       setTimeout(async () => {
         try {
+          // Restart oryn to resume recording
+          console.log("Permissions fixed, restarting oryn...");
+          await commands.stopOryn();
+          await commands.spawnOryn(null);
+          console.log("Oryn restarted successfully");
+
+          // Close the modal
           await commands.closeWindow("PermissionRecovery");
         } catch (error) {
-          console.error("Failed to close window:", error);
+          console.error("Failed to restart oryn:", error);
+          // Still close the modal even if restart fails
+          try {
+            await commands.closeWindow("PermissionRecovery");
+          } catch (e) {
+            console.error("Failed to close window:", e);
+          }
         }
       }, 1500);
     }
@@ -160,6 +174,16 @@ export default function PermissionRecoveryPage() {
     try {
       await commands.resetAndRequestPermission(permission);
       // The polling will detect when it's fixed
+      // Add timeout fallback - if not fixed after 10s, clear the fixing state
+      setTimeout(() => {
+        setFixingPermission((current) => {
+          if (current === permission) {
+            console.log("Timeout: clearing fixing state for", permission);
+            return null;
+          }
+          return current;
+        });
+      }, 10000);
     } catch (error) {
       console.error("Failed to reset permission:", error);
       setFixingPermission(null);
@@ -249,6 +273,7 @@ export default function PermissionRecoveryPage() {
                   onFix={() => openSettings("screenRecording")}
                   onReset={() => resetAndFix("screenRecording")}
                   isFixing={fixingPermission === "screenRecording"}
+                  isAnyFixing={fixingPermission !== null}
                 />
 
                 <PermissionRow
@@ -259,6 +284,7 @@ export default function PermissionRecoveryPage() {
                   onFix={() => openSettings("microphone")}
                   onReset={() => resetAndFix("microphone")}
                   isFixing={fixingPermission === "microphone"}
+                  isAnyFixing={fixingPermission !== null}
                 />
 
                 {isMacOS && (
@@ -270,6 +296,7 @@ export default function PermissionRecoveryPage() {
                     onFix={() => openSettings("accessibility")}
                     onReset={() => resetAndFix("accessibility")}
                     isFixing={fixingPermission === "accessibility"}
+                    isAnyFixing={fixingPermission !== null}
                   />
                 )}
               </div>

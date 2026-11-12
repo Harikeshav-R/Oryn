@@ -38,7 +38,7 @@ export default function OnboardingShortcuts({
     {
       id: "showOrynShortcut",
       title: "Show/Hide oryn",
-      defaultShortcut: isWindows ? "Alt+S" : "Super+Alt+S",
+      defaultShortcut: isWindows ? "Alt+S" : "Control+Super+S",
       description: "Quickly toggle the oryn interface",
       value: settings.showOrynShortcut,
     },

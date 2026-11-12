@@ -1,12 +1,15 @@
 ## New Features
-- Added accessibility permission request in onboarding for macOS keyboard shortcuts
-- Shortcuts now work reliably after granting accessibility permission
+- Redesigned shortcut reminder with brand-aligned styling (black/white, sharp corners)
+- Shortcut reminder now shows both shortcuts: timeline overlay (⌘⌥S) and AI chat (⌘⌥L)
+- AI chat shortcut is now configurable in settings
 
 ## Improvements
-- Cleaner permission UI with descriptions for each permission type
-- Permission status now polls for accessibility alongside microphone
+- AI chat window now appears above fullscreen apps on macOS
+- AI chat window is now draggable via header bar
+- Search input automatically focuses when opening search
 
 ## Bug Fixes
-- Fixed keyboard shortcuts not working on macOS due to missing accessibility permission
+- Fixed timeline day navigation arrows not working (race condition in date sync)
+- Fixed error handling in frame date checking that could cause navigation issues
 
-#### **Full Changelog:** [75d55ed0..HEAD](https://github.com/Harikeshav-R/Oryn/compare/75d55ed0..HEAD)
+#### **Full Changelog:** [bb0f001c..02dd997b](https://github.com/Harikeshav-R/Oryn/compare/bb0f001c..02dd997b)
