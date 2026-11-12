@@ -100,6 +100,26 @@ or [download the desktop app](https://oryn.app)
 - ~15gb storage/month
 - works offline
 
+## sync to remote ai agents
+
+sync your oryn data to a remote server (e.g., [clawdbot](https://github.com/moltinginstar/moltbot), [claude code](https://claude.ai/code)):
+
+```bash
+# one-liner: permanent background sync (survives reboot)
+bunx @oryn/sync --daemon --remote user@server:~/.oryn/
+
+# manual sync
+bunx @oryn/sync --db --remote user@server:~/.oryn/
+
+# stop daemon
+bunx @oryn/sync --stop
+```
+
+your ai agent can then query your full screen history via sqlite:
+```bash
+sqlite3 ~/.oryn/db.sqlite "SELECT text FROM ocr_text WHERE text LIKE '%meeting%' LIMIT 10;"
+```
+
 ---
 
 <p align="center">

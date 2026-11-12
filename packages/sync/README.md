@@ -1,23 +1,25 @@
-# @oryn/sync
+# oryn-sync
 
-**Extract structured daily summaries from your Oryn history.**
+**Sync your Oryn data to remote AI agents.**
 
-Turn hours of screen recordings into actionable context: todos, goals, decisions, and AI insights.
+One-liner to permanently sync your screen memory to a remote server (e.g., [Clawdbot](https://github.com/moltinginstar/moltbot), any SSH server). Your AI agent can then query your full history via SQLite.
+
+Also extracts structured daily summaries: todos, goals, decisions, and AI insights.
 
 ## Quick Start
 
 ```bash
 # One-liner - AI summary to stdout
-bunx oryn-sync
+bunx @oryn/sync
 
 # Save daily summaries locally
-bunx oryn-sync --output ~/Documents/brain/context --git
+bunx @oryn/sync --output ~/Documents/brain/context --git
 
 # Sync raw SQLite database to remote (full history!)
-bunx oryn-sync --db --remote user@host:~/.oryn/
+bunx @oryn/sync --db --remote user@host:~/.oryn/
 
 # Full sync: DB + daily summary
-bunx oryn-sync --db -r clawdbot:~/.oryn && bunx oryn-sync -o ~/context -g
+bunx @oryn/sync --db -r clawdbot:~/.oryn && bunx @oryn/sync -o ~/context -g
 ```
 
 ## What It Extracts

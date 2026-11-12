@@ -53,6 +53,9 @@ interface Config {
   verbose: boolean;
   dbSync: boolean;
   dbPath: string;
+  daemon: boolean;
+  daemonInterval: number;
+  daemonStop: boolean;
 }
 
 // ============================================================================
@@ -76,6 +79,9 @@ function parseArgs(): Config {
     verbose: false,
     dbSync: false,
     dbPath: process.env.ORYN_DB || `${home}/.oryn/db.sqlite`,
+    daemon: false,
+    daemonInterval: 3600,
+    daemonStop: false,
   };
 
   for (let i = 0; i < args.length; i++) {
@@ -111,6 +117,17 @@ function parseArgs(): Config {
       case "--db-path":
         config.dbPath = args[++i];
         break;
+      case "--daemon":
+      case "-d":
+        config.daemon = true;
+        config.dbSync = true; // daemon mode always syncs DB
+        break;
+      case "--interval":
+        config.daemonInterval = parseInt(args[++i]) || 3600;
+        break;
+      case "--stop":
+        config.daemonStop = true;
+        break;
       case "--help":
         printHelp();
         process.exit(0);
@@ -125,7 +142,7 @@ function printHelp() {
 oryn-sync - Extract daily context from Oryn
 
 USAGE:
-  bunx oryn-sync [options]
+  bunx @oryn/sync [options]
 
 MODES:
   Summary mode (default):  AI-powered daily summary extraction
@@ -142,6 +159,10 @@ OPTIONS:
   --db, --db-sync       Sync raw SQLite database instead of summary
   --db-path <path>      Path to Oryn DB (default: ~/.oryn/db.sqlite)
 
+  -d, --daemon          Install persistent background sync (survives reboot)
+  --interval <secs>     Sync interval in seconds (default: 3600 = 1 hour)
+  --stop                Stop and remove the daemon
+
 ENVIRONMENT:
   ORYN_URL        Oryn API URL (default: http://localhost:3030)
   ORYN_DB         Path to Oryn database
@@ -149,16 +170,22 @@ ENVIRONMENT:
 
 EXAMPLES:
   # AI summary to stdout
-  bunx oryn-sync
+  bunx @oryn/sync
 
   # Save daily summaries locally
-  bunx oryn-sync --output ~/Documents/brain/context --git
+  bunx @oryn/sync --output ~/Documents/brain/context --git
 
   # Sync raw database to remote (e.g., Clawdbot)
-  bunx oryn-sync --db --remote user@clawdbot:~/.oryn/
+  bunx @oryn/sync --db --remote user@clawdbot:~/.oryn/
 
   # Full sync: DB + daily summary
-  bunx oryn-sync --db -r clawdbot:~/.oryn && bunx oryn-sync -o ~/context -g
+  bunx @oryn/sync --db -r clawdbot:~/.oryn && bunx @oryn/sync -o ~/context -g
+
+  # ONE-LINER: Permanent background sync (survives reboot)
+  bunx @oryn/sync --daemon --remote user@server:~/.oryn/
+
+  # Stop the daemon
+  bunx @oryn/sync --stop
 
 OUTPUT (summary mode):
   - Todo items extracted from screen content
@@ -465,6 +492,152 @@ async function writeOutput(content: string, config: Config, filename: string) {
 // Main
 // ============================================================================
 
+async function setupDaemon(config: Config) {
+  const fs = await import("fs/promises");
+  const { execSync } = await import("child_process");
+  const os = await import("os");
+  const path = await import("path");
+
+  const home = os.homedir();
+  const platform = os.platform();
+
+  if (!config.remote && !config.outputDir) {
+    console.error(`[error] --daemon requires --remote or --output`);
+    console.error(`        Example: bunx @oryn/sync --daemon -r user@host:~/.oryn/`);
+    process.exit(1);
+  }
+
+  const remotePart = config.remote ? `--remote ${config.remote}` : "";
+  const outputPart = config.outputDir ? `--output ${config.outputDir}` : "";
+  const gitPart = config.gitPush ? "--git" : "";
+
+  if (platform === "darwin") {
+    // macOS: LaunchAgent
+    const plistPath = path.join(home, "Library/LaunchAgents/com.oryn.sync.plist");
+    const plist = `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>com.oryn.sync</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/bin/bash</string>
+        <string>-c</string>
+        <string>export PATH="$HOME/.bun/bin:/usr/local/bin:/opt/homebrew/bin:$PATH" &amp;&amp; bunx @oryn/sync --db ${remotePart} ${outputPart} ${gitPart}</string>
+    </array>
+    <key>StartInterval</key>
+    <integer>${config.daemonInterval}</integer>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/tmp/oryn-sync.log</string>
+    <key>StandardErrorPath</key>
+    <string>/tmp/oryn-sync.err</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>HOME</key>
+        <string>${home}</string>
+    </dict>
+</dict>
+</plist>`;
+
+    await fs.mkdir(path.dirname(plistPath), { recursive: true });
+    await fs.writeFile(plistPath, plist);
+
+    try {
+      execSync(`launchctl unload "${plistPath}" 2>/dev/null || true`);
+      execSync(`launchctl load "${plistPath}"`);
+    } catch (e) {
+      console.error(`[error] Failed to load LaunchAgent: ${e}`);
+      process.exit(1);
+    }
+
+    console.log(`[ok] Daemon installed (macOS LaunchAgent)`);
+    console.log(`     Syncs every ${config.daemonInterval}s to: ${config.remote || config.outputDir}`);
+    console.log(`     Logs: /tmp/oryn-sync.log`);
+    console.log(`     Stop: bunx @oryn/sync --stop`);
+
+  } else if (platform === "linux") {
+    // Linux: systemd user service
+    const serviceDir = path.join(home, ".config/systemd/user");
+    const servicePath = path.join(serviceDir, "oryn-sync.service");
+    const timerPath = path.join(serviceDir, "oryn-sync.timer");
+
+    const service = `[Unit]
+Description=Oryn Sync
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash -c 'export PATH="$HOME/.bun/bin:$PATH" && bunx @oryn/sync --db ${remotePart} ${outputPart} ${gitPart}'
+Environment=HOME=${home}
+
+[Install]
+WantedBy=default.target`;
+
+    const timer = `[Unit]
+Description=Oryn Sync Timer
+
+[Timer]
+OnBootSec=60
+OnUnitActiveSec=${config.daemonInterval}s
+Persistent=true
+
+[Install]
+WantedBy=timers.target`;
+
+    await fs.mkdir(serviceDir, { recursive: true });
+    await fs.writeFile(servicePath, service);
+    await fs.writeFile(timerPath, timer);
+
+    try {
+      execSync("systemctl --user daemon-reload");
+      execSync("systemctl --user enable --now oryn-sync.timer");
+    } catch (e) {
+      console.error(`[error] Failed to enable systemd timer: ${e}`);
+      process.exit(1);
+    }
+
+    console.log(`[ok] Daemon installed (systemd user timer)`);
+    console.log(`     Syncs every ${config.daemonInterval}s to: ${config.remote || config.outputDir}`);
+    console.log(`     Status: systemctl --user status oryn-sync.timer`);
+    console.log(`     Stop: bunx @oryn/sync --stop`);
+
+  } else {
+    console.error(`[error] Daemon not supported on ${platform}`);
+    console.error(`        Use cron instead: */60 * * * * bunx @oryn/sync --db ${remotePart}`);
+    process.exit(1);
+  }
+}
+
+async function stopDaemon() {
+  const { execSync } = await import("child_process");
+  const os = await import("os");
+  const fs = await import("fs/promises");
+  const path = await import("path");
+
+  const home = os.homedir();
+  const platform = os.platform();
+
+  if (platform === "darwin") {
+    const plistPath = path.join(home, "Library/LaunchAgents/com.oryn.sync.plist");
+    try {
+      execSync(`launchctl unload "${plistPath}" 2>/dev/null`);
+      await fs.unlink(plistPath);
+      console.log(`[ok] Daemon stopped and removed`);
+    } catch {
+      console.log(`[ok] Daemon was not running`);
+    }
+  } else if (platform === "linux") {
+    try {
+      execSync("systemctl --user disable --now oryn-sync.timer 2>/dev/null");
+      console.log(`[ok] Daemon stopped and disabled`);
+    } catch {
+      console.log(`[ok] Daemon was not running`);
+    }
+  }
+}
+
 async function syncDatabase(config: Config) {
   const fs = await import("fs/promises");
   const { execSync } = await import("child_process");
@@ -548,6 +721,18 @@ async function syncDatabase(config: Config) {
 async function main() {
   const config = parseArgs();
   const today = new Date().toISOString().split("T")[0];
+
+  // Stop daemon
+  if (config.daemonStop) {
+    await stopDaemon();
+    return;
+  }
+
+  // Daemon mode - install persistent sync
+  if (config.daemon) {
+    await setupDaemon(config);
+    return;
+  }
 
   // DB sync mode
   if (config.dbSync) {

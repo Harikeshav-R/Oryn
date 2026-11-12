@@ -1,0 +1,37 @@
+{
+  "name": "@oryn/skills",
+  "version": "0.1.1",
+  "description": "Oryn skills for AI agents (Clawdbot, Claude Code, etc). Query your screen history, get daily digests, search memories.",
+  "type": "module",
+  "bin": {
+    "oryn-skills": "dist/index.js"
+  },
+  "scripts": {
+    "build": "bun build src/index.ts --outdir dist --target node",
+    "dev": "bun run src/index.ts",
+    "prepublishOnly": "bun run build"
+  },
+  "files": [
+    "dist",
+    "skills"
+  ],
+  "keywords": [
+    "oryn",
+    "ai-agent",
+    "clawdbot",
+    "skills",
+    "memory",
+    "screen-recording"
+  ],
+  "author": "Harikeshav Rameshkumar <louis@oryn.app>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Harikeshav-R/Oryn",
+    "directory": "packages/skills"
+  },
+  "devDependencies": {
+    "@types/bun": "latest",
+    "typescript": "^5.0.0"
+  }
+}

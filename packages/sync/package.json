@@ -1,6 +1,6 @@
 {
-  "name": "oryn-sync",
-  "version": "0.2.0",
+  "name": "@oryn/sync",
+  "version": "0.4.0",
   "description": "Sync Oryn activity to structured daily summaries. Extract todos, goals, decisions from your screen history.",
   "type": "module",
   "bin": {
