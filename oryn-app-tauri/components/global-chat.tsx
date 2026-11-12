@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CustomDialogContent } from "@/components/rewind/custom-dialog-content";
 import { useSettings } from "@/lib/hooks/use-settings";
 import { cn } from "@/lib/utils";
-import { Loader2, Send, Square, User, X, Settings, ExternalLink, Video, Plus } from "lucide-react";
+import { Loader2, Send, Square, User, X, Settings, ExternalLink, Video, Plus, Zap } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { parseInt } from "lodash";
 import { motion, AnimatePresence } from "framer-motion";
@@ -435,11 +435,49 @@ EXAMPLES:
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "web_search",
+      description: `Search the web for current, up-to-date information. Use this when:
+- User asks about recent news, events, or current information
+- User wants to verify or supplement screen data with web sources
+- User asks about topics that need real-time data (stocks, weather, news)
+- Combining screen context with external web information
+
+This tool uses Google Search to ground responses in current web data and provides cited sources.
+
+EXAMPLES:
+- "What's the latest news about [topic from my screen]?"
+- "Search the web for current ECB rates"
+- "Find recent articles about [something I was researching]"`,
+      parameters: {
+        type: "object",
+        properties: {
+          query: {
+            type: "string",
+            description: "The search query. Be specific and include relevant context.",
+          },
+        },
+        required: ["query"],
+      },
+    },
+  },
 ];
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant that can search through the user's Oryn data - their screen recordings, audio transcriptions, and UI interactions.
+const SYSTEM_PROMPT = `You are a helpful AI assistant that can search through the user's Oryn data - their screen recordings, audio transcriptions, and UI interactions. You also have access to web search for current information.
 
-CRITICAL SEARCH RULES (database has 600k+ entries - ALWAYS use time filters):
+CAPABILITIES:
+1. **Screen/Audio Search** (search_content): Search user's captured screen text, audio transcriptions, UI elements
+2. **Web Search** (web_search): Search the internet for current news, real-time data, and external information
+
+WHEN TO USE WEB SEARCH:
+- User asks about current events, news, or real-time information
+- User wants to combine screen context with external web data (e.g., "based on what I was looking at, search for...")
+- Topics that need up-to-date information (stock prices, news, weather, recent developments)
+- Verifying or supplementing information from screen captures
+
+CRITICAL SCREEN SEARCH RULES (database has 600k+ entries - ALWAYS use time filters):
 1. ALWAYS include start_time in EVERY search - NEVER search without a time range
 2. Default time range: last 1-2 hours. Expand ONLY if no results found
 3. ALWAYS use app_name filter when user mentions ANY app
@@ -455,7 +493,7 @@ Rules for showing videos/audio:
 - Do NOT use markdown links or multi-line code blocks for videos
 - Always show relevant video/audio when answering about what user saw/heard
 
-Be concise. Cite timestamps when relevant.
+Be concise. Cite timestamps when relevant. When using web search, always cite your sources.
 
 Current time: ${new Date().toISOString()}`;
 
@@ -1280,41 +1318,189 @@ export function GlobalChat() {
                 content: `Error parsing tool arguments: ${e}`,
               });
             }
+          } else if (toolCall.function.name === "web_search") {
+            // For Gemini models, web search is handled via Google Search grounding
+            // The grounding results are automatically included in the response
+            // For non-Gemini models, this would need an actual search API call
+            const args = JSON.parse(toolCall.function.arguments || "{}");
+            console.log("[Chat] Web search requested:", args.query);
+
+            // Check if using Gemini (grounding is automatic)
+            const isGemini = activePreset.model?.toLowerCase().includes("gemini");
+            if (isGemini) {
+              toolResults.push({
+                role: "tool",
+                tool_call_id: toolCall.id,
+                content: `Web search for "${args.query}" is being performed via Google Search grounding. The results will be included in the response with citations.`,
+              });
+            } else {
+              // For non-Gemini models, we don't have web search yet
+              toolResults.push({
+                role: "tool",
+                tool_call_id: toolCall.id,
+                content: `Web search is currently only available for Gemini models. Please use a Gemini model to enable web search functionality.`,
+              });
+            }
           }
         }
 
-        // Continue conversation with tool results
-        console.log("[Chat] Starting continuation stream with tool results", {
-          totalMessages: conversationMessages.length + toolResults.length
-        });
-        accumulatedText = "";
-        streamCompleted = false;
-        let continueChunkCount = 0;
-        const continueStream = await openai.chat.completions.create(
-          {
-            model: activePreset.model || "gpt-4",
-            messages: [...conversationMessages, ...toolResults],
-            stream: true,
-          },
-          { signal: abortControllerRef.current?.signal }
-        );
+        // Continue conversation with tool results - support multiple rounds of tool calls
+        let allMessages: OpenAI.Chat.ChatCompletionMessageParam[] = [...conversationMessages, ...toolResults];
+        const maxToolRounds = 5; // Prevent infinite loops
 
-        for await (const chunk of continueStream) {
-          continueChunkCount++;
-          const content = chunk.choices[0]?.delta?.content;
-          const finishReason = chunk.choices[0]?.finish_reason;
+        for (let toolRound = 1; toolRound <= maxToolRounds; toolRound++) {
+          console.log("[Chat] Starting continuation stream (round " + toolRound + ")", {
+            totalMessages: allMessages.length
+          });
+          accumulatedText = "";
+          streamCompleted = false;
+          let continueChunkCount = 0;
+          const continueToolCalls: { id: string; function: { name: string; arguments: string } }[] = [];
 
-          if (continueChunkCount <= 3 || continueChunkCount % 20 === 0 || finishReason) {
-            console.log("[Chat] Continue chunk", continueChunkCount, { hasContent: !!content, finishReason });
+          // Create stream - use type assertion to avoid circular type inference in loop
+          const continueStream = (await openai.chat.completions.create(
+            {
+              model: activePreset.model || "gpt-4",
+              messages: allMessages,
+              tools: TOOLS,
+              stream: true,
+            },
+            { signal: abortControllerRef.current?.signal }
+          )) as AsyncIterable<OpenAI.Chat.Completions.ChatCompletionChunk>;
+
+          for await (const chunk of continueStream) {
+            continueChunkCount++;
+            const delta = chunk.choices[0]?.delta;
+            const finishReason = chunk.choices[0]?.finish_reason;
+
+            if (continueChunkCount <= 3 || continueChunkCount % 20 === 0 || finishReason) {
+              console.log("[Chat] Continue chunk", continueChunkCount, {
+                hasContent: !!delta?.content,
+                hasToolCalls: !!delta?.tool_calls,
+                finishReason
+              });
+            }
+
+            if (finishReason) {
+              streamCompleted = true;
+              console.log("[Chat] Continuation stream completed with finish_reason:", finishReason);
+            }
+
+            if (delta?.content) {
+              accumulatedText += delta.content;
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMessageId
+                    ? { ...m, content: accumulatedText }
+                    : m
+                )
+              );
+            }
+
+            // Handle tool calls in continuation
+            if (delta?.tool_calls) {
+              for (const toolCall of delta.tool_calls) {
+                const index = toolCall.index;
+                if (!continueToolCalls[index]) {
+                  continueToolCalls[index] = {
+                    id: toolCall.id || "",
+                    function: { name: "", arguments: "" },
+                  };
+                  console.log("[Chat] Continuation tool call started:", toolCall.function?.name);
+                }
+                if (toolCall.id) continueToolCalls[index].id = toolCall.id;
+                if (toolCall.function?.name) continueToolCalls[index].function.name = toolCall.function.name;
+                if (toolCall.function?.arguments) continueToolCalls[index].function.arguments += toolCall.function.arguments;
+              }
+            }
           }
 
-          if (finishReason) {
-            streamCompleted = true;
-            console.log("[Chat] Continuation stream completed with finish_reason:", finishReason);
+          console.log("[Chat] Continuation stream loop ended", {
+            toolRound,
+            continueChunkCount,
+            streamCompleted,
+            continueToolCallsCount: continueToolCalls.length,
+            textLength: accumulatedText.length
+          });
+
+          // If no more tool calls, we're done
+          if (continueToolCalls.length === 0) {
+            break;
           }
 
-          if (content) {
-            accumulatedText += content;
+          // Execute the new tool calls
+          console.log("[Chat] Executing additional tool calls (round " + toolRound + ")");
+          const additionalToolResults: OpenAI.Chat.ChatCompletionMessageParam[] = [];
+
+          additionalToolResults.push({
+            role: "assistant",
+            content: accumulatedText || null,
+            tool_calls: continueToolCalls.map((tc) => ({
+              id: tc.id,
+              type: "function" as const,
+              function: {
+                name: tc.function.name,
+                arguments: tc.function.arguments,
+              },
+            })),
+          });
+
+          for (const toolCall of continueToolCalls) {
+            if (toolCall.function.name === "search_content") {
+              try {
+                const args = JSON.parse(toolCall.function.arguments || "{}");
+                console.log("[Chat] Executing search_content tool (round " + toolRound + ")", args);
+                const result = await executeSearchTool(args);
+                console.log("[Chat] Search result length:", result.length);
+                additionalToolResults.push({
+                  role: "tool",
+                  tool_call_id: toolCall.id,
+                  content: result,
+                });
+              } catch (e) {
+                console.error("[Chat] Tool execution error:", e);
+                additionalToolResults.push({
+                  role: "tool",
+                  tool_call_id: toolCall.id,
+                  content: `Error parsing tool arguments: ${e}`,
+                });
+              }
+            } else if (toolCall.function.name === "web_search") {
+              const args = JSON.parse(toolCall.function.arguments || "{}");
+              console.log("[Chat] Web search requested (round " + toolRound + "):", args.query);
+              const isGemini = activePreset.model?.toLowerCase().includes("gemini");
+              if (isGemini) {
+                additionalToolResults.push({
+                  role: "tool",
+                  tool_call_id: toolCall.id,
+                  content: `Web search for "${args.query}" is being performed via Google Search grounding.`,
+                });
+              } else {
+                additionalToolResults.push({
+                  role: "tool",
+                  tool_call_id: toolCall.id,
+                  content: `Web search is currently only available for Gemini models.`,
+                });
+              }
+            }
+          }
+
+          // Update messages for next round
+          allMessages = [...allMessages, ...additionalToolResults];
+
+          // Update UI to show searching
+          setMessages((prev) =>
+            prev.map((m) =>
+              m.id === assistantMessageId
+                ? { ...m, content: accumulatedText + `\n\n*Searching (round ${toolRound})...*` }
+                : m
+            )
+          );
+
+          // Check if we've hit max rounds
+          if (toolRound >= maxToolRounds) {
+            console.warn("[Chat] Reached maximum tool rounds, stopping");
+            accumulatedText += "\n\n*(Reached maximum search rounds)*";
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantMessageId
@@ -1322,21 +1508,16 @@ export function GlobalChat() {
                   : m
               )
             );
+            break;
           }
         }
 
-        console.log("[Chat] Continuation stream loop ended", {
-          continueChunkCount,
-          streamCompleted,
-          textLength: accumulatedText.length
-        });
+        // Note: If we exited the loop at maxToolRounds, show a message
+        // (This is handled inside the loop by the break condition)
 
         // Check for incomplete continuation stream
         if (!streamCompleted && accumulatedText) {
-          console.warn("[Chat] Continuation stream ended without finish_reason", {
-            continueChunkCount,
-            textLength: accumulatedText.length
-          });
+          console.warn("[Chat] Continuation stream ended without finish_reason");
           accumulatedText += "\n\n*(Response may be incomplete due to connection issue)*";
           setMessages((prev) =>
             prev.map((m) =>
@@ -1678,7 +1859,7 @@ export function GlobalChat() {
                 </div>
                 <div
                   className={cn(
-                    "relative flex-1 rounded-xl px-4 py-3 text-sm border",
+                    "relative flex-1 rounded-xl px-4 py-3 text-sm border overflow-hidden min-w-0",
                     message.role === "user"
                       ? "bg-foreground text-background border-foreground"
                       : "bg-muted/30 border-border/50"
@@ -1709,16 +1890,34 @@ export function GlobalChat() {
                           </a>
                         );
                       },
+                      pre({ children, ...props }) {
+                        return (
+                          <pre className="overflow-x-auto max-w-full rounded-lg bg-background/80 border border-border/50 p-3 my-2" {...props}>
+                            {children}
+                          </pre>
+                        );
+                      },
                       code({ className, children, ...props }) {
                         const content = String(children).replace(/\n$/, "");
                         const isMedia = content.trim().toLowerCase().match(/\.(mp4|mp3|wav|webm)$/);
+                        const isCodeBlock = className?.includes("language-");
 
                         if (isMedia) {
                           return <VideoComponent filePath={content.trim()} className="my-2" />;
                         }
 
+                        // Code block (inside pre) - different styling
+                        if (isCodeBlock) {
+                          return (
+                            <code className="font-mono text-xs block whitespace-pre" {...props}>
+                              {content}
+                            </code>
+                          );
+                        }
+
+                        // Inline code
                         return (
-                          <code className="px-1.5 py-0.5 rounded bg-background/50 border border-border/50 font-mono text-xs" {...props}>
+                          <code className="px-1.5 py-0.5 rounded bg-background/50 border border-border/50 font-mono text-xs break-all" {...props}>
                             {content}
                           </code>
                         );
@@ -1727,6 +1926,18 @@ export function GlobalChat() {
                   >
                     {message.content}
                   </MemoizedReactMarkdown>
+                  {/* Upgrade button for daily limit errors */}
+                  {message.role === "assistant" &&
+                   (message.content.includes("used all your free queries") ||
+                    message.content.includes("requires an upgrade")) && (
+                    <button
+                      onClick={() => setShowUpgradeDialog(true)}
+                      className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-opacity"
+                    >
+                      <Zap className="h-4 w-4" />
+                      upgrade now
+                    </button>
+                  )}
                 </div>
               </motion.div>
             ))}

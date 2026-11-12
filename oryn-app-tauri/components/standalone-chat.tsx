@@ -1,13 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { listen } from "@tauri-apps/api/event";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useSettings } from "@/lib/hooks/use-settings";
 import { cn } from "@/lib/utils";
-import { Loader2, Send, Square, User, Settings, ExternalLink, X } from "lucide-react";
+import { Loader2, Send, Square, User, Settings, ExternalLink, X, ImageIcon } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { PipeAIIcon, PipeAIIconLarge } from "@/components/pipe-ai-icon";
@@ -87,7 +87,20 @@ RULES:
   },
 ];
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant that can search through the user's Oryn data - their screen recordings, audio transcriptions, and UI interactions.
+// Helper to get timezone offset string (e.g., "+1" or "-5")
+function getTimezoneOffsetString(): string {
+  const offsetMinutes = new Date().getTimezoneOffset();
+  const offsetHours = -offsetMinutes / 60; // Negate because getTimezoneOffset returns opposite sign
+  return offsetHours >= 0 ? `+${offsetHours}` : `${offsetHours}`;
+}
+
+// Build system prompt dynamically to ensure current time is accurate
+function buildSystemPrompt(): string {
+  const now = new Date();
+  const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const offsetStr = getTimezoneOffsetString();
+
+  return `You are a helpful AI assistant that can search through the user's Oryn data - their screen recordings, audio transcriptions, and UI interactions.
 
 CRITICAL SEARCH RULES (database has 600k+ entries - ALWAYS use time filters):
 1. ALWAYS include start_time in EVERY search - NEVER search without a time range
@@ -99,9 +112,12 @@ Rules for showing videos/audio:
 - Show videos by putting .mp4 file paths in inline code blocks: \`/path/to/video.mp4\`
 - Use the exact, absolute file_path from search results
 
-Be concise. Cite timestamps when relevant.
+Be concise. Cite timestamps when relevant. Always display times in the user's local timezone.
 
-Current time: ${new Date().toISOString()}`;
+Current time: ${now.toISOString()}
+User's timezone: ${timezone} (UTC${offsetStr})
+User's local time: ${now.toLocaleString()}`;
+}
 
 interface SearchResult {
   type: "OCR" | "Audio" | "UI";
@@ -148,6 +164,100 @@ export function StandaloneChat() {
   const [upgradeResetsAt, setUpgradeResetsAt] = useState<string | undefined>();
   const [prefillContext, setPrefillContext] = useState<string | null>(null);
   const [prefillFrameId, setPrefillFrameId] = useState<number | null>(null);
+  const [pastedImage, setPastedImage] = useState<string | null>(null); // Base64 data URL
+  const [isDragging, setIsDragging] = useState(false);
+  const dragCounterRef = useRef(0);
+
+  // Process an image file to base64
+  const processImageFile = useCallback((file: File) => {
+    if (!file.type.startsWith("image/")) return;
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const base64 = event.target?.result as string;
+      setPastedImage(base64);
+    };
+    reader.readAsDataURL(file);
+  }, []);
+
+  // Handle drag events for image drop
+  const handleDragEnter = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current++;
+
+    // Check if dragging files that include images
+    const hasFiles = e.dataTransfer.types.includes("Files");
+    if (hasFiles) {
+      setIsDragging(true);
+    }
+  }, []);
+
+  const handleDragLeave = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current--;
+
+    if (dragCounterRef.current === 0) {
+      setIsDragging(false);
+    }
+  }, []);
+
+  const handleDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+  }, []);
+
+  const handleDrop = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    dragCounterRef.current = 0;
+    setIsDragging(false);
+
+    const files = e.dataTransfer.files;
+    if (files && files.length > 0) {
+      // Find first image file
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file.type.startsWith("image/")) {
+          processImageFile(file);
+          break;
+        }
+      }
+    }
+  }, [processImageFile]);
+
+  // Handle paste events to capture images
+  const handlePaste = useCallback((e: React.ClipboardEvent) => {
+    const items = e.clipboardData?.items;
+    const files = e.clipboardData?.files;
+
+    // Try items first (works in most browsers)
+    if (items) {
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (item.type.startsWith("image/")) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) {
+            processImageFile(file);
+          }
+          return;
+        }
+      }
+    }
+
+    // Fallback: try files array (some browsers put images here)
+    if (files && files.length > 0) {
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        if (file.type.startsWith("image/")) {
+          e.preventDefault();
+          processImageFile(file);
+          return;
+        }
+      }
+    }
+  }, [processImageFile]);
 
   // Listen for chat-prefill events from search modal
   useEffect(() => {
@@ -188,6 +298,59 @@ export function StandaloneChat() {
     () => [...STATIC_MENTION_SUGGESTIONS, ...appMentionSuggestions],
     [appMentionSuggestions]
   );
+
+  // Parse current input to extract active filters for chip display
+  const activeFilters = React.useMemo(() => {
+    if (!input.trim()) return { timeRanges: [], contentType: null, appName: null, speakerName: null };
+    const parsed = parseMentions(input, { appTagMap });
+    return {
+      timeRanges: parsed.timeRanges,
+      contentType: parsed.contentType,
+      appName: parsed.appName,
+      speakerName: parsed.speakerName,
+    };
+  }, [input, appTagMap]);
+
+  // Check if any filters are active
+  const hasActiveFilters = activeFilters.timeRanges.length > 0 ||
+    activeFilters.contentType ||
+    activeFilters.appName ||
+    activeFilters.speakerName;
+
+  // Remove a specific @mention from input
+  const removeFilter = (filterType: "time" | "content" | "app" | "speaker", label?: string) => {
+    let newInput = input;
+    if (filterType === "time" && label) {
+      // Remove time mentions like @today, @yesterday, @last-hour, etc.
+      const timePatterns: Record<string, RegExp> = {
+        "today": /@today\b/gi,
+        "yesterday": /@yesterday\b/gi,
+        "last week": /@last[- ]?week\b/gi,
+        "last hour": /@last[- ]?hour\b/gi,
+        "this morning": /@this[- ]?morning\b/gi,
+      };
+      const pattern = timePatterns[label];
+      if (pattern) newInput = newInput.replace(pattern, "").trim();
+    } else if (filterType === "content") {
+      newInput = newInput.replace(/@(audio|screen)\b/gi, "").trim();
+    } else if (filterType === "app" && activeFilters.appName) {
+      // Remove app mention - need to find the pattern
+      const appPattern = new RegExp(`@${activeFilters.appName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, "gi");
+      newInput = newInput.replace(appPattern, "").trim();
+      // Also try normalized versions
+      for (const [tag, name] of Object.entries(appTagMap)) {
+        if (name === activeFilters.appName) {
+          newInput = newInput.replace(new RegExp(`@${tag}\\b`, "gi"), "").trim();
+        }
+      }
+    } else if (filterType === "speaker" && activeFilters.speakerName) {
+      const speakerPattern = new RegExp(`@"?${activeFilters.speakerName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"?\\b`, "gi");
+      newInput = newInput.replace(speakerPattern, "").trim();
+    }
+    // Clean up extra spaces
+    newInput = newInput.replace(/\s+/g, " ").trim();
+    setInput(newInput);
+  };
 
   // Fetch speakers dynamically
   useEffect(() => {
@@ -473,7 +636,7 @@ export function StandaloneChat() {
     abortControllerRef.current = new AbortController();
 
     try {
-      let systemPrompt = SYSTEM_PROMPT;
+      let systemPrompt = buildSystemPrompt();
 
       const mentionContext: string[] = [];
 
@@ -528,16 +691,41 @@ export function StandaloneChat() {
         setPrefillFrameId(null);
       }
 
+      // Also include pasted image if present
+      let pastedImageBase64: string | null = null;
+      if (pastedImage) {
+        pastedImageBase64 = pastedImage;
+        // Clear after using
+        setPastedImage(null);
+      }
+
       const MAX_HISTORY = 10;
       const recentMessages = messages.slice(-MAX_HISTORY);
 
-      // Build user message - multimodal if we have an image
+      // Build user message - multimodal if we have image(s)
       let userMessageContent: OpenAI.Chat.ChatCompletionUserMessageParam["content"];
-      if (frameImageBase64) {
-        userMessageContent = [
+      const hasAnyImage = frameImageBase64 || pastedImageBase64;
+
+      if (hasAnyImage) {
+        const contentParts: OpenAI.Chat.ChatCompletionContentPart[] = [
           { type: "text" as const, text: processedMessage },
-          { type: "image_url" as const, image_url: { url: frameImageBase64, detail: "auto" as const } },
         ];
+
+        if (frameImageBase64) {
+          contentParts.push({
+            type: "image_url" as const,
+            image_url: { url: frameImageBase64, detail: "auto" as const }
+          });
+        }
+
+        if (pastedImageBase64) {
+          contentParts.push({
+            type: "image_url" as const,
+            image_url: { url: pastedImageBase64, detail: "auto" as const }
+          });
+        }
+
+        userMessageContent = contentParts;
       } else {
         userMessageContent = processedMessage;
       }
@@ -550,6 +738,17 @@ export function StandaloneChat() {
         })),
         { role: "user", content: userMessageContent },
       ];
+
+      // Debug: log if image is being sent
+      if (hasAnyImage) {
+        console.log("[Chat] Sending multimodal message with image(s):", {
+          hasFrameImage: !!frameImageBase64,
+          hasPastedImage: !!pastedImageBase64,
+          contentParts: Array.isArray(userMessageContent) ? userMessageContent.length : 1,
+          model: activePreset?.model,
+          provider: activePreset?.provider,
+        });
+      }
 
       setMessages((prev) => [
         ...prev,
@@ -1001,7 +1200,105 @@ export function StandaloneChat() {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="p-3">
+        {/* Active filters chips */}
+        {hasActiveFilters && (
+          <div className="px-3 py-2 border-b border-border/30 flex flex-wrap gap-1.5">
+            {activeFilters.timeRanges.map((range, idx) => (
+              <button
+                key={`time-${idx}`}
+                type="button"
+                onClick={() => removeFilter("time", range.label)}
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/20 rounded-full hover:bg-blue-500/20 transition-colors"
+              >
+                <span>🕐</span>
+                <span>{range.label}</span>
+                <X className="w-2.5 h-2.5 ml-0.5" />
+              </button>
+            ))}
+            {activeFilters.contentType && (
+              <button
+                type="button"
+                onClick={() => removeFilter("content")}
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 rounded-full hover:bg-purple-500/20 transition-colors"
+              >
+                <span>{activeFilters.contentType === "audio" ? "🎤" : "🖥️"}</span>
+                <span>{activeFilters.contentType}</span>
+                <X className="w-2.5 h-2.5 ml-0.5" />
+              </button>
+            )}
+            {activeFilters.appName && (
+              <button
+                type="button"
+                onClick={() => removeFilter("app")}
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium bg-green-500/10 text-green-600 dark:text-green-400 border border-green-500/20 rounded-full hover:bg-green-500/20 transition-colors"
+              >
+                <span>📱</span>
+                <span>{activeFilters.appName}</span>
+                <X className="w-2.5 h-2.5 ml-0.5" />
+              </button>
+            )}
+            {activeFilters.speakerName && (
+              <button
+                type="button"
+                onClick={() => removeFilter("speaker")}
+                className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium bg-orange-500/10 text-orange-600 dark:text-orange-400 border border-orange-500/20 rounded-full hover:bg-orange-500/20 transition-colors"
+              >
+                <span>👤</span>
+                <span>{activeFilters.speakerName}</span>
+                <X className="w-2.5 h-2.5 ml-0.5" />
+              </button>
+            )}
+          </div>
+        )}
+
+        <form
+          onSubmit={handleSubmit}
+          className="p-3 relative"
+          onPaste={handlePaste}
+          onDragEnter={handleDragEnter}
+          onDragLeave={handleDragLeave}
+          onDragOver={handleDragOver}
+          onDrop={handleDrop}
+        >
+          {/* Drop zone overlay */}
+          <AnimatePresence>
+            {isDragging && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                className="absolute inset-0 z-50 flex items-center justify-center bg-background/95 backdrop-blur-sm rounded-lg border-2 border-dashed border-primary m-1"
+              >
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  exit={{ scale: 0.9, opacity: 0 }}
+                  transition={{ duration: 0.15, delay: 0.05 }}
+                  className="flex flex-col items-center gap-3 p-6"
+                >
+                  <motion.div
+                    animate={{
+                      y: [0, -8, 0],
+                    }}
+                    transition={{
+                      duration: 1.5,
+                      repeat: Infinity,
+                      ease: "easeInOut",
+                    }}
+                    className="p-4 rounded-2xl bg-primary/10 border border-primary/20"
+                  >
+                    <ImageIcon className="w-8 h-8 text-primary" />
+                  </motion.div>
+                  <div className="text-center">
+                    <p className="font-semibold text-foreground">Drop your image here</p>
+                    <p className="text-xs text-muted-foreground mt-1">PNG, JPG, GIF, or WebP</p>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+
           <div className="flex gap-2">
             <div className="relative flex-1">
               <Input
@@ -1012,14 +1309,35 @@ export function StandaloneChat() {
                 placeholder={
                   disabledReason
                     ? disabledReason
-                    : "Ask about your screen... (type @ for filters)"
+                    : "Ask about your screen... (type @ for filters, paste images)"
                 }
                 disabled={isLoading || !canChat}
                 className={cn(
                   "flex-1 bg-background/50 border-border/50 focus:border-foreground/30 focus:ring-foreground/10 transition-colors",
-                  disabledReason && "border-destructive/50"
+                  disabledReason && "border-destructive/50",
+                  pastedImage && "pr-14" // Make room for image preview
                 )}
               />
+
+              {/* Pasted image preview inside input */}
+              {pastedImage && (
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1">
+                  <div className="relative group">
+                    <img
+                      src={pastedImage}
+                      alt="Pasted"
+                      className="h-7 w-7 object-cover rounded border border-border/50"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setPastedImage(null)}
+                      className="absolute -top-1.5 -right-1.5 w-4 h-4 bg-destructive text-destructive-foreground rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
+                    >
+                      <X className="w-2.5 h-2.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
 
               <AnimatePresence>
                 {showMentionDropdown && filteredMentions.length > 0 && (
