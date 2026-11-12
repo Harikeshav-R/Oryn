@@ -100,42 +100,29 @@ or [download the desktop app](https://oryn.app)
 - ~15gb storage/month
 - works offline
 
-## connect to ai agents
+## use with claude code
 
-give your ai agent (clawdbot, moltbot, etc.) access to your screen memory:
-
-```bash
-# one-liner: full setup with daily morning summaries
-bunx @oryn/agent --setup user@server --morning 08:00
-```
-
-this sets up:
-- permanent background sync (survives reboot)
-- oryn skills (recall, search, digest, context)
-- morning summary cron job
-
-your agent can now answer: "what was I working on yesterday?"
-
-### manual setup
+give claude code access to your screen history:
 
 ```bash
-# just sync data
-bunx @oryn/sync --daemon --remote user@server:~/.oryn/
-
-# just install skills
-bunx @oryn/skills install --remote user@server
-
-# query directly via sqlite
-sqlite3 ~/.oryn/db.sqlite "SELECT text FROM ocr_text WHERE text LIKE '%meeting%' LIMIT 10;"
+npx @oryn/claude-code
 ```
 
-### packages
+that's it. now ask claude:
+- "what was i working on yesterday?"
+- "find when i saw that error message"
+- "search my screen for mentions of API"
 
-| package | description |
-|---------|-------------|
-| [@oryn/agent](https://www.npmjs.com/package/@oryn/agent) | one-liner full setup |
-| [@oryn/sync](https://www.npmjs.com/package/@oryn/sync) | sync data to remote |
-| [@oryn/skills](https://www.npmjs.com/package/@oryn/skills) | install agent skills |
+### what it does
+
+1. checks oryn is running
+2. adds oryn-mcp to claude code config
+3. done - claude can now search your screen history
+
+### requirements
+
+- [oryn](https://oryn.app) running
+- [claude code cli](https://docs.anthropic.com/en/docs/claude-code) installed
 
 ---
 
