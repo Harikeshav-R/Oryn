@@ -5,6 +5,13 @@ description: "Automatically transcribe meetings with oryn. Local speech-to-text 
 icon: "microphone"
 ---
 
+<iframe
+  src="https://lottie.host/embed/7650e974-eaeb-4036-b2bc-5bd7a7c5356f/l76e9MBHBd.lottie"
+  width="100%"
+  height="150"
+  style={{border: "none", background: "transparent"}}
+/>
+
 oryn automatically transcribes all audio from your meetings, calls, and conversations. everything runs locally using Whisper for maximum privacy.
 
 ## how it works
@@ -62,15 +69,6 @@ const meetings = await pipe.queryOryn({
   contentType: "audio"
 });
 ```
-
-## using the meeting pipe
-
-for automatic meeting summaries:
-
-1. install the **meeting** pipe from [GitHub](https://github.com/Harikeshav-R/Oryn/tree/main/pipes/meeting)
-2. it automatically detects when meetings start
-3. generates summaries with action items
-4. can sync to Notion, Obsidian, or other tools
 
 ## transcription quality tips
 
@@ -178,4 +176,3 @@ curl -X POST http://localhost:3030/speakers/reassign \
 
 - [install oryn](/getting-started)
 - [CLI audio options](/cli-reference#audio-options)
-- [build a meeting notes plugin](/plugins)

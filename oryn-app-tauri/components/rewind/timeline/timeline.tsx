@@ -39,6 +39,14 @@ export function stringToColor(str: string): string {
 	return color;
 }
 
+// Get the app name from a frame, preferring devices with non-empty app names
+export function getFrameAppName(frame: StreamTimeSeriesResponse | undefined): string {
+	if (!frame?.devices?.length) return 'Unknown';
+	// Find first device with a non-empty app_name
+	const deviceWithApp = frame.devices.find(d => d.metadata?.app_name);
+	return deviceWithApp?.metadata?.app_name || 'Unknown';
+}
+
 export const TimelineSlider = ({
 	frames = [],
 	currentIndex,
@@ -200,7 +208,7 @@ export const TimelineSlider = ({
 		let currentGroup: StreamTimeSeriesResponse[] = [];
 
 		visibleFrames.forEach((frame) => {
-			const appName = frame?.devices?.[0]?.metadata?.app_name || 'Unknown';
+			const appName = getFrameAppName(frame);
 			if (appName !== currentApp) {
 				if (currentGroup.length > 0) {
 					groups.push({
@@ -366,7 +374,7 @@ export const TimelineSlider = ({
 	return (
 		<div className="relative w-full" dir="rtl">
 			<motion.div
-				className="absolute top-0 h-1 bg-blue-500/50"
+				className="absolute top-0 h-1 bg-foreground/30"
 				style={{ width: lineWidth }}
 			/>
 			{/* Zoom controls - floating on left side */}
@@ -522,9 +530,9 @@ export const TimelineSlider = ({
 											}}
 											onMouseLeave={() => setHoveredTimestamp(null)}
 										>
-											{/* Audio indicator - subtle dot at top of bar */}
+											{/* Audio indicator - visible line at top of bar */}
 											{hasAudio && (
-												<div className="absolute top-0.5 left-1/2 -translate-x-1/2 w-1 h-1 rounded-full bg-foreground/60" />
+												<div className="absolute top-0 left-0 right-0 h-1 bg-foreground/80 rounded-t" />
 											)}
 
 											{/* Time marker below frame */}
@@ -548,7 +556,7 @@ export const TimelineSlider = ({
 															alt=""
 														/>
 														<p className="font-medium text-popover-foreground">
-															{frame?.devices?.[0]?.metadata?.app_name || 'Unknown'}
+															{getFrameAppName(frame)}
 														</p>
 													</div>
 													<p className="text-muted-foreground">
@@ -580,7 +588,9 @@ export const TimelineSlider = ({
 						<span>current</span>
 					</span>
 					<span className="flex items-center gap-1">
-						<Mic className="w-3 h-3 text-muted-foreground" />
+						<div className="w-3 h-3 rounded bg-muted-foreground/50 relative">
+							<div className="absolute top-0 left-0 right-0 h-0.5 bg-foreground rounded-t" />
+						</div>
 						<span>has audio</span>
 					</span>
 					<span className="opacity-60">scroll to navigate • pinch to zoom</span>
