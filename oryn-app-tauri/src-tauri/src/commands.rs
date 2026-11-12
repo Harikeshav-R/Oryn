@@ -27,11 +27,26 @@ pub fn set_tray_health_icon(app_handle: tauri::AppHandle) {
 #[tauri::command]
 #[specta::specta]
 pub fn show_main_window(app_handle: &tauri::AppHandle, _overlay: bool) {
-   let _window = ShowRewindWindow::Main.show(app_handle).unwrap();
-   // Don't call set_focus() on macOS as it causes space switching
-   // The panel's order_front_regardless() already handles visibility
-   #[cfg(not(target_os = "macos"))]
-   _window.set_focus().unwrap();
+   info!("show_main_window called, attempting to show Main window");
+
+   // Close Settings window if open to avoid confusion (Main overlay is transparent
+   // and Settings would show through, making it look like Settings is being toggled)
+   let _ = ShowRewindWindow::Settings { page: None }.close(app_handle);
+
+   match ShowRewindWindow::Main.show(app_handle) {
+       Ok(window) => {
+           info!("ShowRewindWindow::Main.show succeeded, window label: {}", window.label());
+           // Don't call set_focus() on macOS as it causes space switching
+           // The panel's order_front_regardless() already handles visibility
+           #[cfg(not(target_os = "macos"))]
+           if let Err(e) = window.set_focus() {
+               error!("Failed to set focus on main window: {}", e);
+           }
+       }
+       Err(e) => {
+           error!("ShowRewindWindow::Main.show failed: {}", e);
+       }
+   }
 }
 
 #[tauri::command]
@@ -81,6 +96,9 @@ pub fn is_overlay_click_through(_app_handle: tauri::AppHandle) -> bool {
     false
 }
 
+#[cfg(target_os = "windows")]
+const DEFAULT_SHORTCUT: &str = "Alt+S";
+#[cfg(not(target_os = "windows"))]
 const DEFAULT_SHORTCUT: &str = "Super+Alt+S";
 
 #[tauri::command(rename_all = "snake_case")]

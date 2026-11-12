@@ -388,18 +388,14 @@ export class VertexAIProvider implements AIProvider {
 	}
 
 	/**
-	 * List available models - exact Vertex AI model IDs
+	 * List available models - Vertex AI doesn't have a public API for this
+	 * Users should check Model Garden: https://console.cloud.google.com/vertex-ai/model-garden
 	 */
 	async listModels(): Promise<{ id: string; name: string; provider: string }[]> {
-		return [
-			// Claude 4.5
-			{ id: 'claude-opus-4-5@20251101', name: 'Claude Opus 4.5', provider: 'vertex' },
-			{ id: 'claude-sonnet-4-5@20250929', name: 'Claude Sonnet 4.5', provider: 'vertex' },
-			{ id: 'claude-haiku-4-5@20251001', name: 'Claude Haiku 4.5', provider: 'vertex' },
-			// Claude 4
-			{ id: 'claude-opus-4@20250514', name: 'Claude Opus 4', provider: 'vertex' },
-			{ id: 'claude-sonnet-4@20250514', name: 'Claude Sonnet 4', provider: 'vertex' },
-		];
+		// Vertex AI doesn't expose an API to list Anthropic models
+		// Return empty - the app should let users input any model ID
+		// Invalid models will get a clear error from Vertex when used
+		return [];
 	}
 }
 
@@ -505,13 +501,29 @@ export async function proxyToVertex(
 	}
 }
 
-// Convert model ID format: claude-opus-4-5-20251101 -> claude-opus-4-5@20251101
+// Model aliases - map common names to Vertex AI format
+// Only used for simple aliases, not format conversion
+const MODEL_ALIASES: Record<string, string> = {
+	// Simple aliases without dates -> latest version
+	'claude-haiku': 'claude-haiku-4-5@20251001',
+	'claude-sonnet': 'claude-sonnet-4@20250514',
+	'claude-opus': 'claude-opus-4@20250514',
+};
+
+// Convert model ID format: claude-haiku-4-5-20251001 -> claude-haiku-4-5@20251001
 export function mapModelToVertex(model: string): string {
-	// Match pattern: model-name-YYYYMMDD and convert last - to @
+	// Check for simple aliases (no date)
+	const lowerModel = model.toLowerCase();
+	if (MODEL_ALIASES[lowerModel]) {
+		return MODEL_ALIASES[lowerModel];
+	}
+
+	// Convert date suffix: model-YYYYMMDD -> model@YYYYMMDD
 	const match = model.match(/^(.+)-(\d{8})$/);
 	if (match) {
 		return `${match[1]}@${match[2]}`;
 	}
+
 	return model;
 }
 
