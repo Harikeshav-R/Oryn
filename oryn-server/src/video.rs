@@ -1,5 +1,6 @@
 use chrono::Utc;
 use crossbeam::queue::ArrayQueue;
+use dashmap::DashMap;
 use image::ImageFormat::{self};
 use oryn_core::{find_ffmpeg_path, Language};
 use oryn_vision::monitor::get_monitor_by_id;
@@ -9,7 +10,7 @@ use oryn_vision::{
 use std::borrow::Cow;
 use std::path::PathBuf;
 use std::process::Stdio;
-use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::io::AsyncBufReadExt;
@@ -20,6 +21,81 @@ use tokio::sync::mpsc::channel;
 use tokio::time::sleep;
 use tracing::{debug, error, info, warn};
 
+/// Tracks which frames were successfully written to video and at what offset.
+/// This ensures DB insertion uses the correct video offset, even when frames are dropped.
+#[derive(Debug, Clone)]
+pub struct FrameWriteInfo {
+    /// Offset within the current video chunk (0-indexed)
+    pub offset: u64,
+    /// Path to the video file containing this frame
+    pub video_path: String,
+}
+
+/// Thread-safe tracker for frame writes. Shared between video encoding and DB insertion.
+#[derive(Debug)]
+pub struct FrameWriteTracker {
+    /// Maps frame_number -> FrameWriteInfo
+    writes: DashMap<u64, FrameWriteInfo>,
+    /// Counter for cleanup: frames older than this can be removed
+    oldest_relevant_frame: AtomicU64,
+}
+
+impl FrameWriteTracker {
+    pub fn new() -> Self {
+        Self {
+            writes: DashMap::new(),
+            oldest_relevant_frame: AtomicU64::new(0),
+        }
+    }
+
+    /// Record that a frame was written to video at the given offset.
+    pub fn record_write(&self, frame_number: u64, offset: u64, video_path: String) {
+        debug!(
+            "FrameWriteTracker: recorded frame {} at offset {} in {}",
+            frame_number, offset, video_path
+        );
+        self.writes.insert(
+            frame_number,
+            FrameWriteInfo { offset, video_path },
+        );
+    }
+
+    /// Get the video offset for a frame. Returns None if frame wasn't written to video.
+    pub fn get_offset(&self, frame_number: u64) -> Option<FrameWriteInfo> {
+        self.writes.get(&frame_number).map(|r| r.clone())
+    }
+
+    /// Check if a frame was written to video.
+    pub fn was_written(&self, frame_number: u64) -> bool {
+        self.writes.contains_key(&frame_number)
+    }
+
+    /// Clean up old entries to prevent memory bloat.
+    /// Removes all entries with frame_number < min_frame.
+    pub fn cleanup_before(&self, min_frame: u64) {
+        let old_min = self.oldest_relevant_frame.swap(min_frame, Ordering::SeqCst);
+        if min_frame > old_min {
+            self.writes.retain(|&k, _| k >= min_frame);
+            debug!(
+                "FrameWriteTracker: cleaned up frames before {}, remaining: {}",
+                min_frame,
+                self.writes.len()
+            );
+        }
+    }
+
+    /// Get the number of tracked frames (for debugging).
+    pub fn len(&self) -> usize {
+        self.writes.len()
+    }
+}
+
+impl Default for FrameWriteTracker {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 pub(crate) const MAX_FPS: f64 = 30.0; // Adjust based on your needs
 const MAX_QUEUE_SIZE: usize = 30; // Increased from 10 for more buffer room
 
@@ -27,6 +103,9 @@ pub struct VideoCapture {
     #[allow(unused)]
     video_frame_queue: Arc<ArrayQueue<Arc<CaptureResult>>>,
     pub ocr_frame_queue: Arc<ArrayQueue<Arc<CaptureResult>>>,
+    /// Tracks which frames were written to video and at what offset.
+    /// Used by DB insertion to ensure correct offset mapping.
+    pub frame_write_tracker: Arc<FrameWriteTracker>,
     // Add handles to tasks so we can monitor their status
     capture_thread_handle: tokio::task::JoinHandle<()>,
     queue_thread_handle: tokio::task::JoinHandle<()>,
@@ -59,6 +138,7 @@ impl VideoCapture {
         let interval = Duration::from_secs_f64(1.0 / fps);
         let video_frame_queue = Arc::new(ArrayQueue::new(MAX_QUEUE_SIZE));
         let ocr_frame_queue = Arc::new(ArrayQueue::new(MAX_QUEUE_SIZE));
+        let frame_write_tracker = Arc::new(FrameWriteTracker::new());
         let new_chunk_callback = Arc::new(new_chunk_callback);
         let new_chunk_callback_clone = Arc::clone(&new_chunk_callback);
         let monitor_available = Arc::new(AtomicBool::new(true));
@@ -229,6 +309,7 @@ impl VideoCapture {
         });
 
         let video_frame_queue_clone = video_frame_queue.clone();
+        let frame_write_tracker_clone = frame_write_tracker.clone();
 
         let output_path = output_path.to_string();
         let video_thread = tokio::spawn(async move {
@@ -243,6 +324,7 @@ impl VideoCapture {
                 new_chunk_callback_clone,
                 monitor_id,
                 video_chunk_duration,
+                &frame_write_tracker_clone,
             )
             .await
             {
@@ -292,6 +374,7 @@ impl VideoCapture {
         VideoCapture {
             video_frame_queue,
             ocr_frame_queue,
+            frame_write_tracker,
             capture_thread_handle: capture_thread,
             queue_thread_handle: queue_thread,
             video_thread_handle: video_thread,
@@ -415,6 +498,7 @@ async fn save_frames_as_video(
     new_chunk_callback: Arc<dyn Fn(&str) + Send + Sync>,
     monitor_id: u32,
     video_chunk_duration: Duration,
+    frame_write_tracker: &Arc<FrameWriteTracker>,
 ) -> Result<(), anyhow::Error> {
     info!(
         "Starting save_frames_as_video function for monitor {}",
@@ -424,6 +508,7 @@ async fn save_frames_as_video(
     let mut frame_count = 0;
     let mut current_ffmpeg: Option<Child> = None;
     let mut current_stdin: Option<ChildStdin> = None;
+    let mut current_video_path: Option<String> = None;
 
     // Track health metrics
     let start_time = std::time::Instant::now();
@@ -449,6 +534,12 @@ async fn save_frames_as_video(
             let buffer = encode_frame(&first_frame);
             debug!("Got first frame for new chunk for monitor {}", monitor_id);
 
+            // Clean up old tracker entries to prevent memory bloat
+            // Keep entries from the last ~1000 frames (enough buffer for DB to catch up)
+            if first_frame.frame_number > 1000 {
+                frame_write_tracker.cleanup_before(first_frame.frame_number - 1000);
+            }
+
             let output_file = create_output_file(output_path, monitor_id);
             info!(
                 "Starting new video chunk: {} for monitor {}",
@@ -468,6 +559,14 @@ async fn save_frames_as_video(
                         );
                         continue;
                     }
+
+                    // Record first frame write in tracker (offset 0)
+                    frame_write_tracker.record_write(
+                        first_frame.frame_number,
+                        0, // First frame is at offset 0
+                        output_file.clone(),
+                    );
+
                     frame_count += 1;
                     frames_total += 1;
 
@@ -477,6 +576,7 @@ async fn save_frames_as_video(
 
                     current_ffmpeg = Some(child);
                     current_stdin = Some(stdin);
+                    current_video_path = Some(output_file.clone());
                     info!(
                         "New FFmpeg process started for file: {} (monitor {})",
                         output_file, monitor_id
@@ -511,14 +611,18 @@ async fn save_frames_as_video(
             "Processing frames for monitor {}, current count: {}/{}",
             monitor_id, frame_count, frames_per_video
         );
-        process_frames(
-            frame_queue,
-            &mut current_stdin,
-            &mut frame_count,
-            frames_per_video,
-            fps,
-        )
-        .await;
+        if let Some(ref video_path) = current_video_path {
+            process_frames(
+                frame_queue,
+                &mut current_stdin,
+                &mut frame_count,
+                frames_per_video,
+                fps,
+                frame_write_tracker,
+                video_path,
+            )
+            .await;
+        }
 
         // Update total frame count
         frames_total = frames_total.max(frame_count);
@@ -577,18 +681,33 @@ async fn process_frames(
     frame_count: &mut usize,
     frames_per_video: usize,
     fps: f64,
+    frame_write_tracker: &Arc<FrameWriteTracker>,
+    video_path: &str,
 ) {
     let write_timeout = Duration::from_secs_f64(1.0 / fps);
     while *frame_count < frames_per_video {
         if let Some(frame) = frame_queue.pop() {
+            let frame_number = frame.frame_number;
             let buffer = encode_frame(&frame);
             if let Some(stdin) = current_stdin.as_mut() {
                 if let Err(e) = write_frame_with_retry(stdin, &buffer).await {
                     error!("Failed to write frame to ffmpeg after max retries: {}", e);
                     break;
                 }
+
+                // Record this frame write in the tracker
+                // frame_count is 0-indexed offset within this video chunk
+                frame_write_tracker.record_write(
+                    frame_number,
+                    *frame_count as u64,
+                    video_path.to_string(),
+                );
+
                 *frame_count += 1;
-                debug!("Wrote frame {} to FFmpeg", frame_count);
+                debug!(
+                    "Wrote frame {} (frame_number={}) to FFmpeg at offset {}",
+                    frame_count, frame_number, *frame_count - 1
+                );
 
                 flush_ffmpeg_input(stdin, *frame_count, fps).await;
             }

@@ -1,15 +1,9 @@
-## New Features
-- Redesigned shortcut reminder with brand-aligned styling (black/white, sharp corners)
-- Shortcut reminder now shows both shortcuts: timeline overlay (⌘⌥S) and AI chat (⌘⌥L)
-- AI chat shortcut is now configurable in settings
+## Bug Fixes
+- Fixed search results showing wrong images: OCR text now correctly matches video frames even under heavy load
+- Fixed timeline audio duplication: audio entries no longer repeat for each text region on screen
 
 ## Improvements
-- AI chat window now appears above fullscreen apps on macOS
-- AI chat window is now draggable via header bar
-- Search input automatically focuses when opening search
+- FrameWriteTracker: New architecture ensures video frame offsets stay synchronized with database entries
+- Better frame dropping behavior: frames dropped from video queue are now properly skipped in database
 
-## Bug Fixes
-- Fixed timeline day navigation arrows not working (race condition in date sync)
-- Fixed error handling in frame date checking that could cause navigation issues
-
-#### **Full Changelog:** [bb0f001c..02dd997b](https://github.com/Harikeshav-R/Oryn/compare/bb0f001c..02dd997b)
+#### **Full Changelog:** [7060274d..HEAD](https://github.com/Harikeshav-R/Oryn/compare/7060274d..HEAD)

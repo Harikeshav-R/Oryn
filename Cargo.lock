@@ -6500,7 +6500,7 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.3"
+version = "0.3.5"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -6553,7 +6553,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.3"
+version = "0.3.5"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -6596,7 +6596,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.3"
+version = "0.3.5"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6620,7 +6620,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.3"
+version = "0.3.5"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6638,7 +6638,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-integrations"
-version = "0.3.3"
+version = "0.3.5"
 dependencies = [
  "anyhow",
  "image",
@@ -6653,7 +6653,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-server"
-version = "0.3.3"
+version = "0.3.5"
 dependencies = [
  "anyhow",
  "axum",
@@ -6669,6 +6669,7 @@ dependencies = [
  "console-subscriber",
  "criterion",
  "crossbeam",
+ "dashmap",
  "dirs",
  "env_logger 0.10.2",
  "fastrand",
@@ -6716,7 +6717,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vision"
-version = "0.3.3"
+version = "0.3.5"
 dependencies = [
  "accessibility-sys",
  "anyhow",

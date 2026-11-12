@@ -31,6 +31,7 @@ interface TimelineControlsProps {
 	currentDate: Date;
 	onDateChange: (date: Date) => Promise<any>;
 	onJumpToday: () => void;
+	onSearchClick?: () => void;
 	className?: string;
 }
 
@@ -39,6 +40,7 @@ export function TimelineControls({
 	currentDate,
 	onDateChange,
 	onJumpToday,
+	onSearchClick,
 	className,
 }: TimelineControlsProps) {
 	const { isMac } = usePlatform();
@@ -96,9 +98,9 @@ export function TimelineControls({
 
 					<Popover open={calendarOpen} onOpenChange={setCalendarOpen}>
 						<PopoverTrigger asChild>
-							<Button
-								variant="ghost"
-								className="px-3 h-8 text-sm font-mono text-foreground min-w-[100px] text-center hover:bg-foreground hover:text-background transition-colors duration-150"
+							<button
+								type="button"
+								className="px-3 h-8 text-sm font-mono text-foreground min-w-[100px] text-center hover:bg-foreground hover:text-background transition-colors duration-150 flex items-center justify-center"
 							>
 								<AnimatePresence mode="wait">
 									<motion.div
@@ -118,9 +120,18 @@ export function TimelineControls({
 										{format(currentDate, "d MMM yyyy")}
 									</motion.div>
 								</AnimatePresence>
-							</Button>
+							</button>
 						</PopoverTrigger>
-						<PopoverContent className="w-auto p-0" align="center">
+						<PopoverContent
+						className="w-auto p-0 z-[200]"
+						align="center"
+						sideOffset={8}
+					>
+						<div
+							onClick={(e) => e.stopPropagation()}
+							onMouseDown={(e) => e.stopPropagation()}
+							onPointerDown={(e) => e.stopPropagation()}
+						>
 							<Calendar
 								mode="single"
 								selected={currentDate}
@@ -136,7 +147,8 @@ export function TimelineControls({
 								}
 								initialFocus
 							/>
-						</PopoverContent>
+						</div>
+					</PopoverContent>
 					</Popover>
 
 					<Button
@@ -160,10 +172,14 @@ export function TimelineControls({
 					</Button>
 				</div>
 
-				<div className="flex items-center h-10 gap-1.5 bg-background border border-border px-4 font-mono">
+				<button
+					type="button"
+					onClick={onSearchClick}
+					className="flex items-center h-10 gap-1.5 bg-background border border-border px-4 font-mono hover:bg-foreground hover:text-background transition-colors duration-150 cursor-pointer"
+				>
 					<span className="text-xs text-muted-foreground">{isMac ? "⌘K" : "Ctrl+K"}</span>
 					<span className="text-xs text-foreground">search</span>
-				</div>
+				</button>
 			</div>
 
 			

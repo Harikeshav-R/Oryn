@@ -1431,7 +1431,7 @@ export function GlobalChat() {
               <PipeAIIcon size={14} animated={false} />
             </div>
             <span className="font-mono text-[10px] uppercase tracking-wider">
-              {formatShortcutDisplay(settings.showChatShortcut || "", isMac)}
+              {formatShortcutDisplay(settings.showChatShortcut || (isMac ? DEFAULT_CHAT_SHORTCUT_MAC : DEFAULT_CHAT_SHORTCUT_OTHER), isMac)}
             </span>
           </button>
         </motion.div>
@@ -1449,11 +1449,10 @@ export function GlobalChat() {
             "relative flex items-center gap-3 px-4 py-3 pr-12 border-b border-border/50 bg-gradient-to-r from-background to-muted/30",
             isMac && "pl-[72px]"
           )}>
-            {/* Geometric corner accent */}
-            <div className={cn(
-              "absolute top-0 left-0 w-8 h-8 border-l-2 border-t-2 border-foreground/10 rounded-tl-lg",
-              isMac && "left-[60px]"
-            )} />
+            {/* Geometric corner accent - hidden on macOS where traffic lights are */}
+            {!isMac && (
+              <div className="absolute top-0 left-0 w-8 h-8 border-l-2 border-t-2 border-foreground/10 rounded-tl-lg" />
+            )}
 
             <div className="relative z-10 p-1.5 rounded-lg bg-foreground/5 border border-border/50">
               <PipeAIIcon size={18} animated={false} className="text-foreground" />
@@ -1463,7 +1462,7 @@ export function GlobalChat() {
               <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">Screen Activity Assistant</p>
             </div>
             <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono text-muted-foreground bg-muted/50 border border-border/50 rounded">
-              {formatShortcutDisplay(settings.showChatShortcut || "", isMac)}
+              {formatShortcutDisplay(settings.showChatShortcut || (isMac ? DEFAULT_CHAT_SHORTCUT_MAC : DEFAULT_CHAT_SHORTCUT_OTHER), isMac)}
             </kbd>
           </div>
 
