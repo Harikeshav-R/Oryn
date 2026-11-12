@@ -1,5 +1,5 @@
 use crate::{get_data_dir, window_api::ShowRewindWindow, store::OnboardingStore};
-use tauri::Manager;
+use tauri::{Manager, Emitter};
 use tracing::{error, info};
 
 
@@ -305,7 +305,19 @@ pub async fn close_window(
     app_handle: tauri::AppHandle,
     window: ShowRewindWindow,
 ) -> Result<(), String> {
+    // Emit window-hidden event so React components can clean up
+    let _ = app_handle.emit("window-hidden", ());
     window.close(&app_handle).map_err(|e| e.to_string())?;
+    Ok(())
+}
+
+// Permission recovery command
+#[tauri::command]
+#[specta::specta]
+pub async fn show_permission_recovery_window(app_handle: tauri::AppHandle) -> Result<(), String> {
+    ShowRewindWindow::PermissionRecovery
+        .show(&app_handle)
+        .map_err(|e| e.to_string())?;
     Ok(())
 }
 

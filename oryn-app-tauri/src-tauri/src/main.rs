@@ -48,6 +48,8 @@ mod updates;
 mod window_api;
 #[cfg(target_os = "windows")]
 mod windows_overlay;
+#[cfg(target_os = "macos")]
+mod space_monitor;
 
 pub use server::*;
 
@@ -88,6 +90,7 @@ struct ShortcutConfig {
     stop: String,
     start_audio: String,
     stop_audio: String,
+    show_chat: String,
     disabled: Vec<String>,
 }
 
@@ -106,6 +109,8 @@ impl ShortcutConfig {
                 .start_audio_shortcut,
             stop_audio: store
                 .stop_audio_shortcut,
+            show_chat: store
+                .show_chat_shortcut,
             disabled: store
                 .disabled_shortcuts,
         })
@@ -152,13 +157,15 @@ async fn update_global_shortcuts(
     stop_audio_shortcut: String,
     _profile_shortcuts: HashMap<String, String>, // Keep for API compatibility but ignore
 ) -> Result<(), String> {
+    let store_config = ShortcutConfig::from_store(&app).await?;
     let config = ShortcutConfig {
         show: show_shortcut,
         start: start_shortcut,
         stop: stop_shortcut,
         start_audio: start_audio_shortcut,
         stop_audio: stop_audio_shortcut,
-        disabled: ShortcutConfig::from_store(&app).await?.disabled,
+        show_chat: store_config.show_chat,
+        disabled: store_config.disabled,
     };
     apply_shortcuts(&app, &config).await
 }
@@ -276,6 +283,25 @@ async fn apply_shortcuts(app: &AppHandle, config: &ShortcutConfig) -> Result<(),
             store.save().unwrap();
             let _ = app.emit("shortcut-stop-audio", ());
             info!("stop audio shortcut triggered");
+        },
+    )
+    .await?;
+
+    // Register show chat shortcut (global - toggles standalone AI chat window)
+    register_shortcut(
+        app,
+        &config.show_chat,
+        config.is_disabled("show_chat"),
+        |app| {
+            info!("show chat shortcut triggered");
+            // Toggle the chat window - close if visible, show if not
+            if let Some(window) = app.get_webview_window("chat") {
+                if window.is_visible().unwrap_or(false) {
+                    let _ = window.close();
+                    return;
+                }
+            }
+            let _ = ShowRewindWindow::Chat.show(app);
         },
     )
     .await?;
@@ -779,6 +805,8 @@ async fn main() {
             permissions::do_permissions_check,
             permissions::check_microphone_permission,
             permissions::check_accessibility_permission_cmd,
+            permissions::reset_and_request_permission,
+            permissions::get_missing_permissions,
             set_tray_unhealth_icon,
             set_tray_health_icon,
             commands::update_show_oryn_shortcut,
@@ -787,6 +815,8 @@ async fn main() {
             commands::show_window,
             commands::close_window,
             commands::set_window_size,
+            // Permission recovery commands
+            commands::show_permission_recovery_window,
             // Onboarding commands
             commands::get_onboarding_status,
             commands::complete_onboarding,
@@ -855,6 +885,9 @@ async fn main() {
                         let _ = ShowRewindWindow::Settings { page: None }.show(app_handle);
                     }
                 });
+
+                // Set up Space change listener to hide overlay when switching Spaces
+                space_monitor::setup_space_listener(app.handle().clone());
             }
 
             // Logging setup
@@ -1056,6 +1089,12 @@ async fn main() {
                 if let Err(e) = start_health_check(app_handle_clone).await {
                     error!("Failed to start health check service: {}", e);
                 }
+            });
+
+            // Start permission monitor (polls permissions and emits events when lost)
+            let app_handle_clone = app_handle.clone();
+            tauri::async_runtime::spawn(async move {
+                permissions::start_permission_monitor(app_handle_clone).await;
             });
 
             #[cfg(target_os = "macos")]

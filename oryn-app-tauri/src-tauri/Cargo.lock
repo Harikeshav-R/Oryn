@@ -5629,12 +5629,13 @@ checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
 
 [[package]]
 name = "oryn-app"
-version = "2.0.96"
+version = "2.0.102"
 dependencies = [
  "anyhow",
  "async-stream",
  "axum",
  "base64 0.22.1",
+ "block",
  "chrono",
  "cocoa 0.26.0",
  "core-foundation 0.10.0",

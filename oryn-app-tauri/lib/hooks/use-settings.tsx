@@ -52,10 +52,13 @@ export type AIPreset = {
 	  }
 );
 
+export type UpdateChannel = "stable" | "beta";
+
 // Extend SettingsStore with deviceId (for AI free tier tracking)
 // This is added here until the Rust types are regenerated
 export type Settings = SettingsStore & {
 	deviceId?: string;
+	updateChannel?: UpdateChannel;
 }
 
 export const DEFAULT_PROMPT = `Rules:
@@ -143,6 +146,7 @@ let DEFAULT_SETTINGS: Settings = {
 				port: 11434,
 			},
 			enableBeta: false,
+		updateChannel: "stable",
 			isFirstTimeUser: true,
 			autoStartEnabled: true,
 			enableFrameCache: true,
@@ -170,6 +174,7 @@ let DEFAULT_SETTINGS: Settings = {
 			stopRecordingShortcut: "Super+Alt+X",
 			startAudioShortcut: "",
 			stopAudioShortcut: "",
+			showChatShortcut: "Super+Alt+L",
 			enableRealtimeAudioTranscription: false,
 			realtimeAudioTranscriptionEngine: "deepgram",
 			disableVision: false,
@@ -187,6 +192,7 @@ export function createDefaultSettingsObject(): Settings {
 		DEFAULT_SETTINGS.ocrEngine = p === "macos" ? "apple-native" : p === "windows" ? "windows-native" : "tesseract";
 		DEFAULT_SETTINGS.fps = p === "macos" ? 0.5 : 1;
 		DEFAULT_SETTINGS.showOrynShortcut = p === "windows" ? "Alt+S" : "Super+Alt+S";
+		DEFAULT_SETTINGS.showChatShortcut = p === "windows" ? "Alt+L" : "Super+Alt+L";
 
 		return DEFAULT_SETTINGS;
 	} catch (e) {
