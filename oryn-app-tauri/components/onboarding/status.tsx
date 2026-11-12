@@ -51,6 +51,7 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
   const [isStuck, setIsStuck] = useState(false);
   const [isSendingLogs, setIsSendingLogs] = useState(false);
   const [logsSent, setLogsSent] = useState(false);
+  const [showContinueAnyway, setShowContinueAnyway] = useState(false);
   const { isMac: isMacOS } = usePlatform();
   const { settings, updateSettings } = useSettings();
   const hasStartedRef = useRef(false);
@@ -166,11 +167,14 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
       // Don't check if already starting or recording
       if (hasStartedRef.current) return;
 
+      // Non-macOS: skip permission check
       if (!isMacOS) {
         setSetupState("ready");
         return;
       }
 
+
+      // PRODUCTION: Do normal permission check
       try {
         const perms = await commands.doPermissionsCheck(true);
         setPermissions(perms);
@@ -201,6 +205,18 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
     if (setupState === "ready" && !hasStartedRef.current) {
       hasStartedRef.current = true;
       handleStartRecording();
+    }
+  }, [setupState]);
+
+  // Show "continue anyway" button after 5 seconds on permission screen
+  const continueAnywayTimerStarted = useRef(false);
+  useEffect(() => {
+    if (setupState === "needs-permissions" && !continueAnywayTimerStarted.current) {
+      continueAnywayTimerStarted.current = true;
+      const timer = setTimeout(() => {
+        setShowContinueAnyway(true);
+      }, 5000);
+      return () => clearTimeout(timer);
     }
   }, [setupState]);
 
@@ -256,26 +272,26 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
   };
 
   const requestPermission = async (type: "screen" | "audio") => {
-    // Check if permission is already granted - don't show any popup
-    const permStatus = type === "screen"
-      ? permissions?.screenRecording
-      : permissions?.microphone;
-    const isGranted = permStatus === "granted" || permStatus === "notNeeded";
-
-    if (isGranted) {
-      return; // Already have permission, do nothing
-    }
-
     try {
-      // Just open System Settings - let user toggle there
-      // Don't call commands.requestPermission() as it triggers annoying native popup
+      // Always do a fresh permission check before triggering dialog
+      const freshPerms = await commands.doPermissionsCheck(false);
+      const permStatus = type === "screen"
+        ? freshPerms.screenRecording
+        : freshPerms.microphone;
+      const isGranted = permStatus === "granted" || permStatus === "notNeeded";
+
+      if (isGranted) {
+        return; // Already have permission, do nothing
+      }
+
+      // Trigger native permission dialog
       if (type === "screen") {
-        await commands.openPermissionSettings("screenRecording");
+        await commands.requestPermission("screenRecording");
       } else {
-        await commands.openPermissionSettings("microphone");
+        await commands.requestPermission("microphone");
       }
     } catch (error) {
-      console.error("Failed to open permission settings:", error);
+      console.error("Failed to request permission:", error);
     }
   };
 
@@ -346,6 +362,34 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
           <p className="font-mono text-xs text-muted-foreground text-center">
             toggle permissions in system settings, then return here
           </p>
+
+          <div className="flex flex-col items-center space-y-3 mt-4">
+            <button
+              onClick={() => {
+                posthog.capture("onboarding_permission_help_clicked");
+              }}
+              className="font-mono text-xs text-muted-foreground hover:text-foreground underline"
+              title="If permissions don't work: Open System Settings → Privacy & Security → Screen Recording, select oryn, click minus (-) to remove it, then add it again with plus (+)"
+            >
+              permission not working?
+            </button>
+            <p className="font-mono text-[10px] text-muted-foreground/70 text-center max-w-xs">
+              try removing oryn from the permission list (click −) and adding it again (click +)
+            </p>
+
+            {showContinueAnyway && (
+              <button
+                onClick={() => {
+                  posthog.capture("onboarding_permission_skipped");
+                  hasStartedRef.current = true;
+                  setSetupState("ready");
+                }}
+                className="font-mono text-xs text-muted-foreground hover:text-foreground"
+              >
+                continue anyway →
+              </button>
+            )}
+          </div>
         </motion.div>
       )}
 
@@ -488,7 +532,7 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
           animate={{ opacity: 1 }}
         >
           <div className="w-6 h-6 border border-foreground border-t-transparent animate-spin" />
-          <p className="font-mono text-sm text-muted-foreground">preparing...</p>
+          <p className="font-mono text-sm text-muted-foreground">starting oryn...</p>
 
           {isStuck && (
             <motion.div

@@ -2296,11 +2296,8 @@ impl DatabaseManager {
         // Create an indexed subquery for FTS matching
         let search_condition = if !query.is_empty() {
             let fts_match = if fuzzy_match {
-                query
-                    .split_whitespace()
-                    .map(|word| format!("{}*", word))
-                    .collect::<Vec<_>>()
-                    .join(" OR ")
+                // Use intelligent query expansion for compound words
+                crate::text_normalizer::expand_search_query(query)
             } else {
                 query.to_string()
             };

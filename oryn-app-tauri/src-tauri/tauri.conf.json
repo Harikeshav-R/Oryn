@@ -36,7 +36,11 @@
     ],
     "resources": [
       "assets/*"
-    ]
+    ],
+    "macOS": {
+      "signingIdentity": "Apple Development: Harikeshav Rameshkumar (NJ372MT773)",
+      "entitlements": null
+    }
   },
   "plugins": {
     "updater": {

@@ -11,6 +11,7 @@
     "predev": "bun scripts/pre_build.js",
     "prebuild": "bun scripts/pre_build.js",
     "tauri": "tauri",
+    "tauri:build": "scripts/build_macos.sh",
     "clean": "rm -rf out && cargo clean && rm -rf src-tauri/{oryn-*,tesseract-*,ffmpeg*,bun*,ollama*,ui_monitor*} node_modules"
   },
   "dependencies": {
