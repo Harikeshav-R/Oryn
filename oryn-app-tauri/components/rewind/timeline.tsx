@@ -7,7 +7,7 @@ import { AudioTranscript } from "@/components/rewind/timeline/audio-transcript";
 import { TimelineProvider } from "@/lib/hooks/use-timeline-selection";
 import { throttle } from "lodash";
 import { TimelineControls } from "@/components/rewind/timeline/timeline-controls";
-import { addDays, isAfter, isSameDay, subDays } from "date-fns";
+import { addDays, endOfDay, isAfter, isSameDay, startOfDay, subDays } from "date-fns";
 import { getStartDate } from "@/lib/actions/get-start-date";
 import { useTimelineData } from "@/lib/hooks/use-timeline-data";
 import { useCurrentFrame } from "@/lib/hooks/use-current-frame";
@@ -79,6 +79,12 @@ export default function Timeline() {
 	// Flag to prevent frame-date sync from fighting with intentional navigation
 	const isNavigatingRef = useRef(false);
 
+	// Pending navigation target from search - will jump when frames load
+	const pendingNavigationRef = useRef<Date | null>(null);
+
+	// Seeking state for UX feedback when navigating from search
+	const [seekingTimestamp, setSeekingTimestamp] = useState<string | null>(null);
+
 	// Re-show audio transcript when navigating timeline
 	useEffect(() => {
 		setShowAudioTranscript(true);
@@ -126,6 +132,62 @@ export default function Timeline() {
 		};
 	}, [onWindowFocus]);
 
+	// Hide timeline when mouse moves to a different screen
+	useEffect(() => {
+		let initialScreenBounds: { x: number; y: number; width: number; height: number } | null = null;
+		let checkInterval: ReturnType<typeof setInterval> | null = null;
+
+		const initScreenBounds = async () => {
+			try {
+				const { currentMonitor, cursorPosition } = await import("@tauri-apps/api/window");
+				const { getCurrentWindow } = await import("@tauri-apps/api/window");
+
+				const window = getCurrentWindow();
+				const monitor = await currentMonitor();
+
+				if (monitor) {
+					initialScreenBounds = {
+						x: monitor.position.x,
+						y: monitor.position.y,
+						width: monitor.size.width,
+						height: monitor.size.height,
+					};
+
+					// Check cursor position periodically
+					checkInterval = setInterval(async () => {
+						if (!initialScreenBounds) return;
+
+						try {
+							const cursor = await cursorPosition();
+							const isOutside =
+								cursor.x < initialScreenBounds.x ||
+								cursor.x >= initialScreenBounds.x + initialScreenBounds.width ||
+								cursor.y < initialScreenBounds.y ||
+								cursor.y >= initialScreenBounds.y + initialScreenBounds.height;
+
+							if (isOutside) {
+								console.log("Cursor left screen, hiding timeline");
+								commands.closeWindow("Main");
+							}
+						} catch (e) {
+							// Ignore errors (window might be closing)
+						}
+					}, 500); // Check every 500ms
+				}
+			} catch (e) {
+				console.warn("Failed to init screen bounds check:", e);
+			}
+		};
+
+		initScreenBounds();
+
+		return () => {
+			if (checkInterval) {
+				clearInterval(checkInterval);
+			}
+		};
+	}, []);
+
 	// Listen for navigate-to-timestamp events from search window
 	useEffect(() => {
 		const unlisten = listen<string>("navigate-to-timestamp", async (event) => {
@@ -134,15 +196,18 @@ export default function Timeline() {
 
 			const targetDate = new Date(targetTimestamp);
 
-			// First, navigate to the correct date if needed
+			// Show seeking overlay
+			setSeekingTimestamp(targetTimestamp);
+
+			// Store the pending navigation target - will be processed by the frames effect
+			pendingNavigationRef.current = targetDate;
+
+			// Navigate to the correct date if needed (this triggers frame fetch)
 			if (!isSameDay(targetDate, currentDate)) {
 				await handleDateChange(targetDate);
 			}
-
-			// Then jump to the specific time (after a short delay to let frames load)
-			setTimeout(() => {
-				jumpToTime(targetDate);
-			}, 500);
+			// Note: We don't call jumpToTime here even if on same date.
+			// The frames effect below handles all cases to avoid stale closure issues.
 		});
 
 		return () => {
@@ -150,63 +215,29 @@ export default function Timeline() {
 		};
 	}, [currentDate]);
 
+	// Process pending navigation when frames load after date change
+	useEffect(() => {
+		if (pendingNavigationRef.current && frames.length > 0) {
+			const targetDate = pendingNavigationRef.current;
+			// Only jump if we're on the correct date AND frames for that day have loaded
+			// Check that at least one frame is from the target date
+			const hasFramesForTargetDate = frames.some(frame =>
+				isSameDay(new Date(frame.timestamp), targetDate)
+			);
+			if (isSameDay(targetDate, currentDate) && hasFramesForTargetDate) {
+				console.log("Frames loaded, jumping to pending navigation:", targetDate);
+				jumpToTime(targetDate);
+				pendingNavigationRef.current = null;
+				// Clear seeking overlay
+				setSeekingTimestamp(null);
+			}
+		}
+	}, [frames, currentDate]);
+
 	// Progressive loading: show UI immediately once we have any frames
 	const hasInitialFrames = frames.length > 0;
 	const showBlockingLoader = isLoading && !hasInitialFrames;
 
-	// Message timeout and dismiss state
-	const [messageShownAt, setMessageShownAt] = useState<number | null>(null);
-	const [canDismissMessage, setCanDismissMessage] = useState(false);
-	const [messageDismissed, setMessageDismissed] = useState(false);
-	const MESSAGE_DISMISS_DELAY = 3000; // Show dismiss button after 3 seconds
-	const MESSAGE_AUTO_TIMEOUT = 15000; // Auto-dismiss after 15 seconds if no frames
-
-	// Track when message appears
-	useEffect(() => {
-		if (message && !messageShownAt) {
-			setMessageShownAt(Date.now());
-			setCanDismissMessage(false);
-			setMessageDismissed(false);
-		} else if (!message) {
-			setMessageShownAt(null);
-			setCanDismissMessage(false);
-			setMessageDismissed(false);
-		}
-	}, [message, messageShownAt]);
-
-	// Enable dismiss button after delay
-	useEffect(() => {
-		if (messageShownAt && !canDismissMessage) {
-			const timer = setTimeout(() => {
-				setCanDismissMessage(true);
-			}, MESSAGE_DISMISS_DELAY);
-			return () => clearTimeout(timer);
-		}
-	}, [messageShownAt, canDismissMessage]);
-
-	// Auto-dismiss message after timeout if no frames arrived
-	useEffect(() => {
-		if (messageShownAt && !hasInitialFrames) {
-			const timer = setTimeout(() => {
-				setMessageDismissed(true);
-			}, MESSAGE_AUTO_TIMEOUT);
-			return () => clearTimeout(timer);
-		}
-	}, [messageShownAt, hasInitialFrames]);
-
-	// Clear message dismissed state when frames arrive
-	useEffect(() => {
-		if (hasInitialFrames && messageDismissed) {
-			setMessageDismissed(false);
-		}
-	}, [hasInitialFrames, messageDismissed]);
-
-	const handleDismissMessage = useCallback(() => {
-		setMessageDismissed(true);
-	}, []);
-
-	// Show message only if not dismissed
-	const shouldShowMessage = message && !messageDismissed && !hasInitialFrames;
 
 	// Auto-select first frame when frames arrive and no frame is selected
 	useEffect(() => {
@@ -448,10 +479,35 @@ export default function Timeline() {
 				to_date: newDate.toISOString(),
 			});
 
+			// Store pending navigation - will be processed when frames are available
+			pendingNavigationRef.current = newDate;
+
 			// Clear frame first to prevent sync effect from reverting
 			setCurrentFrame(null);
-			setCurrentIndex(0);
 			setCurrentDate(newDate);
+
+			// Find and jump to first frame of target date (frames are sorted newest-first)
+			const targetDayStart = startOfDay(newDate);
+			const targetDayEnd = endOfDay(newDate);
+
+			// Find first frame that falls within the target date
+			const targetIndex = frames.findIndex((frame) => {
+				const frameDate = new Date(frame.timestamp);
+				return frameDate >= targetDayStart && frameDate <= targetDayEnd;
+			});
+
+			if (targetIndex !== -1) {
+				setCurrentIndex(targetIndex);
+				setCurrentFrame(frames[targetIndex]);
+				pendingNavigationRef.current = null; // Clear pending since we found it
+				setSeekingTimestamp(null); // Clear any seeking state
+			} else {
+				// Frames not loaded yet - set pending navigation and wait
+				// DON'T set currentIndex(0) as that causes a visible jump to "today"
+				pendingNavigationRef.current = newDate;
+				// Show seeking overlay while waiting for frames
+				setSeekingTimestamp(newDate.toISOString());
+			}
 		} finally {
 			// Clear navigation flag after a short delay to let state settle
 			setTimeout(() => {
@@ -611,42 +667,17 @@ export default function Timeline() {
 					</div>
 				)}
 
-				{!error && shouldShowMessage && (
-					<div className="absolute inset-0 z-50 flex items-center justify-center bg-background/90">
-						{/* Close window button - always visible to prevent being stuck */}
-						<button
-							onClick={() => commands.closeWindow("Main")}
-							className="absolute top-4 right-4 p-2 bg-card hover:bg-muted border border-border rounded-md transition-colors z-50"
-							title="Close (Esc)"
-						>
-							<X className="w-4 h-4 text-muted-foreground" />
-						</button>
-						<div className="bg-card text-foreground p-6 border border-border rounded-2xl shadow-2xl text-center space-y-3 max-w-md mx-4 relative">
-							{/* Dismiss message button - appears after delay */}
-							{canDismissMessage && (
-								<button
-									onClick={handleDismissMessage}
-									className="absolute top-3 right-3 p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all duration-200"
-									title="Dismiss message"
-								>
-									<X className="h-4 w-4" />
-								</button>
-							)}
-
-							<h3 className="font-medium">
-								{message.includes("connecting") ? "Starting Up" : "Processing"}
-							</h3>
-							<p className="text-sm text-foreground">
-								{message}
+				{/* Seeking overlay - shows when navigating from search */}
+				{seekingTimestamp && (
+					<div className="absolute inset-0 z-40 flex items-center justify-center pointer-events-none">
+						<div className="bg-card/95 backdrop-blur-md text-foreground px-6 py-4 rounded-xl text-center space-y-2 border border-border shadow-2xl">
+							<div className="flex items-center justify-center gap-2">
+								<Loader2 className="h-4 w-4 animate-spin" />
+								<span className="font-medium">Finding frame...</span>
+							</div>
+							<p className="text-xs text-muted-foreground font-mono">
+								{new Date(seekingTimestamp).toLocaleString()}
 							</p>
-							<Loader2 className="h-5 w-5 animate-spin mx-auto mt-2" />
-
-							{/* Progress hint after delay */}
-							{canDismissMessage && (
-								<p className="text-xs text-muted-foreground mt-3 animate-in fade-in duration-300">
-									Taking longer than expected? You can dismiss this and continue.
-								</p>
-							)}
 						</div>
 					</div>
 				)}

@@ -59,3 +59,4 @@ app.py
 *.py3z
 __pycache__/
 
+oryn-app-tauri/src-tauri/.next/

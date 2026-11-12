@@ -142,15 +142,17 @@ pub async fn stop_oryn(
                 }
             }
         }
-        match tokio::process::Command::new("pkill")
-            .arg("-9")
-            .arg("-f")
-            .arg("oryn")
+        // Use pgrep + kill instead of pkill -f to avoid killing oryn-app
+        // -x matches exact process name, so "oryn" won't match "oryn-app"
+        let command = "pgrep -x oryn | xargs -r kill -9 2>/dev/null || true";
+        match tokio::process::Command::new("sh")
+            .arg("-c")
+            .arg(command)
             .output()
             .await
         {
             Ok(_) => {
-                debug!("Successfully killed oryn processes");
+                debug!("Successfully killed oryn sidecar processes");
                 Ok(())
             }
             Err(e) => {
