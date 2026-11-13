@@ -1,19 +1,12 @@
 [workspace]
 members = [
-    "oryn-core",
-    "oryn-vision",
-    "oryn-audio",
-    "oryn-server",
-    "oryn-integrations",
-    "oryn-events",
-    "oryn-db",
-    "oryn-accessibility",
+    "crates/*",
 ]
-exclude = ["oryn-app-tauri/src-tauri"]
+exclude = ["apps/oryn-app-tauri/src-tauri"]
 resolver = "2"
 
 [workspace.package]
-version = "0.3.27"
+version = "0.3.32"
 authors = ["Harikeshav-R <r.harikeshav@gmail.com>"]
 description = ""
 repository = "https://github.com/Harikeshav-R/Oryn"
