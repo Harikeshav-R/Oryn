@@ -1,9 +1,14 @@
-## Bug Fixes
-- Fixed search results showing wrong images: OCR text now correctly matches video frames even under heavy load
-- Fixed timeline audio duplication: audio entries no longer repeat for each text region on screen
-
 ## Improvements
-- FrameWriteTracker: New architecture ensures video frame offsets stay synchronized with database entries
-- Better frame dropping behavior: frames dropped from video queue are now properly skipped in database
 
-#### **Full Changelog:** [7060274d..HEAD](https://github.com/Harikeshav-R/Oryn/compare/7060274d..HEAD)
+- Updated Cloud Sync pricing to $99/month or $49/month annual ($588/year - 50% savings)
+- Added Feature Ideas link in settings for submitting and voting on feature requests
+- Hide FPS slider when adaptive FPS is enabled for cleaner UI
+- Upload debug symbols to Sentry for better crash reporting
+
+## Bug Fixes
+
+- Fixed adaptive FPS not persisting in settings
+- Fixed Cloud Sync password screen for new and existing users
+- Fixed subscription detection across devices with email fallback
+
+#### **Full Changelog:** [360b92b8..7a8ac6c5](https://github.com/Harikeshav-R/Oryn/compare/360b92b8..7a8ac6c5)

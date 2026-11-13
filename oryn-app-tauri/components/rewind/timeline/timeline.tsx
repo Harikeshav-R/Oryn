@@ -21,23 +21,80 @@ interface TimelineSliderProps {
 }
 
 interface AppGroup {
-	appName: string;
+	appName: string; // Primary app (for backwards compatibility)
+	appNames: string[]; // All unique apps in this group
 	frames: StreamTimeSeriesResponse[];
 	color: string;
+	colors: string[]; // Colors for all apps
 	iconSrc?: string;
 }
 
+// App category definitions for semantic grayscale coloring
+const APP_CATEGORIES: Record<string, string[]> = {
+	// Browsers - darkest (most common, need clear distinction)
+	browser: [
+		'chrome', 'google chrome', 'firefox', 'safari', 'edge', 'microsoft edge',
+		'brave', 'opera', 'vivaldi', 'arc', 'zen', 'orion', 'chromium'
+	],
+	// Development tools - dark gray
+	dev: [
+		'code', 'vs code', 'visual studio', 'cursor', 'terminal', 'iterm',
+		'warp', 'xcode', 'android studio', 'intellij', 'webstorm', 'pycharm',
+		'sublime', 'atom', 'vim', 'neovim', 'emacs', 'github', 'gitlab',
+		'postman', 'insomnia', 'docker', 'figma', 'sketch', 'zed'
+	],
+	// Communication - medium gray
+	communication: [
+		'slack', 'discord', 'zoom', 'teams', 'microsoft teams', 'messages',
+		'whatsapp', 'telegram', 'signal', 'skype', 'webex', 'meet', 'facetime',
+		'mail', 'outlook', 'gmail', 'thunderbird', 'spark', 'notion', 'linear',
+		'loom', 'around', 'gather'
+	],
+	// Media & Entertainment - light gray
+	media: [
+		'spotify', 'youtube', 'music', 'apple music', 'vlc', 'netflix', 'tv',
+		'prime video', 'disney', 'hulu', 'twitch', 'podcasts', 'audible',
+		'photos', 'preview', 'quicktime', 'iina', 'plex', 'mpv'
+	],
+	// Productivity - medium-light gray
+	productivity: [
+		'notes', 'obsidian', 'roam', 'bear', 'evernote', 'onenote',
+		'word', 'excel', 'powerpoint', 'pages', 'numbers', 'keynote',
+		'google docs', 'sheets', 'slides', 'calendar', 'reminders', 'todoist',
+		'things', 'fantastical', 'craft', 'ulysses', 'ia writer'
+	],
+};
+
+// Grayscale colors for each category (from dark to light)
+const CATEGORY_COLORS: Record<string, string> = {
+	browser: '#1a1a1a',      // Very dark - browsers are most common
+	dev: '#3d3d3d',          // Dark gray - dev tools
+	communication: '#666666', // Medium gray - communication
+	productivity: '#8a8a8a',  // Medium-light - productivity
+	media: '#ababab',        // Light gray - media
+	other: '#cccccc',        // Lightest - unknown/other apps
+};
+
+// Get category for an app name
+function getAppCategory(appName: string): string {
+	const lowerName = appName.toLowerCase();
+	for (const [category, apps] of Object.entries(APP_CATEGORIES)) {
+		if (apps.some(app => lowerName.includes(app) || app.includes(lowerName))) {
+			return category;
+		}
+	}
+	return 'other';
+}
+
+// Get grayscale color based on app category
+export function getAppCategoryColor(appName: string): string {
+	const category = getAppCategory(appName);
+	return CATEGORY_COLORS[category] || CATEGORY_COLORS.other;
+}
+
+// Legacy function name for backwards compatibility
 export function stringToColor(str: string): string {
-	let hash = 0;
-	for (let i = 0; i < str.length; i++) {
-		hash = str.charCodeAt(i) + ((hash << 5) - hash);
-	}
-	let color = "#";
-	for (let i = 0; i < 3; i++) {
-		const value = (hash >> (i * 8)) & 0xff;
-		color += ("00" + value.toString(16)).substr(-2);
-	}
-	return color;
+	return getAppCategoryColor(str);
 }
 
 // Get the app name from a frame, preferring devices with non-empty app names
@@ -46,6 +103,15 @@ export function getFrameAppName(frame: StreamTimeSeriesResponse | undefined): st
 	// Find first device with a non-empty app_name
 	const deviceWithApp = frame.devices.find(d => d.metadata?.app_name);
 	return deviceWithApp?.metadata?.app_name || 'Unknown';
+}
+
+// Get ALL app names from a frame (for multi-app display)
+export function getFrameAppNames(frame: StreamTimeSeriesResponse | undefined): string[] {
+	if (!frame?.devices?.length) return ['Unknown'];
+	const appNames = frame.devices
+		.map(d => d.metadata?.app_name)
+		.filter((name): name is string => Boolean(name));
+	return appNames.length > 0 ? [...new Set(appNames)] : ['Unknown'];
 }
 
 export const TimelineSlider = ({
@@ -226,31 +292,43 @@ export const TimelineSlider = ({
 		const groups: AppGroup[] = [];
 		let currentApp = "";
 		let currentGroup: StreamTimeSeriesResponse[] = [];
+		let currentGroupAllApps = new Set<string>();
 
 		visibleFrames.forEach((frame) => {
 			const appName = getFrameAppName(frame);
+			const allAppsInFrame = getFrameAppNames(frame);
+
 			if (appName !== currentApp) {
 				if (currentGroup.length > 0) {
+					const allApps = [...currentGroupAllApps];
 					groups.push({
 						appName: currentApp,
+						appNames: allApps,
 						frames: currentGroup,
 						color: stringToColor(currentApp),
+						colors: allApps.map(app => stringToColor(app)),
 					});
 				}
 				currentApp = appName;
 				currentGroup = [frame];
+				currentGroupAllApps = new Set(allAppsInFrame);
 			} else {
 				currentGroup.push(frame);
+				allAppsInFrame.forEach(app => currentGroupAllApps.add(app));
 			}
 		});
 
 		if (currentGroup.length > 0) {
+			const allApps = [...currentGroupAllApps];
 			groups.push({
 				appName: currentApp,
+				appNames: allApps,
 				frames: currentGroup,
 				color: stringToColor(currentApp),
+				colors: allApps.map(app => stringToColor(app)),
 			});
 		}
+
 		return groups;
 	}, [visibleFrames]);
 
@@ -506,31 +584,36 @@ export const TimelineSlider = ({
 									borderLeft: groupIndex > 0 ? '1px solid rgba(255,255,255,0.1)' : 'none',
 								}}
 							>
-								{/* App icon and label - improved visibility */}
-								<div
-									className="absolute top-0 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10 pointer-events-none"
-									style={{ direction: 'ltr' }}
-								>
-									<div className="w-5 h-5 rounded-md bg-card/90 border border-border/50 p-0.5 shadow-sm">
-										<img
-											src={`http://localhost:11435/app-icon?name=${encodeURIComponent(group.appName)}`}
-											className="w-full h-full opacity-80 rounded-sm"
-											alt={group.appName}
-											loading="lazy"
-											decoding="async"
-										/>
-									</div>
-									{showLabel && (
-										<span
-											className={cn(
-												"text-[10px] font-medium text-foreground/70 bg-background/60 backdrop-blur-sm px-1.5 py-0.5 rounded truncate",
-												showFullLabel ? "max-w-[100px]" : "max-w-[50px]"
-											)}
-										>
-											{group.appName}
-										</span>
-									)}
-								</div>
+								{/* Vertical stacked app icons - max 2 icons, hover to expand */}
+								{groupWidth > 30 && (
+									<motion.div
+										className="absolute top-1 left-1/2 -translate-x-1/2 z-10 flex flex-col cursor-pointer"
+										style={{ direction: 'ltr' }}
+										whileHover="expanded"
+										initial="collapsed"
+									>
+										{group.appNames.slice(0, 2).map((appName, idx) => (
+											<motion.div
+												key={`${appName}-${idx}`}
+												className="w-4 h-4 rounded bg-background/90 p-0.5 shadow-sm border border-background/50"
+												style={{ zIndex: 10 - idx }}
+												variants={{
+													collapsed: { marginTop: idx === 0 ? 0 : -6 },
+													expanded: { marginTop: idx === 0 ? 0 : 2 }
+												}}
+												transition={{ type: "spring", stiffness: 400, damping: 25 }}
+											>
+												<img
+													src={`http://localhost:11435/app-icon?name=${encodeURIComponent(appName)}`}
+													className="w-full h-full rounded-sm"
+													alt={appName}
+													loading="lazy"
+													decoding="async"
+												/>
+											</motion.div>
+										))}
+									</motion.div>
+								)}
 
 								{group.frames.map((frame, frameIdx) => {
 									// O(1) lookup instead of O(n) indexOf
@@ -555,7 +638,7 @@ export const TimelineSlider = ({
 
 									return (
 										<motion.div
-											key={frame.timestamp}
+											key={`${frame.timestamp}-${frameIdx}`}
 											data-timestamp={frame.timestamp}
 											className={cn(
 												"flex-shrink-0 cursor-ew-resize rounded-t relative hover:z-50 transition-all duration-200",
