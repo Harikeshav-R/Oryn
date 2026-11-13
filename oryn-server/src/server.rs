@@ -1356,9 +1356,12 @@ impl SCServer {
             } else {
                 None
             },
+            // Frame image cache: increased from 100 to 1000 for better timeline scrolling performance.
+            // Each entry is just a file path (~100 bytes) + Instant, so 1000 entries ≈ 100KB.
+            // This dramatically reduces FFmpeg extraction calls when scrolling through timeline.
             frame_image_cache: if enable_frame_cache {
                 Some(Arc::new(Mutex::new(LruCache::new(
-                    NonZeroUsize::new(100).unwrap(),
+                    NonZeroUsize::new(1000).unwrap(),
                 ))))
             } else {
                 None
@@ -3139,7 +3142,10 @@ pub async fn get_frame_data(
                 match cache_result {
                     Ok(mut cache) => {
                         if let Some((file_path, timestamp)) = cache.get(&frame_id) {
-                            if timestamp.elapsed() < Duration::from_secs(300) {
+                            // Increased TTL from 5 minutes to 30 minutes.
+                            // Frames are immutable once captured, so longer caching is safe
+                            // and significantly improves timeline scrolling performance.
+                            if timestamp.elapsed() < Duration::from_secs(1800) {
                                 debug!(
                                     "Cache hit for frame_id: {}. Retrieved in {:?}",
                                     frame_id,
@@ -3612,7 +3618,10 @@ async fn handle_stream_frames_socket(
                                     let poll_start = latest_timestamp.unwrap_or(end_time);
                                     let mut req = active_request_inner.lock().await;
                                     *req = Some((start_time, end_time, is_descending, poll_start));
-                                    info!("Initial fetch complete, enabling live polling from {}", poll_start);
+                                    info!(
+                                        "Initial fetch complete, enabling live polling from {}",
+                                        poll_start
+                                    );
                                 }
                                 Err(e) => {
                                     error!("frame fetching failed: {}", e);

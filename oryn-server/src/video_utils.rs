@@ -10,13 +10,23 @@ use oryn_core::find_ffmpeg_path;
 use oryn_core::pii_removal::PiiRegion;
 use oryn_db::VideoMetadata as DBVideoMetadata;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::io::Cursor;
 use std::path::Path;
 use std::path::PathBuf;
+use std::sync::LazyLock;
 use tokio::io::AsyncReadExt;
 use tokio::process::Command;
+use tokio::sync::RwLock;
 use tracing::{debug, error, info};
 use uuid::Uuid;
+
+/// Global cache for video metadata (FPS, duration) to avoid repeated ffprobe calls.
+/// Key: canonical file path, Value: (fps, duration_seconds)
+/// This dramatically improves frame extraction performance by eliminating
+/// redundant ffprobe process spawns (~200-500ms saved per frame request).
+static VIDEO_METADATA_CACHE: LazyLock<RwLock<HashMap<String, (f64, f64)>>> =
+    LazyLock::new(|| RwLock::new(HashMap::with_capacity(100)));
 
 /// Get ffprobe path from ffmpeg path, handling Windows .exe extension
 /// Tries with .exe first on Windows, falls back to without
@@ -97,6 +107,13 @@ pub async fn extract_frame(file_path: &str, offset_index: i64) -> Result<String>
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
 
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+
     debug!("ffmpeg command: {:?}", command);
 
     let mut child = command.spawn()?;
@@ -144,10 +161,17 @@ pub async fn validate_media(file_path: &str) -> Result<()> {
     }
 
     let ffmpeg_path = find_ffmpeg_path().expect("failed to find ffmpeg path");
-    let status = Command::new(ffmpeg_path)
-        .args(["-v", "error", "-i", file_path, "-f", "null", "-"])
-        .output()
-        .await?;
+    let mut cmd = Command::new(ffmpeg_path);
+    cmd.args(["-v", "error", "-i", file_path, "-f", "null", "-"]);
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+
+    let status = cmd.output().await?;
 
     if status.status.success() {
         Ok(())
@@ -192,21 +216,28 @@ pub async fn merge_videos(
     }
 
     let ffmpeg_path = find_ffmpeg_path().expect("failed to find ffmpeg path");
-    let status = Command::new(ffmpeg_path)
-        .args([
-            "-f",
-            "concat",
-            "-safe",
-            "0",
-            "-i",
-            temp_file.to_str().unwrap(),
-            "-c",
-            "copy",
-            "-y",
-            output_path.to_str().unwrap(),
-        ])
-        .output()
-        .await?;
+    let mut cmd = Command::new(ffmpeg_path);
+    cmd.args([
+        "-f",
+        "concat",
+        "-safe",
+        "0",
+        "-i",
+        temp_file.to_str().unwrap(),
+        "-c",
+        "copy",
+        "-y",
+        output_path.to_str().unwrap(),
+    ]);
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+
+    let status = cmd.output().await?;
 
     // clean up the temporary file
     tokio::fs::remove_file(temp_file).await?;
@@ -277,31 +308,38 @@ pub async fn extract_frames_from_video(
     let fps_filter = format!("fps={}", target_fps);
 
     // Extract frames using ffmpeg
-    let status = Command::new(&ffmpeg_path)
-        .args([
-            "-i",
-            video_path.to_str().unwrap(),
-            "-vf",
-            &fps_filter,
-            "-strict",
-            "unofficial",
-            "-c:v",
-            "mjpeg",
-            "-q:v",
-            "2",
-            "-qmin",
-            "2",
-            "-qmax",
-            "4",
-            "-vsync",
-            "0",
-            "-threads",
-            "2",
-            "-y",
-            output_pattern.to_str().unwrap(),
-        ])
-        .output()
-        .await?;
+    let mut cmd = Command::new(&ffmpeg_path);
+    cmd.args([
+        "-i",
+        video_path.to_str().unwrap(),
+        "-vf",
+        &fps_filter,
+        "-strict",
+        "unofficial",
+        "-c:v",
+        "mjpeg",
+        "-q:v",
+        "2",
+        "-qmin",
+        "2",
+        "-qmax",
+        "4",
+        "-vsync",
+        "0",
+        "-threads",
+        "2",
+        "-y",
+        output_pattern.to_str().unwrap(),
+    ]);
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+
+    let status = cmd.output().await?;
 
     if !status.status.success() {
         let stderr = String::from_utf8_lossy(&status.stderr);
@@ -340,24 +378,70 @@ async fn get_video_fps(ffmpeg_path: &PathBuf, video_path: &str) -> Result<f64> {
     Ok(fps)
 }
 
+/// Get video FPS and duration with caching.
+/// Uses a global cache to avoid repeated ffprobe calls for the same video file.
+/// This is critical for timeline performance - without caching, every frame
+/// request spawns a new ffprobe process (~200-500ms overhead).
 async fn get_video_fps_and_duration(ffmpeg_path: &PathBuf, video_path: &str) -> Result<(f64, f64)> {
+    // Check cache first (fast path)
+    {
+        let cache = VIDEO_METADATA_CACHE.read().await;
+        if let Some(&(fps, duration)) = cache.get(video_path) {
+            debug!("Video metadata cache HIT for {}: fps={}, duration={}", video_path, fps, duration);
+            return Ok((fps, duration));
+        }
+    }
+
+    debug!("Video metadata cache MISS for {}, calling ffprobe", video_path);
+
+    // Cache miss - call ffprobe
+    let (fps, duration) = get_video_fps_and_duration_uncached(ffmpeg_path, video_path).await?;
+
+    // Store in cache
+    {
+        let mut cache = VIDEO_METADATA_CACHE.write().await;
+        // Limit cache size to prevent unbounded memory growth
+        if cache.len() >= 1000 {
+            // Simple eviction: clear half the cache when full
+            // In production, consider LRU eviction
+            let keys_to_remove: Vec<_> = cache.keys().take(500).cloned().collect();
+            for key in keys_to_remove {
+                cache.remove(&key);
+            }
+            debug!("Video metadata cache pruned to {} entries", cache.len());
+        }
+        cache.insert(video_path.to_string(), (fps, duration));
+    }
+
+    Ok((fps, duration))
+}
+
+/// Internal function that actually calls ffprobe - used by the cached wrapper.
+async fn get_video_fps_and_duration_uncached(ffmpeg_path: &PathBuf, video_path: &str) -> Result<(f64, f64)> {
     let ffprobe_path = get_ffprobe_path(ffmpeg_path);
 
-    let output = Command::new(&ffprobe_path)
-        .args([
-            "-v",
-            "quiet",
-            "-print_format",
-            "json",
-            "-select_streams",
-            "v:0", // Select first video stream
-            "-show_entries",
-            "stream=r_frame_rate:format=duration", // Request frame rate and duration
-            "-show_format",
-            video_path,
-        ])
-        .output()
-        .await?;
+    let mut cmd = Command::new(&ffprobe_path);
+    cmd.args([
+        "-v",
+        "quiet",
+        "-print_format",
+        "json",
+        "-select_streams",
+        "v:0", // Select first video stream
+        "-show_entries",
+        "stream=r_frame_rate:format=duration", // Request frame rate and duration
+        "-show_format",
+        video_path,
+    ]);
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+
+    let output = cmd.output().await?;
 
     if !output.status.success() {
         let error = String::from_utf8_lossy(&output.stderr);
@@ -423,21 +507,27 @@ pub async fn get_video_metadata(video_path: &str) -> Result<VideoMetadata> {
     let ffprobe_path = get_ffprobe_path(&ffmpeg_path);
 
     // Try ffprobe first
-    let creation_time = match Command::new(&ffprobe_path)
-        .args([
-            "-v",
-            "quiet",
-            "-print_format",
-            "json",
-            "-show_format",
-            "-show_streams",
-            "-show_entries",
-            "format_tags=creation_time",
-            video_path,
-        ])
-        .output()
-        .await
+    let mut cmd = Command::new(&ffprobe_path);
+    cmd.args([
+        "-v",
+        "quiet",
+        "-print_format",
+        "json",
+        "-show_format",
+        "-show_streams",
+        "-show_entries",
+        "format_tags=creation_time",
+        video_path,
+    ]);
+
+    #[cfg(windows)]
     {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+
+    let creation_time = match cmd.output().await {
         Ok(output) if output.status.success() => {
             let stdout = String::from_utf8_lossy(&output.stdout);
             let metadata: FFprobeOutput = serde_json::from_str(&stdout)?;
@@ -492,18 +582,25 @@ pub async fn get_video_metadata(video_path: &str) -> Result<VideoMetadata> {
 
 // Helper function to get fps and duration
 async fn get_video_technical_metadata(ffprobe_path: &Path, video_path: &str) -> Result<(f64, f64)> {
-    let output = Command::new(ffprobe_path)
-        .args([
-            "-v",
-            "quiet",
-            "-print_format",
-            "json",
-            "-show_format",
-            "-show_streams",
-            video_path,
-        ])
-        .output()
-        .await?;
+    let mut cmd = Command::new(ffprobe_path);
+    cmd.args([
+        "-v",
+        "quiet",
+        "-print_format",
+        "json",
+        "-show_format",
+        "-show_streams",
+        video_path,
+    ]);
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+
+    let output = cmd.output().await?;
 
     let stdout = String::from_utf8_lossy(&output.stdout);
     let metadata: FFprobeOutput = serde_json::from_str(&stdout)?;
@@ -674,6 +771,13 @@ pub async fn extract_frame_from_video(file_path: &str, offset_index: i64) -> Res
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped());
 
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
+
     debug!("ffmpeg command: {:?}", command);
 
     let output = command.output().await?;
@@ -767,6 +871,13 @@ pub async fn extract_high_quality_frame(
         "1",
         output_path.to_str().unwrap(),
     ]);
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        command.creation_flags(CREATE_NO_WINDOW);
+    }
 
     let output = command.output().await?;
     if !output.status.success() {
