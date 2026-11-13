@@ -1,6 +1,6 @@
 # Oryn MCP Server
 
-<a href="https://www.pulsemcp.com/servers/oryn-ai-oryn"><img src="https://www.pulsemcp.com/badge/top-pick/oryn-ai-oryn" width="400" alt="PulseMCP Badge"></a>
+<a href="https://www.pulsemcp.com/servers/oryn-oryn"><img src="https://www.pulsemcp.com/badge/top-pick/oryn-oryn" width="400" alt="PulseMCP Badge"></a>
 
 <br/>
 

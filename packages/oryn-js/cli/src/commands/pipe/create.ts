@@ -40,7 +40,7 @@ async function downloadAndExtractSubdir(subdir: string, destPath: string) {
     s.message("downloading template files...");
 
     // Use GitHub's API to download just the specific subdirectory as a tarball
-    const repoOwner = "oryn-ai";
+    const repoOwner = "oryn";
     const repoName = "oryn";
     const branch = "main"; // or whatever branch you need
     const tarballUrl = `https://api.github.com/repos/${repoOwner}/${repoName}/tarball/${branch}`;

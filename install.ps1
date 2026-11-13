@@ -2,7 +2,7 @@ Write-Host "installing oryn..."
 
 try {
     # Get latest version
-    $releases = Invoke-RestMethod "https://api.github.com/repos/oryn-ai/oryn/releases"
+    $releases = Invoke-RestMethod "https://api.github.com/repos/oryn/oryn/releases"
     $latestRelease = $releases | Where-Object { -not $_.prerelease } | Select-Object -First 1
     if (-not $latestRelease) {
         throw "no releases found"

@@ -20,6 +20,7 @@ import remarkGfm from "remark-gfm";
 import OpenAI from "openai";
 import { ChatCompletionTool } from "openai/resources/chat/completions";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
+import { emit } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { usePlatform } from "@/lib/hooks/use-platform";
 import { useSqlAutocomplete } from "@/lib/hooks/use-sql-autocomplete";
@@ -125,6 +126,14 @@ graph TD
     B --> C[End]
 \`\`\`
 Use flowcharts (graph TD/LR), sequence diagrams, pie charts, etc. as appropriate.
+
+TIMELINE DEEP LINKS:
+When referencing specific moments from search results, create clickable links so users can jump to that point in their timeline.
+Format: [readable time](oryn://timeline?timestamp=ISO8601_TIMESTAMP)
+Examples:
+- [10:30 AM](oryn://timeline?timestamp=2026-11-08T18:30:00Z)
+- [yesterday at 3pm](oryn://timeline?timestamp=2026-11-08T15:00:00Z)
+Always use the exact timestamp from search results. Users can click these to navigate directly to that moment.
 
 Current time: ${now.toISOString()}
 User's timezone: ${timezone} (UTC${offsetStr})
@@ -1432,6 +1441,47 @@ export function StandaloneChat() {
                       if (isMediaLink && href) {
                         return <VideoComponent filePath={href} className="my-2" />;
                       }
+                      
+                      // Handle oryn:// timeline deep links in-app
+                      if (href?.startsWith("oryn://timeline")) {
+                        const handleTimelineClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
+                          e.preventDefault();
+                          try {
+                            const url = new URL(href);
+                            const timestamp = url.searchParams.get("timestamp");
+                            if (timestamp) {
+                              const date = new Date(timestamp);
+                              if (!isNaN(date.getTime())) {
+                                await commands.showWindow("Main");
+                                await emit("navigate-to-timestamp", timestamp);
+                                toast({
+                                  title: "navigating to timestamp",
+                                  description: `jumping to ${date.toLocaleString()}`,
+                                });
+                              }
+                            }
+                          } catch (error) {
+                            console.error("Failed to navigate to timeline:", error);
+                            toast({
+                              title: "navigation failed",
+                              description: "could not navigate to the timeline",
+                              variant: "destructive",
+                            });
+                          }
+                        };
+                        
+                        return (
+                          <a
+                            href={href}
+                            onClick={handleTimelineClick}
+                            className="underline underline-offset-2 text-blue-500 hover:text-blue-400 cursor-pointer inline"
+                            {...props}
+                          >
+                            {children}
+                          </a>
+                        );
+                      }
+                      
                       return (
                         <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2" {...props}>
                           {children}

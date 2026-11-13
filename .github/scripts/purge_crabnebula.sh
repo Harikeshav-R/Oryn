@@ -42,7 +42,7 @@ for ((m=0; m<=$minor; m++)); do
         version="$major.$m.$p"
         if [[ "$(echo -e "$version\n$purge_up_to" | sort -V | head -n1)" == "$version" && "$version" != "$purge_up_to" ]]; then
             echo "Purging version $version"
-            cn release purge oryn-ai/oryn "$version"
+            cn release purge oryn/oryn "$version"
         else
             echo "Skipping version $version"
         fi
