@@ -3,15 +3,14 @@
 //! Syncs oryn activity data to an Obsidian vault using pi as the AI agent.
 //! The agent queries oryn API in chunks and generates markdown summaries.
 
+use crate::pi;
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::path::PathBuf;
 use std::sync::Arc;
-use tauri::{AppHandle, Emitter, Manager};
-use tauri_plugin_shell::process::CommandEvent;
-use tauri_plugin_shell::ShellExt;
+use tauri::{AppHandle, Emitter};
 use tokio::sync::Mutex;
-use tracing::{debug, error, info, warn};
+use tracing::{debug, info, warn};
 
 /// Obsidian sync settings stored in the app store
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Default)]
@@ -311,8 +310,15 @@ pub async fn obsidian_run_sync(
     // Build prompt
     let prompt = build_prompt(&settings, &start_time_str, &end_time_str);
 
-    // Run opencode
-    let result = run_pi_sync(&app, &prompt, user_token.as_deref()).await;
+    // Debug: check if token is passed
+    info!("obsidian_run_sync: user_token present = {}, vault_path = {}", user_token.is_some(), settings.vault_path);
+    
+    // Emit progress
+    let _ = app.emit("obsidian_sync_progress", "Querying oryn data...");
+    
+    // Run pi in the vault directory
+    let _ = app.emit("obsidian_sync_progress", "AI is analyzing and writing notes...");
+    let result = pi::run(&prompt, user_token.as_deref(), &settings.vault_path).await.map(|_| ());
 
     // Update status based on result
     {
@@ -335,145 +341,6 @@ pub async fn obsidian_run_sync(
 
     let status = state.status.lock().await;
     result.map(|_| status.clone())
-}
-
-/// Ensure pi is configured to use oryn as the AI provider
-fn ensure_pi_config(user_token: Option<&str>) -> Result<(), String> {
-    let config_dir = dirs::home_dir()
-        .ok_or("Could not find home directory")?
-        .join(".pi")
-        .join("agent");
-    
-    std::fs::create_dir_all(&config_dir)
-        .map_err(|e| format!("Failed to create pi config dir: {}", e))?;
-    
-    let models_path = config_dir.join("models.json");
-    
-    // Create models.json with oryn provider
-    let config = serde_json::json!({
-        "providers": {
-            "oryn": {
-                "api": "anthropic",
-                "baseURL": "https://api.oryn.app/anthropic",
-                "models": {
-                    "claude-sonnet-4-20250514": {
-                        "name": "Claude Sonnet 4"
-                    },
-                    "claude-haiku-4-5-20251001": {
-                        "name": "Claude Haiku 4.5"
-                    }
-                }
-            }
-        }
-    });
-    
-    let config_str = serde_json::to_string_pretty(&config)
-        .map_err(|e| format!("Failed to serialize config: {}", e))?;
-    
-    std::fs::write(&models_path, config_str)
-        .map_err(|e| format!("Failed to write pi config: {}", e))?;
-    
-    info!("Pi config written to {:?}", models_path);
-    Ok(())
-}
-
-/// Internal function to run pi with the sync prompt
-async fn run_pi_sync(app: &AppHandle, prompt: &str, user_token: Option<&str>) -> Result<(), String> {
-    info!("Starting obsidian sync with pi");
-
-    // Ensure pi is configured to use oryn provider
-    ensure_pi_config(user_token)?;
-    
-    let shell = app.shell();
-    
-    // Build args: pi -p "prompt" --provider oryn --api-key <token>
-    let mut args = vec!["-p".to_string(), prompt.to_string(), "--provider".to_string(), "oryn".to_string()];
-    
-    if let Some(token) = user_token {
-        args.push("--api-key".to_string());
-        args.push(token.to_string());
-    }
-    
-    let args_ref: Vec<&str> = args.iter().map(|s| s.as_str()).collect();
-    
-    // Try multiple ways to find pi
-    let spawn_result = if let Ok(cmd) = shell.sidecar("pi") {
-        info!("Using pi sidecar");
-        cmd.args(&args_ref).spawn()
-    } else {
-        // Try common locations first
-        let common_paths = [
-            "/opt/homebrew/bin/pi",     // macOS ARM homebrew
-            "/usr/local/bin/pi",        // macOS Intel / Linux
-            "/usr/bin/pi",              // Linux system
-        ];
-        
-        let mut found_path: Option<&str> = None;
-        for path in &common_paths {
-            if std::path::Path::new(path).exists() {
-                found_path = Some(path);
-                break;
-            }
-        }
-        
-        if let Some(path) = found_path {
-            info!("Using pi at: {}", path);
-            shell.command(path).args(&args_ref).spawn()
-        } else {
-            // Last resort: try PATH
-            info!("Trying pi from PATH");
-            shell.command("pi").args(&args_ref).spawn()
-        }
-    };
-
-    let (mut rx, _child) = spawn_result
-        .map_err(|e| format!("Failed to spawn pi: {}. Make sure pi is installed (npm install -g @mariozechner/pi-coding-agent)", e))?;
-
-    // Collect output
-    let mut stdout_lines = Vec::new();
-    let mut stderr_lines = Vec::new();
-    let mut exit_code = None;
-
-    while let Some(event) = rx.recv().await {
-        match event {
-            CommandEvent::Stdout(line) => {
-                let text = String::from_utf8_lossy(&line).to_string();
-                debug!("pi stdout: {}", text);
-                stdout_lines.push(text);
-            }
-            CommandEvent::Stderr(line) => {
-                let text = String::from_utf8_lossy(&line).to_string();
-                debug!("pi stderr: {}", text);
-                stderr_lines.push(text);
-            }
-            CommandEvent::Terminated(payload) => {
-                exit_code = payload.code;
-                break;
-            }
-            CommandEvent::Error(e) => {
-                error!("pi error: {}", e);
-                return Err(format!("Pi error: {}", e));
-            }
-            _ => {}
-        }
-    }
-
-    match exit_code {
-        Some(0) => {
-            info!("Obsidian sync completed successfully");
-            Ok(())
-        }
-        Some(code) => {
-            let error_msg = if !stderr_lines.is_empty() {
-                stderr_lines.join("\n")
-            } else {
-                format!("Pi exited with code {}", code)
-            };
-            error!("Obsidian sync failed: {}", error_msg);
-            Err(error_msg)
-        }
-        None => Err("Pi terminated without exit code".to_string()),
-    }
 }
 
 /// Start the background scheduler for periodic syncs
@@ -576,7 +443,7 @@ async fn run_scheduled_sync(
     let start_time = end_time - chrono::Duration::hours(settings.sync_hours as i64);
 
     let prompt = build_prompt(settings, &start_time.to_rfc3339(), &end_time.to_rfc3339());
-    let result = run_pi_sync(app, &prompt, user_token).await;
+    let result = pi::run(&prompt, user_token, &settings.vault_path).await.map(|_| ());
 
     // Update status
     {

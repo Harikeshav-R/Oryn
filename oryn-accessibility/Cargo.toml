@@ -11,6 +11,7 @@ db = ["oryn-db"]
 
 [dependencies]
 oryn-db = { path = "../oryn-db", optional = true }
+oryn-core = { path = "../oryn-core" }
 # Core
 anyhow = "1.0"
 tracing = "0.1"

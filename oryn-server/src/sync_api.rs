@@ -2,21 +2,13 @@
 //!
 //! These endpoints allow the Tauri app to:
 //! - Initialize sync at runtime with credentials
-//! - Get pending (unsynced) data for upload
-//! - Mark data as synced after upload
-//! - Import data from other machines
 //! - Trigger sync and check status
+//! - Download and import data from other devices
 
-use axum::{
-    extract::State,
-    http::StatusCode,
-    Json,
-};
+use axum::{extract::State, http::StatusCode, Json};
 use oryn_core::sync::{
-    BlobType, PendingBlob, SyncClientConfig, SyncDataProvider, SyncManager, SyncService,
-    SyncServiceConfig, SyncServiceHandle,
+    BlobType, SyncClientConfig, SyncManager, SyncService, SyncServiceConfig, SyncServiceHandle,
 };
-use oryn_db::DatabaseManager;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::Arc;
@@ -55,192 +47,12 @@ pub fn new_sync_state() -> SyncState {
     Arc::new(RwLock::new(None))
 }
 
-/// Request to get pending sync data.
-#[derive(Debug, Deserialize)]
-pub struct GetPendingRequest {
-    /// Type of data to get: "ocr" or "transcripts"
-    pub data_type: String,
-    /// Maximum number of records to return
-    #[serde(default = "default_limit")]
-    pub limit: usize,
-    /// Machine ID for this device
-    pub machine_id: String,
-}
-
-fn default_limit() -> usize {
-    100
-}
-
-/// Response containing pending sync data.
-#[derive(Debug, Serialize)]
-pub struct GetPendingResponse {
-    pub success: bool,
-    /// Serialized SyncChunk as JSON
-    pub chunk: Option<Value>,
-    /// Whether there's more data to sync
-    pub has_more: bool,
-    /// Count of records in this chunk
-    pub record_count: usize,
-}
-
-/// Get pending (unsynced) data for upload.
-pub async fn get_pending_sync_data(
-    State(state): State<Arc<AppState>>,
-    Json(request): Json<GetPendingRequest>,
-) -> Result<Json<GetPendingResponse>, (StatusCode, Json<Value>)> {
-    let provider = OrynSyncProvider::new(state.db.clone(), request.machine_id);
-
-    let blob_type = match request.data_type.as_str() {
-        "ocr" => oryn_core::sync::BlobType::Ocr,
-        "transcripts" => oryn_core::sync::BlobType::Transcripts,
-        _ => {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(json!({"error": "invalid data_type, must be 'ocr' or 'transcripts'"})),
-            ));
-        }
-    };
-
-    match provider.get_pending_data(blob_type, request.limit).await {
-        Ok(pending) => {
-            let pending: Vec<PendingBlob> = pending;
-            if pending.is_empty() {
-                return Ok(Json(GetPendingResponse {
-                    success: true,
-                    chunk: None,
-                    has_more: false,
-                    record_count: 0,
-                }));
-            }
-
-            // The pending data is already a serialized SyncChunk
-            let blob = &pending[0];
-            let chunk: SyncChunk = serde_json::from_slice(&blob.data).map_err(|e| {
-                error!("failed to deserialize chunk: {}", e);
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(json!({"error": format!("failed to deserialize: {}", e)})),
-                )
-            })?;
-
-            let record_count = chunk.frames.len() + chunk.ocr_records.len() + chunk.transcriptions.len();
-
-            Ok(Json(GetPendingResponse {
-                success: true,
-                chunk: Some(serde_json::to_value(&chunk).unwrap()),
-                has_more: pending.len() > 1 || record_count >= request.limit,
-                record_count,
-            }))
-        }
-        Err(e) => {
-            error!("failed to get pending data: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(json!({"error": format!("failed to get pending data: {}", e)})),
-            ))
-        }
-    }
-}
-
-/// Request to mark data as synced.
-#[derive(Debug, Deserialize)]
-pub struct MarkSyncedRequest {
-    /// Type of data: "ocr" or "transcripts"
-    pub data_type: String,
-    /// Start of time range that was synced
-    pub time_start: String,
-    /// End of time range that was synced
-    pub time_end: String,
-    /// Blob ID assigned by cloud
-    pub blob_id: String,
-    /// Machine ID for this device
-    pub machine_id: String,
-}
-
-/// Mark data as synced after successful upload.
-pub async fn mark_synced(
-    State(state): State<Arc<AppState>>,
-    Json(request): Json<MarkSyncedRequest>,
-) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
-    let provider = OrynSyncProvider::new(state.db.clone(), request.machine_id);
-
-    let blob_type = match request.data_type.as_str() {
-        "ocr" => oryn_core::sync::BlobType::Ocr,
-        "transcripts" => oryn_core::sync::BlobType::Transcripts,
-        _ => {
-            return Err((
-                StatusCode::BAD_REQUEST,
-                Json(json!({"error": "invalid data_type"})),
-            ));
-        }
-    };
-
-    use oryn_core::sync::SyncDataProvider;
-    match provider
-        .mark_synced(blob_type, &request.time_start, &request.time_end, &request.blob_id)
-        .await
-    {
-        Ok(()) => Ok(Json(json!({"success": true}))),
-        Err(e) => {
-            error!("failed to mark as synced: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(json!({"error": format!("failed to mark synced: {}", e)})),
-            ))
-        }
-    }
-}
-
-/// Request to import synced data from another machine.
-#[derive(Debug, Deserialize)]
-pub struct ImportChunkRequest {
-    /// The SyncChunk data to import
-    pub chunk: SyncChunk,
-    /// Machine ID for this device (to skip own data)
-    pub machine_id: String,
-}
-
-/// Response from importing data.
-#[derive(Debug, Serialize)]
-pub struct ImportChunkResponse {
-    pub success: bool,
-    pub imported_frames: usize,
-    pub imported_ocr: usize,
-    pub imported_transcriptions: usize,
-    pub skipped: usize,
-}
-
-/// Import synced data from another machine.
-pub async fn import_chunk(
-    State(state): State<Arc<AppState>>,
-    Json(request): Json<ImportChunkRequest>,
-) -> Result<Json<ImportChunkResponse>, (StatusCode, Json<Value>)> {
-    let provider = OrynSyncProvider::new(state.db.clone(), request.machine_id);
-
-    match provider.import_chunk(&request.chunk).await {
-        Ok(result) => Ok(Json(ImportChunkResponse {
-            success: true,
-            imported_frames: result.imported_frames,
-            imported_ocr: result.imported_ocr,
-            imported_transcriptions: result.imported_transcriptions,
-            skipped: result.skipped,
-        })),
-        Err(e) => {
-            error!("failed to import chunk: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                Json(json!({"error": format!("failed to import: {}", e)})),
-            ))
-        }
-    }
-}
-
 // ============================================================================
 // Runtime Sync Initialization & Control Endpoints
 // ============================================================================
 
 /// Request to initialize sync at runtime.
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct SyncInitRequest {
     /// API token for cloud authentication
     pub token: String,
@@ -253,7 +65,7 @@ pub struct SyncInitRequest {
 }
 
 /// Response from sync initialization.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct SyncInitResponse {
     pub success: bool,
     pub is_new_user: bool,
@@ -406,7 +218,7 @@ pub async fn sync_init(
 }
 
 /// Response for sync status.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct SyncStatusResponse {
     pub enabled: bool,
     pub is_syncing: bool,
@@ -503,7 +315,7 @@ fn default_hours() -> u32 {
 }
 
 /// Response from download operation.
-#[derive(Debug, Serialize)]
+#[derive(Debug, Serialize, Deserialize)]
 pub struct SyncDownloadResponse {
     pub success: bool,
     pub blobs_downloaded: usize,
@@ -588,4 +400,85 @@ pub async fn sync_download(
         blobs_downloaded,
         records_imported,
     }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_new_sync_state() {
+        let state = new_sync_state();
+        // Should be empty initially
+        let guard = state.try_read().unwrap();
+        assert!(guard.is_none());
+    }
+
+    #[test]
+    fn test_sync_init_request_serialization() {
+        let request = SyncInitRequest {
+            token: "test-token".to_string(),
+            password: "test-password".to_string(),
+            machine_id: Some("test-machine".to_string()),
+            sync_interval_secs: Some(300),
+        };
+
+        let json = serde_json::to_string(&request).unwrap();
+        assert!(json.contains("test-token"));
+        assert!(json.contains("test-machine"));
+    }
+
+    #[test]
+    fn test_sync_status_response_serialization() {
+        let response = SyncStatusResponse {
+            enabled: true,
+            is_syncing: false,
+            last_sync: Some("2026-11-08T14:00:00Z".to_string()),
+            last_error: None,
+            machine_id: Some("test-machine".to_string()),
+        };
+
+        let json = serde_json::to_string(&response).unwrap();
+        let parsed: SyncStatusResponse = serde_json::from_str(&json).unwrap();
+
+        assert!(parsed.enabled);
+        assert!(!parsed.is_syncing);
+        assert_eq!(parsed.machine_id, Some("test-machine".to_string()));
+    }
+
+    #[test]
+    fn test_sync_download_request_defaults() {
+        let json = r#"{}"#;
+        let request: SyncDownloadRequest = serde_json::from_str(json).unwrap();
+        assert_eq!(request.hours, 24); // Default value
+    }
+
+    #[test]
+    fn test_sync_init_response_serialization() {
+        let response = SyncInitResponse {
+            success: true,
+            is_new_user: false,
+            machine_id: "abc123".to_string(),
+        };
+
+        let json = serde_json::to_string(&response).unwrap();
+        assert!(json.contains("abc123"));
+        assert!(json.contains("\"success\":true"));
+    }
+
+    #[test]
+    fn test_sync_download_response_serialization() {
+        let response = SyncDownloadResponse {
+            success: true,
+            blobs_downloaded: 5,
+            records_imported: 100,
+        };
+
+        let json = serde_json::to_string(&response).unwrap();
+        let parsed: SyncDownloadResponse = serde_json::from_str(&json).unwrap();
+
+        assert!(parsed.success);
+        assert_eq!(parsed.blobs_downloaded, 5);
+        assert_eq!(parsed.records_imported, 100);
+    }
 }

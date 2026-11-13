@@ -6617,6 +6617,7 @@ dependencies = [
  "crossbeam-channel",
  "parking_lot",
  "regex",
+ "oryn-core",
  "oryn-db",
  "serde",
  "serde_json",
