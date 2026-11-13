@@ -7,12 +7,13 @@ members = [
     "oryn-integrations",
     "oryn-events",
     "oryn-db",
+    "oryn-accessibility",
 ]
 exclude = ["oryn-app-tauri/src-tauri"]
 resolver = "2"
 
 [workspace.package]
-version = "0.3.6"
+version = "0.3.7"
 authors = ["Harikeshav-R <r.harikeshav@gmail.com>"]
 description = ""
 repository = "https://github.com/Harikeshav-R/Oryn"

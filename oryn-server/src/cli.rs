@@ -309,6 +309,12 @@ pub struct Cli {
     #[arg(long, default_value_t = false)]
     pub enable_pipe_manager: bool,
 
+    /// Enable UI event capture (keyboard, mouse, clipboard).
+    /// Requires accessibility and input monitoring permissions on macOS.
+    /// Currently supported on macOS only.
+    #[arg(long, default_value_t = false)]
+    pub enable_ui_events: bool,
+
     #[command(subcommand)]
     pub command: Option<Command>,
 }
@@ -327,6 +333,23 @@ impl Cli {
         let mut cmd = Self::command();
         generate(shell, &mut cmd, "oryn", &mut std::io::stdout());
         Ok(())
+    }
+
+    /// Create UI recorder configuration from CLI arguments
+    #[cfg(feature = "ui-events")]
+    pub fn to_ui_recorder_config(&self) -> crate::ui_recorder::UiRecorderConfig {
+        // Use sensible defaults - the single enable_ui_events flag controls everything
+        let mut config = crate::ui_recorder::UiRecorderConfig::default();
+        config.enabled = self.enable_ui_events;
+        // Reuse ignored_windows for UI exclusion
+        config.excluded_windows = self.ignored_windows.clone();
+        config
+    }
+
+    /// Create UI recorder configuration (stub when ui-events feature is disabled)
+    #[cfg(not(feature = "ui-events"))]
+    pub fn to_ui_recorder_config(&self) -> crate::ui_recorder::UiRecorderConfig {
+        crate::ui_recorder::UiRecorderConfig { enabled: false }
     }
 }
 

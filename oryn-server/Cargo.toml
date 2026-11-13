@@ -19,6 +19,7 @@ oryn-vision = { path = "../oryn-vision" }
 oryn-audio = { path = "../oryn-audio" }
 oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync"] }
 oryn-db = { path = "../oryn-db" }
+oryn-accessibility = { path = "../oryn-accessibility", features = ["db"], optional = true }
 killport = { version = "1.1.0" }
 
 # Image processing
@@ -128,7 +129,7 @@ tokio-tungstenite = "0.24"
 criterion = { workspace = true }
 
 [features]
-default = []
+default = ["ui-events"]
 metal = ["candle/metal", "candle-nn/metal", "candle-transformers/metal"]
 cuda = ["candle/cuda", "candle-nn/cuda", "candle-transformers/cuda"]
 mkl = ["candle/mkl", "candle-nn/mkl", "candle-transformers/mkl"]
@@ -136,6 +137,7 @@ llm = []
 experimental = []
 debug-console = ["console-subscriber"]
 adaptive-fps = ["oryn-vision/adaptive-fps"]
+ui-events = ["oryn-accessibility"]
 
 [[bin]]
 name = "oryn"
@@ -153,3 +155,6 @@ windows = { version = "0.58", features = [
     "Win32_System_Threading",
     "Win32_Foundation",
 ] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+cidre = { git = "https://github.com/yury/cidre.git", features = ["ns"] }
