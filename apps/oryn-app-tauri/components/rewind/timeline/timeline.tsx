@@ -6,6 +6,7 @@ import { ZoomIn, ZoomOut, Mic } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import posthog from "posthog-js";
 import { cn } from "@/lib/utils";
+import { AppContextPopover } from "./app-context-popover";
 
 interface TimelineSliderProps {
 	frames: StreamTimeSeriesResponse[];
@@ -142,6 +143,10 @@ export const TimelineSlider = ({
 		new Set(),
 	);
 	const { setSelectionRange, selectionRange } = useTimelineSelection();
+
+	// App context popover state
+	const [activePopoverGroup, setActivePopoverGroup] = useState<number | null>(null);
+	const [popoverAnchor, setPopoverAnchor] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
 
 	// Zoom state: 1 = normal, >1 = zoomed in, <1 = zoomed out
 	// Range: 0.25 (very zoomed out) to 4 (very zoomed in)
@@ -445,6 +450,7 @@ export const TimelineSlider = ({
 		setIsDragging(true);
 		setDragStartIndex(index);
 		setHasDragMoved(false); // Reset movement tracking
+		setActivePopoverGroup(null); // Close popover when interacting with frames
 		// Don't set selection immediately - wait for movement
 	};
 
@@ -584,16 +590,24 @@ export const TimelineSlider = ({
 								className="flex flex-nowrap items-end h-full group/appgroup relative"
 								dir="rtl"
 								style={{
-									borderLeft: groupIndex > 0 ? '1px solid rgba(255,255,255,0.1)' : 'none',
+									// borderLeft removed — caused visible white lines between groups
 								}}
 							>
-								{/* Vertical stacked app icons - max 2 icons, hover to expand */}
+								{/* Vertical stacked app icons - click for context popover */}
 								{groupWidth > 30 && (
 									<motion.div
 										className="absolute top-1 left-1/2 -translate-x-1/2 z-10 flex flex-col cursor-pointer"
 										style={{ direction: 'ltr' }}
 										whileHover="expanded"
 										initial="collapsed"
+										onClick={(e) => {
+											e.stopPropagation();
+											const rect = e.currentTarget.getBoundingClientRect();
+											setPopoverAnchor({ x: rect.left + rect.width / 2, y: rect.top });
+											setActivePopoverGroup(
+												activePopoverGroup === groupIndex ? null : groupIndex
+											);
+										}}
 									>
 										{group.appNames.slice(0, 2).map((appName, idx) => (
 											<motion.div
@@ -616,6 +630,17 @@ export const TimelineSlider = ({
 											</motion.div>
 										))}
 									</motion.div>
+								)}
+
+								{/* App context popover */}
+								{activePopoverGroup === groupIndex && (
+									<AppContextPopover
+										appName={group.appName}
+										appNames={group.appNames}
+										frames={group.frames}
+										anchor={popoverAnchor}
+										onClose={() => setActivePopoverGroup(null)}
+									/>
 								)}
 
 								{group.frames.map((frame, frameIdx) => {
@@ -730,21 +755,8 @@ export const TimelineSlider = ({
 				</motion.div>
 			</div>
 
-			{/* Time axis legend at bottom */}
-			<div className="absolute bottom-0 left-0 right-0 h-6 flex items-center justify-center pointer-events-none">
-				<div className="flex items-center gap-4 text-[10px] text-muted-foreground">
-					<span className="flex items-center gap-1">
-						<div className="w-3 h-3 rounded bg-foreground" />
-						<span>current</span>
-					</span>
-					<span className="flex items-center gap-1">
-						<div className="w-3 h-3 rounded bg-muted-foreground/50 relative">
-							<div className="absolute top-0 left-0 right-0 h-0.5 bg-foreground rounded-t" />
-						</div>
-						<span>has audio</span>
-					</span>
-					<span className="opacity-60">scroll to navigate • pinch to zoom</span>
-				</div>
+			{/* Time axis legend - hidden, too small to be useful */}
+			<div className="hidden">
 			</div>
 		</div>
 	);

@@ -232,7 +232,7 @@ impl RewindWindowId {
             RewindWindowId::Main => (1200.0, 850.0),
             RewindWindowId::Settings => (1200.0, 850.0),
             RewindWindowId::Search => (1200.0, 850.0),
-            RewindWindowId::Onboarding => (900.0, 800.0),
+            RewindWindowId::Onboarding => (450.0, 500.0),
             RewindWindowId::Chat => (500.0, 600.0),
             RewindWindowId::PermissionRecovery => (500.0, 400.0),
         })
@@ -347,7 +347,9 @@ impl ShowRewindWindow {
             info!("showing existing main window (window mode)");
             #[cfg(target_os = "macos")]
             {
-                // Accessory removed - hides dock icon
+                // Accessory mode is required for NSPanel to appear above fullscreen apps.
+                // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
+                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
                 let app_clone = app.clone();
                 let lbl = label.to_string();
                 app.run_on_main_thread(move || {
@@ -377,7 +379,9 @@ impl ShowRewindWindow {
             info!("showing existing panel (overlay mode)");
             #[cfg(target_os = "macos")]
             {
-                // Accessory removed - hides dock icon
+                // Accessory mode is required for NSPanel to appear above fullscreen apps.
+                // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
+                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
                 let app_clone = app.clone();
                 let lbl = label.to_string();
                 app.run_on_main_thread(move || {
@@ -570,7 +574,9 @@ impl ShowRewindWindow {
 
                     #[cfg(target_os = "macos")]
                     let window = {
-                        // Accessory removed - hides dock icon
+                        // Accessory mode is required for NSPanel to appear above fullscreen apps.
+                        // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
+                        let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
                         let app_clone = app.clone();
                         let builder = self.window_builder_with_label(app, "/", main_label_for_mode("window"))
                             .title("oryn")
@@ -688,7 +694,9 @@ impl ShowRewindWindow {
                 // macOS uses fullscreen transparent panel overlay
                 #[cfg(target_os = "macos")]
                 let window = {
-                    // Accessory removed - hides dock icon
+                    // Accessory mode is required for NSPanel to appear above fullscreen apps.
+                    // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
+                    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
                     // Use cursor position to find the correct monitor (not primary)
                     let (monitor, position) = {
@@ -939,9 +947,9 @@ impl ShowRewindWindow {
                 // Clamp onboarding window size to primary monitor to prevent min > max panic
                 let (width, height) = if let Ok(Some(monitor)) = app.primary_monitor() {
                     let logical: tauri::LogicalSize<f64> = monitor.size().to_logical(monitor.scale_factor());
-                    (1000.0_f64.min(logical.width), 850.0_f64.min(logical.height))
+                    (500.0_f64.min(logical.width), 560.0_f64.min(logical.height))
                 } else {
-                    (1000.0, 850.0)
+                    (500.0, 560.0)
                 };
                 let min = self.id().min_size().unwrap_or((0.0, 0.0));
                 let clamped_min = (min.0.min(width), min.1.min(height));
@@ -959,7 +967,9 @@ impl ShowRewindWindow {
             ShowRewindWindow::Chat => {
                 #[cfg(target_os = "macos")]
                 let window = {
-                    // Accessory removed - hides dock icon
+                    // Accessory mode is required for NSPanel to appear above fullscreen apps.
+                    // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
+                    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
                     let builder = self.window_builder(app, "/chat")
                         .inner_size(500.0, 650.0)
