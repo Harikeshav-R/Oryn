@@ -51,6 +51,45 @@ export class GeminiProvider implements AIProvider {
 	}
 
 	/**
+	 * Detect if user is explicitly asking for web search
+	 * Returns the search query if detected, null otherwise
+	 */
+	private detectWebSearchIntent(messages: Message[]): string | null {
+		// Get the last user message
+		const lastUserMsg = [...messages].reverse().find(m => m.role === 'user');
+		if (!lastUserMsg) return null;
+
+		const content = typeof lastUserMsg.content === 'string'
+			? lastUserMsg.content.toLowerCase()
+			: '';
+
+		// Patterns that indicate explicit web search request
+		const webSearchPatterns = [
+			// "search X on internet/web" or "search X on the internet"
+			/search\s+(.+?)\s+on\s+(?:the\s+)?(?:internet|web|online)/i,
+			// "search internet/web for X" or "search the internet for X"
+			/search\s+(?:the\s+)?(?:internet|web|online|google)\s+(?:for\s+)?(.+)/i,
+			// "google X", "look up X", "find online X"
+			/(?:google|look\s*up|find\s+online|search\s+online)\s+(.+)/i,
+			// "what's the latest news on X"
+			/(?:what(?:'s| is) the latest|current|recent)\s+(?:news|info|information)\s+(?:on|about)\s+(.+)/i,
+			// "search internet X"
+			/search\s+(?:internet|web)\s+(.+)/i,
+		];
+
+		for (const pattern of webSearchPatterns) {
+			const match = content.match(pattern);
+			if (match && match[1]) {
+				const query = match[1].trim().replace(/[?.!]+$/, '');
+				console.log('[Gemini Vertex] Web search intent detected:', query);
+				return query;
+			}
+		}
+
+		return null;
+	}
+
+	/**
 	 * Generate a JWT for service account authentication
 	 */
 	private async generateJWT(): Promise<string> {
@@ -153,11 +192,14 @@ export class GeminiProvider implements AIProvider {
 	private mapModelToVertex(model: string): string {
 		// Map common model names to Vertex AI format
 		const modelMap: Record<string, string> = {
+			'gemini-flash': 'gemini-2.0-flash',
 			'gemini-3-flash': 'gemini-2.0-flash',
+			'gemini-pro': 'gemini-2.0-pro-exp-02-05',
 			'gemini-3-pro': 'gemini-2.0-pro-exp-02-05',
 			'gemini-2.5-flash': 'gemini-2.0-flash',
 			'gemini-2.5-pro': 'gemini-2.0-pro-exp-02-05',
 		};
+		console.log('[Gemini Vertex] Model mapping:', model, '->', modelMap[model] || model);
 		return modelMap[model] || model;
 	}
 
@@ -246,12 +288,26 @@ export class GeminiProvider implements AIProvider {
 
 	async createStreamingCompletion(body: RequestBody): Promise<ReadableStream> {
 		const accessToken = await this.getAccessToken();
-		const url = this.getEndpointUrl(body.model, true) + '?alt=sse';
 		const hasWebSearch = this.hasWebSearchTool(body.tools);
 
+		// Check for explicit web search intent - bypass model and search directly
+		// Always allow web search when intent is detected, even if web_search tool isn't in request
+		const webSearchQuery = this.detectWebSearchIntent(body.messages);
+		if (webSearchQuery) {
+			console.log('[Gemini Vertex] Direct web search for:', webSearchQuery);
+			return this.createDirectWebSearchStream(body, webSearchQuery);
+		}
+
+		const url = this.getEndpointUrl(body.model, true) + '?alt=sse';
 		const requestBody = this.buildRequestBody(body, hasWebSearch);
 
 		console.log('[Gemini Vertex] Streaming request to:', url);
+		console.log('[Gemini Vertex] Request body:', JSON.stringify({
+			hasSystemInstruction: !!requestBody.systemInstruction,
+			hasTools: !!(requestBody.tools?.length),
+			toolNames: requestBody.tools?.[0]?.functionDeclarations?.map((f: any) => f.name) || [],
+			hasToolConfig: !!requestBody.toolConfig,
+		}));
 
 		const response = await fetch(url, {
 			method: 'POST',
@@ -287,6 +343,15 @@ export class GeminiProvider implements AIProvider {
 								const query = pendingWebSearch.args?.query || pendingWebSearch.args?.q || '';
 								console.log('[Gemini Vertex] Executing pending web_search:', query);
 
+								// Stream a searching indicator
+								controller.enqueue(
+									new TextEncoder().encode(
+										`data: ${JSON.stringify({
+											choices: [{ delta: { content: `\n\n*Searching the web for "${query}"...*\n\n` } }],
+										})}\n\n`
+									)
+								);
+
 								try {
 									const searchResult = await self.executeWebSearch(query);
 
@@ -308,6 +373,15 @@ export class GeminiProvider implements AIProvider {
 										)
 									);
 								}
+
+								// Send proper finish_reason after web search completes
+								controller.enqueue(
+									new TextEncoder().encode(
+										`data: ${JSON.stringify({
+											choices: [{ delta: {}, finish_reason: 'stop' }],
+										})}\n\n`
+									)
+								);
 							}
 
 							controller.enqueue(new TextEncoder().encode('data: [DONE]\n\n'));
@@ -340,6 +414,7 @@ export class GeminiProvider implements AIProvider {
 										// Handle function calls
 										if (part.functionCall) {
 											const funcName = part.functionCall.name;
+											console.log('[Gemini Vertex] Model called function:', funcName, JSON.stringify(part.functionCall.args || {}));
 
 											// If it's web_search, save it for execution after stream ends
 											if (funcName === 'web_search' || funcName === 'google_search') {
@@ -347,7 +422,7 @@ export class GeminiProvider implements AIProvider {
 													name: funcName,
 													args: part.functionCall.args || {},
 												};
-												console.log('[Gemini Vertex] Detected web_search call, will execute after stream');
+												console.log('[Gemini Vertex] Saving web_search for execution after stream ends');
 												// Don't emit the tool call - we'll handle it ourselves
 											} else {
 												// For other tools, emit the tool call for client to handle
@@ -376,19 +451,26 @@ export class GeminiProvider implements AIProvider {
 										}
 									}
 
-									// Check for finish reason (but don't close if we have pending web search)
+									// Check for finish reason
 									const finishReason = data.candidates?.[0]?.finishReason;
 									if (finishReason) {
-										const mappedReason = finishReason === 'STOP' ? 'stop' :
-											finishReason === 'MAX_TOKENS' ? 'length' :
-											finishReason === 'TOOL_USE' ? 'tool_calls' : 'stop';
-										controller.enqueue(
-											new TextEncoder().encode(
-												`data: ${JSON.stringify({
-													choices: [{ delta: {}, finish_reason: mappedReason }],
-												})}\n\n`
-											)
-										);
+										// If we have a pending web search, don't send 'tool_calls' finish reason
+										// because we'll handle the tool ourselves
+										if (pendingWebSearch && finishReason === 'TOOL_USE') {
+											console.log('[Gemini Vertex] Suppressing tool_calls finish_reason for web_search');
+											// Don't emit finish_reason yet - we'll send 'stop' after web search completes
+										} else {
+											const mappedReason = finishReason === 'STOP' ? 'stop' :
+												finishReason === 'MAX_TOKENS' ? 'length' :
+												finishReason === 'TOOL_USE' ? 'tool_calls' : 'stop';
+											controller.enqueue(
+												new TextEncoder().encode(
+													`data: ${JSON.stringify({
+														choices: [{ delta: {}, finish_reason: mappedReason }],
+													})}\n\n`
+												)
+											);
+										}
 									}
 								} catch (e) {
 									// Skip invalid JSON
@@ -405,6 +487,8 @@ export class GeminiProvider implements AIProvider {
 	}
 
 	private buildRequestBody(body: RequestBody, _hasWebSearch: boolean): any {
+		// Extract system message for systemInstruction
+		const systemMsg = body.messages.find(m => m.role === 'system');
 		const contents = this.formatMessages(body.messages);
 
 		const requestBody: any = {
@@ -413,6 +497,17 @@ export class GeminiProvider implements AIProvider {
 				temperature: body.temperature ?? 0.7,
 			},
 		};
+
+		// Add system instruction properly (Gemini's native way)
+		if (systemMsg) {
+			const systemText = typeof systemMsg.content === 'string' ? systemMsg.content : '';
+			if (systemText) {
+				requestBody.systemInstruction = {
+					parts: [{ text: systemText }],
+				};
+				console.log('[Gemini Vertex] System instruction set');
+			}
+		}
 
 		// Add response format if specified
 		if (body.response_format?.type === 'json_schema' && body.response_format.schema) {
@@ -428,6 +523,12 @@ export class GeminiProvider implements AIProvider {
 			const functionDeclarations = this.convertToolsToGeminiFormat(body.tools);
 			if (functionDeclarations.length > 0) {
 				requestBody.tools = [{ functionDeclarations }];
+				// Enable automatic function calling mode
+				requestBody.toolConfig = {
+					functionCallingConfig: {
+						mode: 'AUTO',
+					},
+				};
 				console.log('[Gemini Vertex] Tools available:', functionDeclarations.map(f => f.name));
 			}
 		}
@@ -516,6 +617,71 @@ export class GeminiProvider implements AIProvider {
 	}
 
 	/**
+	 * Create a streaming response that directly performs web search
+	 * Used when we detect explicit web search intent from the user
+	 */
+	private async createDirectWebSearchStream(body: RequestBody, query: string): Promise<ReadableStream> {
+		const self = this;
+
+		return new ReadableStream({
+			async start(controller) {
+				try {
+					// Stream a searching indicator
+					controller.enqueue(
+						new TextEncoder().encode(
+							`data: ${JSON.stringify({
+								choices: [{ delta: { content: `*Searching the web for "${query}"...*\n\n` } }],
+							})}\n\n`
+						)
+					);
+
+					// Execute web search
+					const searchResult = await self.executeWebSearch(query);
+
+					// Stream the result
+					controller.enqueue(
+						new TextEncoder().encode(
+							`data: ${JSON.stringify({
+								choices: [{ delta: { content: searchResult.content } }],
+							})}\n\n`
+						)
+					);
+
+					// Send finish reason
+					controller.enqueue(
+						new TextEncoder().encode(
+							`data: ${JSON.stringify({
+								choices: [{ delta: {}, finish_reason: 'stop' }],
+							})}\n\n`
+						)
+					);
+
+					controller.enqueue(new TextEncoder().encode('data: [DONE]\n\n'));
+					controller.close();
+				} catch (error) {
+					console.error('[Gemini Vertex] Direct web search failed:', error);
+					controller.enqueue(
+						new TextEncoder().encode(
+							`data: ${JSON.stringify({
+								choices: [{ delta: { content: 'Web search failed. Please try again.' } }],
+							})}\n\n`
+						)
+					);
+					controller.enqueue(
+						new TextEncoder().encode(
+							`data: ${JSON.stringify({
+								choices: [{ delta: {}, finish_reason: 'stop' }],
+							})}\n\n`
+						)
+					);
+					controller.enqueue(new TextEncoder().encode('data: [DONE]\n\n'));
+					controller.close();
+				}
+			},
+		});
+	}
+
+	/**
 	 * Convert OpenAI JSON Schema parameters to Gemini schema format
 	 */
 	private convertParametersToGeminiSchema(params: any): any {
@@ -551,7 +717,7 @@ export class GeminiProvider implements AIProvider {
 
 		for (const msg of messages) {
 			if (msg.role === 'system') {
-				// Gemini doesn't have a system role, prepend to first user message
+				// System messages are handled via systemInstruction in buildRequestBody
 				continue;
 			}
 
@@ -637,14 +803,8 @@ export class GeminiProvider implements AIProvider {
 			}
 		}
 
-		// Handle system message by prepending to first user message
-		const systemMsg = messages.find(m => m.role === 'system');
-		if (systemMsg && formatted.length > 0 && formatted[0].role === 'user') {
-			const systemText = typeof systemMsg.content === 'string' ? systemMsg.content : '';
-			if (systemText) {
-				formatted[0].parts.unshift({ text: `System: ${systemText}\n\n` });
-			}
-		}
+		// Note: System message is now handled via systemInstruction in buildRequestBody
+		// No need to prepend to first user message anymore
 
 		return formatted;
 	}

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CustomDialogContent } from "@/components/rewind/custom-dialog-content";
 import { useSettings, ChatMessage, ChatConversation } from "@/lib/hooks/use-settings";
 import { cn } from "@/lib/utils";
-import { Loader2, Send, Square, User, X, Settings, ExternalLink, Video, Plus, Zap, History, Search, Trash2, ChevronLeft } from "lucide-react";
+import { Loader2, Send, Square, User, X, Settings, ExternalLink, Video, Plus, Zap, History, Search, Trash2, ChevronLeft, Copy, Check } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { parseInt } from "lodash";
 import { motion, AnimatePresence } from "framer-motion";
@@ -439,18 +439,15 @@ EXAMPLES:
     type: "function",
     function: {
       name: "web_search",
-      description: `Search the web for current, up-to-date information. Use this when:
-- User asks about recent news, events, or current information
-- User wants to verify or supplement screen data with web sources
-- User asks about topics that need real-time data (stocks, weather, news)
-- Combining screen context with external web information
+      description: `Search the internet for current information using Google Search. YOU MUST CALL THIS FUNCTION when:
+- User says "search", "look up", "find", "google", or "search the web/internet"
+- User asks about news, current events, people, companies, or real-time data
+- User asks "what is [topic]" where the topic is a public person, company, or concept
+- User wants to combine screen context with external information
 
-This tool uses Google Search to ground responses in current web data and provides cited sources.
+IMPORTANT: When user asks to search the internet/web, ALWAYS call this function - do NOT say you cannot search.
 
-EXAMPLES:
-- "What's the latest news about [topic from my screen]?"
-- "Search the web for current ECB rates"
-- "Find recent articles about [something I was researching]"`,
+Returns search results with cited sources from the web.`,
       parameters: {
         type: "object",
         properties: {
@@ -465,17 +462,20 @@ EXAMPLES:
   },
 ];
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant that can search through the user's Oryn data - their screen recordings, audio transcriptions, and UI interactions. You also have access to web search for current information.
+const SYSTEM_PROMPT = `You are a helpful AI assistant with two powerful tools:
 
-CAPABILITIES:
-1. **Screen/Audio Search** (search_content): Search user's captured screen text, audio transcriptions, UI elements
-2. **Web Search** (web_search): Search the internet for current news, real-time data, and external information
+1. **search_content**: Search the user's Oryn data (screen recordings, audio transcriptions, UI interactions)
+2. **web_search**: Search the LIVE INTERNET via Google Search (you CAN do this!)
 
-WHEN TO USE WEB SEARCH:
-- User asks about current events, news, or real-time information
-- User wants to combine screen context with external web data (e.g., "based on what I was looking at, search for...")
-- Topics that need up-to-date information (stock prices, news, weather, recent developments)
-- Verifying or supplementing information from screen captures
+IMPORTANT - WEB SEARCH CAPABILITY:
+You HAVE the ability to search the internet. When the user asks you to "search the internet", "look up", "google", or find information about a person, company, news, or any topic - YOU MUST call the web_search function. Do NOT say you cannot search the internet.
+
+WHEN TO USE web_search (CALL THE FUNCTION):
+- User says "search", "look up", "find", "google something"
+- User asks about people (e.g., "Sam Altman", "Elon Musk")
+- User asks about companies, products, news, current events
+- User asks "what is X" where X is a public topic
+- Any request that requires current/real-time information from the web
 
 CRITICAL SCREEN SEARCH RULES (database has 600k+ entries - ALWAYS use time filters):
 1. ALWAYS include start_time in EVERY search - NEVER search without a time range
@@ -534,6 +534,7 @@ export function GlobalChat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<AIPreset | undefined>();
   const [showMentionDropdown, setShowMentionDropdown] = useState(false);
   const [mentionFilter, setMentionFilter] = useState("");
@@ -2147,7 +2148,7 @@ export function GlobalChat() {
                 </div>
                 <div
                   className={cn(
-                    "relative flex-1 rounded-xl px-4 py-3 text-sm border overflow-hidden min-w-0",
+                    "group/message relative flex-1 rounded-xl px-4 py-3 text-sm border overflow-hidden min-w-0",
                     message.role === "user"
                       ? "bg-foreground text-background border-foreground"
                       : "bg-muted/30 border-border/50"
@@ -2226,6 +2227,28 @@ export function GlobalChat() {
                       upgrade now
                     </button>
                   )}
+                  {/* Copy button - appears on hover */}
+                  <button
+                    onClick={async () => {
+                      await navigator.clipboard.writeText(message.content);
+                      setCopiedMessageId(message.id);
+                      setTimeout(() => setCopiedMessageId(null), 2000);
+                    }}
+                    className={cn(
+                      "absolute top-2 right-2 p-1.5 rounded-md transition-all duration-200",
+                      "opacity-0 group-hover/message:opacity-100",
+                      message.role === "user"
+                        ? "hover:bg-background/20 text-background"
+                        : "hover:bg-foreground/10 text-muted-foreground hover:text-foreground"
+                    )}
+                    title="Copy message"
+                  >
+                    {copiedMessageId === message.id ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                  </button>
                 </div>
               </motion.div>
             ))}

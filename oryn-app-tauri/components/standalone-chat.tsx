@@ -7,12 +7,13 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useSettings, ChatMessage, ChatConversation } from "@/lib/hooks/use-settings";
 import { cn } from "@/lib/utils";
-import { Loader2, Send, Square, User, Settings, ExternalLink, X, ImageIcon, Zap, History, Search, Trash2, ChevronLeft, Plus } from "lucide-react";
+import { Loader2, Send, Square, User, Settings, ExternalLink, X, ImageIcon, Zap, History, Search, Trash2, ChevronLeft, Plus, Copy, Check } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { PipeAIIcon, PipeAIIconLarge } from "@/components/pipe-ai-icon";
 import { MemoizedReactMarkdown } from "@/components/markdown";
 import { VideoComponent } from "@/components/rewind/video";
+import { MermaidDiagram } from "@/components/rewind/mermaid-diagram";
 import { AIPresetsSelector } from "@/components/rewind/ai-presets-selector";
 import { AIPreset } from "@/lib/utils/tauri";
 import remarkGfm from "remark-gfm";
@@ -28,6 +29,7 @@ import {
   parseMentions,
   buildAppMentionSuggestions,
   normalizeAppTag,
+  formatShortcutDisplay,
 } from "@/components/global-chat";
 
 const ORYN_API = "http://localhost:3030";
@@ -114,6 +116,15 @@ Rules for showing videos/audio:
 
 Be concise. Cite timestamps when relevant. Always display times in the user's local timezone.
 
+VISUALIZATION:
+When the user asks for diagrams, flowcharts, or visualizations, generate Mermaid diagrams using fenced code blocks with the "mermaid" language tag. Example:
+\`\`\`mermaid
+graph TD
+    A[Start] --> B[Process]
+    B --> C[End]
+\`\`\`
+Use flowcharts (graph TD/LR), sequence diagrams, pie charts, etc. as appropriate.
+
 Current time: ${now.toISOString()}
 User's timezone: ${timezone} (UTC${offsetStr})
 User's local time: ${now.toLocaleString()}`;
@@ -149,6 +160,7 @@ export function StandaloneChat() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isStreaming, setIsStreaming] = useState(false);
+  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   const [activePreset, setActivePreset] = useState<AIPreset | undefined>();
   const [showMentionDropdown, setShowMentionDropdown] = useState(false);
   const [mentionFilter, setMentionFilter] = useState("");
@@ -1194,7 +1206,7 @@ export function StandaloneChat() {
           <span>New</span>
         </Button>
         <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono text-muted-foreground bg-muted/50 border border-border/50 rounded">
-          {isMac ? "⌘⌥" : "Alt+"}L
+          {formatShortcutDisplay(settings.showChatShortcut || (isMac ? "Control+Super+L" : "Alt+L"), isMac)}
         </kbd>
       </div>
 
@@ -1384,7 +1396,7 @@ export function StandaloneChat() {
               </div>
               <div
                 className={cn(
-                  "relative flex-1 rounded-xl px-4 py-3 text-sm border",
+                  "group/message relative flex-1 rounded-xl px-4 py-3 text-sm border",
                   message.role === "user"
                     ? "bg-foreground text-background border-foreground"
                     : "bg-muted/30 border-border/50"
@@ -1421,7 +1433,14 @@ export function StandaloneChat() {
                     code({ className, children, ...props }) {
                       const content = String(children).replace(/\n$/, "");
                       const isMedia = content.trim().toLowerCase().match(/\.(mp4|mp3|wav|webm)$/);
+                      const match = /language-(\w+)/.exec(className || "");
+                      const language = match?.[1] || "";
                       const isCodeBlock = className?.includes("language-");
+
+                      // Render mermaid diagrams
+                      if (language === "mermaid") {
+                        return <MermaidDiagram chart={content} />;
+                      }
 
                       if (isMedia) {
                         return <VideoComponent filePath={content.trim()} className="my-2" />;
@@ -1459,6 +1478,28 @@ export function StandaloneChat() {
                     upgrade now
                   </button>
                 )}
+                {/* Copy button - appears on hover */}
+                <button
+                  onClick={async () => {
+                    await navigator.clipboard.writeText(message.content);
+                    setCopiedMessageId(message.id);
+                    setTimeout(() => setCopiedMessageId(null), 2000);
+                  }}
+                  className={cn(
+                    "absolute top-2 right-2 p-1.5 rounded-md transition-all duration-200",
+                    "opacity-0 group-hover/message:opacity-100",
+                    message.role === "user"
+                      ? "hover:bg-background/20 text-background"
+                      : "hover:bg-foreground/10 text-muted-foreground hover:text-foreground"
+                  )}
+                  title="Copy message"
+                >
+                  {copiedMessageId === message.id ? (
+                    <Check className="h-3.5 w-3.5" />
+                  ) : (
+                    <Copy className="h-3.5 w-3.5" />
+                  )}
+                </button>
               </div>
             </motion.div>
           ))}

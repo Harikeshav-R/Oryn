@@ -102,27 +102,14 @@ or [download the desktop app](https://oryn.app)
 
 ## use with claude code
 
-give claude code access to your screen history:
-
 ```bash
-npx @oryn/claude-code
+claude mcp add oryn -- npx -y oryn-mcp
 ```
 
-that's it. now ask claude:
+now ask claude:
 - "what was i working on yesterday?"
 - "find when i saw that error message"
 - "search my screen for mentions of API"
-
-### what it does
-
-1. checks oryn is running
-2. adds oryn-mcp to claude code config
-3. done - claude can now search your screen history
-
-### requirements
-
-- [oryn](https://oryn.app) running
-- [claude code cli](https://docs.anthropic.com/en/docs/claude-code) installed
 
 ---
 

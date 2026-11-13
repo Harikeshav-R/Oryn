@@ -32,6 +32,7 @@ import {
   AlertCircle,
   RefreshCw,
   Loader2,
+  Globe,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import {
@@ -127,6 +128,30 @@ const createWindowOptions = (
   return [...windowOptions, ...customOptions];
 };
 
+const createUrlOptions = (
+  urlItems: { name: string }[],
+  existingUrls: string[]
+) => {
+  const urlOptions = urlItems
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((item) => ({
+      value: item.name,
+      label: item.name,
+      icon: Globe,
+    }));
+
+  // Add existing custom URLs that aren't in the suggestions
+  const customOptions = existingUrls
+    .filter((url) => !urlItems.some((item) => item.name === url))
+    .map((url) => ({
+      value: url,
+      label: url,
+      icon: Asterisk,
+    }));
+
+  return [...urlOptions, ...customOptions];
+};
+
 export function RecordingSettings() {
   const { settings, updateSettings, getDataDir, loadUser } = useSettings();
   const [openAudioDevices, setOpenAudioDevices] = React.useState(false);
@@ -142,6 +167,9 @@ export function RecordingSettings() {
 
   const { items: windowItems, isLoading: isWindowItemsLoading } =
     useSqlAutocomplete("window");
+
+  const { items: urlItems, isLoading: isUrlItemsLoading } =
+    useSqlAutocomplete("url");
 
   const [availableMonitors, setAvailableMonitors] = useState<MonitorDevice[]>(
     []
@@ -1583,14 +1611,12 @@ export function RecordingSettings() {
             </TooltipProvider>
           </Label>
           <MultiSelect
-            options={(settings.ignoredUrls || []).map((url) => ({
-              label: url,
-              value: url,
-            }))}
+            options={createUrlOptions(urlItems || [], settings.ignoredUrls || [])}
             defaultValue={settings.ignoredUrls || []}
             value={settings.ignoredUrls || []}
             onValueChange={handleIgnoredUrlsChange}
             placeholder="Type domain patterns (e.g., wellsfargo.com, chase.com)..."
+            allowCustomValues={true}
           />
           {(settings.ignoredUrls || []).some((url) =>
             url.length < 5 || ['bank', 'pay', 'money', 'finance'].includes(url.toLowerCase())
