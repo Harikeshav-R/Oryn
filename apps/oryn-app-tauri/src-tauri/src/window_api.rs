@@ -1,6 +1,7 @@
-use std::{path::PathBuf, str::FromStr};
+use std::{path::PathBuf, str::FromStr, sync::Mutex};
 
 use axum::{extract::State, http::StatusCode, Json};
+use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, LogicalSize, Manager, Size, WebviewUrl, WebviewWindow, WebviewWindowBuilder, Wry};
 #[cfg(target_os = "macos")]
@@ -11,6 +12,16 @@ use tauri_nspanel::WebviewWindowExt;
 
 
 use crate::{store::{OnboardingStore, SettingsStore}, ServerState};
+
+/// Tracks which overlay mode the current Main window was created for.
+/// When the mode changes, show() hides the old panel and creates a fresh one
+/// under a different label to avoid NSPanel reconfiguration crashes.
+static MAIN_CREATED_MODE: Lazy<Mutex<String>> = Lazy::new(|| Mutex::new(String::new()));
+
+/// Returns the window label for the given overlay mode.
+pub fn main_label_for_mode(mode: &str) -> &'static str {
+    if mode == "window" { "main-window" } else { "main" }
+}
 
 /// Reset activation policy to Regular so dock icon and tray are visible.
 #[cfg(target_os = "macos")]
@@ -244,6 +255,29 @@ pub enum ShowRewindWindow {
 }
 
 impl ShowRewindWindow {
+    fn window_builder_with_label<'a>(
+        &'a self,
+        app: &'a AppHandle<Wry>,
+        url: impl Into<PathBuf>,
+        label: &str,
+    ) -> WebviewWindowBuilder<'a, Wry, AppHandle<Wry>> {
+        let id = self.id();
+
+        let mut builder = WebviewWindow::builder(app, label, WebviewUrl::App(url.into()))
+            .title(id.title())
+            .visible(true)
+            .accept_first_mouse(true)
+            .shadow(true);
+
+        if let Some(min) = id.min_size() {
+            builder = builder
+                .inner_size(min.0, min.1)
+                .min_inner_size(min.0, min.1);
+        }
+
+        builder
+    }
+
     fn window_builder<'a>(
         &'a self,
         app: &'a AppHandle<Wry>,
@@ -302,142 +336,152 @@ impl ShowRewindWindow {
         }
     }
 
+    /// Show an existing Main window (already created for the current mode).
+    fn show_existing_main(&self, app: &AppHandle, window: &WebviewWindow, overlay_mode: &str, label: &str) -> tauri::Result<WebviewWindow> {
+        let capturable = SettingsStore::get(app)
+            .unwrap_or_default()
+            .unwrap_or_default()
+            .show_overlay_in_screen_recording;
+
+        if overlay_mode == "window" {
+            info!("showing existing main window (window mode)");
+            #[cfg(target_os = "macos")]
+            {
+                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                let app_clone = app.clone();
+                let lbl = label.to_string();
+                app.run_on_main_thread(move || {
+                    if let Ok(panel) = app_clone.get_webview_panel(&lbl) {
+                        use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
+                        use objc::{msg_send, sel, sel_impl};
+                        panel.set_level(1001);
+                        panel.set_collection_behaviour(
+                            NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
+                            NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
+                        );
+                        // Update screen capture sharing type
+                        let sharing: u64 = if capturable { 1 } else { 0 };
+                        let _: () = unsafe { msg_send![&*panel, setSharingType: sharing] };
+                        panel.order_front_regardless();
+                        let _ = app_clone.emit("window-focused", true);
+                    }
+                }).ok();
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                window.show().ok();
+                window.set_focus().ok();
+                let _ = app.emit("window-focused", true);
+            }
+        } else {
+            info!("showing existing panel (overlay mode)");
+            #[cfg(target_os = "macos")]
+            {
+                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                let app_clone = app.clone();
+                let lbl = label.to_string();
+                app.run_on_main_thread(move || {
+                    use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
+                    use tauri_nspanel::cocoa::appkit::{NSEvent, NSScreen};
+                    use tauri_nspanel::cocoa::base::{id, nil};
+                    use tauri_nspanel::cocoa::foundation::{NSArray, NSPoint, NSRect};
+
+                    if let Ok(panel) = app_clone.get_webview_panel(&lbl) {
+                        use objc::{msg_send, sel, sel_impl};
+                        unsafe {
+                            let mouse_location: NSPoint = NSEvent::mouseLocation(nil);
+                            let screens: id = NSScreen::screens(nil);
+                            let screen_count: u64 = NSArray::count(screens);
+                            let mut target_screen: id = nil;
+                            for i in 0..screen_count {
+                                let screen: id = NSArray::objectAtIndex(screens, i);
+                                let frame: NSRect = NSScreen::frame(screen);
+                                if mouse_location.x >= frame.origin.x
+                                    && mouse_location.x < frame.origin.x + frame.size.width
+                                    && mouse_location.y >= frame.origin.y
+                                    && mouse_location.y < frame.origin.y + frame.size.height
+                                {
+                                    target_screen = screen;
+                                    break;
+                                }
+                            }
+                            if target_screen != nil {
+                                let frame: NSRect = NSScreen::frame(target_screen);
+                                info!("Moving panel to screen at ({}, {}), size {}x{}",
+                                    frame.origin.x, frame.origin.y, frame.size.width, frame.size.height);
+                                let _: () = msg_send![&*panel, setFrame:frame display:true];
+                            }
+                        }
+                        panel.set_level(1001);
+                        let _: () = unsafe { objc::msg_send![&*panel, setMovableByWindowBackground: false] };
+                        // Update screen capture sharing type
+                        let sharing: u64 = if capturable { 1 } else { 0 };
+                        let _: () = unsafe { objc::msg_send![&*panel, setSharingType: sharing] };
+                        panel.set_collection_behaviour(
+                            NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
+                            NSWindowCollectionBehavior::NSWindowCollectionBehaviorIgnoresCycle |
+                            NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
+                        );
+                        panel.order_front_regardless();
+                        let _ = app_clone.emit("window-focused", true);
+                    }
+                }).ok();
+            }
+            #[cfg(target_os = "windows")]
+            {
+                window.show().ok();
+                if let Err(e) = crate::windows_overlay::bring_to_front(window) {
+                    error!("Failed to bring window to front: {}", e);
+                }
+                let _ = app.emit("window-focused", true);
+            }
+            #[cfg(target_os = "linux")]
+            {
+                window.show().ok();
+                let _ = app.emit("window-focused", true);
+            }
+        }
+        Ok(window.clone())
+    }
+
     pub fn show(&self, app: &AppHandle) -> tauri::Result<WebviewWindow> {
         let id = self.id();
         let onboarding_store = OnboardingStore::get(app)
             .unwrap_or_else(|_| None)
             .unwrap_or_default();
 
-        if let Some(window) = id.get(app) {
+        // === Main window: use mode-specific labels to avoid NSPanel reconfiguration ===
+        if id.label() == RewindWindowId::Main.label() {
+            let overlay_mode = SettingsStore::get(app)
+                .unwrap_or_default()
+                .unwrap_or_default()
+                .overlay_mode;
+            let active_label = main_label_for_mode(&overlay_mode);
 
-
-            if id.label() == RewindWindowId::Main.label() {
-                    // Check current overlay mode
-                    let overlay_mode = SettingsStore::get(app)
-                        .unwrap_or_default()
-                        .unwrap_or_default()
-                        .overlay_mode;
-
-                    if overlay_mode == "window" {
-                        // Window mode: show the panel (same mechanism as overlay)
-                        info!("showing main window (window mode)");
-                        #[cfg(target_os = "macos")]
-                        {
-                            let app_clone = app.clone();
-                            app.run_on_main_thread(move || {
-                                if let Ok(panel) = app_clone.get_webview_panel(RewindWindowId::Main.label()) {
-                                    use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
-                                    panel.set_level(1001);
-                                    panel.set_collection_behaviour(
-                                        NSWindowCollectionBehavior::NSWindowCollectionBehaviorCanJoinAllSpaces |
-                                        NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
-                                    );
-                                    panel.order_front_regardless();
-                                    let _ = app_clone.emit("window-focused", true);
-                                }
-                            }).ok();
+            // Hide the OTHER mode's panel if it exists
+            #[cfg(target_os = "macos")]
+            {
+                let other_label = if overlay_mode == "window" { "main" } else { "main-window" };
+                if app.get_webview_window(other_label).is_some() {
+                    let app_clone = app.clone();
+                    let _ = app.run_on_main_thread(move || {
+                        if let Ok(panel) = app_clone.get_webview_panel(other_label) {
+                            panel.order_out(None);
                         }
-                        #[cfg(not(target_os = "macos"))]
-                        {
-                            window.show().ok();
-                            window.set_focus().ok();
-                            let _ = app.emit("window-focused", true);
-                        }
-                        return Ok(window);
-                    }
-
-                    info!("showing panel (overlay mode)");
-                    #[cfg(target_os = "macos")]
-                    {
-                        // NOTE: Accessory mode removed — it hides dock icon and tray on notched MacBooks
-                        // NSPanel should work over fullscreen without it
-
-                        let app_clone = app.clone();
-                        app.run_on_main_thread(move || {
-                            use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
-                            use tauri_nspanel::cocoa::appkit::{NSEvent, NSScreen};
-                            use tauri_nspanel::cocoa::base::{id, nil};
-                            use tauri_nspanel::cocoa::foundation::{NSArray, NSPoint, NSRect};
-
-                            if let Ok(panel) = app_clone.get_webview_panel(RewindWindowId::Main.label()) {
-                                use objc::{msg_send, sel, sel_impl};
-
-                                // Get mouse cursor position and find the screen it's on
-                                unsafe {
-                                    let mouse_location: NSPoint = NSEvent::mouseLocation(nil);
-                                    let screens: id = NSScreen::screens(nil);
-                                    let screen_count: u64 = NSArray::count(screens);
-
-                                    let mut target_screen: id = nil;
-                                    for i in 0..screen_count {
-                                        let screen: id = NSArray::objectAtIndex(screens, i);
-                                        let frame: NSRect = NSScreen::frame(screen);
-
-                                        // Check if mouse is within this screen's bounds
-                                        // Note: macOS uses bottom-left origin, so we check accordingly
-                                        if mouse_location.x >= frame.origin.x
-                                            && mouse_location.x < frame.origin.x + frame.size.width
-                                            && mouse_location.y >= frame.origin.y
-                                            && mouse_location.y < frame.origin.y + frame.size.height
-                                        {
-                                            target_screen = screen;
-                                            break;
-                                        }
-                                    }
-
-                                    // If we found the screen with cursor, resize and reposition panel to it
-                                    if target_screen != nil {
-                                        let frame: NSRect = NSScreen::frame(target_screen);
-                                        info!("Moving panel to screen at ({}, {}), size {}x{}",
-                                            frame.origin.x, frame.origin.y, frame.size.width, frame.size.height);
-
-                                        // Resize and reposition the panel to cover the target screen
-                                        let _: () = msg_send![&*panel, setFrame:frame display:true];
-                                    }
-                                }
-
-                                // Re-apply window level each time we show to ensure it stays above fullscreen
-                                // CGShieldingWindowLevel (1000) + 1 ensures it appears above everything
-                                panel.set_level(1001);
-
-                                // Disable window dragging by clicking on background
-                                let _: () = unsafe { msg_send![&*panel, setMovableByWindowBackground: false] };
-
-                                // Re-apply collection behaviors
-                                panel.set_collection_behaviour(
-                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorCanJoinAllSpaces |
-                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorIgnoresCycle |
-                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary |
-                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorStationary
-                                );
-
-                                // Use order_front_regardless to show above fullscreen apps without switching spaces
-                                panel.order_front_regardless();
-
-                                // Manually emit window-focused event since order_front_regardless doesn't trigger WindowEvent::Focused
-                                // This ensures the timeline refreshes data when the overlay is shown
-                                let _ = app_clone.emit("window-focused", true);
-                            }
-                        }).ok();
-                    }
-                    #[cfg(target_os = "windows")]
-                    {
-                        window.show().ok();
-                        // Re-assert topmost position to ensure we're above the taskbar
-                        if let Err(e) = crate::windows_overlay::bring_to_front(&window) {
-                            error!("Failed to bring window to front: {}", e);
-                        }
-                        // Manually emit window-focused event to refresh timeline data
-                        let _ = app.emit("window-focused", true);
-                    }
-                    #[cfg(target_os = "linux")]
-                    {
-                        window.show().ok();
-                        // Manually emit window-focused event to refresh timeline data
-                        let _ = app.emit("window-focused", true);
-                    }
-                    return Ok(window);
+                    });
+                }
             }
+
+            // If we already have a window for the current mode, show it
+            if let Some(window) = app.get_webview_window(active_label) {
+                return self.show_existing_main(app, &window, &overlay_mode, active_label);
+            }
+
+            // No existing window for this mode — fall through to creation below
+            // (record the mode so we know what was created)
+            *MAIN_CREATED_MODE.lock().unwrap() = overlay_mode.clone();
+        // === Other windows: standard show path ===
+        } else if let Some(window) = id.get(app) {
 
             if id.label() == RewindWindowId::Onboarding.label() {
                 if onboarding_store.is_completed {
@@ -465,12 +509,10 @@ impl ShowRewindWindow {
                         use objc::{msg_send, sel, sel_impl};
 
                         if let Ok(panel) = app_clone.get_webview_panel(RewindWindowId::Chat.label()) {
-                            // Level 1002 = above timeline overlay (1001), so chat appears on top
-                            panel.set_level(1002);
-                            // Enable dragging by clicking anywhere on the window background
+                            panel.set_level(1001);
                             let _: () = unsafe { msg_send![&*panel, setMovableByWindowBackground: true] };
                             panel.set_collection_behaviour(
-                                NSWindowCollectionBehavior::NSWindowCollectionBehaviorCanJoinAllSpaces |
+                                NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
                                 NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
                             );
                             panel.order_front_regardless();
@@ -504,10 +546,13 @@ impl ShowRewindWindow {
                 }
 
                 // Read overlay mode from settings: "fullscreen" (panel) or "window" (normal)
-                let overlay_mode = SettingsStore::get(app)
+                let settings = SettingsStore::get(app)
                     .unwrap_or_default()
-                    .unwrap_or_default()
-                    .overlay_mode;
+                    .unwrap_or_default();
+                let overlay_mode = settings.overlay_mode;
+                let show_in_recording = settings.show_overlay_in_screen_recording;
+                // Record what mode we're creating so we can detect changes later
+                *MAIN_CREATED_MODE.lock().unwrap() = overlay_mode.clone();
                 let use_window_mode = overlay_mode == "window";
 
                 if use_window_mode {
@@ -519,8 +564,9 @@ impl ShowRewindWindow {
 
                     #[cfg(target_os = "macos")]
                     let window = {
+                        let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
                         let app_clone = app.clone();
-                        let builder = self.window_builder(app, "/")
+                        let builder = self.window_builder_with_label(app, "/", main_label_for_mode("window"))
                             .title("oryn")
                             .inner_size(1200.0, 800.0)
                             .min_inner_size(800.0, 600.0)
@@ -528,7 +574,6 @@ impl ShowRewindWindow {
                             .visible(false)
                             .focused(false)
                             .transparent(false)
-                            .visible_on_all_workspaces(true)
                             .on_page_load(move |win, payload| {
                                 if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
                                     // Panel setup already done — just show & activate
@@ -550,7 +595,7 @@ impl ShowRewindWindow {
                     #[cfg(not(target_os = "macos"))]
                     let window = {
                         let app_clone = app.clone();
-                        let builder = self.window_builder(app, "/")
+                        let builder = self.window_builder_with_label(app, "/", main_label_for_mode("window"))
                             .title("oryn")
                             .inner_size(1200.0, 800.0)
                             .min_inner_size(800.0, 600.0)
@@ -575,6 +620,7 @@ impl ShowRewindWindow {
                         if let Ok(_panel) = window.to_panel() {
                             info!("Converted window-mode main to panel");
                             let window_clone = window.clone();
+                            let capturable = show_in_recording;
                             app.run_on_main_thread(move || {
                                 use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
                                 use objc::{msg_send, sel, sel_impl};
@@ -586,10 +632,11 @@ impl ShowRewindWindow {
                                     // Keep decorations! Don't call set_style_mask(0)
                                     // Enable dragging by title bar (normal window behavior)
                                     let _: () = unsafe { msg_send![&*panel, setMovableByWindowBackground: false] };
-                                    // Exclude from screen capture
-                                    let _: () = unsafe { msg_send![&*panel, setSharingType: 0_u64] };
+                                    // NSWindowSharingNone=0 hides from screen recorders, NSWindowSharingReadOnly=1 allows capture
+                                    let sharing: u64 = if capturable { 1 } else { 0 };
+                                    let _: () = unsafe { msg_send![&*panel, setSharingType: sharing] };
                                     panel.set_collection_behaviour(
-                                        NSWindowCollectionBehavior::NSWindowCollectionBehaviorCanJoinAllSpaces |
+                                        NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
                                         NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
                                     );
                                 }
@@ -597,18 +644,27 @@ impl ShowRewindWindow {
                         }
                     }
 
-                    // Auto-hide on focus loss + handle display changes
+                    // Auto-hide on focus loss (debounced to survive workspace swipe animations)
                     let app_clone = app.clone();
-                    let _window_clone = window.clone();
+                    let focus_cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
                     window.on_window_event(move |event| {
                         match event {
                             tauri::WindowEvent::Focused(is_focused) => {
                                 if !is_focused {
-                                    info!("Window-mode main lost focus, hiding");
-                                    #[cfg(target_os = "macos")]
-                                    reset_to_regular_and_refresh_tray(&app_clone);
-                                    let _ = app_clone.emit("window-focused", false);
+                                    focus_cancel.store(false, std::sync::atomic::Ordering::SeqCst);
+                                    let cancel = focus_cancel.clone();
+                                    let app = app_clone.clone();
+                                    std::thread::spawn(move || {
+                                        std::thread::sleep(std::time::Duration::from_millis(300));
+                                        if cancel.load(std::sync::atomic::Ordering::SeqCst) {
+                                            return;
+                                        }
+                                        #[cfg(target_os = "macos")]
+                                        reset_to_regular_and_refresh_tray(&app);
+                                        let _ = app.emit("window-focused", false);
+                                    });
                                 } else {
+                                    focus_cancel.store(true, std::sync::atomic::Ordering::SeqCst);
                                     let _ = app_clone.emit("window-focused", true);
                                 }
                             }
@@ -626,7 +682,8 @@ impl ShowRewindWindow {
                 // macOS uses fullscreen transparent panel overlay
                 #[cfg(target_os = "macos")]
                 let window = {
-                    // NOTE: Accessory mode removed — it hides dock icon and tray on notched MacBooks
+                    // Set Accessory policy so panel appears above fullscreen apps
+                    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
                     // Use cursor position to find the correct monitor (not primary)
                     let (monitor, position) = {
@@ -678,8 +735,7 @@ impl ShowRewindWindow {
                     // when monitor is smaller than the default min_size (e.g. M1 Air 1280x800 < 1200x850)
                     let min = self.id().min_size().unwrap_or((0.0, 0.0));
                     let clamped_min = (min.0.min(logical_size.width), min.1.min(logical_size.height));
-                    let builder = self.window_builder(app, "/")
-                        .visible_on_all_workspaces(true)
+                    let builder = self.window_builder_with_label(app, "/", main_label_for_mode("fullscreen"))
                         .always_on_top(true)
                         .decorations(false)
                         .skip_taskbar(true)
@@ -720,7 +776,7 @@ impl ShowRewindWindow {
                     // Clamp min_inner_size to monitor dimensions to prevent panic
                     let min = self.id().min_size().unwrap_or((0.0, 0.0));
                     let clamped_min = (min.0.min(logical_size.width), min.1.min(logical_size.height));
-                    let builder = self.window_builder(app, "/")
+                    let builder = self.window_builder_with_label(app, "/", main_label_for_mode("fullscreen"))
                         .title("oryn")
                         .visible_on_all_workspaces(true)
                         .always_on_top(true)
@@ -747,7 +803,7 @@ impl ShowRewindWindow {
                 // Linux uses a normal decorated window (overlay not yet implemented)
                 #[cfg(target_os = "linux")]
                 let window = {
-                    let builder = self.window_builder(app, "/")
+                    let builder = self.window_builder_with_label(app, "/", main_label_for_mode("fullscreen"))
                         .title("oryn")
                         .inner_size(1200.0, 800.0)
                         .min_inner_size(800.0, 600.0)
@@ -765,6 +821,7 @@ impl ShowRewindWindow {
                         
                         // Set panel behaviors on main thread to avoid crashes
                         let window_clone = window.clone();
+                        let capturable = show_in_recording;
                         app.run_on_main_thread(move || {
                             use tauri_nspanel::cocoa::appkit::{NSWindowCollectionBehavior};
                             
@@ -782,15 +839,14 @@ impl ShowRewindWindow {
                                 // Disable window dragging by clicking on background
                                 let _: () = unsafe { msg_send![&*panel, setMovableByWindowBackground: false] };
 
-                                // Exclude from screen capture so the overlay doesn't appear
-                                // in screenshots of other apps (NSWindowSharingNone = 0)
-                                let _: () = unsafe { msg_send![&*panel, setSharingType: 0_u64] };
+                                // NSWindowSharingNone=0 hides from screen recorders, NSWindowSharingReadOnly=1 allows capture
+                                let sharing: u64 = if capturable { 1 } else { 0 };
+                                let _: () = unsafe { msg_send![&*panel, setSharingType: sharing] };
 
                                 panel.set_collection_behaviour(
-                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorCanJoinAllSpaces |
+                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
                                     NSWindowCollectionBehavior::NSWindowCollectionBehaviorIgnoresCycle |
-                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary |
-                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorStationary
+                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
                                 );
                             }
                         }).ok();
@@ -799,24 +855,33 @@ impl ShowRewindWindow {
                     }
                 }
 
-                // Add event listener to hide window when it loses focus and handle display changes
+                // Add event listener to hide window when it loses focus and handle display changes.
+                // Debounce focus-loss so three-finger workspace swipes don't hide mid-animation.
                 let app_clone = app.clone();
                 let window_clone = window.clone();
+                let focus_cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
                 window.on_window_event(move |event| {
                     match event {
                         tauri::WindowEvent::Focused(is_focused) => {
                             if !is_focused {
-                                info!("Main window lost focus, hiding window");
-                                
-                                // Reset activation policy to Regular when main overlay loses focus
-                                // This restores the dock icon and tray menu which are hidden in Accessory mode
-                                #[cfg(target_os = "macos")]
-                                {
-                                    reset_to_regular_and_refresh_tray(&app_clone);
-                                }
-
-                                let _ = app_clone.emit("window-focused", false).ok();
+                                info!("Main window lost focus, scheduling hide (300ms debounce)");
+                                focus_cancel.store(false, std::sync::atomic::Ordering::SeqCst);
+                                let cancel = focus_cancel.clone();
+                                let app = app_clone.clone();
+                                std::thread::spawn(move || {
+                                    std::thread::sleep(std::time::Duration::from_millis(300));
+                                    if cancel.load(std::sync::atomic::Ordering::SeqCst) {
+                                        info!("Focus-loss hide cancelled (panel regained focus)");
+                                        return;
+                                    }
+                                    info!("Main window hiding after debounce");
+                                    #[cfg(target_os = "macos")]
+                                    reset_to_regular_and_refresh_tray(&app);
+                                    let _ = app.emit("window-focused", false).ok();
+                                });
                             } else {
+                                // Cancel any pending hide
+                                focus_cancel.store(true, std::sync::atomic::Ordering::SeqCst);
                                 let _ = app_clone.emit("window-focused", true).ok();
                             }
                         }
@@ -887,16 +952,17 @@ impl ShowRewindWindow {
                 window
             }
             ShowRewindWindow::Chat => {
-                // macOS: use NSPanel for fullscreen support
+                // macOS: use NSPanel with Accessory policy (same as overlay) to show above fullscreen
                 #[cfg(target_os = "macos")]
                 let window = {
-                    // NOTE: Accessory mode removed — it hides dock icon and tray on notched MacBooks
+                    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
 
                     let builder = self.window_builder(app, "/chat")
                         .inner_size(500.0, 650.0)
                         .min_inner_size(400.0, 500.0)
                         .focused(true)
                         .always_on_top(true)
+                        .visible_on_all_workspaces(true)
                         .hidden_title(true);
                     let window = builder.build()?;
 
@@ -910,14 +976,19 @@ impl ShowRewindWindow {
                             use objc::{msg_send, sel, sel_impl};
 
                             if let Ok(panel) = window_clone.to_panel() {
-                                // Level 1002 = above timeline overlay (1001), so chat appears on top
-                                panel.set_level(1002);
+                                // Same level as overlay (1001) to appear above fullscreen apps
+                                panel.set_level(1001);
 
                                 // Enable dragging by clicking anywhere on the window background
                                 let _: () = unsafe { msg_send![&*panel, setMovableByWindowBackground: true] };
 
-                                // Exclude from screen capture (NSWindowSharingNone = 0)
-                                let _: () = unsafe { msg_send![&*panel, setSharingType: 0_u64] };
+                                // NSWindowSharingNone=0 hides from screen recorders, NSWindowSharingReadOnly=1 allows capture
+                                let capturable = SettingsStore::get(window_clone.app_handle())
+                                    .unwrap_or_default()
+                                    .unwrap_or_default()
+                                    .show_overlay_in_screen_recording;
+                                let sharing: u64 = if capturable { 1 } else { 0 };
+                                let _: () = unsafe { msg_send![&*panel, setSharingType: sharing] };
 
                                 panel.set_collection_behaviour(
                                     NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
@@ -929,7 +1000,7 @@ impl ShowRewindWindow {
                         }).ok();
                     }
 
-                    // Add event listener to reset activation policy when chat window closes or loses focus
+                    // Reset activation policy when chat window closes (same as overlay)
                     let app_clone = app.clone();
                     window.on_window_event(move |event| {
                         match event {
@@ -1001,11 +1072,15 @@ impl ShowRewindWindow {
         if id.label() == RewindWindowId::Main.label() {
             #[cfg(target_os = "macos")]
             {
-                // Try to hide the panel (works for both overlay and window-mode panels)
+                // Hide whichever main panel is active (could be "main" or "main-window")
                 let app_clone = app.clone();
                 app.run_on_main_thread(move || {
-                    if let Ok(panel) = app_clone.get_webview_panel(RewindWindowId::Main.label()) {
-                        panel.order_out(None);
+                    for label in &["main", "main-window"] {
+                        if let Ok(panel) = app_clone.get_webview_panel(label) {
+                            if panel.is_visible() {
+                                panel.order_out(None);
+                            }
+                        }
                     }
                 }).ok();
 
@@ -1014,8 +1089,10 @@ impl ShowRewindWindow {
 
             #[cfg(not(target_os = "macos"))]
             {
-                if let Some(window) = id.get(app) {
-                    window.close().ok();
+                for label in &["main", "main-window"] {
+                    if let Some(window) = app.get_webview_window(label) {
+                        window.close().ok();
+                    }
                 }
             }
 

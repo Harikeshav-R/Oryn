@@ -4,8 +4,6 @@
 use analytics::AnalyticsManager;
 use commands::show_main_window;
 use serde_json::json;
-#[cfg(target_os = "macos")]
-use tauri_nspanel::ManagerExt;
 use std::env;
 use std::fs::File;
 use std::path::PathBuf;
@@ -121,13 +119,6 @@ fn setup_dock_menu(app_handle: AppHandle) {
                 }
             }
         }
-        extern "C" fn quit_app(_this: &Object, _sel: Sel, _sender: id) {
-            unsafe {
-                if let Some(ref app) = DOCK_APP_HANDLE {
-                    app.exit(0);
-                }
-            }
-        }
         extern "C" fn dock_menu(_this: &Object, _sel: Sel, _sender: id) -> id {
             unsafe {
                 let menu: id = msg_send![class!(NSMenu), new];
@@ -150,19 +141,7 @@ fn setup_dock_menu(app_handle: AppHandle) {
                 let _: () = msg_send![item, setTarget: _this];
                 let _: () = msg_send![menu, addItem: item];
 
-                // Separator
-                let sep: id = msg_send![class!(NSMenuItem), separatorItem];
-                let _: () = msg_send![menu, addItem: sep];
-
-                // "Quit"
-                let title = NSString::alloc(nil).init_str("Quit oryn");
-                let action = sel!(quitApp:);
-                let key = NSString::alloc(nil).init_str("");
-                let item: id = msg_send![class!(NSMenuItem), alloc];
-                let item: id = msg_send![item, initWithTitle:title action:action keyEquivalent:key];
-                let _: () = msg_send![item, setTarget: _this];
-                let _: () = msg_send![menu, addItem: item];
-
+                // Note: macOS adds native "Quit" to dock menu automatically
                 menu
             }
         }
@@ -172,7 +151,6 @@ fn setup_dock_menu(app_handle: AppHandle) {
         let mut decl = objc::declare::ClassDecl::new("OrynDockMenuDelegate", superclass).unwrap();
         decl.add_method(sel!(showOryn:), show_oryn as extern "C" fn(&Object, Sel, id));
         decl.add_method(sel!(openSettings:), open_settings as extern "C" fn(&Object, Sel, id));
-        decl.add_method(sel!(quitApp:), quit_app as extern "C" fn(&Object, Sel, id));
         decl.add_method(sel!(applicationDockMenu:), dock_menu as extern "C" fn(&Object, Sel, id) -> id);
         let delegate_class = decl.register();
 
@@ -200,7 +178,7 @@ fn setup_dock_menu(app_handle: AppHandle) {
             );
             // Also add the action methods
             let void_encoding = b"v:@\0".as_ptr() as *const std::ffi::c_char;
-            for sel_name in &[sel!(showOryn:), sel!(openSettings:), sel!(quitApp:)] {
+            for sel_name in &[sel!(showOryn:), sel!(openSettings:)] {
                 let m = objc::runtime::class_getInstanceMethod(
                     object_getClass(delegate) as *const _,
                     *sel_name,
@@ -325,21 +303,30 @@ async fn apply_shortcuts(app: &AppHandle, config: &ShortcutConfig) -> Result<(),
         let _ = app.emit("shortcut-show", ());
         #[cfg(target_os = "macos")]
         {
-            if let Ok(window) = app.get_webview_panel("main") {
+            use crate::window_api::main_label_for_mode;
+            use crate::store::SettingsStore;
+            // Get current mode to find the right window label
+            let mode = SettingsStore::get(app)
+                .unwrap_or_default()
+                .unwrap_or_default()
+                .overlay_mode;
+            let label = main_label_for_mode(&mode);
+
+            if let Some(window) = app.get_webview_window(label) {
                 match window.is_visible() {
-                    true => {
+                    Ok(true) => {
                         info!("window is visible, hiding main window");
                         hide_main_window(app)
                     }
-                    false => {
+                    _ => {
                         info!(
-                            "window is not visible or error checking visibility, showing main window"
+                            "window is not visible, showing main window"
                         );
                         show_main_window(app, false)
                     }
                 }
             } else {
-                debug!("main window not found, creating it");
+                debug!("main window not found for mode '{}', creating it", mode);
                 show_main_window(app, false)
             }
         }

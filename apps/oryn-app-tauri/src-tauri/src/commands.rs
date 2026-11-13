@@ -1,7 +1,5 @@
 use crate::{window_api::ShowRewindWindow, store::OnboardingStore, store::SettingsStore, parse_shortcut};
 use tauri::{Manager, Emitter};
-#[cfg(target_os = "macos")]
-use tauri_nspanel::ManagerExt;
 use tracing::{error, info, warn, debug};
 
 #[tauri::command]
@@ -345,30 +343,19 @@ pub async fn close_window(
 // Permission recovery command
 #[tauri::command]
 #[specta::specta]
-/// Destroy the Main window/panel so it gets recreated fresh (e.g. after switching overlay mode)
+/// Hide the Main panel so the next shortcut press reconfigures it for the new mode.
 pub fn reset_main_window(app_handle: tauri::AppHandle) {
-    info!("reset_main_window: destroying Main panel/window for fresh recreation");
-    let label = crate::window_api::RewindWindowId::Main.label();
-
-    // Unregister shortcuts
-    let app_clone = app_handle.clone();
-    std::thread::spawn(move || {
-        std::thread::sleep(std::time::Duration::from_millis(10));
-        let _ = unregister_window_shortcuts(app_clone);
-    });
+    info!("reset_main_window: hiding all Main panels for mode switch");
 
     #[cfg(target_os = "macos")]
     {
-        // Try panel first, then regular window
+        use tauri_nspanel::ManagerExt;
         let app_clone = app_handle.clone();
         let _ = app_handle.run_on_main_thread(move || {
-            if let Ok(panel) = app_clone.get_webview_panel(label) {
-                panel.order_out(None);
-                // Released when closed
-                panel.released_when_closed(true);
-            }
-            if let Some(window) = app_clone.get_webview_window(label) {
-                let _ = window.destroy();
+            for label in &["main", "main-window"] {
+                if let Ok(panel) = app_clone.get_webview_panel(label) {
+                    panel.order_out(None);
+                }
             }
         });
         crate::window_api::reset_to_regular_and_refresh_tray(&app_handle);
@@ -376,8 +363,10 @@ pub fn reset_main_window(app_handle: tauri::AppHandle) {
 
     #[cfg(not(target_os = "macos"))]
     {
-        if let Some(window) = app_handle.get_webview_window(label) {
-            let _ = window.destroy();
+        for label in &["main", "main-window"] {
+            if let Some(window) = app_handle.get_webview_window(label) {
+                let _ = window.destroy();
+            }
         }
     }
 }

@@ -135,6 +135,12 @@ async closeWindow(window: ShowRewindWindow) : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Hide the Main panel so the next shortcut press reconfigures it for the new mode.
+ */
+async resetMainWindow() : Promise<void> {
+    await TAURI_INVOKE("reset_main_window");
+},
 async setWindowSize(window: ShowRewindWindow, width: number, height: number) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("set_window_size", { window, width, height }) };
@@ -408,11 +414,11 @@ async piInstall() : Promise<Result<null, string>> {
 }
 },
 /**
- * Send a prompt to Pi
+ * Send a prompt to Pi, optionally with images
  */
-async piPrompt(message: string) : Promise<Result<null, string>> {
+async piPrompt(message: string, images: PiImageContent[] | null) : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("pi_prompt", { message }) };
+    return { status: "ok", data: await TAURI_INVOKE("pi_prompt", { message, images }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -587,6 +593,11 @@ export type OnboardingStore = { isCompleted: boolean; completedAt: string | null
  */
 currentStep?: string | null }
 export type PiCheckResult = { available: boolean; path: string | null }
+/**
+ * Image content for Pi RPC protocol
+ */
+export type PiImageContent = { type: string; source: PiImageSource }
+export type PiImageSource = { type: string; mediaType: string; data: string }
 export type PiInfo = { running: boolean; projectDir: string | null; pid: number | null; sessionId: string | null }
 export type SettingsStore = { aiPresets: AIPreset[]; deepgramApiKey: string; isLoading: boolean; userId: string; 
 /**
@@ -611,7 +622,7 @@ autoUpdate?: boolean;
  * Timeline overlay mode: "fullscreen" (floating panel above everything) or
  * "window" (normal resizable window with title bar).
  */
-overlayMode?: string }
+overlayMode?: string; showOverlayInScreenRecording?: boolean }
 export type ShowRewindWindow = "Main" | { Settings: { page: string | null } } | { Search: { query: string | null } } | "Onboarding" | "Chat" | "PermissionRecovery"
 /**
  * Sync configuration.

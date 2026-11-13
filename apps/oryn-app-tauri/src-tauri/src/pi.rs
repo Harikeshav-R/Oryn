@@ -200,6 +200,26 @@ fn find_pi_executable() -> Option<String> {
     None
 }
 
+/// Ensure the oryn-search skill exists in the project's .pi/skills directory
+fn ensure_oryn_skill(project_dir: &str) -> Result<(), String> {
+    let skill_dir = std::path::Path::new(project_dir)
+        .join(".pi")
+        .join("skills")
+        .join("oryn-search");
+    let skill_path = skill_dir.join("SKILL.md");
+
+    // Always overwrite to keep skill up-to-date with app version
+    std::fs::create_dir_all(&skill_dir)
+        .map_err(|e| format!("Failed to create skill dir: {}", e))?;
+
+    let skill_content = include_str!("../assets/skills/oryn-search/SKILL.md");
+    std::fs::write(&skill_path, skill_content)
+        .map_err(|e| format!("Failed to write oryn-search skill: {}", e))?;
+
+    debug!("Oryn search skill installed at {:?}", skill_path);
+    Ok(())
+}
+
 /// Ensure Pi is configured to use oryn as the AI provider
 fn ensure_pi_config(user_token: Option<&str>) -> Result<(), String> {
     let config_dir = get_pi_config_dir()?;
@@ -305,6 +325,9 @@ pub async fn pi_start(
     // Create project directory if it doesn't exist
     std::fs::create_dir_all(&project_dir)
         .map_err(|e| format!("Failed to create project directory: {}", e))?;
+
+    // Ensure oryn-search skill exists in project
+    ensure_oryn_skill(&project_dir)?;
 
     // Ensure Pi is configured
     ensure_pi_config(user_token.as_deref())?;
@@ -465,12 +488,30 @@ pub async fn pi_start(
     Ok(snapshot)
 }
 
-/// Send a prompt to Pi
+/// Image content for Pi RPC protocol
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, specta::Type)]
+pub struct PiImageContent {
+    #[serde(rename = "type")]
+    pub content_type: String, // always "image"
+    pub source: PiImageSource,
+}
+
+#[derive(Debug, Clone, serde::Serialize, serde::Deserialize, specta::Type)]
+pub struct PiImageSource {
+    #[serde(rename = "type")]
+    pub source_type: String, // "base64"
+    #[serde(rename = "mediaType")]
+    pub media_type: String, // e.g. "image/png"
+    pub data: String, // base64-encoded image data
+}
+
+/// Send a prompt to Pi, optionally with images
 #[tauri::command]
 #[specta::specta]
 pub async fn pi_prompt(
     state: State<'_, PiState>,
     message: String,
+    images: Option<Vec<PiImageContent>>,
 ) -> Result<(), String> {
     let mut manager = state.0.lock().await;
     let m = manager.as_mut().ok_or("Pi not initialized")?;
@@ -479,10 +520,16 @@ pub async fn pi_prompt(
         return Err("Pi is not running".to_string());
     }
 
-    let cmd = json!({
+    let mut cmd = json!({
         "type": "prompt",
         "message": message
     });
+
+    if let Some(imgs) = images {
+        if !imgs.is_empty() {
+            cmd["images"] = serde_json::to_value(imgs).map_err(|e| e.to_string())?;
+        }
+    }
 
     m.send_command(cmd)
 }
