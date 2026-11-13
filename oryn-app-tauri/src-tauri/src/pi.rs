@@ -1,67 +1,188 @@
-//! Pi CLI Integration
+//! Pi Coding Agent Integration
 //!
-//! Manages the pi coding agent CLI for AI-powered features.
-//! Auto-installs via bun and configures to use oryn API proxy.
+//! Manages the pi coding agent via RPC mode (stdin/stdout JSON protocol).
 
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use specta::Type;
+use std::io::{BufRead, BufReader, Write};
+use std::path::PathBuf;
+use std::process::{Child, ChildStdin, Command, Stdio};
+use std::sync::Arc;
+use tauri::Emitter;
+use tauri::{AppHandle, State};
+use tokio::sync::Mutex;
 use tracing::{debug, error, info, warn};
 
 const PI_PACKAGE: &str = "@mariozechner/pi-coding-agent";
 const ORYN_API_URL: &str = "https://api.oryn.app/v1";
-const DEFAULT_MODEL: &str = "claude-haiku-4-5@20251001"; // Haiku for speed/cost
 
-/// Ensure pi CLI is installed/updated via bun
-pub async fn ensure_installed() -> Result<(), String> {
-    info!("Ensuring pi CLI is installed/updated via bun...");
-    
+/// State for managing the Pi sidecar process
+pub struct PiState(pub Arc<Mutex<Option<PiManager>>>);
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PiInfo {
+    pub running: bool,
+    pub project_dir: Option<String>,
+    pub pid: Option<u32>,
+    pub session_id: Option<String>,
+}
+
+impl Default for PiInfo {
+    fn default() -> Self {
+        Self {
+            running: false,
+            project_dir: None,
+            pid: None,
+            session_id: None,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PiCheckResult {
+    pub available: bool,
+    pub path: Option<String>,
+}
+
+/// RPC Response from Pi
+#[derive(Debug, Deserialize)]
+#[allow(dead_code)]
+struct RpcResponse {
+    #[serde(rename = "type")]
+    response_type: String,
+    success: Option<bool>,
+    error: Option<String>,
+    data: Option<Value>,
+    command: Option<String>,
+    id: Option<String>,
+}
+
+#[allow(dead_code)]
+pub struct PiManager {
+    child: Option<Child>,
+    stdin: Option<ChildStdin>,
+    project_dir: Option<String>,
+    request_id: u64,
+    app_handle: AppHandle,
+}
+
+impl PiManager {
+    pub fn new(app_handle: AppHandle) -> Self {
+        Self {
+            child: None,
+            stdin: None,
+            project_dir: None,
+            request_id: 0,
+            app_handle,
+        }
+    }
+
+    pub fn snapshot(&self) -> PiInfo {
+        let (running, pid) = match &self.child {
+            None => (false, None),
+            Some(child) => (true, Some(child.id())),
+        };
+
+        PiInfo {
+            running,
+            project_dir: self.project_dir.clone(),
+            pid,
+            session_id: None,
+        }
+    }
+
+    pub fn stop(&mut self) {
+        if let Some(mut child) = self.child.take() {
+            // Send abort command first
+            if let Some(ref mut stdin) = self.stdin {
+                let _ = writeln!(stdin, r#"{{"type":"abort"}}"#);
+            }
+            
+            // Kill the process
+            if let Err(e) = child.kill() {
+                error!("Failed to kill pi child process: {}", e);
+            }
+            let _ = child.wait();
+        }
+        self.stdin = None;
+        self.project_dir = None;
+    }
+
+    pub fn is_running(&self) -> bool {
+        self.child.is_some()
+    }
+
+    /// Send a command to Pi via stdin and return response
+    pub fn send_command(&mut self, command: Value) -> Result<(), String> {
+        let stdin = self.stdin.as_mut().ok_or("Pi not running")?;
+        
+        self.request_id += 1;
+        let mut cmd = command;
+        if let Some(obj) = cmd.as_object_mut() {
+            obj.insert("id".to_string(), json!(format!("req_{}", self.request_id)));
+        }
+        
+        let cmd_str = serde_json::to_string(&cmd).map_err(|e| e.to_string())?;
+        debug!("Sending to Pi: {}", cmd_str);
+        
+        writeln!(stdin, "{}", cmd_str).map_err(|e| format!("Failed to write to Pi stdin: {}", e))?;
+        stdin.flush().map_err(|e| format!("Failed to flush Pi stdin: {}", e))?;
+        
+        Ok(())
+    }
+}
+
+/// Get the Pi config directory (~/.pi/agent)
+fn get_pi_config_dir() -> Result<PathBuf, String> {
+    let home_dir = dirs::home_dir()
+        .ok_or_else(|| "Could not find home directory".to_string())?;
+    Ok(home_dir.join(".pi").join("agent"))
+}
+
+/// Find pi executable
+fn find_pi_executable() -> Option<String> {
     let home = dirs::home_dir()
         .map(|h| h.to_string_lossy().to_string())
         .unwrap_or_default();
-    
-    let bun_paths = vec![
-        format!("{}/.bun/bin/bun", home),
-        "/opt/homebrew/bin/bun".to_string(),
-        "/usr/local/bin/bun".to_string(),
-        "bun".to_string(),
+
+    let paths = vec![
+        format!("{}/.bun/bin/pi", home),
+        format!("{}/.npm-global/bin/pi", home),
+        "/opt/homebrew/bin/pi".to_string(),
+        "/usr/local/bin/pi".to_string(),
     ];
-    
-    let bun = bun_paths
-        .iter()
-        .find(|p| *p == "bun" || std::path::Path::new(p).exists())
-        .ok_or("Could not find bun. Install from https://bun.sh")?
-        .clone();
-    
-    info!("Using bun at: {}", bun);
-    
-    let output = tokio::process::Command::new(&bun)
-        .args(["add", "-g", PI_PACKAGE])
-        .output()
-        .await
-        .map_err(|e| format!("Failed to run bun: {}", e))?;
-    
-    if !output.status.success() {
-        let stderr = String::from_utf8_lossy(&output.stderr);
-        warn!("bun install warning: {}", stderr);
-    } else {
-        info!("pi CLI installed/updated successfully");
+
+    for path in paths {
+        if std::path::Path::new(&path).exists() {
+            return Some(path);
+        }
     }
-    
-    Ok(())
+
+    // Try which command
+    if let Ok(output) = std::process::Command::new("which").arg("pi").output() {
+        if output.status.success() {
+            let path = String::from_utf8_lossy(&output.stdout).trim().to_string();
+            if !path.is_empty() {
+                return Some(path);
+            }
+        }
+    }
+
+    None
 }
 
-/// Configure pi to use oryn as the AI provider
-pub fn ensure_config() -> Result<(), String> {
-    let config_dir = dirs::home_dir()
-        .ok_or("Could not find home directory")?
-        .join(".pi")
-        .join("agent");
-    
+/// Ensure Pi is configured to use oryn as the AI provider
+fn ensure_pi_config(user_token: Option<&str>) -> Result<(), String> {
+    let config_dir = get_pi_config_dir()?;
     std::fs::create_dir_all(&config_dir)
         .map_err(|e| format!("Failed to create pi config dir: {}", e))?;
-    
+
+    // Write models.json with oryn provider
     let models_path = config_dir.join("models.json");
-    
-    // Custom oryn provider with full model definitions
-    let config = serde_json::json!({
+    let models_config = json!({
         "providers": {
             "oryn": {
                 "baseUrl": ORYN_API_URL,
@@ -91,142 +212,369 @@ pub fn ensure_config() -> Result<(), String> {
             }
         }
     });
-    
-    let config_str = serde_json::to_string_pretty(&config)
-        .map_err(|e| format!("Failed to serialize config: {}", e))?;
-    
-    std::fs::write(&models_path, config_str)
-        .map_err(|e| format!("Failed to write pi config: {}", e))?;
-    
-    info!("Pi config written to {:?}", models_path);
+
+    let models_str = serde_json::to_string_pretty(&models_config)
+        .map_err(|e| format!("Failed to serialize models config: {}", e))?;
+    std::fs::write(&models_path, models_str)
+        .map_err(|e| format!("Failed to write pi models config: {}", e))?;
+
+    // Write auth.json if we have a token
+    if let Some(token) = user_token {
+        let auth_path = config_dir.join("auth.json");
+        let auth = json!({
+            "oryn": token
+        });
+        let auth_str = serde_json::to_string_pretty(&auth)
+            .map_err(|e| format!("Failed to serialize auth: {}", e))?;
+        std::fs::write(&auth_path, auth_str)
+            .map_err(|e| format!("Failed to write pi auth: {}", e))?;
+    }
+
+    info!("Pi configured to use oryn at {:?}", models_path);
     Ok(())
 }
 
-/// Find the pi executable path
-fn find_executable() -> Result<String, String> {
+/// Get Pi info
+#[tauri::command]
+#[specta::specta]
+pub async fn pi_info(state: State<'_, PiState>) -> Result<PiInfo, String> {
+    let manager = state.0.lock().await;
+    match manager.as_ref() {
+        Some(m) => Ok(m.snapshot()),
+        None => Ok(PiInfo::default()),
+    }
+}
+
+/// Stop the Pi sidecar
+#[tauri::command]
+#[specta::specta]
+pub async fn pi_stop(state: State<'_, PiState>) -> Result<PiInfo, String> {
+    info!("Stopping pi sidecar");
+
+    let mut manager = state.0.lock().await;
+    if let Some(m) = manager.as_mut() {
+        m.stop();
+    }
+
+    match manager.as_ref() {
+        Some(m) => Ok(m.snapshot()),
+        None => Ok(PiInfo::default()),
+    }
+}
+
+/// Start the Pi sidecar in RPC mode
+#[tauri::command]
+#[specta::specta]
+pub async fn pi_start(
+    app: AppHandle,
+    state: State<'_, PiState>,
+    project_dir: String,
+    user_token: Option<String>,
+) -> Result<PiInfo, String> {
+    let project_dir = project_dir.trim().to_string();
+    if project_dir.is_empty() {
+        return Err("Project directory is required".to_string());
+    }
+
+    // Create project directory if it doesn't exist
+    std::fs::create_dir_all(&project_dir)
+        .map_err(|e| format!("Failed to create project directory: {}", e))?;
+
+    // Ensure Pi is configured
+    ensure_pi_config(user_token.as_deref())?;
+
+    let mut manager_guard = state.0.lock().await;
+
+    // Initialize manager if needed
+    if manager_guard.is_none() {
+        *manager_guard = Some(PiManager::new(app.clone()));
+    }
+
+    // Stop any existing instance
+    if let Some(m) = manager_guard.as_mut() {
+        if m.is_running() {
+            info!("Stopping existing pi instance");
+            m.stop();
+        }
+    }
+
+    // Find pi executable
+    let pi_path = find_pi_executable()
+        .ok_or_else(|| format!("Pi not found. Install with: bun add -g {}", PI_PACKAGE))?;
+
+    info!("Starting pi from {} in dir: {}", pi_path, project_dir);
+
+    // Build command
+    let mut cmd = Command::new(&pi_path);
+    cmd.current_dir(&project_dir)
+        .args(["--mode", "rpc", "--provider", "oryn", "--model", "claude-haiku-4-5@20251001"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped());
+
+    if let Some(ref token) = user_token {
+        cmd.env("ORYN_API_KEY", token);
+    }
+
+    // Spawn process
+    let mut child = cmd.spawn()
+        .map_err(|e| format!("Failed to spawn pi: {}", e))?;
+
+    let pid = child.id();
+    info!("Pi started with PID: {}", pid);
+
+    // Take stdin for writing commands
+    let stdin = child.stdin.take()
+        .ok_or_else(|| "Failed to get pi stdin".to_string())?;
+
+    // Take stdout for reading events
+    let stdout = child.stdout.take()
+        .ok_or_else(|| "Failed to get pi stdout".to_string())?;
+
+    // Take stderr for logging
+    let stderr = child.stderr.take();
+
+    // Update manager
+    if let Some(m) = manager_guard.as_mut() {
+        m.child = Some(child);
+        m.stdin = Some(stdin);
+        m.project_dir = Some(project_dir.clone());
+    }
+
+    // Spawn stdout reader thread
+    let app_handle = app.clone();
+    std::thread::spawn(move || {
+        let reader = BufReader::new(stdout);
+        info!("Pi stdout reader started");
+        for line in reader.lines() {
+            match line {
+                Ok(line) => {
+                    // Log all output at info level for debugging
+                    info!("Pi stdout: {}", line);
+                    // Try to parse as JSON and emit event
+                    match serde_json::from_str::<Value>(&line) {
+                        Ok(event) => {
+                            info!("Pi event type: {:?}", event.get("type"));
+                            if let Err(e) = app_handle.emit("pi_event", &event) {
+                                error!("Failed to emit pi_event: {}", e);
+                            }
+                        }
+                        Err(e) => {
+                            warn!("Pi stdout not JSON: {} (line: {})", e, &line[..line.len().min(100)]);
+                        }
+                    }
+                    if let Err(e) = app_handle.emit("pi_output", &line) {
+                        error!("Failed to emit pi_output: {}", e);
+                    }
+                }
+                Err(e) => {
+                    error!("Error reading pi stdout: {}", e);
+                    break;
+                }
+            }
+        }
+        info!("Pi stdout reader ended");
+        let _ = app_handle.emit("pi_terminated", ());
+    });
+
+    // Spawn stderr reader thread
+    if let Some(stderr) = stderr {
+        let app_handle = app.clone();
+        std::thread::spawn(move || {
+            let reader = BufReader::new(stderr);
+            info!("Pi stderr reader started");
+            for line in reader.lines() {
+                match line {
+                    Ok(line) => {
+                        // Log all stderr at info level for debugging
+                        info!("Pi stderr: {}", line);
+                        let _ = app_handle.emit("pi_log", &line);
+                    }
+                    Err(_) => break,
+                }
+            }
+            info!("Pi stderr reader ended");
+        });
+    }
+
+    // Wait a moment for initialization
+    tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
+
+    match manager_guard.as_ref() {
+        Some(m) => Ok(m.snapshot()),
+        None => Ok(PiInfo::default()),
+    }
+}
+
+/// Send a prompt to Pi
+#[tauri::command]
+#[specta::specta]
+pub async fn pi_prompt(
+    state: State<'_, PiState>,
+    message: String,
+) -> Result<(), String> {
+    let mut manager = state.0.lock().await;
+    let m = manager.as_mut().ok_or("Pi not initialized")?;
+    
+    if !m.is_running() {
+        return Err("Pi is not running".to_string());
+    }
+
+    let cmd = json!({
+        "type": "prompt",
+        "message": message
+    });
+
+    m.send_command(cmd)
+}
+
+/// Abort current Pi operation
+#[tauri::command]
+#[specta::specta]
+pub async fn pi_abort(state: State<'_, PiState>) -> Result<(), String> {
+    let mut manager = state.0.lock().await;
+    let m = manager.as_mut().ok_or("Pi not initialized")?;
+    
+    if !m.is_running() {
+        return Err("Pi is not running".to_string());
+    }
+
+    m.send_command(json!({"type": "abort"}))
+}
+
+/// Check if pi is available
+#[tauri::command]
+#[specta::specta]
+pub async fn pi_check() -> Result<PiCheckResult, String> {
+    let path = find_pi_executable();
+    Ok(PiCheckResult {
+        available: path.is_some(),
+        path,
+    })
+}
+
+/// Install pi via bun
+#[tauri::command]
+#[specta::specta]
+pub async fn pi_install(app: AppHandle) -> Result<(), String> {
+    info!("Installing pi via bun...");
+
     let home = dirs::home_dir()
         .map(|h| h.to_string_lossy().to_string())
         .unwrap_or_default();
-    
-    let paths = vec![
-        format!("{}/.bun/bin/pi", home),
-        format!("{}/.npm-global/bin/pi", home),
-        format!("{}/.nvm/versions/node/v22.11.0/bin/pi", home),
-        "/opt/homebrew/bin/pi".to_string(),
-        "/usr/local/bin/pi".to_string(),
-        "/usr/bin/pi".to_string(),
-        "pi".to_string(),
+
+    let bun_paths = vec![
+        format!("{}/.bun/bin/bun", home),
+        "/opt/homebrew/bin/bun".to_string(),
+        "/usr/local/bin/bun".to_string(),
     ];
-    
-    paths
-        .into_iter()
-        .find(|p| p == "pi" || std::path::Path::new(p).exists())
-        .ok_or_else(|| format!("Could not find pi. Install with: bun add -g {}", PI_PACKAGE))
+
+    let bun = bun_paths
+        .iter()
+        .find(|p| std::path::Path::new(p).exists())
+        .ok_or("Could not find bun. Install from https://bun.sh")?
+        .clone();
+
+    let app_handle = app.clone();
+    std::thread::spawn(move || {
+        let output = std::process::Command::new(&bun)
+            .args(["add", "-g", PI_PACKAGE])
+            .output();
+
+        match output {
+            Ok(output) => {
+                if output.status.success() {
+                    info!("Pi installed successfully");
+                    let _ = app_handle.emit("pi_installed", true);
+                } else {
+                    let stderr = String::from_utf8_lossy(&output.stderr);
+                    error!("Pi installation failed: {}", stderr);
+                    let _ = app_handle.emit("pi_installed", false);
+                }
+            }
+            Err(e) => {
+                error!("Failed to run bun: {}", e);
+                let _ = app_handle.emit("pi_installed", false);
+            }
+        }
+    });
+
+    Ok(())
 }
 
+/// Cleanup function to be called on app exit
+pub async fn cleanup_pi(state: &PiState) {
+    info!("Cleaning up pi on app exit");
+    let mut manager = state.0.lock().await;
+    if let Some(m) = manager.as_mut() {
+        m.stop();
+    }
+}
+
+// ============================================================================
+// Legacy functions for obsidian sync (print mode)
+// ============================================================================
+
 /// Run pi with a prompt (non-interactive print mode)
-/// vault_path: Working directory where pi should run (e.g., Obsidian vault)
-/// Returns (stdout, pid) on success
-pub async fn run(prompt: &str, user_token: Option<&str>, working_dir: &str, pid_tx: Option<tokio::sync::oneshot::Sender<u32>>) -> Result<String, String> {
-    // Ensure pi is installed and configured
-    ensure_installed().await?;
-    ensure_config()?;
-    
-    let pi_cmd = find_executable()?;
-    info!("Using pi at: {}", pi_cmd);
-    
-    let mut cmd = tokio::process::Command::new(&pi_cmd);
+pub async fn run(
+    prompt: &str,
+    user_token: Option<&str>,
+    working_dir: &str,
+    pid_tx: Option<tokio::sync::oneshot::Sender<u32>>,
+) -> Result<String, String> {
+    ensure_pi_config(user_token)?;
+
+    let pi_path = find_pi_executable()
+        .ok_or_else(|| format!("Pi not found. Install with: bun add -g {}", PI_PACKAGE))?;
+
+    let mut cmd = tokio::process::Command::new(&pi_path);
     cmd.current_dir(working_dir);
     cmd.arg("-p").arg(prompt);
     cmd.arg("--provider").arg("oryn");
-    cmd.arg("--model").arg(DEFAULT_MODEL);
-    
+    cmd.arg("--model").arg("claude-haiku-4-5@20251001");
+
     if let Some(token) = user_token {
-        info!("pi::run: setting ORYN_API_KEY env var (token length: {})", token.len());
         cmd.env("ORYN_API_KEY", token);
-    } else {
-        warn!("pi::run: no user_token provided!");
     }
-    
+
     cmd.stdout(std::process::Stdio::piped());
     cmd.stderr(std::process::Stdio::piped());
-    
-    info!("Running pi command...");
+
     let child = cmd.spawn()
         .map_err(|e| format!("Failed to spawn pi: {}", e))?;
-    
-    // Send PID if requested
+
     if let Some(tx) = pid_tx {
         if let Some(pid) = child.id() {
             let _ = tx.send(pid);
-            info!("Pi process started with PID: {}", pid);
         }
     }
-    
+
     let output = child.wait_with_output().await
         .map_err(|e| format!("Failed to wait for pi: {}", e))?;
-    
+
     let stdout = String::from_utf8_lossy(&output.stdout).to_string();
     let stderr = String::from_utf8_lossy(&output.stderr).to_string();
-    
-    if !stdout.is_empty() {
-        debug!("pi stdout: {}", stdout);
-    }
-    if !stderr.is_empty() {
-        debug!("pi stderr: {}", stderr);
-    }
 
     if output.status.success() {
-        info!("Pi completed successfully");
         Ok(stdout)
     } else {
-        let error_msg = if !stderr.is_empty() {
-            stderr
-        } else {
-            format!("Pi exited with code {:?}", output.status.code())
-        };
-        error!("Pi failed: {}", error_msg);
-        Err(error_msg)
+        Err(if !stderr.is_empty() { stderr } else { format!("Pi exited with code {:?}", output.status.code()) })
     }
 }
 
 /// Kill a pi process by PID
 pub fn kill(pid: u32) -> Result<(), String> {
-    info!("Killing pi process with PID: {}", pid);
-    
     #[cfg(unix)]
     {
-        use std::process::Command;
-        // Kill process group to also kill child processes
-        let _ = Command::new("kill")
-            .args(["-TERM", &format!("-{}", pid)])
-            .output();
-        // Also try direct kill
-        let output = Command::new("kill")
+        let _ = std::process::Command::new("kill")
             .args(["-TERM", &pid.to_string()])
-            .output()
-            .map_err(|e| format!("Failed to kill process: {}", e))?;
-        
-        if output.status.success() {
-            info!("Pi process {} killed", pid);
-            Ok(())
-        } else {
-            Err(format!("Failed to kill process {}", pid))
-        }
+            .output();
     }
-    
     #[cfg(windows)]
     {
-        use std::process::Command;
-        let output = Command::new("taskkill")
+        let _ = std::process::Command::new("taskkill")
             .args(["/F", "/PID", &pid.to_string()])
-            .output()
-            .map_err(|e| format!("Failed to kill process: {}", e))?;
-        
-        if output.status.success() {
-            Ok(())
-        } else {
-            Err(format!("Failed to kill process {}", pid))
-        }
+            .output();
     }
+    Ok(())
 }

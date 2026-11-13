@@ -109,7 +109,7 @@ const ObsidianLogo = ({ className }: { className?: string }) => (
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
-import { open as openUrl } from "@tauri-apps/plugin-shell";
+import { Command } from "@tauri-apps/plugin-shell";
 import { Badge } from "@/components/ui/badge";
 import { useSettings } from "@/lib/hooks/use-settings";
 import { useToast } from "@/components/ui/use-toast";
@@ -130,6 +130,7 @@ interface ObsidianSyncStatus {
   lastSyncTime: string | null;
   lastError: string | null;
   notesCreatedToday: number;
+  nextScheduledRun: string | null;
 }
 
 interface SyncHistoryEntry {
@@ -158,6 +159,7 @@ export function ObsidianSyncCard() {
     lastSyncTime: null,
     lastError: null,
     notesCreatedToday: 0,
+    nextScheduledRun: null,
   });
   const [suggestedPaths, setSuggestedPaths] = useState<string[]>([]);
   const [isValidVault, setIsValidVault] = useState<boolean | null>(null);
@@ -195,6 +197,17 @@ export function ObsidianSyncCard() {
     // Get initial status
     fetchStatus();
   }, []);
+
+  // Periodically refresh status to update "next run" countdown
+  useEffect(() => {
+    if (!settings.enabled) return;
+    
+    const interval = setInterval(() => {
+      fetchStatus();
+    }, 30000); // Refresh every 30 seconds
+    
+    return () => clearInterval(interval);
+  }, [settings.enabled]);
 
   // Save settings to localStorage immediately
   useEffect(() => {
@@ -429,14 +442,54 @@ export function ObsidianSyncCard() {
   const openObsidian = async () => {
     if (!settings.vaultPath) return;
 
-    // Extract vault name from path
-    const vaultName = settings.vaultPath.split("/").pop() || "vault";
-    const deepLink = `obsidian://open?vault=${encodeURIComponent(vaultName)}&file=oryn%2Flogs`;
-
     try {
-      await openUrl(deepLink);
+      // Read Obsidian's vault registry to find the correct vault name
+      const { homeDir } = await import("@tauri-apps/api/path");
+      const { readTextFile } = await import("@tauri-apps/plugin-fs");
+      
+      const home = await homeDir();
+      const obsidianConfigPath = `${home}Library/Application Support/obsidian/obsidian.json`;
+      
+      let vaultName: string | null = null;
+      
+      try {
+        const configContent = await readTextFile(obsidianConfigPath);
+        const config = JSON.parse(configContent);
+        
+        // Find vault that matches our path
+        for (const [_id, vault] of Object.entries(config.vaults || {})) {
+          const v = vault as { path: string };
+          if (v.path === settings.vaultPath) {
+            // Extract vault name from path
+            vaultName = settings.vaultPath.split("/").pop() || null;
+            break;
+          }
+        }
+      } catch (e) {
+        console.warn("Could not read Obsidian config:", e);
+      }
+
+      // Use vault name if found, otherwise just open Obsidian app
+      const deepLink = vaultName 
+        ? `obsidian://open?vault=${encodeURIComponent(vaultName)}`
+        : "obsidian://";
+
+      const command = Command.create("open", [deepLink]);
+      await command.execute();
+      
+      if (!vaultName) {
+        toast({
+          title: "Opened Obsidian",
+          description: "Vault not found in Obsidian registry. You may need to open it manually.",
+        });
+      }
     } catch (e) {
       console.error("Failed to open Obsidian:", e);
+      toast({
+        variant: "destructive",
+        title: "Failed to open Obsidian",
+        description: "Make sure Obsidian is installed",
+      });
     }
   };
 
@@ -453,6 +506,26 @@ export function ObsidianSyncCard() {
     const diffHours = Math.floor(diffMins / 60);
     if (diffHours < 24) return `${diffHours} hours ago`;
     return date.toLocaleDateString();
+  };
+
+  const formatNextRun = (isoTime: string | null) => {
+    if (!isoTime) return null;
+
+    const date = new Date(isoTime);
+    const now = new Date();
+    const diffMs = date.getTime() - now.getTime();
+    
+    if (diffMs <= 0) return "any moment";
+    
+    const diffMins = Math.floor(diffMs / 60000);
+    if (diffMins < 1) return "< 1 min";
+    if (diffMins < 60) return `${diffMins} min`;
+    const diffHours = Math.floor(diffMins / 60);
+    const remainingMins = diffMins % 60;
+    if (diffHours < 24) {
+      return remainingMins > 0 ? `${diffHours}h ${remainingMins}m` : `${diffHours}h`;
+    }
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   };
 
   const isLoggedIn = Boolean(appSettings?.user?.token);
@@ -726,6 +799,15 @@ export function ObsidianSyncCard() {
                   {formatLastSync(status.lastSyncTime)}
                 </span>
               </span>
+              {settings.enabled && status.nextScheduledRun && (
+                <span className="flex items-center gap-1">
+                  <Clock className="h-3 w-3" />
+                  Next:{" "}
+                  <span className="text-foreground">
+                    {formatNextRun(status.nextScheduledRun)}
+                  </span>
+                </span>
+              )}
               {status.notesCreatedToday > 0 && (
                 <span>
                   {status.notesCreatedToday} sync

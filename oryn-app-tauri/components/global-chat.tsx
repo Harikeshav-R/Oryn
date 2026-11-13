@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { CustomDialogContent } from "@/components/rewind/custom-dialog-content";
 import { useSettings, ChatMessage, ChatConversation } from "@/lib/hooks/use-settings";
 import { cn } from "@/lib/utils";
-import { Loader2, Send, Square, User, X, Settings, ExternalLink, Video, Plus, FolderOpen, Zap, History, Search, Trash2, ChevronLeft, Copy, Check } from "lucide-react";
+import { Loader2, Send, Square, User, X, Settings, ExternalLink, Video, Plus, Zap, History, Search, Trash2, ChevronLeft, Copy, Check } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { parseInt } from "lodash";
 import { motion, AnimatePresence } from "framer-motion";
@@ -23,16 +23,12 @@ import remarkGfm from "remark-gfm";
 import OpenAI from "openai";
 import { ChatCompletionTool } from "openai/resources/chat/completions";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
-import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { usePlatform } from "@/lib/hooks/use-platform";
 import { useTimelineSelection } from "@/lib/hooks/use-timeline-selection";
 import { useSqlAutocomplete } from "@/lib/hooks/use-sql-autocomplete";
-import { commands, OpencodeInfo } from "@/lib/utils/tauri";
+import { commands } from "@/lib/utils/tauri";
 import posthog from "posthog-js";
 import { UpgradeDialog } from "@/components/upgrade-dialog";
-import { createOpencodeClient } from "@opencode-ai/sdk/v2/client";
-
-type OpencodeClient = ReturnType<typeof createOpencodeClient>;
 
 const ORYN_API = "http://localhost:3030";
 
@@ -568,12 +564,12 @@ export function GlobalChat() {
   const [upgradeReason, setUpgradeReason] = useState<"daily_limit" | "model_not_allowed">("daily_limit");
   const [upgradeResetsAt, setUpgradeResetsAt] = useState<string | undefined>();
 
-  // OpenCode state
-  const [opencodeInfo, setOpencodeInfo] = useState<OpencodeInfo | null>(null);
-  const [opencodeClient, setOpencodeClient] = useState<OpencodeClient | null>(null);
-  const [opencodeSessionId, setOpencodeSessionId] = useState<string | null>(null);
-  const [opencodeProjectDir, setOpencodeProjectDir] = useState<string>("");
-  const [opencodeStarting, setOpencodeStarting] = useState(false);
+  // Pi agent state
+  const [piInfo, setPiInfo] = useState<{ running: boolean; projectDir: string | null; pid: number | null } | null>(null);
+  const [piProjectDir, setPiProjectDir] = useState<string>("");
+  const [piStarting, setPiStarting] = useState(false);
+  const piStreamingTextRef = useRef<string>("");
+  const piMessageIdRef = useRef<string | null>(null);
 
   // Chat history state
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -1059,12 +1055,161 @@ export function GlobalChat() {
 
   // Check if we have valid AI setup
   const hasPresets = settings.aiPresets && settings.aiPresets.length > 0;
-  const hasValidModel = activePreset?.provider === "opencode" || (activePreset?.model && activePreset.model.trim() !== "");
-  const needsLogin = (activePreset?.provider === "oryn-cloud" || activePreset?.provider === "opencode") && !settings.user?.token;
-  const isOpencode = activePreset?.provider === "opencode";
-  const needsProjectDir = isOpencode && !opencodeProjectDir;
-  const opencodeReady = isOpencode ? (opencodeInfo?.running && opencodeClient && opencodeSessionId && !needsProjectDir) : true;
-  const canChat = hasPresets && hasValidModel && !needsLogin && opencodeReady;
+  const isPi = activePreset?.provider === "pi";
+  const hasValidModel = isPi || (activePreset?.model && activePreset.model.trim() !== "");
+  const needsLogin = (activePreset?.provider === "oryn-cloud" || isPi) && !settings.user?.token;
+  const piReady = isPi ? piInfo?.running : true;
+  // TEMP: Allow chat even if Pi isn't ready yet - will fall back to oryn-cloud
+  const canChat = hasPresets && hasValidModel && !needsLogin;
+  
+  // Debug logging for Pi
+  console.log("[Pi Debug]", { isPi, piReady, piInfo, piProjectDir, piStarting, open, needsLogin, hasToken: !!settings.user?.token, provider: activePreset?.provider });
+
+  // Auto-set Pi project dir to temp location
+  useEffect(() => {
+    if (isPi && !piProjectDir) {
+      // Use a default temp directory for Pi
+      const defaultDir = "/tmp/oryn-pi-chat";
+      setPiProjectDir(defaultDir);
+    }
+  }, [isPi, piProjectDir]);
+
+  // Start Pi when needed
+  useEffect(() => {
+    const shouldStart = isPi && open && !needsLogin && piProjectDir && !piStarting && !piInfo?.running;
+    console.log("[Pi Start Check]", { shouldStart, isPi, open, needsLogin, piProjectDir, piStarting, piRunning: piInfo?.running, hasToken: !!settings.user?.token });
+    
+    if (!shouldStart) {
+      return;
+    }
+
+    const startPi = async () => {
+      setPiStarting(true);
+      console.log("[Pi] Starting with dir:", piProjectDir);
+      try {
+        const result = await commands.piStart(piProjectDir, settings.user?.token ?? null);
+        console.log("[Pi] Start result:", result);
+        if (result.status === "ok") {
+          setPiInfo(result.data);
+          console.log("[Pi] Started successfully, piInfo:", result.data);
+        } else {
+          console.error("[Pi] Start failed:", result.error);
+          toast({ title: "Failed to start Pi", description: result.error, variant: "destructive" });
+        }
+      } catch (e) {
+        console.error("[Pi] Start exception:", e);
+      } finally {
+        setPiStarting(false);
+      }
+    };
+    startPi();
+  }, [isPi, open, needsLogin, piProjectDir, piStarting, piInfo?.running, settings.user?.token]);
+
+  // Listen for Pi events
+  useEffect(() => {
+    if (!isPi) return;
+
+    let unlistenEvent: (() => void) | null = null;
+    let unlistenTerminated: (() => void) | null = null;
+    let unlistenOutput: (() => void) | null = null;
+    let mounted = true;
+
+    const setup = async () => {
+      unlistenEvent = await listen<any>("pi_event", (event) => {
+        if (!mounted) return;
+        const data = event.payload;
+        console.log("[Pi Event]", data.type, data);
+        
+        // Handle different event types
+        if (data.type === "message_update" && data.assistantMessageEvent) {
+          const evt = data.assistantMessageEvent;
+          if (evt.type === "text_delta" && evt.delta) {
+            piStreamingTextRef.current += evt.delta;
+            // Update the message if we have an active message ID
+            if (piMessageIdRef.current) {
+              const msgId = piMessageIdRef.current;
+              const content = piStreamingTextRef.current;
+              setMessages((prev) =>
+                prev.map((m) => m.id === msgId ? { ...m, content } : m)
+              );
+            }
+          }
+        } else if (data.type === "tool_execution_start") {
+          // Tool started - show what's happening
+          console.log("[Pi] Tool started:", data.toolName, data.args);
+          if (piMessageIdRef.current) {
+            const msgId = piMessageIdRef.current;
+            const currentText = piStreamingTextRef.current;
+            const toolInfo = `\n\n*Running ${data.toolName}...*`;
+            setMessages((prev) =>
+              prev.map((m) => m.id === msgId ? { ...m, content: currentText + toolInfo } : m)
+            );
+          }
+        } else if (data.type === "tool_execution_update") {
+          // Tool progress
+          console.log("[Pi] Tool update:", data.toolName, data.partialResult);
+        } else if (data.type === "tool_execution_end") {
+          // Tool finished
+          console.log("[Pi] Tool ended:", data.toolName, data.isError);
+          if (piMessageIdRef.current) {
+            const msgId = piMessageIdRef.current;
+            const content = piStreamingTextRef.current;
+            setMessages((prev) =>
+              prev.map((m) => m.id === msgId ? { ...m, content } : m)
+            );
+          }
+        } else if (data.type === "agent_end") {
+          // Agent finished - final update
+          console.log("[Pi] Agent ended");
+          if (piMessageIdRef.current) {
+            const msgId = piMessageIdRef.current;
+            const content = piStreamingTextRef.current || "Done";
+            setMessages((prev) =>
+              prev.map((m) => m.id === msgId ? { ...m, content } : m)
+            );
+          }
+          piStreamingTextRef.current = "";
+          piMessageIdRef.current = null;
+          setIsLoading(false);
+          setIsStreaming(false);
+        } else if (data.type === "response" && data.success === false) {
+          // Error response
+          console.error("[Pi] Error:", data.error);
+          if (piMessageIdRef.current) {
+            const msgId = piMessageIdRef.current;
+            setMessages((prev) =>
+              prev.map((m) => m.id === msgId ? { ...m, content: `Error: ${data.error}` } : m)
+            );
+          }
+          piStreamingTextRef.current = "";
+          piMessageIdRef.current = null;
+          setIsLoading(false);
+          setIsStreaming(false);
+        }
+      });
+
+      unlistenTerminated = await listen("pi_terminated", () => {
+        if (!mounted) return;
+        console.log("[Pi] Process terminated");
+        setPiInfo(null);
+      });
+
+      // Also listen for raw output for debugging
+      unlistenOutput = await listen<string>("pi_output", (event) => {
+        if (!mounted) return;
+        console.log("[Pi Raw]", event.payload);
+      });
+    };
+
+    setup();
+
+    return () => {
+      mounted = false;
+      unlistenEvent?.();
+      unlistenTerminated?.();
+      unlistenOutput?.();
+    };
+  }, [isPi]);
 
   // Debug: log why chat might be disabled
   useEffect(() => {
@@ -1077,89 +1222,11 @@ export function GlobalChat() {
         hasValidModel,
         needsLogin,
         canChat,
+        isPi,
+        piReady,
       });
     }
-  }, [open, activePreset, hasValidModel, needsLogin, canChat]);
-
-  // Load saved project directory on mount
-  useEffect(() => {
-    const saved = localStorage.getItem("opencode_project_dir");
-    if (saved) setOpencodeProjectDir(saved);
-  }, []);
-
-  // Save project directory when changed
-  useEffect(() => {
-    if (opencodeProjectDir) {
-      localStorage.setItem("opencode_project_dir", opencodeProjectDir);
-    }
-  }, [opencodeProjectDir]);
-
-  // Start OpenCode when preset is selected, dialog is open, and project dir is set
-  useEffect(() => {
-    if (!isOpencode || !open || needsLogin || !opencodeProjectDir || opencodeStarting) return;
-
-    const initOpencode = async () => {
-      setOpencodeStarting(true);
-
-      try {
-        // Check current status
-        const infoResult = await commands.opencodeInfo();
-        if (infoResult.status === "ok") {
-          setOpencodeInfo(infoResult.data);
-
-          // Check if already running with same project
-          if (infoResult.data.running && infoResult.data.baseUrl && infoResult.data.projectDir === opencodeProjectDir) {
-            // Already running with correct project, set up client
-            const client = createOpencodeClient({ baseUrl: infoResult.data.baseUrl });
-            setOpencodeClient(client);
-
-            // Get or create a session
-            try {
-              const sessions = await client.session.list();
-              if (sessions.data && sessions.data.length > 0) {
-                setOpencodeSessionId(sessions.data[0].id);
-              } else {
-                const newSession = await client.session.create({ directory: opencodeProjectDir });
-                if (newSession.data) {
-                  setOpencodeSessionId(newSession.data.id);
-                }
-              }
-            } catch (e) {
-              console.error("Failed to get/create opencode session:", e);
-            }
-          } else {
-            // Not running or different project, start with selected directory
-            const startResult = await commands.opencodeStart(opencodeProjectDir, settings.user?.token ?? null);
-            if (startResult.status === "ok" && startResult.data.running && startResult.data.baseUrl) {
-              setOpencodeInfo(startResult.data);
-              const client = createOpencodeClient({ baseUrl: startResult.data.baseUrl });
-              setOpencodeClient(client);
-
-              // Create initial session
-              try {
-                const newSession = await client.session.create({ directory: opencodeProjectDir });
-                if (newSession.data) {
-                  setOpencodeSessionId(newSession.data.id);
-                }
-              } catch (e) {
-                console.error("Failed to create opencode session:", e);
-              }
-            } else if (startResult.status === "error") {
-              toast({
-                title: "OpenCode failed to start",
-                description: startResult.error,
-                variant: "destructive",
-              });
-            }
-          }
-        }
-      } finally {
-        setOpencodeStarting(false);
-      }
-    };
-
-    initOpencode();
-  }, [isOpencode, open, needsLogin, opencodeProjectDir, settings.user?.token]);
+  }, [open, activePreset, hasValidModel, needsLogin, canChat, isPi, piReady]);
 
   // Get error message for why chat is disabled
   const getDisabledReason = (): string | null => {
@@ -1167,24 +1234,11 @@ export function GlobalChat() {
     if (!activePreset) return "No preset selected";
     if (!hasValidModel) return `No model selected in "${activePreset.id}" preset - click edit to add one`;
     if (needsLogin) return "Login required";
-    if (isOpencode && needsProjectDir) return "Select a project folder";
-    if (isOpencode && opencodeStarting) return "Starting OpenCode...";
-    if (isOpencode && !opencodeReady) return "Connecting to OpenCode...";
+    if (isPi && piStarting) return "Starting Pi agent...";
+    if (isPi && !piReady) return "Connecting to Pi agent...";
     return null;
   };
   const disabledReason = getDisabledReason();
-
-  // Project directory picker for OpenCode
-  const selectOpencodeProject = async () => {
-    const selected = await openDialog({
-      directory: true,
-      multiple: false,
-      title: "Select Project Folder for OpenCode",
-    });
-    if (selected) {
-      setOpencodeProjectDir(selected as string);
-    }
-  };
 
   // Listen for Rust-level open-chat event (Cmd+L / Ctrl+L global shortcut)
   useEffect(() => {
@@ -1343,23 +1397,24 @@ export function GlobalChat() {
   function getOpenAIClient(): OpenAI | null {
     if (!activePreset) return null;
 
-    // For oryn-cloud, use token if available, otherwise "anonymous" for free tier
-    const apiKey =
-      activePreset.provider === "oryn-cloud"
+    // Pi and oryn-cloud both use the oryn API
+    const isOrynProvider = activePreset.provider === "oryn-cloud" || activePreset.provider === "pi";
+
+    // For oryn providers, use token if available, otherwise "anonymous" for free tier
+    const apiKey = isOrynProvider
         ? settings.user?.token || "anonymous"
         : "apiKey" in activePreset
           ? (activePreset.apiKey as string) || ""
           : "";
 
-    // Force correct URL for oryn-cloud (in case preset has wrong URL saved)
-    const baseURL =
-      activePreset.provider === "oryn-cloud"
+    // Force correct URL for oryn providers
+    const baseURL = isOrynProvider
         ? "https://api.oryn.app/v1"
         : activePreset.url;
 
     // Add device ID header for usage tracking (free tier)
     const defaultHeaders: Record<string, string> = {};
-    if (activePreset.provider === "oryn-cloud" && settings.deviceId) {
+    if (isOrynProvider && settings.deviceId) {
       defaultHeaders["X-Device-Id"] = settings.deviceId;
     }
 
@@ -1371,9 +1426,12 @@ export function GlobalChat() {
     });
   }
 
-  // Send message using OpenCode SDK
-  async function sendOpencodeMessage(userMessage: string) {
-    if (!opencodeClient || !opencodeSessionId) return;
+  // Send message using Pi agent
+  async function sendPiMessage(userMessage: string) {
+    if (!piInfo?.running) {
+      toast({ title: "Pi not running", description: "Please wait for Pi to start", variant: "destructive" });
+      return;
+    }
 
     const newUserMessage: Message = {
       id: Date.now().toString(),
@@ -1383,105 +1441,68 @@ export function GlobalChat() {
     };
 
     const assistantMessageId = (Date.now() + 1).toString();
+    
+    // Set up refs for event handler to use
+    piStreamingTextRef.current = "";
+    piMessageIdRef.current = assistantMessageId;
+    
     setMessages((prev) => [...prev, newUserMessage]);
     setInput("");
     setIsLoading(true);
     setIsStreaming(true);
 
+    // Timeout failsafe - if no agent_end after 3 minutes, stop loading
+    const timeoutId = setTimeout(() => {
+      if (piMessageIdRef.current === assistantMessageId) {
+        console.warn("[Pi] Timeout waiting for response");
+        piMessageIdRef.current = null;
+        setIsLoading(false);
+        setIsStreaming(false);
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantMessageId && m.content === "Processing..."
+              ? { ...m, content: "Request timed out. Check if Pi is running correctly." }
+              : m
+          )
+        );
+      }
+    }, 180000);
+
     try {
-      // Add placeholder for streaming response
+      // Add placeholder for response
       setMessages((prev) => [
         ...prev,
-        { id: assistantMessageId, role: "assistant", content: "", timestamp: Date.now() },
+        { id: assistantMessageId, role: "assistant", content: "Processing...", timestamp: Date.now() },
       ]);
 
-      // Send to OpenCode
-      await opencodeClient.session.promptAsync({
-        sessionID: opencodeSessionId,
-        parts: [{ type: "text", text: userMessage }],
-      });
+      console.log("[Pi] Sending prompt:", userMessage);
+      
+      // Send prompt to Pi - the pi_event listener in useEffect handles the rest
+      const result = await commands.piPrompt(userMessage);
+      console.log("[Pi] Prompt result:", result);
+      
+      if (result.status === "error") {
+        clearTimeout(timeoutId);
+        piMessageIdRef.current = null;
+        setMessages((prev) =>
+          prev.map((m) =>
+            m.id === assistantMessageId
+              ? { ...m, content: `Error: ${result.error}` }
+              : m
+          )
+        );
+        setIsLoading(false);
+        setIsStreaming(false);
+        return;
+      }
 
-      // Poll for updates with smart completion detection
-      let accumulatedText = "";
-      let stableCount = 0;
-      let lastMessageCount = 0;
-      const maxStablePolls = 5; // Stop if no changes for 5 polls
-      const maxPolls = 120; // Max 2 minutes at 1s intervals
-      let pollCount = 0;
-
-      const poll = async (): Promise<void> => {
-        if (!opencodeClient || !opencodeSessionId || pollCount >= maxPolls) {
-          setIsLoading(false);
-          setIsStreaming(false);
-          return;
-        }
-
-        pollCount++;
-
-        try {
-          const msgs = await opencodeClient.session.messages({ sessionID: opencodeSessionId });
-          if (msgs.data && msgs.data.length > 0) {
-            const assistantMsgs = msgs.data.filter((m: any) => m.info.role === "assistant");
-            const lastAssistantMsg = assistantMsgs[assistantMsgs.length - 1];
-
-            if (lastAssistantMsg) {
-              const textParts = lastAssistantMsg.parts
-                .filter((p: any) => p.type === "text")
-                .map((p: any) => p.text)
-                .join("\n");
-
-              // Also show tool usage
-              const toolParts = lastAssistantMsg.parts
-                .filter((p: any) => p.type === "tool")
-                .map((p: any) => `\n\`${p.tool}\``)
-                .join("");
-
-              const fullText = textParts + toolParts;
-
-              if (fullText !== accumulatedText) {
-                accumulatedText = fullText;
-                stableCount = 0;
-                setMessages((prev) =>
-                  prev.map((m) =>
-                    m.id === assistantMessageId
-                      ? { ...m, content: accumulatedText }
-                      : m
-                  )
-                );
-              } else {
-                stableCount++;
-              }
-
-              // Check if we have more messages than before (response complete)
-              if (assistantMsgs.length > lastMessageCount && stableCount >= 2) {
-                // New message appeared and stabilized - likely complete
-                setIsLoading(false);
-                setIsStreaming(false);
-                return;
-              }
-              lastMessageCount = assistantMsgs.length;
-
-              // Stop if content hasn't changed for maxStablePolls
-              if (stableCount >= maxStablePolls && accumulatedText.length > 0) {
-                setIsLoading(false);
-                setIsStreaming(false);
-                return;
-              }
-            }
-          }
-        } catch (e) {
-          console.error("Error polling opencode messages:", e);
-        }
-
-        // Continue polling
-        setTimeout(poll, 1000);
-      };
-
-      // Start polling after a brief delay
-      setTimeout(poll, 500);
+      // The pi_event listener will handle streaming updates and completion
+      // Clear timeout when agent_end is received (handled in the listener)
 
     } catch (error) {
-      console.error("OpenCode error:", error);
+      clearTimeout(timeoutId);
+      console.error("Pi error:", error);
+      piMessageIdRef.current = null;
       setMessages((prev) =>
         prev.map((m) =>
           m.id === assistantMessageId
@@ -1503,12 +1524,11 @@ export function GlobalChat() {
       message_length: userMessage.length,
       provider: activePreset?.provider,
       model: activePreset?.model,
-      is_opencode: isOpencode,
     });
 
-    // Use OpenCode if that's the active provider
-    if (isOpencode) {
-      return sendOpencodeMessage(userMessage);
+    // Use Pi agent if selected
+    if (isPi) {
+      return sendPiMessage(userMessage);
     }
 
     const openai = getOpenAIClient();
@@ -2137,23 +2157,12 @@ export function GlobalChat() {
             </div>
             <div className="flex-1 min-w-0">
               <h2 className="font-semibold text-sm tracking-tight">
-                {isOpencode ? "OpenCode" : "Pipe AI"}
+                Pipe AI
               </h2>
               <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider truncate">
-                {isOpencode && opencodeProjectDir
-                  ? opencodeProjectDir.split("/").pop() || opencodeProjectDir
-                  : "Screen Activity Assistant"}
+                Screen Activity Assistant
               </p>
             </div>
-            {isOpencode && opencodeProjectDir && (
-              <button
-                onClick={selectOpencodeProject}
-                className="p-1.5 rounded-lg bg-muted/30 hover:bg-muted/50 text-foreground/70 hover:text-foreground transition-colors border border-border/30"
-                title="Change project folder"
-              >
-                <FolderOpen size={16} />
-              </button>
-            )}
             <Button
               variant={showHistory ? "secondary" : "ghost"}
               size="sm"
@@ -2282,7 +2291,7 @@ export function GlobalChat() {
               <div className="relative flex flex-col items-center justify-center py-12 space-y-4">
                 <div className={cn(
                   "relative p-6 rounded-2xl border",
-                  needsLogin || needsProjectDir
+                  needsLogin || piStarting
                     ? "bg-muted/50 border-border/50"
                     : "bg-destructive/5 border-destructive/20"
                 )}>
@@ -2292,11 +2301,9 @@ export function GlobalChat() {
                   <div className="absolute bottom-0 left-0 w-4 h-4 border-l-2 border-b-2 border-current opacity-20 rounded-bl" />
                   <div className="absolute bottom-0 right-0 w-4 h-4 border-r-2 border-b-2 border-current opacity-20 rounded-br" />
 
-                  {needsProjectDir ? (
-                    <FolderOpen className="h-12 w-12 text-muted-foreground" />
-                  ) : needsLogin ? (
+                  {needsLogin ? (
                     <PipeAIIconLarge size={48} className="text-muted-foreground" />
-                  ) : opencodeStarting ? (
+                  ) : piStarting ? (
                     <Loader2 className="h-12 w-12 text-muted-foreground animate-spin" />
                   ) : (
                     <Settings className="h-12 w-12 text-destructive/70" />
@@ -2304,23 +2311,13 @@ export function GlobalChat() {
                 </div>
                 <div className="text-center space-y-2">
                   <h3 className="font-semibold tracking-tight">
-                    {needsProjectDir ? "Select Project" : !hasPresets ? "No AI Presets" : !hasValidModel ? "No Model Selected" : opencodeStarting ? "Starting OpenCode" : "Login Required"}
+                    {!hasPresets ? "No AI Presets" : !hasValidModel ? "No Model Selected" : piStarting ? "Starting Pi..." : "Login Required"}
                   </h3>
                   <p className="text-sm text-muted-foreground max-w-sm">
-                    {needsProjectDir ? "Choose a folder for OpenCode to work with" : disabledReason}
+                    {disabledReason}
                   </p>
                 </div>
-                {needsProjectDir && (
-                  <Button
-                    variant="default"
-                    onClick={selectOpencodeProject}
-                    className="gap-2 font-medium bg-foreground text-background hover:bg-foreground/90"
-                  >
-                    <FolderOpen className="h-4 w-4" />
-                    Select Folder
-                  </Button>
-                )}
-                {needsLogin && !needsProjectDir && (
+                {needsLogin && (
                   <Button
                     variant="default"
                     onClick={() => openUrl("https://oryn.app/login")}

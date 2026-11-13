@@ -39,7 +39,6 @@ use crate::store::SettingsStore;
 
 mod commands;
 mod disk_usage;
-mod opencode;
 mod permissions;
 mod server;
 mod sidecar;
@@ -68,6 +67,7 @@ pub use config::get_base_dir;
 
 pub use commands::set_tray_health_icon;
 pub use commands::set_tray_unhealth_icon;
+pub use commands::write_browser_log;
 pub use server::spawn_server;
 pub use sidecar::spawn_oryn;
 pub use sidecar::stop_oryn;
@@ -704,6 +704,7 @@ pub fn parse_shortcut(shortcut_str: &str) -> Result<Shortcut, String> {
 // check if the server is running
 #[tauri::command]
 #[specta::specta]
+#[allow(dead_code)]
 async fn is_server_running(app: AppHandle) -> Result<bool, String> {
     let store = app.state::<store::SettingsStore>();
     let port = store.port;
@@ -717,8 +718,9 @@ async fn main() {
     let _ = fix_path_env::fix();
 
     // Check if telemetry is disabled via store setting (analyticsEnabled)
-    let telemetry_disabled = dirs::data_local_dir()
-        .map(|dir| dir.join("oryn").join("store.bin"))
+    // Use ~/.oryn to match CLI default data directory
+    let telemetry_disabled = dirs::home_dir()
+        .map(|dir| dir.join(".oryn").join("store.bin"))
         .and_then(|path| std::fs::read_to_string(&path).ok())
         .and_then(|contents| serde_json::from_str::<serde_json::Value>(&contents).ok())
         .and_then(|data| data.get("analyticsEnabled").and_then(|v| v.as_bool()))
@@ -808,6 +810,8 @@ async fn main() {
                 // Commands from tray.rs
                 set_tray_unhealth_icon,
                 set_tray_health_icon,
+                // Browser logging
+                write_browser_log,
                 // Commands from sync.rs
                 sync::get_sync_status,
                 sync::set_sync_enabled,
@@ -819,12 +823,14 @@ async fn main() {
                 sync::init_sync,
                 sync::lock_sync,
                 sync::delete_cloud_data,
-                // OpenCode commands
-                opencode::opencode_info,
-                opencode::opencode_start,
-                opencode::opencode_stop,
-                opencode::opencode_check,
-                opencode::opencode_install,
+                // Pi commands
+                pi::pi_info,
+                pi::pi_start,
+                pi::pi_stop,
+                pi::pi_check,
+                pi::pi_install,
+                pi::pi_prompt,
+                pi::pi_abort,
                 // Obsidian Sync commands
                 obsidian_sync::obsidian_save_settings,
                 obsidian_sync::obsidian_validate_vault,
@@ -852,7 +858,7 @@ async fn main() {
     }
 
     let sidecar_state = SidecarState(Arc::new(tokio::sync::Mutex::new(None)));
-    let opencode_state = opencode::OpencodeState(Arc::new(tokio::sync::Mutex::new(None)));
+    let pi_state = pi::PiState(Arc::new(tokio::sync::Mutex::new(None)));
     let obsidian_sync_state = obsidian_sync::ObsidianSyncState::new();
     #[allow(clippy::single_match)]
     let app = tauri::Builder::default()
@@ -905,7 +911,7 @@ async fn main() {
         let app = app.plugin(tauri_nspanel::init());
 
         let app = app.manage(sidecar_state)
-        .manage(opencode_state)
+        .manage(pi_state)
         .manage(obsidian_sync_state)
         .invoke_handler(tauri::generate_handler![
             spawn_oryn,
@@ -921,6 +927,7 @@ async fn main() {
             permissions::get_missing_permissions,
             set_tray_unhealth_icon,
             set_tray_health_icon,
+            write_browser_log,
             commands::update_show_oryn_shortcut,
             commands::get_disk_usage,
             commands::open_pipe_window,
@@ -964,12 +971,14 @@ async fn main() {
             sync::init_sync,
             sync::lock_sync,
             sync::delete_cloud_data,
-            // OpenCode commands
-            opencode::opencode_info,
-            opencode::opencode_start,
-            opencode::opencode_stop,
-            opencode::opencode_check,
-            opencode::opencode_install,
+            // Pi commands
+            pi::pi_info,
+            pi::pi_start,
+            pi::pi_stop,
+            pi::pi_check,
+            pi::pi_install,
+            pi::pi_prompt,
+            pi::pi_abort,
             // Obsidian Sync commands
             obsidian_sync::obsidian_save_settings,
             obsidian_sync::obsidian_validate_vault,
@@ -1136,7 +1145,6 @@ async fn main() {
 
             // Get app handle once for all initializations
             let app_handle = app.handle().clone();
-            let server_running = is_server_running(app_handle.clone());
 
             // Initialize server first (core service)
             let server_shutdown_tx = spawn_server(app_handle.clone(), 11435);
@@ -1147,48 +1155,83 @@ async fn main() {
             info!("use_dev_mode: {}", use_dev_mode);
 
             // Start embedded server in non-dev mode
+            // Use a dedicated thread with its own tokio runtime to avoid competing with Tauri's UI runtime
             if !use_dev_mode {
                 let store_clone = store.clone();
                 let base_dir_clone = base_dir.clone();
                 let sidecar_state = app_handle.state::<SidecarState>();
                 let sidecar_state_inner = sidecar_state.0.clone();
-                tauri::async_runtime::spawn(async move {
-                    if server_running.await.unwrap_or(false) {
-                        info!("Server already running, skipping embedded server start");
-                        return;
-                    }
+                
+                // Spawn a dedicated thread for the server with its own runtime
+                // This prevents CPU contention between UI and recording workloads
+                std::thread::Builder::new()
+                    .name("oryn-server".to_string())
+                    .spawn(move || {
+                        // Create a dedicated multi-threaded runtime for the server
+                        let server_runtime = tokio::runtime::Builder::new_multi_thread()
+                            .worker_threads(4)
+                            .thread_name("oryn-worker")
+                            .enable_all()
+                            .build()
+                            .expect("Failed to create server runtime");
+                        
+                        server_runtime.block_on(async move {
+                            // Check if server already running (with timeout)
+                            let server_running = tokio::time::timeout(
+                                std::time::Duration::from_secs(2),
+                                async {
+                                    reqwest::Client::new()
+                                        .get("http://localhost:3030/health")
+                                        .timeout(std::time::Duration::from_secs(1))
+                                        .send()
+                                        .await
+                                        .is_ok()
+                                }
+                            ).await.unwrap_or(false);
+                            
+                            if server_running {
+                                info!("Server already running, skipping embedded server start");
+                                return;
+                            }
 
-                    // Check permissions before starting
-                    let permissions_check = permissions::do_permissions_check(false);
-                    let disable_audio = store_clone.disable_audio;
+                            // Check permissions before starting
+                            let permissions_check = permissions::do_permissions_check(false);
+                            let disable_audio = store_clone.disable_audio;
 
-                    if !permissions_check.screen_recording.permitted() {
-                        warn!("Screen recording permission not granted: {:?}. Server will not start.", permissions_check.screen_recording);
-                        return;
-                    }
+                            if !permissions_check.screen_recording.permitted() {
+                                warn!("Screen recording permission not granted: {:?}. Server will not start.", permissions_check.screen_recording);
+                                return;
+                            }
 
-                    if !disable_audio && !permissions_check.microphone.permitted() {
-                        warn!("Microphone permission not granted: {:?}. Audio recording will not work.", permissions_check.microphone);
-                    }
+                            if !disable_audio && !permissions_check.microphone.permitted() {
+                                warn!("Microphone permission not granted: {:?}. Audio recording will not work.", permissions_check.microphone);
+                            }
 
-                    info!("Starting embedded oryn server...");
-                    let config = embedded_server::EmbeddedServerConfig::from_store(
-                        &store_clone,
-                        base_dir_clone,
-                    );
+                            info!("Starting embedded oryn server on dedicated runtime...");
+                            let config = embedded_server::EmbeddedServerConfig::from_store(
+                                &store_clone,
+                                base_dir_clone,
+                            );
 
-                    match embedded_server::start_embedded_server(config).await {
-                        Ok(handle) => {
-                            info!("Embedded oryn server started successfully");
-                            // Store handle in state so it can be stopped/restarted later
-                            let mut guard = sidecar_state_inner.lock().await;
-                            *guard = Some(handle);
-                        }
-                        Err(e) => {
-                            error!("Failed to start embedded server: {}", e);
-                        }
-                    }
-                });
+                            match embedded_server::start_embedded_server(config).await {
+                                Ok(handle) => {
+                                    info!("Embedded oryn server started successfully on dedicated runtime");
+                                    // Store handle in state so it can be stopped/restarted later
+                                    let mut guard = sidecar_state_inner.lock().await;
+                                    *guard = Some(handle);
+                                    
+                                    // Keep the runtime alive
+                                    loop {
+                                        tokio::time::sleep(std::time::Duration::from_secs(60)).await;
+                                    }
+                                }
+                                Err(e) => {
+                                    error!("Failed to start embedded server: {}", e);
+                                }
+                            }
+                        });
+                    })
+                    .expect("Failed to spawn server thread");
             } else {
                 debug!("Skipping server start: dev_mode enabled");
             }
@@ -1331,11 +1374,11 @@ async fn main() {
                 drop(server_shutdown_tx.send(()));
             }
 
-            // Cleanup OpenCode sidecar
-            let app_handle_opencode = app_handle.app_handle().clone();
+            // Cleanup Pi sidecar
+            let app_handle_pi = app_handle.app_handle().clone();
             tauri::async_runtime::spawn(async move {
-                if let Some(opencode_state) = app_handle_opencode.try_state::<opencode::OpencodeState>() {
-                    opencode::cleanup_opencode(&opencode_state).await;
+                if let Some(pi_state) = app_handle_pi.try_state::<pi::PiState>() {
+                    pi::cleanup_pi(&pi_state).await;
                 }
             });
         }

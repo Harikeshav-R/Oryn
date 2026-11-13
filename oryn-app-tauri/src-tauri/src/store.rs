@@ -224,8 +224,8 @@ pub enum AIProviderType {
     Custom,
     #[serde(rename = "oryn-cloud")]
     OrynCloud,
-    #[serde(rename = "opencode")]
-    OpenCode,
+    #[serde(rename = "pi", alias = "opencode")]
+    Pi,
 }
 
 #[derive(Serialize, Deserialize,Type,Clone)]
@@ -477,7 +477,7 @@ impl Default for SettingsStore {
             enable_realtime_audio_transcription: false,
             realtime_audio_transcription_engine: "deepgram".to_string(),
             disable_vision: false,
-            use_all_monitors: false,
+            use_all_monitors: true,  // Match CLI default - dynamic monitor detection
             enable_realtime_vision: true,
             show_shortcut_overlay: true,
             device_id: uuid::Uuid::new_v4().to_string(),
@@ -580,6 +580,9 @@ pub struct ObsidianSettingsStore {
     pub sync_interval_minutes: u32,
     pub custom_prompt: String,
     pub sync_hours: u32,
+    /// Next scheduled run time (ISO 8601) - used to resume scheduler after app restart
+    #[serde(default)]
+    pub next_scheduled_run: Option<String>,
 }
 
 fn default_notes_path() -> String {
