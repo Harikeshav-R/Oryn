@@ -2,13 +2,13 @@
 
 **Oryn skills for AI agents.**
 
-One-liner to install Oryn skills to your AI agent (Clawdbot, Claude Code, etc). Your agent can then query your screen history, get daily digests, and search memories.
+One-liner to install Oryn skills to your AI agent (OpenClaw, Claude Code, etc). Your agent can then query your screen history, get daily digests, and search memories.
 
 ## Quick Start
 
 ```bash
-# Install to remote agent (e.g., Clawdbot)
-bunx @oryn/skills install --remote clawdbot
+# Install to remote agent (e.g., OpenClaw)
+bunx @oryn/skills install --remote openclaw
 
 # Install locally
 bunx @oryn/skills install
@@ -36,10 +36,10 @@ bunx @oryn/skills list
 
 ```bash
 # 1. Sync your screen data to the agent
-bunx @oryn/sync --daemon --remote clawdbot:~/.oryn/
+bunx @oryn/sync --daemon --remote openclaw:~/.oryn/
 
 # 2. Install skills
-bunx @oryn/skills install --remote clawdbot
+bunx @oryn/skills install --remote openclaw
 
 # 3. Ask your agent
 "What was I doing at 3pm yesterday?"

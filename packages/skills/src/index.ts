@@ -4,7 +4,7 @@
  *
  * Usage:
  *   bunx @oryn/skills install                    # Install locally
- *   bunx @oryn/skills install --remote clawdbot  # Install to remote
+ *   bunx @oryn/skills install --remote openclaw  # Install to remote
  *   bunx @oryn/skills list                       # List available skills
  */
 
@@ -76,16 +76,16 @@ COMMANDS:
   list                List available skills
 
 OPTIONS:
-  -r, --remote <host> Install to remote server via SSH (e.g., clawdbot)
+  -r, --remote <host> Install to remote server via SSH (e.g., openclaw)
   -o, --output <dir>  Local output directory (default: ~/clawd/skills/oryn)
   -v, --verbose       Show debug output
 
 EXAMPLES:
-  # Install to local Clawdbot
+  # Install to local OpenClaw
   bunx @oryn/skills install
 
   # Install to remote server
-  bunx @oryn/skills install --remote clawdbot
+  bunx @oryn/skills install --remote openclaw
 
   # Install to custom directory
   bunx @oryn/skills install --output ~/.claude/skills/oryn

@@ -170,11 +170,11 @@ EXAMPLES:
   # Save daily summaries locally
   bunx @oryn/sync --output ~/Documents/brain/context --git
 
-  # Sync raw database to remote (e.g., Clawdbot)
-  bunx @oryn/sync --db --remote user@clawdbot:~/.oryn/
+  # Sync raw database to remote (e.g., OpenClaw)
+  bunx @oryn/sync --db --remote user@openclaw:~/.oryn/
 
   # Full sync: DB + daily summary
-  bunx @oryn/sync --db -r clawdbot:~/.oryn && bunx @oryn/sync -o ~/context -g
+  bunx @oryn/sync --db -r openclaw:~/.oryn && bunx @oryn/sync -o ~/context -g
 
   # ONE-LINER: Permanent background sync (survives reboot)
   bunx @oryn/sync --daemon --remote user@server:~/.oryn/
@@ -330,7 +330,7 @@ async function extractWithAI(
       const tmpFile = path.join(os.tmpdir(), `oryn-prompt-${Date.now()}.txt`);
       await fs.writeFile(tmpFile, prompt);
 
-      const result = execSync(`cat "${tmpFile}" | claude --print`, {
+      const result = execSync(`claude --print < "${tmpFile}"`, {
         encoding: "utf-8",
         maxBuffer: 10 * 1024 * 1024,
         timeout: 120000, // 2 min timeout

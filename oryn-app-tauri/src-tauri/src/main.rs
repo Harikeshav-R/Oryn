@@ -39,6 +39,7 @@ use crate::store::SettingsStore;
 
 mod commands;
 mod disk_usage;
+mod opencode;
 mod permissions;
 mod server;
 mod sidecar;
@@ -50,6 +51,7 @@ mod window_api;
 mod windows_overlay;
 #[cfg(target_os = "macos")]
 mod space_monitor;
+mod sync;
 
 pub use server::*;
 
@@ -306,7 +308,7 @@ async fn apply_shortcuts(app: &AppHandle, config: &ShortcutConfig) -> Result<(),
     )
     .await?;
 
-    // NOTE: Escape, Cmd+K, Cmd+L shortcuts are now registered dynamically
+    // NOTE: Escape, Ctrl+Cmd+K shortcuts are now registered dynamically
     // via register_window_shortcuts/unregister_window_shortcuts commands
     // This prevents them from blocking other apps when the overlay is closed
 
@@ -598,7 +600,7 @@ async fn upload_file_to_s3(file_path: &str, signed_url: &str) -> Result<bool, St
 }
 
 // Helper function to parse shortcut string
-fn parse_shortcut(shortcut_str: &str) -> Result<Shortcut, String> {
+pub fn parse_shortcut(shortcut_str: &str) -> Result<Shortcut, String> {
     let parts: Vec<&str> = shortcut_str.split('+').collect();
     let key = parts.last().ok_or("Invalid shortcut format")?;
 
@@ -790,9 +792,29 @@ async fn main() {
                 // Commands from tray.rs
                 set_tray_unhealth_icon,
                 set_tray_health_icon,
+                // Commands from sync.rs
+                sync::get_sync_status,
+                sync::set_sync_enabled,
+                sync::trigger_sync,
+                sync::get_sync_config,
+                sync::update_sync_config,
+                sync::get_sync_devices,
+                sync::remove_sync_device,
+                sync::init_sync,
+                sync::lock_sync,
+                sync::delete_cloud_data,
+                // OpenCode commands
+                opencode::opencode_info,
+                opencode::opencode_start,
+                opencode::opencode_stop,
+                opencode::opencode_check,
+                opencode::opencode_install,
             ])
             .typ::<SettingsStore>()
-            .typ::<OnboardingStore>();
+            .typ::<OnboardingStore>()
+            .typ::<sync::SyncStatusResponse>()
+            .typ::<sync::SyncDeviceInfo>()
+            .typ::<sync::SyncConfig>();
 
         builder
             .export(
@@ -804,6 +826,7 @@ async fn main() {
 
     let sidecar_state = SidecarState(Arc::new(tokio::sync::Mutex::new(None)));
     let sidecar_state_for_init = sidecar_state.0.clone(); // Clone for initial spawn
+    let opencode_state = opencode::OpencodeState(Arc::new(tokio::sync::Mutex::new(None)));
     #[allow(clippy::single_match)]
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -855,6 +878,7 @@ async fn main() {
         let app = app.plugin(tauri_nspanel::init());
 
         let app = app.manage(sidecar_state)
+        .manage(opencode_state)
         .invoke_handler(tauri::generate_handler![
             spawn_oryn,
             stop_oryn,
@@ -898,7 +922,24 @@ async fn main() {
             update_global_shortcuts,
             suspend_global_shortcuts,
             resume_global_shortcuts,
-            get_env
+            get_env,
+            // Sync commands
+            sync::get_sync_status,
+            sync::set_sync_enabled,
+            sync::trigger_sync,
+            sync::get_sync_config,
+            sync::update_sync_config,
+            sync::get_sync_devices,
+            sync::remove_sync_device,
+            sync::init_sync,
+            sync::lock_sync,
+            sync::delete_cloud_data,
+            // OpenCode commands
+            opencode::opencode_info,
+            opencode::opencode_start,
+            opencode::opencode_stop,
+            opencode::opencode_check,
+            opencode::opencode_install
         ])
         .setup(move |app| {
             //deep link register_all
@@ -1024,6 +1065,9 @@ async fn main() {
                 store::SettingsStore::default()
             });
             app.manage(store.clone());
+
+            // Initialize sync state
+            app.manage(sync::SyncState::default());
 
             // Initialize onboarding store
             let onboarding_store = store::init_onboarding_store(&app.handle()).unwrap_or_else(|e| {
@@ -1230,6 +1274,14 @@ async fn main() {
             if let Some(server_shutdown_tx) = app_handle.try_state::<mpsc::Sender<()>>() {
                 drop(server_shutdown_tx.send(()));
             }
+
+            // Cleanup OpenCode sidecar
+            let app_handle_opencode = app_handle.app_handle().clone();
+            tauri::async_runtime::spawn(async move {
+                if let Some(opencode_state) = app_handle_opencode.try_state::<opencode::OpencodeState>() {
+                    opencode::cleanup_opencode(&opencode_state).await;
+                }
+            });
         }
 
         tauri::RunEvent::WindowEvent {
