@@ -1,15 +1,21 @@
 "use client";
 
-import { useCallback, useMemo, memo } from "react";
+import { useCallback, useMemo, memo, useState } from "react";
 import { cn } from "@/lib/utils";
+import { open as shellOpen } from "@tauri-apps/plugin-shell";
 import type { TextPosition } from "@/lib/hooks/use-frame-ocr-data";
 
 /**
  * Check if a string looks like a URL.
- * Matches http(s)://, www., and common domain patterns.
+ * Matches http(s)://, www., and domain-like patterns.
  */
 export function isUrl(text: string): boolean {
 	const trimmed = text.trim();
+
+	// Reject if contains spaces
+	if (/\s/.test(trimmed)) {
+		return false;
+	}
 
 	// Check for explicit protocol
 	if (/^https?:\/\//i.test(trimmed)) {
@@ -21,11 +27,64 @@ export function isUrl(text: string): boolean {
 		return true;
 	}
 
-	// Check for domain-like patterns (word.tld or word.word.tld)
-	// Common TLDs
-	const tldPattern = /^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.(com|org|net|io|dev|app|co|ai|edu|gov|info|biz|me|tv|uk|de|fr|jp|au|ca|nl|ru|br|es|it|ch|se|no|at|be|dk|fi|nz|za|mx|kr|tw|hk|sg|id|tr|xyz|online|site|tech|store|blog|cloud|page|link|click|space|fun|live|news|world|email|today|top|pro|club|shop|website)(\/.*)?$/i;
+	// Check for domain-like patterns with any 2-13 char alphabetic TLD
+	const domainPattern =
+		/^[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(\.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*\.[a-zA-Z]{2,13}(\/[^\s]*)?$/;
 
-	return tldPattern.test(trimmed);
+	return domainPattern.test(trimmed);
+}
+
+/**
+ * Regex to find URLs embedded within arbitrary text.
+ * Matches:
+ *   - https://... or http://... (up to whitespace)
+ *   - www.domain.tld/path
+ *   - domain.tld/path (common TLDs only, to avoid false positives in prose)
+ */
+const URL_IN_TEXT_RE =
+	/https?:\/\/[^\s]+|www\.[a-zA-Z0-9-]+\.[a-zA-Z]{2,13}[^\s]*|[a-zA-Z0-9](?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.(?:com|org|net|io|dev|app|co|ai|edu|gov|me|tv|pe|chat|xyz|live|news|pro|tech|cloud|page|link|site|store|blog)(?:\/[^\s]*)?|[a-zA-Z0-9-]+\.[a-zA-Z0-9-]+\.(?:com|org|net|io|dev|app|co|ai|edu|gov|me|tv|pe|chat|xyz|live|news|pro|tech|cloud|page|link|site|store|blog)(?:\/[^\s]*)?/gi;
+
+/**
+ * Extract URLs from a text block and compute their approximate bounding boxes
+ * based on character offset within the block.
+ */
+export interface ExtractedUrl {
+	url: string;
+	normalizedUrl: string;
+	/** Fraction of the text block width where this URL starts (0-1) */
+	startFraction: number;
+	/** Fraction of the text block width this URL spans (0-1) */
+	widthFraction: number;
+}
+
+export function extractUrlsFromText(text: string): ExtractedUrl[] {
+	const results: ExtractedUrl[] = [];
+	const totalLen = text.length;
+	if (totalLen === 0) return results;
+
+	let match: RegExpExecArray | null;
+	// Reset lastIndex for global regex
+	URL_IN_TEXT_RE.lastIndex = 0;
+
+	while ((match = URL_IN_TEXT_RE.exec(text)) !== null) {
+		const url = match[0];
+		// Clean trailing punctuation that's unlikely part of the URL
+		const cleaned = url.replace(/[),;:!?.'"\]]+$/, "");
+		if (cleaned.length < 4) continue;
+
+		const startIdx = match.index;
+		const startFraction = startIdx / totalLen;
+		const widthFraction = cleaned.length / totalLen;
+
+		results.push({
+			url: cleaned,
+			normalizedUrl: normalizeUrl(cleaned),
+			startFraction,
+			widthFraction,
+		});
+	}
+
+	return results;
 }
 
 /**
@@ -39,7 +98,6 @@ export function normalizeUrl(url: string): string {
 	if (trimmed.startsWith("www.")) {
 		return `https://${trimmed}`;
 	}
-	// If it looks like a domain, add https
 	return `https://${trimmed}`;
 }
 
@@ -64,27 +122,27 @@ interface TextOverlayProps {
 	clickableUrls?: boolean;
 }
 
-interface ScaledTextPosition extends TextPosition {
-	scaledBounds: {
-		left: number;
-		top: number;
-		width: number;
-		height: number;
-	};
+/** A URL link to render, with pixel coordinates */
+interface UrlLink {
+	key: string;
+	normalizedUrl: string;
+	displayUrl: string;
+	left: number;
+	top: number;
+	width: number;
+	height: number;
 }
 
-interface ScaledTextPositionWithUrl extends ScaledTextPosition {
-	isUrl: boolean;
-	normalizedUrl?: string;
-}
+// Minimum click target height in pixels
+const MIN_LINK_HEIGHT = 24;
+// Extra horizontal padding on each side
+const LINK_PADDING_X = 4;
 
 /**
- * TextOverlay renders transparent, selectable text positioned over a screenshot.
- * This enables native text selection (Cmd+C / Ctrl+C) on OCR-extracted text.
- * URLs are automatically detected and made clickable.
- *
- * NOTE: Currently disabled due to buggy text selection experience.
- * TODO: Re-enable once text selection UX is improved.
+ * TextOverlay renders clickable URL links positioned over a screenshot.
+ * URLs are detected from OCR text (even embedded in longer text blocks)
+ * and rendered as visible, hoverable links. Clicking opens the URL in
+ * the system default browser via Tauri shell.
  */
 export const TextOverlay = memo(function TextOverlay({
 	textPositions,
@@ -97,138 +155,167 @@ export const TextOverlay = memo(function TextOverlay({
 	debug = false,
 	clickableUrls = true,
 }: TextOverlayProps) {
-	// Text selection is disabled due to buggy UX, but URLs remain clickable
-	const textSelectionDisabled = true;
+	const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
 
-	// Scale and filter text positions, detect URLs
-	// Note: OCR bounds are normalized (0-1 range), so we multiply directly by displayed dimensions
-	const scaledPositions = useMemo<ScaledTextPositionWithUrl[]>(() => {
-		if (!displayedWidth || !displayedHeight) {
-			return [];
+	// Find all URLs across all text positions and compute their pixel positions
+	const urlLinks = useMemo<UrlLink[]>(() => {
+		if (!displayedWidth || !displayedHeight) return [];
+
+		const links: UrlLink[] = [];
+
+		for (const pos of textPositions) {
+			if (pos.confidence < minConfidence) continue;
+
+			// Scale the block's bounding box to display pixels
+			const blockLeft = pos.bounds.left * displayedWidth;
+			const blockTop = pos.bounds.top * displayedHeight;
+			const blockWidth = pos.bounds.width * displayedWidth;
+			const blockHeight = pos.bounds.height * displayedHeight;
+
+			// Skip off-screen or invalid blocks
+			if (
+				blockWidth <= 0 ||
+				blockHeight <= 0 ||
+				blockLeft < 0 ||
+				blockTop < 0 ||
+				blockLeft + blockWidth > displayedWidth + 1 ||
+				blockTop + blockHeight > displayedHeight + 1
+			) {
+				continue;
+			}
+
+			// First: check if the entire text is a URL
+			if (isUrl(pos.text)) {
+				links.push({
+					key: `${links.length}-${pos.text.slice(0, 20)}`,
+					normalizedUrl: normalizeUrl(pos.text),
+					displayUrl: pos.text,
+					left: blockLeft,
+					top: blockTop,
+					width: blockWidth,
+					height: blockHeight,
+				});
+				continue;
+			}
+
+			// Second: extract URLs embedded within the text
+			const extracted = extractUrlsFromText(pos.text);
+			for (const ext of extracted) {
+				const urlLeft = blockLeft + ext.startFraction * blockWidth;
+				const urlWidth = ext.widthFraction * blockWidth;
+
+				// Skip if the computed URL region is too small or off-screen
+				if (urlWidth < 10) continue;
+				if (urlLeft + urlWidth > displayedWidth + 1) continue;
+
+				links.push({
+					key: `${links.length}-${ext.url.slice(0, 20)}`,
+					normalizedUrl: ext.normalizedUrl,
+					displayUrl: ext.url,
+					left: urlLeft,
+					top: blockTop,
+					width: urlWidth,
+					height: blockHeight,
+				});
+			}
 		}
 
-		return textPositions
-			.filter((pos) => pos.confidence >= minConfidence)
-			.map((pos) => {
-				const textIsUrl = isUrl(pos.text);
-				return {
-					...pos,
-					scaledBounds: {
-						left: pos.bounds.left * displayedWidth,
-						top: pos.bounds.top * displayedHeight,
-						width: pos.bounds.width * displayedWidth,
-						height: pos.bounds.height * displayedHeight,
-					},
-					isUrl: textIsUrl,
-					normalizedUrl: textIsUrl ? normalizeUrl(pos.text) : undefined,
-				};
-			})
-			.filter(
-				(pos) =>
-					pos.scaledBounds.width > 0 &&
-					pos.scaledBounds.height > 0 &&
-					pos.scaledBounds.left >= 0 &&
-					pos.scaledBounds.top >= 0 &&
-					pos.scaledBounds.left + pos.scaledBounds.width <= displayedWidth + 1 &&
-					pos.scaledBounds.top + pos.scaledBounds.height <= displayedHeight + 1
-			);
-	}, [
-		textPositions,
-		displayedWidth,
-		displayedHeight,
-		minConfidence,
-	]);
+		return links;
+	}, [textPositions, displayedWidth, displayedHeight, minConfidence]);
 
-	// Calculate font size based on scaled height
-	const getFontSize = useCallback((height: number): number => {
-		// Use 90% of the height as font size for better alignment
-		return Math.max(8, height * 0.9);
-	}, []);
+	const handleUrlClick = useCallback(
+		async (url: string, e: React.MouseEvent) => {
+			e.preventDefault();
+			e.stopPropagation();
+			try {
+				await shellOpen(url);
+			} catch (err) {
+				console.error("failed to open URL:", url, err);
+				window.open(url, "_blank", "noopener,noreferrer");
+			}
+		},
+		[]
+	);
 
-	const handleUrlClick = useCallback((url: string, e: React.MouseEvent) => {
-		e.preventDefault();
-		e.stopPropagation();
-		window.open(url, "_blank", "noopener,noreferrer");
-	}, []);
-
-	// Filter to only URLs if text selection is disabled
-	const positionsToRender = textSelectionDisabled
-		? scaledPositions.filter((pos) => pos.isUrl && pos.normalizedUrl)
-		: scaledPositions;
-
-	if (positionsToRender.length === 0) {
+	if (!clickableUrls || urlLinks.length === 0) {
 		return null;
 	}
 
 	return (
 		<div
-			className={cn(
-				"absolute inset-0 pointer-events-auto select-text overflow-hidden",
-				className
-			)}
+			className={cn("absolute inset-0 overflow-hidden", className)}
 			style={{
 				width: displayedWidth,
 				height: displayedHeight,
+				pointerEvents: "none",
 			}}
 		>
-			{positionsToRender.map((pos, index) => {
-				const isClickableUrl = clickableUrls && pos.isUrl && pos.normalizedUrl;
+			{urlLinks.map((link, index) => {
+				const isHovered = hoveredIndex === index;
 
-				if (isClickableUrl) {
-					return (
-						<a
-							key={`${index}-${pos.text.slice(0, 10)}`}
-							href={pos.normalizedUrl}
-							onClick={(e) => handleUrlClick(pos.normalizedUrl!, e)}
-							className={cn(
-								"absolute whitespace-pre leading-none",
-								debug
-									? "border border-blue-500/50 bg-blue-500/20 text-blue-600"
-									: "text-transparent hover:text-blue-500/70 hover:underline"
-							)}
-							style={{
-								left: pos.scaledBounds.left,
-								top: pos.scaledBounds.top,
-								width: pos.scaledBounds.width,
-								height: pos.scaledBounds.height,
-								fontSize: getFontSize(pos.scaledBounds.height),
-								lineHeight: `${pos.scaledBounds.height}px`,
-								cursor: "pointer",
-								textDecoration: "none",
-							}}
-							title={debug ? `URL: ${pos.normalizedUrl}` : `Open ${pos.normalizedUrl}`}
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							{pos.text}
-						</a>
-					);
-				}
+				// Enlarge click target for small OCR boxes
+				const rawH = link.height;
+				const targetH = Math.max(rawH, MIN_LINK_HEIGHT);
+				const extraY = (targetH - rawH) / 2;
+				const targetW = link.width + LINK_PADDING_X * 2;
 
 				return (
-					<span
-						key={`${index}-${pos.text.slice(0, 10)}`}
-						className={cn(
-							"absolute whitespace-pre leading-none",
-							debug
-								? "border border-red-500/50 bg-red-500/10"
-								: "text-transparent"
-						)}
+					<a
+						key={link.key}
+						href={link.normalizedUrl}
+						onClick={(e) =>
+							handleUrlClick(link.normalizedUrl, e)
+						}
+						onMouseEnter={() => setHoveredIndex(index)}
+						onMouseLeave={() => setHoveredIndex(null)}
+						className="absolute block"
 						style={{
-							left: pos.scaledBounds.left,
-							top: pos.scaledBounds.top,
-							width: pos.scaledBounds.width,
-							height: pos.scaledBounds.height,
-							fontSize: getFontSize(pos.scaledBounds.height),
-							lineHeight: `${pos.scaledBounds.height}px`,
-							userSelect: "text",
-							WebkitUserSelect: "text",
-							cursor: "text",
+							left: link.left - LINK_PADDING_X,
+							top: link.top - extraY,
+							width: targetW,
+							height: targetH,
+							cursor: "pointer",
+							pointerEvents: "auto",
+							borderBottom: isHovered
+								? "2px solid rgba(96, 165, 250, 0.9)"
+								: "2px solid rgba(96, 165, 250, 0.45)",
+							backgroundColor: isHovered
+								? "rgba(96, 165, 250, 0.15)"
+								: "transparent",
+							borderRadius: "2px",
+							transition:
+								"background-color 0.15s, border-color 0.15s",
+							...(debug
+								? {
+										border: "1px solid rgba(59, 130, 246, 0.7)",
+										backgroundColor:
+											"rgba(59, 130, 246, 0.2)",
+									}
+								: {}),
 						}}
-						title={debug ? `Confidence: ${(pos.confidence * 100).toFixed(1)}%` : undefined}
+						title={`Open ${link.normalizedUrl}`}
+						target="_blank"
+						rel="noopener noreferrer"
 					>
-						{pos.text}
-					</span>
+						{isHovered && (
+							<span
+								className="absolute left-0 whitespace-nowrap text-xs px-2 py-1 rounded shadow-lg border z-50"
+								style={{
+									bottom: targetH + 4,
+									backgroundColor:
+										"rgba(0, 0, 0, 0.85)",
+									color: "rgba(96, 165, 250, 1)",
+									borderColor:
+										"rgba(96, 165, 250, 0.3)",
+									maxWidth: "400px",
+									overflow: "hidden",
+									textOverflow: "ellipsis",
+								}}
+							>
+								{link.normalizedUrl}
+							</span>
+						)}
+					</a>
 				);
 			})}
 		</div>
@@ -253,7 +340,6 @@ interface TextOverlayWithImageProps {
 
 /**
  * A wrapper that renders TextOverlay positioned correctly relative to an image.
- * Use this when you have an image ref and want to overlay text on it.
  */
 export const TextOverlayForImage = memo(function TextOverlayForImage({
 	textPositions,

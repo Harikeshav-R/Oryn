@@ -347,7 +347,7 @@ impl ShowRewindWindow {
             info!("showing existing main window (window mode)");
             #[cfg(target_os = "macos")]
             {
-                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                // Accessory removed - hides dock icon
                 let app_clone = app.clone();
                 let lbl = label.to_string();
                 app.run_on_main_thread(move || {
@@ -377,7 +377,7 @@ impl ShowRewindWindow {
             info!("showing existing panel (overlay mode)");
             #[cfg(target_os = "macos")]
             {
-                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                // Accessory removed - hides dock icon
                 let app_clone = app.clone();
                 let lbl = label.to_string();
                 app.run_on_main_thread(move || {
@@ -503,6 +503,10 @@ impl ShowRewindWindow {
                 {
                     // NOTE: Accessory mode removed — it hides dock icon and tray on notched MacBooks
 
+                    let capturable = SettingsStore::get(app)
+                        .unwrap_or_default()
+                        .unwrap_or_default()
+                        .show_overlay_in_screen_recording;
                     let app_clone = app.clone();
                     app.run_on_main_thread(move || {
                         use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
@@ -511,6 +515,8 @@ impl ShowRewindWindow {
                         if let Ok(panel) = app_clone.get_webview_panel(RewindWindowId::Chat.label()) {
                             panel.set_level(1001);
                             let _: () = unsafe { msg_send![&*panel, setMovableByWindowBackground: true] };
+                            let sharing: u64 = if capturable { 1 } else { 0 };
+                            let _: () = unsafe { msg_send![&*panel, setSharingType: sharing] };
                             panel.set_collection_behaviour(
                                 NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
                                 NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
@@ -564,7 +570,7 @@ impl ShowRewindWindow {
 
                     #[cfg(target_os = "macos")]
                     let window = {
-                        let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                        // Accessory removed - hides dock icon
                         let app_clone = app.clone();
                         let builder = self.window_builder_with_label(app, "/", main_label_for_mode("window"))
                             .title("oryn")
@@ -682,8 +688,7 @@ impl ShowRewindWindow {
                 // macOS uses fullscreen transparent panel overlay
                 #[cfg(target_os = "macos")]
                 let window = {
-                    // Set Accessory policy so panel appears above fullscreen apps
-                    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                    // Accessory removed - hides dock icon
 
                     // Use cursor position to find the correct monitor (not primary)
                     let (monitor, position) = {
@@ -952,10 +957,9 @@ impl ShowRewindWindow {
                 window
             }
             ShowRewindWindow::Chat => {
-                // macOS: use NSPanel with Accessory policy (same as overlay) to show above fullscreen
                 #[cfg(target_os = "macos")]
                 let window = {
-                    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                    // Accessory removed - hides dock icon
 
                     let builder = self.window_builder(app, "/chat")
                         .inner_size(500.0, 650.0)

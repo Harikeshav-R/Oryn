@@ -76,21 +76,7 @@ oryn turns your computer into a personal AI that knows everything you've done. r
 
 ## install
 
-macos, linux:
-
-```bash
-curl -fsSL get.oryn.app/cli | sh
-oryn
-```
-
-windows:
-
-```bash
-iwr get.oryn.app/cli.ps1 | iex
-oryn
-```
-
-or [download the desktop app](https://oryn.app)
+[download the desktop app](https://oryn.app)
 
 ## specs
 

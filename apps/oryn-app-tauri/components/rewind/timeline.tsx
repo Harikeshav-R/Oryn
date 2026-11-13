@@ -62,10 +62,13 @@ const easeOutCubic = (x: number): number => {
 	return 1 - Math.pow(1 - x, 3);
 };
 
+const FIRST_OPEN_KEY = "oryn_timeline_first_open";
+
 export default function Timeline() {
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const [showAudioTranscript, setShowAudioTranscript] = useState(true);
 	const [showSearchModal, setShowSearchModal] = useState(false);
+	const [showFirstOpenTip, setShowFirstOpenTip] = useState(false);
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	// const [searchResults, setSearchResults] = useState<number[]>([]);
 	const [startAndEndDates, setStartAndEndDates] = useState<TimeRange>({
@@ -275,16 +278,16 @@ export default function Timeline() {
 	// Auto-select first frame when frames arrive and no frame is selected
 	// Skip during intentional navigation (day change) to prevent double-jump
 	useEffect(() => {
-		// Don't auto-select during navigation OR if there's a pending navigation
+		// Don't auto-select during navigation, pending navigation, or active seeking
 		// The pending navigation effect handles frame selection during navigation
-		if (isNavigatingRef.current || pendingNavigationRef.current) {
+		if (isNavigatingRef.current || pendingNavigationRef.current || seekingTimestamp) {
 			return;
 		}
 		if (!currentFrame && frames.length > 0) {
 			setCurrentFrame(frames[0]);
 			setCurrentIndex(0);
 		}
-	}, [frames.length, currentFrame, setCurrentFrame]);
+	}, [frames.length, currentFrame, setCurrentFrame, seekingTimestamp]);
 
 	// Track timeline opened and setup session tracking
 	useEffect(() => {
@@ -296,6 +299,12 @@ export default function Timeline() {
 		dateChangesRef.current = 0;
 		
 		posthog.capture("timeline_opened");
+
+		// Show first-open coaching tip
+		if (!localStorage.getItem(FIRST_OPEN_KEY)) {
+			setShowFirstOpenTip(true);
+			localStorage.setItem(FIRST_OPEN_KEY, "true");
+		}
 		
 		// Send session summary when timeline closes
 		return () => {
@@ -648,10 +657,13 @@ export default function Timeline() {
 
 	const jumpToTime = (targetDate: Date) => {
 		// Find the closest frame to the target date
-		if (frames.length === 0) return;
+		if (frames.length === 0) {
+			console.warn("[jumpToTime] No frames loaded, cannot jump");
+			return;
+		}
 
 		const targetTime = targetDate.getTime();
-		let closestIndex = 0;
+		let closestIndex = -1;
 		let closestDiff = Infinity;
 
 		frames.forEach((frame, index) => {
@@ -662,6 +674,13 @@ export default function Timeline() {
 				closestIndex = index;
 			}
 		});
+
+		if (closestIndex < 0) {
+			console.warn("[jumpToTime] No matching frame found");
+			return;
+		}
+
+		console.log(`[jumpToTime] Jumping to index ${closestIndex}, diff=${Math.round(closestDiff / 1000)}s from target`);
 
 		// Update cursor position
 		setCurrentIndex(closestIndex);
@@ -761,8 +780,9 @@ export default function Timeline() {
 			// correct frame once the new date's frames arrive via WebSocket.
 			console.log("[handleDateChange] Navigation initiated, waiting for frames to load...");
 
-			// Safety timeout: clear navigation state if frames don't arrive within 10s
-			// This prevents the app from getting stuck in a loading state
+			// Safety timeout: clear navigation state if frames don't arrive within 30s
+			// This prevents the app from getting stuck in a loading state.
+			// Using 30s because disk I/O can be slow (iCloud contention, large DB).
 			setTimeout(() => {
 				if (pendingNavigationRef.current && isSameDay(pendingNavigationRef.current, newDate)) {
 					console.warn("[handleDateChange] Timeout: frames didn't arrive, clearing navigation state");
@@ -770,7 +790,7 @@ export default function Timeline() {
 					setSeekingTimestamp(null);
 					isNavigatingRef.current = false;
 				}
-			}, 10000);
+			}, 30000);
 
 		} catch (error) {
 			console.error("[handleDateChange] Error:", error);
@@ -1066,6 +1086,27 @@ export default function Timeline() {
 							groupingWindowMs={30000} // 30 seconds window
 							onClose={() => setShowAudioTranscript(false)}
 						/>
+					</div>
+				)}
+
+				{/* First-open coaching tip */}
+				{showFirstOpenTip && (
+					<div className="absolute bottom-28 left-1/2 -translate-x-1/2 z-[45] pointer-events-auto">
+						<div className="bg-card/95 backdrop-blur-sm border border-border rounded-lg px-5 py-3 shadow-lg flex items-center gap-4 max-w-lg">
+							<p className="font-mono text-xs text-muted-foreground">
+								<span className="text-foreground font-medium">← →</span> travel through time
+								<span className="mx-2 text-border">·</span>
+								<span className="text-foreground font-medium">⌃⌘L</span> ask AI
+								<span className="mx-2 text-border">·</span>
+								<span className="text-foreground font-medium">⌃⌘S</span> close
+							</p>
+							<button
+								onClick={() => setShowFirstOpenTip(false)}
+								className="text-muted-foreground hover:text-foreground transition-colors flex-shrink-0"
+							>
+								<X className="w-3.5 h-3.5" />
+							</button>
+						</div>
 					</div>
 				)}
 

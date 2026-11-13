@@ -53,16 +53,6 @@ export function useAiProvider(
 						}
 						break;
 
-					case "oryn-cloud":
-						if (!settings.user?.token) {
-							setStatus({
-								isAvailable: false,
-								error: "login required for oryn cloud",
-							});
-							return;
-						}
-						break;
-
 					case "custom":
 						if (!settings.aiUrl) {
 							setStatus({

@@ -13,7 +13,7 @@ export type AIProviderType =
 	| "openai"
 	| "custom"
 	| "embedded"
-	| "oryn-cloud";
+	| "pi";
 
 export type EmbeddedLLMConfig = {
 	enabled: boolean;
@@ -85,6 +85,8 @@ export type Settings = SettingsStore & {
 	chatHistory?: ChatHistoryStore;
 	ignoredUrls?: string[];
 	searchShortcut?: string;
+	/** When true, audio devices follow system default and auto-switch on changes */
+	useSystemDefaultAudio?: boolean;
 	adaptiveFps?: boolean;
 	enableUiEvents?: boolean;
 }
@@ -143,30 +145,11 @@ const DEFAULT_PI_PRESET: AIPreset = {
 	prompt: "",
 };
 
-// Oryn cloud preset (direct API, no agent)
-const DEFAULT_FREE_PRESET: AIPreset = {
-	id: "oryn-free",
-	provider: "oryn-cloud",
-	url: "https://api.oryn.app/v1",
-	model: "claude-haiku-4-5@20251001",
-	maxContextChars: 128000,
-	defaultPreset: false,
-	prompt: DEFAULT_PROMPT,
-};
-
-// Gemini Flash 3 preset (direct API, supports web search via Google grounding)
-const DEFAULT_GEMINI_PRESET: AIPreset = {
-	id: "gemini-flash",
-	provider: "oryn-cloud",
-	url: "https://api.oryn.app/v1",
-	model: "gemini-3-flash",
-	maxContextChars: 128000,
-	defaultPreset: false,
-	prompt: DEFAULT_PROMPT,
-};
+// Legacy presets removed — Pi agent is the only default now
+// oryn-cloud presets are migrated away for existing users
 
 let DEFAULT_SETTINGS: Settings = {
-			aiPresets: [DEFAULT_PI_PRESET as any, DEFAULT_FREE_PRESET as any, DEFAULT_GEMINI_PRESET as any],
+			aiPresets: [DEFAULT_PI_PRESET as any],
 			deviceId: crypto.randomUUID(),
 			deepgramApiKey: "",
 			isLoading: false,
@@ -177,6 +160,7 @@ let DEFAULT_SETTINGS: Settings = {
 			ocrEngine: "default",
 			monitorIds: ["default"],
 			audioDevices: ["default"],
+			useSystemDefaultAudio: true,
 			usePiiRemoval: false,
 			restartInterval: 0,
 			port: 3030,
@@ -298,16 +282,7 @@ function createSettingsStore() {
 
 		// Migration: Add default presets if user has none
 		if (!settings.aiPresets || settings.aiPresets.length === 0) {
-			settings.aiPresets = [DEFAULT_PI_PRESET as any, DEFAULT_FREE_PRESET as any, DEFAULT_GEMINI_PRESET as any];
-			needsUpdate = true;
-		}
-
-		// Migration: Add Gemini preset for existing users who don't have it
-		const hasGeminiPreset = settings.aiPresets?.some(
-			(p: any) => p.id === "gemini-flash" || p.model?.includes("gemini")
-		);
-		if (settings.aiPresets && settings.aiPresets.length > 0 && !hasGeminiPreset) {
-			settings.aiPresets = [...settings.aiPresets, DEFAULT_GEMINI_PRESET as any];
+			settings.aiPresets = [DEFAULT_PI_PRESET as any];
 			needsUpdate = true;
 		}
 
@@ -320,6 +295,26 @@ function createSettingsStore() {
 			settings.aiPresets = settings.aiPresets.map((p: any) => ({ ...p, defaultPreset: false }));
 			// Add Pi as default at the front
 			settings.aiPresets = [DEFAULT_PI_PRESET as any, ...settings.aiPresets];
+			needsUpdate = true;
+		}
+
+		// Migration: Remove oryn-cloud presets (replaced by Pi agent)
+		if (settings.aiPresets?.some((p: any) => p.provider === "oryn-cloud")) {
+			const wasDefault = settings.aiPresets.some(
+				(p: any) => p.provider === "oryn-cloud" && p.defaultPreset
+			);
+			settings.aiPresets = settings.aiPresets.filter(
+				(p: any) => p.provider !== "oryn-cloud"
+			);
+			// If a oryn-cloud preset was default, make Pi default
+			if (wasDefault) {
+				const piPreset = settings.aiPresets.find((p: any) => p.provider === "pi");
+				if (piPreset) (piPreset as any).defaultPreset = true;
+			}
+			// Ensure we still have at least one preset
+			if (settings.aiPresets.length === 0) {
+				settings.aiPresets = [DEFAULT_PI_PRESET as any];
+			}
 			needsUpdate = true;
 		}
 
