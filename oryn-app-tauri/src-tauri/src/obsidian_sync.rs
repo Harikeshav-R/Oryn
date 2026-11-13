@@ -4,13 +4,14 @@
 //! The agent queries oryn API in chunks and generates markdown summaries.
 
 use crate::pi;
+use crate::store::{ObsidianSettingsStore, SettingsStore};
 use serde::{Deserialize, Serialize};
 use specta::Type;
 use std::path::PathBuf;
 use std::sync::Arc;
 use tauri::{AppHandle, Emitter};
 use tokio::sync::Mutex;
-use tracing::{debug, info, warn};
+use tracing::{info, warn};
 
 /// Obsidian sync settings stored in the app store
 #[derive(Debug, Clone, Serialize, Deserialize, Type, Default)]
@@ -62,12 +63,14 @@ impl Default for ObsidianSyncStatus {
 pub struct ObsidianSyncState {
     pub status: Arc<Mutex<ObsidianSyncStatus>>,
     pub scheduler_handle: Arc<Mutex<Option<tokio::task::JoinHandle<()>>>>,
+    pub current_pid: Arc<Mutex<Option<u32>>>,
 }
 
 impl ObsidianSyncState {
     pub fn new() -> Self {
         Self {
             status: Arc::new(Mutex::new(ObsidianSyncStatus::default())),
+            current_pid: Arc::new(Mutex::new(None)),
             scheduler_handle: Arc::new(Mutex::new(None)),
         }
     }
@@ -161,11 +164,19 @@ Create/append to the daily log file using this markdown table format:
 - Use curl to fetch data from the API
 - Write files using the write tool
 - Create the subfolder structure if it doesn't exist
+- ONLY create/modify the single daily log file (YYYY-MM-DD.md) - DO NOT create any other files like INDEX.md, TODO.md, QUICK_REF.txt, etc.
+- Each sync should append to or update the existing daily log file, not create new files
+- Use the user's LOCAL timezone for all times displayed in the log (convert UTC timestamps to local time)
+- Detect timezone from the system or use the timestamp offsets in the data
 "#;
 
 /// Build the full prompt for opencode
 fn build_prompt(settings: &ObsidianSyncSettings, start_time: &str, end_time: &str) -> String {
-    let today = chrono::Utc::now().format("%Y-%m-%d").to_string();
+    let local_now = chrono::Local::now();
+    let today = local_now.format("%Y-%m-%d").to_string();
+    let timezone = local_now.format("%Z").to_string(); // e.g., "PST", "EST"
+    let timezone_offset = local_now.format("%:z").to_string(); // e.g., "-08:00"
+    
     let notes_path = if settings.notes_path.is_empty() {
         "oryn/logs".to_string()
     } else {
@@ -183,9 +194,10 @@ fn build_prompt(settings: &ObsidianSyncSettings, start_time: &str, end_time: &st
 
 Time range: {} to {}
 Output file: {}
+User's timezone: {} (UTC{})
 
 {}"#,
-        start_time, end_time, note_path, SYSTEM_PROMPT
+        start_time, end_time, note_path, timezone, timezone_offset, SYSTEM_PROMPT
     );
 
     // Append user's custom prompt if provided
@@ -195,6 +207,26 @@ Output file: {}
     }
 
     prompt
+}
+
+/// Save obsidian settings to persistent store (called when settings change)
+#[tauri::command]
+#[specta::specta]
+pub async fn obsidian_save_settings(
+    app: AppHandle,
+    settings: ObsidianSyncSettings,
+) -> Result<(), String> {
+    let store_settings = ObsidianSettingsStore {
+        enabled: settings.enabled,
+        vault_path: settings.vault_path,
+        notes_path: settings.notes_path,
+        sync_interval_minutes: settings.sync_interval_minutes,
+        custom_prompt: settings.custom_prompt,
+        sync_hours: settings.sync_hours,
+    };
+    store_settings.save(&app)?;
+    info!("Obsidian settings saved to store");
+    Ok(())
 }
 
 /// Validate that a path is a valid Obsidian vault (has .obsidian folder)
@@ -313,12 +345,22 @@ pub async fn obsidian_run_sync(
     // Debug: check if token is passed
     info!("obsidian_run_sync: user_token present = {}, vault_path = {}", user_token.is_some(), settings.vault_path);
     
-    // Emit progress
-    let _ = app.emit("obsidian_sync_progress", "Querying oryn data...");
+    // Create channel to receive PID
+    let (pid_tx, pid_rx) = tokio::sync::oneshot::channel();
+    let current_pid = state.current_pid.clone();
+    
+    // Spawn task to store PID when received
+    tokio::spawn(async move {
+        if let Ok(pid) = pid_rx.await {
+            *current_pid.lock().await = Some(pid);
+        }
+    });
     
     // Run pi in the vault directory
-    let _ = app.emit("obsidian_sync_progress", "AI is analyzing and writing notes...");
-    let result = pi::run(&prompt, user_token.as_deref(), &settings.vault_path).await.map(|_| ());
+    let result = pi::run(&prompt, user_token.as_deref(), &settings.vault_path, Some(pid_tx)).await.map(|_| ());
+    
+    // Clear PID when done
+    *state.current_pid.lock().await = None;
 
     // Update status based on result
     {
@@ -355,6 +397,19 @@ pub async fn obsidian_start_scheduler(
     // Stop existing scheduler if any
     obsidian_stop_scheduler(state.clone()).await?;
 
+    // Save settings to persistent store for auto-restart on app launch
+    let store_settings = ObsidianSettingsStore {
+        enabled: settings.enabled,
+        vault_path: settings.vault_path.clone(),
+        notes_path: settings.notes_path.clone(),
+        sync_interval_minutes: settings.sync_interval_minutes,
+        custom_prompt: settings.custom_prompt.clone(),
+        sync_hours: settings.sync_hours,
+    };
+    if let Err(e) = store_settings.save(&app) {
+        warn!("Failed to save obsidian settings to store: {}", e);
+    }
+
     if !settings.enabled || settings.sync_interval_minutes == 0 {
         info!("Obsidian sync scheduler not started (disabled or interval=0)");
         return Ok(());
@@ -363,6 +418,7 @@ pub async fn obsidian_start_scheduler(
     let interval_mins = settings.sync_interval_minutes;
     let settings_clone = settings.clone();
     let status_arc = state.status.clone();
+    let current_pid_arc = state.current_pid.clone();
     let app_handle = app.clone();
     let token_clone = user_token.clone();
 
@@ -372,20 +428,25 @@ pub async fn obsidian_start_scheduler(
     );
 
     let handle = tokio::spawn(async move {
+        info!("Obsidian scheduler task started, interval: {}min", interval_mins);
+        
         let mut interval =
             tokio::time::interval(tokio::time::Duration::from_secs(interval_mins as u64 * 60));
 
         // Skip the first tick (immediate)
         interval.tick().await;
+        info!("Obsidian scheduler: first tick skipped, waiting for next interval");
 
         loop {
+            info!("Obsidian scheduler: waiting for next tick...");
             interval.tick().await;
+            info!("Obsidian scheduler: tick received at {:?}", chrono::Utc::now());
 
             // Check if we should sync
             {
                 let status = status_arc.lock().await;
                 if status.is_syncing {
-                    debug!("Skipping scheduled sync - already syncing");
+                    info!("Obsidian scheduler: skipping - already syncing");
                     continue;
                 }
             }
@@ -393,10 +454,15 @@ pub async fn obsidian_start_scheduler(
             info!("Running scheduled obsidian sync");
 
             // Run sync
-            let result = run_scheduled_sync(&app_handle, &settings_clone, &status_arc, token_clone.as_deref()).await;
+            let result = run_scheduled_sync(&app_handle, &settings_clone, &status_arc, &current_pid_arc, token_clone.as_deref()).await;
 
-            if let Err(e) = result {
-                warn!("Scheduled obsidian sync failed: {}", e);
+            match result {
+                Ok(_) => {
+                    info!("Scheduled obsidian sync completed successfully");
+                }
+                Err(e) => {
+                    warn!("Scheduled obsidian sync failed: {}", e);
+                }
             }
         }
     });
@@ -422,11 +488,145 @@ pub async fn obsidian_stop_scheduler(
     Ok(())
 }
 
+/// Auto-start the scheduler on app launch if it was previously enabled
+pub async fn auto_start_scheduler(app: AppHandle, state: &ObsidianSyncState) {
+    info!("Checking if obsidian scheduler should auto-start...");
+    
+    // Load obsidian settings from store
+    let obsidian_settings = match ObsidianSettingsStore::get(&app) {
+        Ok(Some(s)) => s,
+        Ok(None) => {
+            info!("No obsidian settings found, skipping auto-start");
+            return;
+        }
+        Err(e) => {
+            warn!("Failed to load obsidian settings: {}", e);
+            return;
+        }
+    };
+
+    if !obsidian_settings.enabled {
+        info!("Obsidian scheduler is disabled, skipping auto-start");
+        return;
+    }
+
+    if obsidian_settings.vault_path.is_empty() {
+        info!("Obsidian vault path is empty, skipping auto-start");
+        return;
+    }
+
+    if obsidian_settings.sync_interval_minutes == 0 {
+        info!("Obsidian sync interval is 0, skipping auto-start");
+        return;
+    }
+
+    // Get user token from settings store
+    let user_token = match SettingsStore::get(&app) {
+        Ok(Some(s)) => s.user.token,
+        _ => None,
+    };
+
+    if user_token.is_none() {
+        info!("No user token found, skipping obsidian auto-start (requires login)");
+        return;
+    }
+
+    // Convert store settings to sync settings
+    let settings = ObsidianSyncSettings {
+        enabled: obsidian_settings.enabled,
+        vault_path: obsidian_settings.vault_path,
+        notes_path: obsidian_settings.notes_path,
+        sync_interval_minutes: obsidian_settings.sync_interval_minutes,
+        custom_prompt: obsidian_settings.custom_prompt,
+        last_sync_time: None,
+        sync_hours: obsidian_settings.sync_hours,
+    };
+
+    info!("Auto-starting obsidian scheduler with {}min interval", settings.sync_interval_minutes);
+
+    // Start the scheduler (similar to obsidian_start_scheduler but without tauri::State)
+    let interval_mins = settings.sync_interval_minutes;
+    let settings_clone = settings.clone();
+    let status_arc = state.status.clone();
+    let current_pid_arc = state.current_pid.clone();
+    let app_handle = app.clone();
+    let token_clone = user_token.clone();
+
+    let handle = tokio::spawn(async move {
+        info!("Obsidian scheduler task started (auto-start), interval: {}min", interval_mins);
+        
+        let mut interval =
+            tokio::time::interval(tokio::time::Duration::from_secs(interval_mins as u64 * 60));
+
+        // Skip the first tick (immediate)
+        interval.tick().await;
+        info!("Obsidian scheduler: first tick skipped, waiting for next interval");
+
+        loop {
+            info!("Obsidian scheduler: waiting for next tick...");
+            interval.tick().await;
+            info!("Obsidian scheduler: tick received at {:?}", chrono::Utc::now());
+
+            // Check if we should sync
+            {
+                let status = status_arc.lock().await;
+                if status.is_syncing {
+                    info!("Obsidian scheduler: skipping - already syncing");
+                    continue;
+                }
+            }
+
+            info!("Running scheduled obsidian sync");
+
+            // Run sync
+            let result = run_scheduled_sync(&app_handle, &settings_clone, &status_arc, &current_pid_arc, token_clone.as_deref()).await;
+
+            match result {
+                Ok(_) => {
+                    info!("Scheduled obsidian sync completed successfully");
+                }
+                Err(e) => {
+                    warn!("Scheduled obsidian sync failed: {}", e);
+                }
+            }
+        }
+    });
+
+    // Store the handle
+    let mut scheduler_handle = state.scheduler_handle.lock().await;
+    *scheduler_handle = Some(handle);
+    
+    info!("Obsidian scheduler auto-started successfully");
+}
+
+/// Cancel the currently running sync
+#[tauri::command]
+#[specta::specta]
+pub async fn obsidian_cancel_sync(
+    app: AppHandle,
+    state: tauri::State<'_, ObsidianSyncState>,
+) -> Result<(), String> {
+    let mut pid = state.current_pid.lock().await;
+    if let Some(p) = pid.take() {
+        crate::pi::kill(p)?;
+        
+        // Update status
+        let mut status = state.status.lock().await;
+        status.is_syncing = false;
+        status.last_error = Some("Cancelled by user".to_string());
+        
+        let _ = app.emit("obsidian_sync_error", "Cancelled by user");
+        info!("Obsidian sync cancelled");
+    }
+    Ok(())
+}
+
 /// Internal function to run a scheduled sync
 async fn run_scheduled_sync(
     app: &AppHandle,
     settings: &ObsidianSyncSettings,
     status: &Arc<Mutex<ObsidianSyncStatus>>,
+    current_pid: &Arc<Mutex<Option<u32>>>,
     user_token: Option<&str>,
 ) -> Result<(), String> {
     // Update status
@@ -443,7 +643,20 @@ async fn run_scheduled_sync(
     let start_time = end_time - chrono::Duration::hours(settings.sync_hours as i64);
 
     let prompt = build_prompt(settings, &start_time.to_rfc3339(), &end_time.to_rfc3339());
-    let result = pi::run(&prompt, user_token, &settings.vault_path).await.map(|_| ());
+    
+    // Create channel to receive PID
+    let (pid_tx, pid_rx) = tokio::sync::oneshot::channel();
+    let pid_clone = current_pid.clone();
+    tokio::spawn(async move {
+        if let Ok(pid) = pid_rx.await {
+            *pid_clone.lock().await = Some(pid);
+        }
+    });
+    
+    let result = pi::run(&prompt, user_token, &settings.vault_path, Some(pid_tx)).await.map(|_| ());
+    
+    // Clear PID when done
+    *current_pid.lock().await = None;
 
     // Update status
     {

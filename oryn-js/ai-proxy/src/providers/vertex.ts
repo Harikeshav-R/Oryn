@@ -345,7 +345,25 @@ export class VertexAIProvider implements AIProvider {
 				// Handle assistant messages with potential tool calls
 				const content: any[] = [];
 				if (msg.content) {
-					content.push({ type: 'text', text: msg.content });
+					// Handle content that could be string, array, or other format
+					if (typeof msg.content === 'string') {
+						content.push({ type: 'text', text: msg.content });
+					} else if (Array.isArray(msg.content)) {
+						// Content is already an array of content blocks
+						for (const block of msg.content) {
+							if (block.type === 'text') {
+								// Unwrap nested text if needed
+								content.push({ type: 'text', text: unwrapText(block.text) });
+							} else if (block.type === 'tool_use') {
+								content.push(block);
+							} else {
+								content.push(block);
+							}
+						}
+					} else {
+						// Fallback: stringify unknown content
+						content.push({ type: 'text', text: String(msg.content) });
+					}
 				}
 				if (msg.tool_calls) {
 					for (const tc of msg.tool_calls) {
@@ -382,7 +400,8 @@ export class VertexAIProvider implements AIProvider {
 					// Convert OpenAI-style content parts to Anthropic format
 					convertedContent = msg.content.map((part: any) => {
 						if (part.type === 'text') {
-							return { type: 'text', text: part.text };
+							// Unwrap nested text if needed
+							return { type: 'text', text: unwrapText(part.text) };
 						} else if (part.type === 'image_url') {
 							// Convert OpenAI image_url format to Anthropic source format
 							const url = part.image_url?.url || '';
@@ -512,6 +531,102 @@ export class VertexAIProvider implements AIProvider {
 }
 
 /**
+ * Sanitize message content to fix common formatting issues
+ * Fixes issues like: {type: 'text', text: {text: '...'}} -> {type: 'text', text: '...'}
+ */
+export function sanitizeMessages(messages: any[]): any[] {
+	if (!Array.isArray(messages)) return messages;
+
+	return messages.map((msg) => {
+		if (!msg || typeof msg !== 'object') return msg;
+
+		// Handle content field
+		if (msg.content !== undefined) {
+			msg.content = sanitizeContent(msg.content);
+		}
+
+		return msg;
+	});
+}
+
+/**
+ * Sanitize content field which can be string, array, or other formats
+ */
+function sanitizeContent(content: any): any {
+	// If string, return as-is
+	if (typeof content === 'string') return content;
+
+	// If array, sanitize each element
+	if (Array.isArray(content)) {
+		return content.map(sanitizeContentBlock);
+	}
+
+	// If object that looks like a single content block, sanitize it
+	if (content && typeof content === 'object') {
+		return sanitizeContentBlock(content);
+	}
+
+	return content;
+}
+
+/**
+ * Recursively unwrap nested text objects until we get a string
+ */
+function unwrapText(text: any, depth: number = 0): string {
+	// Prevent infinite recursion
+	if (depth > 10) {
+		console.log('proxyToVertex: unwrapText max depth reached');
+		return String(text);
+	}
+
+	// If already a string, return it
+	if (typeof text === 'string') return text;
+
+	// If it's an object with a text property, unwrap it
+	if (text && typeof text === 'object' && 'text' in text) {
+		console.log('proxyToVertex: unwrapping nested text at depth', depth);
+		return unwrapText(text.text, depth + 1);
+	}
+
+	// Otherwise stringify it
+	return String(text);
+}
+
+/**
+ * Sanitize a single content block
+ * Fixes nested text issues like: {type: 'text', text: {text: '...'}}
+ */
+function sanitizeContentBlock(block: any): any {
+	if (!block || typeof block !== 'object') return block;
+
+	// Fix nested text issue: {type: 'text', text: {text: '...'}}
+	if (block.type === 'text' && block.text !== undefined) {
+		// Recursively unwrap nested text objects
+		const originalText = block.text;
+		block.text = unwrapText(block.text);
+		if (originalText !== block.text) {
+			console.log('proxyToVertex: fixed text from', JSON.stringify(originalText), 'to', JSON.stringify(block.text));
+		}
+	}
+
+	// Handle tool_use blocks - ensure input is parsed if it's a string
+	if (block.type === 'tool_use' && typeof block.input === 'string') {
+		try {
+			block.input = JSON.parse(block.input);
+		} catch (e) {
+			// Keep as-is if not valid JSON
+		}
+	}
+
+	// Handle tool_result blocks
+	if (block.type === 'tool_result' && block.content !== undefined) {
+		block.content = sanitizeContent(block.content);
+	}
+
+	return block;
+}
+
+/**
  * Create a passthrough proxy for raw Anthropic API requests to Vertex AI
  * This is what the Agent SDK needs - it sends Anthropic-format requests
  * and expects Anthropic-format responses
@@ -547,6 +662,22 @@ export async function proxyToVertex(
 			[key: string]: any;
 		};
 		console.log('proxyToVertex: model=', body.model, 'stream=', body.stream, 'messages count=', body.messages?.length);
+
+		// Debug: log message structure before sanitization
+		if (body.messages && body.messages.length > 0) {
+			console.log('proxyToVertex: BEFORE sanitization, message[2] content:', JSON.stringify(body.messages[2]?.content, null, 2));
+		}
+
+		// Sanitize messages to fix common formatting issues
+		if (body.messages) {
+			body.messages = sanitizeMessages(body.messages);
+		}
+
+		// Debug: log message structure after sanitization
+		if (body.messages && body.messages.length > 0) {
+			console.log('proxyToVertex: AFTER sanitization, message[2] content:', JSON.stringify(body.messages[2]?.content, null, 2));
+		}
+
 		const isStreaming = body.stream === true;
 
 		// Get access token

@@ -21,6 +21,7 @@ import {
   AlertCircle,
   Clock,
   ExternalLink,
+  X,
 } from "lucide-react";
 
 // Official Obsidian logo SVG
@@ -163,7 +164,6 @@ export function ObsidianSyncCard() {
   const [isValidating, setIsValidating] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [settingsLoaded, setSettingsLoaded] = useState(false);
-  const [syncStatusMessage, setSyncStatusMessage] = useState<string>("");
   const [syncHistory, setSyncHistory] = useState<SyncHistoryEntry[]>([]);
 
   // Load settings from localStorage on mount
@@ -196,12 +196,50 @@ export function ObsidianSyncCard() {
     fetchStatus();
   }, []);
 
-  // Save settings to localStorage when they change (only after initial load)
+  // Save settings to localStorage immediately
   useEffect(() => {
     if (settingsLoaded) {
       localStorage.setItem("obsidian-sync-settings", JSON.stringify(settings));
     }
   }, [settings, settingsLoaded]);
+
+  // Debounced save to Rust store (just persist, don't restart scheduler)
+  useEffect(() => {
+    if (!settingsLoaded) return;
+
+    const timeoutId = setTimeout(() => {
+      // Save to Rust store for persistence across app restarts
+      invoke("obsidian_save_settings", { settings }).catch((e) => {
+        console.error("Failed to save obsidian settings to store:", e);
+      });
+    }, 1000); // 1 second debounce
+
+    return () => clearTimeout(timeoutId);
+  }, [settings, settingsLoaded]);
+
+  // Only restart scheduler when interval changes (not on every settings change)
+  const prevIntervalRef = React.useRef(settings.syncIntervalMinutes);
+  const prevEnabledRef = React.useRef(settings.enabled);
+  
+  useEffect(() => {
+    if (!settingsLoaded) return;
+    
+    const intervalChanged = prevIntervalRef.current !== settings.syncIntervalMinutes;
+    const enabledChanged = prevEnabledRef.current !== settings.enabled;
+    
+    prevIntervalRef.current = settings.syncIntervalMinutes;
+    prevEnabledRef.current = settings.enabled;
+    
+    // Only restart if interval or enabled status changed
+    if ((intervalChanged || enabledChanged) && settings.enabled && isValidVault && settings.syncIntervalMinutes > 0 && appSettings?.user?.token) {
+      invoke("obsidian_start_scheduler", { 
+        settings, 
+        userToken: appSettings.user.token 
+      }).catch((e) => {
+        console.error("Failed to restart scheduler:", e);
+      });
+    }
+  }, [settings.syncIntervalMinutes, settings.enabled, settingsLoaded, isValidVault, appSettings?.user?.token]);
 
   // Validate vault path when it changes
   useEffect(() => {
@@ -218,16 +256,10 @@ export function ObsidianSyncCard() {
 
     listen<void>("obsidian_sync_started", () => {
       setStatus((s) => ({ ...s, isSyncing: true }));
-      setSyncStatusMessage("Starting AI agent...");
-    }).then((u) => unlisteners.push(u));
-
-    listen<string>("obsidian_sync_progress", (event) => {
-      setSyncStatusMessage(event.payload);
     }).then((u) => unlisteners.push(u));
 
     listen<ObsidianSyncStatus>("obsidian_sync_completed", (event) => {
       setStatus(event.payload);
-      setSyncStatusMessage("");
       // Add to history
       const newEntry: SyncHistoryEntry = { timestamp: new Date().toISOString(), status: "success" };
       setSyncHistory(prev => {
@@ -247,7 +279,6 @@ export function ObsidianSyncCard() {
         isSyncing: false,
         lastError: event.payload,
       }));
-      setSyncStatusMessage("");
       // Add to history
       const newEntry: SyncHistoryEntry = { timestamp: new Date().toISOString(), status: "error", error: event.payload };
       setSyncHistory(prev => {
@@ -349,6 +380,14 @@ export function ObsidianSyncCard() {
         title: "Sync failed",
         description: String(e),
       });
+    }
+  };
+
+  const handleCancel = async () => {
+    try {
+      await invoke("obsidian_cancel_sync");
+    } catch (e) {
+      console.error("Failed to cancel sync:", e);
     }
   };
 
@@ -467,28 +506,24 @@ export function ObsidianSyncCard() {
                 {isExpanded ? "Hide Settings" : "Configure"}
               </Button>
 
-              <Button
-                onClick={handleSync}
-                disabled={!isValidVault || status.isSyncing || !isLoggedIn}
-                className="gap-2"
-              >
-                {status.isSyncing ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Syncing...
-                  </>
-                ) : (
-                  <>
-                    <RefreshCw className="h-4 w-4" />
-                    Sync Now
-                  </>
-                )}
-              </Button>
-              
-              {status.isSyncing && syncStatusMessage && (
-                <p className="text-sm text-muted-foreground animate-pulse">
-                  {syncStatusMessage}
-                </p>
+              {status.isSyncing ? (
+                <Button
+                  onClick={handleCancel}
+                  variant="outline"
+                  className="gap-2"
+                >
+                  <X className="h-4 w-4" />
+                  Cancel
+                </Button>
+              ) : (
+                <Button
+                  onClick={handleSync}
+                  disabled={!isValidVault || !isLoggedIn}
+                  className="gap-2"
+                >
+                  <RefreshCw className="h-4 w-4" />
+                  Sync Now
+                </Button>
               )}
 
               {settings.vaultPath && (
@@ -699,7 +734,7 @@ export function ObsidianSyncCard() {
               )}
             </div>
             {status.lastError && (
-              <span className="text-red-500 text-xs truncate max-w-xs">
+              <span className="text-xs truncate max-w-xs text-muted-foreground">
                 Error: {status.lastError}
               </span>
             )}
@@ -713,11 +748,7 @@ export function ObsidianSyncCard() {
                 {syncHistory.slice(0, 5).map((entry, i) => (
                   <span
                     key={i}
-                    className={`px-1.5 py-0.5 rounded ${
-                      entry.status === "success" 
-                        ? "bg-green-500/10 text-green-600" 
-                        : "bg-red-500/10 text-red-500"
-                    }`}
+                    className="px-1.5 py-0.5 rounded bg-muted"
                     title={entry.error || "Success"}
                   >
                     {new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}

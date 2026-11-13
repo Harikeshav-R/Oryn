@@ -1,7 +1,9 @@
 use anyhow::Result;
 use regex::Regex;
 use oryn_db::DatabaseManager;
-use oryn_vision::frame_comparison::{calculate_image_hash, FrameComparer, FrameComparisonConfig};
+use oryn_vision::frame_comparison::{
+    calculate_image_hash, FrameComparer, FrameComparisonConfig,
+};
 use oryn_vision::utils::OcrEngine;
 
 #[cfg(target_os = "macos")]

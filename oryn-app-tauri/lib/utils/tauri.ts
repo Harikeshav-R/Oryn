@@ -79,6 +79,22 @@ async stopOryn() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async getMonitors() : Promise<Result<MonitorDevice[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_monitors") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+async getAudioDevices() : Promise<Result<AudioDeviceInfo[], string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_audio_devices") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async getDiskUsage(forceRefresh: boolean | null) : Promise<Result<JsonValue, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_disk_usage", { forceRefresh }) };
@@ -391,6 +407,17 @@ async opencodeInstall() : Promise<Result<null, string>> {
 }
 },
 /**
+ * Save obsidian settings to persistent store (called when settings change)
+ */
+async obsidianSaveSettings(settings: ObsidianSyncSettings) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("obsidian_save_settings", { settings }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Validate that a path is a valid Obsidian vault (has .obsidian folder)
  */
 async obsidianValidateVault(path: string) : Promise<Result<boolean, string>> {
@@ -455,6 +482,17 @@ async obsidianStopScheduler() : Promise<Result<null, string>> {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
+},
+/**
+ * Cancel the currently running sync
+ */
+async obsidianCancelSync() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("obsidian_cancel_sync") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
 }
 }
 
@@ -470,10 +508,12 @@ async obsidianStopScheduler() : Promise<Result<null, string>> {
 
 export type AIPreset = { id: string; prompt: string; provider: AIProviderType; url?: string; model?: string; defaultPreset: boolean; apiKey: string | null; maxContextChars: number }
 export type AIProviderType = "openai" | "native-ollama" | "custom" | "oryn-cloud" | "opencode"
+export type AudioDeviceInfo = { name: string; isDefault: boolean }
 export type Credits = { amount: number }
 export type EmbeddedLLM = { enabled: boolean; model: string; port: number }
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key in string]: JsonValue }
 export type LogFile = { name: string; path: string; modified_at: bigint }
+export type MonitorDevice = { id: number; name: string; isDefault: boolean; width: number; height: number }
 export type OSPermission = "screenRecording" | "microphone" | "accessibility"
 export type OSPermissionStatus = "notNeeded" | "empty" | "granted" | "denied"
 export type OSPermissionsCheck = { screenRecording: OSPermissionStatus; microphone: OSPermissionStatus; accessibility: OSPermissionStatus }
