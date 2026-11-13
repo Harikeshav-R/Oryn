@@ -606,7 +606,12 @@ enableUiEvents?: boolean;
  * Auto-install updates and restart when a new version is available.
  * When disabled, users must click "update now" in the tray menu.
  */
-autoUpdate?: boolean }
+autoUpdate?: boolean; 
+/**
+ * Timeline overlay mode: "fullscreen" (floating panel above everything) or
+ * "window" (normal resizable window with title bar).
+ */
+overlayMode?: string }
 export type ShowRewindWindow = "Main" | { Settings: { page: string | null } } | { Search: { query: string | null } } | "Onboarding" | "Chat" | "PermissionRecovery"
 /**
  * Sync configuration.

@@ -91,6 +91,137 @@ use base64::Engine;
 use health::start_health_check;
 use window_api::RewindWindowId;
 
+/// Setup macOS dock right-click menu as fallback for when tray icon is
+/// hidden behind the MacBook Pro notch.
+#[cfg(target_os = "macos")]
+#[allow(deprecated)]
+fn setup_dock_menu(app_handle: AppHandle) {
+    use cocoa::base::{id, nil};
+    use cocoa::foundation::NSString;
+    use objc::{class, msg_send, sel, sel_impl};
+    use objc::runtime::{Object, Sel};
+
+    unsafe {
+        // Store app handle in a global so the dock menu callbacks can use it
+        static mut DOCK_APP_HANDLE: Option<AppHandle> = None;
+        DOCK_APP_HANDLE = Some(app_handle);
+
+        // Callback functions for dock menu items
+        extern "C" fn show_oryn(_this: &Object, _sel: Sel, _sender: id) {
+            unsafe {
+                if let Some(ref app) = DOCK_APP_HANDLE {
+                    show_main_window(app, false);
+                }
+            }
+        }
+        extern "C" fn open_settings(_this: &Object, _sel: Sel, _sender: id) {
+            unsafe {
+                if let Some(ref app) = DOCK_APP_HANDLE {
+                    let _ = ShowRewindWindow::Settings { page: None }.show(app);
+                }
+            }
+        }
+        extern "C" fn quit_app(_this: &Object, _sel: Sel, _sender: id) {
+            unsafe {
+                if let Some(ref app) = DOCK_APP_HANDLE {
+                    app.exit(0);
+                }
+            }
+        }
+        extern "C" fn dock_menu(_this: &Object, _sel: Sel, _sender: id) -> id {
+            unsafe {
+                let menu: id = msg_send![class!(NSMenu), new];
+
+                // "Show oryn"
+                let title = NSString::alloc(nil).init_str("Show oryn");
+                let action = sel!(showOryn:);
+                let key = NSString::alloc(nil).init_str("");
+                let item: id = msg_send![class!(NSMenuItem), alloc];
+                let item: id = msg_send![item, initWithTitle:title action:action keyEquivalent:key];
+                let _: () = msg_send![item, setTarget: _this];
+                let _: () = msg_send![menu, addItem: item];
+
+                // "Settings"
+                let title = NSString::alloc(nil).init_str("Settings");
+                let action = sel!(openSettings:);
+                let key = NSString::alloc(nil).init_str("");
+                let item: id = msg_send![class!(NSMenuItem), alloc];
+                let item: id = msg_send![item, initWithTitle:title action:action keyEquivalent:key];
+                let _: () = msg_send![item, setTarget: _this];
+                let _: () = msg_send![menu, addItem: item];
+
+                // Separator
+                let sep: id = msg_send![class!(NSMenuItem), separatorItem];
+                let _: () = msg_send![menu, addItem: sep];
+
+                // "Quit"
+                let title = NSString::alloc(nil).init_str("Quit oryn");
+                let action = sel!(quitApp:);
+                let key = NSString::alloc(nil).init_str("");
+                let item: id = msg_send![class!(NSMenuItem), alloc];
+                let item: id = msg_send![item, initWithTitle:title action:action keyEquivalent:key];
+                let _: () = msg_send![item, setTarget: _this];
+                let _: () = msg_send![menu, addItem: item];
+
+                menu
+            }
+        }
+
+        // Register a custom class that handles dock menu
+        let superclass = class!(NSObject);
+        let mut decl = objc::declare::ClassDecl::new("OrynDockMenuDelegate", superclass).unwrap();
+        decl.add_method(sel!(showOryn:), show_oryn as extern "C" fn(&Object, Sel, id));
+        decl.add_method(sel!(openSettings:), open_settings as extern "C" fn(&Object, Sel, id));
+        decl.add_method(sel!(quitApp:), quit_app as extern "C" fn(&Object, Sel, id));
+        decl.add_method(sel!(applicationDockMenu:), dock_menu as extern "C" fn(&Object, Sel, id) -> id);
+        let delegate_class = decl.register();
+
+        let delegate: id = msg_send![delegate_class, new];
+
+        // Get NSApplication and set our delegate for dock menu
+        let ns_app: id = msg_send![class!(NSApplication), sharedApplication];
+        let current_delegate: id = msg_send![ns_app, delegate];
+
+        // Swizzle applicationDockMenu: onto the existing app delegate
+        let dock_menu_sel = sel!(applicationDockMenu:);
+        let method = objc::runtime::class_getInstanceMethod(
+            object_getClass(delegate) as *const _,
+            dock_menu_sel,
+        );
+        if !method.is_null() {
+            let imp = objc::runtime::method_getImplementation(method);
+            let encoding = b"@:@\0".as_ptr() as *const std::ffi::c_char;
+            let delegate_class = object_getClass(current_delegate);
+            objc::runtime::class_addMethod(
+                delegate_class as *mut _,
+                dock_menu_sel,
+                imp,
+                encoding,
+            );
+            // Also add the action methods
+            let void_encoding = b"v:@\0".as_ptr() as *const std::ffi::c_char;
+            for sel_name in &[sel!(showOryn:), sel!(openSettings:), sel!(quitApp:)] {
+                let m = objc::runtime::class_getInstanceMethod(
+                    object_getClass(delegate) as *const _,
+                    *sel_name,
+                );
+                if !m.is_null() {
+                    let imp = objc::runtime::method_getImplementation(m);
+                    objc::runtime::class_addMethod(delegate_class as *mut _, *sel_name, imp, void_encoding);
+                }
+            }
+        }
+
+        info!("macOS dock menu set up");
+    }
+
+    #[cfg(target_os = "macos")]
+    #[allow(non_snake_case, deprecated)]
+    unsafe fn object_getClass(obj: id) -> *const objc::runtime::Class {
+        msg_send![obj, class]
+    }
+}
+
 // New struct to hold shortcut configuration
 #[derive(Debug, Default)]
 struct ShortcutConfig {
@@ -816,6 +947,7 @@ async fn main() {
                 commands::update_show_oryn_shortcut,
                 commands::show_window,
                 commands::close_window,
+                commands::reset_main_window,
                 commands::set_window_size,
                 // Onboarding commands
                 commands::get_onboarding_status,
@@ -955,6 +1087,7 @@ async fn main() {
             commands::open_pipe_window,
             commands::show_window,
             commands::close_window,
+            commands::reset_main_window,
             commands::set_window_size,
             // Permission recovery commands
             commands::show_permission_recovery_window,
@@ -1394,36 +1527,8 @@ async fn main() {
             #[cfg(target_os = "macos")]
             crate::window_api::reset_to_regular_and_refresh_tray(&app_handle);
 
-            // Watchdog: periodically ensure dock/tray are visible when no overlay is shown.
-            // Protects against getting stuck in Accessory mode (hides dock+tray) due to
-            // panels not properly firing focus-lost events, crashes, etc.
-            #[cfg(target_os = "macos")]
-            {
-                let app_handle_watchdog = app_handle.clone();
-                tauri::async_runtime::spawn(async move {
-                    use tauri_nspanel::ManagerExt;
-                    let mut interval = tokio::time::interval(tokio::time::Duration::from_secs(5));
-                    loop {
-                        interval.tick().await;
-                        // Check if any panel/overlay is currently visible
-                        let main_visible = app_handle_watchdog
-                            .get_webview_panel("main")
-                            .map(|p| p.is_visible())
-                            .unwrap_or(false);
-                        let chat_visible = app_handle_watchdog
-                            .get_webview_panel("chat")
-                            .map(|p| p.is_visible())
-                            .unwrap_or(false);
-
-                        if !main_visible && !chat_visible {
-                            // No panels visible — ensure we're in Regular mode
-                            // (This is a no-op if already Regular)
-                            let _ = app_handle_watchdog
-                                .set_activation_policy(tauri::ActivationPolicy::Regular);
-                        }
-                    }
-                });
-            }
+            // NOTE: Accessory mode watchdog removed — we no longer toggle activation policy
+            // The app stays in Regular mode permanently so dock+tray are always visible.
 
             // Initialize global shortcuts
             let app_handle_clone = app_handle.clone();
@@ -1452,7 +1557,13 @@ async fn main() {
         .build(tauri::generate_context!())
         .expect("error while building tauri application");
 
-    // set_tray_unhealth_icon(app.app_handle().clone());
+    // Setup dock right-click menu (fallback for when tray is behind the notch)
+    #[cfg(target_os = "macos")]
+    {
+        let app_handle_dock = app.app_handle().clone();
+        setup_dock_menu(app_handle_dock);
+    }
+
     app.run(|app_handle, event| match event {
         tauri::RunEvent::Ready { .. } => {
             debug!("Ready event");
@@ -1471,10 +1582,18 @@ async fn main() {
                 }
             });
         }
-        tauri::RunEvent::ExitRequested { .. } => {
-            debug!("ExitRequested event");
+        tauri::RunEvent::ExitRequested { api, .. } => {
+            // Always prevent auto-exit — the app should stay alive in the
+            // tray even when all windows are closed / destroyed.
+            // Only the explicit "Quit oryn" menu item calls app.exit().
+            info!("ExitRequested event — preventing (app stays in tray)");
+            api.prevent_exit();
+        }
 
-            // Send app closed event before shutdown
+        tauri::RunEvent::Exit => {
+            info!("App exiting — running cleanup");
+
+            // Send app closed analytics
             let app_handle_v2 = app_handle.app_handle().clone();
             tauri::async_runtime::spawn(async move {
                 if let Some(analytics) = app_handle_v2.try_state::<Arc<AnalyticsManager>>() {
@@ -1511,10 +1630,8 @@ async fn main() {
             if let Ok(window_id) = RewindWindowId::from_str(label.as_str()) {
                 match window_id {
                     RewindWindowId::Settings => {
-                        if let Some(window) = RewindWindowId::Main.get(&app_handle) {
-                            let _ = window.destroy();
-                        }
-
+                        // Closing Settings hides the Main panel (it's always a panel now)
+                        let _ = ShowRewindWindow::Main.close(&app_handle);
                         return;
                     }
 

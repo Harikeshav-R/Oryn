@@ -1,12 +1,14 @@
-import { pipe } from "@oryn/browser";
+import { OrynClient } from "@oryn/browser";
 
 async function monitorTranscriptions() {
+  const client = new OrynClient();
+
   console.log("starting transcription monitor...");
   console.log(
     "please watch this video: https://youtu.be/UF8uR6Z6KLc?t=180"
   );
 
-  for await (const chunk of pipe.streamTranscriptions()) {
+  for await (const chunk of client.streamTranscriptions()) {
     const text = chunk.choices[0].text;
     const isFinal = chunk.choices[0].finish_reason === "stop";
     const device = chunk.metadata?.device;
