@@ -48,7 +48,10 @@ use oryn_audio::{
     },
 };
 use oryn_core::pii_removal::detect_pii_regions;
+use oryn_core::sync::SyncServiceHandle;
 use tracing::{debug, error, info};
+
+use crate::sync_api::{self, SyncState};
 
 use oryn_vision::monitor::{get_monitor_by_id, list_monitors};
 use oryn_vision::OcrEngine;
@@ -114,6 +117,10 @@ pub struct AppState {
     pub use_pii_removal: bool,
     /// Cloud search client for hybrid local + cloud queries
     pub cloud_search: Arc<crate::cloud_search::CloudSearchClient>,
+    /// Cloud sync service handle (if enabled via CLI)
+    pub sync_handle: Option<Arc<SyncServiceHandle>>,
+    /// Runtime sync state (initialized via /sync/init endpoint)
+    pub sync_state: SyncState,
 }
 
 // Update the SearchQuery struct
@@ -1269,6 +1276,7 @@ pub struct SCServer {
     audio_disabled: bool,
     enable_pipe: bool,
     use_pii_removal: bool,
+    sync_handle: Option<Arc<SyncServiceHandle>>,
 }
 
 impl SCServer {
@@ -1294,7 +1302,20 @@ impl SCServer {
             audio_manager,
             enable_pipe,
             use_pii_removal,
+            sync_handle: None,
         }
+    }
+
+    /// Set the sync service handle
+    pub fn with_sync_handle(mut self, handle: SyncServiceHandle) -> Self {
+        self.sync_handle = Some(Arc::new(handle));
+        self
+    }
+
+    /// Set the sync service handle from an Arc
+    pub fn with_sync_handle_arc(mut self, handle: Arc<SyncServiceHandle>) -> Self {
+        self.sync_handle = Some(handle);
+        self
     }
 
     pub async fn start(self, enable_frame_cache: bool) -> Result<(), std::io::Error> {
@@ -1351,6 +1372,10 @@ impl SCServer {
             use_pii_removal: self.use_pii_removal,
             // Cloud search client (disabled by default, can be enabled via API)
             cloud_search: Arc::new(crate::cloud_search::CloudSearchClient::new()),
+            // Cloud sync service handle (from CLI)
+            sync_handle: self.sync_handle.clone(),
+            // Runtime sync state (initialized via /sync/init)
+            sync_state: sync_api::new_sync_state(),
         });
 
         let cors = CorsLayer::new()
@@ -1411,6 +1436,12 @@ impl SCServer {
             // UI Events API routes
             .route("/ui-events", get(ui_events_search_handler))
             .route("/ui-events/stats", get(ui_events_stats_handler))
+            // Cloud Sync API routes
+            .route("/sync/init", axum::routing::post(sync_api::sync_init))
+            .route("/sync/status", get(sync_api::sync_status))
+            .route("/sync/trigger", axum::routing::post(sync_api::sync_trigger))
+            .route("/sync/lock", axum::routing::post(sync_api::sync_lock))
+            .route("/sync/download", axum::routing::post(sync_api::sync_download))
             // NOTE: websockerts and sse is not supported by openapi so we move it down here
             .route("/stream/frames", get(stream_frames_handler))
             .route("/ws/events", get(ws_events_handler))
@@ -3982,6 +4013,7 @@ struct MergeSpeakersRequest {
 
 #[derive(Debug, OaSchema, Deserialize)]
 pub struct PurgePipeRequest {}
+
 #[cfg(test)]
 mod tests {
     use super::*;

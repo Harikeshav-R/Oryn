@@ -100,11 +100,11 @@ fn find_free_port() -> Result<u16, String> {
 }
 
 /// Get the OpenCode config directory
+/// OpenCode uses ~/.config/opencode on all platforms (XDG standard)
 fn get_opencode_config_dir() -> Result<PathBuf, String> {
-    let config_dir = dirs::config_dir()
-        .ok_or_else(|| "Could not find config directory".to_string())?
-        .join("opencode");
-    Ok(config_dir)
+    let home_dir = dirs::home_dir()
+        .ok_or_else(|| "Could not find home directory".to_string())?;
+    Ok(home_dir.join(".config").join("opencode"))
 }
 
 /// Ensure OpenCode is configured to use oryn-cloud as the AI provider
@@ -123,26 +123,29 @@ fn ensure_opencode_config(user_token: Option<&str>) -> Result<(), String> {
         "$schema": "https://opencode.ai/config.json",
         "provider": {
             "oryn": {
-                "api": "anthropic",
-                "baseURL": "https://api.oryn.app/anthropic",
+                "npm": "@ai-sdk/anthropic",
+                "options": {
+                    "baseURL": "https://api.oryn.app/anthropic"
+                },
                 "models": {
-                    "claude-haiku-4-5@20251001": {
+                    "claude-haiku-4-5": {
                         "name": "Claude Haiku 4.5",
-                        "attachment": true,
-                        "reasoning": false
+                        "limit": {
+                            "context": 200000,
+                            "output": 8192
+                        }
                     },
-                    "claude-opus-4-5@20251101": {
+                    "claude-opus-4-5": {
                         "name": "Claude Opus 4.5",
-                        "attachment": true,
-                        "reasoning": true
+                        "limit": {
+                            "context": 200000,
+                            "output": 32768
+                        }
                     }
                 }
             }
         },
-        "model": {
-            "default": "oryn/claude-haiku-4-5@20251001",
-            "reasoning": "oryn/claude-opus-4-5@20251101"
-        }
+        "model": "oryn/claude-haiku-4-5"
     });
 
     // Write the config
@@ -287,25 +290,29 @@ pub async fn opencode_start(
 
     info!("Starting opencode with args: {:?} in dir: {}", args, project_dir);
 
-    // Try to spawn opencode - first try sidecar, then PATH
+    // Try to spawn opencode - first try sidecar, then fall back to PATH
     let spawn_result = {
-        let sidecar_result = app.shell().sidecar("opencode");
-
-        match sidecar_result {
-            Ok(cmd) => {
-                info!("Using bundled opencode sidecar");
-                let mut command = cmd.args(&args).current_dir(&project_dir);
-
-                // Pass the API key via environment variable for the provider
-                if let Some(ref token) = user_token {
-                    command = command.env("ANTHROPIC_API_KEY", token);
-                }
-
-                command.spawn()
+        // Try sidecar first
+        let sidecar_spawn = if let Ok(cmd) = app.shell().sidecar("opencode") {
+            info!("Trying bundled opencode sidecar");
+            let mut command = cmd.args(&args).current_dir(&project_dir);
+            if let Some(ref token) = user_token {
+                command = command.env("ANTHROPIC_API_KEY", token);
             }
-            Err(_) => {
+            Some(command.spawn())
+        } else {
+            None
+        };
+
+        // Check if sidecar spawn succeeded
+        match sidecar_spawn {
+            Some(Ok(result)) => {
+                info!("Using bundled opencode sidecar");
+                Ok(result)
+            }
+            _ => {
                 // Fallback to PATH
-                info!("Sidecar not found, trying opencode from PATH");
+                info!("Sidecar not available, trying opencode from PATH");
                 let mut command = app.shell()
                     .command("opencode")
                     .args(&args)

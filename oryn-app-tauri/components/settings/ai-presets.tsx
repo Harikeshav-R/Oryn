@@ -372,8 +372,8 @@ const AISection = ({
         newUrl = settingsPreset?.url || "";
         break;
       case "opencode":
-        newUrl = "opencode://local";
-        newModel = "claude-sonnet-4";
+        newUrl = ""; // URL is dynamic - set at runtime
+        newModel = "oryn/claude-haiku-4-5";
         break;
     }
 

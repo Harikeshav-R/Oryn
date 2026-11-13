@@ -1,9 +1,15 @@
+// Re-export activity feed types when adaptive-fps is enabled
 #[cfg(feature = "adaptive-fps")]
-pub mod activity;
+pub use oryn_accessibility::{ActivityFeed, ActivityKind, CaptureParams};
+
+// Export the ActivityFeedOption type alias
+pub use crate::core::ActivityFeedOption;
+
 #[cfg(target_os = "macos")]
 pub mod apple;
 pub mod core;
 pub mod custom_ocr;
+pub mod frame_comparison;
 #[cfg(target_os = "windows")]
 pub mod microsoft;
 pub mod monitor;
