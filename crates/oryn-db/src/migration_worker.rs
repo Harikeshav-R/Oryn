@@ -505,7 +505,10 @@ async fn migrate_ocr_data_to_frames(
 
 /// Process a batch of records
 async fn process_batch(pool: &SqlitePool, last_id: i64, batch_size: i64) -> Result<(i64, i64)> {
-    let mut tx = pool.begin().await?;
+    // Use a temporary DatabaseManager to get ImmediateTx with auto-rollback
+    use crate::DatabaseManager;
+    let db = DatabaseManager { pool: pool.clone() };
+    let mut tx = db.begin_immediate_with_retry().await?;
 
     // Query to get a batch of records with unique frame_ids that need migration
     let records = sqlx::query(
@@ -529,7 +532,7 @@ async fn process_batch(pool: &SqlitePool, last_id: i64, batch_size: i64) -> Resu
     )
     .bind(last_id)
     .bind(batch_size)
-    .fetch_all(&mut *tx)
+    .fetch_all(&mut **tx.conn())
     .await?;
 
     let mut count = 0;
@@ -556,14 +559,14 @@ async fn process_batch(pool: &SqlitePool, last_id: i64, batch_size: i64) -> Resu
         .bind(window_name)
         .bind(focused)
         .bind(frame_id)
-        .execute(&mut *tx)
+        .execute(&mut **tx.conn())
         .await?;
 
         count += 1;
         max_id = std::cmp::max(max_id, frame_id);
     }
 
-    // Commit the transaction
+    // Commit the transaction (auto-rollback on drop if this fails)
     tx.commit().await?;
 
     debug!("Processed batch: {} records, max_id={}", count, max_id);

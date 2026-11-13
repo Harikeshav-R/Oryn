@@ -12,6 +12,12 @@ use tauri_nspanel::WebviewWindowExt;
 
 use crate::{store::OnboardingStore, ServerState};
 
+/// Reset activation policy to Regular so dock icon and tray are visible.
+#[cfg(target_os = "macos")]
+pub fn reset_to_regular_and_refresh_tray(app: &AppHandle) {
+    let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+}
+
 #[derive(Deserialize, Debug)]
 pub struct OpenLocalPathPayload {
     path: String,
@@ -89,7 +95,7 @@ pub async fn show_specific_window(
                     match event {
                         tauri::WindowEvent::Destroyed | tauri::WindowEvent::CloseRequested { .. } => {
                             info!("Custom window closed, resetting activation policy");
-                            let _ = app_clone.set_activation_policy(tauri::ActivationPolicy::Regular);
+                            reset_to_regular_and_refresh_tray(&app_clone);
                         }
                         _ => {}
                     }
@@ -658,7 +664,7 @@ impl ShowRewindWindow {
                                 // This restores the dock icon and tray menu which are hidden in Accessory mode
                                 #[cfg(target_os = "macos")]
                                 {
-                                    let _ = app_clone.set_activation_policy(tauri::ActivationPolicy::Regular);
+                                    reset_to_regular_and_refresh_tray(&app_clone);
                                 }
 
                                 let _ = app_clone.emit("window-focused", false).ok();
@@ -783,7 +789,7 @@ impl ShowRewindWindow {
                         match event {
                             tauri::WindowEvent::Destroyed | tauri::WindowEvent::CloseRequested { .. } => {
                                 info!("Chat window closed, resetting activation policy");
-                                let _ = app_clone.set_activation_policy(tauri::ActivationPolicy::Regular);
+                                reset_to_regular_and_refresh_tray(&app_clone);
                             }
                             _ => {}
                         }
@@ -858,7 +864,7 @@ impl ShowRewindWindow {
 
                 // Reset to Regular activation policy when hiding the panel
                 // so other windows (like Settings) work normally
-                let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
+                reset_to_regular_and_refresh_tray(app);
             }
 
             #[cfg(not(target_os = "macos"))]

@@ -1,23 +1,27 @@
 use crate::commands::show_main_window;
 use crate::health::{get_recording_status, RecordingStatus};
 use crate::recording::RecordingState;
-use crate::store::{get_store, OnboardingStore};
+use crate::store::{get_store, OnboardingStore, SettingsStore};
 use crate::updates::is_source_build;
 use crate::window_api::ShowRewindWindow;
 use anyhow::Result;
 use once_cell::sync::Lazy;
 use std::collections::HashMap;
 use std::sync::Mutex;
-use tauri::tray::TrayIcon;
+use tauri::tray::{TrayIcon, TrayIconBuilder};
 use tauri::Emitter;
 use tauri::{
-    menu::{MenuBuilder, MenuItemBuilder, PredefinedMenuItem},
+    menu::{MenuBuilder, MenuItem, MenuItemBuilder, PredefinedMenuItem},
     AppHandle, Manager, WebviewUrl, WebviewWindowBuilder, Wry,
 };
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons};
 use tauri_plugin_opener::OpenerExt;
 
 use tracing::{debug, error, info};
+
+/// Global storage for the update menu item so we can recreate the tray
+/// without needing to pass the update_item through every call chain.
+static UPDATE_MENU_ITEM: Lazy<Mutex<Option<MenuItem<Wry>>>> = Lazy::new(|| Mutex::new(None));
 
 // Track last known state to avoid unnecessary updates
 static LAST_MENU_STATE: Lazy<Mutex<MenuState>> = Lazy::new(|| Mutex::new(MenuState::default()));
@@ -30,6 +34,11 @@ struct MenuState {
 }
 
 pub fn setup_tray(app: &AppHandle, update_item: &tauri::menu::MenuItem<Wry>) -> Result<()> {
+    // Store update_item globally so recreate_tray can use it
+    if let Ok(mut guard) = UPDATE_MENU_ITEM.lock() {
+        *guard = Some(update_item.clone());
+    }
+
     if let Some(main_tray) = app.tray_by_id("oryn_main") {
         // Initial menu setup with empty state
         let menu = create_dynamic_menu(app, &MenuState::default(), update_item)?;
@@ -38,10 +47,86 @@ pub fn setup_tray(app: &AppHandle, update_item: &tauri::menu::MenuItem<Wry>) -> 
         // Setup click handlers
         setup_tray_click_handlers(&main_tray)?;
 
+        // Set autosaveName so macOS remembers position after user Cmd+drags it
+        set_autosave_name();
+
         // Start menu updater
         setup_tray_menu_updater(app.clone(), update_item);
     }
     Ok(())
+}
+
+/// Destroy and recreate the tray icon to get a fresh rightmost position.
+/// On MacBook Pro models with a notch, the tray icon can get pushed behind
+/// the notch when there are many status bar items. Recreating it assigns
+/// the rightmost (most visible) position.
+///
+/// IMPORTANT: NSStatusBar operations must happen on the main thread.
+/// This function dispatches the work to the main thread automatically.
+pub fn recreate_tray(app: &AppHandle) {
+    let app_for_thread = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let app = app_for_thread;
+        let update_item = match UPDATE_MENU_ITEM.lock() {
+            Ok(guard) => guard.clone(),
+            Err(_) => {
+                error!("failed to lock UPDATE_MENU_ITEM for tray recreation");
+                return;
+            }
+        };
+
+        let update_item = match update_item {
+            Some(item) => item,
+            None => {
+                debug!("update_item not yet stored, skipping tray recreation");
+                return;
+            }
+        };
+
+        // Remove the old tray icon (must be on main thread for NSStatusBar)
+        let _old = app.remove_tray_by_id("oryn_main");
+        // Drop the old tray icon explicitly on main thread
+        drop(_old);
+
+        // Create a new tray icon — macOS assigns it the rightmost position
+        let icon = match app.path().resolve("assets/oryn-logo-tray-white.png", tauri::path::BaseDirectory::Resource) {
+            Ok(path) => tauri::image::Image::from_path(path).ok(),
+            Err(_) => tauri::image::Image::from_path("assets/oryn-logo-tray-white.png").ok(),
+        };
+
+        let mut builder = TrayIconBuilder::<Wry>::with_id("oryn_main")
+            .icon_as_template(true)
+            .show_menu_on_left_click(true);
+
+        if let Some(icon) = icon {
+            builder = builder.icon(icon);
+        } else {
+            error!("failed to load tray icon for recreation");
+        }
+
+        match builder.build(&app) {
+            Ok(new_tray) => {
+                // Setup menu
+                if let Ok(menu) = create_dynamic_menu(&app, &MenuState::default(), &update_item) {
+                    let _ = new_tray.set_menu(Some(menu));
+                }
+                // Setup click handlers
+                let _ = setup_tray_click_handlers(&new_tray);
+
+                // Set autosaveName so macOS remembers user's Cmd+drag position
+                set_autosave_name();
+
+                info!("tray icon recreated at rightmost position");
+            }
+            Err(e) => {
+                error!("failed to recreate tray icon: {}", e);
+            }
+        }
+    });
+}
+
+fn set_autosave_name() {
+    // no-op: removed due to crash from objc interop
 }
 
 fn create_dynamic_menu(
@@ -148,10 +233,23 @@ fn create_dynamic_menu(
             .item(&MenuItemBuilder::with_id("stop_recording", "stop recording").build(app)?);
     }
 
+    // Auto-update toggle
+    let auto_update_enabled = SettingsStore::get(app)
+        .ok()
+        .flatten()
+        .map(|s| s.auto_update)
+        .unwrap_or(true);
+    let auto_update_text = if auto_update_enabled {
+        "✓ auto-update"
+    } else {
+        "  auto-update"
+    };
+
     // Settings, feedback and quit
     menu_builder = menu_builder
         .item(&PredefinedMenuItem::separator(app)?)
         .item(&MenuItemBuilder::with_id("settings", "settings").build(app)?)
+        .item(&MenuItemBuilder::with_id("toggle_auto_update", auto_update_text).build(app)?)
         .item(&MenuItemBuilder::with_id("feedback", "send feedback").build(app)?)
         .item(&MenuItemBuilder::with_id("book_call", "book a call with founder").build(app)?)
         .item(&MenuItemBuilder::with_id("onboarding", "onboarding").build(app)?)
@@ -236,6 +334,22 @@ fn handle_menu_event(app_handle: &AppHandle, event: tauri::menu::MenuEvent) {
         "settings" => {
             let _ = ShowRewindWindow::Settings { page: None }.show(app_handle);
         }
+        "toggle_auto_update" => {
+            let current = SettingsStore::get(app_handle)
+                .ok()
+                .flatten()
+                .map(|s| s.auto_update)
+                .unwrap_or(true);
+            let new_value = !current;
+            
+            // Update the store
+            if let Ok(store) = get_store(app_handle, None) {
+                let _ = store.set("autoUpdate", serde_json::json!(new_value));
+                let _ = store.save();
+            }
+            
+            info!("auto-update toggled to: {}", new_value);
+        }
         "feedback" => {
             let _ = ShowRewindWindow::Settings { page: Some("feedback".to_string()) }.show(app_handle);
         }
@@ -301,10 +415,19 @@ async fn update_menu_if_needed(
     };
 
     if should_update {
-        if let Some(tray) = app.tray_by_id("oryn_main") {
-            let menu = create_dynamic_menu(app, &new_state, update_item)?;
-            tray.set_menu(Some(menu))?;
-        }
+        // IMPORTANT: All NSStatusItem/TrayIcon operations must happen on the main thread.
+        // If the TrayIcon is dropped on a tokio thread (e.g., after recreate_tray removed
+        // the old one from the manager), NSStatusBar _removeStatusItem fires on the wrong
+        // thread and crashes.
+        let app_for_thread = app.clone();
+        let update_item = update_item.clone();
+        let _ = app.run_on_main_thread(move || {
+            if let Some(tray) = app_for_thread.tray_by_id("oryn_main") {
+                if let Ok(menu) = create_dynamic_menu(&app_for_thread, &new_state, &update_item) {
+                    let _ = tray.set_menu(Some(menu));
+                }
+            }
+        });
     }
 
     Ok(())

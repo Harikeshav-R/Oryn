@@ -893,9 +893,7 @@ async fn main() {
                 let _ = window.set_always_on_top(false);
                 let _ = window.set_visible_on_all_workspaces(false);
                 #[cfg(target_os = "macos")]
-                let _ = window
-                    .app_handle()
-                    .set_activation_policy(tauri::ActivationPolicy::Regular);
+                crate::window_api::reset_to_regular_and_refresh_tray(window.app_handle());
                 let _ = window.hide();
                 api.prevent_close();
             }
@@ -924,7 +922,7 @@ async fn main() {
         .plugin(tauri_plugin_global_shortcut::Builder::new().build());
 
         // Only add Sentry plugin if telemetry is enabled
-        let app = if let Some(ref guard) = sentry_guard {
+        let app = if let Some(ref _guard) = sentry_guard {
             let client = sentry::Hub::current().client().unwrap();
             app.plugin(tauri_plugin_sentry::init(&client))
         } else {
@@ -1326,6 +1324,18 @@ async fn main() {
                 }
             }
 
+            // On notched MacBooks, the tray icon created at startup gets the leftmost
+            // position (behind the notch). Recreate it once after a delay so it gets
+            // the rightmost (most visible) position among third-party status items.
+            #[cfg(target_os = "macos")]
+            {
+                let app_tray = app_handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    tokio::time::sleep(tokio::time::Duration::from_secs(3)).await;
+                    tray::recreate_tray(&app_tray);
+                });
+            }
+
             // Check analytics settings from store
             let is_analytics_enabled = store
                 .analytics_enabled;
@@ -1382,7 +1392,38 @@ async fn main() {
             });
 
             #[cfg(target_os = "macos")]
-            app.set_activation_policy(tauri::ActivationPolicy::Regular);
+            crate::window_api::reset_to_regular_and_refresh_tray(&app_handle);
+
+            // Watchdog: periodically ensure dock/tray are visible when no overlay is shown.
+            // Protects against getting stuck in Accessory mode (hides dock+tray) due to
+            // panels not properly firing focus-lost events, crashes, etc.
+            #[cfg(target_os = "macos")]
+            {
+                let app_handle_watchdog = app_handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    use tauri_nspanel::ManagerExt;
+                    let mut interval = tokio::time::interval(tokio::time::Duration::from_secs(5));
+                    loop {
+                        interval.tick().await;
+                        // Check if any panel/overlay is currently visible
+                        let main_visible = app_handle_watchdog
+                            .get_webview_panel("main")
+                            .map(|p| p.is_visible())
+                            .unwrap_or(false);
+                        let chat_visible = app_handle_watchdog
+                            .get_webview_panel("chat")
+                            .map(|p| p.is_visible())
+                            .unwrap_or(false);
+
+                        if !main_visible && !chat_visible {
+                            // No panels visible — ensure we're in Regular mode
+                            // (This is a no-op if already Regular)
+                            let _ = app_handle_watchdog
+                                .set_activation_policy(tauri::ActivationPolicy::Regular);
+                        }
+                    }
+                });
+            }
 
             // Initialize global shortcuts
             let app_handle_clone = app_handle.clone();
