@@ -53,7 +53,7 @@ use tracing::{debug, error, info};
 
 use crate::sync_api::{self, SyncState};
 
-use oryn_vision::monitor::{get_monitor_by_id, list_monitors};
+use oryn_vision::monitor::{get_monitor_by_id, list_monitors, list_monitors_detailed, MonitorListError};
 use oryn_vision::OcrEngine;
 use serde::{Deserialize, Deserializer, Serialize};
 use serde_json::{json, Value};
@@ -715,6 +715,44 @@ pub async fn api_list_monitors(
     }
 }
 
+pub async fn api_vision_status(
+) -> JsonResponse<serde_json::Value> {
+    match list_monitors_detailed().await {
+        Ok(monitors) if monitors.is_empty() => {
+            JsonResponse(json!({
+                "status": "no_monitors",
+                "message": "No monitors found"
+            }))
+        }
+        Ok(monitors) => {
+            let monitor_ids: Vec<u32> = monitors.iter().map(|m| m.id()).collect();
+            JsonResponse(json!({
+                "status": "ok",
+                "monitor_count": monitors.len(),
+                "monitor_ids": monitor_ids
+            }))
+        }
+        Err(MonitorListError::PermissionDenied) => {
+            JsonResponse(json!({
+                "status": "permission_denied",
+                "message": "Screen recording permission not granted. Grant access in System Settings > Privacy & Security > Screen Recording"
+            }))
+        }
+        Err(MonitorListError::NoMonitorsFound) => {
+            JsonResponse(json!({
+                "status": "no_monitors",
+                "message": "No monitors found"
+            }))
+        }
+        Err(MonitorListError::Other(e)) => {
+            JsonResponse(json!({
+                "status": "error",
+                "message": e
+            }))
+        }
+    }
+}
+
 #[oasgen]
 pub(crate) async fn add_tags(
     State(state): State<Arc<AppState>>,
@@ -1348,11 +1386,15 @@ impl SCServer {
             audio_disabled: self.audio_disabled,
             enable_pipe_manager: self.enable_pipe,
             frame_cache: if enable_frame_cache {
-                Some(Arc::new(
-                    FrameCache::new(self.oryn_dir.clone().join("data"), self.db.clone())
-                        .await
-                        .unwrap(),
-                ))
+                match FrameCache::new(self.oryn_dir.clone().join("data"), self.db.clone())
+                    .await
+                {
+                    Ok(cache) => Some(Arc::new(cache)),
+                    Err(e) => {
+                        error!("Failed to create frame cache, starting without it: {:?}", e);
+                        None
+                    }
+                }
             } else {
                 None
             },
@@ -1448,6 +1490,8 @@ impl SCServer {
                 "/sync/download",
                 axum::routing::post(sync_api::sync_download),
             )
+            // Vision status endpoint (not in OpenAPI spec to avoid oasgen registration issues)
+            .route("/vision/status", get(api_vision_status))
             // NOTE: websockerts and sse is not supported by openapi so we move it down here
             .route("/stream/frames", get(stream_frames_handler))
             .route("/ws/events", get(ws_events_handler))

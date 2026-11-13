@@ -1,6 +1,6 @@
 use crate::commands::show_main_window;
 use crate::health::{get_recording_status, RecordingStatus};
-use crate::sidecar::SidecarState;
+use crate::recording::RecordingState;
 use crate::store::{get_store, OnboardingStore};
 use crate::updates::is_source_build;
 use crate::window_api::ShowRewindWindow;
@@ -106,6 +106,19 @@ fn create_dynamic_menu(
             .build(app)?,
     );
 
+    // Show "fix permissions" item when recording is in error state and permissions are denied
+    if get_recording_status() == RecordingStatus::Error {
+        let perms = crate::permissions::do_permissions_check(false);
+        let has_permission_issue = !perms.screen_recording.permitted()
+            || !perms.microphone.permitted();
+        if has_permission_issue {
+            menu_builder = menu_builder.item(
+                &MenuItemBuilder::with_id("fix_permissions", "⚠ fix permissions")
+                    .build(app)?,
+            );
+        }
+    }
+
     // Version and update items
     let is_beta = app.config().identifier.contains("beta");
     let version_text = if is_beta {
@@ -166,6 +179,9 @@ fn handle_menu_event(app_handle: &AppHandle, event: tauri::menu::MenuEvent) {
         }
         "stop_recording" => {
             let _ = app_handle.emit("shortcut-stop-recording", ());
+        }
+        "fix_permissions" => {
+            let _ = ShowRewindWindow::PermissionRecovery.show(app_handle);
         }
         "releases" => {
             // Open GitHub releases in a webview window
@@ -236,18 +252,17 @@ fn handle_menu_event(app_handle: &AppHandle, event: tauri::menu::MenuEvent) {
         "quit" => {
             debug!("Quit requested");
 
-            // Stop the sidecar before exiting
+            // Stop recording before exiting
             let app_handle_clone = app_handle.clone();
             tauri::async_runtime::spawn(async move {
-                info!("Stopping oryn sidecar before quit...");
-                if let Some(sidecar_state) = app_handle_clone.try_state::<SidecarState>() {
-                    // Access the inner Arc<Mutex<...>> directly instead of calling the tauri command
-                    let mut handle_guard = sidecar_state.0.lock().await;
+                info!("Stopping oryn recording before quit...");
+                if let Some(recording_state) = app_handle_clone.try_state::<RecordingState>() {
+                    let mut handle_guard = recording_state.0.lock().await;
                     if let Some(handle) = handle_guard.take() {
                         handle.shutdown();
-                        info!("Oryn sidecar stopped successfully");
+                        info!("Oryn recording stopped successfully");
                     } else {
-                        debug!("No sidecar running to stop");
+                        debug!("No recording running to stop");
                     }
                 }
                 app_handle_clone.exit(0);

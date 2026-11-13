@@ -33,22 +33,26 @@ use specta_typescript::Typescript;
 use tauri_specta::{collect_commands, Builder};
 
 mod analytics;
+#[allow(deprecated)]
 mod icons;
 use crate::analytics::start_analytics;
 use crate::store::SettingsStore;
 
+#[allow(deprecated)]
 mod commands;
 mod disk_usage;
 mod permissions;
 mod server;
-mod sidecar;
+mod recording;
 mod store;
 mod tray;
 mod updates;
+#[allow(deprecated)]
 mod window_api;
 #[cfg(target_os = "windows")]
 mod windows_overlay;
 #[cfg(target_os = "macos")]
+#[allow(deprecated)]
 mod space_monitor;
 mod sync;
 mod obsidian_sync;
@@ -57,7 +61,7 @@ mod embedded_server;
 
 pub use server::*;
 
-pub use sidecar::*;
+pub use recording::*;
 
 pub use icons::*;
 pub use store::get_store;
@@ -69,8 +73,8 @@ pub use commands::set_tray_health_icon;
 pub use commands::set_tray_unhealth_icon;
 pub use commands::write_browser_log;
 pub use server::spawn_server;
-pub use sidecar::spawn_oryn;
-pub use sidecar::stop_oryn;
+pub use recording::spawn_oryn;
+pub use recording::stop_oryn;
 // Removed: pub use store::get_profiles_store; // Profile functionality has been removed
 
 use crate::commands::hide_main_window;
@@ -732,6 +736,25 @@ async fn main() {
             "https://da4edafe2c8e5e8682505945695ecad7@o4505591122886656.ingest.us.sentry.io/4510761355116544",
             sentry::ClientOptions {
                 release: sentry::release_name!(),
+                send_default_pii: false,
+                server_name: Some("oryn-app".into()),
+                before_send: Some(std::sync::Arc::new(|mut event| {
+                    fn strip_user_paths(s: &str) -> String {
+                        let re_unix = regex::Regex::new(r"/Users/[^/\s]+").unwrap();
+                        let re_win = regex::Regex::new(r"(?i)C:\\Users\\[^\\\s]+").unwrap();
+                        let s = re_unix.replace_all(s, "~").to_string();
+                        re_win.replace_all(&s, "~").to_string()
+                    }
+                    if let Some(ref mut msg) = event.message {
+                        *msg = strip_user_paths(msg);
+                    }
+                    for val in event.exception.values.iter_mut() {
+                        if let Some(ref mut v) = val.value {
+                            *v = strip_user_paths(v);
+                        }
+                    }
+                    Some(event)
+                })),
                 ..Default::default()
             },
         )))
@@ -785,8 +808,8 @@ async fn main() {
                 update_global_shortcuts,
                 spawn_oryn,
                 stop_oryn,
-                sidecar::get_monitors,
-                sidecar::get_audio_devices,
+                recording::get_monitors,
+                recording::get_audio_devices,
                 // Commands from commands.rs
                 commands::get_disk_usage,
                 commands::open_pipe_window,
@@ -857,7 +880,7 @@ async fn main() {
             .expect("Failed to export TypeScript bindings");
     }
 
-    let sidecar_state = SidecarState(Arc::new(tokio::sync::Mutex::new(None)));
+    let recording_state = RecordingState(Arc::new(tokio::sync::Mutex::new(None)));
     let pi_state = pi::PiState(Arc::new(tokio::sync::Mutex::new(None)));
     let obsidian_sync_state = obsidian_sync::ObsidianSyncState::new();
     #[allow(clippy::single_match)]
@@ -911,14 +934,14 @@ async fn main() {
         #[cfg(target_os = "macos")]
         let app = app.plugin(tauri_nspanel::init());
 
-        let app = app.manage(sidecar_state)
+        let app = app.manage(recording_state)
         .manage(pi_state)
         .manage(obsidian_sync_state)
         .invoke_handler(tauri::generate_handler![
             spawn_oryn,
             stop_oryn,
-            sidecar::get_monitors,
-            sidecar::get_audio_devices,
+            recording::get_monitors,
+            recording::get_audio_devices,
             permissions::open_permission_settings,
             permissions::request_permission,
             permissions::do_permissions_check,
@@ -1118,6 +1141,12 @@ async fn main() {
             // Attach non-sensitive settings to all future Sentry events
             if !telemetry_disabled {
                 sentry::configure_scope(|scope| {
+                    // Set user.id to the persistent analytics UUID
+                    // This links Sentry errors to PostHog sessions and feedback reports
+                    scope.set_user(Some(sentry::protocol::User {
+                        id: Some(store.analytics_id.clone()),
+                        ..Default::default()
+                    }));
                     scope.set_context("app_settings", sentry::protocol::Context::Other({
                         let mut map = std::collections::BTreeMap::new();
                         map.insert("fps".into(), serde_json::json!(store.fps));
@@ -1199,8 +1228,8 @@ async fn main() {
             if !use_dev_mode {
                 let store_clone = store.clone();
                 let base_dir_clone = base_dir.clone();
-                let sidecar_state = app_handle.state::<SidecarState>();
-                let sidecar_state_inner = sidecar_state.0.clone();
+                let recording_state = app_handle.state::<RecordingState>();
+                let recording_state_inner = recording_state.0.clone();
                 
                 // Spawn a dedicated thread for the server with its own runtime
                 // This prevents CPU contention between UI and recording workloads
@@ -1258,7 +1287,7 @@ async fn main() {
                                     info!("Embedded oryn server started successfully on dedicated runtime");
                                     // Store handle in state so it can be stopped/restarted later
                                     {
-                                        let mut guard = sidecar_state_inner.lock().await;
+                                        let mut guard = recording_state_inner.lock().await;
                                         *guard = Some(handle);
                                     }
                                     
@@ -1268,7 +1297,7 @@ async fn main() {
                                         tokio::time::sleep(std::time::Duration::from_secs(5)).await;
                                         
                                         // Check if handle was taken (indicating shutdown requested)
-                                        let guard = sidecar_state_inner.lock().await;
+                                        let guard = recording_state_inner.lock().await;
                                         if guard.is_none() {
                                             info!("Server handle removed from state, shutting down server thread");
                                             break;

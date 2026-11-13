@@ -10,7 +10,6 @@
             }
         },
         "externalBin": [
-            "oryn",
             "bun",
             "ui_monitor",
             "ffmpeg",
