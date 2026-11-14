@@ -134,8 +134,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Self-hosted macOS 26 runner for Apple Silicon (has Xcode 26 for Apple Intelligence)
-          # Dynamically falls back to macos-latest if self-hosted runner is offline
+          # Self-hosted macOS 26 runner (MacBook Pro) for Apple Silicon + Apple Intelligence
+          # Falls back to macos-latest (GH-hosted) if runner is offline
           - platform: ${{ needs.check_commit.outputs.macos26_runner || 'macos-latest' }}
             args: "--target aarch64-apple-darwin --features metal"
             target: aarch64-apple-darwin
