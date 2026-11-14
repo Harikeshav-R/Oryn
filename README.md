@@ -45,6 +45,9 @@
     <a href="https://twitter.com/oryn">
         <img alt="x" src="https://img.shields.io/twitter/url/https/twitter.com/diffuserslib.svg?style=social&label=follow%20%40oryn">
     </a>
+    <a href="https://www.youtube.com/@oryn">
+      <img src="https://img.shields.io/badge/YouTube-subscribe-red?style=flat-square&logo=youtube&logoColor=white" alt="youtube">
+    </a>
 </p>
 
 ![image](https://github.com/user-attachments/assets/dec2e07c-b3d5-46dd-9f36-c0c26a82c9fb)
@@ -103,4 +106,5 @@ now ask claude:
     <a href="https://docs.oryn.app">docs</a> ·
     <a href="https://discord.gg/dU9EBuw7Uq">discord</a> ·
     <a href="https://twitter.com/oryn">x</a>
+    <a href="https://www.youtube.com/@oryn">youtube</a>
 </p>

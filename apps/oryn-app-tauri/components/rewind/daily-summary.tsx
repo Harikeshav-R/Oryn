@@ -31,21 +31,18 @@ interface DailySummary {
   oneLiner: string;
 }
 
-const SUMMARY_PROMPT = `Analyze this screen activity and audio data. Output ONLY valid JSON, no other text.
-{
-  "timeBreakdown": [{"app": "VS Code", "minutes": 120}],
-  "keyMoments": [{"time": "2:30 PM", "description": "Merged PR #42"}],
-  "actionItems": [{"text": "Review draft by Friday", "urgency": "high"}],
-  "peopleMentioned": [{"name": "Dan", "context": "discussed pricing"}],
-  "oneLiner": "Mostly coding with a quick meeting about pricing"
-}
+const SUMMARY_PROMPT = `Analyze this audio transcript data from the user's day. Respond with ONLY a valid JSON object (no other text).
+
+The JSON must have this exact structure:
+{"oneLiner":"casual 1-sentence summary","keyMoments":[{"time":"2:30 PM","description":"what happened"}],"actionItems":[{"text":"thing to do","urgency":"high"}],"peopleMentioned":[{"name":"Name","context":"what about them"}]}
+
 Rules:
-- timeBreakdown: top 5 apps by usage, estimate minutes from context
-- keyMoments: max 5, most important events
-- actionItems: things to do, "high"/"medium"/"low" urgency
-- peopleMentioned: real people names only, not apps
-- oneLiner: casual 1-sentence summary of the day
-- If not enough data, use fewer items. Empty arrays are fine.`;
+- oneLiner: casual summary of the day in one sentence
+- keyMoments: max 5 most important events from the transcripts
+- actionItems: things to do mentioned in conversations, urgency is "high"/"medium"/"low"
+- peopleMentioned: real people names only (not apps), with context
+- Empty arrays are fine if nothing found
+- Output ONLY the JSON object, nothing else`;
 
 function getStorageKey(date: string) {
   return `daily-summary-${date}`;
@@ -185,7 +182,7 @@ export function DailySummaryCard({
     return () => clearInterval(interval);
   }, [aiAvailable, isVisible, dateStr]);
 
-  // ─── Generate Summary ───────────────────────────────────────────────────
+  // ─── Generate Summary ─────────────────────────────────────────────────
 
   const generateSummary = useCallback(async () => {
     if (isGenerating) return;
@@ -193,45 +190,26 @@ export function DailySummaryCard({
     setError(null);
 
     try {
-      // Check power state
-      const plugged = await isPluggedIn();
-      if (!plugged) {
-        setError("Waiting for power — summaries only generate when plugged in");
-        return;
-      }
-
-      // Fetch the day's data
       const dayStart = new Date(dateStr + "T00:00:00");
       const dayEnd = new Date(dateStr + "T23:59:59");
       const now = new Date();
       const endTime = dayEnd > now ? now : dayEnd;
 
+      // Fetch audio transcriptions for the day
       const params = new URLSearchParams({
-        content_type: "all",
+        content_type: "audio",
         start_time: dayStart.toISOString(),
         end_time: endTime.toISOString(),
         limit: "100",
-        min_length: "20",
+        min_length: "10",
       });
-
       const searchResp = await fetch(`${API}/search?${params}`);
       if (!searchResp.ok) throw new Error("Failed to fetch data");
       const searchData = await searchResp.json();
 
-      // Build context
       const parts: string[] = [];
       for (const item of searchData.data || []) {
-        if (item.type === "OCR") {
-          const c = item.content;
-          const text = c?.text?.trim();
-          if (text) {
-            const time = new Date(c.timestamp).toLocaleTimeString("en-US", {
-              hour: "numeric",
-              minute: "2-digit",
-            });
-            parts.push(`[${time}] [${c.app_name || "?"}] ${text}`);
-          }
-        } else if (item.type === "Audio") {
+        if (item.type === "Audio") {
           const c = item.content;
           const text = c?.transcription?.trim();
           if (text) {
@@ -239,21 +217,22 @@ export function DailySummaryCard({
               hour: "numeric",
               minute: "2-digit",
             });
-            parts.push(`[${time}] [Audio] ${text}`);
+            const speaker = c.speaker?.name || "";
+            parts.push(`[${time}]${speaker ? ` ${speaker}:` : ""} ${text}`);
           }
         }
       }
 
       if (parts.length === 0) {
-        setError("No activity data for this day");
+        setError("No audio data for this day");
         return;
       }
 
-      // Truncate to ~1500 chars
+      // Truncate to fit in ~8K context window (prompt ~1K + data ~6K + response headroom)
       let context = parts.join("\n");
-      if (context.length > 1500) context = context.slice(0, 1500);
+      if (context.length > 6000) context = context.slice(0, 6000);
 
-      // Call AI
+      // Single AI call — fetch data ourselves, ask model to summarize as JSON
       const aiResp = await fetch(`${API}/ai/chat/completions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -266,27 +245,27 @@ export function DailySummaryCard({
       });
 
       if (!aiResp.ok) throw new Error(`AI error: ${aiResp.status}`);
-
       const aiData = await aiResp.json();
       let raw = aiData.choices?.[0]?.message?.content || "{}";
 
-      // Strip markdown fences
+      // Extract JSON from response (model may prepend text)
       raw = raw.trim();
       if (raw.startsWith("```")) {
-        raw = raw
-          .split("\n")
-          .slice(1)
-          .filter((l: string) => !l.startsWith("```"))
-          .join("\n");
+        raw = raw.split("\n").slice(1).filter((l: string) => !l.startsWith("```")).join("\n");
       }
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      if (jsonMatch) raw = jsonMatch[0];
+      // Trim after last closing brace
+      const lastBrace = raw.lastIndexOf("}");
+      if (lastBrace >= 0) raw = raw.slice(0, lastBrace + 1);
 
       const parsed = JSON.parse(raw);
 
       const newSummary: DailySummary = {
         date: dateStr,
         generatedAt: new Date().toISOString(),
-        timeBreakdown: parsed.timeBreakdown || [],
-        keyMoments: parsed.keyMoments || [],
+        timeBreakdown: [], // no screen data in audio-only mode
+        keyMoments: (parsed.keyMoments || []).slice(0, 5),
         actionItems: (parsed.actionItems || []).map((a: any) => ({
           text: a.text || a.task || "",
           urgency: ["high", "medium", "low"].includes(a.urgency)
