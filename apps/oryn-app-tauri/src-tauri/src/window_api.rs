@@ -25,6 +25,76 @@ fn run_on_main_thread_safe<F: FnOnce() + Send + 'static>(app: &AppHandle, f: F) 
 
 use crate::{store::{OnboardingStore, SettingsStore}, ServerState};
 
+/// Stores the previously frontmost application so we can re-activate it
+/// when the overlay hides. This prevents macOS from switching Spaces when
+/// the overlay resigns key window. Stored as a raw pointer (usize) because
+/// `id` (*mut Object) is not Send.
+#[cfg(target_os = "macos")]
+static PREVIOUS_FRONTMOST_APP: Lazy<Mutex<usize>> = Lazy::new(|| Mutex::new(0));
+
+/// Save the current frontmost app before activating our overlay.
+#[cfg(target_os = "macos")]
+fn save_frontmost_app() {
+    use objc::{class, msg_send, sel, sel_impl};
+    use tauri_nspanel::cocoa::base::{id, nil};
+    unsafe {
+        let workspace: id = msg_send![class!(NSWorkspace), sharedWorkspace];
+        let frontmost: id = msg_send![workspace, frontmostApplication];
+        if frontmost != nil {
+            let _: () = msg_send![frontmost, retain];
+            let mut prev = PREVIOUS_FRONTMOST_APP.lock().unwrap();
+            if *prev != 0 {
+                let old = *prev as id;
+                let _: () = msg_send![old, release];
+            }
+            *prev = frontmost as usize;
+        }
+    }
+}
+
+/// Re-activate the previously frontmost app (saved on show).
+/// This keeps macOS in the same Space instead of switching.
+#[cfg(target_os = "macos")]
+pub fn restore_frontmost_app() {
+    use objc::{msg_send, sel, sel_impl};
+    let ptr = {
+        let mut prev = PREVIOUS_FRONTMOST_APP.lock().unwrap();
+        let p = *prev;
+        *prev = 0;
+        p
+    };
+    if ptr != 0 {
+        use tauri_nspanel::cocoa::base::id;
+        unsafe {
+            let app: id = ptr as id;
+            // NSApplicationActivateIgnoringOtherApps = 1 << 1 = 2
+            let _: bool = msg_send![app, activateWithOptions: 2u64];
+            let _: () = msg_send![app, release];
+        }
+    }
+}
+
+/// Clear the saved frontmost app without re-activating it.
+/// Used when the user intentionally switches Spaces — we don't want to
+/// pull them back by re-activating the previous app.
+#[cfg(target_os = "macos")]
+pub fn clear_frontmost_app() {
+    use objc::{msg_send, sel, sel_impl};
+    let ptr = {
+        let mut prev = PREVIOUS_FRONTMOST_APP.lock().unwrap();
+        let p = *prev;
+        *prev = 0;
+        p
+    };
+    if ptr != 0 {
+        use tauri_nspanel::cocoa::base::id;
+        unsafe {
+            let app: id = ptr as id;
+            let _: () = msg_send![app, release];
+        }
+    }
+}
+
 /// Tracks which overlay mode the current Main window was created for.
 /// When the mode changes, show() hides the old panel and creates a fresh one
 /// under a different label to avoid NSPanel reconfiguration crashes.
@@ -110,16 +180,7 @@ pub async fn show_specific_window(
             // Add event handler to reset activation policy when window closes
             #[cfg(target_os = "macos")]
             {
-                let app_clone = state.app_handle.clone();
-                window.on_window_event(move |event| {
-                    match event {
-                        tauri::WindowEvent::Destroyed | tauri::WindowEvent::CloseRequested { .. } => {
-                            info!("Custom window closed, resetting activation policy");
-                            reset_to_regular_and_refresh_tray(&app_clone);
-                        }
-                        _ => {}
-                    }
-                });
+                // No longer toggling activation policy — panel uses nonactivating mask
             }
 
             if let Err(e) = window.show() {
@@ -359,16 +420,12 @@ impl ShowRewindWindow {
             info!("showing existing main window (window mode)");
             #[cfg(target_os = "macos")]
             {
-                // Accessory mode is required for NSPanel to appear above fullscreen apps.
-                // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
-                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
                 let app_clone = app.clone();
                 let lbl = label.to_string();
                 run_on_main_thread_safe(app, move || {
                     if let Ok(panel) = app_clone.get_webview_panel(&lbl) {
                         use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
-                        use tauri_nspanel::cocoa::base::id;
-                        use objc::{class, msg_send, sel, sel_impl};
+                        use objc::{msg_send, sel, sel_impl};
                         panel.set_level(1001);
                         panel.set_collection_behaviour(
                             NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
@@ -377,12 +434,22 @@ impl ShowRewindWindow {
                         // Update screen capture sharing type
                         let sharing: u64 = if capturable { 1 } else { 0 };
                         let _: () = unsafe { msg_send![&*panel, setSharingType: sharing] };
+                        save_frontmost_app();
+                        unsafe {
+                            let _: () = msg_send![&*panel, setAlphaValue: 1.0f64];
+                        }
+                        panel.make_first_responder(Some(panel.content_view()));
                         panel.order_front_regardless();
                         unsafe {
-                            let ns_app: id = msg_send![class!(NSApplication), sharedApplication];
+                            use tauri_nspanel::cocoa::base::id;
+                            let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
                             let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
                         }
                         panel.make_key_window();
+                        // Remove MoveToActiveSpace so panel stays pinned to this Space
+                        panel.set_collection_behaviour(
+                            NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
+                        );
                         let _ = app_clone.emit("window-focused", true);
                     }
                 });
@@ -397,9 +464,6 @@ impl ShowRewindWindow {
             info!("showing existing panel (overlay mode)");
             #[cfg(target_os = "macos")]
             {
-                // Accessory mode is required for NSPanel to appear above fullscreen apps.
-                // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
-                let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
                 let app_clone = app.clone();
                 let lbl = label.to_string();
                 run_on_main_thread_safe(app, move || {
@@ -409,7 +473,7 @@ impl ShowRewindWindow {
                     use tauri_nspanel::cocoa::foundation::{NSArray, NSPoint, NSRect};
 
                     if let Ok(panel) = app_clone.get_webview_panel(&lbl) {
-                        use objc::{class, msg_send, sel, sel_impl};
+                        use objc::{msg_send, sel, sel_impl};
                         unsafe {
                             let mouse_location: NSPoint = NSEvent::mouseLocation(nil);
                             let screens: id = NSScreen::screens(nil);
@@ -439,20 +503,40 @@ impl ShowRewindWindow {
                         // Update screen capture sharing type
                         let sharing: u64 = if capturable { 1 } else { 0 };
                         let _: () = unsafe { objc::msg_send![&*panel, setSharingType: sharing] };
+                        // MoveToActiveSpace so the panel appears on the current Space,
+                        // then we remove it after showing so the panel doesn't
+                        // follow the user to other Spaces (which caused a blink).
                         panel.set_collection_behaviour(
                             NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
                             NSWindowCollectionBehavior::NSWindowCollectionBehaviorIgnoresCycle |
                             NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
                         );
-                        panel.order_front_regardless();
-                        // Activate the app so the panel can become key window
-                        // and receive keyboard input (Accessory policy prevents
-                        // activation by default).
+                        // Save frontmost app before we steal activation so we
+                        // can restore it on hide (prevents Space switching).
+                        save_frontmost_app();
+
+                        // Restore alpha in case it was set to 0 by focus-loss handler
                         unsafe {
-                            let ns_app: id = msg_send![class!(NSApplication), sharedApplication];
+                            let _: () = msg_send![&*panel, setAlphaValue: 1.0f64];
+                        }
+                        panel.make_first_responder(Some(panel.content_view()));
+                        panel.order_front_regardless();
+                        // Activate app so WKWebView receives keyboard input,
+                        // then make panel key window.
+                        unsafe {
+                            let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
                             let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
                         }
                         panel.make_key_window();
+
+                        // Remove MoveToActiveSpace now that the panel is shown.
+                        // This keeps it pinned to THIS Space so it won't follow
+                        // three-finger swipes (no blink on the destination Space).
+                        panel.set_collection_behaviour(
+                            NSWindowCollectionBehavior::NSWindowCollectionBehaviorIgnoresCycle |
+                            NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
+                        );
+
                         let _ = app_clone.emit("window-focused", true);
                     }
                 });
@@ -600,9 +684,16 @@ impl ShowRewindWindow {
 
                     #[cfg(target_os = "macos")]
                     let window = {
-                        // Accessory mode is required for NSPanel to appear above fullscreen apps.
-                        // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
-                        let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
+                        // Activate BEFORE building so macOS places the window
+                        // on the current fullscreen Space, not the leftmost desktop.
+                        {
+                            use objc::{msg_send, sel, sel_impl};
+                            use tauri_nspanel::cocoa::base::id;
+                            unsafe {
+                                let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
+                                let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
+                            }
+                        }
                         let app_clone = app.clone();
                         let builder = self.window_builder_with_label(app, "/", main_label_for_mode("window"))
                             .title("oryn")
@@ -614,15 +705,8 @@ impl ShowRewindWindow {
                             .transparent(false)
                             .on_page_load(move |win, payload| {
                                 if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
-                                    // Panel setup already done — just show & activate
                                     win.show().ok();
                                     win.set_focus().ok();
-                                    use objc::{msg_send, sel, sel_impl};
-                                    use tauri_nspanel::cocoa::base::id;
-                                    unsafe {
-                                        let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
-                                        let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
-                                    }
                                     let _ = app_clone.emit("window-focused", true);
                                 }
                             });
@@ -673,6 +757,9 @@ impl ShowRewindWindow {
                                     // NSWindowSharingNone=0 hides from screen recorders, NSWindowSharingReadOnly=1 allows capture
                                     let sharing: u64 = if capturable { 1 } else { 0 };
                                     let _: () = unsafe { msg_send![&*panel, setSharingType: sharing] };
+                                    // MoveToActiveSpace so the panel appears on the current
+                                    // fullscreen Space on first creation. show_existing_main
+                                    // manages this for subsequent shows.
                                     panel.set_collection_behaviour(
                                         NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
                                         NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
@@ -689,6 +776,17 @@ impl ShowRewindWindow {
                         match event {
                             tauri::WindowEvent::Focused(is_focused) => {
                                 if !is_focused {
+                                    // Synchronous alpha=0 — no order_out (which
+                                    // causes focus-fight loops when restored).
+                                    #[cfg(target_os = "macos")]
+                                    {
+                                        use objc::{msg_send, sel, sel_impl};
+                                        if let Ok(panel) = app_clone.get_webview_panel("main-window") {
+                                            unsafe {
+                                                let _: () = msg_send![&*panel, setAlphaValue: 0.0f64];
+                                            }
+                                        }
+                                    }
                                     focus_cancel.store(false, std::sync::atomic::Ordering::SeqCst);
                                     let cancel = focus_cancel.clone();
                                     let app = app_clone.clone();
@@ -698,11 +796,20 @@ impl ShowRewindWindow {
                                             return;
                                         }
                                         #[cfg(target_os = "macos")]
-                                        reset_to_regular_and_refresh_tray(&app);
+                                        restore_frontmost_app();
                                         let _ = app.emit("window-focused", false);
                                     });
                                 } else {
                                     focus_cancel.store(true, std::sync::atomic::Ordering::SeqCst);
+                                    #[cfg(target_os = "macos")]
+                                    {
+                                        use objc::{msg_send, sel, sel_impl};
+                                        if let Ok(panel) = app_clone.get_webview_panel("main-window") {
+                                            unsafe {
+                                                let _: () = msg_send![&*panel, setAlphaValue: 1.0f64];
+                                            }
+                                        }
+                                    }
                                     let _ = app_clone.emit("window-focused", true);
                                 }
                             }
@@ -720,10 +827,6 @@ impl ShowRewindWindow {
                 // macOS uses fullscreen transparent panel overlay
                 #[cfg(target_os = "macos")]
                 let window = {
-                    // Accessory mode is required for NSPanel to appear above fullscreen apps.
-                    // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
-                    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
-
                     // Use cursor position to find the correct monitor (not primary)
                     let (monitor, position) = {
                         use tauri_nspanel::cocoa::appkit::{NSEvent, NSScreen};
@@ -879,7 +982,10 @@ impl ShowRewindWindow {
 
                                 panel.released_when_closed(true);
 
-                                panel.set_style_mask(0);
+                                // Keep NSNonactivatingPanelMask (128) so the panel can become
+                                // key window without activating the app — this prevents
+                                // macOS Space switching when showing/hiding over fullscreen apps.
+                                panel.set_style_mask(128);
 
                                 // Disable window dragging by clicking on background
                                 let _: () = unsafe { msg_send![&*panel, setMovableByWindowBackground: false] };
@@ -888,8 +994,10 @@ impl ShowRewindWindow {
                                 let sharing: u64 = if capturable { 1 } else { 0 };
                                 let _: () = unsafe { msg_send![&*panel, setSharingType: sharing] };
 
+                                // Don't set MoveToActiveSpace here — it's set temporarily
+                                // in show_existing_main and removed after showing so the
+                                // panel doesn't follow Space transitions.
                                 panel.set_collection_behaviour(
-                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorMoveToActiveSpace |
                                     NSWindowCollectionBehavior::NSWindowCollectionBehaviorIgnoresCycle |
                                     NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
                                 );
@@ -910,6 +1018,21 @@ impl ShowRewindWindow {
                         tauri::WindowEvent::Focused(is_focused) => {
                             if !is_focused {
                                 info!("Main window lost focus, scheduling hide (300ms debounce)");
+                                // Synchronous alpha=0 — panel stays in window list
+                                // but is invisible. No order_out (causes focus loops).
+                                #[cfg(target_os = "macos")]
+                                {
+                                    use objc::{msg_send, sel, sel_impl};
+                                    let lbl = {
+                                        let mode = MAIN_CREATED_MODE.lock().unwrap().clone();
+                                        main_label_for_mode(&mode).to_string()
+                                    };
+                                    if let Ok(panel) = app_clone.get_webview_panel(&lbl) {
+                                        unsafe {
+                                            let _: () = msg_send![&*panel, setAlphaValue: 0.0f64];
+                                        }
+                                    }
+                                }
                                 focus_cancel.store(false, std::sync::atomic::Ordering::SeqCst);
                                 let cancel = focus_cancel.clone();
                                 let app = app_clone.clone();
@@ -921,12 +1044,25 @@ impl ShowRewindWindow {
                                     }
                                     info!("Main window hiding after debounce");
                                     #[cfg(target_os = "macos")]
-                                    reset_to_regular_and_refresh_tray(&app);
+                                    restore_frontmost_app();
                                     let _ = app.emit("window-focused", false).ok();
                                 });
                             } else {
-                                // Cancel any pending hide
+                                // Cancel any pending hide, restore alpha
                                 focus_cancel.store(true, std::sync::atomic::Ordering::SeqCst);
+                                #[cfg(target_os = "macos")]
+                                {
+                                    use objc::{msg_send, sel, sel_impl};
+                                    let lbl = {
+                                        let mode = MAIN_CREATED_MODE.lock().unwrap().clone();
+                                        main_label_for_mode(&mode).to_string()
+                                    };
+                                    if let Ok(panel) = app_clone.get_webview_panel(&lbl) {
+                                        unsafe {
+                                            let _: () = msg_send![&*panel, setAlphaValue: 1.0f64];
+                                        }
+                                    }
+                                }
                                 let _ = app_clone.emit("window-focused", true).ok();
                             }
                         }
@@ -1002,10 +1138,16 @@ impl ShowRewindWindow {
             ShowRewindWindow::Chat => {
                 #[cfg(target_os = "macos")]
                 let window = {
-                    // Accessory mode is required for NSPanel to appear above fullscreen apps.
-                    // Dock icon is restored in close() via reset_to_regular_and_refresh_tray().
-                    let _ = app.set_activation_policy(tauri::ActivationPolicy::Accessory);
-
+                    // Activate BEFORE building so macOS places the window
+                    // on the current fullscreen Space.
+                    {
+                        use objc::{msg_send, sel, sel_impl};
+                        use tauri_nspanel::cocoa::base::id;
+                        unsafe {
+                            let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
+                            let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
+                        }
+                    }
                     let builder = self.window_builder(app, "/chat")
                         .inner_size(500.0, 650.0)
                         .min_inner_size(400.0, 500.0)
@@ -1045,21 +1187,17 @@ impl ShowRewindWindow {
                                 );
 
                                 panel.order_front_regardless();
+                                // Activate so the chat window appears on the
+                                // current fullscreen Space, not the leftmost desktop.
+                                unsafe {
+                                    use tauri_nspanel::cocoa::base::id;
+                                    let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
+                                    let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
+                                }
+                                panel.make_key_window();
                             }
                         });
                     }
-
-                    // Reset activation policy when chat window closes (same as overlay)
-                    let app_clone = app.clone();
-                    window.on_window_event(move |event| {
-                        match event {
-                            tauri::WindowEvent::Destroyed | tauri::WindowEvent::CloseRequested { .. } => {
-                                info!("Chat window closed, resetting activation policy");
-                                reset_to_regular_and_refresh_tray(&app_clone);
-                            }
-                            _ => {}
-                        }
-                    });
 
                     window
                 };
@@ -1122,6 +1260,8 @@ impl ShowRewindWindow {
             #[cfg(target_os = "macos")]
             {
                 // Hide whichever main panel is active (could be "main" or "main-window")
+                // Restore the previously frontmost app to prevent Space switching.
+                restore_frontmost_app();
                 let app_clone = app.clone();
                 run_on_main_thread_safe(app, move || {
                     for label in &["main", "main-window"] {
@@ -1133,7 +1273,6 @@ impl ShowRewindWindow {
                     }
                 });
 
-                reset_to_regular_and_refresh_tray(app);
             }
 
             #[cfg(not(target_os = "macos"))]

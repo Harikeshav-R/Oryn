@@ -1033,12 +1033,14 @@ async fn main() {
             .typ::<obsidian_sync::ObsidianSyncSettings>()
             .typ::<obsidian_sync::ObsidianSyncStatus>();
 
-        builder
+        if let Err(e) = builder
             .export(
                 Typescript::default().bigint(specta_typescript::BigIntExportBehavior::BigInt),
                 "../lib/utils/tauri.ts",
             )
-            .expect("Failed to export TypeScript bindings");
+        {
+            eprintln!("Warning: Failed to export TypeScript bindings: {e}");
+        }
     }
 
     let recording_state = RecordingState(Arc::new(tokio::sync::Mutex::new(None)));
@@ -1222,7 +1224,9 @@ async fn main() {
                     }
                 });
 
-                // Set up Space change listener to hide overlay when switching Spaces
+                // Hide overlay when user switches Spaces (e.g. three-finger swipe).
+                // This no longer causes feedback loops because we removed
+                // activateIgnoringOtherApps + activation policy toggling.
                 space_monitor::setup_space_listener(app.handle().clone());
             }
 
