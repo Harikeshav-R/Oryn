@@ -34,7 +34,7 @@ jobs:
       should_publish: ${{ steps.check.outputs.should_publish }}
       should_test: ${{ steps.check.outputs.should_test }}
       should_beta: ${{ steps.check.outputs.should_beta }}
-      macos26_runner: ${{ steps.check-runner.outputs.macos26_runner }}
+      macos_arm_runner: ${{ steps.check-runner.outputs.macos_arm_runner }}
       windows_runner: ${{ steps.check-runner.outputs.windows_runner }}
     steps:
       - uses: actions/checkout@v4
@@ -43,12 +43,13 @@ jobs:
       - id: check
         run: |
           COMMIT_MSG=$(git log -1 --pretty=%B)
-          if echo "$COMMIT_MSG" | grep -q "release-app"; then
+          # Match only when commit message STARTS with these keywords (not mentioned in prose)
+          if echo "$COMMIT_MSG" | head -1 | grep -qE "^(Bump app|release-app)"; then
             echo "should_release=true" >> $GITHUB_OUTPUT
           else
             echo "should_release=false" >> $GITHUB_OUTPUT
           fi
-          if echo "$COMMIT_MSG" | grep -q "release-app-publish"; then
+          if echo "$COMMIT_MSG" | head -1 | grep -q "^release-app-publish"; then
             echo "should_publish=true" >> $GITHUB_OUTPUT
           else
             echo "should_publish=false" >> $GITHUB_OUTPUT
@@ -57,7 +58,7 @@ jobs:
           # Beta: upload on most main commits and workflow_dispatch
           # This lets us test updates via beta channel before publishing stable
           AUTHOR=$(git log -1 --pretty=%an)
-          if echo "$COMMIT_MSG" | grep -qE "^(Bump app|release-app|fix|feat|refactor|perf|ci)"; then
+          if echo "$COMMIT_MSG" | head -1 | grep -qE "^(Bump app|release-app|fix|feat|refactor|perf|ci)"; then
             echo "should_beta=true" >> $GITHUB_OUTPUT
           elif [ "$AUTHOR" = "Harikeshav Rameshkumar" ] || [ "$AUTHOR" = "Harikeshav-R" ]; then
             echo "should_beta=true" >> $GITHUB_OUTPUT
@@ -66,51 +67,67 @@ jobs:
           fi
 
           # Check for explicit testing or skip flags first
-          if echo "$COMMIT_MSG" | grep -q "release-app"; then
+          if echo "$COMMIT_MSG" | head -1 | grep -q "^release-app"; then
             echo "should_test=true" >> $GITHUB_OUTPUT
-          elif echo "$COMMIT_MSG" | grep -q "release-app-skip-test"; then
+          elif echo "$COMMIT_MSG" | head -1 | grep -q "^release-app-skip-test"; then
             echo "should_test=false" >> $GITHUB_OUTPUT
           # For regular release-app (not publish), default to testing=true
-          elif echo "$COMMIT_MSG" | grep -q "release-app" && ! echo "$COMMIT_MSG" | grep -q "release-app-publish"; then
+          elif echo "$COMMIT_MSG" | head -1 | grep -q "^release-app" && ! echo "$COMMIT_MSG" | head -1 | grep -q "^release-app-publish"; then
             echo "should_test=true" >> $GITHUB_OUTPUT
           # For manual workflow runs, use the input parameter
           else
             echo "should_test=${{ github.event.inputs.needs_testing }}" >> $GITHUB_OUTPUT
           fi
 
-      - name: Check self-hosted macOS 26 runner availability
+      - name: Check self-hosted runner availability
         id: check-runner
         env:
           GH_TOKEN: ${{ secrets.RUNNER_CHECK_TOKEN }}
         run: |
+          check_runner() {
+            local label="$1"
+            local info
+            info=$(gh api repos/${{ github.repository }}/actions/runners \
+              --jq ".runners[] | select(.labels[].name == \"$label\") | {status: .status, busy: .busy}" 2>/dev/null || echo '{"status":"offline","busy":false}')
+            local status=$(echo "$info" | jq -r '.status // "offline"')
+            if [ "$status" = "online" ]; then
+              echo "online"
+            else
+              echo "offline"
+            fi
+          }
+
           # Force GitHub-hosted runners if requested
           if [ "${{ github.event.inputs.force_github_runners }}" = "true" ]; then
-            echo "macos26_runner=macos-latest" >> $GITHUB_OUTPUT
+            echo "macos_arm_runner=macos-latest" >> $GITHUB_OUTPUT
             echo "windows_runner=windows-2019" >> $GITHUB_OUTPUT
             echo "⚠️ Forcing GitHub-hosted runners (manual override)"
           else
-            # Check if self-hosted macOS 26 runner is online AND idle
-            # "online" alone isn't enough — runner could be stuck on login screen, frozen, etc.
-            RUNNER_INFO=$(gh api repos/${{ github.repository }}/actions/runners \
-              --jq '.runners[] | select(.labels[].name == "macos-26") | {status: .status, busy: .busy}' 2>/dev/null || echo '{"status":"offline","busy":false}')
-            RUNNER_STATUS=$(echo "$RUNNER_INFO" | jq -r '.status // "offline"')
-            RUNNER_BUSY=$(echo "$RUNNER_INFO" | jq -r '.busy // "false"')
+            # macOS aarch64: MacBook (macos-26) → Mac Mini (macos-test) → GH-hosted (macos-latest)
+            MACBOOK=$(check_runner "macos-26")
+            MACMINI=$(check_runner "macos-test")
 
-            if [ "$RUNNER_STATUS" = "online" ] && [ "$RUNNER_BUSY" = "false" ]; then
-              echo "macos26_runner=macos-26" >> $GITHUB_OUTPUT
-              echo "✅ Self-hosted macOS 26 runner is online and idle"
-            elif [ "$RUNNER_STATUS" = "online" ] && [ "$RUNNER_BUSY" = "true" ]; then
-              echo "macos26_runner=macos-26" >> $GITHUB_OUTPUT
-              echo "⏳ Self-hosted macOS 26 runner is online but busy — job will queue"
+            if [ "$MACBOOK" = "online" ]; then
+              echo "macos_arm_runner=macos-26" >> $GITHUB_OUTPUT
+              echo "✅ MacBook (macos-26) is online — using as primary"
+            elif [ "$MACMINI" = "online" ]; then
+              echo "macos_arm_runner=macos-test" >> $GITHUB_OUTPUT
+              echo "⚠️ MacBook offline — falling back to Mac Mini (macos-test)"
             else
-              echo "macos26_runner=macos-latest" >> $GITHUB_OUTPUT
-              echo "ℹ️ Self-hosted macOS 26 runner offline — falling back to macos-latest"
+              echo "macos_arm_runner=macos-latest" >> $GITHUB_OUTPUT
+              echo "ℹ️ All self-hosted macOS runners offline — using GH-hosted macos-latest"
             fi
 
-            # Windows: temporarily forcing GH-hosted runner due to symlink permission issues
-            # TODO: re-enable self-hosted once runner has Developer Mode enabled
-            echo "windows_runner=windows-2019" >> $GITHUB_OUTPUT
-            echo "ℹ️ Using GitHub-hosted Windows runner (self-hosted has symlink permission issues)"
+            # Windows: self-hosted (windows-desktop-test) → GH-hosted (windows-2019)
+            WINRUNNER=$(check_runner "windows-desktop-test")
+
+            if [ "$WINRUNNER" = "online" ]; then
+              echo "windows_runner=windows-desktop-test" >> $GITHUB_OUTPUT
+              echo "✅ Windows self-hosted runner is online"
+            else
+              echo "windows_runner=windows-2019" >> $GITHUB_OUTPUT
+              echo "ℹ️ Windows self-hosted offline — using GH-hosted windows-2019"
+            fi
           fi
 
   draft:
@@ -157,7 +174,7 @@ jobs:
         include:
           # Self-hosted macOS 26 runner (MacBook Pro) for Apple Silicon + Apple Intelligence
           # Falls back to macos-latest (GH-hosted) if runner is offline
-          - platform: ${{ needs.check_commit.outputs.macos26_runner || 'macos-latest' }}
+          - platform: ${{ needs.check_commit.outputs.macos_arm_runner || 'macos-latest' }}
             args: "--target aarch64-apple-darwin --features metal"
             target: aarch64-apple-darwin
             tauri-args: "--target aarch64-apple-darwin --features official-build"
@@ -179,7 +196,7 @@ jobs:
           #   tauri-args: ""
           #   os_type: "linux"
 
-    runs-on: ${{ matrix.platform == 'macos-26' && fromJSON('["self-hosted", "macos-26"]') || matrix.platform == 'windows-desktop-test' && fromJSON('["self-hosted", "windows-desktop-test"]') || matrix.platform }}
+    runs-on: ${{ matrix.platform == 'macos-26' && fromJSON('["self-hosted", "macos-26"]') || matrix.platform == 'macos-test' && fromJSON('["self-hosted", "macos-test"]') || matrix.platform == 'windows-desktop-test' && fromJSON('["self-hosted", "windows-desktop-test"]') || matrix.platform }}
     timeout-minutes: 120
     steps:
       - name: Detect Xcode version and set Apple Intelligence feature
@@ -744,8 +761,21 @@ jobs:
             Write-Host "Skipping stable upload (beta-only build)"
           }
 
-          # Upload to beta channel
+          # Rebuild with beta config and upload to beta channel
+          # Current dir: apps/oryn-app-tauri/src-tauri
           if ($env:SHOULD_BETA -eq "true" -or $env:IS_DISPATCH -eq "true") {
+            Write-Host "=== Rebuilding with beta config ==="
+            # Swap to beta config (we're in src-tauri/)
+            Copy-Item "tauri.beta.conf.json" "tauri.conf.json" -Force
+            # Clean old bundle artifacts
+            $bundlePath = "target/x86_64-pc-windows-msvc/release/bundle"
+            if (Test-Path $bundlePath) { Remove-Item -Recurse -Force $bundlePath }
+            # Rebuild (Rust cached, just repackages) - run from project root
+            Push-Location ..
+            bunx tauri build --target x86_64-pc-windows-msvc --features official-build
+            Pop-Location
+            Write-Host "=== Beta rebuild complete ==="
+
             Write-Host "Uploading to beta channel..."
             try {
               & $cliFullPath release upload ${{ secrets.CN_APP_SLUG_BETA }} --framework tauri -vv
@@ -764,6 +794,31 @@ jobs:
           command: release upload ${{ secrets.CN_APP_SLUG }} --framework tauri -vv
           api-key: ${{ secrets.CN_API_KEY }}
           path: ./apps/oryn-app-tauri/src-tauri
+
+      - name: Rebuild with beta config (Non-Windows)
+        if: matrix.os_type != 'windows' && (needs.check_commit.outputs.should_beta == 'true' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        shell: bash
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          CI: true
+          MACOSX_DEPLOYMENT_TARGET: "10.15"
+        run: |
+          echo "=== Rebuilding with beta config ==="
+          # Swap to beta config (Rust is already compiled, this just repackages)
+          cp apps/oryn-app-tauri/src-tauri/tauri.beta.conf.json apps/oryn-app-tauri/src-tauri/tauri.conf.json
+          # Clean old bundle artifacts so beta gets its own
+          rm -rf apps/oryn-app-tauri/src-tauri/target/*/release/bundle
+          cd apps/oryn-app-tauri
+          bunx tauri build ${{ steps.tauri-args.outputs.args || matrix.tauri-args }}
+          echo "=== Beta rebuild complete ==="
 
       - name: Upload Assets to CrabNebula Beta (Non-Windows)
         if: matrix.os_type != 'windows' && (needs.check_commit.outputs.should_beta == 'true' || github.event_name == 'workflow_dispatch')

@@ -25,6 +25,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { usePlatform } from "@/lib/hooks/use-platform";
 import { useSqlAutocomplete } from "@/lib/hooks/use-sql-autocomplete";
 import { commands } from "@/lib/utils/tauri";
+import { useTimelineStore } from "@/lib/hooks/use-timeline-store";
 import { UpgradeDialog } from "@/components/upgrade-dialog";
 import {
   parseMentions,
@@ -127,13 +128,11 @@ graph TD
 \`\`\`
 Use flowcharts (graph TD/LR), sequence diagrams, pie charts, etc. as appropriate.
 
-TIMELINE DEEP LINKS:
-When referencing specific moments from search results, create clickable links so users can jump to that point in their timeline.
-Format: [readable time](oryn://timeline?timestamp=ISO8601_TIMESTAMP)
-Examples:
-- [10:30 AM](oryn://timeline?timestamp=2026-11-08T18:30:00Z)
-- [yesterday at 3pm](oryn://timeline?timestamp=2026-11-08T15:00:00Z)
-Always use the exact timestamp from search results. Users can click these to navigate directly to that moment.
+DEEP LINKS & MEDIA:
+- Timeline: [10:30 AM](oryn://timeline?timestamp=2026-11-08T18:30:00Z) — clickable jump to that moment
+- Frame: [screenshot](oryn://frame/FRAME_ID) — link to a specific captured frame (use frame_id from search results)
+- Video: show .mp4 paths in inline code: \`/path/to/video.mp4\`
+Always use exact timestamps/IDs from search results.
 
 Current time: ${now.toISOString()}
 User's timezone: ${timezone} (UTC${offsetStr})
@@ -267,15 +266,25 @@ function MarkdownBlock({ text, isUser }: { text: string; isUser: boolean }) {
             return <VideoComponent filePath={href} className="my-2" />;
           }
 
-          if (href?.startsWith("oryn://timeline")) {
+          if (href?.startsWith("oryn://timeline") || href?.startsWith("oryn://frame")) {
             const handleTimelineClick = async (e: React.MouseEvent<HTMLAnchorElement>) => {
               e.preventDefault();
               try {
+                if (href.startsWith("oryn://frame")) {
+                  const frameId = href.split("frame/")[1]?.replace(/^\//, "");
+                  if (frameId) {
+                    useTimelineStore.getState().setPendingNavigation({ timestamp: "", frameId });
+                    await commands.showWindow("Main");
+                    await emit("navigate-to-frame", frameId);
+                  }
+                  return;
+                }
                 const url = new URL(href);
-                const timestamp = url.searchParams.get("timestamp");
+                const timestamp = url.searchParams.get("timestamp") || url.searchParams.get("start_time");
                 if (timestamp) {
                   const date = new Date(timestamp);
                   if (!isNaN(date.getTime())) {
+                    useTimelineStore.getState().setPendingNavigation({ timestamp });
                     await commands.showWindow("Main");
                     await emit("navigate-to-timestamp", timestamp);
                   }

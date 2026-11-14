@@ -128,7 +128,7 @@ fn setup_dock_menu(app_handle: AppHandle) {
                 if let Some(ref app) = DOCK_APP_HANDLE {
                     let app = app.clone();
                     tauri::async_runtime::spawn(async move {
-                        let state = app.state::<crate::updates::UpdatesManager>();
+                        let state = app.state::<std::sync::Arc<crate::updates::UpdatesManager>>();
                         if let Err(e) = state.check_for_updates(true).await {
                             tracing::error!("dock menu: check for updates failed: {}", e);
                         }
@@ -973,8 +973,31 @@ async fn main() {
             "unknown panic payload".to_string()
         };
         let location = info.location().map(|l| format!("{}:{}:{}", l.file(), l.line(), l.column())).unwrap_or_default();
+
+        // Force-capture a backtrace before abort() kills us
+        let backtrace = std::backtrace::Backtrace::force_capture();
+
+        let crash_msg = format!(
+            "PANIC on thread '{}' at {}: {}\n\nBacktrace:\n{}",
+            thread_name, location, payload, backtrace
+        );
+
         // Log to stderr (survives even if tracing isn't initialized yet)
-        eprintln!("PANIC on thread '{}' at {}: {}", thread_name, location, payload);
+        eprintln!("{}", crash_msg);
+
+        // Write to a crash log file — this survives abort() since we fsync
+        // Critical for diagnosing panics inside tao's extern "C" callbacks
+        // (send_event, did_finish_launching) where panic_cannot_unwind → abort()
+        if let Some(log_dir) = dirs::home_dir().map(|d| d.join(".oryn")) {
+            let crash_path = log_dir.join("last-panic.log");
+            if let Ok(mut f) = std::fs::File::create(&crash_path) {
+                use std::io::Write;
+                let timestamp = chrono::Local::now().format("%Y-%m-%d %H:%M:%S%.3f");
+                let _ = writeln!(f, "[{}] {}", timestamp, crash_msg);
+                let _ = f.sync_all(); // fsync before abort() kills us
+            }
+        }
+
         // Also report to Sentry if initialized
         sentry::capture_message(
             &format!("panic on thread '{}' at {}: {}", thread_name, location, payload),
@@ -1328,7 +1351,7 @@ async fn main() {
                         "check_for_updates" => {
                             let app = app_handle.clone();
                             tauri::async_runtime::spawn(async move {
-                                let state = app.state::<crate::updates::UpdatesManager>();
+                                let state = app.state::<std::sync::Arc<crate::updates::UpdatesManager>>();
                                 if let Err(e) = state.check_for_updates(true).await {
                                     tracing::error!("menu: check for updates failed: {}", e);
                                 }
@@ -1658,6 +1681,7 @@ async fn main() {
 
             // Initialize update check
             let update_manager = start_update_check(&app_handle, 5)?;
+            app_handle.manage(update_manager.clone()); // Register for state::<Arc<UpdatesManager>>()
 
             // Setup tray
             if let Some(_) = app_handle.tray_by_id("oryn_main") {
@@ -1771,6 +1795,23 @@ async fn main() {
             tauri::async_runtime::spawn(async move {
                 tokio::time::sleep(tokio::time::Duration::from_secs(8)).await;
                 reminders::auto_start_scheduler(app_handle_clone, &reminders_state_clone).await;
+            });
+
+            // Auto-start cloud sync if it was enabled
+            let app_handle_clone = app_handle.clone();
+            let sync_state = app_handle.state::<sync::SyncState>();
+            let sync_state_clone = sync::SyncState {
+                enabled: sync_state.enabled.clone(),
+                is_syncing: sync_state.is_syncing.clone(),
+                last_sync: sync_state.last_sync.clone(),
+                last_error: sync_state.last_error.clone(),
+                manager: sync_state.manager.clone(),
+                machine_id: sync_state.machine_id.clone(),
+            };
+            tauri::async_runtime::spawn(async move {
+                // Wait for server to be ready
+                tokio::time::sleep(tokio::time::Duration::from_secs(12)).await;
+                sync::auto_start_sync(&app_handle_clone, &sync_state_clone).await;
             });
 
             Ok(())
