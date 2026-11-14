@@ -916,7 +916,7 @@ async fn main() -> anyhow::Result<()> {
             languages: languages_clone.clone(),
             capture_unfocused_windows: cli.capture_unfocused_windows,
             realtime_vision: cli.enable_realtime_audio_transcription,
-            activity_feed: activity_feed,
+            activity_feed,
             video_quality: cli.video_quality.clone(),
         };
         Some(Arc::new(VisionManager::new(
@@ -1354,6 +1354,9 @@ async fn main() -> anyhow::Result<()> {
         }
     };
 
+    // Start background FTS indexer (replaces synchronous INSERT triggers)
+    let _fts_handle = oryn_db::fts_indexer::start_fts_indexer(db.clone());
+
     let server_future = server.start(cli.enable_frame_cache);
     pin_mut!(server_future);
 
@@ -1415,7 +1418,7 @@ async fn main() -> anyhow::Result<()> {
 
 pub async fn handle_mcp_command(
     command: &McpCommand,
-    local_data_dir: &PathBuf,
+    local_data_dir: &std::path::Path,
 ) -> Result<(), anyhow::Error> {
     let client = Client::new();
 
