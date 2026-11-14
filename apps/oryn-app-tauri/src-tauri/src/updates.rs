@@ -406,21 +406,33 @@ impl UpdatesManager {
             error!("Failed to update all pipes: {}", err);
         }
 
-        if let Some(update) = self.app.updater()?.check().await? {
+        info!("checking for updates via Tauri updater...");
+        let check_result = self.app.updater()?.check().await;
+        match &check_result {
+            Ok(Some(ref u)) => {
+                info!("update found: v{}", u.version);
+            }
+            Ok(None) => {
+                info!("updater returned None — no update available (current app thinks it's up to date)");
+            }
+            Err(ref e) => {
+                error!("updater check() error: {}", e);
+            }
+        }
+        if let Some(update) = check_result? {
             *self.update_available.lock().await = true;
 
-            #[cfg(target_os = "windows")]
-            {
-                self.update_menu_item.set_enabled(true)?;
-                self.update_menu_item.set_text("update now")?;
-            }
+            // Emit "update-downloading" immediately so user sees feedback
+            let download_info = serde_json::json!({
+                "version": update.version,
+                "body": update.body.clone().unwrap_or_default(),
+                "stage": "downloading",
+            });
+            let _ = self.app.emit("update-downloading", download_info);
 
-            #[cfg(not(target_os = "windows"))]
-            {
-                self.update_menu_item.set_enabled(false)?;
-                self.update_menu_item
-                    .set_text("downloading latest version of oryn")?;
-            }
+            self.update_menu_item.set_enabled(false)?;
+            self.update_menu_item
+                .set_text("downloading latest version of oryn")?;
 
             if let Some(tray) = self.app.tray_by_id("oryn_main") {
                 let theme = dark_light::detect().unwrap_or(Mode::Dark);
@@ -441,14 +453,51 @@ impl UpdatesManager {
                 }
             }
 
-            #[cfg(not(target_os = "windows"))]
+            // Download and install on all platforms
             {
+                #[cfg(target_os = "windows")]
+                {
+                    // Windows: stop oryn before replacing the binary
+                    if let Err(err) =
+                        stop_oryn(self.app.state::<RecordingState>(), self.app.clone()).await
+                    {
+                        error!("Failed to stop recording before update: {}", err);
+                    }
+                }
                 // Back up current app bundle before replacing it
                 backup_current_app();
-                update.download_and_install(|_, _| {}, || {}).await?;
+                let app_handle = self.app.clone();
+                let update_version = update.version.clone();
+                let menu_item = self.update_menu_item.clone();
+                let mut downloaded: u64 = 0;
+                let mut last_pct: u8 = 0;
+                update.download_and_install(
+                    move |chunk_len, content_len| {
+                        downloaded += chunk_len as u64;
+                        let pct = content_len
+                            .map(|total| ((downloaded as f64 / total as f64) * 100.0) as u8)
+                            .unwrap_or(0);
+                        // Only emit every 5% to avoid flooding
+                        if pct >= last_pct + 5 || pct == 100 {
+                            last_pct = pct;
+                            let progress = serde_json::json!({
+                                "version": update_version,
+                                "downloaded": downloaded,
+                                "total": content_len,
+                                "percent": pct,
+                            });
+                            let _ = app_handle.emit("update-download-progress", progress);
+                            info!("update download: {}%", pct);
+                        }
+                        let _ = menu_item.set_text(
+                            &format!("downloading update... {}%", pct)
+                        );
+                    },
+                    || {},
+                ).await?;
                 *self.update_installed.lock().await = true;
                 self.update_menu_item.set_enabled(true)?;
-                self.update_menu_item.set_text("update now")?;
+                self.update_menu_item.set_text("restart to update")?;
             }
 
             // Emit event to frontend for in-app banner (visible if window is open)
@@ -489,19 +538,16 @@ impl UpdatesManager {
 
             // Auto-update: if enabled and update is downloaded, restart automatically
             // This ensures users get updates even if tray icon is hidden (e.g., behind notch)
-            #[cfg(not(target_os = "windows"))]
-            {
-                if auto_update && *self.update_installed.lock().await {
-                    info!("auto-update enabled, restarting to apply update v{}", update.version);
-                    // Give user time to read the notification
-                    tokio::time::sleep(Duration::from_secs(5)).await;
-                    if let Err(err) =
-                        stop_oryn(self.app.state::<RecordingState>(), self.app.clone()).await
-                    {
-                        error!("Failed to stop recording before auto-update: {}", err);
-                    }
-                    self.app.restart();
+            if auto_update && *self.update_installed.lock().await {
+                info!("auto-update enabled, restarting to apply update v{}", update.version);
+                // Give user time to read the notification
+                tokio::time::sleep(Duration::from_secs(5)).await;
+                if let Err(err) =
+                    stop_oryn(self.app.state::<RecordingState>(), self.app.clone()).await
+                {
+                    error!("Failed to stop recording before auto-update: {}", err);
                 }
+                self.app.restart();
             }
 
             if show_dialog {
@@ -537,11 +583,28 @@ impl UpdatesManager {
 
                         // Back up current app before replacing it
                         backup_current_app();
-                        update.download_and_install(|_, _| {}, || {}).await?;
+                        let menu_item_win = self.update_menu_item.clone();
+                        let mut dl: u64 = 0;
+                        let mut lp: u8 = 0;
+                        update.download_and_install(
+                            move |chunk_len, content_len| {
+                                dl += chunk_len as u64;
+                                let pct = content_len
+                                    .map(|t| ((dl as f64 / t as f64) * 100.0) as u8)
+                                    .unwrap_or(0);
+                                if pct >= lp + 5 || pct == 100 {
+                                    lp = pct;
+                                    let _ = menu_item_win.set_text(
+                                        &format!("downloading update... {}%", pct)
+                                    );
+                                }
+                            },
+                            || {},
+                        ).await?;
                         *self.update_installed.lock().await = true;
 
                         self.update_menu_item.set_enabled(true)?;
-                        self.update_menu_item.set_text("update now")?;
+                        self.update_menu_item.set_text("restart to update")?;
                     }
                     // Proceed with the update
 

@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.0.359"
+version = "2.0.362"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -113,6 +113,7 @@ oryn-vision = { path = "../../../crates/oryn-vision", features = ["adaptive-fps"
 oryn-accessibility = { path = "../../../crates/oryn-accessibility" }
 oryn-audio = { path = "../../../crates/oryn-audio" }
 oryn-db = { path = "../../../crates/oryn-db" }
+oryn-integrations = { path = "../../../crates/oryn-integrations" }
 
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
 tauri-plugin-cli = "2.4.1"
@@ -198,9 +199,6 @@ incremental = true
 # Faster dev builds
 [profile.dev]
 opt-level = 0
-
-[profile.dev.build-override]
-debug-assertions = false
 
 [profile.dev.package."*"]
 opt-level = 2
