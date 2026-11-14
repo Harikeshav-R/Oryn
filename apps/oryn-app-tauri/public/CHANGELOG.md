@@ -1,14 +1,20 @@
-## Improvements
+## New Features
+- Daily summary in timeline via Apple Intelligence
+- Rollback to previous version option
+- UI event capture enabled by default
+- Changelog in tray menu with auto-generation on release
 
-- Updated Cloud Sync pricing to $99/month or $49/month annual ($588/year - 50% savings)
-- Added Feature Ideas link in settings for submitting and voting on feature requests
-- Hide FPS slider when adaptive FPS is enabled for cleaner UI
-- Upload debug symbols to Sentry for better crash reporting
+## Improvements
+- Metal GPU enabled for whisper transcription on macOS (faster audio processing)
+- Flexible AI response field handling
+- Swift runtime rpaths added to Tauri app binary
 
 ## Bug Fixes
+- Fixed button text overlap during extraction
+- Fixed MCP Server documentation (Cursor, Claude references)
+- Fixed Apple Intelligence logo display
+- Fixed Obsidian sync status bar showing 'Never' despite successful syncs
+- Fixed tray menu items firing twice
+- Fixed macOS overlay blink-and-comeback on shortcut toggle
 
-- Fixed adaptive FPS not persisting in settings
-- Fixed Cloud Sync password screen for new and existing users
-- Fixed subscription detection across devices with email fallback
-
-#### **Full Changelog:** [360b92b8..7a8ac6c5](https://github.com/Harikeshav-R/Oryn/compare/360b92b8..7a8ac6c5)
+#### **Full Changelog:** [a1d7087c..f9790b15](https://github.com/Harikeshav-R/Oryn/compare/a1d7087c..f9790b15)

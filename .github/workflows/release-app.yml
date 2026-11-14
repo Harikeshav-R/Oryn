@@ -22,6 +22,9 @@ on:
 jobs:
   check_commit:
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
     outputs:
       should_release: ${{ steps.check.outputs.should_release }}
       should_publish: ${{ steps.check.outputs.should_publish }}
@@ -776,6 +779,7 @@ jobs:
 
       - name: Trigger changelog generation on website repo
         uses: peter-evans/repository-dispatch@v3
+        continue-on-error: true
         with:
           token: ${{ secrets.WEBSITE_REPO_TOKEN }}
           repository: oryn/website
