@@ -119,6 +119,19 @@ fn setup_dock_menu(app_handle: AppHandle) {
                 }
             }
         }
+        extern "C" fn check_updates(_this: &Object, _sel: Sel, _sender: id) {
+            unsafe {
+                if let Some(ref app) = DOCK_APP_HANDLE {
+                    let app = app.clone();
+                    tauri::async_runtime::spawn(async move {
+                        let state = app.state::<crate::updates::UpdatesManager>();
+                        if let Err(e) = state.check_for_updates(true).await {
+                            tracing::error!("dock menu: check for updates failed: {}", e);
+                        }
+                    });
+                }
+            }
+        }
         extern "C" fn dock_menu(_this: &Object, _sel: Sel, _sender: id) -> id {
             unsafe {
                 let menu: id = msg_send![class!(NSMenu), new];
@@ -141,6 +154,15 @@ fn setup_dock_menu(app_handle: AppHandle) {
                 let _: () = msg_send![item, setTarget: _this];
                 let _: () = msg_send![menu, addItem: item];
 
+                // "Check for updates"
+                let title = NSString::alloc(nil).init_str("Check for updates");
+                let action = sel!(checkUpdates:);
+                let key = NSString::alloc(nil).init_str("");
+                let item: id = msg_send![class!(NSMenuItem), alloc];
+                let item: id = msg_send![item, initWithTitle:title action:action keyEquivalent:key];
+                let _: () = msg_send![item, setTarget: _this];
+                let _: () = msg_send![menu, addItem: item];
+
                 // Note: macOS adds native "Quit" to dock menu automatically
                 menu
             }
@@ -151,6 +173,7 @@ fn setup_dock_menu(app_handle: AppHandle) {
         let mut decl = objc::declare::ClassDecl::new("OrynDockMenuDelegate", superclass).unwrap();
         decl.add_method(sel!(showOryn:), show_oryn as extern "C" fn(&Object, Sel, id));
         decl.add_method(sel!(openSettings:), open_settings as extern "C" fn(&Object, Sel, id));
+        decl.add_method(sel!(checkUpdates:), check_updates as extern "C" fn(&Object, Sel, id));
         decl.add_method(sel!(applicationDockMenu:), dock_menu as extern "C" fn(&Object, Sel, id) -> id);
         let delegate_class = decl.register();
 
@@ -1199,6 +1222,9 @@ async fn main() {
                 let app_submenu = SubmenuBuilder::new(app, "oryn")
                     .item(&PredefinedMenuItem::about(app, Some("About oryn"), None)?)
                     .separator()
+                    .item(&MenuItemBuilder::with_id("check_for_updates", "Check for Updates...")
+                        .build(app)?)
+                    .separator()
                     .item(&MenuItemBuilder::with_id("settings", "Settings...")
                         .accelerator("CmdOrCtrl+,")
                         .build(app)?)
@@ -1223,8 +1249,20 @@ async fn main() {
 
                 app.set_menu(menu)?;
                 app.on_menu_event(|app_handle, event| {
-                    if event.id().as_ref() == "settings" {
-                        let _ = ShowRewindWindow::Settings { page: None }.show(app_handle);
+                    match event.id().as_ref() {
+                        "settings" => {
+                            let _ = ShowRewindWindow::Settings { page: None }.show(app_handle);
+                        }
+                        "check_for_updates" => {
+                            let app = app_handle.clone();
+                            tauri::async_runtime::spawn(async move {
+                                let state = app.state::<crate::updates::UpdatesManager>();
+                                if let Err(e) = state.check_for_updates(true).await {
+                                    tracing::error!("menu: check for updates failed: {}", e);
+                                }
+                            });
+                        }
+                        _ => {}
                     }
                 });
 
@@ -1394,6 +1432,23 @@ async fn main() {
             let use_dev_mode = store.dev_mode;
             info!("use_dev_mode: {}", use_dev_mode);
 
+            // Startup permission gate: check permissions immediately after onboarding
+            // and show recovery window if any critical permission is missing.
+            // This catches revoked permissions before the server even tries to start.
+            #[cfg(target_os = "macos")]
+            if onboarding_store.is_completed {
+                let startup_perms = permissions::do_permissions_check(false);
+                let screen_ok = startup_perms.screen_recording.permitted();
+                let mic_ok = startup_perms.microphone.permitted();
+                if !screen_ok || !mic_ok {
+                    warn!(
+                        "Startup permission check failed — screen: {:?}, mic: {:?}. Showing recovery window.",
+                        startup_perms.screen_recording, startup_perms.microphone
+                    );
+                    let _ = ShowRewindWindow::PermissionRecovery.show(&app.handle());
+                }
+            }
+
             // Start embedded server in non-dev mode
             // Use a dedicated thread with its own tokio runtime to avoid competing with Tauri's UI runtime
             if !use_dev_mode {
@@ -1497,15 +1552,15 @@ async fn main() {
                 }
             }
 
-            // On notched MacBooks, the tray icon created at startup gets the leftmost
-            // position (behind the notch). Recreate it once after a delay so it gets
-            // the rightmost (most visible) position among third-party status items.
+            // Log tray icon position for diagnostics.
+            // On notched MacBooks with many menu bar icons, the tray can land behind
+            // the notch. Users can Cmd+drag it to a visible position.
             #[cfg(target_os = "macos")]
             {
                 let app_tray = app_handle.clone();
                 tauri::async_runtime::spawn(async move {
                     tokio::time::sleep(tokio::time::Duration::from_secs(3)).await;
-                    tray::recreate_tray(&app_tray);
+                    tray::log_tray_position(&app_tray);
                 });
             }
 

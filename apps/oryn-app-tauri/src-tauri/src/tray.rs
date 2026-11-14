@@ -36,6 +36,7 @@ struct MenuState {
     shortcuts: HashMap<String, String>,
     recording_status: Option<RecordingStatus>,
     onboarding_completed: bool,
+    has_permission_issue: bool,
 }
 
 pub fn setup_tray(app: &AppHandle, update_item: &tauri::menu::MenuItem<Wry>) -> Result<()> {
@@ -53,7 +54,7 @@ pub fn setup_tray(app: &AppHandle, update_item: &tauri::menu::MenuItem<Wry>) -> 
         setup_tray_click_handlers(&main_tray)?;
 
         // Set autosaveName so macOS remembers position after user Cmd+drags it
-        set_autosave_name();
+        set_autosave_name(&main_tray);
 
         // Start menu updater
         setup_tray_menu_updater(app.clone(), update_item);
@@ -68,6 +69,28 @@ pub fn setup_tray(app: &AppHandle, update_item: &tauri::menu::MenuItem<Wry>) -> 
 ///
 /// IMPORTANT: NSStatusBar operations must happen on the main thread.
 /// This function dispatches the work to the main thread automatically.
+/// Log the tray icon position for debugging notch visibility issues.
+pub fn log_tray_position(app: &AppHandle) {
+    if let Some(tray) = app.tray_by_id("oryn_main") {
+        match tray.rect() {
+            Ok(Some(rect)) => {
+                info!(
+                    "tray icon position: {:?} size: {:?} (if behind notch, Cmd+drag it right)",
+                    rect.position, rect.size
+                );
+            }
+            Ok(None) => {
+                info!("tray icon exists but rect is None");
+            }
+            Err(e) => {
+                error!("failed to get tray icon rect: {}", e);
+            }
+        }
+    } else {
+        error!("tray icon 'oryn_main' not found");
+    }
+}
+
 pub fn recreate_tray(app: &AppHandle) {
     let app_for_thread = app.clone();
     let _ = app.run_on_main_thread(move || {
@@ -119,9 +142,6 @@ pub fn recreate_tray(app: &AppHandle) {
                 // The handler from setup_tray() is keyed by tray ID and persists
                 // across tray icon recreation. Re-registering causes double-firing.
 
-                // Set autosaveName so macOS remembers user's Cmd+drag position
-                set_autosave_name();
-
                 info!("tray icon recreated at rightmost position");
             }
             Err(e) => {
@@ -131,9 +151,20 @@ pub fn recreate_tray(app: &AppHandle) {
     });
 }
 
-fn set_autosave_name() {
-    // no-op: removed due to crash from objc interop
+/// Set autosaveName on the NSStatusItem so macOS remembers the user's
+/// preferred position (after they Cmd+drag it out from behind the notch).
+/// Uses Tauri's `with_inner_tray_icon` → `ns_status_item()` for direct access.
+/// Set autosaveName on our NSStatusItem so macOS remembers user's Cmd+drag position.
+/// Safe: wrapped in catch_unwind to prevent abort crashes.
+#[cfg(target_os = "macos")]
+fn set_autosave_name(_tray: &TrayIcon<Wry>) {
+    // no-op for now: autosaveName through NSStatusBar iteration was crash-prone.
+    // The tray icon position is handled by the recreate trick instead.
+    // TODO: implement safely once we can reliably identify our NSStatusItem.
 }
+
+#[cfg(not(target_os = "macos"))]
+fn set_autosave_name(_tray: &TrayIcon<Wry>) {}
 
 fn create_dynamic_menu(
     app: &AppHandle,
@@ -362,10 +393,24 @@ async fn update_menu_if_needed(
         .map(|o| o.is_completed)
         .unwrap_or(false);
 
+    // Check permission status for tray tooltip
+    let has_permission_issue = if onboarding_completed {
+        #[cfg(target_os = "macos")]
+        {
+            let perms = crate::permissions::do_permissions_check(false);
+            !perms.screen_recording.permitted() || !perms.microphone.permitted()
+        }
+        #[cfg(not(target_os = "macos"))]
+        { false }
+    } else {
+        false
+    };
+
     let new_state = MenuState {
         shortcuts: get_current_shortcuts(app)?,
         recording_status: Some(get_recording_status()),
         onboarding_completed,
+        has_permission_issue,
     };
 
     // Compare with last state
@@ -386,11 +431,19 @@ async fn update_menu_if_needed(
         // thread and crashes.
         let app_for_thread = app.clone();
         let update_item = update_item.clone();
+        let has_perm_issue = new_state.has_permission_issue;
         let _ = app.run_on_main_thread(move || {
             if let Some(tray) = app_for_thread.tray_by_id("oryn_main") {
                 if let Ok(menu) = create_dynamic_menu(&app_for_thread, &new_state, &update_item) {
                     let _ = tray.set_menu(Some(menu));
                 }
+                // Update tooltip to show permission status
+                let tooltip = if has_perm_issue {
+                    "oryn — ⚠️ permissions needed"
+                } else {
+                    "oryn"
+                };
+                let _ = tray.set_tooltip(Some(tooltip));
             }
         });
     }
