@@ -38,7 +38,50 @@ export function isUrl(text: string): boolean {
 	const domainPattern =
 		/^[a-zA-Z][a-zA-Z0-9-]{0,61}[a-zA-Z0-9](\.[a-zA-Z][a-zA-Z0-9-]{0,61}[a-zA-Z0-9])*\.(com|org|net|io|dev|app|ai|edu|gov)(\/[^\s]*)?$/i;
 
-	return domainPattern.test(trimmed);
+	if (!domainPattern.test(trimmed)) return false;
+
+	// Extract just the hostname (before first /)
+	const hostname = trimmed.split("/")[0].toLowerCase();
+
+	// Reject OCR-garbled protocol prefixes (e.g. "httos.atthub.com" = garbled "https://github.com")
+	if (/^htto?s?[^p]/i.test(hostname) || /^htt[a-z]/i.test(hostname) && !hostname.startsWith("http")) {
+		return false;
+	}
+
+	// Reject if any hostname label has 5+ consecutive consonants
+	// (real domains like "chatgpt" have 4, but OCR garbage like "hcnsleodian" has 5+)
+	// Only apply to labels longer than 5 chars to allow short acronyms like "npmjs"
+	const labels = hostname.split(".");
+	const vowels = new Set(["a", "e", "i", "o", "u"]);
+	for (const label of labels) {
+		if (label.length <= 5) continue;
+		let consecutive = 0;
+		for (const ch of label) {
+			if (/[a-z]/.test(ch) && !vowels.has(ch)) {
+				consecutive++;
+				if (consecutive >= 5) return false;
+			} else {
+				consecutive = 0;
+			}
+		}
+	}
+
+	// Reject if the registered domain label (right before TLD) has 3+ consecutive
+	// digits embedded between letters (OCR garbage like "var24248qmail.com").
+	// Only check the domain label, not subdomains (which can have hashes like Vercel previews).
+	if (labels.length >= 2) {
+		const domainLabel = labels[labels.length - 2]; // e.g. "var24248qmail" in "var24248qmail.com"
+		if (/[a-z]\d{3,}[a-z]/i.test(domainLabel)) return false;
+	}
+
+	// Reject if any path segment has 3+ consecutive identical characters
+	// (OCR garbage like "sssuesh" — real URL paths never have this)
+	const path = trimmed.split("/").slice(1);
+	for (const seg of path) {
+		if (/(.)\1{2,}/.test(seg)) return false;
+	}
+
+	return true;
 }
 
 /**
