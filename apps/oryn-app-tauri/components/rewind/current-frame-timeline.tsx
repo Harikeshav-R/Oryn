@@ -63,6 +63,8 @@ const calibratedFpsCache = new Map<string, number>();
 
 
 
+
+
 export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 	currentFrame,
 	onNavigate,
