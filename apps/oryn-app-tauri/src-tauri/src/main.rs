@@ -943,6 +943,16 @@ async fn main() {
                     if let Some(ref mut msg) = event.message {
                         *msg = strip_user_paths(msg);
                     }
+                    // Filter out IndexedDB disconnect errors (APP-2E)
+                    // WKWebView's IndexedDB server crashes are handled via auto-reload
+                    // in layout.tsx — no need to report to Sentry
+                    for val in event.exception.values.iter() {
+                        if let Some(ref v) = val.value {
+                            if v.contains("Indexed Database server lost") {
+                                return None;
+                            }
+                        }
+                    }
                     for val in event.exception.values.iter_mut() {
                         if let Some(ref mut v) = val.value {
                             *v = strip_user_paths(v);
@@ -1516,6 +1526,8 @@ async fn main() {
             // existing panel on fullscreen Spaces. New windows created in
             // Regular activation policy can't appear on fullscreen Spaces,
             // but existing panels with MoveToActiveSpace + level 1001 can.
+            // The Chat creation path only configures level/behaviors — it
+            // does NOT activate or show, so no blink or focus-steal here.
             if onboarding_store.is_completed {
                 let app_handle_chat = app.handle().clone();
                 tauri::async_runtime::spawn(async move {
@@ -1524,25 +1536,8 @@ async fn main() {
                     if app_handle_chat.get_webview_window("chat").is_none() {
                         info!("Pre-creating chat panel for fullscreen Space support");
                         match ShowRewindWindow::Chat.show(&app_handle_chat) {
-                            Ok(window) => {
-                                // Hide it immediately — shortcut will show it later
-                                tokio::time::sleep(tokio::time::Duration::from_millis(200)).await;
-                                #[cfg(target_os = "macos")]
-                                {
-                                    use crate::window_api::run_on_main_thread_safe;
-                                    use tauri_nspanel::ManagerExt as _;
-                                    let app_clone = app_handle_chat.clone();
-                                    run_on_main_thread_safe(&app_handle_chat, move || {
-                                        if let Ok(panel) = app_clone.get_webview_panel("chat") {
-                                            panel.order_out(None);
-                                        }
-                                    });
-                                }
-                                #[cfg(not(target_os = "macos"))]
-                                {
-                                    let _ = window.hide();
-                                }
-                                info!("Chat panel pre-created and hidden");
+                            Ok(_window) => {
+                                info!("Chat panel pre-created (hidden, panel configured)");
                             }
                             Err(e) => {
                                 warn!("Failed to pre-create chat panel: {}", e);

@@ -58,6 +58,9 @@ impl AnalyticsManager {
 
         let app_version = env!("CARGO_PKG_VERSION");
 
+        let os_name = system.name().unwrap_or_default();
+        let os_version = system.os_version().unwrap_or_default();
+
         let mut payload = json!({
             "api_key": self.posthog_api_key,
             "event": event,
@@ -65,13 +68,20 @@ impl AnalyticsManager {
                 "distinct_id": self.distinct_id,
                 "$lib": "rust-reqwest",
                 "$email": self.email,
-                "os_name": system.name().unwrap_or_default(),
-                "os_version": system.os_version().unwrap_or_default(),
+                "os_name": os_name,
+                "os_version": os_version,
                 "kernel_version": system.kernel_version().unwrap_or_default(),
                 "host_name": system.host_name().unwrap_or_default(),
                 "cpu_count": system.cpus().len(),
                 "total_memory": system.total_memory(),
                 "app_version": app_version,
+                // PostHog standard fields for version tracking
+                "release": format!("oryn-app@{}", app_version),
+                "$set": {
+                    "app_version": app_version,
+                    "os_name": os_name,
+                    "os_version": os_version,
+                },
             },
         });
 
@@ -138,10 +148,7 @@ impl AnalyticsManager {
                     error!("failed to send periodic posthog event: {}", e);
                 }
 
-                // Track enabled pipes
-                if let Err(e) = self.track_enabled_pipes().await {
-                    warn!("failed to track enabled pipes: {}, is oryn up?", e);
-                }
+
             }
         }
     }
@@ -182,25 +189,6 @@ impl AnalyticsManager {
         }))
     }
 
-    async fn track_enabled_pipes(&self) -> Result<(), Box<dyn std::error::Error>> {
-        let pipes_url = format!("{}/pipes/list", self.local_api_base_url);
-        let response: PipeListResponse = self.client.get(&pipes_url).send().await?.json().await?;
-
-        let enabled_pipes: Vec<String> = response
-            .data
-            .into_iter()
-            .filter(|pipe| pipe.enabled)
-            .map(|pipe| pipe.id)
-            .collect();
-
-        let properties = json!({
-            "enabled_pipes": enabled_pipes,
-            "enabled_pipe_count": enabled_pipes.len(),
-        });
-
-        self.send_event("enabled_pipes_hourly", Some(properties))
-            .await
-    }
 }
 
 pub fn start_analytics(
@@ -248,15 +236,4 @@ pub fn start_analytics(
     Ok(analytics_manager)
 }
 
-#[derive(Deserialize)]
-struct PipeInfo {
-    id: String,
-    enabled: bool,
-}
 
-#[derive(Deserialize)]
-struct PipeListResponse {
-    data: Vec<PipeInfo>,
-    #[allow(dead_code)]
-    success: bool,
-}

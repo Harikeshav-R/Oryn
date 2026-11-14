@@ -5,8 +5,6 @@ on:
     # Run every 4 hours to catch regressions (not on every release — hogs self-hosted runner)
     - cron: '0 */4 * * *'
   workflow_dispatch:
-  workflow_dispatch:
-    branches: [main]
 
 concurrency:
   group: e2e-macos-${{ github.ref }}
@@ -21,9 +19,8 @@ jobs:
     runs-on: macos-14  # M1, Sonoma
     timeout-minutes: 45
     if: >
-      github.event_name == 'pull_request' ||
-      github.event_name == 'workflow_dispatch' ||
-      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+      github.event_name == 'schedule' ||
+      github.event_name == 'workflow_dispatch'
 
     steps:
       - uses: actions/checkout@v4
@@ -109,8 +106,8 @@ jobs:
     # Never run on PRs (fork code could be malicious).
     if: >
       github.ref == 'refs/heads/main' &&
-      (github.event_name == 'workflow_dispatch' ||
-       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'))
+      (github.event_name == 'schedule' ||
+       github.event_name == 'workflow_dispatch')
 
     steps:
       - uses: actions/checkout@v4

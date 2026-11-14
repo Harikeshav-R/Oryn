@@ -8,7 +8,6 @@ mod tests {
     use chrono::{Duration, Utc};
     use oryn_audio::audio_manager::AudioManagerBuilder;
     use oryn_db::{ContentType, DatabaseManager, SearchResult};
-    use oryn_server::PipeManager;
     use oryn_server::SCServer;
     use oryn_server::{ContentItem, PaginatedResponse};
     use oryn_vision::OcrEngine; // Adjust this import based on your actual module structure
@@ -43,12 +42,11 @@ mod tests {
             db.clone(),
             SocketAddr::from(([127, 0, 0, 1], 23948)),
             PathBuf::from(""),
-            Arc::new(PipeManager::new(PathBuf::from(""))),
             false,
             false,
             audio_manager,
-            true,
             false, // use_pii_removal
+            "balanced".to_string(),
         );
 
         let router = app.create_router(true).await;

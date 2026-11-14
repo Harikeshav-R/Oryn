@@ -10,7 +10,7 @@ use std::{net::SocketAddr, path::PathBuf, sync::Arc};
 use tower::ServiceExt;
 
 use oryn_db::DatabaseManager;
-use oryn_server::{ContentItem, PaginatedResponse, PipeManager, SCServer};
+use oryn_server::{ContentItem, PaginatedResponse, SCServer};
 
 // Add this function to initialize the logger
 fn init() {
@@ -32,12 +32,11 @@ async fn setup_test_app() -> (Router, Arc<DatabaseManager>) {
         db.clone(),
         SocketAddr::from(([127, 0, 0, 1], 23948)),
         PathBuf::from(""),
-        Arc::new(PipeManager::new(PathBuf::from(""))),
         false,
         false,
         audio_manager,
-        true,
         false, // use_pii_removal
+        "balanced".to_string(),
     );
 
     let router = app.create_router(true).await;

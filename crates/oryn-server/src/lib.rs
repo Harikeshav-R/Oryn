@@ -11,7 +11,7 @@ pub mod cli;
 pub mod cloud_search;
 pub mod core;
 pub mod filtering;
-pub mod pipe_manager;
+
 mod resource_monitor;
 mod server;
 pub mod sleep_monitor;
@@ -29,7 +29,7 @@ pub use auto_destruct::watch_pid;
 pub use axum::Json as JsonResponse;
 pub use cli::Cli;
 pub use core::{record_video, start_continuous_recording};
-pub use pipe_manager::PipeManager;
+
 pub use resource_monitor::{ResourceMonitor, RestartSignal};
 pub use oryn_core::Language;
 pub use server::health_check;
@@ -40,7 +40,10 @@ pub use server::PaginatedResponse;
 pub use server::SCServer;
 pub use server::{api_list_monitors, MonitorInfo};
 pub use sleep_monitor::start_sleep_monitor;
-pub use video::{FrameWriteInfo, FrameWriteTracker, VideoCapture, video_quality_to_crf, video_quality_to_jpeg_q, video_quality_to_preset};
+pub use video::{
+    video_quality_to_crf, video_quality_to_jpeg_q, video_quality_to_preset, FrameWriteInfo,
+    FrameWriteTracker, VideoCapture,
+};
 pub mod embedding;
 pub use cloud_search::{CloudSearchClient, CloudSearchMetadata, CloudStatus};
 pub use ui_recorder::{start_ui_recording, UiRecorderConfig, UiRecorderHandle};
