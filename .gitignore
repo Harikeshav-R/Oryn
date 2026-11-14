@@ -60,3 +60,4 @@ app.py
 __pycache__/
 
 oryn-app-tauri/src-tauri/.next/
+.vercel
