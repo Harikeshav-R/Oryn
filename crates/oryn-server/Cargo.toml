@@ -20,6 +20,7 @@ oryn-audio = { path = "../oryn-audio" }
 oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync"] }
 oryn-db = { path = "../oryn-db" }
 oryn-accessibility = { path = "../oryn-accessibility", features = ["db"], optional = true }
+oryn-apple-intelligence = { path = "../oryn-apple-intelligence", optional = true }
 killport = { version = "1.1.0" }
 
 # Image processing
@@ -142,6 +143,7 @@ experimental = []
 debug-console = ["console-subscriber"]
 adaptive-fps = ["oryn-vision/adaptive-fps"]
 ui-events = ["oryn-accessibility"]
+apple-intelligence = ["dep:oryn-apple-intelligence"]
 
 [[bin]]
 name = "oryn"

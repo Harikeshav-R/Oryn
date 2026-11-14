@@ -9007,7 +9007,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.0.310"
+version = "2.0.315"
 dependencies = [
  "anyhow",
  "async-stream",
@@ -9042,6 +9042,7 @@ dependencies = [
  "regex",
  "reqwest 0.12.12",
  "resvg",
+ "oryn-accessibility",
  "oryn-audio",
  "oryn-core",
  "oryn-db",
@@ -9088,8 +9089,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "oryn-apple-intelligence"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "serde",
+ "serde_json",
+ "tracing",
+]
+
+[[package]]
 name = "oryn-audio"
-version = "0.3.103"
+version = "0.3.109"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -9137,7 +9148,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.103"
+version = "0.3.109"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -9188,7 +9199,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.103"
+version = "0.3.109"
 dependencies = [
  "anyhow",
  "chrono",
@@ -9212,7 +9223,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.103"
+version = "0.3.109"
 dependencies = [
  "anyhow",
  "chrono",
@@ -9228,7 +9239,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-integrations"
-version = "0.3.103"
+version = "0.3.109"
 dependencies = [
  "anyhow",
  "image 0.25.9",
@@ -9243,7 +9254,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-server"
-version = "0.3.103"
+version = "0.3.109"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -9280,6 +9291,7 @@ dependencies = [
  "reqwest 0.12.12",
  "rust-stemmers",
  "oryn-accessibility",
+ "oryn-apple-intelligence",
  "oryn-audio",
  "oryn-core",
  "oryn-db",
@@ -9307,7 +9319,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vision"
-version = "0.3.103"
+version = "0.3.109"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -9327,6 +9339,7 @@ dependencies = [
  "reqwest 0.12.12",
  "rusty-tesseract",
  "sck-rs",
+ "oryn-accessibility",
  "oryn-core",
  "oryn-db",
  "oryn-integrations",

@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.0.310"
+version = "2.0.315"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -108,8 +108,9 @@ md5 = "0.7"
 oryn-core = { path = "../../../crates/oryn-core", features = ["cloud-sync"] }
 
 # Embedded oryn server
-oryn-server = { path = "../../../crates/oryn-server", default-features = false, features = ["ui-events"] }
-oryn-vision = { path = "../../../crates/oryn-vision" }
+oryn-server = { path = "../../../crates/oryn-server", default-features = false, features = ["ui-events", "adaptive-fps"] }
+oryn-vision = { path = "../../../crates/oryn-vision", features = ["adaptive-fps"] }
+oryn-accessibility = { path = "../../../crates/oryn-accessibility" }
 oryn-audio = { path = "../../../crates/oryn-audio" }
 oryn-db = { path = "../../../crates/oryn-db" }
 
@@ -173,6 +174,9 @@ custom-protocol = ["tauri/custom-protocol"]
 # Set by GitHub Actions release workflow - enables auto-updates
 # Source builds without this flag will show "auto-updates unavailable"
 official-build = []
+
+# On-device AI via Apple Foundation Models (macOS 26+ / Xcode 26+ only)
+apple-intelligence = ["oryn-server/apple-intelligence"]
 
 
 [package.metadata.cargo-machete]

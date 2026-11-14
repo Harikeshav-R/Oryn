@@ -185,11 +185,39 @@ pub fn update_show_oryn_shortcut(
         return Ok(());
     }
 
-    // Register the new shortcut
+    // Register the new shortcut with toggle logic (show if hidden, hide if visible)
     if let Err(e) = app_handle.global_shortcut().on_shortcut(
         show_window_shortcut,
         move |app_handle, _event, _shortcut| {
-            show_main_window(app_handle, true);
+            #[cfg(target_os = "macos")]
+            {
+                use crate::window_api::main_label_for_mode;
+                use crate::store::SettingsStore;
+                let mode = SettingsStore::get(app_handle)
+                    .unwrap_or_default()
+                    .unwrap_or_default()
+                    .overlay_mode;
+                let label = main_label_for_mode(&mode);
+                if let Some(window) = app_handle.get_webview_window(label) {
+                    match window.is_visible() {
+                        Ok(true) => hide_main_window(app_handle),
+                        _ => show_main_window(app_handle, true),
+                    }
+                } else {
+                    show_main_window(app_handle, true);
+                }
+            }
+            #[cfg(not(target_os = "macos"))]
+            {
+                if let Some(window) = app_handle.get_webview_window("main") {
+                    match window.is_visible() {
+                        Ok(true) => hide_main_window(app_handle),
+                        _ => show_main_window(app_handle, true),
+                    }
+                } else {
+                    show_main_window(app_handle, true);
+                }
+            }
         },
     ) {
         info!("failed to register shortcut: {}", e);
@@ -885,6 +913,47 @@ fn unregister_arrow_shortcuts(app_handle: &tauri::AppHandle) -> Result<(), Strin
     let _ = gs.unregister(Shortcut::new(None, Code::ArrowRight));
     let _ = gs.unregister(Shortcut::new(Some(Modifiers::ALT), Code::ArrowLeft));
     let _ = gs.unregister(Shortcut::new(Some(Modifiers::ALT), Code::ArrowRight));
+    Ok(())
+}
+
+/// Get the version of the backed-up app (if any), so the UI can show a rollback button
+#[tauri::command]
+#[specta::specta]
+pub fn get_rollback_version() -> Option<String> {
+    crate::updates::rollback_version()
+}
+
+/// Back up the current app bundle (called from frontend before JS-driven updates)
+#[tauri::command]
+#[specta::specta]
+pub fn backup_current_app() {
+    crate::updates::backup_current_app_cmd();
+}
+
+/// Roll back to the previous version. Spawns a helper script, then the app must quit.
+#[tauri::command]
+#[specta::specta]
+pub async fn rollback_to_previous_version(
+    app_handle: tauri::AppHandle,
+) -> Result<(), String> {
+    use crate::RecordingState;
+    info!("rollback_to_previous_version: starting rollback");
+
+    // Stop recording first
+    if let Err(e) = crate::stop_oryn(
+        app_handle.state::<RecordingState>(),
+        app_handle.clone(),
+    ).await {
+        error!("rollback: failed to stop recording: {}", e);
+        // Continue anyway — the rollback script will kill us
+    }
+
+    // Perform the rollback (spawns helper script)
+    crate::updates::perform_rollback()?;
+
+    // Quit the app so the helper script can replace the bundle
+    info!("rollback: quitting app for replacement");
+    app_handle.exit(0);
     Ok(())
 }
 
