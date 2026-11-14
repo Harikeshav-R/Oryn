@@ -1,256 +1,268 @@
-# oryn testing guide
+# oryn regression testing checklist
 
-## overview
+> **purpose**: prevent regressions. every PR touching window management, activation policy, tray, dock, monitors, or audio MUST be tested against the relevant sections below before merge.
 
-this document outlines the manual testing procedure for oryn. it's designed to verify core functionality across supported platforms and identify potential issues before release.
+## critical edge cases (sorted by regression frequency)
 
-## test environment setup
+### 1. window overlay & fullscreen spaces (macOS)
 
-### prerequisites
-- fresh computer or vm with:
-  - macos 14.0+ (apple silicon preferred) or windows 11+ (x86_64) or linux (ubuntu 22.04+)
-  - minimum 8gb ram (16gb recommended)
-  - minimum 30gb free disk space
-- stable internet connection (minimum 10mbps)
-- api access:
-  - openai api key, or
-  - anthropic api key, or
-  - ollama running locally
-- hardware:
-  - screen device
-  - input audio device (microphone)
-  - output audio device (speakers)
-- reference materials:
-  - a youtube video with clear speech
-  - a text document with searchable content
-  - a browser with multiple tabs open
+these break CONSTANTLY. any change to `window_api.rs`, `main.rs` shortcuts, activation policy, or NSPanel code must test ALL of these.
 
-### preparation
-- record your screen during testing for documentation
-- close resource-intensive applications
-- ensure sufficient battery/power
-- back up any important data
+commits that broke this area: `0752ea59`, `d89c5f14`, `4a64fd1a`, `fa591d6e`, `8706ae73`, `6d44af13`, `b6ff1bf7`, `09a18070`
 
-## test procedure
+- [ ] **overlay shortcut on fullscreen space** — press shortcut while a fullscreen app (e.g., Chrome fullscreen) is active. overlay MUST appear on top.
+- [ ] **chat shortcut on fullscreen space** — press chat shortcut while on a fullscreen space. chat panel MUST appear on top. ⚠️ CURRENTLY BROKEN (Accessory mode removed in `0752ea59`)
+- [ ] **chat shortcut on normal desktop** — chat appears, receives keyboard focus, can type immediately.
+- [ ] **overlay toggle on/off** — press shortcut twice. first shows, second hides. no "ghost" window left behind.
+- [ ] **chat toggle on/off** — press chat shortcut twice. first shows, second closes.
+- [ ] **overlay does NOT follow space swipe** — show overlay, then three-finger swipe to another space. overlay should NOT follow you (no blink-and-disappear). was broken by `MoveToActiveSpace` staying set.
+- [ ] **no blink on show** — overlay appears instantly, no flash of white/transparent then reappear. was broken multiple times (`3097872b`, `8706ae73`, `09a18070`).
+- [ ] **no blink on hide** — overlay disappears instantly. no momentary reappear after hiding.
+- [ ] **overlay on second monitor** — with 2 monitors, show overlay. it appears on the monitor where the mouse cursor is.
+- [ ] **window mode vs fullscreen mode** — switch overlay mode in settings. shortcut still works in both modes. no crash.
+- [ ] **switch modes while overlay is visible** — change from fullscreen to window mode in settings while overlay is showing. should not crash (`b4eb2ab4`).
+- [ ] **keyboard focus in overlay** — show overlay, start typing. text input works immediately without clicking (`d74d0665`, `5a50aaad`).
+- [ ] **keyboard focus in chat** — show chat, start typing. text input works immediately.
+- [ ] **escape closes overlay** — press Escape while overlay is visible. it hides.
+- [ ] **no space jump on show** — showing the overlay should NOT cause a space transition animation (`6d44af13`, `d74d0665`).
+- [ ] **no space jump on hide** — hiding the overlay should NOT switch you to a different space.
+- [ ] **screen recording visibility setting** — toggle "show in screen recording" in settings. overlay should appear/disappear from screen recordings accordingly (`206107ba`).
+- [ ] **search panel focus** — open search, keyboard focus is in search input immediately (`2315a39c`, `1f2681e3`).
+- [ ] **ghost clicks after hide** — hide overlay via `order_out`. clicking where overlay was should NOT trigger overlay buttons (`32e1a962`).
+- [ ] **pinch-to-zoom works** — pinch gesture on trackpad zooms timeline without needing to click first (`d99444a7`, `523a629e`).
 
-### 1. installation & startup
+### 2. dock icon & tray icon (macOS)
 
-#### fresh installation
-- download latest oryn or build from source
-- verify file hash (if available)
-- install the application
-  - macos: drag to applications folder
-  - windows: follow installer steps
-  - linux: follow distribution-specific instructions
-- launch the application
-- verify splash screen appears correctly
-- monitor system resource usage during installation
+commits that broke this area: `0752ea59`, `7562ec62`, `2a2bd9b5`, `f2f7f770`, `5cb100ea`
 
-#### permissions
-- verify permission requests appear correctly
-  - macos: screen recording, microphone, accessibility
-  - windows: screen recording, microphone
-  - linux: screen recording, microphone
-- grant all permissions
-- verify permissions are remembered on restart
+- [ ] **dock icon visible on launch** — app icon appears in dock immediately on startup.
+- [ ] **tray icon visible on launch** — tray icon appears in menu bar on startup.
+- [ ] **dock icon persists after overlay show/hide** — show and hide overlay 5 times. dock icon must remain visible every time. was broken by Accessory mode switches.
+- [ ] **tray icon persists after overlay show/hide** — same test. tray icon must remain visible.
+- [ ] **dock right-click menu works** — right-click dock icon. "Show oryn", "Settings", "Check for updates" all work (`d794176a`).
+- [ ] **tray menu items don't fire twice** — click any tray menu item. action happens once, not twice (`9e151265`).
+- [ ] **tray health indicator** — tray icon shows green (healthy) or yellow/red (issues) based on recording status.
+- [ ] **tray on notched MacBook** — on 14"/16" MacBook Pro, tray icon is visible (not hidden behind notch). if hidden, user can Cmd+drag to reposition.
+- [ ] **activation policy never changes** — after ANY user interaction, dock icon should remain visible. no Accessory mode switches. verify with: `ps aux | grep oryn`.
+- [ ] **no autosave_name crash** — removed in `2a2bd9b5`. objc2→objc pointer cast was causing `panic_cannot_unwind`.
+- [ ] **no recreate_tray** — recreating tray pushes icon LEFT (behind notch). must only create once (`f2f7f770`).
 
-#### onboarding
-- verify onboarding flow displays correctly
-- test both "skip" and "complete" paths
-- verify settings from onboarding are properly saved
+### 3. monitor plug/unplug
 
-### 2. core functionality
+commits: `28e5c247`
 
-#### recording status
-- navigate to status page
-- ensure dev mode is off
-- verify initial recording status
-- click stop then start
-- status should turn green within 60 seconds
-- verify disk usage increases as expected
-- check accurate timestamps on recordings
+- [ ] **unplug external monitor while recording** — recording continues on remaining monitor(s). no crash. log shows "Monitor X disconnected".
+- [ ] **plug in external monitor while recording** — new monitor is detected within 5 seconds. recording starts on it. log shows "Monitor X reconnected".
+- [ ] **unplug and replug same monitor** — recording resumes. same monitor ID reused. no duplicate recording tasks.
+- [ ] **unplug all external monitors (laptop only)** — built-in display continues recording. no crash.
+- [ ] **plug monitor with different resolution** — recording starts at correct resolution. OCR works on new monitor.
+- [ ] **"use all monitors" setting** — with this ON, all monitors auto-detected. no manual configuration needed.
+- [ ] **specific monitor IDs setting** — with specific IDs configured, only those monitors are recorded. unplugging a non-configured monitor has no effect.
+- [ ] **resolution change (e.g., clamshell mode)** — closing MacBook lid with external monitor. recording continues on external.
+- [ ] **queue stats after unplug** — check logs. no queue stats for disconnected monitor after disconnect.
 
-#### screen capture
-- verify all monitors are captured
-- test resolution changes
-- test with different display arrangements
-- verify handling of multi-dpi setups
-- check capture of:
-  - standard applications
-  - browser content
-  - media playback
-  - system ui elements
+### 4. audio device handling
 
-#### audio capture
-- verify microphone input is recorded
-- verify system audio output is recorded
-- test with multiple audio devices
-- verify volume levels are appropriate
-- check audio device switching behavior
+- [ ] **default audio device** — with "follow system default", recording uses whatever macOS says is default.
+- [ ] **plug in USB headset** — if set to follow defaults and macOS switches to headset, recording follows.
+- [ ] **unplug USB headset** — recording falls back to built-in mic/speakers. no crash. no 30s timeout errors.
+- [ ] **bluetooth device connect/disconnect** — AirPods connect mid-recording. audio continues without gap.
+- [ ] **no audio device available** — unplug all audio. app continues (vision still works). log shows warning, not crash.
+- [ ] **audio stream timeout recovery** — if audio stream times out (30s no data), it should reconnect automatically.
+- [ ] **multiple audio devices simultaneously** — input (mic) + output (speakers) both recording. both show in device list.
+- [ ] **disable audio setting** — toggling "disable audio" stops all audio recording. re-enabling restarts it.
+- [ ] **Metal GPU for whisper** — transcription uses GPU acceleration on macOS (`f882caef`). verify with Activity Monitor GPU tab.
 
-#### ocr functionality
-- open a document with clear text
-- verify text appears in search results
-- test with different fonts and sizes
-- verify handling of special characters
-- test with multiple languages (if supported)
+### 5. frame comparison & OCR pipeline
 
-### 3. ai integration
+commits: `6dd5d98e`, `831ad258`
 
-#### configuration
-- navigate to settings > ai settings
-- test each supported ai provider:
-  - openai (enter valid api key)
-  - anthropic (enter valid api key)
-  - ollama (verify connection to local instance)
-- verify invalid credentials are handled gracefully
-- save settings and verify persistence
+- [ ] **static screen = low CPU** — leave a static image on screen for 60s. CPU should drop below 5% (release build). hash early exit should kick in.
+- [ ] **active screen = OCR runs** — actively browse/type. OCR results appear in search within 5 seconds of screen change.
+- [ ] **identical frames skipped** — check logs for hash match frequency on idle monitors. should be >80% skip rate.
+- [ ] **ultrawide monitor (3440x1440+)** — OCR works correctly. no distortion in change detection. text at edges is captured.
+- [ ] **4K monitor** — OCR works. frame comparison doesn't timeout or spike CPU.
+- [ ] **high refresh rate (120Hz+)** — app respects its own FPS setting (0.5 default), not the display refresh rate.
+- [ ] **very fast content changes** — scroll quickly through a document. OCR captures content, no crashes from buffer overflows.
+- [ ] **corrupt pixel buffer** — sck-rs handles corrupt ScreenCaptureKit buffers gracefully (no SIGABRT). fixed in `831ad258`.
+- [ ] **window capture only on changed frames** — window enumeration (CGWindowList) should NOT run on skipped frames. verify by checking CPU on idle multi-monitor setup.
 
-#### search functionality
-- navigate to main page
-- enable search functionality
-- perform basic text search:
-  - search for text visible on screen
-  - search for text spoken in audio
-  - search with filters (time range, source)
-- verify results accuracy and relevance
-- check performance with large search corpus
+### 6. permissions (macOS)
 
-### 4. meeting transcription
+commits: `d9d43d31`, `620c89a5`
 
-#### audio sources
-- play test video (youtube lecture or presentation)
-  - open https://youtu.be/UF8uR6Z6KLc?t=117
-  - play for exactly 120 seconds
-- speak into microphone simultaneously
-- verify both sources are captured
+- [ ] **fresh install — all prompts appear** — screen recording, microphone, accessibility prompts all show on first launch.
+- [ ] **denied permission → opens System Settings** — if user previously denied mic permission, clicking "grant" opens System Settings > Privacy directly (`620c89a5`).
+- [ ] **permission revoked while running** — go to System Settings, revoke screen recording. app shows red permission banner within 10 seconds.
+- [ ] **permission banner is visible** — solid red `bg-destructive` banner at top of main window when any permission missing. not subtle (`9c0ba5d1`).
+- [ ] **permission recovery page** — navigating to /permission-recovery shows clear instructions.
+- [ ] **startup permission gate** — on first launch, permissions are requested before recording starts (`d9d43d31`).
+- [ ] **faster permission polling** — permission status checked every 5-10 seconds, not 30 (`d9d43d31`).
 
-#### transcription quality
-- navigate to the captured meeting
-- open transcript view
-- verify:
-  - speech recognition accuracy
-  - speaker differentiation (if supported)
-  - timestamps accuracy
-  - handling of overlapping speech
-  - punctuation and formatting
+### 7. Apple Intelligence (macOS 26+)
 
-#### summaries and insights
-- request meeting summary
-- verify summary captures key points
-- test highlight extraction (if available)
-- verify action item identification (if available)
-- test with meetings of different lengths
+commits: `d4abc619`, `4f4a8282`, `31f37407`, `2223af9a`, `b34a4abd`, `303958f9`
 
-### 5. performance & stability
+- [ ] **macOS 26: API works** — `POST /ai/chat/completions` returns valid response using on-device Foundation Model.
+- [ ] **macOS < 26: no crash** — app launches normally. FoundationModels.framework is weak-linked (`31f37407`). feature gracefully disabled.
+- [ ] **Intel Mac: no crash** — Apple Intelligence not available, but app doesn't crash at DYLD load time.
+- [ ] **JSON mode** — request with `response_format: { type: "json_object" }` returns valid JSON, no prose preamble (`2223af9a`).
+- [ ] **JSON fallback extraction** — if model prepends prose before JSON, the `{...}` is extracted correctly (`b34a4abd`).
+- [ ] **streaming (SSE)** — request with `stream: true` returns Server-Sent Events with incremental tokens (`4f4a8282`).
+- [ ] **tool calling** — request with `tools` array gets tool definitions injected into prompt, model responds with tool calls (`4f4a8282`).
+- [ ] **daily summary** — generates valid JSON summary from audio transcripts. no "JSON Parse error: Unexpected identifier 'Here'" (`303958f9`, `2223af9a`).
+- [ ] **daily summary audio-only** — summary uses only audio data (no vision), single AI call (`303958f9`).
 
-#### resource usage
-- monitor during extended operation (30+ minutes):
-  - cpu usage (should remain under 30% average)
-  - memory usage (should not continuously increase)
-  - disk space consumption (should be predictable)
-  - network usage (should be reasonable)
+### 8. app lifecycle & updates
 
-#### endurance testing
-- run application for 4+ hours
-- perform regular interactions
-- verify no degradation in performance
-- check for memory leaks (increasing ram usage)
-- verify disk management works correctly
+commits: `94531265`, `d794176a`, `9070639c`, `0378cab1`, `4a3313d3`
 
-#### recovery testing
-- simulate unexpected conditions:
-  - disconnect internet
-  - disconnect audio devices
-  - sleep/resume computer
-  - low disk space situation
-- verify graceful handling and recovery
+- [ ] **clean quit via tray** — right-click tray → Quit. all processes terminate. no orphaned ffmpeg/bun processes.
+- [ ] **clean quit via dock** — right-click dock → Quit. same as above.
+- [ ] **clean quit via Cmd+Q** — same verification.
+- [ ] **force quit recovery** — force quit app. relaunch. database is intact. recording resumes.
+- [ ] **sleep/wake** — close laptop lid, wait 10s, open. recording resumes within 5s. no crash (`9070639c`).
+- [ ] **restart app** — quit and relaunch. all settings preserved. recording starts automatically.
+- [ ] **auto-update** — when update available, UpdateBanner shows in main window. clicking it downloads and installs.
+- [ ] **update without tray** — user can update via dock menu "Check for updates" or Apple menu "Check for Updates..." (`d794176a`, `94531265`).
+- [ ] **update banner in main window** — when update available, banner appears at top of main window.
+- [ ] **source build update dialog** — source builds show "source build detected" dialog with link to pre-built version.
+- [ ] **port conflict on restart** — if old process is holding port 3030, new process kills it and starts cleanly (`0378cab1`, `4a3313d3`, `8c435a10`).
+- [ ] **no orphaned processes** — after quit, `ps aux | grep oryn` shows nothing. `lsof -i :3030` shows nothing.
+- [ ] **rollback** — user can rollback to previous version via tray menu (`c7fbc3ea`).
 
-### 6. exit & cleanup
+### 9. database & storage
 
-#### application exit
-- test normal exit procedure:
-  - right-click system tray icon
-  - select quit option
-- verify all processes terminate
-- verify no orphaned processes:
-  - oryn processes
-  - bun processes
-  - background services
+commits: `eea0c865`, `cc09de61`
 
-#### data management
-- verify recordings are stored in expected location
-- check database integrity
-- verify cleanup of temporary files
+- [ ] **slow DB insert warning** — check logs. "Slow DB batch insert" warnings should be <1s in normal operation. >3s indicates contention.
+- [ ] **concurrent DB access** — UI queries + recording inserts happening simultaneously. no "database is locked" errors.
+- [ ] **store race condition** — rapidly toggle settings while recording is active. no crash (`eea0c865`).
+- [ ] **event listener race condition** — Tauri event listener setup during rapid window creation. no crash (`cc09de61`).
+- [ ] **UTF-8 boundary panic** — search with special characters, non-ASCII text in OCR results. no panic on string slicing (`eea0c865`).
+- [ ] **low disk space** — with <1GB free, app should warn user. no crash from failed writes.
+- [ ] **large database (>10GB)** — search still returns results within 2 seconds. app doesn't freeze on startup.
 
-## platform-specific tests
+### 10. AI presets & settings
 
-### macos
-- verify sandboxing behavior
-- test with different security levels
-- verify notarization status
-- check application behavior during os updates
-- test with screen time / focus modes
+commits: `8a5f51dd`, `0b0d8090`
 
-### windows
-- verify startup behavior
-- test with different user account privilege levels
-- verify compatibility with windows defender
-- check behavior with multiple user accounts
-- test compatibility with windows update
+- [ ] **Ollama not running** — creating an Ollama preset shows free-text input fields (not stuck loading). user can type model name manually (`8a5f51dd`).
+- [ ] **custom provider preset** — user can add a custom API endpoint. model name is free-text input with optional autocomplete.
+- [ ] **settings survive restart** — change any setting, quit, relaunch. setting is preserved.
+- [ ] **overlay mode switch** — change from fullscreen to window mode. setting saves. next shortcut press uses new mode.
+- [ ] **FPS setting** — change capture FPS. recording interval changes accordingly.
+- [ ] **language/OCR engine setting** — change OCR language. new language used on next capture cycle.
+- [ ] **video quality setting** — low/balanced/high/max. affects FFmpeg encoding params (`21bddd0f`).
 
-### linux
-- verify wayland vs. x11 compatibility
-- test with different desktop environments
-- check file permissions and ownership
-- verify systemd service behavior (if applicable)
-- test with different audio systems (pulseaudio/pipewire)
+### 11. onboarding
 
-## reporting results
+commits: `87abb00d`, `9464fdc9`, `0f9e43aa`, `7ea15f32`
 
-### test results checklist
-- [ ] installation successful
-- [ ] permissions granted correctly
-- [ ] recording status works
-- [ ] screen capture functions correctly
-- [ ] audio capture functions correctly
-- [ ] ocr extracts text accurately
-- [ ] ai configuration successful
-- [ ] search and summary functional
-- [ ] meeting transcription accurate
-- [ ] performance within expected parameters
-- [ ] clean process exit
-- [ ] correct data management
+- [ ] **fresh install flow** — onboarding appears, permissions requested, user completes setup.
+- [ ] **auto-advance after engine starts** — status screen advances automatically after 15-20 seconds once engine is running (`87abb00d`, `9464fdc9`).
+- [ ] **skip onboarding** — user can skip and get to main app. settings use defaults.
+- [ ] **shortcut gate** — onboarding teaches the shortcut. user must press it to proceed (`0f9e43aa`).
+- [ ] **onboarding window size** — window is correctly sized, no overflow (`7ea15f32`).
+- [ ] **onboarding doesn't re-show** — after completing onboarding, restart app. main window shows, not onboarding.
 
-### documentation
-- share screen recording of test session
-- note specific versions of:
-  - oryn version
-  - operating system version
-  - hardware details
-  - ai provider used
+### 12. timeline & search
 
-### issue reporting
-report any failures or unexpected behavior to https://github.com/Harikeshav-R/Oryn/issues with:
-- detailed steps to reproduce
-- expected vs. actual behavior
-- system information
-- relevant logs 
-- screenshots or screen recordings
+commits: `f1255eac`, `25cbdc6b`, `2529367d`, `d9821624`
 
-## troubleshooting
+- [ ] **arrow key navigation** — left/right arrow keys navigate timeline frames (`f1255eac`).
+- [ ] **search results sorted by time** — search results appear in chronological order (`25cbdc6b`).
+- [ ] **no frame clearing during navigation** — navigating timeline doesn't cause frames to disappear and reload (`2529367d`).
+- [ ] **URL detection in frames** — URLs visible in screenshots are extracted and shown as clickable pills (`50ef52d1`, `aa992146`).
+- [ ] **app context popover** — clicking app icon in timeline shows context (time, windows, urls, audio) (`be3ecffb`).
+- [ ] **daily summary in timeline** — Apple Intelligence summary shows in timeline, compact when no summary (`d9821624`).
+- [ ] **window-focused refresh** — opening app via shortcut/tray refreshes timeline data immediately (`0b057046`).
 
-### common issues
-- **permission problems**: verify all permissions granted in system settings
-- **audio not captured**: check audio device selection and permissions
-- **high cpu usage**: disable unnecessary plugins, check for conflicts
-- **missing ocr**: verify language packs installed, check text visibility
-- **api connection failures**: verify internet connection and api key validity
-- **database errors**: check disk space, verify file permissions
+### 13. sync & cloud
 
-### log locations
-- macos: ~/.oryn
-- windows: %USERPROFILE%\.oryn
-- linux: ~/.oryn
+commits: `2f6b2af5`, `ea7f1f61`, `5cb100ea`
 
+- [ ] **auto-remember sync password** — user doesn't have to re-enter password each time (`5cb100ea`).
+- [ ] **auto-download from other devices** — after upload cycle, download new data from paired devices (`2f6b2af5`).
+- [ ] **auto-init doesn't loop** — sync initialization happens once, doesn't repeat endlessly (`ea7f1f61`).
 
+### 14. Windows-specific
+
+commits: `eea0c865`
+
+- [ ] **COM thread conflict** — audio and vision threads don't conflict on COM initialization (`eea0c865`).
+- [ ] **high-DPI display (150%, 200%)** — OCR captures at correct resolution.
+- [ ] **multiple monitors** — all detected and recorded.
+- [ ] **Windows Defender** — app not blocked by default security.
+
+### 15. CI / release
+
+commits: `8f334c0a`, `fda40d2c`
+
+- [ ] **macOS 26 runner** — release builds on self-hosted macOS 26 runner with Apple Intelligence (`fda40d2c`).
+- [ ] **updater artifacts** — release includes `.tar.gz` + `.sig` for macOS, `.nsis.zip` + `.sig` for Windows.
+- [ ] **prod config used** — CI copies `tauri.prod.conf.json` to `tauri.conf.json` before building. identifier is `oryn.app` not `oryn.app.dev`.
+- [ ] **draft then publish** — `workflow_dispatch` creates draft. manual publish or `release-app-publish` commit publishes.
+
+## how to run
+
+### before every release
+1. run sections 1-4 completely (90% of regressions)
+2. spot-check sections 5-10
+3. if Apple Intelligence code changed, run section 7
+
+### before merging window/tray/dock changes
+run section 1 and 2 completely. these are the most fragile.
+
+### before merging vision/OCR changes
+run section 3 and 5 completely.
+
+### before merging audio changes
+run section 4 completely.
+
+### before merging AI/Apple Intelligence changes
+run section 7 and 10.
+
+## known limitations (not bugs)
+
+- tray icon on notched MacBooks can end up behind the notch if menu bar is crowded. Cmd+drag to reposition. dock menu is the fallback.
+- macOS only shows permission prompts once (NotDetermined → Denied is permanent). must use System Settings to re-grant.
+- debug builds use ~3-5x more CPU than release builds for vision pipeline.
+- first frame after app launch always triggers OCR (intentional — no previous frame to compare against).
+- chat panel can't appear on fullscreen spaces when created for the first time (needs Accessory mode or pre-creation at startup).
+
+## log locations
+
+```
+macOS:   ~/.oryn/oryn-app.YYYY-MM-DD.log
+Windows: %USERPROFILE%\.oryn\oryn-app.YYYY-MM-DD.log
+Linux:   ~/.oryn/oryn-app.YYYY-MM-DD.log
+```
+
+### what to grep for
+
+```bash
+# crashes/errors
+grep -E "panic|SIGABRT|ERROR|error" ~/.oryn/oryn-app.*.log
+
+# monitor events
+grep -E "Monitor.*disconnect|Monitor.*reconnect|Starting vision" ~/.oryn/oryn-app.*.log
+
+# frame skip rate (debug level only)
+grep "Hash match" ~/.oryn/oryn-app.*.log
+
+# queue health
+grep "Queue stats" ~/.oryn/oryn-app.*.log
+
+# DB contention
+grep "Slow DB" ~/.oryn/oryn-app.*.log
+
+# audio issues
+grep -E "audio.*timeout|audio.*error|device.*disconnect" ~/.oryn/oryn-app.*.log
+
+# window/overlay issues
+grep -E "show_existing|panel.*level|Accessory|activation_policy" ~/.oryn/oryn-app.*.log
+
+# Apple Intelligence
+grep -E "FoundationModels|apple.intelligence|fm_generate" ~/.oryn/oryn-app.*.log
+```

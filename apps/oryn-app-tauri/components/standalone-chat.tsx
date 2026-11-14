@@ -372,7 +372,7 @@ function MessageContent({ message }: { message: Message }) {
 }
 
 export function StandaloneChat() {
-  const { settings, updateSettings, isSettingsLoaded } = useSettings();
+  const { settings, updateSettings, isSettingsLoaded, reloadStore } = useSettings();
   const { isMac } = usePlatform();
   const { items: appItems } = useSqlAutocomplete("app");
 
@@ -431,15 +431,24 @@ export function StandaloneChat() {
   // Always start with a fresh conversation — history is accessible via the History button
   // (No auto-load of last active conversation)
 
-  // Save conversation to settings
+  // Save conversation to settings.
+  // IMPORTANT: reads fresh from the store (not React state) to avoid
+  // race conditions where the main window overwrites chatHistory with
+  // stale data. See: multi-window store concurrency issue.
   const saveConversation = async (msgs: Message[]) => {
-    if (!settings.chatHistory?.historyEnabled) return;
     if (msgs.length === 0) return;
 
-    const history = settings.chatHistory || { conversations: [], activeConversationId: null, historyEnabled: true };
+    // Read fresh settings from store to get latest conversations
+    const { getStore } = await import("@/lib/hooks/use-settings");
+    const store = await getStore();
+    const freshSettings = await store.get<any>("settings");
+    const history = freshSettings?.chatHistory || { conversations: [], activeConversationId: null, historyEnabled: true };
+
+    if (!history.historyEnabled) return;
+
     const convId = conversationId || crypto.randomUUID();
 
-    const existingIndex = history.conversations.findIndex(c => c.id === convId);
+    const existingIndex = history.conversations.findIndex((c: any) => c.id === convId);
     const firstUserMsg = msgs.find(m => m.role === "user");
     const title = firstUserMsg?.content.slice(0, 50) || "New Chat";
 
@@ -463,13 +472,17 @@ export function StandaloneChat() {
       newConversations = [conversation, ...newConversations].slice(0, 50);
     }
 
-    await updateSettings({
+    // Write only chatHistory — read-modify-write with fresh data
+    const currentFull = freshSettings || {};
+    await store.set("settings", {
+      ...currentFull,
       chatHistory: {
         ...history,
         conversations: newConversations,
         activeConversationId: convId,
       }
     });
+    await store.save();
 
     if (!conversationId) {
       setConversationId(convId);
@@ -478,19 +491,25 @@ export function StandaloneChat() {
 
   // Delete a conversation
   const deleteConversation = async (convId: string) => {
-    const history = settings.chatHistory;
+    // Read fresh from store (same pattern as saveConversation)
+    const { getStore } = await import("@/lib/hooks/use-settings");
+    const store = await getStore();
+    const freshSettings = await store.get<any>("settings");
+    const history = freshSettings?.chatHistory;
     if (!history) return;
 
-    const newConversations = history.conversations.filter(c => c.id !== convId);
+    const newConversations = history.conversations.filter((c: any) => c.id !== convId);
     const newActiveId = history.activeConversationId === convId ? null : history.activeConversationId;
 
-    await updateSettings({
+    await store.set("settings", {
+      ...freshSettings,
       chatHistory: {
         ...history,
         conversations: newConversations,
         activeConversationId: newActiveId,
       }
     });
+    await store.save();
 
     if (conversationId === convId) {
       setMessages([]);
@@ -522,13 +541,24 @@ export function StandaloneChat() {
     setConversationId(conv.id);
     setShowHistory(false);
 
-    if (settings.chatHistory) {
-      updateSettings({
-        chatHistory: {
-          ...settings.chatHistory,
-          activeConversationId: conv.id,
-        }
-      });
+    // Update activeConversationId directly in the store (read fresh to avoid
+    // overwriting conversations with stale React state)
+    try {
+      const { getStore } = await import("@/lib/hooks/use-settings");
+      const store = await getStore();
+      const freshSettings = await store.get<any>("settings");
+      if (freshSettings?.chatHistory) {
+        await store.set("settings", {
+          ...freshSettings,
+          chatHistory: {
+            ...freshSettings.chatHistory,
+            activeConversationId: conv.id,
+          }
+        });
+        await store.save();
+      }
+    } catch (e) {
+      console.warn("Failed to update active conversation:", e);
     }
   };
 
@@ -1589,34 +1619,39 @@ export function StandaloneChat() {
         { signal: abortControllerRef.current.signal }
       );
 
-      for await (const chunk of stream) {
-        const delta = chunk.choices[0]?.delta;
+      try {
+        for await (const chunk of stream) {
+          const delta = chunk.choices[0]?.delta;
 
-        if (delta?.content) {
-          accumulatedText += delta.content;
-          setMessages((prev) =>
-            prev.map((m) =>
-              m.id === assistantMessageId
-                ? { ...m, content: accumulatedText }
-                : m
-            )
-          );
-        }
+          if (delta?.content) {
+            accumulatedText += delta.content;
+            setMessages((prev) =>
+              prev.map((m) =>
+                m.id === assistantMessageId
+                  ? { ...m, content: accumulatedText }
+                  : m
+              )
+            );
+          }
 
-        if (delta?.tool_calls) {
-          for (const toolCall of delta.tool_calls) {
-            const index = toolCall.index;
-            if (!toolCalls[index]) {
-              toolCalls[index] = {
-                id: toolCall.id || "",
-                function: { name: "", arguments: "" },
-              };
+          if (delta?.tool_calls) {
+            for (const toolCall of delta.tool_calls) {
+              const index = toolCall.index;
+              if (!toolCalls[index]) {
+                toolCalls[index] = {
+                  id: toolCall.id || "",
+                  function: { name: "", arguments: "" },
+                };
+              }
+              if (toolCall.id) toolCalls[index].id = toolCall.id;
+              if (toolCall.function?.name) toolCalls[index].function.name = toolCall.function.name;
+              if (toolCall.function?.arguments) toolCalls[index].function.arguments += toolCall.function.arguments;
             }
-            if (toolCall.id) toolCalls[index].id = toolCall.id;
-            if (toolCall.function?.name) toolCalls[index].function.name = toolCall.function.name;
-            if (toolCall.function?.arguments) toolCalls[index].function.arguments += toolCall.function.arguments;
           }
         }
+      } catch (e: any) {
+        if (e?.name === "AbortError") return;
+        throw e;
       }
 
       if (toolCalls.length > 0) {
@@ -1684,18 +1719,23 @@ export function StandaloneChat() {
           { signal: abortControllerRef.current?.signal }
         );
 
-        for await (const chunk of continueStream) {
-          const content = chunk.choices[0]?.delta?.content;
-          if (content) {
-            accumulatedText += content;
-            setMessages((prev) =>
-              prev.map((m) =>
-                m.id === assistantMessageId
-                  ? { ...m, content: accumulatedText }
-                  : m
-              )
-            );
+        try {
+          for await (const chunk of continueStream) {
+            const content = chunk.choices[0]?.delta?.content;
+            if (content) {
+              accumulatedText += content;
+              setMessages((prev) =>
+                prev.map((m) =>
+                  m.id === assistantMessageId
+                    ? { ...m, content: accumulatedText }
+                    : m
+                )
+              );
+            }
           }
+        } catch (e: any) {
+          if (e?.name === "AbortError") return;
+          throw e;
         }
       }
 
@@ -1829,8 +1869,12 @@ export function StandaloneChat() {
         <Button
           variant={showHistory ? "secondary" : "ghost"}
           size="sm"
-          onClick={(e) => {
+          onClick={async (e) => {
             e.stopPropagation();
+            if (!showHistory) {
+              // Refresh settings from store to ensure we have latest conversations
+              await reloadStore();
+            }
             setShowHistory(!showHistory);
           }}
           className="h-7 px-2 gap-1 text-xs"
@@ -1846,7 +1890,7 @@ export function StandaloneChat() {
             e.stopPropagation();
             startNewConversation();
           }}
-          className="h-7 px-3 gap-1.5 text-xs bg-foreground text-background hover:bg-foreground/90"
+          className="h-7 px-3 gap-1.5 text-xs bg-foreground text-background hover:bg-background hover:text-foreground transition-colors duration-150"
           title="New chat"
         >
           <Plus size={14} />
@@ -1979,7 +2023,7 @@ export function StandaloneChat() {
               <Button
                 variant="default"
                 onClick={() => openUrl("https://oryn.app/login")}
-                className="gap-2 font-medium bg-foreground text-background hover:bg-foreground/90"
+                className="gap-2 font-medium bg-foreground text-background hover:bg-background hover:text-foreground transition-colors duration-150"
               >
                 <ExternalLink className="h-4 w-4" />
                 Login
@@ -2059,7 +2103,7 @@ export function StandaloneChat() {
                   message.content.includes("requires an upgrade")) && (
                   <button
                     onClick={() => setShowUpgradeDialog(true)}
-                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:opacity-90 transition-opacity"
+                    className="mt-3 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-foreground text-background text-sm font-medium hover:bg-background hover:text-foreground transition-colors duration-150"
                   >
                     <Zap className="h-4 w-4" />
                     upgrade now
@@ -2357,7 +2401,7 @@ export function StandaloneChat() {
                 "shrink-0 transition-all duration-200",
                 isStreaming
                   ? "bg-destructive hover:bg-destructive/90"
-                  : "bg-foreground hover:bg-foreground/90 text-background"
+                  : "bg-foreground text-background hover:bg-background hover:text-foreground"
               )}
             >
               {isStreaming ? (

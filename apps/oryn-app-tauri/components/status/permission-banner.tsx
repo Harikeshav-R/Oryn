@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { AlertTriangle, X } from "lucide-react";
+import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { commands } from "@/lib/utils/tauri";
 import { usePlatform } from "@/lib/hooks/use-platform";
@@ -10,6 +10,7 @@ import { listen } from "@tauri-apps/api/event";
 interface PermissionState {
   screenOk: boolean;
   micOk: boolean;
+  accessibilityOk: boolean;
 }
 
 /**
@@ -18,7 +19,7 @@ interface PermissionState {
  */
 export function PermissionBanner() {
   const [permissions, setPermissions] = useState<PermissionState | null>(null);
-  const [dismissed, setDismissed] = useState(false);
+
   const { isMac } = usePlatform();
 
   const checkPermissions = useCallback(async () => {
@@ -27,11 +28,9 @@ export function PermissionBanner() {
       const perms = await commands.doPermissionsCheck(false);
       const screenOk = perms.screenRecording === "granted" || perms.screenRecording === "notNeeded";
       const micOk = perms.microphone === "granted" || perms.microphone === "notNeeded";
-      setPermissions({ screenOk, micOk });
-      // Auto-undismiss when permissions change (user might have fixed one but not both)
-      if (!screenOk || !micOk) {
-        setDismissed(false);
-      }
+      const accessibilityOk = perms.accessibility === "granted" || perms.accessibility === "notNeeded";
+      setPermissions({ screenOk, micOk, accessibilityOk });
+
     } catch {
       // ignore errors
     }
@@ -47,7 +46,6 @@ export function PermissionBanner() {
   // Also listen for permission-lost events for instant response
   useEffect(() => {
     const unlisten = listen("permission-lost", () => {
-      setDismissed(false);
       checkPermissions();
     });
     return () => { unlisten.then(fn => fn()); };
@@ -57,14 +55,14 @@ export function PermissionBanner() {
   if (!isMac || !permissions) return null;
 
   // Don't render if all permissions are granted
-  if (permissions.screenOk && permissions.micOk) return null;
+  if (permissions.screenOk && permissions.micOk && permissions.accessibilityOk) return null;
 
-  // Allow temporary dismiss (5 minutes), then show again
-  if (dismissed) return null;
+
 
   const missingPerms: string[] = [];
   if (!permissions.screenOk) missingPerms.push("screen recording");
   if (!permissions.micOk) missingPerms.push("microphone");
+  if (!permissions.accessibilityOk) missingPerms.push("accessibility");
 
   return (
     <div className="w-full bg-destructive border-b-2 border-destructive px-4 py-3 flex items-center justify-between gap-3 z-50">
@@ -85,24 +83,23 @@ export function PermissionBanner() {
           size="sm"
           className="h-8 px-4 text-sm font-medium"
           onClick={async () => {
+            // Open System Settings directly for the first missing permission.
+            // macOS can't programmatically grant permissions — user must toggle in Settings.
             try {
-              await commands.showWindow("PermissionRecovery");
+              if (!permissions.screenOk) await commands.openPermissionSettings("screenRecording");
+              else if (!permissions.micOk) await commands.openPermissionSettings("microphone");
+              else if (!permissions.accessibilityOk) await commands.openPermissionSettings("accessibility");
             } catch {
-              // fallback: try requesting directly
+              // fallback
               if (!permissions.screenOk) await commands.requestPermission("screenRecording");
               else if (!permissions.micOk) await commands.requestPermission("microphone");
+              else if (!permissions.accessibilityOk) await commands.requestPermission("accessibility");
             }
           }}
         >
           fix permissions
         </Button>
-        <button
-          onClick={() => setDismissed(true)}
-          className="p-1 rounded hover:bg-destructive-foreground/10 transition-colors"
-          title="Dismiss for now (will reappear)"
-        >
-          <X className="h-4 w-4 text-destructive-foreground/60" />
-        </button>
+
       </div>
     </div>
   );
