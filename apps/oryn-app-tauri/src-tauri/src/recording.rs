@@ -132,12 +132,11 @@ pub async fn spawn_oryn(
     let port = store.port;
     let health_url = format!("http://localhost:{}/health", port);
 
-    // Stop existing server if any, and decide whether to check for orphans
-    let need_orphan_check;
+    // Check if we already own a running server
     {
         let mut handle_guard = state.0.lock().await;
         if handle_guard.is_some() {
-            // We own this server — check if it's healthy before restarting
+            // We have a handle — check if it's still healthy
             match reqwest::Client::new()
                 .get(&health_url)
                 .timeout(std::time::Duration::from_secs(2))
@@ -157,32 +156,31 @@ pub async fn spawn_oryn(
                 handle.shutdown();
                 tokio::time::sleep(tokio::time::Duration::from_millis(500)).await;
             }
-            need_orphan_check = false;
-        } else {
-            // No handle — cold start. Check if an orphaned process holds the port.
-            match reqwest::Client::new()
-                .get(&health_url)
-                .timeout(std::time::Duration::from_secs(2))
-                .send()
-                .await
-            {
-                Ok(resp) if resp.status().is_success() => {
-                    // Orphan is healthy — reuse it
-                    info!("Oryn server already running and healthy on port {} (no handle, reusing)", port);
-                    return Ok(());
-                }
-                _ => {
-                    // Port may be held by an unhealthy orphan
-                    need_orphan_check = true;
-                }
-            }
         }
     }
 
-    // Kill any orphaned process holding our port (crash leftover, CLI run, etc.)
-    // Only needed on cold start — during intentional restart we already shut down above.
-    if need_orphan_check {
-        kill_process_on_port(port).await;
+    // No handle — either cold start, or stop_oryn() already cleared it.
+    // Kill orphaned processes (but never our own PID).
+    kill_process_on_port(port).await;
+
+    // Wait for port to be fully released (our own server threads may still be
+    // shutting down after handle.shutdown() or stop_oryn()).
+    // The embedded server will fail to bind if the port is still occupied,
+    // so this is critical for restart reliability.
+    for i in 0..20 {
+        match tokio::net::TcpListener::bind(format!("0.0.0.0:{}", port)).await {
+            Ok(_) => {
+                debug!("Port {} is free after {}ms", port, i * 250);
+                break;
+            }
+            Err(_) => {
+                if i == 19 {
+                    warn!("Port {} still in use after 5s, will attempt start anyway", port);
+                } else {
+                    tokio::time::sleep(tokio::time::Duration::from_millis(250)).await;
+                }
+            }
+        }
     }
 
     // Check permissions before starting
@@ -289,6 +287,8 @@ pub async fn spawn_oryn(
 /// from previous crashes, CLI runs, etc. Safe because we already verified the port
 /// is NOT serving a healthy oryn (that case returns early above).
 async fn kill_process_on_port(port: u16) {
+    let my_pid = std::process::id().to_string();
+
     #[cfg(unix)]
     {
         // lsof -ti:PORT gives PIDs of processes using that port
@@ -299,13 +299,18 @@ async fn kill_process_on_port(port: u16) {
         {
             Ok(output) if output.status.success() => {
                 let pids = String::from_utf8_lossy(&output.stdout);
-                let pids: Vec<&str> = pids.trim().split('\n').filter(|s| !s.is_empty()).collect();
+                let pids: Vec<&str> = pids
+                    .trim()
+                    .split('\n')
+                    .filter(|s| !s.is_empty() && *s != my_pid)
+                    .collect();
                 if pids.is_empty() {
+                    debug!("No orphaned processes on port {} (only our own PID)", port);
                     return;
                 }
                 warn!(
-                    "Found {} process(es) on port {}: {:?}. Killing to free port.",
-                    pids.len(), port, pids
+                    "Found {} orphaned process(es) on port {}: {:?}. Killing to free port (our pid: {}).",
+                    pids.len(), port, pids, my_pid
                 );
                 for pid in &pids {
                     let _ = tokio::process::Command::new("kill")
@@ -325,6 +330,7 @@ async fn kill_process_on_port(port: u16) {
 
     #[cfg(windows)]
     {
+        let my_pid_num: u32 = std::process::id();
         // netstat -ano | findstr :PORT
         match tokio::process::Command::new("cmd")
             .args(["/C", &format!("netstat -ano | findstr :{}", port)])
@@ -338,18 +344,19 @@ async fn kill_process_on_port(port: u16) {
                     // Lines look like: TCP 0.0.0.0:3030 ... LISTENING 12345
                     if let Some(pid) = line.split_whitespace().last() {
                         if let Ok(pid_num) = pid.parse::<u32>() {
-                            if pid_num > 0 {
+                            if pid_num > 0 && pid_num != my_pid_num {
                                 pids.insert(pid_num);
                             }
                         }
                     }
                 }
                 if pids.is_empty() {
+                    debug!("No orphaned processes on port {} (only our own PID)", port);
                     return;
                 }
                 warn!(
-                    "Found {} process(es) on port {}: {:?}. Killing to free port.",
-                    pids.len(), port, pids
+                    "Found {} orphaned process(es) on port {}: {:?}. Killing to free port (our pid: {}).",
+                    pids.len(), port, pids, my_pid_num
                 );
                 for pid in &pids {
                     let _ = tokio::process::Command::new("taskkill")

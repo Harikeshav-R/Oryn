@@ -8,12 +8,176 @@ import { format, isToday, isYesterday } from "date-fns";
 import { cn } from "@/lib/utils";
 import { commands } from "@/lib/utils/tauri";
 import { emit } from "@tauri-apps/api/event";
-import { getCurrentWindow } from "@tauri-apps/api/window";
+
 
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
   onNavigateToTimestamp: (timestamp: string) => void;
+}
+
+// stopwords to filter out from suggestions
+const STOP_WORDS = new Set([
+  "the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for",
+  "of", "with", "by", "from", "is", "it", "this", "that", "was", "are",
+  "be", "has", "had", "have", "not", "no", "do", "does", "did", "will",
+  "can", "could", "would", "should", "may", "might", "shall", "if", "so",
+  "as", "he", "she", "we", "they", "you", "i", "my", "your", "his", "her",
+  "its", "our", "their", "me", "him", "us", "them", "am", "been", "being",
+  "were", "what", "which", "who", "whom", "when", "where", "why", "how",
+  "all", "each", "every", "both", "few", "more", "most", "other", "some",
+  "such", "than", "too", "very", "just", "about", "above", "after", "again",
+  "also", "any", "because", "before", "between", "here", "there", "then",
+  "these", "those", "through", "under", "until", "while", "into", "over",
+  "only", "own", "same", "still", "up", "out", "off", "down", "now", "new",
+  "one", "two", "first", "last", "long", "great", "little", "right", "old",
+  "big", "high", "small", "large", "next", "early", "young", "important",
+  "public", "bad", "com", "www", "http", "https", "html", "css", "div",
+  "span", "class", "true", "false", "null", "undefined", "var", "let",
+  "const", "function", "return", "import", "export", "default", "type",
+  "interface", "string", "number", "boolean", "object", "array", "void",
+  "png", "jpg", "svg", "gif", "pdf", "tsx", "jsx", "src", "img", "alt",
+  "width", "height", "style", "font", "size", "color", "text", "data",
+  "value", "name", "index", "item", "list", "page", "file", "path",
+  "error", "log", "get", "set", "app", "use", "end", "start", "time",
+  "date", "day", "year", "month", "week", "like", "make", "know", "take",
+  "come", "see", "look", "find", "give", "tell", "think", "say", "help",
+  "show", "try", "ask", "need", "feel", "become", "leave", "put", "mean",
+  "keep", "let", "begin", "seem", "talk", "turn", "hand", "run", "move",
+  "play", "back", "way", "home", "work", "even", "good", "much", "well",
+  "part", "made", "got", "going", "went", "done", "said", "line", "click",
+  "button", "menu", "view", "open", "close", "save", "edit", "delete",
+  "copy", "paste", "select", "search", "enter", "tab", "window", "screen",
+]);
+
+function isGarbageWord(word: string): boolean {
+  if (word.length < 3 || word.length > 25) return true;
+  // too many consonants in a row = OCR garbage
+  if (/[bcdfghjklmnpqrstvwxyz]{5,}/i.test(word)) return true;
+  // pure numbers
+  if (/^\d+$/.test(word)) return true;
+  // numbers mixed with letters (like "h3" "x11" etc)
+  if (/\d/.test(word) && /[a-z]/i.test(word) && word.length < 6) return true;
+  // repeated chars
+  if (/(.)\1{3,}/.test(word)) return true;
+  // common file extensions / code tokens
+  if (/^\.(js|ts|py|rs|md|json|yaml|toml|lock|env|cfg)$/i.test(word)) return true;
+  return false;
+}
+
+// words that are proper nouns (Capitalized in original text) are more interesting
+function extractInterestingWords(text: string): Map<string, { count: number; original: string }> {
+  const words = new Map<string, { count: number; original: string }>();
+  // split on whitespace/punctuation but preserve original casing
+  const tokens = text.match(/[A-Za-z][a-z]{2,24}/g) || [];
+  for (const token of tokens) {
+    const lower = token.toLowerCase();
+    if (STOP_WORDS.has(lower)) continue;
+    if (isGarbageWord(lower)) continue;
+    const existing = words.get(lower);
+    if (existing) {
+      existing.count++;
+      // prefer the Capitalized version
+      if (token[0] === token[0].toUpperCase() && token.slice(1) === token.slice(1).toLowerCase()) {
+        existing.original = token;
+      }
+    } else {
+      words.set(lower, { count: 1, original: token });
+    }
+  }
+  return words;
+}
+
+function useSuggestions(isOpen: boolean) {
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    let cancelled = false;
+    setIsLoading(true);
+
+    (async () => {
+      try {
+        const now = new Date();
+        const sixHoursAgo = new Date(now.getTime() - 6 * 60 * 60 * 1000);
+        const endTime = new Date(now.getTime() - 10 * 60000);
+
+        const params = new URLSearchParams({
+          content_type: "ocr",
+          limit: "50",
+          offset: "0",
+          start_time: sixHoursAgo.toISOString(),
+          end_time: endTime.toISOString(),
+        });
+
+        const resp = await fetch(`http://localhost:3030/search?${params}`);
+        if (!resp.ok || cancelled) return;
+
+        const data = await resp.json();
+        const items = data?.data || [];
+
+        // collect app names to exclude them from suggestions
+        const appNames = new Set<string>();
+        const allWords = new Map<string, { count: number; original: string }>();
+
+        for (const item of items) {
+          const content = item?.content || {};
+          const appName = (content.app_name || "").toLowerCase();
+          if (appName) appNames.add(appName);
+
+          const text = content.text || "";
+          const extracted = extractInterestingWords(text);
+          for (const [lower, info] of extracted) {
+            const existing = allWords.get(lower);
+            if (existing) {
+              existing.count += info.count;
+              // keep the capitalized form
+              if (info.original[0] === info.original[0].toUpperCase()) {
+                existing.original = info.original;
+              }
+            } else {
+              allWords.set(lower, { ...info });
+            }
+          }
+        }
+
+        if (cancelled) return;
+
+        // filter: exclude app names, must appear 2+ times, not too frequent (UI chrome)
+        const maxCount = items.length * 0.6; // if it appears in >60% of frames it's UI chrome
+        const candidates = [...allWords.entries()]
+          .filter(([lower]) => !appNames.has(lower))
+          .filter(([, info]) => info.count >= 2 && info.count < maxCount)
+          // prefer proper nouns (capitalized original)
+          .sort((a, b) => {
+            const aProper = a[1].original[0] === a[1].original[0].toUpperCase() ? 1 : 0;
+            const bProper = b[1].original[0] === b[1].original[0].toUpperCase() ? 1 : 0;
+            if (bProper !== aProper) return bProper - aProper;
+            return b[1].count - a[1].count;
+          });
+
+        // take top 20 then randomly pick 8 for variety
+        const topPool = candidates.slice(0, 20);
+        const shuffled = topPool.sort(() => Math.random() - 0.5);
+        const picked = shuffled.slice(0, 8).map(([, info]) => info.original);
+
+        if (!cancelled) {
+          setSuggestions(picked);
+          setIsLoading(false);
+        }
+      } catch {
+        if (!cancelled) setIsLoading(false);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
+
+  return { suggestions, isLoading };
 }
 
 // Frame thumbnail component with loading state
@@ -69,6 +233,7 @@ export function SearchModal({ isOpen, onClose, onNavigateToTimestamp }: SearchMo
   const gridRef = useRef<HTMLDivElement>(null);
 
   const debouncedQuery = useDebounce(query, 200);
+  const { suggestions, isLoading: suggestionsLoading } = useSuggestions(isOpen);
 
   const {
     searchResults,
@@ -77,47 +242,27 @@ export function SearchModal({ isOpen, onClose, onNavigateToTimestamp }: SearchMo
     resetSearch,
   } = useKeywordSearchStore();
 
-  // Focus input when modal opens - use multiple strategies to ensure focus works
+  // Focus input when modal opens
   useEffect(() => {
     if (isOpen) {
       setSelectedIndex(0);
       setQuery("");
       resetSearch();
 
-      // Multiple focus attempts to handle various timing scenarios
-      const focusInput = () => {
-        if (inputRef.current) {
-          inputRef.current.focus();
-          // Also set selection to end of any existing text
-          const len = inputRef.current.value.length;
-          inputRef.current.setSelectionRange(len, len);
-        }
-      };
-
-      // First, ensure the Tauri window has focus (important for global shortcuts)
-      getCurrentWindow().setFocus().catch(() => {});
-
-      // Immediate attempt
-      focusInput();
-
-      // After microtask (React state updates)
-      queueMicrotask(focusInput);
-
-      // After paint (requestAnimationFrame)
+      // Focus after next frame. The panel is made key window on show,
+      // but the global shortcut path also calls show_main_window first.
+      // A small delay handles the case where make_key_window is still
+      // propagating through the window server.
       const rafId = requestAnimationFrame(() => {
-        focusInput();
-        // And once more after another frame for good measure
-        requestAnimationFrame(focusInput);
+        inputRef.current?.focus();
       });
-
-      // Fallback with longer delay for Tauri window focus scenarios
-      const timer = setTimeout(focusInput, 100);
-      const timer2 = setTimeout(focusInput, 200);
+      const timer = setTimeout(() => {
+        inputRef.current?.focus();
+      }, 80);
 
       return () => {
         cancelAnimationFrame(rafId);
         clearTimeout(timer);
-        clearTimeout(timer2);
       };
     }
   }, [isOpen, resetSearch]);
@@ -365,10 +510,37 @@ export function SearchModal({ isOpen, onClose, onNavigateToTimestamp }: SearchMo
             </div>
           )}
 
-          {/* Placeholder when no query */}
+          {/* Suggestions when no query */}
           {!debouncedQuery && !isSearching && (
-            <div className="py-12 text-center text-sm text-muted-foreground">
-              type to search your screen history
+            <div className="py-8 px-2">
+              {suggestions.length > 0 ? (
+                <>
+                  <p className="text-xs text-muted-foreground mb-3 text-center">
+                    from your recent activity
+                  </p>
+                  <div className="flex flex-wrap gap-2 justify-center">
+                    {suggestions.map((suggestion) => (
+                      <button
+                        key={suggestion}
+                        onClick={() => setQuery(suggestion)}
+                        className="px-3 py-1.5 text-sm border border-border rounded-md
+                          hover:bg-muted hover:border-foreground/30 transition-colors
+                          text-foreground/80 hover:text-foreground cursor-pointer"
+                      >
+                        {suggestion}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : suggestionsLoading ? (
+                <div className="text-center text-sm text-muted-foreground">
+                  loading suggestions...
+                </div>
+              ) : (
+                <div className="text-center text-sm text-muted-foreground">
+                  type to search your screen history
+                </div>
+              )}
             </div>
           )}
         </div>

@@ -12,7 +12,7 @@ import { addDays, endOfDay, isAfter, isSameDay, startOfDay, subDays } from "date
 import { getStartDate } from "@/lib/actions/get-start-date";
 import { useTimelineData } from "@/lib/hooks/use-timeline-data";
 import { useCurrentFrame } from "@/lib/hooks/use-current-frame";
-import { TimelineSlider } from "@/components/rewind/timeline/timeline";
+import { TimelineSlider, getFrameAppName } from "@/components/rewind/timeline/timeline";
 import { useTimelineStore } from "@/lib/hooks/use-timeline-store";
 import { hasFramesForDate } from "@/lib/actions/has-frames-date";
 import { CurrentFrameTimeline } from "@/components/rewind/current-frame-timeline";
@@ -90,6 +90,26 @@ export default function Timeline() {
 	const { currentFrame, setCurrentFrame } = useCurrentFrame((index) => {
 		setCurrentIndex(index);
 	});
+
+	// Zoom state — owned here so both scroll handler and TimelineSlider share it
+	const [zoomLevel, setZoomLevel] = useState(1);
+	const [targetZoom, setTargetZoom] = useState(1);
+	const MIN_ZOOM = 0.25;
+	const MAX_ZOOM = 4;
+	const isZoomingRef = useRef(false);
+	const zoomTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+	// Smooth zoom animation
+	useEffect(() => {
+		if (Math.abs(zoomLevel - targetZoom) < 0.01) {
+			if (zoomLevel !== targetZoom) setZoomLevel(targetZoom);
+			return;
+		}
+		const id = requestAnimationFrame(() => {
+			setZoomLevel(prev => prev + (targetZoom - prev) * 0.15);
+		});
+		return () => cancelAnimationFrame(id);
+	}, [zoomLevel, targetZoom]);
 
 	// Flag to prevent frame-date sync from fighting with intentional navigation
 	const isNavigatingRef = useRef(false);
@@ -490,6 +510,80 @@ export default function Timeline() {
 		return () => { unlisten.then((fn) => fn()); };
 	}, [showSearchModal]);
 
+	// Suspend/resume arrow shortcuts when search modal opens/closes
+	useEffect(() => {
+		if (showSearchModal) {
+			commands.suspendArrowShortcuts().catch(() => {});
+		} else {
+			commands.resumeArrowShortcuts().catch(() => {});
+		}
+	}, [showSearchModal]);
+
+	// Suspend arrow shortcuts when any text input is focused (AI panel, etc.)
+	// so arrow keys work normally for cursor movement in text fields
+	useEffect(() => {
+		const handleFocusIn = (e: FocusEvent) => {
+			const target = e.target as HTMLElement;
+			if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable) {
+				commands.suspendArrowShortcuts().catch(() => {});
+			}
+		};
+		const handleFocusOut = (e: FocusEvent) => {
+			const target = e.target as HTMLElement;
+			if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement || target.isContentEditable) {
+				// Only resume if search modal isn't open
+				if (!showSearchModal) {
+					commands.resumeArrowShortcuts().catch(() => {});
+				}
+			}
+		};
+		document.addEventListener("focusin", handleFocusIn);
+		document.addEventListener("focusout", handleFocusOut);
+		return () => {
+			document.removeEventListener("focusin", handleFocusIn);
+			document.removeEventListener("focusout", handleFocusOut);
+		};
+	}, [showSearchModal]);
+
+	// Handle arrow key navigation from Rust global shortcuts
+	useEffect(() => {
+		const unlisten = listen<string>("timeline-navigate", (event) => {
+			const dir = event.payload;
+			if (dir === "prev-frame") {
+				setCurrentIndex((prev) => {
+					const next = Math.min(prev + 1, frames.length - 1);
+					if (frames[next]) setCurrentFrame(frames[next]);
+					return next;
+				});
+			} else if (dir === "next-frame") {
+				setCurrentIndex((prev) => {
+					const next = Math.max(prev - 1, 0);
+					if (frames[next]) setCurrentFrame(frames[next]);
+					return next;
+				});
+			} else if (dir === "prev-app" || dir === "next-app") {
+				setCurrentIndex((prev) => {
+					const currentApp = getFrameAppName(frames[prev]);
+					// prev-app = go back in time = increase index
+					// next-app = go forward in time = decrease index
+					const step = dir === "prev-app" ? 1 : -1;
+					let i = prev + step;
+					// Skip frames with the same app to find the boundary
+					while (i >= 0 && i < frames.length) {
+						const app = getFrameAppName(frames[i]);
+						if (app !== currentApp) {
+							if (frames[i]) setCurrentFrame(frames[i]);
+							return i;
+						}
+						i += step;
+					}
+					return prev; // no boundary found
+				});
+			}
+		});
+		return () => { unlisten.then((fn) => fn()); };
+	}, [frames, setCurrentFrame]);
+
 	useEffect(() => {
 		const getStartDateAndSet = async () => {
 			const data = await getStartDate();
@@ -571,6 +665,32 @@ export default function Timeline() {
 						return;
 					}
 
+					// Pinch gesture on trackpad sends ctrlKey=true
+					// Cmd+Scroll on mouse sends metaKey=true — handle as zoom
+					if (e.ctrlKey || e.metaKey) {
+						e.preventDefault();
+						e.stopPropagation();
+
+						// Mark zooming to suppress scroll for a short debounce
+						isZoomingRef.current = true;
+						if (zoomTimeoutRef.current) clearTimeout(zoomTimeoutRef.current);
+						zoomTimeoutRef.current = setTimeout(() => {
+							isZoomingRef.current = false;
+						}, 150);
+
+						const zoomDelta = -e.deltaY * 0.008;
+						setTargetZoom((prev) =>
+							Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, prev * (1 + zoomDelta))),
+						);
+						return;
+					}
+
+					// Don't scroll while a zoom gesture is still settling
+					if (isZoomingRef.current) {
+						e.preventDefault();
+						return;
+					}
+
 					e.preventDefault();
 					e.stopPropagation();
 
@@ -578,15 +698,20 @@ export default function Timeline() {
 					const scrollIntensity = Math.abs(e.deltaY);
 					const direction = -Math.sign(e.deltaY);
 
+					// Scale scroll speed by zoom: zoomed-out → faster, zoomed-in → slower
+					const zoomMultiplier = 1 / zoomLevel;
+
 					// Change this if you want limit the index change
 					const limitIndexChange = Infinity;
 
-					// Adjust index change based on scroll intensity
+					// Adjust index change based on scroll intensity and zoom
 					const indexChange =
 						direction *
 						Math.min(
 							limitIndexChange,
-							Math.ceil(Math.pow(scrollIntensity / 50, 1.5)),
+							Math.max(1, Math.ceil(
+								Math.pow(scrollIntensity / 50, 1.5) * zoomMultiplier,
+							)),
 						);
 
 					requestAnimationFrame(() => {
@@ -607,7 +732,7 @@ export default function Timeline() {
 				16,
 				{ leading: true, trailing: false },
 			),
-		[frames], // Only depend on frames length changes
+		[frames, zoomLevel], // Re-create when zoom changes
 	);
 
 	useEffect(() => {
@@ -626,6 +751,8 @@ export default function Timeline() {
 				?.contains(e.target as Node);
 
 			if (!isWithinAiPanel && !isWithinAudioPanel && !isWithinTimelineDialog && !isWithinSettingsDialog) {
+				// Always preventDefault — including for pinch (ctrlKey) to block
+				// the browser's native zoom behavior
 				e.preventDefault();
 			}
 		};
@@ -1104,6 +1231,9 @@ export default function Timeline() {
 							newFramesCount={newFramesCount}
 							lastFlushTimestamp={lastFlushTimestamp}
 							isSearchModalOpen={showSearchModal}
+							zoomLevel={zoomLevel}
+							targetZoom={targetZoom}
+							setTargetZoom={setTargetZoom}
 						/>
 					) : (
 						<div className="bg-card/80 backdrop-blur-sm p-4 border-t border-border">
