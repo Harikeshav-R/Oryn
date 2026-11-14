@@ -576,10 +576,18 @@ export function ObsidianSyncCard() {
             </p>
 
             {!isLoggedIn && (
-              <p className="text-xs text-muted-foreground mb-2">
-                <AlertCircle className="h-3 w-3 inline mr-1" />
-                Login required
-              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs gap-1.5 h-7 mb-2"
+                onClick={async () => {
+                  const { open } = await import("@tauri-apps/plugin-shell");
+                  await open("https://oryn.app/login");
+                }}
+              >
+                <AlertCircle className="h-3 w-3" />
+                login to use
+              </Button>
             )}
 
             <div className="flex flex-wrap gap-2">
@@ -681,6 +689,29 @@ export function ObsidianSyncCard() {
             <div className="space-y-1.5">
               <Label htmlFor="custom-prompt" className="text-xs font-medium">Custom instructions</Label>
               <Textarea id="custom-prompt" value={settings.customPrompt} onChange={(e) => setSettings((s) => ({ ...s, customPrompt: e.target.value }))} placeholder="e.g. include timeline deep links for key moments · embed video clips for meetings · focus on coding and meetings · use [[Project Name]] wiki-links" rows={2} className="text-xs" />
+            </div>
+          </div>
+        )}
+
+        {/* Rate limit / upgrade banner */}
+        {status.lastError && (status.lastError.includes("429") || status.lastError.includes("rate limit")) && (
+          <div className="px-4 py-2 border-t border-border bg-muted/50">
+            <div className="flex items-center justify-between gap-2">
+              <p className="text-xs text-muted-foreground">
+                <AlertCircle className="h-3 w-3 inline mr-1" />
+                usage limit reached · retrying automatically
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-xs h-6 gap-1"
+                onClick={async () => {
+                  const { open } = await import("@tauri-apps/plugin-shell");
+                  await open("https://oryn.app/login");
+                }}
+              >
+                upgrade
+              </Button>
             </div>
           </div>
         )}
