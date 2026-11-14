@@ -444,6 +444,7 @@ impl ShowRewindWindow {
                         }
                         panel.make_first_responder(Some(panel.content_view()));
                         panel.order_front_regardless();
+                        crate::space_monitor::suppress_space_monitor(500);
                         unsafe {
                             use tauri_nspanel::cocoa::base::id;
                             let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
@@ -527,6 +528,7 @@ impl ShowRewindWindow {
                         panel.order_front_regardless();
                         // Activate app so WKWebView receives keyboard input,
                         // then make panel key window.
+                        crate::space_monitor::suppress_space_monitor(500);
                         unsafe {
                             let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
                             let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
@@ -556,6 +558,7 @@ impl ShowRewindWindow {
             #[cfg(target_os = "linux")]
             {
                 window.show().ok();
+                window.set_focus().ok();
                 let _ = app.emit("window-focused", true);
             }
         }
@@ -641,6 +644,7 @@ impl ShowRewindWindow {
                             );
                             // Activate so the chat panel appears on the current
                             // fullscreen Space and receives keyboard input.
+                            crate::space_monitor::suppress_space_monitor(500);
                             unsafe {
                                 use tauri_nspanel::cocoa::base::id;
                                 let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
@@ -648,6 +652,12 @@ impl ShowRewindWindow {
                             }
                             panel.order_front_regardless();
                             panel.make_key_window();
+                            // Remove MoveToActiveSpace now that the panel is shown.
+                            // Keeps it pinned to THIS Space so it won't follow
+                            // three-finger swipes (same pattern as main overlay).
+                            panel.set_collection_behaviour(
+                                NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
+                            );
                         }
                     });
 
@@ -761,6 +771,7 @@ impl ShowRewindWindow {
                                         NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
                                     );
                                     // Activate + show on correct Space (same as overlay/chat)
+                                    crate::space_monitor::suppress_space_monitor(500);
                                     unsafe {
                                         use tauri_nspanel::cocoa::base::id;
                                         let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
@@ -967,16 +978,27 @@ impl ShowRewindWindow {
                     win
                 };
 
-                // Linux uses a normal decorated window (overlay not yet implemented)
+                // Linux uses a normal decorated window (overlay not yet implemented).
+                // Start hidden — show after webview finishes loading to avoid
+                // blank/unresponsive window and premature focus-loss events.
                 #[cfg(target_os = "linux")]
                 let window = {
+                    let app_clone = app.clone();
                     let builder = self.window_builder_with_label(app, "/", main_label_for_mode("fullscreen"))
                         .title("oryn")
                         .inner_size(1200.0, 800.0)
                         .min_inner_size(800.0, 600.0)
                         .decorations(true)
-                        .visible(true)
-                        .focused(true);
+                        .visible(false)
+                        .focused(false)
+                        .transparent(false)
+                        .on_page_load(move |win, payload| {
+                            if matches!(payload.event(), tauri::webview::PageLoadEvent::Finished) {
+                                win.show().ok();
+                                win.set_focus().ok();
+                                let _ = app_clone.emit("window-focused", true);
+                            }
+                        });
                     builder.build()?
                 };
 
@@ -1030,11 +1052,15 @@ impl ShowRewindWindow {
 
                 // Add event listener to hide window when it loses focus and handle display changes.
                 // Debounce focus-loss so three-finger workspace swipes don't hide mid-animation.
+                // On Linux the main window is a normal decorated window — don't auto-hide on focus loss,
+                // as that makes the window unclickable and breaks the standard desktop UX.
                 let app_clone = app.clone();
                 let window_clone = window.clone();
+                #[cfg(not(target_os = "linux"))]
                 let focus_cancel = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
                 window.on_window_event(move |event| {
                     match event {
+                        #[cfg(not(target_os = "linux"))]
                         tauri::WindowEvent::Focused(is_focused) => {
                             if !is_focused {
                                 info!("Main window lost focus, scheduling hide (300ms debounce)");
@@ -1221,6 +1247,7 @@ impl ShowRewindWindow {
                                 // Activate THEN show — same pattern as the fullscreen
                                 // overlay's show_existing_main. This places the panel
                                 // on the current fullscreen Space without Accessory mode.
+                                crate::space_monitor::suppress_space_monitor(500);
                                 unsafe {
                                     use tauri_nspanel::cocoa::base::id;
                                     let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
@@ -1228,6 +1255,13 @@ impl ShowRewindWindow {
                                 }
                                 panel.order_front_regardless();
                                 panel.make_key_window();
+
+                                // Remove MoveToActiveSpace now that the panel is shown.
+                                // Keeps it pinned to THIS Space so it won't follow
+                                // three-finger swipes (same pattern as main overlay).
+                                panel.set_collection_behaviour(
+                                    NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary
+                                );
                             }
                         });
                     }
@@ -1324,7 +1358,18 @@ impl ShowRewindWindow {
                 });
             }
 
-            #[cfg(not(target_os = "macos"))]
+            #[cfg(target_os = "linux")]
+            {
+                // Hide instead of close/destroy so the webview survives for reopen.
+                // Destroying the window causes a white screen when re-creating
+                // a webview with the same label.
+                for label in &["main", "main-window"] {
+                    if let Some(window) = app.get_webview_window(label) {
+                        window.hide().ok();
+                    }
+                }
+            }
+            #[cfg(target_os = "windows")]
             {
                 for label in &["main", "main-window"] {
                     if let Some(window) = app.get_webview_window(label) {

@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.0.371"
+version = "2.0.378"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -169,6 +169,8 @@ lazy_static = "1.5.0"
 [features]
 cudart = []
 metal = ["oryn-audio/metal"]
+pulseaudio = ["oryn-audio/pulseaudio"]
+vulkan = ["oryn-audio/vulkan"]
 mkl = []
 llm = []
 cargo-clippy = []
