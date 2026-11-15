@@ -57,6 +57,7 @@ const PI_PACKAGE: &str = "@mariozechner/pi-coding-agent";
 const ORYN_API_URL: &str = "https://api.oryn.app/v1";
 
 /// State for managing the Pi sidecar process
+#[derive(Clone)]
 pub struct PiState(pub Arc<Mutex<Option<PiManager>>>);
 
 #[derive(Debug, Clone, Serialize, Deserialize, Type)]
@@ -308,13 +309,28 @@ fn ensure_web_search_extension(project_dir: &str) -> Result<(), String> {
     Ok(())
 }
 
-/// Merge oryn provider into pi's existing config (preserves other providers/auth).
-fn ensure_pi_config(user_token: Option<&str>) -> Result<(), String> {
+/// Configuration for which AI provider Pi should use
+#[derive(Debug, Clone, Serialize, Deserialize, Type)]
+#[serde(rename_all = "camelCase")]
+pub struct PiProviderConfig {
+    /// Provider type: "openai", "native-ollama", "custom", "oryn-cloud"
+    pub provider: String,
+    /// Base URL for the provider API
+    pub url: String,
+    /// Model ID to use
+    pub model: String,
+    /// Optional API key for the provider
+    pub api_key: Option<String>,
+}
+
+/// Merge providers into pi's existing config (preserves other providers/auth).
+/// Now supports any OpenAI-compatible provider (OpenAI, Ollama, custom, oryn-cloud).
+fn ensure_pi_config(user_token: Option<&str>, provider_config: Option<&PiProviderConfig>) -> Result<(), String> {
     let config_dir = get_pi_config_dir()?;
     std::fs::create_dir_all(&config_dir)
         .map_err(|e| format!("Failed to create pi config dir: {}", e))?;
 
-    // -- models.json: merge oryn into existing providers --
+    // -- models.json: merge providers into existing config --
     let models_path = config_dir.join("models.json");
     let mut models_config: serde_json::Value = if models_path.exists() {
         let content = std::fs::read_to_string(&models_path).unwrap_or_default();
@@ -323,6 +339,7 @@ fn ensure_pi_config(user_token: Option<&str>) -> Result<(), String> {
         json!({"providers": {}})
     };
 
+    // Always add oryn cloud provider
     let oryn_provider = json!({
         "baseUrl": ORYN_API_URL,
         "api": "openai-completions",
@@ -356,6 +373,53 @@ fn ensure_pi_config(user_token: Option<&str>) -> Result<(), String> {
         models_config = json!({"providers": {"oryn": oryn_provider}});
     }
 
+    // Add the user's selected provider (if not oryn-cloud)
+    if let Some(config) = provider_config {
+        let provider_name = match config.provider.as_str() {
+            "openai" => "openai-byok",
+            "native-ollama" => "ollama",
+            "custom" => "custom",
+            _ => "", // oryn-cloud already added above
+        };
+
+        if !provider_name.is_empty() {
+            let base_url = if config.provider == "native-ollama" && config.url.is_empty() {
+                "http://localhost:11434/v1".to_string()
+            } else {
+                config.url.clone()
+            };
+
+            // Pi resolves apiKey values as env var names, so reference the env var
+            // we'll set when spawning the process
+            let api_key = match config.provider.as_str() {
+                "native-ollama" => "ollama".to_string(), // Ollama ignores API key but Pi requires one
+                "openai" => "OPENAI_API_KEY".to_string(), // Pi will read from env
+                "custom" => "CUSTOM_API_KEY".to_string(), // Pi will read from env
+                _ => "".to_string(),
+            };
+
+            let user_provider = json!({
+                "baseUrl": base_url,
+                "api": "openai-completions",
+                "apiKey": api_key,
+                "models": [
+                    {
+                        "id": config.model,
+                        "name": config.model,
+                        "input": ["text"],
+                        "contextWindow": 128000,
+                        "maxTokens": 16384,
+                        "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}
+                    }
+                ]
+            });
+
+            if let Some(providers) = models_config.get_mut("providers").and_then(|p| p.as_object_mut()) {
+                providers.insert(provider_name.to_string(), user_provider);
+            }
+        }
+    }
+
     let models_str = serde_json::to_string_pretty(&models_config)
         .map_err(|e| format!("Failed to serialize models config: {}", e))?;
     std::fs::write(&models_path, models_str)
@@ -381,7 +445,7 @@ fn ensure_pi_config(user_token: Option<&str>) -> Result<(), String> {
             .map_err(|e| format!("Failed to write pi auth: {}", e))?;
     }
 
-    info!("Pi config merged (oryn provider added) at {:?}", models_path);
+    info!("Pi config merged at {:?}", models_path);
     Ok(())
 }
 
@@ -413,7 +477,7 @@ pub async fn pi_stop(state: State<'_, PiState>) -> Result<PiInfo, String> {
     }
 }
 
-/// Start the Pi sidecar in RPC mode
+/// Start the Pi sidecar in RPC mode (Tauri command wrapper)
 #[tauri::command]
 #[specta::specta]
 pub async fn pi_start(
@@ -421,6 +485,18 @@ pub async fn pi_start(
     state: State<'_, PiState>,
     project_dir: String,
     user_token: Option<String>,
+    provider_config: Option<PiProviderConfig>,
+) -> Result<PiInfo, String> {
+    pi_start_inner(app, &state, project_dir, user_token, provider_config).await
+}
+
+/// Core Pi start logic — callable from both Tauri commands and Rust boot code.
+pub async fn pi_start_inner(
+    app: AppHandle,
+    state: &PiState,
+    project_dir: String,
+    user_token: Option<String>,
+    provider_config: Option<PiProviderConfig>,
 ) -> Result<PiInfo, String> {
     let project_dir = project_dir.trim().to_string();
     if project_dir.is_empty() {
@@ -437,8 +513,22 @@ pub async fn pi_start(
     // Ensure web-search extension exists in project
     ensure_web_search_extension(&project_dir)?;
 
-    // Ensure Pi is configured
-    ensure_pi_config(user_token.as_deref())?;
+    // Ensure Pi is configured with the user's provider
+    ensure_pi_config(user_token.as_deref(), provider_config.as_ref())?;
+
+    // Determine which Pi provider and model to use
+    let (pi_provider, pi_model) = match &provider_config {
+        Some(config) => {
+            let provider_name = match config.provider.as_str() {
+                "openai" => "openai-byok",
+                "native-ollama" => "ollama",
+                "custom" => "custom",
+                "oryn-cloud" | "pi" | _ => "oryn",
+            };
+            (provider_name.to_string(), config.model.clone())
+        }
+        None => ("oryn".to_string(), "claude-haiku-4-5@20251001".to_string()),
+    };
 
     let mut manager_guard = state.0.lock().await;
 
@@ -473,13 +563,30 @@ pub async fn pi_start(
         }
     };
 
-    info!("Starting pi from {} in dir: {}", pi_path, project_dir);
+    info!("Starting pi from {} in dir: {} with provider: {} model: {}", pi_path, project_dir, pi_provider, pi_model);
 
     // Build command — use cmd.exe /C wrapper for .cmd files on Windows (Rust 1.77+ CVE fix)
     let mut cmd = build_command_for_path(&pi_path);
     cmd.current_dir(&project_dir)
-        .args(["--mode", "rpc", "--provider", "oryn", "--model", "claude-haiku-4-5@20251001"])
-        .stdin(Stdio::piped())
+        .args(["--mode", "rpc", "--provider", &pi_provider, "--model", &pi_model]);
+
+    // For local/small models, inject minimal oryn API context directly into the system prompt
+    // so they don't need to discover and read the skill file (which they often skip)
+    let is_local_model = matches!(pi_provider.as_str(), "ollama" | "custom");
+    if is_local_model {
+        let api_hint = concat!(
+            "You are a screen activity assistant. The user has oryn running locally.\n",
+            "Search their data with: curl \"http://localhost:3030/search?q=QUERY&content_type=all&limit=10&start_time=ISO8601\"\n",
+            "Parameters: q (keywords), content_type (all|ocr|audio), limit (1-20), start_time (ISO 8601, REQUIRED), end_time, app_name, window_name\n",
+            "ALWAYS include start_time. Use date -u for UTC. Example:\n",
+            "curl \"http://localhost:3030/search?content_type=all&limit=5&start_time=$(date -u -v-5M +%Y-%m-%dT%H:%M:%SZ)\"\n",
+            "For Linux use: date -u -d '5 minutes ago' +%Y-%m-%dT%H:%M:%SZ\n",
+            "Response is JSON with data[] array containing type (OCR/Audio/UI) and content with text/transcription, timestamp, app_name."
+        );
+        cmd.args(["--append-system-prompt", api_hint]);
+    }
+
+    cmd.stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());
 
@@ -493,6 +600,20 @@ pub async fn pi_start(
 
     if let Some(ref token) = user_token {
         cmd.env("ORYN_API_KEY", token);
+    }
+
+    // Pass the user's API key as env var for non-oryn providers
+    if let Some(ref config) = provider_config {
+        if let Some(ref api_key) = config.api_key {
+            if !api_key.is_empty() {
+                // Pi resolves apiKey from env vars, so set it
+                match config.provider.as_str() {
+                    "openai" => { cmd.env("OPENAI_API_KEY", api_key); }
+                    "custom" => { cmd.env("CUSTOM_API_KEY", api_key); }
+                    _ => {}
+                }
+            }
+        }
     }
 
     // Spawn process
@@ -753,7 +874,7 @@ pub async fn run(
     working_dir: &str,
     pid_tx: Option<tokio::sync::oneshot::Sender<u32>>,
 ) -> Result<String, String> {
-    ensure_pi_config(user_token)?;
+    ensure_pi_config(user_token, None)?;
 
     let pi_path = match find_pi_executable() {
         Some(p) => p,

@@ -90,6 +90,7 @@ use tauri_plugin_global_shortcut::GlobalShortcutExt;
 use tauri_plugin_global_shortcut::{Code, Modifiers, Shortcut};
 use sentry;
 mod health;
+mod safe_icon;
 use base64::Engine;
 use health::start_health_check;
 use window_api::RewindWindowId;
@@ -1108,9 +1109,7 @@ async fn main() {
                 commands::register_window_shortcuts,
                 commands::unregister_window_shortcuts,
                 // Rollback commands
-                commands::get_rollback_version,
-                commands::rollback_to_previous_version,
-                commands::backup_current_app,
+                commands::rollback_to_version,
                 // Commands from tray.rs
                 set_tray_unhealth_icon,
                 set_tray_health_icon,
@@ -1332,7 +1331,9 @@ async fn main() {
             reminders::reminders_get_custom_prompt,
             reminders::reminders_set_custom_prompt,
             reminders::reminders_get_audio_only,
-            reminders::reminders_set_audio_only
+            reminders::reminders_set_audio_only,
+            // OCR commands
+            commands::perform_ocr_on_image
         ])
         .setup(move |app| {
             //deep link register_all
@@ -1560,6 +1561,81 @@ async fn main() {
                             }
                             Err(e) => {
                                 warn!("Failed to pre-create chat panel: {}", e);
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Auto-start Pi agent in background with default preset config
+            // All AI providers now route through Pi (OpenAI, Ollama, custom, oryn-cloud)
+            if onboarding_store.is_completed && !store.ai_presets.is_empty() {
+                let app_handle_pi_boot = app.handle().clone();
+                let store_for_pi = store.clone();
+                tauri::async_runtime::spawn(async move {
+                    // Wait for Pi to be installed and app to settle
+                    tokio::time::sleep(tokio::time::Duration::from_secs(5)).await;
+
+                    let default_preset = store_for_pi.ai_presets.iter()
+                        .find(|p| p.default_preset)
+                        .or_else(|| store_for_pi.ai_presets.first());
+
+                    if let Some(preset) = default_preset {
+                        // Normalize model name: old "pi" presets used hyphens (e.g. claude-haiku-4-5-20251001)
+                        // but oryn cloud expects @ separator (claude-haiku-4-5@20251001)
+                        let model = if matches!(preset.provider, crate::store::AIProviderType::Pi | crate::store::AIProviderType::OrynCloud) {
+                            // Fix known model name patterns: last hyphen before date → @
+                            preset.model.replace("4-5-2025", "4-5@2025")
+                                .replace("4-6-2025", "4-6@2025")
+                        } else {
+                            preset.model.clone()
+                        };
+
+                        let provider_config = pi::PiProviderConfig {
+                            provider: match preset.provider {
+                                crate::store::AIProviderType::OpenAI => "openai".to_string(),
+                                crate::store::AIProviderType::NativeOllama => "native-ollama".to_string(),
+                                crate::store::AIProviderType::Custom => "custom".to_string(),
+                                crate::store::AIProviderType::OrynCloud => "oryn-cloud".to_string(),
+                                crate::store::AIProviderType::Pi => "oryn-cloud".to_string(),
+                            },
+                            url: preset.url.clone(),
+                            model,
+                            api_key: preset.api_key.clone(),
+                        };
+
+                        let project_dir = dirs::home_dir()
+                            .map(|h| h.join(".oryn").join("pi-chat").to_string_lossy().to_string())
+                            .unwrap_or_else(|| "/tmp/oryn-pi-chat".to_string());
+
+                        let user_token = store_for_pi.user.token.clone();
+
+                        if let Some(pi_state) = app_handle_pi_boot.try_state::<pi::PiState>() {
+                            let pi_state_clone = pi_state.inner().clone();
+                            // Retry up to 3 times (Pi might still be installing)
+                            for attempt in 1..=3u32 {
+                                info!("Auto-starting Pi agent (attempt {}/3) with provider: {}, model: {}", attempt, provider_config.provider, provider_config.model);
+
+                                let result = pi::pi_start_inner(
+                                    app_handle_pi_boot.clone(),
+                                    &pi_state_clone,
+                                    project_dir.clone(),
+                                    user_token.clone(),
+                                    Some(provider_config.clone()),
+                                ).await;
+
+                                match result {
+                                    Ok(info) => {
+                                        info!("Pi auto-started successfully: {:?}", info);
+                                        break;
+                                    }
+                                    Err(e) => {
+                                        warn!("Pi auto-start attempt {} failed: {}", attempt, e);
+                                        if attempt < 3 {
+                                            tokio::time::sleep(tokio::time::Duration::from_secs(10)).await;
+                                        }
+                                    }
+                                }
                             }
                         }
                     }

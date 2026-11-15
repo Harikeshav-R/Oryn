@@ -19,10 +19,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { homeDir, join } from "@tauri-apps/api/path";
-import { revealItemInDir } from "@tauri-apps/plugin-opener";
-import { open as openUrl } from "@tauri-apps/plugin-shell";
+import { revealItemInDir, openUrl } from "@tauri-apps/plugin-opener";
 import { useSettings } from "@/lib/hooks/use-settings";
-import { openUrl } from "@tauri-apps/plugin-opener";
+import { UpgradeDialog } from "@/components/upgrade-dialog";
 
 function parsePipeError(stderr: string): {
   type: "daily_limit" | "rate_limit" | "unknown";
@@ -31,11 +30,12 @@ function parsePipeError(stderr: string): {
   limit?: number;
   resets_at?: string;
 } {
-  // stderr format: '429 "{...json...}"\n'
+  // stderr format: '429 "{\"error\":...}"\n' — inner quotes are backslash-escaped
   const jsonMatch = stderr.match(/\d{3}\s+"(.+)"/s);
   if (jsonMatch) {
     try {
-      const parsed = JSON.parse(jsonMatch[1]);
+      const raw = jsonMatch[1].replace(/\\"/g, '"').replace(/\\\\/g, '\\');
+      const parsed = JSON.parse(raw);
       if (parsed.error === "daily_limit_exceeded") {
         return {
           type: "daily_limit",
@@ -49,6 +49,12 @@ function parsePipeError(stderr: string): {
         return {
           type: "rate_limit",
           message: `rate limited — retrying automatically`,
+        };
+      }
+      if (parsed.error === "credits_exhausted") {
+        return {
+          type: "daily_limit",
+          message: parsed.message || "free credits exhausted",
         };
       }
     } catch {}
@@ -91,6 +97,7 @@ export function PipesSection() {
   const [logs, setLogs] = useState<PipeRunLog[]>([]);
   const [loading, setLoading] = useState(true);
   const [runningPipe, setRunningPipe] = useState<string | null>(null);
+  const [showUpgrade, setShowUpgrade] = useState(false);
   const { settings } = useSettings();
 
   const fetchPipes = useCallback(async () => {
@@ -202,7 +209,7 @@ export function PipesSection() {
                   variant="outline"
                   size="sm"
                   className="text-xs h-7"
-                  onClick={() => openUrl("https://oryn.app/onboarding")}
+                  onClick={() => setShowUpgrade(true)}
                 >
                   buy more
                 </Button>
@@ -233,6 +240,32 @@ export function PipesSection() {
         </Card>
       ) : (
         <div className="space-y-2">
+          {/* Global daily limit banner — shown once at top */}
+          {(() => {
+            const limitError = pipes
+              .filter((p) => p.last_success === false && p.last_error)
+              .map((p) => parsePipeError(p.last_error!))
+              .find((e) => e.type === "daily_limit");
+            if (!limitError) return null;
+            return (
+              <div className="flex items-center gap-2 text-xs px-4 py-2 border rounded-md">
+                <span className="text-muted-foreground">
+                  {limitError.message}
+                  {limitError.resets_at && (
+                    <> · resets {new Date(limitError.resets_at).toLocaleTimeString()}</>
+                  )}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-6 text-[11px] px-2"
+                  onClick={() => openUrl("https://oryn.app/onboarding?tab=pricing")}
+                >
+                  get more queries →
+                </Button>
+              </div>
+            );
+          })()}
           {pipes.map((pipe) => (
             <Card key={pipe.config.name}>
               <CardContent className="p-4">
@@ -290,29 +323,10 @@ export function PipesSection() {
                   />
                 </div>
 
-                {/* Error banner */}
+                {/* Per-pipe error (skip daily_limit — shown globally above) */}
                 {pipe.last_success === false && pipe.last_error && (() => {
                   const error = parsePipeError(pipe.last_error);
-                  if (error.type === "daily_limit") {
-                    return (
-                      <div className="mt-2 flex items-center gap-2 text-xs">
-                        <span className="text-muted-foreground">
-                          {error.message}
-                          {error.resets_at && (
-                            <> · resets {new Date(error.resets_at).toLocaleTimeString()}</>
-                          )}
-                        </span>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-6 text-[11px] px-2"
-                          onClick={() => openUrl("https://oryn.app/onboarding?tab=pricing")}
-                        >
-                          get more queries →
-                        </Button>
-                      </div>
-                    );
-                  }
+                  if (error.type === "daily_limit") return null;
                   if (error.type === "rate_limit") {
                     return (
                       <p className="mt-2 text-xs text-muted-foreground">{error.message}</p>
@@ -434,6 +448,12 @@ export function PipesSection() {
           ))}
         </div>
       )}
+
+      <UpgradeDialog
+        open={showUpgrade}
+        onOpenChange={setShowUpgrade}
+        reason="daily_limit"
+      />
     </div>
   );
 }

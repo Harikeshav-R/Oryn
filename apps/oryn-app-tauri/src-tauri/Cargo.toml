@@ -114,6 +114,7 @@ oryn-accessibility = { path = "../../../crates/oryn-accessibility" }
 oryn-audio = { path = "../../../crates/oryn-audio" }
 oryn-db = { path = "../../../crates/oryn-db" }
 oryn-integrations = { path = "../../../crates/oryn-integrations" }
+image = "0.25.5"
 
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]
 tauri-plugin-cli = "2.4.1"

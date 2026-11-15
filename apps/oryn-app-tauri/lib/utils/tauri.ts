@@ -251,27 +251,16 @@ async unregisterWindowShortcuts() : Promise<Result<null, string>> {
 }
 },
 /**
- * Get the version of the backed-up app (if any), so the UI can show a rollback button
+ * Install a specific older version from R2. Downloads and installs via Tauri updater,
+ * then restarts the app.
  */
-async getRollbackVersion() : Promise<string | null> {
-    return await TAURI_INVOKE("get_rollback_version");
-},
-/**
- * Roll back to the previous version. Spawns a helper script, then the app must quit.
- */
-async rollbackToPreviousVersion() : Promise<Result<null, string>> {
+async rollbackToVersion(version: string) : Promise<Result<null, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("rollback_to_previous_version") };
+    return { status: "ok", data: await TAURI_INVOKE("rollback_to_version", { version }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
 }
-},
-/**
- * Back up the current app bundle (called from frontend before JS-driven updates)
- */
-async backupCurrentApp() : Promise<void> {
-    await TAURI_INVOKE("backup_current_app");
 },
 async setTrayUnhealthIcon() : Promise<void> {
     await TAURI_INVOKE("set_tray_unhealth_icon");
@@ -406,11 +395,11 @@ async piInfo() : Promise<Result<PiInfo, string>> {
 }
 },
 /**
- * Start the Pi sidecar in RPC mode
+ * Start the Pi sidecar in RPC mode (Tauri command wrapper)
  */
-async piStart(projectDir: string, userToken: string | null) : Promise<Result<PiInfo, string>> {
+async piStart(projectDir: string, userToken: string | null, providerConfig: PiProviderConfig | null) : Promise<Result<PiInfo, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("pi_start", { projectDir, userToken }) };
+    return { status: "ok", data: await TAURI_INVOKE("pi_start", { projectDir, userToken, providerConfig }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -619,9 +608,9 @@ async remindersCreate(title: string, notes: string | null, due: string | null) :
  * Scan recent activity and create reminders from action items.
  * Optional custom_prompt appended to the AI instructions.
  */
-async remindersScan(customPrompt: string | null) : Promise<Result<ScanResult, string>> {
+async remindersScan(customPrompt: string | null, audioOnly: boolean | null) : Promise<Result<ScanResult, string>> {
     try {
-    return { status: "ok", data: await TAURI_INVOKE("reminders_scan", { customPrompt }) };
+    return { status: "ok", data: await TAURI_INVOKE("reminders_scan", { customPrompt, audioOnly }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -667,6 +656,28 @@ async remindersGetCustomPrompt() : Promise<Result<string, string>> {
 async remindersSetCustomPrompt(prompt: string) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("reminders_set_custom_prompt", { prompt }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Get the audio_only setting.
+ */
+async remindersGetAudioOnly() : Promise<Result<boolean, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reminders_get_audio_only") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Set the audio_only setting.
+ */
+async remindersSetAudioOnly(audioOnly: boolean) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("reminders_set_audio_only", { audioOnly }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
@@ -747,6 +758,26 @@ export type PiCheckResult = { available: boolean; path: string | null }
  */
 export type PiImageContent = { type: string; mimeType: string; data: string }
 export type PiInfo = { running: boolean; projectDir: string | null; pid: number | null; sessionId: string | null }
+/**
+ * Configuration for which AI provider Pi should use
+ */
+export type PiProviderConfig = { 
+/**
+ * Provider type: "openai", "native-ollama", "custom", "oryn-cloud"
+ */
+provider: string; 
+/**
+ * Base URL for the provider API
+ */
+url: string; 
+/**
+ * Model ID to use
+ */
+model: string; 
+/**
+ * Optional API key for the provider
+ */
+apiKey: string | null }
 export type ReminderItem = { identifier: string; title: string; notes: string | null; completed: boolean }
 export type RemindersStatus = { available: boolean; authorized: boolean; authorizationStatus: string; schedulerRunning: boolean; reminderCount: number }
 export type ScanResult = { remindersCreated: bigint; items: ReminderItem[]; contextChars: bigint; error: string | null }
@@ -808,7 +839,7 @@ export type SyncDeviceInfo = { id: string; deviceId: string; deviceName: string 
  * Sync status response.
  */
 export type SyncStatusResponse = { enabled: boolean; isSyncing: boolean; lastSync: string | null; lastError: string | null; storageUsed: bigint | null; storageLimit: bigint | null; deviceCount: number | null; deviceLimit: number | null; syncTier: string | null; machineId: string }
-export type User = { id: string | null; name: string | null; email: string | null; image: string | null; token: string | null; clerk_id: string | null; api_key: string | null; credits: Credits | null; credits_balance: number | null; stripe_connected: boolean | null; stripe_account_status: string | null; github_username: string | null; bio: string | null; website: string | null; contact: string | null; cloud_subscribed: boolean | null }
+export type User = { id: string | null; name: string | null; email: string | null; image: string | null; token: string | null; clerk_id: string | null; api_key: string | null; credits: Credits | null; stripe_connected: boolean | null; stripe_account_status: string | null; github_username: string | null; bio: string | null; website: string | null; contact: string | null; cloud_subscribed: boolean | null; credits_balance: number | null }
 
 /** tauri-specta globals **/
 
