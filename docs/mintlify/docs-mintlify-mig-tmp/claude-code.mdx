@@ -36,7 +36,7 @@ once connected, Claude Code has access to these tools:
 | tool | description |
 |------|-------------|
 | `search-content` | search screen OCR, audio transcriptions with time/app filters |
-| `search-ui-events` | search accessibility data: keyboard input, mouse clicks, app switches, clipboard (macOS) |
+| `search-ui-events` | search accessibility data: keyboard input, mouse clicks, app switches, clipboard |
 | `get-ui-event-stats` | get aggregated UI event statistics by app and event type |
 | `export-video` | create video exports from screen recordings |
 
@@ -66,12 +66,12 @@ ask Claude Code to use oryn naturally:
 
 ## search parameters
 
-### search-content (screen OCR + audio)
+### search-content (vision + audio + input)
 
 | parameter | description |
 |-----------|-------------|
 | `q` | search query (optional - omit to get all content) |
-| `content_type` | `ocr`, `audio`, `ui`, or `all` (default: `all`) |
+| `content_type` | `vision`, `audio`, `accessibility`, `input`, or `all` (default: `all`) |
 | `limit` | max results (default: 10) |
 | `offset` | pagination offset |
 | `start_time` | ISO 8601 UTC start time |
@@ -82,7 +82,7 @@ ask Claude Code to use oryn naturally:
 | `speaker_ids` | comma-separated speaker IDs for audio filtering |
 | `speaker_name` | filter audio by speaker name |
 
-### search-ui-events (accessibility data - macOS)
+### search-ui-events (accessibility data)
 
 | parameter | description |
 |-----------|-------------|

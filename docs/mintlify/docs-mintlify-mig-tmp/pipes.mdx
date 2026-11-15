@@ -53,7 +53,7 @@ curl "http://localhost:3030/search?limit=20&content_type=all&start_time=<ISO8601
 
 ### query parameters
 - q: text search query (optional)
-- content_type: "ocr" | "audio" | "ui" | "all" | "ocr+audio" | "ocr+ui" | "audio+ui"
+- content_type: "vision" | "audio" | "input" | "accessibility" | "all" | "vision+audio+input" | "vision+input" | "audio+input"
 - limit: max results (default 20)
 - offset: pagination offset
 - start_time / end_time: ISO 8601 timestamps
@@ -63,9 +63,9 @@ curl "http://localhost:3030/search?limit=20&content_type=all&start_time=<ISO8601
 - min_length / max_length: filter by text length
 - speaker_ids: filter audio by speaker IDs
 
-### OCR results (what was on screen)
+### vision results (what was on screen)
 each result contains:
-- text: the OCR'd text visible on screen
+- text: the extracted text visible on screen
 - app_name: which app was active (e.g. "Arc", "Cursor", "Slack")
 - window_name: the window title
 - browser_url: the URL if it was a browser
@@ -81,7 +81,14 @@ each result contains:
 - device_name: which audio device (mic or system audio)
 - device_type: "input" (microphone) or "output" (system audio)
 
-### UI events (accessibility data, macOS only)
+### accessibility results (accessibility tree text)
+each result contains:
+- text: text from the accessibility tree
+- app_name: which app was active
+- window_name: the window title
+- timestamp: when it was captured
+
+### input results (user actions)
 query via: curl "http://localhost:3030/ui-events?app_name=Slack&limit=50&start_time=<ISO8601>&end_time=<ISO8601>"
 event types: text (keyboard input), click, app_switch, window_focus, clipboard, scroll
 
@@ -166,9 +173,6 @@ You can reference oryn's API, write files, call external APIs, etc.
 |-------|----------|---------|-------------|
 | `schedule` | yes | `manual` | `every 30m`, `every 2h`, `daily`, cron (`0 */2 * * *`), or `manual` |
 | `enabled` | no | `true` | whether the scheduler runs this pipe |
-| `model` | no | `claude-haiku-4-5@20251001` | which LLM the agent uses |
-| `provider` | no | `oryn` | LLM provider: `oryn` (cloud), `anthropic`, `openai`, `google`, etc. |
-| `preset` | no | — | AI preset id from app settings (overrides model/provider) |
 
 ### context header
 

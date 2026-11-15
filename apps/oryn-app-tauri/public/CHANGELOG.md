@@ -6,6 +6,7 @@
 
 ## Improvements
 - Window filters (ignored/included windows) now apply to both OCR and element capture — previously only OCR respected these settings.
+- Feature usage analytics: PostHog now tracks which capture features are enabled (OCR, element capture, audio) for better performance insights.
 - Timeline hover tooltip now shows UI events (keyboard, clipboard, clicks) for richer context.
 - Dynamic quick tags from user history with better overflow handling.
 - Size-based log rotation to prevent unbounded log growth.
@@ -16,5 +17,6 @@
 - Fixed screen recording permission modal hidden by System Settings.
 - Fixed onboarding skipping permissions on macOS due to race condition.
 - Fixed x86_64 ffmpeg download URL (evermeet.cx 404).
+- Fixed Windows Pi cmd.exe path quoting.
 
-#### **Full Changelog:** [bb949e35..d48e320e](https://github.com/Harikeshav-R/Oryn/compare/bb949e35..d48e320e)
+#### **Full Changelog:** [d48e320e..beff837d](https://github.com/Harikeshav-R/Oryn/compare/d48e320e..beff837d)
