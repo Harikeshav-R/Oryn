@@ -120,11 +120,9 @@ criterion = { workspace = true }
 
 [features]
 default = ["ui-events"]
-metal = ["oryn-core/metal"]
-cuda = ["oryn-core/cuda"]
-mkl = ["oryn-core/mkl"]
+metal = ["oryn-audio/metal"]
+cuda = ["oryn-audio/cuda"]
 vulkan = ["oryn-audio/vulkan"]
-experimental = []
 debug-console = ["console-subscriber"]
 adaptive-fps = ["oryn-vision/adaptive-fps"]
 pulseaudio = ["oryn-audio/pulseaudio"]

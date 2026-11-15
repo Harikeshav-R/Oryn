@@ -85,17 +85,25 @@ impl ImmediateTx {
 impl Drop for ImmediateTx {
     fn drop(&mut self) {
         if !self.committed {
-            if let Some(conn) = self.conn.take() {
-                // Detach from pool — the connection has an open transaction.
-                // Returning it to the pool would cause "cannot start a transaction
-                // within a transaction" errors on the next use. Detaching drops the
-                // raw connection (closes it) and lets the pool create a fresh one.
+            if let Some(mut conn) = self.conn.take() {
+                // Roll back the open transaction and return the connection to the pool.
                 //
-                // Previous approach used futures::executor::block_on(ROLLBACK) which
-                // can deadlock inside a tokio async context, silently failing and
-                // returning the dirty connection to the pool.
-                let _raw = conn.detach();
-                warn!("ImmediateTx dropped without commit — connection detached (not returned to pool)");
+                // Previous approach detached (leaked) the connection to avoid async
+                // issues, but that slowly exhausted the pool over time.
+                //
+                // We spawn a task to rollback asynchronously. The connection is moved
+                // into the task, so if rollback succeeds, the clean connection is
+                // returned to the pool when dropped. If rollback fails, we detach.
+                warn!("ImmediateTx dropped without commit — scheduling rollback");
+                // Rollback and return the connection to the pool. We spawn an async
+                // task because Drop is synchronous. The connection is moved into the
+                // task; if rollback succeeds, it returns to the pool when dropped.
+                tokio::spawn(async move {
+                    if let Err(e) = sqlx::query("ROLLBACK").execute(&mut *conn).await {
+                        error!("failed to rollback on drop: {}", e);
+                        let _raw = conn.detach();
+                    }
+                });
             }
         }
         // _write_permit is dropped here, releasing the semaphore for the next writer
@@ -279,11 +287,16 @@ impl DatabaseManager {
         }
     }
 
-    pub async fn insert_audio_chunk(&self, file_path: &str) -> Result<i64, sqlx::Error> {
+    pub async fn insert_audio_chunk(
+        &self,
+        file_path: &str,
+        timestamp: Option<DateTime<Utc>>,
+    ) -> Result<i64, sqlx::Error> {
+        let ts = timestamp.unwrap_or_else(Utc::now);
         let mut tx = self.begin_immediate_with_retry().await?;
         let id = sqlx::query("INSERT INTO audio_chunks (file_path, timestamp) VALUES (?1, ?2)")
             .bind(file_path)
-            .bind(Utc::now())
+            .bind(ts)
             .execute(&mut **tx.conn())
             .await?
             .last_insert_rowid();
@@ -299,10 +312,14 @@ impl DatabaseManager {
         Ok(id.unwrap_or(0))
     }
 
-    pub async fn get_or_insert_audio_chunk(&self, file_path: &str) -> Result<i64, sqlx::Error> {
+    pub async fn get_or_insert_audio_chunk(
+        &self,
+        file_path: &str,
+        timestamp: Option<DateTime<Utc>>,
+    ) -> Result<i64, sqlx::Error> {
         let mut id = self.get_audio_chunk_id(file_path).await?;
         if id == 0 {
-            id = self.insert_audio_chunk(file_path).await?;
+            id = self.insert_audio_chunk(file_path, timestamp).await?;
         }
         Ok(id)
     }
@@ -331,6 +348,7 @@ impl DatabaseManager {
         speaker_id: Option<i64>,
         start_time: Option<f64>,
         end_time: Option<f64>,
+        timestamp: Option<DateTime<Utc>>,
     ) -> Result<i64, sqlx::Error> {
         // Skip empty transcriptions
         let trimmed = transcription.trim();
@@ -353,6 +371,7 @@ impl DatabaseManager {
             return Ok(0);
         }
 
+        let ts = timestamp.unwrap_or_else(Utc::now);
         let text_length = transcription.len() as i64;
         let mut tx = self.begin_immediate_with_retry().await?;
 
@@ -364,7 +383,7 @@ impl DatabaseManager {
         .bind(audio_chunk_id)
         .bind(transcription)
         .bind(offset_index)
-        .bind(Utc::now())
+        .bind(ts)
         .bind(transcription_engine)
         .bind(&device.name)
         .bind(device.device_type == DeviceType::Input)
@@ -2927,93 +2946,6 @@ impl DatabaseManager {
         );
 
         Ok(frame_ids)
-    }
-
-    pub async fn insert_embeddings(
-        &self,
-        frame_id: i64,
-        embedding: String,
-    ) -> Result<(), sqlx::Error> {
-        sqlx::query("INSERT INTO ocr_text_embeddings (frame_id, embedding) VALUES (?1, ?2)")
-            .bind(frame_id)
-            .bind(embedding)
-            .execute(&self.pool)
-            .await?;
-        Ok(())
-    }
-
-    pub async fn search_similar_embeddings(
-        &self,
-        embedding: Vec<f32>,
-        limit: u32,
-        threshold: f32,
-    ) -> Result<Vec<OCRResult>, sqlx::Error> {
-        debug!("searching similar embeddings with threshold {}", threshold);
-
-        let sql = r#"
-            WITH embedding_matches AS (
-                SELECT
-                    frame_id,
-                    vec_distance_cosine(embedding, vec_f32(?1)) as similarity
-                FROM ocr_text_embeddings
-                WHERE vec_distance_cosine(embedding, vec_f32(?1)) < ?2
-                ORDER BY similarity ASC
-                LIMIT ?3
-            )
-            SELECT
-                ocr_text.frame_id,
-                ocr_text.text as ocr_text,
-                ocr_text.text_json,
-                frames.timestamp,
-                video_chunks.file_path,
-                frames.offset_index,
-                frames.name as frame_name,
-                frames.app_name,
-                ocr_text.ocr_engine,
-                frames.window_name,
-                GROUP_CONCAT(tags.name, ',') as tags,
-                frames.browser_url
-            FROM embedding_matches
-            JOIN ocr_text ON embedding_matches.frame_id = ocr_text.frame_id
-            JOIN frames ON ocr_text.frame_id = frames.id
-            JOIN video_chunks ON frames.video_chunk_id = video_chunks.id
-            LEFT JOIN vision_tags ON frames.id = vision_tags.vision_id
-            LEFT JOIN tags ON vision_tags.tag_id = tags.id
-            GROUP BY ocr_text.frame_id
-            ORDER BY embedding_matches.similarity ASC
-        "#;
-
-        let bytes = embedding.as_bytes();
-
-        let raw_results: Vec<OCRResultRaw> = sqlx::query_as(sql)
-            .bind(bytes)
-            .bind(threshold)
-            .bind(limit)
-            .fetch_all(&self.pool)
-            .await?;
-
-        Ok(raw_results
-            .into_iter()
-            .map(|raw| OCRResult {
-                frame_id: raw.frame_id,
-                ocr_text: raw.ocr_text,
-                text_json: raw.text_json,
-                timestamp: raw.timestamp,
-                file_path: raw.file_path,
-                offset_index: raw.offset_index,
-                app_name: raw.app_name,
-                ocr_engine: raw.ocr_engine,
-                window_name: raw.window_name,
-                frame_name: raw.frame_name,
-                device_name: raw.device_name,
-                tags: raw
-                    .tags
-                    .map(|t| t.split(',').map(String::from).collect())
-                    .unwrap_or_default(),
-                browser_url: raw.browser_url,
-                focused: raw.focused,
-            })
-            .collect())
     }
 
     // Add method to update frame names
