@@ -1,22 +1,18 @@
-## New Features
-- **Element capture (beta)**: New low-CPU text extraction that reads directly from UI elements via accessibility APIs — uses ~2-5% CPU vs ~15-30% for OCR. Works on macOS and Windows.
-- **Disable OCR setting**: Capture screen but skip OCR text extraction to significantly reduce CPU usage.
-- **Stable monitor IDs**: Monitor identifiers now survive OS reboots — no more reconfiguring after restart.
-- **Redesigned screen settings**: OCR and element capture now live together in a unified "Text extraction" card with clear descriptions.
+## Performance Improvements
+
+- Reuse Whisper GPU state across audio segments instead of reallocating ~200MB Metal buffers per segment — significantly reduces GPU contention during Zoom calls and other continuous speech
+- Reduce FTS indexing batch size to minimize database write lock hold time
+- Fix database write semaphore bypass that allowed uncontrolled concurrent writers
+- Add row limits to timeline streaming queries to prevent unbounded result sets
+- Merge audio chunk + transcription into single database transaction, halving lock acquisitions
 
 ## Improvements
-- Window filters (ignored/included windows) now apply to both OCR and element capture — previously only OCR respected these settings.
-- Feature usage analytics: PostHog now tracks which capture features are enabled (OCR, element capture, audio) for better performance insights.
-- Timeline hover tooltip now shows UI events (keyboard, clipboard, clicks) for richer context.
-- Dynamic quick tags from user history with better overflow handling.
-- Size-based log rotation to prevent unbounded log growth.
-- Better onboarding: fixed permission modals appearing behind System Settings.
+
+- Split UI event settings into separate input capture and accessibility toggles
+- Align search shortcut default to Alt+K on Windows across tray, store, and frontend
 
 ## Bug Fixes
-- Fixed hooks crash and improved chat context UX.
-- Fixed screen recording permission modal hidden by System Settings.
-- Fixed onboarding skipping permissions on macOS due to race condition.
-- Fixed x86_64 ffmpeg download URL (evermeet.cx 404).
-- Fixed Windows Pi cmd.exe path quoting.
 
-#### **Full Changelog:** [d48e320e..beff837d](https://github.com/Harikeshav-R/Oryn/compare/d48e320e..beff837d)
+- Fix macOS CI codesigning for self-hosted runners
+
+#### **Full Changelog:** [0a77322c..b71f075c](https://github.com/Harikeshav-R/Oryn/compare/0a77322c..b71f075c)

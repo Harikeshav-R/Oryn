@@ -77,7 +77,7 @@ curl "http://localhost:3030/search?limit=20&content_type=all&start_time=<ISO8601
 
 ### query parameters
 - q: text search query (optional)
-- content_type: "ocr" | "audio" | "ui" | "all" | "ocr+audio" | "ocr+ui" | "audio+ui"
+- content_type: "all" | "ocr" | "audio" | "input" | "accessibility"
 - limit: max results (default 20)
 - offset: pagination offset
 - start_time / end_time: ISO 8601 timestamps
@@ -534,23 +534,6 @@ export function PipesSection() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {settings.user?.credits_balance != null && (
-            <div className="flex items-center gap-1.5 mr-2">
-              <Badge variant="outline" className="text-xs font-mono">
-                {settings.user.credits_balance} credits
-              </Badge>
-              {settings.user.credits_balance <= 10 && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs h-7"
-                  onClick={() => setShowUpgrade(true)}
-                >
-                  buy more
-                </Button>
-              )}
-            </div>
-          )}
           <Button variant="outline" size="sm" disabled={refreshing} onClick={async () => {
             setRefreshing(true);
             await fetchPipes();
