@@ -79,7 +79,23 @@ oryn turns your computer into a personal AI that knows everything you've done. r
 
 ## install
 
-[download the desktop app](https://oryn.app)
+### cli (free, open source)
+
+mac / linux:
+```bash
+curl -fsSL get.oryn.app/cli | sh
+oryn
+```
+
+windows:
+```bash
+iwr get.oryn.app/cli.ps1 | iex
+oryn
+```
+
+### desktop app
+
+[download the desktop app](https://oryn.app) — one-time purchase, all features, auto-updates
 
 ## specs
 
@@ -88,17 +104,6 @@ oryn turns your computer into a personal AI that knows everything you've done. r
 - ~15gb storage/month
 - works offline
 - optional encrypted device sync
-
-## use with claude code
-
-```bash
-claude mcp add oryn -- npx -y oryn-mcp
-```
-
-now ask claude:
-- "what was i working on yesterday?"
-- "find when i saw that error message"
-- "search my screen for mentions of API"
 
 ---
 
@@ -110,7 +115,7 @@ now ask claude:
 </p>
 
 <details>
-<summary>📖 Full reference — about oryn</summary>
+<summary>📖 LLM reference</summary>
 
 ## About oryn
 

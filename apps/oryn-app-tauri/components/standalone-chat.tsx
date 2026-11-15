@@ -1297,7 +1297,8 @@ export function StandaloneChat() {
 
     try {
       // Collect images (pasted image + prefill frame)
-      const piImages: Array<{ type: string; source: { type: string; mediaType: string; data: string } }> = [];
+      // Pi expects ImageContent format: { type: "image", mimeType: "...", data: "..." }
+      const piImages: Array<{ type: string; mimeType: string; data: string }> = [];
 
       if (prefillFrameId) {
         try {
@@ -1311,7 +1312,8 @@ export function StandaloneChat() {
             const mimeType = blob.type || 'image/png';
             piImages.push({
               type: "image",
-              source: { type: "base64", mediaType: mimeType, data: base64 },
+              mimeType,
+              data: base64,
             });
           }
         } catch (error) {
@@ -1320,13 +1322,21 @@ export function StandaloneChat() {
         setPrefillFrameId(null);
       }
 
+      // Clear prefill context banner (was only cleared in non-Pi path)
+      if (prefillContext) {
+        // Prepend search context to the user message so Pi sees it
+        userMessage = `[Context from search: ${prefillContext}]\n\n${userMessage}`;
+        setPrefillContext(null);
+      }
+
       if (pastedImage) {
         // pastedImage is a data URL like "data:image/png;base64,..."
         const match = pastedImage.match(/^data:(image\/[^;]+);base64,(.+)$/);
         if (match) {
           piImages.push({
             type: "image",
-            source: { type: "base64", mediaType: match[1], data: match[2] },
+            mimeType: match[1],
+            data: match[2],
           });
         }
         setPastedImage(null);

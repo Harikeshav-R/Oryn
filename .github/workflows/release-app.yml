@@ -125,7 +125,7 @@ jobs:
           # Force GitHub-hosted runners if requested
           if [ "${{ github.event.inputs.force_github_runners }}" = "true" ]; then
             echo "macos_arm_runner=macos-latest" >> $GITHUB_OUTPUT
-            echo "windows_runner=windows-2019" >> $GITHUB_OUTPUT
+            echo "windows_runner=windows-2022" >> $GITHUB_OUTPUT
             echo "⚠️ Forcing GitHub-hosted runners (manual override)"
           else
             # macOS aarch64 fallback chain (needs Xcode 26 for Apple Intelligence):
@@ -195,11 +195,11 @@ jobs:
                 echo "windows_runner=windows-desktop-test" >> $GITHUB_OUTPUT
                 echo "✅ Windows self-hosted became available"
               else
-                echo "windows_runner=windows-2019" >> $GITHUB_OUTPUT
+                echo "windows_runner=windows-2022" >> $GITHUB_OUTPUT
                 echo "ℹ️ Windows self-hosted timed out — using GH-hosted"
               fi
             else
-              echo "windows_runner=windows-2019" >> $GITHUB_OUTPUT
+              echo "windows_runner=windows-2022" >> $GITHUB_OUTPUT
               echo "ℹ️ Windows self-hosted offline — using GH-hosted"
             fi
           fi
@@ -258,7 +258,7 @@ jobs:
             target: x86_64-apple-darwin
             tauri-args: "--target x86_64-apple-darwin --features official-build"
             os_type: "macos"
-          - platform: ${{ needs.check_commit.outputs.windows_runner || 'windows-2019' }}
+          - platform: ${{ needs.check_commit.outputs.windows_runner || 'windows-2022' }}
             args: "--target x86_64-pc-windows-msvc --features mkl,vulkan"
             pre-build-args: ""
             tauri-args: "--target x86_64-pc-windows-msvc --features official-build"
@@ -313,6 +313,23 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.commit_hash || github.ref }}
+
+      - name: Shorten target dir to avoid MAX_PATH (Windows)
+        if: matrix.os_type == 'windows'
+        shell: powershell
+        run: |
+          # vulkan-shaders-gen ExternalProject creates deeply nested paths
+          # that exceed the 260-char Windows MAX_PATH limit when built under
+          # the default checkout path. Create a junction so the target dir
+          # physically lives at C:\t (short) while all existing path refs
+          # (apps/oryn-app-tauri/src-tauri/target/...) still work.
+          $targetDir = "apps\oryn-app-tauri\src-tauri\target"
+          $shortDir = "C:\t"
+          if (Test-Path $shortDir) { Remove-Item -Recurse -Force $shortDir }
+          New-Item -ItemType Directory -Force -Path $shortDir | Out-Null
+          if (Test-Path $targetDir) { Remove-Item -Recurse -Force $targetDir }
+          cmd /c mklink /J $targetDir $shortDir
+          Write-Host "Created junction: $targetDir -> $shortDir"
 
       - name: Update version in Cargo.toml
         if: github.event.inputs.commit_hash && github.event.inputs.version && matrix.platform != 'macos-latest'
@@ -441,6 +458,8 @@ jobs:
         if: matrix.os_type == 'macos'
         shell: bash
         run: |
+          # Ensure brew is on PATH (self-hosted runners may not have it in default PATH)
+          eval "$(/opt/homebrew/bin/brew shellenv 2>/dev/null || /usr/local/bin/brew shellenv 2>/dev/null || true)"
           brew install ffmpeg
 
       - name: Install dependencies
@@ -794,7 +813,7 @@ jobs:
           VCPKG_STATIC_LINKAGE: "true"
           KNF_STATIC_CRT: ${{ matrix.os_type == 'windows' && '1' || '' }}
           # Fix whisper.cpp crash on newer CPUs (Lunar Lake, etc.) that lack AVX-512
-          # GitHub windows-2019 runners have Xeon CPUs with AVX-512, but GGML_NATIVE=ON
+          # GitHub windows-2022 runners have Xeon CPUs with AVX-512, but GGML_NATIVE=ON
           # compiles with -march=native, causing illegal instruction crashes on CPUs without AVX-512
           CMAKE_ARGS: ${{ matrix.os_type == 'windows' && '-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX512_BF16=OFF' || '' }}
           # Fix linuxdeploy crash on AppImage bundling
@@ -910,9 +929,10 @@ jobs:
             Write-Host "=== Rebuilding with beta config ==="
             # Swap to beta config (we're in src-tauri/)
             Copy-Item "tauri.beta.conf.json" "tauri.conf.json" -Force
-            # Clean ALL bundle artifacts so only beta artifacts exist for upload
-            Get-ChildItem -Path "target" -Recurse -Directory -Filter "bundle" | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue
-            Get-ChildItem -Path "target" -Recurse -Include "*.nsis*","*.exe","*.sig","*.msi" | Where-Object { $_.DirectoryName -match "bundle|release$" } | Remove-Item -Force -ErrorAction SilentlyContinue
+            # Only clean NSIS bundle output (not the entire build tree)
+            # This preserves whisper-rs-sys/Vulkan shader build cache
+            $bundleNsis = "target\x86_64-pc-windows-msvc\release\bundle\nsis"
+            if (Test-Path $bundleNsis) { Remove-Item -Recurse -Force $bundleNsis }
             # Rebuild (Rust cached, just repackages) - run from project root
             Push-Location ..
             bunx tauri build --target x86_64-pc-windows-msvc --features mkl,vulkan,official-build

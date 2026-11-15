@@ -218,7 +218,7 @@ const OnboardingStatus: React.FC<OnboardingStatusProps> = ({
   };
 
   const openBookingLink = () => {
-    openUrl("https://cal.com/Harikeshav-R/oryn-onboarding");
+    openUrl("https://cal.com/team/oryn/chat");
   };
 
   const ensureDefaultPreset = async () => {

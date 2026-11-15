@@ -1,6 +1,6 @@
 # contributing to oryn
 
-first off, thank you for considering contributing to oryn! it's people like you that make oryn such a great tool. we're looking for developers who want to create paid pipes, with the potential to easily make $1000/m. let's [schedule a call](https://cal.com/Harikeshav-R/oryn) to get you onboarded.
+first off, thank you for considering contributing to oryn! it's people like you that make oryn such a great tool. we're looking for developers who want to create paid pipes, with the potential to easily make $1000/m. let's [schedule a call](https://cal.com/team/oryn/chat) to get you onboarded.
 
 btw, we prefer that you don't contribute if you are not using or will use the product and is just there for bounties, thank you.
 
