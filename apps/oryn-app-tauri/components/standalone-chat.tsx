@@ -28,6 +28,7 @@ import { getCurrentWindow } from "@tauri-apps/api/window";
 import { usePlatform } from "@/lib/hooks/use-platform";
 import { useSqlAutocomplete } from "@/lib/hooks/use-sql-autocomplete";
 import { commands } from "@/lib/utils/tauri";
+import { homeDir, join } from "@tauri-apps/api/path";
 import { useTimelineStore } from "@/lib/hooks/use-timeline-store";
 import { UpgradeDialog } from "@/components/upgrade-dialog";
 import {
@@ -1018,7 +1019,7 @@ export function StandaloneChat() {
   // All providers now route through Pi — isPi is always true when we have a preset
   const isPi = true;
   const hasValidModel = activePreset?.model && activePreset.model.trim() !== "";
-  const needsLogin = activePreset?.provider === "oryn-cloud" && !settings.user?.token;
+  const needsLogin = (activePreset?.provider === "oryn-cloud" || activePreset?.provider === "pi") && !settings.user?.token;
   const piReady = piInfo?.running ?? false;
   const canChat = hasPresets && hasValidModel && !needsLogin && piReady;
 
@@ -1079,14 +1080,15 @@ export function StandaloneChat() {
       }
     };
     checkPi();
-    // Poll until Pi is running
+    // Keep polling Pi status — recovers from stale termination events and transient failures
     const interval = setInterval(async () => {
-      const result = await commands.piInfo();
-      if (result.status === "ok") {
-        setPiInfo(result.data);
-        if (result.data.running) clearInterval(interval);
-      }
-    }, 2000);
+      try {
+        const result = await commands.piInfo();
+        if (result.status === "ok") {
+          setPiInfo(result.data);
+        }
+      } catch {}
+    }, 3000);
     return () => clearInterval(interval);
   }, []);
 
@@ -1107,8 +1109,13 @@ export function StandaloneChat() {
       piStartInFlightRef.current = true;
       setPiStarting(true);
       const providerConfig = buildProviderConfig();
-      const home = process.env.HOME || process.env.USERPROFILE || "/tmp";
-      const dir = `${home}/.oryn/pi-chat`;
+      let dir: string;
+      try {
+        const home = await homeDir();
+        dir = await join(home, ".oryn", "pi-chat");
+      } catch {
+        dir = "/tmp/.oryn/pi-chat";
+      }
       console.log("[Pi] Restarting with new preset:", providerConfig?.provider, providerConfig?.model);
       try {
         const result = await commands.piStart(dir, settings.user?.token ?? null, providerConfig);
@@ -1132,6 +1139,7 @@ export function StandaloneChat() {
   useEffect(() => {
     let unlistenEvent: UnlistenFn | null = null;
     let unlistenTerminated: UnlistenFn | null = null;
+    let unlistenLog: UnlistenFn | null = null;
     let mounted = true;
 
     const setup = async () => {
@@ -1344,7 +1352,12 @@ export function StandaloneChat() {
               if (!content && hasNonTextBlocks) {
                 content = ""; // empty — tool/thinking blocks will render
               } else if (!content) {
-                content = "no response from model — try a different prompt or model";
+                const provider = activePreset?.provider;
+                if (provider === "native-ollama") {
+                  content = "No response — is Ollama running? Start it with `ollama serve` and make sure the model is pulled.";
+                } else {
+                  content = "No response from model — try again or check your AI preset in settings.";
+                }
               }
               // Add text as a content block if no text block exists yet
               const hasTextBlock = contentBlocks.some((b) => b.type === "text");
@@ -1393,18 +1406,68 @@ export function StandaloneChat() {
         }
       });
 
-      unlistenTerminated = await listen("pi_terminated", () => {
+      unlistenTerminated = await listen<number>("pi_terminated", (event) => {
         if (!mounted) return;
         if (piStoppedIntentionallyRef.current) {
           piStoppedIntentionallyRef.current = false;
           return;
         }
-        console.log("[Pi] Process terminated unexpectedly, restart count:", piRestartCountRef.current);
+        const terminatedPid = event.payload;
+        console.log("[Pi] Process terminated, pid:", terminatedPid, "restart count:", piRestartCountRef.current);
         piRestartCountRef.current += 1;
-        setTimeout(() => {
+        const delay = Math.min(1000 * piRestartCountRef.current, 5000);
+        setTimeout(async () => {
           if (!mounted) return;
-          setPiInfo(null);
-        }, Math.min(1000 * piRestartCountRef.current, 5000));
+          // Check if a newer Pi process is already running (race: stop → start → terminated)
+          try {
+            const result = await commands.piInfo();
+            if (result.status === "ok" && result.data.running && result.data.pid !== terminatedPid) {
+              console.log("[Pi] Stale termination for pid", terminatedPid, "— newer pid", result.data.pid, "is running");
+              setPiInfo(result.data);
+              piRestartCountRef.current = 0;
+              return;
+            }
+          } catch {}
+
+          // Pi is actually dead — auto-restart (up to 5 attempts)
+          if (piRestartCountRef.current <= 5 && !piStartInFlightRef.current) {
+            console.log("[Pi] Auto-restarting (attempt", piRestartCountRef.current, "/ 5)");
+            try {
+              const providerConfig = buildProviderConfig();
+              const home = await homeDir();
+              const dir = await join(home, ".oryn", "pi-chat");
+              const result = await commands.piStart(dir, settings.user?.token ?? null, providerConfig);
+              if (result.status === "ok") {
+                setPiInfo(result.data);
+                if (result.data.running) piRestartCountRef.current = 0;
+              } else {
+                console.error("[Pi] Auto-restart failed:", result.error);
+                setPiInfo(null);
+              }
+            } catch (e) {
+              console.error("[Pi] Auto-restart exception:", e);
+              setPiInfo(null);
+            }
+          } else {
+            setPiInfo(null);
+          }
+        }, delay);
+      });
+      // Listen for Pi stderr — only surface errors when user is actively waiting for a response
+      unlistenLog = await listen<string>("pi_log", (event) => {
+        if (!mounted) return;
+        // Only show errors if user sent a message and is waiting — not during background startup/restart
+        if (!piMessageIdRef.current) return;
+        const line = event.payload;
+        if (line.includes("not found") || line.includes("ECONNREFUSED") || line.includes("connection refused")) {
+          let hint = line;
+          if (line.includes("not found")) {
+            hint = `Model not found: ${line}. Check your AI preset in settings.`;
+          } else if (line.includes("ECONNREFUSED") || line.includes("connection refused")) {
+            hint = "Cannot connect to Ollama — is it running? Start with: ollama serve";
+          }
+          toast({ title: "Pi agent error", description: hint, variant: "destructive" });
+        }
       });
     };
 
@@ -1414,6 +1477,7 @@ export function StandaloneChat() {
       mounted = false;
       unlistenEvent?.();
       unlistenTerminated?.();
+      unlistenLog?.();
     };
   }, []);
 
@@ -1517,10 +1581,22 @@ export function StandaloneChat() {
       if (result.status === "error") {
         clearTimeout(timeoutId);
         piMessageIdRef.current = null;
+        // Provide helpful error messages for common failures
+        let errorMsg = result.error;
+        if (errorMsg.includes("Broken pipe") || errorMsg.includes("not running")) {
+          const provider = activePreset?.provider;
+          if (provider === "native-ollama") {
+            errorMsg = "Ollama is not running. Start it with: `ollama serve`";
+          } else {
+            errorMsg = "AI agent crashed — restarting automatically...";
+          }
+        } else if (errorMsg.includes("not found")) {
+          errorMsg = `Model "${activePreset?.model}" not found. Check your AI preset in settings.`;
+        }
         setMessages((prev) =>
           prev.map((m) =>
             m.id === assistantMessageId
-              ? { ...m, content: `Error: ${result.error}` }
+              ? { ...m, content: `Error: ${errorMsg}` }
               : m
           )
         );
@@ -1857,36 +1933,29 @@ export function StandaloneChat() {
         >
         {messages.length === 0 && disabledReason && (
           <div className="relative flex flex-col items-center justify-center py-12 space-y-4">
-            <div className={cn(
-              "relative p-6 rounded-2xl border",
-              needsLogin
-                ? "bg-muted/50 border-border/50"
-                : (piStarting || !piReady)
-                  ? "bg-muted/50 border-border/50"
-                  : "bg-destructive/5 border-destructive/20"
-            )}>
+            <div className="relative p-6 rounded-2xl border bg-muted/50 border-border/50">
               {needsLogin || (piStarting || !piReady) ? (
                 <PipeAIIconLarge size={48} thinking={piStarting || !piReady} className="text-muted-foreground" />
               ) : (
-                <Settings className="h-12 w-12 text-destructive/70" />
+                <Settings className="h-12 w-12 text-muted-foreground" />
               )}
             </div>
             <div className="text-center space-y-2">
               <h3 className="font-semibold tracking-tight">
-                {!hasPresets ? "No AI Presets" : !hasValidModel ? "No Model Selected" : needsLogin ? "Login Required" : (piStarting || !piReady) ? "Setting up Pi..." : "Setup Required"}
+                {!hasPresets ? "No AI Presets" : !hasValidModel ? "No Model Selected" : needsLogin ? "Login to continue" : (piStarting || !piReady) ? "Setting up Pi..." : "Setup Required"}
               </h3>
               <p className="text-sm text-muted-foreground max-w-sm">
-                {disabledReason}
+                {needsLogin ? "Sign in to use the AI assistant" : disabledReason}
               </p>
             </div>
             {needsLogin && (
               <Button
                 variant="default"
+                size="lg"
                 onClick={() => openUrl("https://oryn.app/login")}
-                className="gap-2 font-medium bg-foreground text-background hover:bg-background hover:text-foreground transition-colors duration-150"
+                className="gap-2 font-medium bg-foreground text-background hover:bg-foreground/90 transition-colors duration-150 px-8"
               >
-                <ExternalLink className="h-4 w-4" />
-                Login
+                Sign in
               </Button>
             )}
             {!hasPresets && (
@@ -2189,7 +2258,7 @@ export function StandaloneChat() {
                 disabled={isLoading || !canChat}
                 className={cn(
                   "flex-1 bg-background/50 border-border/50 focus:border-foreground/30 focus:ring-foreground/10 transition-colors",
-                  disabledReason && "border-destructive/50",
+                  disabledReason && "border-muted-foreground/30",
                   pastedImage && "pr-14" // Make room for image preview
                 )}
               />
@@ -2272,7 +2341,7 @@ export function StandaloneChat() {
               className={cn(
                 "shrink-0 transition-all duration-200",
                 isStreaming
-                  ? "bg-destructive hover:bg-destructive/90"
+                  ? "bg-foreground text-background hover:bg-foreground/80"
                   : "bg-foreground text-background hover:bg-background hover:text-foreground"
               )}
             >

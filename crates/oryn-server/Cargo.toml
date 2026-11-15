@@ -38,16 +38,9 @@ sqlx = { version = "0.7", features = [
     "migrate",
 ] }
 
-# Local Embeddings + STT
-candle = { workspace = true }
-candle-nn = { workspace = true }
-candle-transformers = { workspace = true }
-tokenizers = { workspace = true }
-
 anyhow = "1.0.86"
 async-trait = "0.1"
 moka = { version = "0.12", features = ["future"] }
-hf-hub = { workspace = true }
 
 #opentelemetry
 sentry = { workspace = true }
@@ -72,9 +65,6 @@ sysinfo = "0.29.0"
 # Color
 colored = "2.0"
 
-# Completions
-clap_complete = "4.2"
-
 # Plugins
 tower = { version = "0.5", features = ["util"] }
 futures = { version = "0.3.31", features = ["std"] }
@@ -87,10 +77,6 @@ reqwest = { workspace = true }
 
 # Concurrency
 crossbeam = { workspace = true }
-
-# filtering
-ndarray = "0.15.6"
-rust-stemmers = "1.2.0"
 
 # base64
 base64 = "0.22.1"
@@ -116,8 +102,6 @@ sha2 = "0.10.6"
 fastrand = "2.1.1"
 port_check = "0.2.1"
 
-walkdir = "2.3.4"
-
 regex = "1.10.0"
 
 lru = "0.13.0"
@@ -136,11 +120,10 @@ criterion = { workspace = true }
 
 [features]
 default = ["ui-events"]
-metal = ["candle/metal", "candle-nn/metal", "candle-transformers/metal"]
-cuda = ["candle/cuda", "candle-nn/cuda", "candle-transformers/cuda"]
-mkl = ["candle/mkl", "candle-nn/mkl", "candle-transformers/mkl"]
+metal = ["oryn-core/metal"]
+cuda = ["oryn-core/cuda"]
+mkl = ["oryn-core/mkl"]
 vulkan = ["oryn-audio/vulkan"]
-llm = []
 experimental = []
 debug-console = ["console-subscriber"]
 adaptive-fps = ["oryn-vision/adaptive-fps"]
@@ -154,7 +137,7 @@ path = "src/bin/oryn-server.rs"
 
 
 [package.metadata.cargo-machete]
-ignored = ["url", "console-subscriber"]
+ignored = ["url"]
 
 [target.'cfg(unix)'.dependencies]
 nix = { version = "0.29", features = ["signal"] }

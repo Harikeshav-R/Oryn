@@ -1,12 +1,12 @@
-## New Features
-- Pro subscribers auto-default to cloud transcription for better accuracy
-
 ## Improvements
-- Pi preset protected from accidental changes
+- Pi agent auto-restarts on crash with better error messages
+- Chat button added to timeline controls
+- Meeting end time now includes duration of last audio segment
 
 ## Bug Fixes
-- Fixed pinch-to-zoom on macOS (WKWebView first responder handling)
-- Fixed cloud transcription toggle resetting after user manually switches back
-- Only auto-switch to cloud transcription once — respects user choice going forward
+- Fixed Pi agent 'Connecting...' stuck forever on startup (race condition)
+- Fixed Pi agent path resolution on macOS (missing trailing slash)
+- Fixed Pi stderr noise — only shows errors when user is waiting for a response
+- Fixed shortcut modifier key ordering in timeline controls
 
-#### **Full Changelog:** [a35930c2..HEAD](https://github.com/Harikeshav-R/Oryn/compare/a35930c2..HEAD)
+#### **Full Changelog:** [ca7d2575..HEAD](https://github.com/Harikeshav-R/Oryn/compare/ca7d2575..HEAD)

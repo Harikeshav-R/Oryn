@@ -6,14 +6,13 @@ pub mod analytics;
 #[cfg(feature = "apple-intelligence")]
 mod apple_intelligence_api;
 mod auto_destruct;
-pub mod chunking;
 pub mod cli;
 pub mod cli_pipe;
 pub mod cli_status;
 pub mod cloud_search;
 pub mod core;
-pub mod filtering;
 pub mod pipes_api;
+pub mod routes;
 
 mod resource_monitor;
 mod server;
@@ -34,13 +33,13 @@ pub use core::{record_video, start_continuous_recording};
 
 pub use resource_monitor::{ResourceMonitor, RestartSignal};
 pub use oryn_core::Language;
-pub use server::health_check;
+pub use server::health_check_handler as health_check;
 pub use server::AppState;
 pub use server::ContentItem;
 pub use server::HealthCheckResponse;
 pub use server::PaginatedResponse;
 pub use server::SCServer;
-pub use server::{api_list_monitors, MonitorInfo};
+pub use server::{api_list_monitors_handler as api_list_monitors, MonitorInfo};
 pub use sleep_monitor::start_sleep_monitor;
 pub use video::{
     video_quality_to_crf, video_quality_to_jpeg_q, video_quality_to_preset, FrameWriteInfo,

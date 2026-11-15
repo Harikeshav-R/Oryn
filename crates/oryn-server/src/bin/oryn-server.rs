@@ -341,7 +341,6 @@ async fn main() -> anyhow::Result<()> {
                         "video_chunk_duration".into(),
                         json!(cli.video_chunk_duration),
                     );
-                    map.insert("enable_llm".into(), json!(cli.enable_llm));
                     map.insert("enable_frame_cache".into(), json!(cli.enable_frame_cache));
                     map.insert(
                         "capture_unfocused_windows".into(),
@@ -519,7 +518,6 @@ async fn main() -> anyhow::Result<()> {
     cli.auto_destruct_pid = record_args.auto_destruct_pid;
     cli.vad_sensitivity = record_args.vad_sensitivity.clone();
     cli.disable_telemetry = record_args.disable_telemetry;
-    cli.enable_llm = record_args.enable_llm;
     cli.enable_frame_cache = record_args.enable_frame_cache;
     cli.capture_unfocused_windows = record_args.capture_unfocused_windows;
     cli.video_quality = record_args.video_quality.clone();
@@ -594,7 +592,9 @@ async fn main() -> anyhow::Result<()> {
                 for d in &cli.realtime_audio_device {
                     match parse_audio_device(d) {
                         Ok(device) => realtime_audio_devices.push(Arc::new(device.clone())),
-                        Err(e) => warn!("skipping unparseable realtime audio device '{}': {}", d, e),
+                        Err(e) => {
+                            warn!("skipping unparseable realtime audio device '{}': {}", d, e)
+                        }
                     }
                 }
             }
@@ -862,21 +862,6 @@ async fn main() -> anyhow::Result<()> {
     };
 
     let local_data_dir_clone_2 = local_data_dir_clone.clone();
-    #[cfg(feature = "llm")]
-    debug!("LLM initializing");
-
-    #[cfg(feature = "llm")]
-    let _llm = {
-        match cli.enable_llm {
-            true => Some(oryn_core::LLM::new(
-                oryn_core::ModelName::Llama,
-            )?),
-            false => None,
-        }
-    };
-
-    #[cfg(feature = "llm")]
-    debug!("LLM initialized");
 
     let mut server = SCServer::new(
         db_server,
@@ -913,11 +898,14 @@ async fn main() -> anyhow::Result<()> {
 
     let mut pipe_manager = oryn_core::pipes::PipeManager::new(pipes_dir, agent_executors);
     pipe_manager.set_on_run_complete(std::sync::Arc::new(|pipe_name, success, duration_secs| {
-        analytics::capture_event_nonblocking("pipe_scheduled_run", serde_json::json!({
-            "pipe": pipe_name,
-            "success": success,
-            "duration_secs": duration_secs,
-        }));
+        analytics::capture_event_nonblocking(
+            "pipe_scheduled_run",
+            serde_json::json!({
+                "pipe": pipe_name,
+                "success": success,
+                "duration_secs": duration_secs,
+            }),
+        );
     }));
     pipe_manager.install_builtin_pipes().ok();
     if let Err(e) = pipe_manager.load_pipes().await {
@@ -993,8 +981,6 @@ async fn main() -> anyhow::Result<()> {
         "│ telemetry              │ {:<34} │",
         !cli.disable_telemetry
     );
-    println!("│ local llm              │ {:<34} │", cli.enable_llm);
-
     println!("│ use pii removal        │ {:<34} │", cli.use_pii_removal);
     println!("│ use all monitors       │ {:<34} │", cli.use_all_monitors);
     println!(
