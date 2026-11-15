@@ -1,12 +1,8 @@
-## Improvements
-- Pi agent auto-restarts on crash with better error messages
-- Chat button added to timeline controls
-- Meeting end time now includes duration of last audio segment
+## New Features
+- Voice training for speaker identification: record your voice so oryn can better identify you in audio transcriptions
+- Audio device modal improvements
 
 ## Bug Fixes
-- Fixed Pi agent 'Connecting...' stuck forever on startup (race condition)
-- Fixed Pi agent path resolution on macOS (missing trailing slash)
-- Fixed Pi stderr noise — only shows errors when user is waiting for a response
-- Fixed shortcut modifier key ordering in timeline controls
+- Fixed login on onboarding page: sign-in now opens in an in-app browser instead of Safari, fixing the issue where Safari blocked the redirect back to the app
 
-#### **Full Changelog:** [ca7d2575..HEAD](https://github.com/Harikeshav-R/Oryn/compare/ca7d2575..HEAD)
+#### **Full Changelog:** [6a0f06ab..HEAD](https://github.com/Harikeshav-R/Oryn/compare/6a0f06ab..HEAD)

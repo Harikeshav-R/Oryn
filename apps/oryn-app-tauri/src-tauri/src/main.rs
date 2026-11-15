@@ -61,6 +61,7 @@ mod obsidian_sync;
 mod reminders;
 mod pi;
 mod embedded_server;
+mod voice_training;
 
 pub use server::*;
 
@@ -1119,6 +1120,7 @@ async fn main() {
                 commands::open_pipe_window,
                 commands::update_show_oryn_shortcut,
                 commands::show_window,
+                commands::open_login_window,
                 commands::ensure_webview_focus,
                 commands::close_window,
                 commands::reset_main_window,
@@ -1187,6 +1189,8 @@ async fn main() {
                 reminders::reminders_set_custom_prompt,
                 reminders::reminders_get_audio_only,
                 reminders::reminders_set_audio_only,
+                // Voice training
+                voice_training::train_voice,
             ])
             .typ::<SettingsStore>()
             .typ::<OnboardingStore>()
@@ -1299,6 +1303,7 @@ async fn main() {
             commands::get_disk_usage,
             commands::open_pipe_window,
             commands::show_window,
+            commands::open_login_window,
             commands::ensure_webview_focus,
             commands::close_window,
             commands::reset_main_window,
@@ -1376,7 +1381,9 @@ async fn main() {
             // Rollback commands
             commands::rollback_to_version,
             // OCR commands
-            commands::perform_ocr_on_image
+            commands::perform_ocr_on_image,
+            // Voice training
+            voice_training::train_voice
         ])
         .setup(move |app| {
             //deep link register_all
@@ -1726,6 +1733,15 @@ async fn main() {
                             let pi_state_clone = pi_state.inner().clone();
                             // Retry up to 3 times (Pi might still be installing)
                             for attempt in 1..=3u32 {
+                                // Skip if Pi was already started (e.g. by frontend preset change)
+                                {
+                                    let mut guard = pi_state_clone.0.lock().await;
+                                    if guard.as_mut().map(|m| m.is_running()).unwrap_or(false) {
+                                        info!("Pi already running, skipping auto-start");
+                                        break;
+                                    }
+                                }
+
                                 info!("Auto-starting Pi agent (attempt {}/3) with provider: {}, model: {}", attempt, provider_config.provider, provider_config.model);
 
                                 let result = pi::pi_start_inner(

@@ -140,6 +140,19 @@ async showWindow(window: ShowRewindWindow) : Promise<Result<null, string>> {
 }
 },
 /**
+ * Open the oryn.app login page inside an in-app WebView.
+ * Intercepts the oryn:// deep-link redirect so we don't rely on
+ * Safari custom-scheme support (which can silently fail).
+ */
+async openLoginWindow() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("open_login_window") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Re-assert the WKWebView as first responder for the current key panel.
  * Called from JS on pointer enter / window focus to ensure trackpad pinch
  * gestures (magnifyWithEvent:) reach the WKWebView for zoom handling.
@@ -714,6 +727,18 @@ async remindersGetAudioOnly() : Promise<Result<boolean, string>> {
 async remindersSetAudioOnly(audioOnly: boolean) : Promise<Result<null, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("reminders_set_audio_only", { audioOnly }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Tauri command: start voice training. Spawns a background task that polls
+ * until audio is transcribed, then assigns the speaker. Returns immediately.
+ */
+async trainVoice(name: string, startTime: string, endTime: string) : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("train_voice", { name, startTime, endTime }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };
