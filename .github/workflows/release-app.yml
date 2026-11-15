@@ -812,7 +812,6 @@ jobs:
 
       - name: Upload to Cloudflare R2 (macOS)
         if: matrix.os_type == 'macos'
-        continue-on-error: true
         shell: bash
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -820,21 +819,37 @@ jobs:
           AWS_DEFAULT_REGION: auto
           R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
         run: |
+          # Upload helper with retry (R2 intermittently drops TLS on multipart uploads)
+          upload_with_retry() {
+            local src="$1" dst="$2"
+            for attempt in 1 2 3; do
+              if aws s3 cp "$src" "$dst" --endpoint-url "$R2_ENDPOINT" 2>&1; then
+                echo "  ✅ $(basename "$src")"
+                return 0
+              fi
+              echo "  ⚠️ attempt $attempt failed for $(basename "$src"), retrying..."
+              sleep 5
+            done
+            echo "  ❌ failed to upload $(basename "$src") after 3 attempts"
+            return 1
+          }
+
           VERSION=$(grep '^version = ' apps/oryn-app-tauri/src-tauri/Cargo.toml | sed 's/version = "\(.*\)"/\1/')
           TARGET="${{ matrix.target }}"
           BUNDLE_DIR="apps/oryn-app-tauri/src-tauri/target/${TARGET}/release/bundle"
           R2_PREFIX="s3://oryn-releases/releases/${VERSION}/${TARGET}"
 
           echo "uploading ${TARGET} bundles for v${VERSION} to R2..."
+          echo "aws cli: $(aws --version)"
 
-          # Upload DMG (quote paths — filenames may contain spaces)
-          find "${BUNDLE_DIR}/dmg" -name "*.dmg" -type f | while IFS= read -r f; do
-            aws s3 cp "$f" "${R2_PREFIX}/$(basename "$f")" --endpoint-url "$R2_ENDPOINT" && echo "  ✅ $(basename "$f")"
+          # Upload DMG
+          for f in "${BUNDLE_DIR}"/dmg/*.dmg; do
+            [ -f "$f" ] && upload_with_retry "$f" "${R2_PREFIX}/$(basename "$f")"
           done
 
           # Upload updater artifacts (.tar.gz + .sig)
-          find "${BUNDLE_DIR}/macos" \( -name "*.tar.gz" -o -name "*.sig" \) -type f | while IFS= read -r f; do
-            aws s3 cp "$f" "${R2_PREFIX}/$(basename "$f")" --endpoint-url "$R2_ENDPOINT" && echo "  ✅ $(basename "$f")"
+          for f in "${BUNDLE_DIR}"/macos/*.tar.gz "${BUNDLE_DIR}"/macos/*.sig; do
+            [ -f "$f" ] && upload_with_retry "$f" "${R2_PREFIX}/$(basename "$f")"
           done
 
           echo "R2 upload complete for ${TARGET}"
@@ -970,6 +985,19 @@ jobs:
           AWS_DEFAULT_REGION: auto
           R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
         run: |
+          upload_with_retry() {
+            local src="$1" dst="$2"
+            for attempt in 1 2 3; do
+              if aws s3 cp "$src" "$dst" --endpoint-url "$R2_ENDPOINT" 2>&1; then
+                echo "  ✅ $(basename "$src")"
+                return 0
+              fi
+              echo "  ⚠️ attempt $attempt failed for $(basename "$src"), retrying..."
+              sleep 5
+            done
+            echo "  ❌ failed to upload $(basename "$src") after 3 attempts"
+            return 1
+          }
           VERSION=$(grep '^version = ' apps/oryn-app-tauri/src-tauri/Cargo.toml | sed 's/version = "\(.*\)"/\1/')
           TARGET="${{ matrix.target }}"
           BUNDLE_DIR="apps/oryn-app-tauri/src-tauri/target/${TARGET}/release/bundle"
@@ -977,12 +1005,12 @@ jobs:
 
           echo "uploading beta ${TARGET} bundles for v${VERSION} to R2..."
 
-          for f in ${BUNDLE_DIR}/dmg/*.dmg; do
-            [ -f "$f" ] && aws s3 cp "$f" "${R2_PREFIX}/$(basename $f)" --endpoint-url "$R2_ENDPOINT" && echo "  ✅ $(basename $f)"
+          for f in "${BUNDLE_DIR}"/dmg/*.dmg; do
+            [ -f "$f" ] && upload_with_retry "$f" "${R2_PREFIX}/$(basename "$f")"
           done
 
-          for f in ${BUNDLE_DIR}/macos/*.tar.gz ${BUNDLE_DIR}/macos/*.sig; do
-            [ -f "$f" ] && aws s3 cp "$f" "${R2_PREFIX}/$(basename $f)" --endpoint-url "$R2_ENDPOINT" && echo "  ✅ $(basename $f)"
+          for f in "${BUNDLE_DIR}"/macos/*.tar.gz "${BUNDLE_DIR}"/macos/*.sig; do
+            [ -f "$f" ] && upload_with_retry "$f" "${R2_PREFIX}/$(basename "$f")"
           done
 
           echo "R2 beta upload complete for ${TARGET}"
