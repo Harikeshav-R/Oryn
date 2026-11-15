@@ -8719,7 +8719,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.0.426"
+version = "2.0.430"
 dependencies = [
  "anyhow",
  "async-stream",

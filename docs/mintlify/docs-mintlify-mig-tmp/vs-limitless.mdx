@@ -45,19 +45,11 @@ oryn runs entirely on your device. no cloud account required.
 
 ### extensible
 
-build custom integrations:
+build custom integrations with the REST API or [pipes](/pipes):
 
-```typescript
-import { pipe } from "@oryn/js";
-
-// create your own AI workflows
-const context = await pipe.queryOryn({
-  contentType: "all",
-  limit: 50
-});
-
-// process with any AI provider
-const summary = await generateSummary(context);
+```bash
+# query your screen data
+curl "http://localhost:3030/search?content_type=all&limit=50"
 ```
 
 ## for meeting transcription
@@ -66,12 +58,10 @@ oryn handles meetings just as well:
 
 ```bash
 # capture system audio (meeting apps) + microphone
-oryn \
+bunx oryn record \
   --audio-device "MacBook Pro Microphone" \
   --audio-device "BlackHole 2ch"
 ```
-
-install the **meeting** pipe for automatic summaries and action items.
 
 ## self-hosting benefits
 
@@ -85,13 +75,7 @@ install the **meeting** pipe for automatic summaries and action items.
 ## get started
 
 ```bash
-# macos/linux
-curl -fsSL get.oryn.app/cli | sh
-oryn
-
-# windows
-iwr get.oryn.app/cli.ps1 | iex
-oryn.exe
+bunx oryn record
 ```
 
 or [download the desktop app](https://oryn.app)

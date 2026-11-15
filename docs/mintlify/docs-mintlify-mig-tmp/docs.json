@@ -31,11 +31,11 @@
           },
           {
             "group": "integrations",
-            "pages": ["claude-code", "opencode", "openclaw", "cline", "continue", "gemini-cli", "obsidian"]
+            "pages": ["apple-intelligence", "claude-code", "opencode", "openclaw", "cline", "continue", "gemini-cli", "obsidian"]
           },
           {
             "group": "reference",
-            "pages": ["cli-reference", "sdk-reference"]
+            "pages": ["cli-reference"]
           },
           {
             "group": "compare",
@@ -46,10 +46,6 @@
             "pages": ["faq", "contributing"]
           }
         ]
-      },
-      {
-        "tab": "api reference",
-        "openapi": "openapi.yaml"
       }
     ]
   },

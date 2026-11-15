@@ -42,16 +42,10 @@ Microsoft Recall is a Windows 11 feature that captures screenshots and makes the
 
 ### extensible
 
-build custom integrations with the pipes system:
+build custom integrations with the REST API or [pipes](/pipes):
 
-```typescript
-import { pipe } from "@oryn/js";
-
-// build anything on top of your screen data
-const data = await pipe.queryOryn({
-  q: "meeting notes",
-  contentType: "all"
-});
+```bash
+curl "http://localhost:3030/search?q=meeting+notes&content_type=all"
 ```
 
 ## recall privacy concerns
@@ -74,7 +68,7 @@ oryn addresses these:
 
 ```bash
 # exclude password managers and banking apps
-oryn \
+bunx oryn record \
   --ignored-windows "1Password" \
   --ignored-windows "Bitwarden" \
   --ignored-windows "Chase" \
@@ -84,11 +78,7 @@ oryn \
 ## get started
 
 ```bash
-# macos/linux
-curl -fsSL get.oryn.app/cli | sh
-
-# windows
-iwr get.oryn.app/cli.ps1 | iex
+bunx oryn record
 ```
 
 or [download the desktop app](https://oryn.app)

@@ -24,6 +24,11 @@ interface DownloadProgress {
   percent: number;
 }
 
+interface AuthRequiredInfo {
+  version: string;
+  message: string;
+}
+
 interface UpdateBannerState {
   isVisible: boolean;
   updateInfo: UpdateInfo | null;
@@ -31,12 +36,14 @@ interface UpdateBannerState {
   isDownloading: boolean;
   downloadProgress: DownloadProgress | null;
   pendingUpdate: Update | null;
+  authRequired: AuthRequiredInfo | null;
   setIsVisible: (visible: boolean) => void;
   setUpdateInfo: (info: UpdateInfo | null) => void;
   setIsInstalling: (installing: boolean) => void;
   setIsDownloading: (downloading: boolean) => void;
   setDownloadProgress: (progress: DownloadProgress | null) => void;
   setPendingUpdate: (update: Update | null) => void;
+  setAuthRequired: (info: AuthRequiredInfo | null) => void;
 }
 
 export const useUpdateBanner = create<UpdateBannerState>((set) => ({
@@ -46,12 +53,14 @@ export const useUpdateBanner = create<UpdateBannerState>((set) => ({
   isDownloading: false,
   downloadProgress: null,
   pendingUpdate: null,
+  authRequired: null,
   setIsVisible: (visible) => set({ isVisible: visible }),
   setUpdateInfo: (info) => set({ updateInfo: info }),
   setIsInstalling: (installing) => set({ isInstalling: installing }),
   setIsDownloading: (downloading) => set({ isDownloading: downloading }),
   setDownloadProgress: (progress) => set({ downloadProgress: progress }),
   setPendingUpdate: (update) => set({ pendingUpdate: update }),
+  setAuthRequired: (info) => set({ authRequired: info }),
 }));
 
 interface UpdateBannerProps {
@@ -60,7 +69,7 @@ interface UpdateBannerProps {
 }
 
 export function UpdateBanner({ className, compact = false }: UpdateBannerProps) {
-  const { isVisible, updateInfo, isInstalling, isDownloading, downloadProgress, setIsVisible, setIsInstalling, pendingUpdate } = useUpdateBanner();
+  const { isVisible, updateInfo, isInstalling, isDownloading, downloadProgress, setIsVisible, setIsInstalling, pendingUpdate, authRequired, setAuthRequired } = useUpdateBanner();
   const { toast } = useToast();
 
   const handleUpdate = async () => {
@@ -90,7 +99,6 @@ export function UpdateBanner({ className, compact = false }: UpdateBannerProps) 
           const cpuArch = arch();
           update = await check({ endpoints: [
             `https://oryn.app/api/app-update/stable/windows-${cpuArch}/{{current_version}}`,
-            `https://cdn.crabnebula.app/update/oryn/oryn/windows-${cpuArch}/{{current_version}}`,
           ] } as any);
         }
 
@@ -130,6 +138,57 @@ export function UpdateBanner({ className, compact = false }: UpdateBannerProps) 
       });
     }
   };
+
+  // Show auth-required state — user needs to sign in to download updates
+  if (authRequired) {
+    if (compact) {
+      return (
+        <div className={cn("flex items-center gap-2 text-xs text-muted-foreground", className)}>
+          <Sparkles className="h-3 w-3 text-primary" />
+          <span>v{authRequired.version} available</span>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-5 px-2 text-xs"
+            onClick={() => window.location.href = "/settings"}
+          >
+            sign in to update
+          </Button>
+        </div>
+      );
+    }
+    return (
+      <div className={cn(
+        "flex items-center justify-between gap-3 px-3 py-2 bg-muted/50 border-b text-sm",
+        className
+      )}>
+        <div className="flex items-center gap-2 flex-1">
+          <Sparkles className="h-4 w-4 text-primary" />
+          <span>
+            oryn <span className="font-medium">v{authRequired.version}</span> is available — sign in to download
+          </span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="default"
+            size="sm"
+            className="h-7 px-3 text-xs"
+            onClick={() => window.location.href = "/settings"}
+          >
+            sign in
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="h-7 w-7 p-0"
+            onClick={() => setAuthRequired(null)}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   // Show downloading state even before updateInfo is set
   if (isDownloading && !updateInfo) {
@@ -241,13 +300,14 @@ export function UpdateBanner({ className, compact = false }: UpdateBannerProps) 
 
 // Hook to listen for update events from Rust
 export function useUpdateListener() {
-  const { setIsVisible, setUpdateInfo, setIsDownloading, setDownloadProgress } = useUpdateBanner();
+  const { setIsVisible, setUpdateInfo, setIsDownloading, setDownloadProgress, setAuthRequired } = useUpdateBanner();
 
   useEffect(() => {
     let unlistenAvailable: (() => void) | undefined;
     let unlistenClick: (() => void) | undefined;
     let unlistenDownloading: (() => void) | undefined;
     let unlistenProgress: (() => void) | undefined;
+    let unlistenAuth: (() => void) | undefined;
 
     const setupListeners = async () => {
       // Listen for download starting (shows banner immediately)
@@ -274,6 +334,13 @@ export function useUpdateListener() {
       unlistenClick = await listen("update-now-clicked", () => {
         setIsVisible(true);
       });
+
+      // Listen for auth-required (user needs to sign in to download update)
+      unlistenAuth = await listen<AuthRequiredInfo>("update-auth-required", (event) => {
+        setAuthRequired(event.payload);
+        setIsDownloading(false);
+        setDownloadProgress(null);
+      });
     };
 
     setupListeners();
@@ -283,6 +350,7 @@ export function useUpdateListener() {
       unlistenClick?.();
       unlistenDownloading?.();
       unlistenProgress?.();
+      unlistenAuth?.();
     };
-  }, [setIsVisible, setUpdateInfo, setIsDownloading, setDownloadProgress]);
+  }, [setIsVisible, setUpdateInfo, setIsDownloading, setDownloadProgress, setAuthRequired]);
 }

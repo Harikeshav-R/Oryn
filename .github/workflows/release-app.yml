@@ -31,7 +31,7 @@ jobs:
       contents: read
     outputs:
       should_release: ${{ steps.check.outputs.should_release }}
-      should_publish: ${{ steps.check.outputs.should_publish }}
+      # publish is now a separate workflow: publish-release.yml
       should_test: ${{ steps.check.outputs.should_test }}
       should_beta: ${{ steps.check.outputs.should_beta }}
       macos_arm_runner: ${{ steps.check-runner.outputs.macos_arm_runner }}
@@ -206,20 +206,8 @@ jobs:
             sed -i 's/^version = ".*"/version = "${{ github.event.inputs.version }}"/' apps/oryn-app-tauri/src-tauri/Cargo.toml
           fi
 
-      - name: create draft release
-        if: needs.check_commit.outputs.should_release == 'true' || github.event_name == 'workflow_dispatch'
-        uses: crabnebula-dev/cloud-release@v0.2.6
-        with:
-          command: release draft ${{ secrets.CN_APP_SLUG }} --framework tauri
-          api-key: ${{ secrets.CN_API_KEY }}
-
-      - name: create beta draft release
-        if: needs.check_commit.outputs.should_beta == 'true' || github.event_name == 'workflow_dispatch'
-        uses: crabnebula-dev/cloud-release@v0.2.6
-        continue-on-error: true
-        with:
-          command: release draft ${{ secrets.CN_APP_SLUG_BETA }} --framework tauri
-          api-key: ${{ secrets.CN_API_KEY }}
+      - name: draft placeholder
+        run: echo "R2-based releases — no CN draft needed"
 
   publish-tauri:
     needs: [check_commit, draft]
@@ -235,15 +223,15 @@ jobs:
           - platform: ${{ needs.check_commit.outputs.macos_arm_runner || 'macos-latest' }}
             args: "--target aarch64-apple-darwin --features metal"
             target: aarch64-apple-darwin
-            tauri-args: "--target aarch64-apple-darwin --features official-build"
+            tauri-args: "--target aarch64-apple-darwin --features metal,official-build"
             os_type: "macos"
           - platform: "macos-latest"
             args: "--target x86_64-apple-darwin --features metal"
             target: x86_64-apple-darwin
-            tauri-args: "--target x86_64-apple-darwin --features official-build"
+            tauri-args: "--target x86_64-apple-darwin --features metal,official-build"
             os_type: "macos"
           - platform: ${{ needs.check_commit.outputs.windows_runner || 'windows-2022' }}
-            args: "--target x86_64-pc-windows-msvc --features mkl,vulkan"
+            args: "--target x86_64-pc-windows-msvc --features mkl"
             pre-build-args: ""
             tauri-args: "--target x86_64-pc-windows-msvc --features official-build"
             os_type: "windows"
@@ -585,39 +573,6 @@ jobs:
           }
           Write-Host "LLVM installation completed successfully"
 
-      - name: Install Vulkan SDK
-        if: matrix.os_type == 'windows'
-        shell: powershell
-        run: |
-          $vulkanVersion = "1.3.290.0"
-          $vulkanPath = "C:\VulkanSDK\$vulkanVersion"
-          
-          # Skip if already installed (self-hosted runners)
-          if (Test-Path "$vulkanPath\Lib\vulkan-1.lib") {
-            Write-Host "Vulkan SDK already installed, skipping"
-          } else {
-            Write-Host "Installing Vulkan SDK $vulkanVersion..."
-            $installerUrl = "https://sdk.lunarg.com/sdk/download/$vulkanVersion/windows/VulkanSDK-$vulkanVersion-Installer.exe"
-            $installerPath = "$env:TEMP\VulkanSDK-Installer.exe"
-            
-            Invoke-WebRequest -Uri $installerUrl -OutFile $installerPath
-            
-            # Silent install
-            Start-Process -FilePath $installerPath -ArgumentList "--accept-licenses --default-answer --confirm-command install" -Wait -NoNewWindow
-            
-            Remove-Item $installerPath -Force
-          }
-          
-          # Don't set VULKAN_SDK globally — whisper.cpp auto-detects it and enables Vulkan
-          # which breaks the ExternalProject build. Beta rebuild sets it locally.
-          Write-Host "Vulkan SDK installed at $vulkanPath (not setting VULKAN_SDK globally)"
-          
-          # Verify installation
-          if (!(Test-Path "$vulkanPath\Lib\vulkan-1.lib")) {
-            throw "Vulkan SDK installation failed - vulkan-1.lib not found"
-          }
-          Write-Host "Vulkan SDK installation completed successfully"
-
       - name: Persist MSVC cl.exe path
         if: matrix.os_type == 'windows'
         shell: powershell
@@ -923,20 +878,12 @@ jobs:
         continue-on-error: true
         shell: powershell
         env:
-          CN_API_KEY: ${{ secrets.CN_API_KEY }}
-          CN_VERBOSE: "2"
-          USER_AGENT: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
         run: |
-          # download cn cli
-          $cliDir = Join-Path $Env:GITHUB_WORKSPACE "cn-cli-temp"
-          New-Item -ItemType Directory -Force -Path $cliDir
-          $cliUrl = "https://cdn.crabnebula.app/download/crabnebula/cn-cli/latest/platform/windows-binary-x86_64"
-          $cliExe = Join-Path $cliDir "cn.exe"
-          Write-Host "downloading crabnebula cli..."
-          Invoke-WebRequest -Uri $cliUrl -UserAgent $env:USER_AGENT -OutFile $cliExe
-
           cd apps/oryn-app-tauri/src-tauri
 
           Write-Host "=== Rebuilding with beta config ==="
@@ -944,18 +891,36 @@ jobs:
           $bundleNsis = "target\x86_64-pc-windows-msvc\release\bundle\nsis"
           if (Test-Path $bundleNsis) { Remove-Item -Recurse -Force $bundleNsis }
           Push-Location ..
-          # Skip vulkan for now — ExternalProject can't find cl.exe on GH runners
+          # Skip frontend rebuild (already built for stable) and vulkan
+          $env:TAURI_CLI_CONFIG = '{"build":{"beforeBuildCommand":""}}'
           bunx tauri build --target x86_64-pc-windows-msvc --features mkl,official-build
           Pop-Location
           Write-Host "=== Beta rebuild complete ==="
 
-          Write-Host "Uploading to beta channel..."
-          try {
-            & $cliExe release upload ${{ secrets.CN_APP_SLUG_BETA }} --framework tauri -vv
-            Write-Host "Beta upload successful!"
-          } catch {
-            Write-Host "Beta upload failed (non-fatal): $_"
+          # Upload beta to R2
+          if (-not (Get-Command aws -ErrorAction SilentlyContinue)) {
+            Write-Host "Installing AWS CLI..."
+            Invoke-WebRequest -Uri "https://awscli.amazonaws.com/AWSCLIV2.msi" -OutFile "$env:TEMP\awscli.msi"
+            Start-Process msiexec.exe -Wait -ArgumentList "/i $env:TEMP\awscli.msi /quiet"
+            $env:PATH += ";C:\Program Files\Amazon\AWSCLIV2"
           }
+          $version = (Select-String -Path Cargo.toml -Pattern '^version = "(.*)"').Matches[0].Groups[1].Value
+          $r2Endpoint = "https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+          $r2Prefix = "s3://oryn-releases/beta/releases/$version/x86_64-pc-windows-msvc"
+
+          Write-Host "Uploading beta Windows bundles for v$version to R2..."
+
+          Get-ChildItem "target/x86_64-pc-windows-msvc/release/bundle/nsis/*.exe" -ErrorAction SilentlyContinue | ForEach-Object {
+            aws s3 cp $_.FullName "$r2Prefix/$($_.Name)" --endpoint-url $r2Endpoint
+            Write-Host "  ✅ $($_.Name)"
+          }
+
+          Get-ChildItem "target/x86_64-pc-windows-msvc/release/bundle/nsis/*.nsis.zip","target/x86_64-pc-windows-msvc/release/bundle/nsis/*.sig" -ErrorAction SilentlyContinue | ForEach-Object {
+            aws s3 cp $_.FullName "$r2Prefix/$($_.Name)" --endpoint-url $r2Endpoint
+            Write-Host "  ✅ $($_.Name)"
+          }
+
+          Write-Host "R2 beta upload complete for Windows"
 
       - name: Clean stale beta artifacts before stable upload
         if: matrix.os_type != 'windows'
@@ -982,276 +947,45 @@ jobs:
           MACOSX_DEPLOYMENT_TARGET: "10.15"
         run: |
           echo "=== Rebuilding with beta config ==="
-          # Swap to beta config (Rust is already compiled, this just repackages)
+          # Swap to beta config
           cp apps/oryn-app-tauri/src-tauri/tauri.beta.conf.json apps/oryn-app-tauri/src-tauri/tauri.conf.json
-          # Clean ALL bundle artifacts so only beta artifacts exist for upload
+          # Only remove bundle outputs (NOT cargo cache). Use parens to group -o conditions properly.
           find apps/oryn-app-tauri/src-tauri/target -type d -name "bundle" -exec rm -rf {} + 2>/dev/null || true
-          # Also remove any .dmg, .app.tar.gz, .sig files from previous build
-          find apps/oryn-app-tauri/src-tauri/target -name "*.dmg" -o -name "*.app.tar.gz" -o -name "*.sig" -o -name "*.nsis*" | xargs rm -f 2>/dev/null || true
+          find apps/oryn-app-tauri/src-tauri/target \( -name "*.dmg" -o -name "*.app.tar.gz" -o -name "*.sig" -o -name "*.nsis*" \) -type f -delete 2>/dev/null || true
+          # Skip frontend rebuild — already built for stable, beta uses same frontend
+          # Override beforeBuildCommand to no-op so tauri doesn't re-run bun run build
           cd apps/oryn-app-tauri
-          bunx tauri build ${{ steps.tauri-args.outputs.args || matrix.tauri-args }}
+          TAURI_CLI_CONFIG='{"build":{"beforeBuildCommand":""}}' bunx tauri build ${{ steps.tauri-args.outputs.args || matrix.tauri-args }}
           echo "=== Beta rebuild complete ==="
-          # Verify only beta artifacts exist
           echo "Beta artifacts:"
           find src-tauri/target -name "*.dmg" -o -name "*.app.tar.gz" -o -name "*.exe" 2>/dev/null
 
-      - name: Upload Assets to CrabNebula Beta (Non-Windows)
-        if: matrix.os_type != 'windows' && (needs.check_commit.outputs.should_beta == 'true' || github.event_name == 'workflow_dispatch')
-        uses: crabnebula-dev/cloud-release@v0.2.6
+      - name: Upload beta to R2 (macOS)
+        if: matrix.os_type == 'macos' && (needs.check_commit.outputs.should_beta == 'true' || github.event_name == 'workflow_dispatch')
         continue-on-error: true
-        env:
-          CN_VERBOSE: "2"
-        with:
-          command: release upload ${{ secrets.CN_APP_SLUG_BETA }} --framework tauri -vv
-          api-key: ${{ secrets.CN_API_KEY }}
-          path: ./apps/oryn-app-tauri/src-tauri
-
-  # Upload to CrabNebula from GitHub-hosted runner.
-  # Self-hosted macOS runners fail CN uploads due to HTTP/2 + macOS native TLS
-  # causing SSL errors on large file uploads to Cloudflare. GitHub-hosted runners
-  # use a different network path and don't have this issue.
-  cn-upload:
-    needs: [check_commit, draft, publish-tauri]
-    # Run even if some platforms failed — upload whatever succeeded
-    if: always() && needs.draft.result == 'success' && (needs.check_commit.outputs.should_release == 'true' || github.event_name == 'workflow_dispatch')
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - target: aarch64-apple-darwin
-            bundle_subdir: dmg
-            dmg_glob: "*.dmg"
-            updater_subdir: macos
-          - target: x86_64-apple-darwin
-            bundle_subdir: dmg
-            dmg_glob: "*.dmg"
-            updater_subdir: macos
-          - target: x86_64-pc-windows-msvc
-            bundle_subdir: nsis
-            dmg_glob: "*.exe"
-            updater_subdir: nsis
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.commit_hash || github.ref }}
-
-      - name: Get version
-        id: version
-        run: |
-          VERSION=$(grep '^version = ' apps/oryn-app-tauri/src-tauri/Cargo.toml | sed 's/version = "\(.*\)"/\1/')
-          echo "version=$VERSION" >> $GITHUB_OUTPUT
-
-      - name: Download artifacts from R2
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
-          R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
-        run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          TARGET="${{ matrix.target }}"
-          R2_PREFIX="s3://oryn-releases/releases/${VERSION}/${TARGET}"
-
-          # Recreate the Tauri bundle directory structure that cn CLI expects
-          BUNDLE_DIR="apps/oryn-app-tauri/src-tauri/target/${TARGET}/release/bundle"
-          mkdir -p "${BUNDLE_DIR}/${{ matrix.bundle_subdir }}"
-          mkdir -p "${BUNDLE_DIR}/${{ matrix.updater_subdir }}"
-
-          echo "Downloading ${TARGET} artifacts from R2..."
-          aws s3 sync "${R2_PREFIX}/" "/tmp/r2-artifacts/" --endpoint-url "$R2_ENDPOINT" --exclude "*beta*"
-
-          echo "Downloaded files:"
-          ls -la /tmp/r2-artifacts/
-
-          # Place files into the correct bundle subdirectories
-          # macOS: dmg/ has .dmg, macos/ has .app.tar.gz + .sig
-          # Windows: nsis/ has .exe + .nsis.zip + .sig
-          for f in /tmp/r2-artifacts/*; do
-            [ -f "$f" ] || continue
-            name=$(basename "$f")
-            # Skip any beta artifacts that slipped through
-            case "$name" in *beta*) echo "  ⏭ skipping beta: $name"; continue ;; esac
-            case "$name" in
-              *.dmg)
-                cp "$f" "${BUNDLE_DIR}/${{ matrix.bundle_subdir }}/"
-                echo "  → ${{ matrix.bundle_subdir }}/$name"
-                ;;
-              *.app.tar.gz|*.app.tar.gz.sig)
-                cp "$f" "${BUNDLE_DIR}/${{ matrix.updater_subdir }}/"
-                echo "  → ${{ matrix.updater_subdir }}/$name"
-                ;;
-              *.exe|*.exe.sig|*.nsis.zip|*.nsis.zip.sig)
-                cp "$f" "${BUNDLE_DIR}/${{ matrix.bundle_subdir }}/"
-                echo "  → ${{ matrix.bundle_subdir }}/$name"
-                ;;
-              *)
-                # Catch-all: put in updater subdir
-                cp "$f" "${BUNDLE_DIR}/${{ matrix.updater_subdir }}/"
-                echo "  → ${{ matrix.updater_subdir }}/$name (catch-all)"
-                ;;
-            esac
-          done
-
-          echo "Bundle directory structure:"
-          find "${BUNDLE_DIR}" -type f
-
-      - name: Install CN CLI
-        run: |
-          curl -sL https://cdn.crabnebula.app/download/crabnebula/cn-cli/latest/platform/linux-x86_64 -o cn
-          chmod +x cn
-          sudo mv cn /usr/local/bin/cn
-          cn --version
-
-      - name: Upload to CrabNebula Cloud
-        env:
-          CN_API_KEY: ${{ secrets.CN_API_KEY }}
         shell: bash
-        run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          BUNDLE_DIR="apps/oryn-app-tauri/src-tauri/target/${{ matrix.target }}/release/bundle"
-          SLUG="${{ secrets.CN_APP_SLUG }}"
-
-          echo "Uploading to CN release ${VERSION}..."
-
-          # First try framework auto-detect
-          cd apps/oryn-app-tauri/src-tauri
-          cn release upload "${SLUG}" --framework tauri || true
-          cd -
-
-          # Then explicitly upload updater artifacts that framework mode might miss
-          if [ "${{ matrix.target }}" = "aarch64-apple-darwin" ] || [ "${{ matrix.target }}" = "x86_64-apple-darwin" ]; then
-            PLATFORM="${{ matrix.target == 'aarch64-apple-darwin' && 'darwin-aarch64' || 'darwin-x86_64' }}"
-            PUBLIC="${{ matrix.target == 'aarch64-apple-darwin' && 'dmg-aarch64' || 'dmg-x86_64' }}"
-
-            # Upload updater bundle (.app.tar.gz + .sig)
-            for f in "${BUNDLE_DIR}/macos/"*.app.tar.gz; do
-              [ -f "$f" ] || continue
-              sig="${f}.sig"
-              [ -f "$sig" ] || continue
-              echo "Uploading updater: $(basename "$f") (platform: ${PLATFORM})"
-              cn release upload "${SLUG}" "${VERSION}" --file "$f" --signature "$sig" --update-platform "${PLATFORM}" || echo "  ⚠ updater upload failed (may already exist)"
-            done
-
-            # Upload DMG as public download
-            for f in "${BUNDLE_DIR}/dmg/"*.dmg; do
-              [ -f "$f" ] || continue
-              echo "Uploading public: $(basename "$f")"
-              cn release upload "${SLUG}" "${VERSION}" --file "$f" --public-platform "${PUBLIC}" || echo "  ⚠ dmg upload failed (may already exist)"
-            done
-
-          elif [ "${{ matrix.target }}" = "x86_64-pc-windows-msvc" ]; then
-            # Upload NSIS updater bundle (.nsis.zip + .sig)
-            for f in "${BUNDLE_DIR}/nsis/"*.nsis.zip; do
-              [ -f "$f" ] || continue
-              sig="${f}.sig"
-              [ -f "$sig" ] || continue
-              echo "Uploading updater: $(basename "$f")"
-              cn release upload "${SLUG}" "${VERSION}" --file "$f" --signature "$sig" --update-platform "windows-x86_64" || echo "  ⚠ nsis updater upload failed (may already exist)"
-            done
-
-            # Upload EXE as public download
-            for f in "${BUNDLE_DIR}/nsis/"*.exe; do
-              [ -f "$f" ] || continue
-              echo "Uploading public: $(basename "$f")"
-              cn release upload "${SLUG}" "${VERSION}" --file "$f" --public-platform "nsis-x86_64" || echo "  ⚠ exe upload failed (may already exist)"
-            done
-          fi
-
-          echo "CN upload complete"
-
-  publish-release:
-    needs: [check_commit, publish-tauri, cn-upload]
-    # Only auto-publish when commit message contains "release-app-publish"
-    # workflow_dispatch builds only create drafts - publish manually after testing
-    if: needs.check_commit.outputs.should_publish == 'true' && needs.publish-tauri.result == 'success' && needs.cn-upload.result == 'success'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.inputs.commit_hash || github.ref }}
-
-      - name: Get version from Cargo.toml
-        id: get_version
-        run: |
-          VERSION=$(grep '^version = ' apps/oryn-app-tauri/src-tauri/Cargo.toml | sed 's/version = "\(.*\)"/\1/')
-          echo "VERSION=$VERSION" >> $GITHUB_ENV
-
-      - name: Publish Release on CrabNebula Cloud
-        uses: crabnebula-dev/cloud-release@v0.2.6
-        with:
-          command: release publish ${{ secrets.CN_APP_SLUG }} ${{ env.VERSION }}
-          api-key: ${{ secrets.CN_API_KEY }}
-
-      - name: Also publish Beta release
-        uses: crabnebula-dev/cloud-release@v0.2.6
-        continue-on-error: true
-        with:
-          command: release publish ${{ secrets.CN_APP_SLUG_BETA }} ${{ env.VERSION }}
-          api-key: ${{ secrets.CN_API_KEY }}
-
-      - name: Write R2 latest.json manifest
-        continue-on-error: true
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: auto
           R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
         run: |
-          VERSION="${{ env.VERSION }}"
-          PUB_DATE=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          VERSION=$(grep '^version = ' apps/oryn-app-tauri/src-tauri/Cargo.toml | sed 's/version = "\(.*\)"/\1/')
+          TARGET="${{ matrix.target }}"
+          BUNDLE_DIR="apps/oryn-app-tauri/src-tauri/target/${TARGET}/release/bundle"
+          R2_PREFIX="s3://oryn-releases/beta/releases/${VERSION}/${TARGET}"
 
-          # List what was actually uploaded for each platform
-          PLATFORMS=""
-          for target in aarch64-apple-darwin x86_64-apple-darwin x86_64-pc-windows-msvc; do
-            FILES=$(aws s3 ls "s3://oryn-releases/releases/${VERSION}/${target}/" --endpoint-url "$R2_ENDPOINT" 2>/dev/null | awk '{print $4}' | tr '\n' ',' | sed 's/,$//')
-            if [ -n "$FILES" ]; then
-              PLATFORMS="${PLATFORMS}\"${target}\": { \"files\": [$(echo $FILES | sed 's/\([^,]*\)/"\1"/g')] },"
-            fi
+          echo "uploading beta ${TARGET} bundles for v${VERSION} to R2..."
+
+          for f in ${BUNDLE_DIR}/dmg/*.dmg; do
+            [ -f "$f" ] && aws s3 cp "$f" "${R2_PREFIX}/$(basename $f)" --endpoint-url "$R2_ENDPOINT" && echo "  ✅ $(basename $f)"
           done
-          PLATFORMS=$(echo "$PLATFORMS" | sed 's/,$//')
 
-          cat > /tmp/latest.json << MANIFEST
-          {
-            "version": "${VERSION}",
-            "pub_date": "${PUB_DATE}",
-            "platforms": { ${PLATFORMS} }
-          }
-          MANIFEST
+          for f in ${BUNDLE_DIR}/macos/*.tar.gz ${BUNDLE_DIR}/macos/*.sig; do
+            [ -f "$f" ] && aws s3 cp "$f" "${R2_PREFIX}/$(basename $f)" --endpoint-url "$R2_ENDPOINT" && echo "  ✅ $(basename $f)"
+          done
 
-          # Pretty-print and upload
-          python3 -m json.tool /tmp/latest.json > /tmp/latest-pretty.json 2>/dev/null && mv /tmp/latest-pretty.json /tmp/latest.json
-          aws s3 cp /tmp/latest.json "s3://oryn-releases/latest.json" --endpoint-url "$R2_ENDPOINT" --content-type "application/json"
-          echo "✅ R2 latest.json updated for v${VERSION}"
-
-      - name: Create testing notification
-        if: needs.check_commit.outputs.should_test == 'true'
-        uses: actions/github-script@v6
-        with:
-          github-token: ${{ secrets.GITHUB_TOKEN }}
-          script: |
-            // Create release discussion issue
-            const message = `
-            ## 🧪 testing needed for v${{ env.VERSION }}
-            
-            this release needs community testing. a testing bounty issue will be created shortly.
-            
-            - download the release: [oryn.app](https://oryn.app)
-            - testing guidelines: [testing.md](https://github.com/Harikeshav-R/Oryn/blob/main/TESTING.md)
-            
-            each tester who provides quality feedback will receive a $20 bounty through algora.
-            `;
-            
-            // Create a new issue for testing discussion
-            const issue = await github.rest.issues.create({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              title: `🧪 Testing Discussion: v${{ env.VERSION }}`,
-              body: message,
-              labels: ['testing', 'discussion']
-            });
-            
-            console.log(`Created testing discussion issue: ${issue.data.html_url}`);
+          echo "R2 beta upload complete for ${TARGET}"
 
   generate-changelog:
     needs: [check_commit, publish-tauri]

@@ -1,139 +1,60 @@
 ---
-title: "install oryn - screen recording with AI search"
+title: "install oryn"
 sidebarTitle: "getting started"
-description: "Install oryn on macOS, Windows, or Linux. Start recording your screen and audio in minutes with our desktop app or CLI. Query your data with AI."
+description: "Install oryn on macOS, Windows, or Linux. Start recording your screen in minutes."
 icon: "rocket"
 ---
 
-### choose your installation method
+## desktop app (recommended)
 
-| method      | best for                          | pros                           | cons                                 |
-| ----------- | --------------------------------- | ------------------------------ | ------------------------------------ |
-| app         | personal users, quick setup       | easy gui, no terminal required | less customizable, automatic updates |
-| cli         | developers, automation, scripting | fast, scriptable               | requires terminal familiarity        |
+download the [desktop app](https://oryn.app/onboarding) and follow the installation instructions. works on macOS, Windows, and Linux.
 
-### install desktop app
+the app manages recording, settings, and search — no terminal needed.
 
-- download the [desktop app](https://oryn.app) and follow the installation instructions.
+## CLI
 
-### install cli
-
-<Tabs>
-  <Tab title="macos/linux">
-    ```bash
-    curl -fsSL get.oryn.app/cli | sh
-    oryn
-    ```
-  </Tab>
-  <Tab title="windows">
-    ```powershell
-    iwr get.oryn.app/cli.ps1 | iex
-    oryn.exe
-    ```
-  </Tab>
-</Tabs>
-
-### verify installation
-
-- run `oryn` or `oryn.exe` to verify successful installation.
-
-### query data with javascript sdk
-
-then query the data using our javascript sdk:
-
-```typescript
-import { pipe } from "@oryn/js";
-
-async function queryOryn() {
-  // get content from last 5 minutes
-  const fiveMinutesAgo = new Date(Date.now() - 5 * 60 * 1000).toISOString();
-
-  const results = await pipe.queryOryn({
-    startTime: fiveMinutesAgo,
-    limit: 10,
-    contentType: "all", // can be "ocr", "audio", or "all"
-  });
-
-  if (!results) {
-    console.log("no results found or error occurred");
-    return;
-  }
-
-  console.log(`found ${results.pagination.total} items`);
-
-  // process each result
-  for (const item of results.data) {
-    if (item.type === "OCR") {
-      console.log(`OCR: ${JSON.stringify(item.content)}`);
-    } else if (item.type === "Audio") {
-      console.log(`transcript: ${JSON.stringify(item.content)}`);
-    }
-  }
-}
-
-queryOryn().catch(console.error);
+```bash
+bunx oryn record
 ```
 
-now download the [desktop app](https://oryn.app) to start capturing your screen and audio!
+<Expandable title="linux: additional dependencies">
+```bash
+# ubuntu/debian
+sudo apt install libpulse0 libasound2-dev ffmpeg
 
-### connect to ai providers
+# fedora
+sudo dnf install pulseaudio-libs alsa-lib ffmpeg
 
-oryn can connect to various ai providers to process your data. here's how to set up popular local ai providers:
+# arch
+sudo pacman -S libpulse alsa-lib ffmpeg
+```
+</Expandable>
 
-<Tabs>
-  <Tab title="ollama">
-    1. install ollama from [ollama.ai](https://ollama.ai) and run your preferred model
+## verify it's running
 
-    ```bash
-    # start ollama with your preferred model
-    ollama run phi4:14b-q4_K_M
-    ```
+once oryn starts, it serves an API on `localhost:3030`:
 
-    1. then configure oryn to use ollama in your settings with model phi4:14b-q4_K_M
+```bash
+# check health
+curl http://localhost:3030/health
 
-    that's it\! oryn will now use ollama for ai like search, rewind, and more. you can change the model in settings.
-  </Tab>
-  <Tab title="lmstudio">
-    to use lmstudio:
+# search your screen history
+curl "http://localhost:3030/search"
+```
 
-    1. download and install [lmstudio](https://lmstudio.ai)
-    2. select your preferred model
-    3. start the local server
+## connect to AI
 
-    <Frame>
-      <img
-        src="public/lmstudio2.png"
-        alt="select model in lmstudio"
-        width={800}
-        height={450}
-        className="rounded-lg"
-      />
-    </Frame>
+oryn works with any AI that supports MCP or HTTP APIs:
 
-    <Frame>
-      <img
-        src="public/lmstudio3.png"
-        alt="start server in lmstudio"
-        width={800}
-        height={450}
-        className="rounded-lg"
-      />
-    </Frame>
+| integration | how |
+| --- | --- |
+| **claude desktop** | add oryn as MCP server ([guide](/mcp-server)) |
+| **cursor** | add oryn MCP to your project ([guide](/mcp-server)) |
+| **claude code** | use oryn MCP or curl the API ([guide](/claude-code)) |
+| **ollama** | configure in app settings, use any local model |
 
-    <Frame>
-      <img
-        src="public/lmstudio1.png"
-        alt="lmstudio setup"
-        width={800}
-        height={450}
-        className="rounded-lg"
-      />
-    </Frame>
-  </Tab>
-</Tabs>
+## what's next?
 
-verify your ai provider by using the search or chat features in the app!
-
-### for developers
-
-if you're interested in building from source or contributing to oryn, please check our [contributing guide](https://github.com/Harikeshav-R/Oryn/blob/main/CONTRIBUTING.md).
+- [search your screen history](/search-screen-history) — find anything you've seen
+- [set up pipes](/pipes) — scheduled AI agents on your data
+- [CLI reference](/cli-reference) — all commands and options

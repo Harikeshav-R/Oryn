@@ -4,6 +4,47 @@ description: "scheduled AI agents that run on your screen data"
 icon: "wand-magic-sparkles"
 ---
 
+## quick start — paste this into claude code
+
+copy this prompt into [claude code](https://docs.anthropic.com/en/docs/claude-code), [cursor](https://cursor.com), or any AI coding assistant:
+
+<CodeGroup>
+```text create a pipe
+create a oryn pipe that [DESCRIBE WHAT YOU WANT].
+
+a oryn pipe is a single markdown file at ~/.oryn/pipes/{name}/pipe.md
+
+the file must start with YAML frontmatter:
+---
+name: my-pipe
+schedule: every 30m
+lookback: 30m
+enabled: true
+---
+
+then the prompt body tells the AI agent what to do each run.
+the agent can query screen data via: curl "http://localhost:3030/search?limit=20&start_time={{start_time}}&end_time={{end_time}}"
+it can also write files, call external APIs, etc.
+
+available template variables: {{start_time}}, {{end_time}}, {{date}}, {{timezone}}, {{timezone_offset}}
+
+store secrets in .env file next to pipe.md (never in the prompt itself).
+
+after creating the file, install it:
+curl -X POST http://localhost:3030/pipes/install -H "Content-Type: application/json" -d '{"source": "~/.oryn/pipes/my-pipe"}'
+
+then enable it:
+curl -X POST http://localhost:3030/pipes/my-pipe/enable -H "Content-Type: application/json" -d '{"enabled": true}'
+
+or test it once:
+curl -X POST http://localhost:3030/pipes/my-pipe/run
+```
+</CodeGroup>
+
+replace `[DESCRIBE WHAT YOU WANT]` with your use case — e.g. "tracks my time in toggl based on what apps I'm using", "writes daily summaries to obsidian", "sends me a slack message if I've been on twitter for more than 30 minutes".
+
+---
+
 ## what are pipes?
 
 pipes are automated workflows that run on your oryn data at regular intervals. each pipe is a markdown file with a prompt and a schedule. under the hood, oryn runs a coding agent (like [pi](https://github.com/mariozechner/pi-coding-agent)) that can query your screen data, call APIs, write files, and take actions.
@@ -69,6 +110,7 @@ You can reference oryn's API, write files, call external APIs, etc.
 | `enabled` | no | `true` | whether the scheduler runs this pipe |
 | `agent` | no | `pi` | which coding agent CLI to use |
 | `model` | no | `claude-haiku-4-5@20251001` | which LLM the agent uses |
+| `provider` | no | `oryn` | LLM provider: `oryn` (cloud), `anthropic`, `openai`, `google`, etc. |
 
 ### template variables
 
@@ -193,6 +235,53 @@ Generate a standup report from yesterday's screen activity.
 Format: what I did, what I'm doing, blockers.
 Write to ./output/{{date}}.md
 ```
+
+## AI providers
+
+by default, pipes use **oryn cloud** — no setup needed if you have a oryn account.
+
+to use your own AI subscription (Claude Pro, ChatGPT Plus, Gemini, or API keys), pipes reuse [pi's native auth system](https://github.com/mariozechner/pi-coding-agent):
+
+### option 1: subscription (free with existing plan)
+
+```bash
+# run pi interactively and use /login
+pi
+# then type: /login
+# select Claude Pro, ChatGPT Plus, GitHub Copilot, or Google Gemini
+```
+
+### option 2: API key
+
+add to `~/.pi/agent/auth.json`:
+
+```json
+{
+  "anthropic": { "type": "api_key", "key": "sk-ant-..." },
+  "openai": { "type": "api_key", "key": "sk-..." },
+  "google": { "type": "api_key", "key": "..." }
+}
+```
+
+or set environment variables: `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `GEMINI_API_KEY`.
+
+### using in a pipe
+
+add `provider` to your pipe.md frontmatter:
+
+```yaml
+---
+name: my-pipe
+schedule: every 30m
+provider: anthropic
+model: claude-haiku-4-5@20251001
+---
+```
+
+**provider resolution order:**
+1. `provider` field in pipe.md frontmatter
+2. your `defaultProvider` in `~/.pi/agent/settings.json`
+3. oryn cloud (default)
 
 ## secrets
 
