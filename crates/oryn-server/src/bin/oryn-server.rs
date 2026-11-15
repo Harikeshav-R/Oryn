@@ -53,7 +53,6 @@ use std::{
 use tokio::{runtime::Handle, signal, sync::broadcast};
 use tracing::{debug, error, info, warn};
 use tracing_appender::non_blocking::WorkerGuard;
-use tracing_appender::rolling::{RollingFileAppender, Rotation};
 use tracing_subscriber::util::SubscriberInitExt;
 use tracing_subscriber::{fmt, EnvFilter};
 use tracing_subscriber::{prelude::__tracing_subscriber_SubscriberExt, Layer};
@@ -153,12 +152,13 @@ fn get_base_dir(custom_path: &Option<String>) -> anyhow::Result<PathBuf> {
 }
 
 fn setup_logging(local_data_dir: &PathBuf, cli: &Cli) -> anyhow::Result<WorkerGuard> {
-    let file_appender = RollingFileAppender::builder()
-        .rotation(Rotation::DAILY)
-        .filename_prefix("oryn")
-        .filename_suffix("log")
-        .max_log_files(5)
-        .build(local_data_dir)?;
+    let file_appender = oryn_server::logging::SizedRollingWriter::builder()
+        .directory(local_data_dir)
+        .prefix("oryn")
+        .suffix("log")
+        .max_file_size(50 * 1024 * 1024)   // 50 MB per file
+        .max_total_size(200 * 1024 * 1024)  // 200 MB total across all log files
+        .build()?;
 
     let (file_writer, guard) = tracing_appender::non_blocking(file_appender);
 
@@ -754,6 +754,7 @@ async fn main() -> anyhow::Result<()> {
             activity_feed,
             video_quality: cli.video_quality.clone(),
             vision_metrics: vision_metrics.clone(),
+            disable_ocr: false,
         };
         Some(Arc::new(VisionManager::new(
             config,
@@ -845,6 +846,7 @@ async fn main() -> anyhow::Result<()> {
                     activity_feed_legacy,
                     cli.video_quality.clone(),
                     vision_metrics_for_recording.clone(),
+                    false, // disable_ocr: CLI doesn't support this yet
                 );
 
                 let result = tokio::select! {
@@ -1235,6 +1237,9 @@ async fn main() -> anyhow::Result<()> {
 
     // Start background FTS indexer (replaces synchronous INSERT triggers)
     let _fts_handle = oryn_db::fts_indexer::start_fts_indexer(db.clone());
+
+    // Periodic WAL checkpoint to prevent unbounded WAL growth
+    db.start_wal_maintenance();
 
     let server_future = server.start(cli.enable_frame_cache);
     pin_mut!(server_future);

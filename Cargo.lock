@@ -5490,6 +5490,7 @@ dependencies = [
  "chrono",
  "cidre 0.13.1",
  "crossbeam-channel",
+ "libc",
  "parking_lot",
  "regex",
  "oryn-core",
@@ -5499,6 +5500,7 @@ dependencies = [
  "tokio",
  "tracing",
  "windows 0.58.0",
+ "windows-core 0.58.0",
 ]
 
 [[package]]

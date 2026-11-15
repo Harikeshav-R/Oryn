@@ -2184,6 +2184,44 @@ impl DatabaseManager {
         .await
     }
 
+    /// Batch fetch vision tags for multiple frame IDs in a single query.
+    /// Returns a map of frame_id → Vec<tag_name>.
+    pub async fn get_vision_tags_batch(
+        &self,
+        vision_ids: &[i64],
+    ) -> Result<std::collections::HashMap<i64, Vec<String>>, SqlxError> {
+        if vision_ids.is_empty() {
+            return Ok(std::collections::HashMap::new());
+        }
+
+        let placeholders: Vec<String> = vision_ids.iter().map(|_| "?".to_string()).collect();
+        let query_str = format!(
+            r#"
+            SELECT vt.vision_id, t.name
+            FROM tags t
+            JOIN vision_tags vt ON t.id = vt.tag_id
+            WHERE vt.vision_id IN ({})
+            ORDER BY vt.vision_id, t.name
+            "#,
+            placeholders.join(",")
+        );
+
+        let mut query = sqlx::query_as::<_, (i64, String)>(&query_str);
+        for id in vision_ids {
+            query = query.bind(*id);
+        }
+
+        let rows = query.fetch_all(&self.pool).await?;
+
+        let mut result: std::collections::HashMap<i64, Vec<String>> =
+            std::collections::HashMap::new();
+        for (vision_id, tag_name) in rows {
+            result.entry(vision_id).or_default().push(tag_name);
+        }
+
+        Ok(result)
+    }
+
     pub async fn remove_tags(
         &self,
         id: i64,
@@ -3975,6 +4013,39 @@ LIMIT ? OFFSET ?
         Ok(count)
     }
 
+    // ============================================================================
+    // Accessibility Text (Tree Walker)
+    // ============================================================================
+
+    /// Insert accessibility tree text into the accessibility table.
+    /// FTS indexing is automatic via SQL triggers.
+    pub async fn insert_accessibility_text(
+        &self,
+        app_name: &str,
+        window_name: &str,
+        text_content: &str,
+        browser_url: Option<&str>,
+    ) -> Result<i64, sqlx::Error> {
+        let mut tx = self.begin_immediate_with_retry().await?;
+
+        let result = sqlx::query(
+            r#"
+            INSERT INTO accessibility (app_name, window_name, text_content, browser_url)
+            VALUES (?1, ?2, ?3, ?4)
+            "#,
+        )
+        .bind(app_name)
+        .bind(window_name)
+        .bind(text_content)
+        .bind(browser_url)
+        .execute(&mut **tx.conn())
+        .await?;
+
+        let id = result.last_insert_rowid();
+        tx.commit().await?;
+        Ok(id)
+    }
+
     /// Get recent UI events for a specific app
     pub async fn get_recent_ui_events_by_app(
         &self,
@@ -4043,6 +4114,40 @@ LIMIT ? OFFSET ?
             .await?;
 
         Ok(rows.into_iter().map(UiEventRecord::from).collect())
+    }
+
+    /// Spawn a background task that runs `PRAGMA wal_checkpoint(TRUNCATE)` every 5 minutes.
+    /// This prevents unbounded WAL growth when long-running readers block auto-checkpoint.
+    pub fn start_wal_maintenance(&self) {
+        let pool = self.pool.clone();
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(Duration::from_secs(300));
+            loop {
+                interval.tick().await;
+                match sqlx::query("PRAGMA wal_checkpoint(TRUNCATE)")
+                    .fetch_one(&pool)
+                    .await
+                {
+                    Ok(row) => {
+                        let busy: i32 = row.get(0);
+                        let log_pages: i32 = row.get(1);
+                        let checkpointed: i32 = row.get(2);
+                        if busy == 1 {
+                            warn!(
+                                "wal checkpoint: busy (could not truncate), {} pages in WAL",
+                                log_pages
+                            );
+                        } else {
+                            debug!(
+                                "wal checkpoint: truncated, checkpointed {}/{} pages",
+                                checkpointed, log_pages
+                            );
+                        }
+                    }
+                    Err(e) => warn!("wal checkpoint failed: {}", e),
+                }
+            }
+        });
     }
 }
 

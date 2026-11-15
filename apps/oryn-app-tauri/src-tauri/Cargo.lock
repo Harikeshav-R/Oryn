@@ -8093,11 +8093,12 @@ dependencies = [
  "serde_json",
  "tracing",
  "windows 0.58.0",
+ "windows-core 0.58.0",
 ]
 
 [[package]]
 name = "oryn-app"
-version = "2.0.473"
+version = "2.0.479"
 dependencies = [
  "anyhow",
  "arboard",
@@ -8191,7 +8192,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.146"
+version = "0.3.148"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -8242,7 +8243,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.146"
+version = "0.3.148"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -8283,7 +8284,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.146"
+version = "0.3.148"
 dependencies = [
  "anyhow",
  "chrono",
@@ -8308,7 +8309,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.146"
+version = "0.3.148"
 dependencies = [
  "anyhow",
  "chrono",
@@ -8324,7 +8325,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-integrations"
-version = "0.3.146"
+version = "0.3.148"
 dependencies = [
  "anyhow",
  "chrono",
@@ -8345,7 +8346,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-server"
-version = "0.3.146"
+version = "0.3.148"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -8401,7 +8402,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vision"
-version = "0.3.146"
+version = "0.3.148"
 dependencies = [
  "accessibility-sys",
  "anyhow",

@@ -1,8 +1,20 @@
 ## New Features
-- Voice training for speaker identification: record your voice so oryn can better identify you in audio transcriptions
-- Audio device modal improvements
+- **Element capture (beta)**: New low-CPU text extraction that reads directly from UI elements via accessibility APIs — uses ~2-5% CPU vs ~15-30% for OCR. Works on macOS and Windows.
+- **Disable OCR setting**: Capture screen but skip OCR text extraction to significantly reduce CPU usage.
+- **Stable monitor IDs**: Monitor identifiers now survive OS reboots — no more reconfiguring after restart.
+- **Redesigned screen settings**: OCR and element capture now live together in a unified "Text extraction" card with clear descriptions.
+
+## Improvements
+- Window filters (ignored/included windows) now apply to both OCR and element capture — previously only OCR respected these settings.
+- Timeline hover tooltip now shows UI events (keyboard, clipboard, clicks) for richer context.
+- Dynamic quick tags from user history with better overflow handling.
+- Size-based log rotation to prevent unbounded log growth.
+- Better onboarding: fixed permission modals appearing behind System Settings.
 
 ## Bug Fixes
-- Fixed login on onboarding page: sign-in now opens in an in-app browser instead of Safari, fixing the issue where Safari blocked the redirect back to the app
+- Fixed hooks crash and improved chat context UX.
+- Fixed screen recording permission modal hidden by System Settings.
+- Fixed onboarding skipping permissions on macOS due to race condition.
+- Fixed x86_64 ffmpeg download URL (evermeet.cx 404).
 
-#### **Full Changelog:** [6a0f06ab..HEAD](https://github.com/Harikeshav-R/Oryn/compare/6a0f06ab..HEAD)
+#### **Full Changelog:** [bb949e35..d48e320e](https://github.com/Harikeshav-R/Oryn/compare/bb949e35..d48e320e)

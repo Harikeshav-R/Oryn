@@ -11,6 +11,35 @@ import { createPortal } from "react-dom";
 import posthog from "posthog-js";
 import { cn } from "@/lib/utils";
 import { AppContextPopover } from "./app-context-popover";
+import { TimelineTagToolbar } from "./timeline-tag-toolbar";
+
+interface UiEventSummary {
+	event_type: string;
+	text_content: string | null;
+	app_name: string | null;
+	window_title: string | null;
+	timestamp: string;
+}
+
+function formatUiEvent(ev: UiEventSummary): { icon: string; label: string; context: string | null } | null {
+	const truncate = (s: string, max = 30) => s.length > max ? s.slice(0, max) + "\u2026" : s;
+	switch (ev.event_type) {
+		case "text":
+			return ev.text_content
+				? { icon: "\u2328", label: `typed "${truncate(ev.text_content)}"`, context: ev.app_name }
+				: null;
+		case "clipboard":
+			return ev.text_content
+				? { icon: "\ud83d\udccb", label: `copied "${truncate(ev.text_content)}"`, context: ev.app_name }
+				: null;
+		case "click":
+			return { icon: "\ud83d\uddb1", label: `clicked "${truncate(ev.text_content || "element")}"`, context: ev.app_name };
+		case "app_switch":
+			return { icon: "\u21d4", label: `switched to ${ev.app_name || "app"}`, context: null };
+		default:
+			return null; // skip key, scroll, window_focus, move etc.
+	}
+}
 
 interface TimelineSliderProps {
 	frames: StreamTimeSeriesResponse[];
@@ -26,6 +55,7 @@ interface TimelineSliderProps {
 	zoomLevel: number;
 	targetZoom: number;
 	setTargetZoom: (fn: (prev: number) => number) => void;
+	onAskAI?: () => void;
 }
 
 interface AppGroup {
@@ -138,6 +168,7 @@ export const TimelineSlider = ({
 	zoomLevel,
 	targetZoom,
 	setTargetZoom,
+	onAskAI,
 }: TimelineSliderProps) => {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const observerTargetRef = useRef<HTMLDivElement>(null);
@@ -155,11 +186,46 @@ export const TimelineSlider = ({
 	const [selectedIndices, setSelectedIndices] = useState<Set<number>>(
 		new Set(),
 	);
-	const { setSelectionRange, selectionRange } = useTimelineSelection();
+	const { setSelectionRange, selectionRange, tags } = useTimelineSelection();
+
+	// UI events cache for tooltip enrichment
+	const [uiEventsCache, setUiEventsCache] = useState<Record<string, UiEventSummary[]>>({});
+	const uiEventsCacheRef = useRef(uiEventsCache);
+	uiEventsCacheRef.current = uiEventsCache;
+	const uiEventsFetchingRef = useRef<Set<string>>(new Set());
+
+	const fetchUiEvents = useCallback((frameId: string | number, timestamp: string) => {
+		const cacheKey = timestamp;
+		if (uiEventsCacheRef.current[cacheKey] || uiEventsFetchingRef.current.has(cacheKey)) return;
+		uiEventsFetchingRef.current.add(cacheKey);
+
+		const query = frameId
+			? `SELECT event_type, text_content, app_name, window_title, timestamp FROM ui_events WHERE frame_id = ${Number(frameId)} ORDER BY timestamp ASC LIMIT 10`
+			: `SELECT event_type, text_content, app_name, window_title, timestamp FROM ui_events WHERE timestamp BETWEEN datetime('${timestamp}', '-15 seconds') AND datetime('${timestamp}', '+15 seconds') ORDER BY timestamp ASC LIMIT 10`;
+
+		fetch("http://localhost:3030/raw_sql", {
+			method: "POST",
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ query }),
+		})
+			.then((r) => (r.ok ? r.json() : []))
+			.then((rows: UiEventSummary[]) => {
+				if (Array.isArray(rows)) {
+					setUiEventsCache((prev) => ({ ...prev, [cacheKey]: rows }));
+				}
+			})
+			.catch(() => {})
+			.finally(() => {
+				uiEventsFetchingRef.current.delete(cacheKey);
+			});
+	}, []);
 
 	// App context popover state
 	const [activePopoverGroup, setActivePopoverGroup] = useState<number | null>(null);
 	const [popoverAnchor, setPopoverAnchor] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+
+	// Selection bounding rect for tag toolbar positioning
+	const [selectionRect, setSelectionRect] = useState<{ x: number; y: number; width: number } | null>(null);
 
 	const MIN_ZOOM = 0.25;
 	const MAX_ZOOM = 4;
@@ -364,6 +430,7 @@ export const TimelineSlider = ({
 	useEffect(() => {
 		if (!selectionRange) {
 			setSelectedIndices(new Set());
+			setSelectionRect(null);
 		}
 	}, [selectionRange]);
 
@@ -388,6 +455,7 @@ export const TimelineSlider = ({
 		if (!isNearSelection) {
 			setSelectionRange(null);
 			setSelectedIndices(new Set());
+			setSelectionRect(null);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [currentIndex, frames.length]);
@@ -448,11 +516,29 @@ export const TimelineSlider = ({
 			// Don't create selection for clicks
 			setSelectedIndices(new Set());
 			setSelectionRange(null);
+			setSelectionRect(null);
 		} else if (selectedIndices.size > 1) {
 			// Track selection if multiple frames were selected
 			posthog.capture("timeline_selection_made", {
 				frames_selected: selectedIndices.size,
 			});
+
+			// Compute bounding rect of selected frames for toolbar positioning
+			const container = containerRef.current;
+			if (container) {
+				const selectedElements = container.querySelectorAll('[data-selected="true"]');
+				if (selectedElements.length > 0) {
+					const first = selectedElements[0].getBoundingClientRect();
+					const last = selectedElements[selectedElements.length - 1].getBoundingClientRect();
+					const minX = Math.min(first.left, last.left);
+					const maxX = Math.max(first.right, last.right);
+					setSelectionRect({
+						x: minX,
+						y: Math.min(first.top, last.top),
+						width: maxX - minX,
+					});
+				}
+			}
 		}
 		setIsDragging(false);
 		setDragStartIndex(null);
@@ -649,10 +735,15 @@ export const TimelineSlider = ({
 										? hoveredTimestamp === frame.timestamp
 										: frames[currentIndex]?.timestamp === frame.timestamp;
 
+									const frameId = frame.devices?.[0]?.frame_id || '';
+									const frameTags = frameId ? (tags[frameId] || []) : [];
+									const hasTags = frameTags.length > 0;
+
 									return (
 										<motion.div
 											key={`${frame.timestamp}-${frameIdx}`}
 											data-timestamp={frame.timestamp}
+											data-selected={isSelected || isInRange ? "true" : undefined}
 											className={cn(
 												"flex-shrink-0 cursor-ew-resize rounded-t relative hover:z-50 transition-all duration-200",
 												(isSelected || isInRange) && "ring-2 ring-foreground/60 ring-offset-1 ring-offset-black/20"
@@ -686,12 +777,23 @@ export const TimelineSlider = ({
 												setHoveredRect({ x: rect.left + rect.width / 2, y: rect.top });
 												setHoveredTimestamp(frame.timestamp);
 												handleDragOver(frameIndex);
+												// Fetch UI events for tooltip enrichment
+												const fId = frame.devices?.[0]?.frame_id;
+												if (fId) fetchUiEvents(fId, frame.timestamp);
 											}}
 											onMouseLeave={() => {
 												setHoveredTimestamp(null);
 												setHoveredRect(null);
 											}}
 										>
+											{/* Tag indicator dot */}
+											{hasTags && (
+												<div
+													className="absolute bottom-0.5 left-1/2 -translate-x-1/2 w-1.5 h-1.5 rounded-full bg-primary shadow-sm shadow-primary/50"
+													title={frameTags.join(', ')}
+												/>
+											)}
+
 											{/* Time marker below frame */}
 											{timeMarker && (
 												<div
@@ -731,6 +833,42 @@ export const TimelineSlider = ({
 															<span>audio recorded</span>
 														</p>
 													)}
+													{hasTags && (
+														<p className="text-primary flex items-center gap-1 mt-1 text-[11px]">
+															<span>{frameTags.join(', ')}</span>
+														</p>
+													)}
+													{/* UI events section */}
+													{(() => {
+														const events = uiEventsCache[frame.timestamp];
+														if (!events || events.length === 0) return null;
+														const formatted = events
+															.map(formatUiEvent)
+															.filter((e): e is NonNullable<typeof e> => e !== null);
+														if (formatted.length === 0) return null;
+														const shown = formatted.slice(0, 5);
+														const remaining = formatted.length - shown.length;
+														return (
+															<>
+																<div className="border-t border-border/50 my-1.5" />
+																<div className="flex flex-col gap-0.5">
+																	{shown.map((ev, i) => (
+																		<p key={i} className="text-muted-foreground text-[11px] leading-tight">
+																			<span>{ev.icon} {ev.label}</span>
+																			{ev.context && (
+																				<span className="opacity-60"> (in {ev.context})</span>
+																			)}
+																		</p>
+																	))}
+																	{remaining > 0 && (
+																		<p className="text-muted-foreground/60 text-[10px]">
+																			{remaining} more...
+																		</p>
+																	)}
+																</div>
+															</>
+														);
+													})()}
 												</div>,
 												document.body
 											)}
@@ -749,6 +887,11 @@ export const TimelineSlider = ({
 			{/* Time axis legend - hidden, too small to be useful */}
 			<div className="hidden">
 			</div>
+
+			{/* Tag toolbar — floating above selection */}
+			{selectedIndices.size > 1 && selectionRange && (
+				<TimelineTagToolbar anchorRect={selectionRect} onAskAI={onAskAI} />
+			)}
 		</div>
 	);
 };
