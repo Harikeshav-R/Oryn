@@ -21,6 +21,7 @@ import { AIPresetsSelector } from "@/components/rewind/ai-presets-selector";
 import { AIPreset } from "@/lib/utils/tauri";
 import remarkGfm from "remark-gfm";
 // OpenAI SDK no longer used directly — all providers route through Pi agent
+import posthog from "posthog-js";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
 import { emit } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -137,7 +138,8 @@ interface ToolCall {
 
 type ContentBlock =
   | { type: "text"; text: string }
-  | { type: "tool"; toolCall: ToolCall };
+  | { type: "tool"; toolCall: ToolCall }
+  | { type: "thinking"; text: string; isThinking: boolean; durationMs?: number };
 
 interface Message {
   id: string;
@@ -167,11 +169,9 @@ function GridDissolveLoader({ label = "analyzing..." }: { label?: string }) {
   const [cells, setCells] = useState<boolean[]>(() =>
     Array.from({ length: TOTAL }, () => Math.random() > 0.5)
   );
-  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setTick((t) => t + 1);
       setCells((prev) => {
         const next = [...prev];
         const count = 3 + Math.floor(Math.random() * 3);
@@ -198,13 +198,11 @@ function GridDissolveLoader({ label = "analyzing..." }: { label?: string }) {
         {cells.map((on, i) => (
           <div
             key={i}
-            style={{
-              width: 8,
-              height: 8,
-              border: "1px solid var(--border)",
-              backgroundColor: on ? "var(--foreground)" : "transparent",
-              transition: "background-color 120ms ease-in-out",
-            }}
+            className={cn(
+              "border transition-colors duration-[120ms]",
+              on ? "bg-foreground border-foreground" : "bg-transparent border-border"
+            )}
+            style={{ width: 8, height: 8 }}
           />
         ))}
       </div>
@@ -269,6 +267,42 @@ function ToolCallBlock({ toolCall }: { toolCall: ToolCall }) {
               </pre>
             </div>
           )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ThinkingBlock({ text, isThinking, durationMs }: { text: string; isThinking: boolean; durationMs?: number }) {
+  const [expanded, setExpanded] = useState(false);
+  const [elapsed, setElapsed] = useState(0);
+  const startRef = useRef(Date.now());
+
+  useEffect(() => {
+    if (!isThinking) return;
+    const id = window.setInterval(() => setElapsed(Math.floor((Date.now() - startRef.current) / 1000)), 1000);
+    return () => window.clearInterval(id);
+  }, [isThinking]);
+
+  const seconds = isThinking ? elapsed : durationMs ? Math.round(durationMs / 1000) : 0;
+
+  return (
+    <div className="rounded-lg border border-border/30 bg-muted/20 text-xs overflow-hidden">
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="w-full flex items-center gap-2 px-3 py-2 hover:bg-muted/40 transition-colors text-left"
+      >
+        <div className={cn("h-2 w-2 rounded-full", isThinking ? "bg-foreground/60 animate-pulse" : "bg-foreground/30")} />
+        <span className="font-mono text-muted-foreground">
+          {isThinking ? `thinking... (${seconds}s)` : `thought for ${seconds}s`}
+        </span>
+        <span className="ml-auto text-muted-foreground">{expanded ? "▾" : "▸"}</span>
+      </button>
+      {expanded && text.trim() && (
+        <div className="px-3 py-2 border-t border-border/30">
+          <div className="pl-3 border-l-2 border-border/40 text-muted-foreground font-mono whitespace-pre-wrap break-words max-h-[300px] overflow-y-auto text-[11px] leading-relaxed">
+            {text}
+          </div>
         </div>
       )}
     </div>
@@ -398,6 +432,9 @@ function MessageContent({ message }: { message: Message }) {
           if (block.type === "tool") {
             return <ToolCallBlock key={block.toolCall.id} toolCall={block.toolCall} />;
           }
+          if (block.type === "thinking") {
+            return <ThinkingBlock key={`thinking-${i}`} text={block.text} isThinking={block.isThinking} durationMs={block.durationMs} />;
+          }
           return null;
         })}
       </>
@@ -448,6 +485,7 @@ export function StandaloneChat() {
   const piStartInFlightRef = useRef(false);
   const piRestartCountRef = useRef(0);
   const piStoppedIntentionallyRef = useRef(false);
+  const piThinkingStartRef = useRef<number | null>(null);
 
   // Chat history state
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -492,12 +530,23 @@ export function StandaloneChat() {
     const conversation: ChatConversation = {
       id: convId,
       title,
-      messages: msgs.slice(-100).map(m => ({
-        id: m.id,
-        role: m.role,
-        content: m.content,
-        timestamp: m.timestamp,
-      })),
+      messages: msgs.slice(-100).map(m => {
+        // For tool-only responses, content may be empty but contentBlocks has the data.
+        // Generate a text fallback so the message isn't lost when reloaded.
+        let content = m.content;
+        if (!content && m.contentBlocks?.length) {
+          content = m.contentBlocks
+            .filter((b: any) => b.type === "text")
+            .map((b: any) => b.text)
+            .join("\n") || "(tool result)";
+        }
+        return {
+          id: m.id,
+          role: m.role,
+          content,
+          timestamp: m.timestamp,
+        };
+      }),
       createdAt: existingIndex >= 0 ? history.conversations[existingIndex].createdAt : Date.now(),
       updatedAt: Date.now(),
     };
@@ -525,6 +574,15 @@ export function StandaloneChat() {
       setConversationId(convId);
     }
   };
+
+  // Auto-save conversation when a response completes (isLoading transitions from true to false)
+  const prevIsLoadingRef = useRef(false);
+  useEffect(() => {
+    if (prevIsLoadingRef.current && !isLoading && messages.length > 0) {
+      saveConversation(messages);
+    }
+    prevIsLoadingRef.current = isLoading;
+  }, [isLoading, messages]);
 
   // Delete a conversation
   const deleteConversation = async (convId: string) => {
@@ -1105,6 +1163,46 @@ export function StandaloneChat() {
                 prev.map((m) => m.id === msgId ? { ...m, content, contentBlocks } : m)
               );
             }
+          } else if (evt.type === "thinking_start") {
+            piThinkingStartRef.current = Date.now();
+            const blocks = piContentBlocksRef.current;
+            blocks.push({ type: "thinking", text: "", isThinking: true });
+            if (piMessageIdRef.current) {
+              const msgId = piMessageIdRef.current;
+              const contentBlocks = [...blocks];
+              setMessages((prev) =>
+                prev.map((m) => m.id === msgId ? { ...m, content: m.content === "Processing..." ? "" : m.content, contentBlocks } : m)
+              );
+            }
+          } else if (evt.type === "thinking_delta" && evt.delta) {
+            const blocks = piContentBlocksRef.current;
+            const thinkingBlock = blocks[blocks.length - 1];
+            if (thinkingBlock && thinkingBlock.type === "thinking") {
+              thinkingBlock.text += evt.delta;
+            }
+            if (piMessageIdRef.current) {
+              const msgId = piMessageIdRef.current;
+              const contentBlocks = [...blocks];
+              setMessages((prev) =>
+                prev.map((m) => m.id === msgId ? { ...m, content: m.content === "Processing..." ? "" : m.content, contentBlocks } : m)
+              );
+            }
+          } else if (evt.type === "thinking_end") {
+            const blocks = piContentBlocksRef.current;
+            const thinkingBlock = blocks[blocks.length - 1];
+            if (thinkingBlock && thinkingBlock.type === "thinking") {
+              thinkingBlock.isThinking = false;
+              thinkingBlock.durationMs = piThinkingStartRef.current ? Date.now() - piThinkingStartRef.current : undefined;
+              if (evt.content) thinkingBlock.text = evt.content;
+            }
+            piThinkingStartRef.current = null;
+            if (piMessageIdRef.current) {
+              const msgId = piMessageIdRef.current;
+              const contentBlocks = [...blocks];
+              setMessages((prev) =>
+                prev.map((m) => m.id === msgId ? { ...m, contentBlocks } : m)
+              );
+            }
           }
         } else if (data.type === "tool_execution_start") {
           if (piMessageIdRef.current) {
@@ -1157,6 +1255,7 @@ export function StandaloneChat() {
               if (match) setUpgradeResetsAt(match[1]);
             } catch {}
             setUpgradeReason("daily_limit");
+            posthog.capture("wall_hit", { reason: "daily_limit", source: "chat" });
 
             if (piMessageIdRef.current) {
               const msgId = piMessageIdRef.current;
@@ -1220,6 +1319,11 @@ export function StandaloneChat() {
                   .map((c: any) => c.text))
                 .join("\n\n");
             }
+            // Snapshot refs BEFORE setMessages — React's batching may defer the
+            // functional updater until after the refs are cleared below.
+            const blocksSnapshot = [...piContentBlocksRef.current];
+            const streamedText = piStreamingTextRef.current;
+
             // Check if content was already set by error handlers above
             setMessages((prev) => {
               const existing = prev.find((m) => m.id === msgId);
@@ -1234,15 +1338,17 @@ export function StandaloneChat() {
               if (existing && existing.content !== "Processing..." && !content) {
                 return prev;
               }
-              const contentBlocks = [...piContentBlocksRef.current];
-              // If no text content but we have tool calls, don't show "Done" — the tool blocks speak for themselves
-              const hasToolBlocks = contentBlocks.some((b) => b.type === "tool");
-              if (!content && hasToolBlocks) {
-                content = ""; // empty — tool blocks will render
+              const contentBlocks = [...blocksSnapshot];
+              // If no text content but we have tool/thinking blocks, don't show "no response"
+              const hasNonTextBlocks = contentBlocks.some((b) => b.type === "tool" || b.type === "thinking");
+              if (!content && hasNonTextBlocks) {
+                content = ""; // empty — tool/thinking blocks will render
               } else if (!content) {
                 content = "no response from model — try a different prompt or model";
               }
-              if (!piStreamingTextRef.current && content && contentBlocks.length === 0) {
+              // Add text as a content block if no text block exists yet
+              const hasTextBlock = contentBlocks.some((b) => b.type === "text");
+              if (!streamedText && content && !hasTextBlock) {
                 contentBlocks.push({ type: "text", text: content });
               }
               return prev.map((m) => m.id === msgId ? { ...m, content, contentBlocks } : m);
@@ -1251,6 +1357,7 @@ export function StandaloneChat() {
           piStreamingTextRef.current = "";
           piMessageIdRef.current = null;
           piContentBlocksRef.current = [];
+          piThinkingStartRef.current = null;
           setIsLoading(false);
           setIsStreaming(false);
         } else if (data.type === "response" && data.success === false) {
@@ -1896,15 +2003,19 @@ export function StandaloneChat() {
             </motion.div>
           ))}
         </AnimatePresence>
-        {isLoading && !messages.find(m => m.content.includes("Searching")) && (
-          <motion.div
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="px-4 py-3 border border-border/50 w-fit"
-          >
-            <GridDissolveLoader label="analyzing..." />
-          </motion.div>
-        )}
+        <AnimatePresence>
+          {isLoading && messages.some(m => m.role === "assistant" && m.content === "Processing..." && !m.contentBlocks?.length) && (
+            <motion.div
+              initial={{ opacity: 0, y: 5 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -5 }}
+              transition={{ duration: 0.15 }}
+              className="px-4 py-3 border border-border/50 w-fit"
+            >
+              <GridDissolveLoader label="analyzing..." />
+            </motion.div>
+          )}
+        </AnimatePresence>
         <div ref={messagesEndRef} />
       </div>
       </div> {/* End of main content area with history sidebar */}
@@ -2180,6 +2291,7 @@ export function StandaloneChat() {
         onOpenChange={setShowUpgradeDialog}
         reason={upgradeReason}
         resetsAt={upgradeResetsAt}
+        source="chat"
       />
     </div>
   );

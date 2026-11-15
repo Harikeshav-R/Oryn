@@ -316,7 +316,7 @@ pub struct TextBounds {
     pub height: f32,
 }
 
-#[derive(OaSchema, Serialize)]
+#[derive(OaSchema, Serialize, Clone)]
 pub struct SearchMatch {
     pub frame_id: i64,
     pub timestamp: DateTime<Utc>,
@@ -329,6 +329,15 @@ pub struct SearchMatch {
     pub url: String,
 }
 
+#[derive(OaSchema, Serialize)]
+pub struct SearchMatchGroup {
+    pub representative: SearchMatch,
+    pub group_size: usize,
+    pub start_time: String,
+    pub end_time: String,
+    pub frame_ids: Vec<i64>,
+}
+
 #[derive(Debug, Serialize, Deserialize, FromRow)]
 pub struct FrameRow {
     pub id: i64,
@@ -338,6 +347,16 @@ pub struct FrameRow {
     pub window_name: String,
     pub ocr_text: String,
     pub text_json: String,
+}
+
+/// Lightweight frame row for grouped search — skips text/text_json columns.
+#[derive(Debug, FromRow)]
+pub struct FrameRowLight {
+    pub id: i64,
+    pub timestamp: DateTime<Utc>,
+    pub url: String,
+    pub app_name: String,
+    pub window_name: String,
 }
 
 #[derive(Deserialize, OaSchema, PartialEq, Default)]

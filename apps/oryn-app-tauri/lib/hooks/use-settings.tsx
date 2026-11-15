@@ -180,7 +180,7 @@ let DEFAULT_SETTINGS: Settings = {
 			languages: [],
 			embeddedLLM: {
 				enabled: false,
-				model: "llama3.2:1b-instruct-q4_K_M",
+				model: "ministral-3:latest",
 				port: 11434,
 			},
 			enableBeta: false,
@@ -338,6 +338,20 @@ function createSettingsStore() {
 			needsUpdate = true;
 		}
 
+		// Migration: Default Pro subscribers to cloud transcription (one-time only)
+		if (settings.user?.cloud_subscribed && !(settings as any)._proCloudMigrationDone) {
+			// Switch audio transcription to cloud if still on local default
+			if (
+				settings.audioTranscriptionEngine === "whisper-large-v3-turbo" ||
+				settings.audioTranscriptionEngine === "whisper-large-v3-turbo-quantized"
+			) {
+				settings.audioTranscriptionEngine = "oryn-cloud";
+				needsUpdate = true;
+			}
+			(settings as any)._proCloudMigrationDone = true;
+			needsUpdate = true;
+		}
+
 		// Save migrations if needed
 		if (needsUpdate) {
 			await store.set("settings", settings);
@@ -460,6 +474,26 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 				});
 		}
 	}, [settings.analyticsId, settings.user?.id]);
+
+	// When user becomes a Pro subscriber, default to cloud transcription (one-time)
+	useEffect(() => {
+		if (!settings.user?.cloud_subscribed || !isSettingsLoaded) return;
+		if ((settings as any)._proCloudMigrationDone) return;
+
+		// Switch audio transcription to cloud if still on local default
+		if (
+			settings.audioTranscriptionEngine === "whisper-large-v3-turbo" ||
+			settings.audioTranscriptionEngine === "whisper-large-v3-turbo-quantized"
+		) {
+			settingsStore.set({
+				audioTranscriptionEngine: "oryn-cloud",
+				_proCloudMigrationDone: true,
+			} as any);
+		} else {
+			// Mark as done even if we didn't change anything
+			settingsStore.set({ _proCloudMigrationDone: true } as any);
+		}
+	}, [settings.user?.cloud_subscribed, isSettingsLoaded]);
 
 	const updateSettings = async (updates: Partial<Settings>) => {
 		await settingsStore.set(updates);

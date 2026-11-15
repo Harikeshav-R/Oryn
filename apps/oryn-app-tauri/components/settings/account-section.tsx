@@ -8,18 +8,22 @@ import {
   Sparkles,
   Zap,
   Shield,
+  Coins,
 } from "lucide-react";
 import { toast } from "@/components/ui/use-toast";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
 import { Card } from "../ui/card";
 import { onOpenUrl } from "@tauri-apps/plugin-deep-link";
 import { PricingToggle } from "./pricing-toggle";
+import { UpgradeDialog } from "@/components/upgrade-dialog";
 import posthog from "posthog-js";
 
 
 export function AccountSection() {
   const { settings, updateSettings, loadUser } = useSettings();
   const [isAnnual, setIsAnnual] = useState(true);
+  const [showUpgrade, setShowUpgrade] = useState(false);
+  const creditsBalance = settings.user?.credits_balance;
 
   useEffect(() => {
     if (!settings.user?.email) {
@@ -221,8 +225,24 @@ export function AccountSection() {
               <span>✓</span> cloud transcription — higher quality
             </div>
             <div className="flex items-center gap-2">
+              <span>✓</span> 500 credits/mo for pipes & AI
+            </div>
+            <div className="flex items-center gap-2">
               <span>✓</span> priority support
             </div>
+          </div>
+          <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border/50">
+            <Coins className="h-4 w-4 text-muted-foreground" />
+            <span className="text-sm font-mono font-medium">{creditsBalance ?? 0}</span>
+            <span className="text-sm text-muted-foreground">credits remaining</span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="h-7 text-xs ml-auto"
+              onClick={() => setShowUpgrade(true)}
+            >
+              buy more
+            </Button>
           </div>
         </Card>
       ) : !settings.user?.token ? (
@@ -282,6 +302,10 @@ export function AccountSection() {
                 <div className="flex items-center gap-2 text-foreground">
                   <Zap className="h-3.5 w-3.5 shrink-0" />
                   cloud transcription — higher quality, saves 2-3GB RAM
+                </div>
+                <div className="flex items-center gap-2 text-foreground">
+                  <Coins className="h-3.5 w-3.5 shrink-0" />
+                  500 credits/mo for pipes & AI
                 </div>
                 <div className="flex items-center gap-2 text-foreground">
                   <Sparkles className="h-3.5 w-3.5 shrink-0" />
@@ -346,6 +370,10 @@ export function AccountSection() {
                   cloud transcription — higher quality, saves 2-3GB RAM
                 </div>
                 <div className="flex items-center gap-2 text-foreground">
+                  <Coins className="h-3.5 w-3.5 shrink-0" />
+                  500 credits/mo for pipes & AI
+                </div>
+                <div className="flex items-center gap-2 text-foreground">
                   <Sparkles className="h-3.5 w-3.5 shrink-0" />
                   priority support
                 </div>
@@ -359,6 +387,20 @@ export function AccountSection() {
                 upgrade to pro
                 <ExternalLinkIcon className="w-4 h-4 ml-2" />
               </Button>
+
+              <div className="flex items-center gap-2 mt-4 pt-4 border-t border-border/50">
+                <Coins className="h-4 w-4 text-muted-foreground" />
+                <span className="text-sm font-mono font-medium">{creditsBalance ?? 0}</span>
+                <span className="text-sm text-muted-foreground">credits remaining</span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-7 text-xs ml-auto"
+                  onClick={() => setShowUpgrade(true)}
+                >
+                  buy more
+                </Button>
+              </div>
             </Card>
           </div>
 
@@ -379,6 +421,13 @@ export function AccountSection() {
           `}</style>
         </>
       )}
+
+      <UpgradeDialog
+        open={showUpgrade}
+        onOpenChange={setShowUpgrade}
+        reason="daily_limit"
+        source="account"
+      />
     </div>
   );
 }

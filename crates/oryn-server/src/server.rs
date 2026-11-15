@@ -16,8 +16,8 @@ use oasgen::{oasgen, OaSchema, Server};
 
 use chrono::TimeZone;
 use oryn_db::{
-    ContentType, DatabaseManager, FrameData, Order, SearchMatch, SearchResult, Speaker,
-    TagContentType, TextPosition,
+    ContentType, DatabaseManager, FrameData, Order, SearchResult, Speaker, TagContentType,
+    TextPosition,
 };
 
 use tokio_util::io::ReaderStream;
@@ -129,6 +129,10 @@ pub struct AppState {
     pub api_request_count: Arc<AtomicUsize>,
     /// Pipe manager for scheduled agent execution
     pub pipe_manager: Option<crate::pipes_api::SharedPipeManager>,
+    /// Vision pipeline metrics (shared across all monitors)
+    pub vision_metrics: Arc<oryn_vision::PipelineMetrics>,
+    /// Audio pipeline metrics (shared across all devices)
+    pub audio_metrics: Arc<oryn_audio::metrics::AudioPipelineMetrics>,
 }
 
 // Update the SearchQuery struct
@@ -398,6 +402,45 @@ pub struct HealthCheckResponse {
     pub device_status_details: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub monitors: Option<Vec<String>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub pipeline: Option<PipelineHealthInfo>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub audio_pipeline: Option<AudioPipelineHealthInfo>,
+}
+
+#[derive(Serialize, OaSchema, Deserialize)]
+pub struct PipelineHealthInfo {
+    pub uptime_secs: f64,
+    pub frames_captured: u64,
+    pub frames_db_written: u64,
+    pub frames_dropped: u64,
+    pub frame_drop_rate: f64,
+    pub capture_fps_actual: f64,
+    pub avg_ocr_latency_ms: f64,
+    pub avg_db_latency_ms: f64,
+    pub ocr_queue_depth: u64,
+    pub video_queue_depth: u64,
+    pub time_to_first_frame_ms: Option<f64>,
+    pub pipeline_stall_count: u64,
+    pub ocr_cache_hit_rate: f64,
+}
+
+#[derive(Serialize, OaSchema, Deserialize)]
+pub struct AudioPipelineHealthInfo {
+    pub uptime_secs: f64,
+    pub chunks_sent: u64,
+    pub chunks_channel_full: u64,
+    pub stream_timeouts: u64,
+    pub vad_passed: u64,
+    pub vad_rejected: u64,
+    pub vad_passthrough_rate: f64,
+    pub avg_speech_ratio: f64,
+    pub transcriptions_completed: u64,
+    pub transcriptions_empty: u64,
+    pub transcription_errors: u64,
+    pub db_inserted: u64,
+    pub total_words: u64,
+    pub words_per_minute: f64,
 }
 
 #[derive(OaSchema, Serialize, Deserialize, Clone)]
@@ -994,6 +1037,33 @@ pub async fn health_check(State(state): State<Arc<AppState>>) -> JsonResponse<He
         None
     };
 
+    // Build pipeline metrics snapshot
+    let pipeline = if !state.vision_disabled {
+        let snap = state.vision_metrics.snapshot();
+        let total_ocr_ops = snap.ocr_cache_hits + snap.ocr_cache_misses;
+        Some(PipelineHealthInfo {
+            uptime_secs: snap.uptime_secs,
+            frames_captured: snap.frames_captured,
+            frames_db_written: snap.frames_db_written,
+            frames_dropped: snap.frames_dropped,
+            frame_drop_rate: snap.frame_drop_rate,
+            capture_fps_actual: snap.capture_fps_actual,
+            avg_ocr_latency_ms: snap.avg_ocr_latency_ms,
+            avg_db_latency_ms: snap.avg_db_latency_ms,
+            ocr_queue_depth: snap.ocr_queue_depth,
+            video_queue_depth: snap.video_queue_depth,
+            time_to_first_frame_ms: snap.time_to_first_frame_ms,
+            pipeline_stall_count: snap.pipeline_stall_count,
+            ocr_cache_hit_rate: if total_ocr_ops > 0 {
+                snap.ocr_cache_hits as f64 / total_ocr_ops as f64
+            } else {
+                0.0
+            },
+        })
+    } else {
+        None
+    };
+
     JsonResponse(HealthCheckResponse {
         status: overall_status.to_string(),
         status_code,
@@ -1012,7 +1082,45 @@ pub async fn health_check(State(state): State<Arc<AppState>>) -> JsonResponse<He
         verbose_instructions,
         device_status_details,
         monitors,
+        pipeline,
+        audio_pipeline: if !state.audio_disabled {
+            let snap = state.audio_metrics.snapshot();
+            Some(AudioPipelineHealthInfo {
+                uptime_secs: snap.uptime_secs,
+                chunks_sent: snap.chunks_sent,
+                chunks_channel_full: snap.chunks_channel_full,
+                stream_timeouts: snap.stream_timeouts,
+                vad_passed: snap.vad_passed,
+                vad_rejected: snap.vad_rejected,
+                vad_passthrough_rate: snap.vad_passthrough_rate,
+                avg_speech_ratio: snap.avg_speech_ratio,
+                transcriptions_completed: snap.transcriptions_completed,
+                transcriptions_empty: snap.transcriptions_empty,
+                transcription_errors: snap.transcription_errors,
+                db_inserted: snap.db_inserted,
+                total_words: snap.total_words,
+                words_per_minute: snap.words_per_minute,
+            })
+        } else {
+            None
+        },
     })
+}
+
+/// Returns raw vision pipeline metrics snapshot.
+/// Use this for monitoring dashboards and local dev benchmarking.
+async fn vision_metrics_handler(
+    State(state): State<Arc<AppState>>,
+) -> JsonResponse<oryn_vision::MetricsSnapshot> {
+    JsonResponse(state.vision_metrics.snapshot())
+}
+
+/// Returns raw audio pipeline metrics snapshot.
+/// Use this for monitoring dashboards and local dev benchmarking.
+async fn audio_metrics_handler(
+    State(state): State<Arc<AppState>>,
+) -> JsonResponse<oryn_audio::metrics::AudioMetricsSnapshot> {
+    JsonResponse(state.audio_metrics.snapshot())
 }
 
 fn get_verbose_instructions(unhealthy_systems: &[&str]) -> String {
@@ -1045,6 +1153,8 @@ pub struct SCServer {
     sync_handle: Option<Arc<SyncServiceHandle>>,
     video_quality: String,
     pipe_manager: Option<crate::pipes_api::SharedPipeManager>,
+    pub vision_metrics: Arc<oryn_vision::PipelineMetrics>,
+    pub audio_metrics: Arc<oryn_audio::metrics::AudioPipelineMetrics>,
 }
 
 impl SCServer {
@@ -1059,6 +1169,7 @@ impl SCServer {
         use_pii_removal: bool,
         video_quality: String,
     ) -> Self {
+        let audio_metrics = audio_manager.metrics.clone();
         SCServer {
             db,
             addr,
@@ -1070,6 +1181,8 @@ impl SCServer {
             sync_handle: None,
             video_quality,
             pipe_manager: None,
+            vision_metrics: Arc::new(oryn_vision::PipelineMetrics::new()),
+            audio_metrics,
         }
     }
 
@@ -1148,6 +1261,75 @@ impl SCServer {
             }
         });
 
+        // Spawn periodic vision pipeline metrics reporter (every 60 seconds)
+        let metrics_for_posthog = self.vision_metrics.clone();
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(Duration::from_secs(60));
+            loop {
+                interval.tick().await;
+                let snap = metrics_for_posthog.snapshot();
+                // Only report if the pipeline has captured any frames
+                if snap.frames_captured > 0 {
+                    analytics::capture_event_nonblocking(
+                        "vision_pipeline_health",
+                        serde_json::json!({
+                            "uptime_secs": snap.uptime_secs,
+                            "frames_captured": snap.frames_captured,
+                            "frames_skipped": snap.frames_skipped,
+                            "ocr_completed": snap.ocr_completed,
+                            "ocr_cache_hits": snap.ocr_cache_hits,
+                            "ocr_cache_misses": snap.ocr_cache_misses,
+                            "avg_ocr_latency_ms": snap.avg_ocr_latency_ms,
+                            "frames_video_written": snap.frames_video_written,
+                            "frames_db_written": snap.frames_db_written,
+                            "frames_dropped": snap.frames_dropped,
+                            "avg_db_latency_ms": snap.avg_db_latency_ms,
+                            "frame_drop_rate": snap.frame_drop_rate,
+                            "capture_fps_actual": snap.capture_fps_actual,
+                            "time_to_first_frame_ms": snap.time_to_first_frame_ms,
+                            "ocr_queue_depth": snap.ocr_queue_depth,
+                            "video_queue_depth": snap.video_queue_depth,
+                            "pipeline_stall_count": snap.pipeline_stall_count,
+                        }),
+                    );
+                }
+            }
+        });
+
+        // Spawn periodic audio pipeline metrics reporter (every 60 seconds)
+        let audio_metrics_for_posthog = self.audio_metrics.clone();
+        tokio::spawn(async move {
+            let mut interval = tokio::time::interval(Duration::from_secs(60));
+            loop {
+                interval.tick().await;
+                let snap = audio_metrics_for_posthog.snapshot();
+                // Only report if the pipeline has processed any chunks
+                if snap.chunks_sent > 0 || snap.vad_rejected > 0 {
+                    analytics::capture_event_nonblocking(
+                        "audio_pipeline_health",
+                        serde_json::json!({
+                            "uptime_secs": snap.uptime_secs,
+                            "chunks_sent": snap.chunks_sent,
+                            "chunks_channel_full": snap.chunks_channel_full,
+                            "stream_timeouts": snap.stream_timeouts,
+                            "vad_passed": snap.vad_passed,
+                            "vad_rejected": snap.vad_rejected,
+                            "avg_speech_ratio": snap.avg_speech_ratio,
+                            "vad_passthrough_rate": snap.vad_passthrough_rate,
+                            "transcriptions_completed": snap.transcriptions_completed,
+                            "transcriptions_empty": snap.transcriptions_empty,
+                            "transcription_errors": snap.transcription_errors,
+                            "db_inserted": snap.db_inserted,
+                            "db_duplicates_blocked": snap.db_duplicates_blocked,
+                            "db_overlaps_trimmed": snap.db_overlaps_trimmed,
+                            "total_words": snap.total_words,
+                            "words_per_minute": snap.words_per_minute,
+                        }),
+                    );
+                }
+            }
+        });
+
         let app_state = Arc::new(AppState {
             db: self.db.clone(),
             audio_manager: self.audio_manager.clone(),
@@ -1194,6 +1376,8 @@ impl SCServer {
             video_quality: self.video_quality.clone(),
             api_request_count: api_request_count.clone(),
             pipe_manager: self.pipe_manager.clone(),
+            vision_metrics: self.vision_metrics.clone(),
+            audio_metrics: self.audio_metrics.clone(),
         });
 
         let cors = CorsLayer::new()
@@ -1254,7 +1438,10 @@ impl SCServer {
                 axum::routing::post(sync_api::sync_download),
             )
             // Vision status endpoint (not in OpenAPI spec to avoid oasgen registration issues)
-            .route("/vision/status", get(api_vision_status));
+            .route("/vision/status", get(api_vision_status))
+            // Vision pipeline metrics (not in OpenAPI spec)
+            .route("/vision/metrics", get(vision_metrics_handler))
+            .route("/audio/metrics", get(audio_metrics_handler));
 
         // Apple Intelligence — generic OpenAI-compatible endpoint (macOS only)
         #[cfg(feature = "apple-intelligence")]
@@ -1269,13 +1456,31 @@ impl SCServer {
         let router = if let Some(ref pm) = self.pipe_manager {
             let pipe_routes = Router::new()
                 .route("/", axum::routing::get(crate::pipes_api::list_pipes))
-                .route("/install", axum::routing::post(crate::pipes_api::install_pipe))
-                .route("/{id}", axum::routing::get(crate::pipes_api::get_pipe))
-                .route("/{id}", axum::routing::delete(crate::pipes_api::delete_pipe))
-                .route("/{id}/enable", axum::routing::post(crate::pipes_api::enable_pipe))
-                .route("/{id}/run", axum::routing::post(crate::pipes_api::run_pipe_now))
-                .route("/{id}/logs", axum::routing::get(crate::pipes_api::get_pipe_logs))
-                .route("/{id}/config", axum::routing::post(crate::pipes_api::update_pipe_config))
+                .route(
+                    "/install",
+                    axum::routing::post(crate::pipes_api::install_pipe),
+                )
+                .route("/:id", axum::routing::get(crate::pipes_api::get_pipe))
+                .route(
+                    "/:id",
+                    axum::routing::delete(crate::pipes_api::delete_pipe),
+                )
+                .route(
+                    "/:id/enable",
+                    axum::routing::post(crate::pipes_api::enable_pipe),
+                )
+                .route(
+                    "/:id/run",
+                    axum::routing::post(crate::pipes_api::run_pipe_now),
+                )
+                .route(
+                    "/:id/logs",
+                    axum::routing::get(crate::pipes_api::get_pipe_logs),
+                )
+                .route(
+                    "/:id/config",
+                    axum::routing::post(crate::pipes_api::update_pipe_config),
+                )
                 .with_state(pm.clone());
             router.nest("/pipes", pipe_routes)
         } else {
@@ -1820,12 +2025,16 @@ async fn search_speakers_handler(
     Query(request): Query<SearchSpeakersRequest>,
 ) -> Result<JsonResponse<Vec<Speaker>>, (StatusCode, JsonResponse<Value>)> {
     let search_prefix = request.name.unwrap_or_default();
-    let speakers = state.db.search_speakers(&search_prefix).await.map_err(|e| {
-        (
-            StatusCode::INTERNAL_SERVER_ERROR,
-            JsonResponse(json!({"error": format!("failed to search speakers: {}", e)})),
-        )
-    })?;
+    let speakers = state
+        .db
+        .search_speakers(&search_prefix)
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                JsonResponse(json!({"error": format!("failed to search speakers: {}", e)})),
+            )
+        })?;
     Ok(JsonResponse(speakers))
 }
 
@@ -1979,16 +2188,12 @@ async fn undo_speaker_reassign_handler(
         .map(|a| (a.transcription_id, a.old_speaker_id))
         .collect();
 
-    let restored = state
-        .db
-        .undo_speaker_reassign(&tuples)
-        .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                JsonResponse(json!({"error": e.to_string()})),
-            )
-        })?;
+    let restored = state.db.undo_speaker_reassign(&tuples).await.map_err(|e| {
+        (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            JsonResponse(json!({"error": e.to_string()})),
+        )
+    })?;
 
     Ok(JsonResponse(UndoSpeakerReassignResponse { restored }))
 }
@@ -2837,34 +3042,69 @@ async fn handle_video_export(
 async fn keyword_search_handler(
     Query(query): Query<KeywordSearchRequest>,
     State(state): State<Arc<AppState>>,
-) -> Result<Json<Vec<SearchMatch>>, (StatusCode, JsonResponse<Value>)> {
-    let matches = state
-        .db
-        .search_with_text_positions(
-            &query.query,
-            query.limit,
-            query.offset,
-            query.start_time,
-            query.end_time,
-            query.fuzzy_match,
-            query.order,
-            query.app_names,
-        )
-        .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                JsonResponse(json!({"error": e.to_string()})),
+) -> Result<JsonResponse<Value>, (StatusCode, JsonResponse<Value>)> {
+    if query.group {
+        // Lightweight query: skips text/text_json columns (no OCR blob reads,
+        // no JSON parsing). max_per_app=30 ensures app diversity via ROW_NUMBER.
+        // FTS subquery capped at 5000 to limit scan. Typically <200ms.
+        let matches = state
+            .db
+            .search_for_grouping(
+                &query.query,
+                500,
+                0,
+                query.start_time,
+                query.end_time,
+                query.fuzzy_match,
+                query.order,
+                query.app_names,
+                Some(30),
             )
-        })?;
+            .await
+            .map_err(|e| {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    JsonResponse(json!({"error": e.to_string()})),
+                )
+            })?;
 
-    // Filter out oryn results at display time
-    let filtered: Vec<_> = matches
-        .into_iter()
-        .filter(|m| !m.app_name.to_lowercase().contains("oryn"))
-        .collect();
+        let filtered: Vec<_> = matches
+            .into_iter()
+            .filter(|m| !m.app_name.to_lowercase().contains("oryn"))
+            .collect();
 
-    Ok(JsonResponse(filtered))
+        let groups = DatabaseManager::cluster_search_matches(filtered, 120);
+
+        Ok(JsonResponse(json!(groups)))
+    } else {
+        let matches = state
+            .db
+            .search_with_text_positions(
+                &query.query,
+                query.limit,
+                query.offset,
+                query.start_time,
+                query.end_time,
+                query.fuzzy_match,
+                query.order,
+                query.app_names,
+                None, // no per-app limit for flat results
+            )
+            .await
+            .map_err(|e| {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    JsonResponse(json!({"error": e.to_string()})),
+                )
+            })?;
+
+        let filtered: Vec<_> = matches
+            .into_iter()
+            .filter(|m| !m.app_name.to_lowercase().contains("oryn"))
+            .collect();
+
+        Ok(JsonResponse(json!(filtered)))
+    }
 }
 
 fn from_comma_separated_string<'de, D>(deserializer: D) -> Result<Option<Vec<String>>, D::Error>
@@ -2893,6 +3133,8 @@ pub struct KeywordSearchRequest {
     #[serde(default)]
     #[serde(deserialize_with = "from_comma_separated_string")]
     app_names: Option<Vec<String>>,
+    #[serde(default)]
+    group: bool,
 }
 
 /// Query parameters for frame retrieval
