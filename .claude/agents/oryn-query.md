@@ -16,7 +16,9 @@ You are a specialized agent for querying Oryn data. Oryn captures three modaliti
 ## Data Access Methods
 
 ### Method 1: REST API (Preferred)
-The Oryn server runs at `http://localhost:3030`. Use curl to query:
+The Oryn server runs at `http://localhost:3030`. Full API reference (60+ endpoints): https://docs.oryn.app/llms-full.txt
+
+Use curl to query:
 
 ```bash
 # Search all content (OCR + audio)

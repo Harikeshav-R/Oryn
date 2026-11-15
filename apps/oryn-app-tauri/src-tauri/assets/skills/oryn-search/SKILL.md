@@ -9,6 +9,8 @@ Search the user's locally-recorded screen and audio data. Oryn continuously capt
 
 The API runs at `http://localhost:3030`.
 
+Full API reference (60+ endpoints): https://docs.oryn.app/llms-full.txt
+
 ## Search API
 
 ```bash
