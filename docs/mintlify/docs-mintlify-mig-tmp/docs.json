@@ -7,6 +7,10 @@
     "light": "#333333",
     "dark": "#000000"
   },
+  "announcement": {
+    "title": "Get oryn — AI that knows everything you've seen, said, or heard →",
+    "href": "https://oryn.app/onboarding"
+  },
   "favicon": {
     "light": "favicon.ico",
     "dark": "favicon.ico"
@@ -23,7 +27,7 @@
           },
           {
             "group": "use cases",
-            "pages": ["search-screen-history", "meeting-transcription", "ai-memory"]
+            "pages": ["search-screen-history", "meeting-transcription", "ai-memory", "for-developers"]
           },
           {
             "group": "guides",
@@ -37,6 +41,7 @@
             "group": "reference",
             "pages": ["cli-reference"]
           },
+
           {
             "group": "compare",
             "pages": ["vs-rewind", "vs-recall", "vs-limitless"]
@@ -63,6 +68,10 @@
   },
   "navbar": {
     "links": [
+      {
+        "label": "pricing",
+        "href": "https://oryn.app/onboarding"
+      },
       {
         "label": "discord",
         "href": "https://discord.gg/dU9EBuw7Uq"

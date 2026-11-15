@@ -34,7 +34,7 @@ use crate::{
             search_speakers_handler, undo_speaker_reassign_handler, update_speaker_handler,
         },
         streaming::{handle_video_export_ws, stream_frames_handler},
-        websocket::{ws_events_handler, ws_health_handler},
+        websocket::{ws_events_handler, ws_health_handler, ws_metrics_handler},
     },
     sync_api::{self, SyncState},
     video_cache::FrameCache,
@@ -190,10 +190,7 @@ impl SCServer {
 
     /// Start the server with a pre-bound TcpListener.
     /// Use this when the caller needs to confirm the port is bound before proceeding.
-    pub async fn start_with_listener(
-        self,
-        listener: TcpListener,
-    ) -> Result<(), std::io::Error> {
+    pub async fn start_with_listener(self, listener: TcpListener) -> Result<(), std::io::Error> {
         let app = self.create_router().await;
         info!("Server listening on {}", self.addr);
 
@@ -301,8 +298,11 @@ impl SCServer {
             oryn_dir: self.oryn_dir.clone(),
             vision_disabled: self.vision_disabled,
             audio_disabled: self.audio_disabled,
-            frame_cache: match FrameCache::new(self.oryn_dir.clone().join("data"), self.db.clone())
-                .await
+            frame_cache: match FrameCache::new(
+                self.oryn_dir.clone().join("data"),
+                self.db.clone(),
+            )
+            .await
             {
                 Ok(cache) => Some(Arc::new(cache)),
                 Err(e) => {
@@ -454,6 +454,7 @@ impl SCServer {
             .route("/stream/frames", get(stream_frames_handler))
             .route("/ws/events", get(ws_events_handler))
             .route("/ws/health", get(ws_health_handler))
+            .route("/ws/metrics", get(ws_metrics_handler))
             .route("/frames/export", get(handle_video_export_ws))
             .with_state(app_state.clone())
             .layer(axum::middleware::from_fn(

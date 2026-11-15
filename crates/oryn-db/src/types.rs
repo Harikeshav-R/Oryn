@@ -97,6 +97,7 @@ pub struct OCRResult {
 #[serde(rename_all = "lowercase")]
 pub enum ContentType {
     #[default]
+    #[serde(alias = "All")]
     All,
     /// Screen text from screenshots
     OCR,
@@ -572,4 +573,27 @@ pub struct InsertUiEvent {
     pub element_automation_id: Option<String>,
     pub element_bounds: Option<String>,
     pub frame_id: Option<i64>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_content_type_deserialization() {
+        assert_eq!(ContentType::All, serde_json::from_str(r#""all""#).unwrap());
+        assert_eq!(ContentType::OCR, serde_json::from_str(r#""ocr""#).unwrap());
+        assert_eq!(
+            ContentType::Audio,
+            serde_json::from_str(r#""audio""#).unwrap()
+        );
+        assert_eq!(
+            ContentType::Input,
+            serde_json::from_str(r#""input""#).unwrap()
+        );
+        assert_eq!(
+            ContentType::Accessibility,
+            serde_json::from_str(r#""accessibility""#).unwrap()
+        );
+    }
 }

@@ -67,21 +67,7 @@ orynは画面と音声を24時間365日録画し、すべてをローカルに�
 
 ## インストール
 
-macOS、Linux：
-
-```bash
-curl -fsSL get.oryn.app/cli | sh
-oryn
-```
-
-Windows：
-
-```bash
-iwr get.oryn.app/cli.ps1 | iex
-oryn
-```
-
-または[デスクトップアプリをダウンロード](https://oryn.app)
+[デスクトップアプリをダウンロード](https://oryn.app) — macOS、Windows、Linux対応
 
 ## スペック
 

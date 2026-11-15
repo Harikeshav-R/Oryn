@@ -1,18 +1,9 @@
-## Performance Improvements
+## New Features
 
-- Reuse Whisper GPU state across audio segments instead of reallocating ~200MB Metal buffers per segment — significantly reduces GPU contention during Zoom calls and other continuous speech
-- Reduce FTS indexing batch size to minimize database write lock hold time
-- Fix database write semaphore bypass that allowed uncontrolled concurrent writers
-- Add row limits to timeline streaming queries to prevent unbounded result sets
-- Merge audio chunk + transcription into single database transaction, halving lock acquisitions
-
-## Improvements
-
-- Split UI event settings into separate input capture and accessibility toggles
-- Align search shortcut default to Alt+K on Windows across tray, store, and frontend
+- Smart transcription now detects meetings via bidirectional audio — catches calls on any platform (Arc, Firefox, unknown apps) even when window titles don't match known meeting URLs
 
 ## Bug Fixes
 
-- Fix macOS CI codesigning for self-hosted runners
+- Fix audio transcriptions not being assigned to all overlapping frames in timeline
 
-#### **Full Changelog:** [0a77322c..b71f075c](https://github.com/Harikeshav-R/Oryn/compare/0a77322c..b71f075c)
+#### **Full Changelog:** [b79b960c..d2912ada](https://github.com/Harikeshav-R/Oryn/compare/b79b960c..d2912ada)

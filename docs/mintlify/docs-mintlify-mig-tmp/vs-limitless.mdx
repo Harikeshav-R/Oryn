@@ -1,7 +1,7 @@
 ---
 title: "oryn vs Limitless - self-hosted alternative"
 sidebarTitle: "vs limitless"
-description: "Compare oryn to Limitless.ai. oryn is the self-hosted, open source alternative with complete data ownership and privacy."
+description: "Compare oryn to Limitless.ai. oryn is the best limitless pendant alternative — self-hosted, open source screen recording vs wearable. Complete data ownership and privacy."
 icon: "scale-balanced"
 ---
 
@@ -54,14 +54,7 @@ curl "http://localhost:3030/search?content_type=all&limit=50"
 
 ## for meeting transcription
 
-oryn handles meetings just as well:
-
-```bash
-# capture system audio (meeting apps) + microphone
-bunx oryn record \
-  --audio-device "MacBook Pro Microphone" \
-  --audio-device "BlackHole 2ch"
-```
+oryn handles meetings just as well — configure audio devices in the desktop app settings to capture system audio (meeting apps) and your microphone simultaneously.
 
 ## self-hosting benefits
 
@@ -74,11 +67,7 @@ bunx oryn record \
 
 ## get started
 
-```bash
-bunx oryn record
-```
-
-or [download the desktop app](https://oryn.app)
+[download the desktop app](https://oryn.app)
 
 ---
 
@@ -96,3 +85,17 @@ looking for detailed feature comparisons? check out our main comparison pages:
 - [AI meeting notes guide](https://oryn.app/resources/use-cases/ai-meeting-notes) - automatic transcription setup
 - [local AI assistant setup](https://oryn.app/resources/use-cases/local-ai-assistant) - run AI 100% locally
 - [oryn blog](https://oryn.app/blog) - latest updates and tutorials
+
+## frequently asked questions
+
+### how does oryn compare to Limitless?
+
+oryn captures both screen and audio on your existing devices, while Limitless requires purchasing a pendant and only captures audio. oryn is open source, runs entirely locally, and stores all data on your device. Limitless is cloud-based and closed source. oryn also offers extensibility through pipes (AI agents) and a full REST API.
+
+### do I need to buy hardware to use oryn?
+
+no. oryn uses your existing computer, microphone, and webcam. no pendant, wearable, or special hardware required. just [download the desktop app](https://oryn.app/onboarding) and start recording.
+
+### can oryn replace Limitless for meeting transcription?
+
+yes. oryn captures system audio (Zoom, Meet, Teams) and your microphone simultaneously, with automatic transcription and speaker identification. configure audio devices in the desktop app settings. unlike Limitless, all transcriptions stay on your device.

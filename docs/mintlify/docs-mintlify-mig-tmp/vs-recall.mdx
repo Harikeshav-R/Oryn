@@ -1,7 +1,7 @@
 ---
 title: "oryn vs Microsoft Recall - privacy-focused alternative"
 sidebarTitle: "vs microsoft recall"
-description: "Compare oryn to Microsoft Recall. oryn is the privacy-focused, open source alternative that works on all platforms with no cloud dependency."
+description: "Compare oryn to Microsoft Recall. oryn is the best Windows Recall alternative — privacy-focused, open source, private screen recording that works on all platforms with no cloud dependency."
 icon: "scale-balanced"
 ---
 
@@ -66,22 +66,11 @@ oryn addresses these:
 
 ## filtering sensitive content
 
-```bash
-# exclude password managers and banking apps
-bunx oryn record \
-  --ignored-windows "1Password" \
-  --ignored-windows "Bitwarden" \
-  --ignored-windows "Chase" \
-  --use-pii-removal
-```
+in the desktop app settings, you can exclude specific windows (like password managers and banking apps) and enable PII removal to automatically redact sensitive data.
 
 ## get started
 
-```bash
-bunx oryn record
-```
-
-or [download the desktop app](https://oryn.app)
+[download the desktop app](https://oryn.app)
 
 ---
 
@@ -99,3 +88,17 @@ looking for detailed feature comparisons? check out our main comparison pages:
 - [AI recall tools guide](https://oryn.app/resources/use-cases/ai-recall-tools) - how screen memory works
 - [local AI assistant setup](https://oryn.app/resources/use-cases/local-ai-assistant) - complete privacy with Ollama
 - [oryn blog](https://oryn.app/blog) - latest updates and tutorials
+
+## frequently asked questions
+
+### is there a privacy-focused alternative to Windows Recall?
+
+yes. oryn is the privacy-focused, open source alternative to Microsoft Recall. unlike Recall, oryn is fully open source (MIT licensed), works on macOS, Windows, and Linux, requires no special hardware (no NPU needed), and stores all data 100% locally with no cloud dependency. you can use local AI models (Ollama) for complete privacy and audit every line of code.
+
+### does oryn work on Windows without a Copilot+ PC?
+
+yes. oryn runs on any modern Windows computer — no NPU or Copilot+ hardware required. it uses CPU-based OCR and works on Windows 10 and 11.
+
+### how is oryn different from Windows Recall?
+
+oryn is open source, cross-platform, and has no cloud dependency. Recall is closed source, Windows 11 only, requires Copilot+ hardware, and has faced privacy concerns. oryn also offers extensibility through pipes (scheduled AI agents) and a full REST API that Recall doesn't provide.

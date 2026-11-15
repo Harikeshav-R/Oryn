@@ -49,11 +49,17 @@ impl From<oryn_db::OcrEngine> for OcrEngine {
 impl OcrEngine {
     pub fn platform_default() -> Self {
         #[cfg(target_os = "macos")]
-        { Self::AppleNative }
+        {
+            Self::AppleNative
+        }
         #[cfg(target_os = "windows")]
-        { Self::WindowsNative }
+        {
+            Self::WindowsNative
+        }
         #[cfg(target_os = "linux")]
-        { Self::Tesseract }
+        {
+            Self::Tesseract
+        }
     }
 }
 
@@ -67,6 +73,54 @@ impl std::str::FromStr for OcrEngine {
             "apple-native" => Ok(Self::AppleNative),
             _ => Ok(Self::platform_default()),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ocr_engine_from_str_tesseract() {
+        assert!(matches!(
+            "tesseract".parse::<OcrEngine>().unwrap(),
+            OcrEngine::Tesseract
+        ));
+    }
+
+    #[test]
+    fn ocr_engine_from_str_windows_native() {
+        assert!(matches!(
+            "windows-native".parse::<OcrEngine>().unwrap(),
+            OcrEngine::WindowsNative
+        ));
+    }
+
+    #[test]
+    fn ocr_engine_from_str_unstructured() {
+        assert!(matches!(
+            "unstructured".parse::<OcrEngine>().unwrap(),
+            OcrEngine::Unstructured
+        ));
+    }
+
+    #[test]
+    fn ocr_engine_from_str_apple_native() {
+        assert!(matches!(
+            "apple-native".parse::<OcrEngine>().unwrap(),
+            OcrEngine::AppleNative
+        ));
+    }
+
+    #[test]
+    fn ocr_engine_from_str_unknown_returns_platform_default() {
+        let engine = "something-else".parse::<OcrEngine>().unwrap();
+        // platform_default varies by OS, just ensure it doesn't error
+        let default = OcrEngine::platform_default();
+        assert_eq!(
+            std::mem::discriminant(&engine),
+            std::mem::discriminant(&default)
+        );
     }
 }
 

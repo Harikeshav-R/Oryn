@@ -67,21 +67,7 @@ oryn 全天候录制你的屏幕和音频，所有数据存储在本地，让你
 
 ## 安装
 
-macOS、Linux：
-
-```bash
-curl -fsSL get.oryn.app/cli | sh
-oryn
-```
-
-Windows：
-
-```bash
-iwr get.oryn.app/cli.ps1 | iex
-oryn
-```
-
-或者[下载桌面应用](https://oryn.app)
+[下载桌面应用](https://oryn.app) — 支持 macOS、Windows、Linux
 
 ## 配置要求
 

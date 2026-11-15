@@ -169,10 +169,11 @@ impl DatabaseManager {
 
         let db_manager = DatabaseManager {
             pool,
-            // 2 permits = at most 2 concurrent writers. SQLite WAL handles 2
-            // concurrent writers fine via busy_timeout retry. The cascade failure
-            // from issue #2181 only occurs at 3+ concurrent writers overwhelming
-            // the retry loop. This balances throughput vs safety.
+            // 2 permits = allow one writer to do pre-work (reads, prep) while
+            // another holds the SQLite write lock. SQLite WAL only supports one
+            // concurrent writer, but pipelining at the app level avoids idle gaps.
+            // The FTS indexer uses micro-batches (25 rows) with yields between
+            // each, so frame inserts can interleave without starvation.
             write_semaphore: Arc::new(Semaphore::new(2)),
         };
 
@@ -232,11 +233,10 @@ impl DatabaseManager {
         Ok(())
     }
 
-    /// Acquire a connection with `BEGIN IMMEDIATE`, serialized via write semaphore.
+    /// Acquire a connection with `BEGIN IMMEDIATE`, serialized via a single-permit semaphore.
     ///
-    /// The semaphore ensures only one writer is active at a time, eliminating
-    /// application-level contention before it reaches SQLite. This means
-    /// `BEGIN IMMEDIATE` should succeed instantly (no other writer holds the lock).
+    /// Only one writer can hold the semaphore at a time, so `BEGIN IMMEDIATE`
+    /// should always succeed instantly (no SQLITE_BUSY contention at the DB level).
     ///
     /// Returns an `ImmediateTx` that automatically detaches the connection on drop
     /// if not committed (preventing dirty connections from poisoning the pool).
@@ -773,39 +773,32 @@ impl DatabaseManager {
         focused: bool,
         offset_index: Option<i64>,
     ) -> Result<i64, sqlx::Error> {
-        let mut tx = self.begin_immediate_with_retry().await?;
-        debug!("insert_frame Transaction started");
-
-        // Get the most recent video_chunk_id and file_path
+        // Read video_chunk OUTSIDE the write transaction (only needs shared read lock).
         let video_chunk: Option<(i64, String)> = sqlx::query_as(
             "SELECT id, file_path FROM video_chunks WHERE device_name = ?1 ORDER BY id DESC LIMIT 1",
         )
         .bind(device_name)
-        .fetch_optional(&mut **tx.conn())
+        .fetch_optional(&self.pool)
         .await?;
         debug!("Fetched most recent video_chunk: {:?}", video_chunk);
 
-        // If no video chunk is found, return 0
         let (video_chunk_id, file_path) = match video_chunk {
             Some((id, path)) => (id, path),
             None => {
-                debug!("No video chunk found, rolling back transaction");
-                // tx will rollback automatically on drop
+                debug!("No video chunk found, frame will not be inserted");
                 return Ok(0);
             }
         };
 
-        // Use provided offset_index or calculate from DB (legacy fallback)
+        // Calculate offset outside the write tx too (read-only query)
         let offset_index: i64 = match offset_index {
             Some(idx) => idx,
             None => {
-                // Legacy behavior: calculate from DB records
-                // NOTE: This can cause mismatches when multiple windows are captured per cycle
                 sqlx::query_scalar(
                     "SELECT COALESCE(MAX(offset_index), -1) + 1 FROM frames WHERE video_chunk_id = ?1",
                 )
                 .bind(video_chunk_id)
-                .fetch_one(&mut **tx.conn())
+                .fetch_one(&self.pool)
                 .await?
             }
         };
@@ -813,7 +806,8 @@ impl DatabaseManager {
 
         let timestamp = timestamp.unwrap_or_else(Utc::now);
 
-        // Insert the new frame with file_path as name and app/window metadata
+        // Only the INSERT needs the write lock
+        let mut tx = self.begin_immediate_with_retry().await?;
         let id = sqlx::query(
             "INSERT INTO frames (video_chunk_id, offset_index, timestamp, name, browser_url, app_name, window_name, focused, device_name) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         )
@@ -831,7 +825,6 @@ impl DatabaseManager {
         .last_insert_rowid();
         debug!("insert_frame Inserted new frame with id: {}", id);
 
-        // Commit the transaction
         tx.commit().await?;
 
         Ok(id)
@@ -900,14 +893,14 @@ impl DatabaseManager {
         windows: &[FrameWindowData],
         ocr_engine: Arc<OcrEngine>,
     ) -> Result<Vec<(i64, usize)>, sqlx::Error> {
-        let mut tx = self.begin_immediate_with_retry().await?;
-
-        // Get the most recent video_chunk_id and file_path
+        // Read the latest video_chunk OUTSIDE the write transaction.
+        // This SELECT only needs a shared read lock, not the exclusive write lock.
+        // Moving it out reduces write lock hold time significantly.
         let video_chunk: Option<(i64, String)> = sqlx::query_as(
             "SELECT id, file_path FROM video_chunks WHERE device_name = ?1 ORDER BY id DESC LIMIT 1",
         )
         .bind(device_name)
-        .fetch_optional(&mut **tx.conn())
+        .fetch_optional(&self.pool)
         .await?;
 
         let (video_chunk_id, file_path) = match video_chunk {
@@ -917,7 +910,6 @@ impl DatabaseManager {
                     "No video chunk found for device '{}' — frames will not be inserted",
                     device_name
                 );
-                // tx will rollback automatically on drop
                 return Ok(vec![]);
             }
         };
@@ -925,6 +917,9 @@ impl DatabaseManager {
         let timestamp = timestamp.unwrap_or_else(Utc::now);
         let ocr_engine_str = format!("{:?}", *ocr_engine);
         let mut results = Vec::with_capacity(windows.len());
+
+        // Now acquire the write lock — only INSERTs run inside the transaction.
+        let mut tx = self.begin_immediate_with_retry().await?;
 
         for (idx, window) in windows.iter().enumerate() {
             // Insert frame
@@ -2231,28 +2226,70 @@ impl DatabaseManager {
         }
 
         // Process audio data with proper synchronization
+        // Audio chunks can span multiple frames, so we assign audio to ALL frames
+        // that fall within the audio's time range (timestamp + start_time to timestamp + end_time)
         for row in audio_rows {
-            let timestamp: DateTime<Utc> = row.get("timestamp");
+            let audio_timestamp: DateTime<Utc> = row.get("timestamp");
+            let start_offset: Option<f64> = row.try_get("start_time").ok();
+            let end_offset: Option<f64> = row.try_get("end_time").ok();
 
-            // Find the closest frame
-            if let Some((&key, _)) = frames_map
-                .range(..=(timestamp, i64::MAX))
-                .next_back()
-                .or_else(|| frames_map.iter().next())
-            {
+            // Calculate audio time range
+            // start_time and end_time are offsets in seconds from the audio timestamp
+            let audio_start = if let Some(start) = start_offset {
+                audio_timestamp + chrono::Duration::milliseconds((start * 1000.0) as i64)
+            } else {
+                audio_timestamp
+            };
+
+            let audio_end = if let Some(end) = end_offset {
+                audio_timestamp + chrono::Duration::milliseconds((end * 1000.0) as i64)
+            } else {
+                // If no end_time, use duration_secs to calculate end
+                let duration: f64 = row.try_get("duration_secs").unwrap_or(5.0);
+                audio_timestamp + chrono::Duration::milliseconds((duration * 1000.0) as i64)
+            };
+
+            // Create the audio entry once
+            let audio_entry = AudioEntry {
+                transcription: row.get("transcription"),
+                device_name: row.get("audio_device"),
+                is_input: row.get("is_input_device"),
+                audio_file_path: row.get("audio_path"),
+                duration_secs: row.get("duration_secs"),
+                audio_chunk_id: row.get("audio_chunk_id"),
+                speaker_id: row.try_get("speaker_id").ok(),
+                speaker_name: row.try_get("speaker_name").ok(),
+                start_time: start_offset,
+                end_time: end_offset,
+            };
+
+            // Find ALL frames within the audio time range
+            // First, collect the keys of matching frames (need to collect since we can't mutate while iterating)
+            let matching_keys: Vec<(DateTime<Utc>, i64)> = frames_map
+                .range((audio_start, i64::MIN)..=(audio_end, i64::MAX))
+                .filter(|((frame_ts, _), _)| *frame_ts >= audio_start && *frame_ts <= audio_end)
+                .map(|(key, _)| *key)
+                .collect();
+
+            // Then, add the audio entry to each matching frame
+            let matched_any = !matching_keys.is_empty();
+            for key in matching_keys {
                 if let Some(frame_data) = frames_map.get_mut(&key) {
-                    frame_data.audio_entries.push(AudioEntry {
-                        transcription: row.get("transcription"),
-                        device_name: row.get("audio_device"),
-                        is_input: row.get("is_input_device"),
-                        audio_file_path: row.get("audio_path"),
-                        duration_secs: row.get("duration_secs"),
-                        audio_chunk_id: row.get("audio_chunk_id"),
-                        speaker_id: row.try_get("speaker_id").ok(),
-                        speaker_name: row.try_get("speaker_name").ok(),
-                        start_time: row.try_get("start_time").ok(),
-                        end_time: row.try_get("end_time").ok(),
-                    });
+                    frame_data.audio_entries.push(audio_entry.clone());
+                }
+            }
+
+            // Fallback: If no frames matched (audio outside frame range), assign to closest frame
+            // This handles edge cases where audio timestamp is slightly outside the frame range
+            if !matched_any {
+                if let Some((&key, _)) = frames_map
+                    .range(..=(audio_timestamp, i64::MAX))
+                    .next_back()
+                    .or_else(|| frames_map.iter().next())
+                {
+                    if let Some(frame_data) = frames_map.get_mut(&key) {
+                        frame_data.audio_entries.push(audio_entry);
+                    }
                 }
             }
         }

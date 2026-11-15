@@ -100,10 +100,13 @@ reference in prompt: source .env && curl -H "Authorization: Bearer $API_KEY" ...
 
 ## after creating the file
 
-install: bunx oryn pipe install ~/.oryn/pipes/my-pipe
-enable:  bunx oryn pipe enable my-pipe
-test:    bunx oryn pipe run my-pipe
-logs:    bunx oryn pipe logs my-pipe
+use the desktop app: go to **settings → pipes** to install, enable, run, and view logs.
+
+or use the REST API:
+install: curl -X POST http://localhost:3030/pipes/install -H "Content-Type: application/json" -d '{"source": "~/.oryn/pipes/my-pipe"}'
+enable:  curl -X POST http://localhost:3030/pipes/my-pipe/enable -H "Content-Type: application/json" -d '{"enabled": true}'
+test:    curl -X POST http://localhost:3030/pipes/my-pipe/run
+logs:    curl http://localhost:3030/pipes/my-pipe/logs
 ```
 </CodeGroup>
 
@@ -145,12 +148,11 @@ Query oryn at http://localhost:3030/search using the time range from the context
 Write the summary to ./output/<date>.md
 EOF
 
-# install and enable
-bunx oryn pipe install ~/.oryn/pipes/my-pipe
-bunx oryn pipe enable my-pipe
-
-# test it
-bunx oryn pipe run my-pipe
+# then use the desktop app (settings → pipes) to install, enable, and test
+# or use the REST API:
+# curl -X POST http://localhost:3030/pipes/install -H "Content-Type: application/json" -d '{"source": "~/.oryn/pipes/my-pipe"}'
+# curl -X POST http://localhost:3030/pipes/my-pipe/enable -H "Content-Type: application/json" -d '{"enabled": true}'
+# curl -X POST http://localhost:3030/pipes/my-pipe/run
 ```
 
 ## pipe.md format
@@ -197,30 +199,9 @@ the AI agent uses these values to query the right time range and format output c
 | cron | `0 */2 * * *` | standard 5-field cron expression |
 | manual | `manual` | only runs when triggered manually |
 
-## cli commands
+## manage pipes
 
-```bash
-# list all pipes
-bunx oryn pipe list
-
-# install a pipe from file, folder, or URL
-bunx oryn pipe install ./my-pipe.md
-bunx oryn pipe install https://raw.githubusercontent.com/user/repo/main/pipe.md
-
-# enable/disable
-bunx oryn pipe enable my-pipe
-bunx oryn pipe disable my-pipe
-
-# run once manually
-bunx oryn pipe run my-pipe
-
-# view run history
-bunx oryn pipe logs my-pipe
-bunx oryn pipe logs my-pipe -f  # follow
-
-# delete
-bunx oryn pipe delete my-pipe
-```
+use the desktop app (**settings → pipes**) or the REST API:
 
 ## http api
 
@@ -312,7 +293,7 @@ Write to ./output/<date>.md
 
 in the oryn app, go to **settings → AI settings** to configure presets (model + provider combinations). in **settings → pipes**, you can assign a preset to each pipe — this overrides the model/provider in the frontmatter.
 
-for CLI users, oryn auto-creates a default preset using oryn cloud.
+oryn auto-creates a default preset using oryn cloud.
 
 ## AI providers
 
@@ -393,3 +374,9 @@ oryn ships with three template pipes (disabled by default):
 - **idea-tracker** — surface startup ideas from your browsing + market trends
 
 need help building pipes? [join our discord](https://discord.gg/dU9EBuw7Uq) — share your pipes, get feedback, and see what others are building.
+
+## get oryn
+
+oryn includes pipes, cloud AI, and more out of the box. lifetime plans available — no subscriptions needed.
+
+[download oryn →](https://oryn.app/onboarding)
