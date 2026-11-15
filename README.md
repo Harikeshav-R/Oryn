@@ -81,17 +81,45 @@ oryn turns your computer into a personal AI that knows everything you've done. r
 
 ### cli (free, open source)
 
+```bash
+bunx oryn@latest record
+```
+
+or with npm:
+```bash
+npx oryn@latest record
+```
+
+<details>
+<summary>alternative: shell installer</summary>
+
 mac / linux:
 ```bash
 curl -fsSL get.oryn.app/cli | sh
-oryn
+oryn record
 ```
 
 windows:
 ```bash
 iwr get.oryn.app/cli.ps1 | iex
-oryn
+oryn record
 ```
+</details>
+
+<details>
+<summary>linux: additional dependencies</summary>
+
+```bash
+# ubuntu/debian
+sudo apt install libpulse0 libasound2-dev ffmpeg
+
+# fedora
+sudo dnf install pulseaudio-libs alsa-lib ffmpeg
+
+# arch
+sudo pacman -S libpulse alsa-lib ffmpeg
+```
+</details>
 
 ### desktop app
 

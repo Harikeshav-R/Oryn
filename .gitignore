@@ -61,3 +61,4 @@ __pycache__/
 
 oryn-app-tauri/src-tauri/.next/
 .vercel
+.wrangler/
