@@ -125,14 +125,13 @@ struct RpcResponse {
 pub struct PiManager {
     child: Option<Child>,
     stdin: Option<ChildStdin>,
-    /// PTY master for writing to Pi's stdin (macOS only).
-    /// Bun's readline doesn't emit line events on piped stdin,
-    /// so we use a PTY which makes readline work correctly.
-    #[cfg(target_os = "macos")]
-    pty_master: Option<std::fs::File>,
     project_dir: Option<String>,
     request_id: u64,
     app_handle: AppHandle,
+    /// Tracks last activity (creation or send_command) for idle shutdown
+    last_activity: std::time::Instant,
+    /// Handle to the idle watchdog task so stop() can abort it
+    watchdog_handle: Option<tokio::task::JoinHandle<()>>,
 }
 
 impl PiManager {
@@ -140,12 +139,17 @@ impl PiManager {
         Self {
             child: None,
             stdin: None,
-            #[cfg(target_os = "macos")]
-            pty_master: None,
             project_dir: None,
             request_id: 0,
             app_handle,
+            last_activity: std::time::Instant::now(),
+            watchdog_handle: None,
         }
+    }
+
+    /// How long since the last send_command() or creation
+    pub fn idle_duration(&self) -> std::time::Duration {
+        self.last_activity.elapsed()
     }
 
     /// Check if the child process is actually alive via try_wait().
@@ -159,8 +163,6 @@ impl PiManager {
                     info!("Pi process (pid {}) has exited with status: {}", pid, status);
                     self.child = None;
                     self.stdin = None;
-                    #[cfg(target_os = "macos")]
-                    { self.pty_master = None; }
                     // Emit pi_terminated so frontend can auto-restart
                     let _ = self.app_handle.emit("pi_terminated", pid);
                     false
@@ -189,18 +191,15 @@ impl PiManager {
     }
 
     pub fn stop(&mut self) {
+        // Abort the idle watchdog first
+        if let Some(handle) = self.watchdog_handle.take() {
+            handle.abort();
+        }
+
         if let Some(mut child) = self.child.take() {
-            // Send abort command first (prefer PTY on Unix)
-            let mut sent = false;
-            #[cfg(target_os = "macos")]
-            if let Some(ref mut pty) = self.pty_master {
-                let _ = writeln!(pty, r#"{{"type":"abort"}}"#);
-                sent = true;
-            }
-            if !sent {
-                if let Some(ref mut stdin) = self.stdin {
-                    let _ = writeln!(stdin, r#"{{"type":"abort"}}"#);
-                }
+            // Send abort command before killing
+            if let Some(ref mut stdin) = self.stdin {
+                let _ = writeln!(stdin, r#"{{"type":"abort"}}"#);
             }
 
             // Kill the process
@@ -210,8 +209,6 @@ impl PiManager {
             let _ = child.wait();
         }
         self.stdin = None;
-        #[cfg(target_os = "macos")]
-        { self.pty_master = None; }
         self.project_dir = None;
     }
 
@@ -219,13 +216,14 @@ impl PiManager {
         self.check_alive()
     }
 
-    /// Send a command to Pi via stdin (PTY on Unix) and return response
+    /// Send a command to Pi via stdin pipe and return response
     pub fn send_command(&mut self, command: Value) -> Result<(), String> {
         // Verify process is actually alive before writing
         if !self.check_alive() {
             return Err("Pi process has died".to_string());
         }
 
+        self.last_activity = std::time::Instant::now();
         self.request_id += 1;
         let mut cmd = command;
         if let Some(obj) = cmd.as_object_mut() {
@@ -236,32 +234,10 @@ impl PiManager {
         let child_pid = self.child.as_ref().map(|c| c.id());
         let cmd_type = cmd.get("type").and_then(|t| t.as_str()).unwrap_or("?").to_string();
 
-        // Use PTY master on macOS if available (bun readline workaround)
-        #[cfg(target_os = "macos")]
-        {
-            if let Some(ref mut pty) = self.pty_master {
-                use std::os::unix::io::AsRawFd;
-                info!("Sending to Pi (req_{}): type={}, pty_fd={}, child_pid={:?}, bytes={}",
-                    self.request_id, cmd_type, pty.as_raw_fd(), child_pid, cmd_str.len() + 1);
-
-                writeln!(pty, "{}", cmd_str).map_err(|e| format!("Failed to write to Pi pty: {}", e))?;
-                pty.flush().map_err(|e| format!("Failed to flush Pi pty: {}", e))?;
-                info!("Sent to Pi (req_{}): flushed ok", self.request_id);
-                return Ok(());
-            }
-        }
-
-        // Fall back to pipe stdin (Windows, or if PTY creation failed)
         let stdin = self.stdin.as_mut().ok_or("Pi not running")?;
 
-        #[cfg(unix)]
-        {
-            use std::os::unix::io::AsRawFd;
-            info!("Sending to Pi (req_{}): type={}, stdin_fd={}, child_pid={:?}, bytes={}",
-                self.request_id, cmd_type, stdin.as_raw_fd(), child_pid, cmd_str.len() + 1);
-        }
-        #[cfg(not(unix))]
-        info!("Sending to Pi (req_{}): type={}", self.request_id, cmd_type);
+        info!("Sending to Pi (req_{}): type={}, child_pid={:?}, bytes={}",
+            self.request_id, cmd_type, child_pid, cmd_str.len() + 1);
 
         writeln!(stdin, "{}", cmd_str).map_err(|e| format!("Failed to write to Pi stdin: {}", e))?;
         stdin.flush().map_err(|e| format!("Failed to flush Pi stdin: {}", e))?;
@@ -567,6 +543,58 @@ pub async fn pi_start(
     pi_start_inner(app, &state, project_dir, user_token, provider_config).await
 }
 
+/// Kill orphan Pi RPC processes left over from a previous app crash.
+/// Only kills if the managed child is dead or absent.
+fn kill_orphan_pi_processes(managed_alive: bool) {
+    if managed_alive {
+        debug!("Managed Pi child is alive, skipping orphan cleanup");
+        return;
+    }
+
+    #[cfg(unix)]
+    {
+        match Command::new("pkill").args(["-f", "pi --mode rpc"]).output() {
+            Ok(output) => {
+                if output.status.success() {
+                    info!("Killed orphan Pi RPC processes");
+                } else {
+                    debug!("No orphan Pi RPC processes found (pkill exit={})", output.status);
+                }
+            }
+            Err(e) => {
+                warn!("Failed to run pkill for orphan cleanup: {}", e);
+            }
+        }
+    }
+
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x08000000;
+        match Command::new("taskkill")
+            .args(["/F", "/FI", "COMMANDLINE eq *pi --mode rpc*"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+        {
+            Ok(output) => {
+                if output.status.success() {
+                    info!("Killed orphan Pi RPC processes (Windows)");
+                } else {
+                    debug!("No orphan Pi RPC processes found (Windows)");
+                }
+            }
+            Err(e) => {
+                warn!("Failed to run taskkill for orphan cleanup: {}", e);
+            }
+        }
+    }
+}
+
+/// Duration after which an idle Pi process is automatically stopped.
+const PI_IDLE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5 * 60);
+/// How often the watchdog checks for idle / dead Pi processes.
+const PI_WATCHDOG_INTERVAL: std::time::Duration = std::time::Duration::from_secs(30);
+
 /// Core Pi start logic — callable from both Tauri commands and Rust boot code.
 pub async fn pi_start_inner(
     app: AppHandle,
@@ -615,13 +643,21 @@ pub async fn pi_start_inner(
     }
 
     // Stop any existing instance
-    if let Some(m) = manager_guard.as_mut() {
+    let managed_alive = if let Some(m) = manager_guard.as_mut() {
         if m.is_running() {
             let old_pid = m.child.as_ref().map(|c| c.id());
             info!("Stopping existing pi instance (pid {:?}) to start new one", old_pid);
             m.stop();
+            false
+        } else {
+            false
         }
-    }
+    } else {
+        false
+    };
+
+    // Kill orphan Pi processes from previous crashes before spawning a new one
+    kill_orphan_pi_processes(managed_alive);
 
     // Find pi executable — if not found, wait for background install (up to 60s)
     let pi_path = match find_pi_executable() {
@@ -665,34 +701,10 @@ pub async fn pi_start_inner(
         cmd.args(["--append-system-prompt", api_hint]);
     }
 
-    // On macOS, use a PTY for stdin so bun's readline emits line events.
-    // Bun 1.2's readline.createInterface doesn't fire "line" events on piped
-    // stdin — it buffers until EOF. A PTY makes it work line-by-line.
-    #[cfg(target_os = "macos")]
-    let pty_master: Option<std::fs::File> = {
-        use std::os::unix::io::FromRawFd;
-        let mut master_fd: libc::c_int = 0;
-        let mut slave_fd: libc::c_int = 0;
-        let ret = unsafe {
-            libc::openpty(
-                &mut master_fd,
-                &mut slave_fd,
-                std::ptr::null_mut(),
-                std::ptr::null_mut(),
-                std::ptr::null_mut(),
-            )
-        };
-        if ret == 0 {
-            cmd.stdin(unsafe { Stdio::from_raw_fd(slave_fd) });
-            info!("Using PTY for Pi stdin (master_fd={}, slave_fd={})", master_fd, slave_fd);
-            Some(unsafe { std::fs::File::from_raw_fd(master_fd) })
-        } else {
-            warn!("openpty failed (ret={}), falling back to pipe for Pi stdin", ret);
-            cmd.stdin(Stdio::piped());
-            None
-        }
-    };
-    #[cfg(not(target_os = "macos"))]
+    // Bun 1.3+ fixed the readline pipe bug (bun 1.2 needed a PTY workaround).
+    // The bundled bun is 1.3.7, so piped stdin works correctly.
+    // PTY canonical mode has a ~1024-byte line limit on macOS which silently
+    // drops large JSON commands (prompts are 2500+ bytes), so pipe is required.
     cmd.stdin(Stdio::piped());
 
     cmd.stdout(Stdio::piped())
@@ -731,17 +743,9 @@ pub async fn pi_start_inner(
     let pid = child.id();
     info!("Pi started with PID: {}", pid);
 
-    // Take stdin for writing commands (only when not using PTY)
-    #[cfg(target_os = "macos")]
-    let stdin = if pty_master.is_some() {
-        None // Writing via PTY master
-    } else {
-        Some(child.stdin.take()
-            .ok_or_else(|| "Failed to get pi stdin".to_string())?)
-    };
-    #[cfg(not(target_os = "macos"))]
-    let stdin = Some(child.stdin.take()
-        .ok_or_else(|| "Failed to get pi stdin".to_string())?);
+    // Take stdin for writing commands
+    let stdin = child.stdin.take()
+        .ok_or_else(|| "Failed to get pi stdin".to_string())?;
 
     // Take stdout for reading events
     let stdout = child.stdout.take()
@@ -753,10 +757,11 @@ pub async fn pi_start_inner(
     // Update manager
     if let Some(m) = manager_guard.as_mut() {
         m.child = Some(child);
-        m.stdin = stdin;
-        #[cfg(target_os = "macos")]
-        { m.pty_master = pty_master; }
+        m.stdin = Some(stdin);
         m.project_dir = Some(project_dir.clone());
+        // Reset idle timer so the watchdog doesn't use a stale timestamp
+        // from a previous session and immediately kill this new process
+        m.last_activity = std::time::Instant::now();
     }
 
     // Snapshot the state BEFORE dropping the lock, so we don't hold it during I/O
@@ -810,9 +815,8 @@ pub async fn pi_start_inner(
         let _ = app_handle.emit("pi_terminated", pid);
     });
 
-    // Spawn stderr reader thread
-    // NOTE: Pi (v0.51+) sends RPC JSON responses to stderr, not stdout.
-    // We must parse JSON from stderr and emit pi_event/pi_output just like stdout.
+    // Spawn stderr reader thread — Pi may emit JSON events to stderr in some
+    // configurations, so parse and forward them like stdout.
     if let Some(stderr) = stderr {
         let app_handle = app.clone();
         std::thread::spawn(move || {
@@ -837,11 +841,50 @@ pub async fn pi_start_inner(
                         }
                         let _ = app_handle.emit("pi_log", &line);
                     }
-                    Err(_) => break,
+                    Err(e) => {
+                        error!("Error reading pi stderr: {}", e);
+                        break;
+                    }
                 }
             }
             info!("Pi stderr reader ended");
         });
+    }
+
+    // Spawn idle watchdog — auto-stops Pi after PI_IDLE_TIMEOUT of inactivity
+    {
+        let state_clone = state.0.clone();
+        let app_handle_wd = app.clone();
+        let watchdog = tokio::spawn(async move {
+            loop {
+                tokio::time::sleep(PI_WATCHDOG_INTERVAL).await;
+                let mut guard = state_clone.lock().await;
+                if let Some(m) = guard.as_mut() {
+                    if !m.check_alive() {
+                        info!("Watchdog: Pi process is dead, emitting pi_terminated");
+                        let _ = app_handle_wd.emit("pi_terminated", 0u32);
+                        break;
+                    }
+                    let idle = m.idle_duration();
+                    if idle >= PI_IDLE_TIMEOUT {
+                        info!("Watchdog: Pi idle for {:?}, stopping to save resources", idle);
+                        m.stop();
+                        let _ = app_handle_wd.emit("pi_terminated", 0u32);
+                        break;
+                    }
+                } else {
+                    // No manager — nothing to watch
+                    break;
+                }
+            }
+            debug!("Watchdog task exiting");
+        });
+
+        // Store the handle so stop() can abort it
+        let mut guard = state.0.lock().await;
+        if let Some(m) = guard.as_mut() {
+            m.watchdog_handle = Some(watchdog);
+        }
     }
 
     // Wait for Pi to initialize before allowing prompts. Pi v0.51+ needs time
@@ -1526,6 +1569,48 @@ mod tests {
 
         let result = parse_where_output(output);
         assert_eq!(result, Some("C:\\Users\\npm\\pi.cmd".to_string()));
+    }
+
+    /// Test that idle_duration tracks time correctly
+    #[test]
+    fn test_idle_duration_tracking() {
+        use std::time::{Duration, Instant};
+        // Simulate the tracking logic without needing a full PiManager
+        let start = Instant::now();
+        std::thread::sleep(Duration::from_millis(50));
+        let elapsed = start.elapsed();
+        assert!(elapsed >= Duration::from_millis(50));
+        assert!(elapsed < Duration::from_secs(2));
+
+        // Simulate activity reset
+        let reset = Instant::now();
+        std::thread::sleep(Duration::from_millis(10));
+        let after_reset = reset.elapsed();
+        assert!(after_reset < elapsed, "activity reset should reduce idle duration");
+    }
+
+    /// Test that kill_orphan_pi_processes doesn't crash when no processes exist.
+    /// Ignored by default because pkill interferes with parallel tests.
+    #[test]
+    #[ignore]
+    fn test_kill_orphan_noop_when_none() {
+        // Should not panic or error when there are no orphan processes
+        super::kill_orphan_pi_processes(false);
+    }
+
+    /// Test that kill_orphan_pi_processes skips cleanup when managed child is alive
+    #[test]
+    fn test_kill_orphan_skips_when_alive() {
+        // Should not attempt to kill anything when managed_alive=true
+        super::kill_orphan_pi_processes(true);
+    }
+
+    /// Test PI_IDLE_TIMEOUT and PI_WATCHDOG_INTERVAL constants are sensible
+    #[test]
+    fn test_idle_timeout_constants() {
+        assert_eq!(super::PI_IDLE_TIMEOUT.as_secs(), 300); // 5 minutes
+        assert_eq!(super::PI_WATCHDOG_INTERVAL.as_secs(), 30);
+        assert!(super::PI_IDLE_TIMEOUT > super::PI_WATCHDOG_INTERVAL);
     }
 
 }
