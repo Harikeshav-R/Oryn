@@ -355,6 +355,30 @@ pub async fn show_window(
     Ok(())
 }
 
+/// Re-assert the WKWebView as first responder for the current key panel.
+/// Called from JS on pointer enter / window focus to ensure trackpad pinch
+/// gestures (magnifyWithEvent:) reach the WKWebView for zoom handling.
+#[tauri::command]
+#[specta::specta]
+pub async fn ensure_webview_focus(app_handle: tauri::AppHandle) -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        use crate::window_api::run_on_main_thread_safe;
+        use tauri_nspanel::ManagerExt;
+
+        let app = app_handle.clone();
+        run_on_main_thread_safe(&app_handle, move || {
+            for label in &["main", "main-window"] {
+                if let Ok(panel) = app.get_webview_panel(label) {
+                    unsafe { crate::window_api::make_webview_first_responder(&panel); }
+                    return;
+                }
+            }
+        });
+    }
+    Ok(())
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn close_window(
@@ -875,3 +899,42 @@ pub async fn perform_ocr_on_image(
     Ok(text)
 }
 
+/// Copy a frame image to the system clipboard (native API, works in Tauri webview).
+/// Fetches the frame from the local server and uses arboard for clipboard access.
+#[tauri::command]
+#[specta::specta]
+pub async fn copy_frame_to_clipboard(frame_id: i64) -> Result<(), String> {
+    let url = format!("http://127.0.0.1:3030/frames/{}", frame_id);
+    let bytes = reqwest::get(&url)
+        .await
+        .map_err(|e| format!("failed to fetch frame: {}", e))?
+        .bytes()
+        .await
+        .map_err(|e| format!("failed to read frame: {}", e))?;
+
+    let img = image::load_from_memory(&bytes).map_err(|e| format!("failed to decode image: {}", e))?;
+    let rgba = img.to_rgba8();
+
+    let mut clipboard = arboard::Clipboard::new().map_err(|e| format!("clipboard error: {}", e))?;
+    clipboard
+        .set_image(arboard::ImageData {
+            width: rgba.width() as usize,
+            height: rgba.height() as usize,
+            bytes: std::borrow::Cow::from(rgba.into_raw()),
+        })
+        .map_err(|e| format!("failed to set clipboard: {}", e))?;
+
+    Ok(())
+}
+
+/// Copy a frame deeplink (oryn://frame/N) to clipboard. Native API only.
+#[tauri::command]
+#[specta::specta]
+pub async fn copy_deeplink_to_clipboard(frame_id: i64) -> Result<(), String> {
+    let link = format!("oryn://frame/{}", frame_id);
+    let mut clipboard = arboard::Clipboard::new().map_err(|e| format!("clipboard error: {}", e))?;
+    clipboard
+        .set_text(link)
+        .map_err(|e| format!("failed to set clipboard: {}", e))?;
+    Ok(())
+}

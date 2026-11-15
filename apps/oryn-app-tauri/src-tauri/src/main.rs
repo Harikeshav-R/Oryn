@@ -1092,6 +1092,7 @@ async fn main() {
                 commands::open_pipe_window,
                 commands::update_show_oryn_shortcut,
                 commands::show_window,
+                commands::ensure_webview_focus,
                 commands::close_window,
                 commands::reset_main_window,
                 commands::set_window_size,
@@ -1108,6 +1109,9 @@ async fn main() {
                 // Window-specific shortcut commands (dynamic registration)
                 commands::register_window_shortcuts,
                 commands::unregister_window_shortcuts,
+                // Frame quick actions: copy frame image, copy deeplink
+                commands::copy_frame_to_clipboard,
+                commands::copy_deeplink_to_clipboard,
                 // Rollback commands
                 commands::rollback_to_version,
                 // Commands from tray.rs
@@ -1261,6 +1265,7 @@ async fn main() {
             commands::get_disk_usage,
             commands::open_pipe_window,
             commands::show_window,
+            commands::ensure_webview_focus,
             commands::close_window,
             commands::reset_main_window,
             commands::set_window_size,
@@ -1279,6 +1284,9 @@ async fn main() {
             // Window-specific shortcut commands (dynamic registration)
             commands::register_window_shortcuts,
             commands::unregister_window_shortcuts,
+            // Frame quick actions: copy frame image to clipboard
+            commands::copy_frame_to_clipboard,
+            commands::copy_deeplink_to_clipboard,
             // Overlay commands (Windows)
             commands::enable_overlay_click_through,
             commands::disable_overlay_click_through,

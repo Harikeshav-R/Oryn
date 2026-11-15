@@ -696,6 +696,27 @@ jobs:
             throw "No DLLs found in target directory!"
           }
 
+      - name: Download ONNX Runtime (CPU) for Windows
+        if: matrix.os_type == 'windows'
+        shell: pwsh
+        run: |
+          # Pre-download CPU onnxruntime so ort crate finds it via ORT_LIB_LOCATION
+          $url = "https://github.com/microsoft/onnxruntime/releases/download/v1.19.2/onnxruntime-win-x64-1.19.2.zip"
+          $zipFile = "onnxruntime-win-x64-1.19.2.zip"
+          $extractDir = "apps/oryn-app-tauri/src-tauri/onnxruntime-win-x64-1.19.2"
+          Invoke-WebRequest -Uri $url -OutFile $zipFile
+          if (Test-Path $extractDir) { Remove-Item $extractDir -Recurse -Force }
+          7z x $zipFile -o"apps/oryn-app-tauri/src-tauri/" -y
+          Write-Host "ONNX Runtime extracted to $extractDir"
+          Get-ChildItem "$extractDir/lib" | ForEach-Object { Write-Host $_.Name }
+
+      - name: Set ORT env vars for Windows
+        if: matrix.os_type == 'windows'
+        shell: bash
+        run: |
+          echo "ORT_STRATEGY=system" >> $GITHUB_ENV
+          echo "ORT_LIB_LOCATION=${{ github.workspace }}/apps/oryn-app-tauri/src-tauri/onnxruntime-win-x64-1.19.2" >> $GITHUB_ENV
+
       - name: Use production config for release
         shell: bash
         run: cp apps/oryn-app-tauri/src-tauri/tauri.prod.conf.json apps/oryn-app-tauri/src-tauri/tauri.conf.json
@@ -764,6 +785,7 @@ jobs:
           RUSTFLAGS: ${{ matrix.os_type == 'windows' && '-C target-feature=+crt-static -C link-arg=/LTCG' || '' }}
           VCPKG_STATIC_LINKAGE: "true"
           KNF_STATIC_CRT: ${{ matrix.os_type == 'windows' && '1' || '' }}
+          # ORT_STRATEGY and ORT_LIB_LOCATION set via GITHUB_ENV in Windows-only step above
           # Fix whisper.cpp crash on newer CPUs (Lunar Lake, etc.) that lack AVX-512
           # GitHub windows-2022 runners have Xeon CPUs with AVX-512, but GGML_NATIVE=ON
           # compiles with -march=native, causing illegal instruction crashes on CPUs without AVX-512
@@ -812,6 +834,7 @@ jobs:
 
       - name: Upload to Cloudflare R2 (macOS)
         if: matrix.os_type == 'macos'
+        continue-on-error: true
         shell: bash
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
@@ -856,6 +879,7 @@ jobs:
 
       - name: Upload to Cloudflare R2 (Windows)
         if: matrix.os_type == 'windows'
+        continue-on-error: true
         shell: powershell
         env:
           AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}

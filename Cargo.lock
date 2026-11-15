@@ -6323,7 +6323,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.139"
+version = "0.3.140"
 dependencies = [
  "anyhow",
  "bytemuck",
@@ -6378,7 +6378,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.139"
+version = "0.3.140"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -6401,6 +6401,7 @@ dependencies = [
  "hf-hub",
  "hmac",
  "lazy_static",
+ "libc",
  "log",
  "objc",
  "objc-foundation",
@@ -6423,7 +6424,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.139"
+version = "0.3.140"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6448,7 +6449,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.139"
+version = "0.3.140"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6466,7 +6467,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-integrations"
-version = "0.3.139"
+version = "0.3.140"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6487,7 +6488,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-server"
-version = "0.3.139"
+version = "0.3.140"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6548,7 +6549,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vision"
-version = "0.3.139"
+version = "0.3.140"
 dependencies = [
  "accessibility-sys",
  "anyhow",
