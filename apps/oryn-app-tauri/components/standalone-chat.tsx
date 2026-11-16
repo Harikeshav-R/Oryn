@@ -678,6 +678,8 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
 
   // Ref to sendMessage so useEffect callbacks can call it without stale closures
   const sendMessageRef = useRef<(msg: string) => Promise<void>>();
+  // Bypass guard for auto-send from chat-prefill (Pi confirmed running but React state stale)
+  const autoSendBypassRef = useRef(false);
 
   // Chat history state
   const [conversationId, setConversationId] = useState<string | null>(null);
@@ -788,10 +790,14 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
   };
 
   // Auto-save conversation when a response completes (isLoading transitions from true to false)
+  // Skip saving pipe watch conversations — they're transient, not user-initiated chats
   const prevIsLoadingRef = useRef(false);
   useEffect(() => {
     if (prevIsLoadingRef.current && !isLoading && messages.length > 0) {
-      saveConversation(messages);
+      const isPipeWatch = messages.some((m) => m.id?.startsWith("pipe-"));
+      if (!isPipeWatch) {
+        saveConversation(messages);
+      }
     }
     prevIsLoadingRef.current = isLoading;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1036,11 +1042,14 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         (async () => {
           if (piInfo?.running) {
             try {
-              // Abort any in-flight message, then reset session
-              if (piMessageIdRef.current) {
-                await commands.piAbort();
-              }
+              // Abort any in-flight processing, then reset session
+              // Always abort — Pi may be processing even if our ref was cleared
+              await commands.piAbort();
+              // Wait for Pi to process the abort before sending new_session
+              await new Promise(r => setTimeout(r, 500));
               await commands.piNewSession();
+              // Wait for Pi to process the session reset before sending prompt
+              await new Promise(r => setTimeout(r, 500));
             } catch (e) {
               console.warn("[Pi] Failed to reset session:", e);
             }
@@ -1064,7 +1073,6 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
               try {
                 const info = await commands.piInfo();
                 if (info.status === "ok" && info.data.running) {
-                  // Update React state so canChat becomes true before we send
                   setPiInfo(info.data);
                   return true;
                 }
@@ -1075,10 +1083,16 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
           };
           const ready = piInfo?.running || await waitForPi(10000);
           if (ready) {
-            // Give React one tick to re-render with updated piInfo so sendMessage's canChat is true
-            setTimeout(() => {
-              sendMessageRef.current?.(fullMessage);
-            }, 300);
+            // Signal that the next sendPiMessage call should bypass the piInfo guard
+            // (we just confirmed Pi is running via waitForPi but React state may be stale)
+            autoSendBypassRef.current = true;
+            // Give React a tick to re-render with updated piInfo
+            await new Promise(r => setTimeout(r, 200));
+            if (sendMessageRef.current) {
+              await sendMessageRef.current(fullMessage);
+              setInput("");
+            }
+            autoSendBypassRef.current = false;
           }
         })();
         return;
@@ -1660,6 +1674,10 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
               setMessages((prev) =>
                 prev.map((m) => m.id === msgId ? { ...m, content: "This model requires an upgrade." } : m)
               );
+            } else if (fullError.includes("already processing")) {
+              // Transient error — Pi was still busy when the prompt arrived.
+              // Don't show it; Pi will process the message once it's free.
+              console.warn("[Pi] Agent busy, waiting for it to finish:", fullError);
             } else {
               setMessages((prev) =>
                 prev.map((m) => m.id === msgId ? { ...m, content: `Error: ${fullError || "Something went wrong"}` } : m)
@@ -1774,6 +1792,22 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
           piContentBlocksRef.current = [];
           setIsLoading(false);
           setIsStreaming(false);
+        } else if (data.type === "pipe_done") {
+          // Pipe execution finished — clean up streaming state
+          if (piMessageIdRef.current?.startsWith("pipe-")) {
+            const msgId = piMessageIdRef.current;
+            const content = piStreamingTextRef.current || "Pipe completed with no output.";
+            const blocksSnapshot = [...piContentBlocksRef.current];
+            setMessages((prev) =>
+              prev.map((m) => m.id === msgId ? { ...m, content, contentBlocks: blocksSnapshot } : m)
+            );
+            piStreamingTextRef.current = "";
+            piMessageIdRef.current = null;
+            piContentBlocksRef.current = [];
+            piThinkingStartRef.current = null;
+            setIsLoading(false);
+            setIsStreaming(false);
+          }
         }
       };
 
@@ -1785,43 +1819,14 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         handlePiEventData(event.payload);
       });
 
-      // Listen for pipe execution events (same format as pi_event, wrapped with pipe metadata)
+      // Listen for pipe execution events (only when actively watching a pipe)
       unlistenPipeEvent = await listen<any>("pipe_event", (event) => {
         if (!mounted) return;
+        // Only process events for the pipe we're actively watching
+        if (!piMessageIdRef.current?.startsWith("pipe-")) return;
         const payload = event.payload;
-        const pipeName = payload?.pipeName;
-        const execId = payload?.executionId;
         const piEvent = payload?.event;
-        console.log("[Pipe] event received:", pipeName, execId, piEvent?.type);
         if (!piEvent) return;
-
-        // If no pipe is being watched yet and we see an event, auto-attach
-        // (the Watch button also sets activePipeExecution explicitly)
-        if (!piMessageIdRef.current || piMessageIdRef.current?.startsWith("pipe-")) {
-          // Create or reuse a message for this pipe execution
-          const msgId = `pipe-${pipeName}-${execId}`;
-          if (!piMessageIdRef.current || piMessageIdRef.current !== msgId) {
-            piStreamingTextRef.current = "";
-            piContentBlocksRef.current = [];
-            piThinkingStartRef.current = null;
-            piMessageIdRef.current = msgId;
-            setMessages((prev) => {
-              // Don't add duplicate
-              if (prev.some((m) => m.id === msgId)) return prev;
-              return [
-                ...prev,
-                {
-                  id: msgId,
-                  role: "assistant" as const,
-                  content: "",
-                  timestamp: Date.now(),
-                  contentBlocks: [],
-                },
-              ];
-            });
-            setIsStreaming(true);
-          }
-        }
 
         handlePiEventData(piEvent);
       });
@@ -2065,7 +2070,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
 
   // Send message using Pi agent
   async function sendPiMessage(userMessage: string, displayLabel?: string) {
-    if (!piInfo?.running) {
+    if (!piInfo?.running && !autoSendBypassRef.current) {
       toast({ title: "Pi not running", description: "Please wait for Pi to start", variant: "destructive" });
       return;
     }
@@ -2315,7 +2320,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
   }
 
   async function sendMessage(userMessage: string, displayLabel?: string) {
-    if (!canChat || !activePreset) return;
+    if ((!canChat && !autoSendBypassRef.current) || !activePreset) return;
 
     // All providers route through Pi agent
     return sendPiMessage(userMessage, displayLabel);

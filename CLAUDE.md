@@ -19,7 +19,7 @@ Use `#` for Python, `//` for Rust/TS/JS/Swift. Keep it as the first comment in t
 - `apps/oryn-app-tauri/` - Desktop app (Tauri + Next.js)
 - `crates/oryn-server/` - Core backend (Rust)
 - `crates/oryn-audio/` - Audio capture/transcription (Rust)
-- `crates/oryn-vision/` - Screen capture/OCR (Rust)
+- `crates/oryn-vision/` - Screen capture/accessibility text (OCR fallback) (Rust)
 
 ## Analytics
 - PostHog API key: source from `.env.local` (gitignored)

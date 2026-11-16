@@ -81,6 +81,12 @@ oryn turns your computer into a personal AI that knows everything you've done. r
 
 [download the desktop app](https://oryn.app) — one-time purchase, all features, auto-updates
 
+or run the CLI:
+
+```bash
+npx oryn@latest record
+```
+
 ## specs
 
 - 10% cpu usage

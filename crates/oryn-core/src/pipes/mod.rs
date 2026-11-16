@@ -829,6 +829,10 @@ impl PipeManager {
                         cb(&drain_pipe_name, drain_exec_id, &line);
                     }
                 }
+                // Channel closed — pipe process exited. Emit a done sentinel.
+                if let Some(ref cb) = drain_on_output {
+                    cb(&drain_pipe_name, drain_exec_id, r#"{"type":"pipe_done"}"#);
+                }
             });
 
             let run_result = tokio::time::timeout(
@@ -1140,6 +1144,10 @@ impl PipeManager {
                 if let Some(ref cb) = drain_on_output {
                     cb(&drain_pipe_name, drain_exec_id, &line);
                 }
+            }
+            // Channel closed — pipe process exited. Emit a done sentinel.
+            if let Some(ref cb) = drain_on_output {
+                cb(&drain_pipe_name, drain_exec_id, r#"{"type":"pipe_done"}"#);
             }
         });
 
@@ -1765,6 +1773,10 @@ impl PipeManager {
                                     cb(&sched_pipe_name, sched_exec_id, &line);
                                 }
                             }
+                            // Channel closed — pipe process exited. Emit a done sentinel.
+                            if let Some(ref cb) = sched_on_output {
+                                cb(&sched_pipe_name, sched_exec_id, r#"{"type":"pipe_done"}"#);
+                            }
                         });
 
                         let run_result = tokio::time::timeout(
@@ -1962,6 +1974,7 @@ impl PipeManager {
 
     /// Copy built-in pipe templates into pipes_dir if they don't exist.
     pub fn install_builtin_pipes(&self) -> Result<()> {
+        #[allow(unused_mut)]
         let mut builtins = vec![
             (
                 "obsidian-sync",

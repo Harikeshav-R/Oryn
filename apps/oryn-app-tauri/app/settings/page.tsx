@@ -28,6 +28,7 @@ import {
   Volume2,
   PanelLeftClose,
   PanelLeftOpen,
+  CreditCard,
 } from "lucide-react";
 import { useOverlayData } from "@/app/shortcut-reminder/use-overlay-data";
 import { cn } from "@/lib/utils";
@@ -43,6 +44,7 @@ import { PipesSection } from "@/components/settings/pipes-section";
 import { SyncSettings } from "@/components/settings/sync-settings";
 import { ArchiveSettings } from "@/components/settings/archive-settings";
 import { TeamSection } from "@/components/settings/team-section";
+import { BillingSection } from "@/components/settings/billing-section";
 import { StandaloneChat } from "@/components/standalone-chat";
 import Timeline from "@/components/rewind/timeline";
 import { useQueryState } from "nuqs";
@@ -51,6 +53,7 @@ import { useSettings } from "@/lib/hooks/use-settings";
 import { useTeam } from "@/lib/hooks/use-team";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
 import { commands } from "@/lib/utils/tauri";
+import { toast } from "@/components/ui/use-toast";
 import {
   Tooltip,
   TooltipContent,
@@ -62,6 +65,7 @@ type MainSection = "home" | "timeline" | "pipes" | "help";
 
 type SettingsModalSection =
   | "account"
+  | "billing"
   | "recording"
   | "ai"
   | "general"
@@ -76,13 +80,13 @@ type SettingsModalSection =
 // All valid URL sections (main + modal)
 const ALL_SECTIONS = [
   "home", "timeline", "pipes", "help",
-  "account", "recording", "ai", "general", "shortcuts",
+  "account", "billing", "recording", "ai", "general", "shortcuts",
   "connections", "disk-usage", "cloud-archive", "cloud-sync", "team", "referral",
   "feedback", // backwards compat → maps to "help"
 ];
 
 const MODAL_SECTIONS = new Set<string>([
-  "account", "recording", "ai", "general", "shortcuts",
+  "account", "billing", "recording", "ai", "general", "shortcuts",
   "connections", "disk-usage", "cloud-archive", "cloud-sync", "team", "referral",
 ]);
 
@@ -230,6 +234,8 @@ function SettingsPageContent() {
         return <AIPresets />;
       case "account":
         return <AccountSection />;
+      case "billing":
+        return <BillingSection />;
       case "recording":
         return <RecordingSettings />;
       case "shortcuts":
@@ -269,6 +275,7 @@ function SettingsPageContent() {
       ? [{ id: "cloud-sync" as SettingsModalSection, label: "Cloud sync", icon: <Cloud className="h-4 w-4" />, group: "settings" }]
       : []),
     { id: "account", label: "Account", icon: <User className="h-4 w-4" />, group: "account" },
+    { id: "billing", label: "Billing", icon: <CreditCard className="h-4 w-4" />, group: "account" },
     { id: "team", label: "Team", icon: <Users className="h-4 w-4" />, group: "account" },
     { id: "referral", label: "Get free month", icon: <Gift className="h-4 w-4" />, group: "account" },
   ];
@@ -675,6 +682,8 @@ function SettingsPageContent() {
 function ReferralSection() {
   const { settings } = useSettings();
   const [copied, setCopied] = useState(false);
+  const [inviteEmail, setInviteEmail] = useState("");
+  const [sending, setSending] = useState(false);
   const referralCode = settings.user?.id ? `REF-${settings.user.id.slice(0, 8).toUpperCase()}` : "";
   const referralLink = referralCode ? `https://oryn.app/?ref=${referralCode}` : "";
 
@@ -683,6 +692,35 @@ function ReferralSection() {
     await navigator.clipboard.writeText(referralLink);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleInvite = async () => {
+    if (!inviteEmail || !referralLink || sending) return;
+    setSending(true);
+    try {
+      const res = await fetch("https://oryn.app/api/referral/invite", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${settings.user?.token}`,
+        },
+        body: JSON.stringify({
+          email: inviteEmail,
+          referralLink,
+          senderName: settings.user?.email,
+        }),
+      });
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(data.error || "failed to send invite");
+      }
+      setInviteEmail("");
+      toast({ title: "invite sent!" });
+    } catch (e: any) {
+      toast({ title: e.message || "failed to send invite", variant: "destructive" });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -725,6 +763,27 @@ function ReferralSection() {
             <p className="text-xs text-muted-foreground mt-2">
               rewards auto-applied to your next subscription payment.
             </p>
+
+            <div className="mt-4 pt-4 border-t border-border">
+              <h3 className="text-sm font-medium text-foreground mb-2">invite by email</h3>
+              <div className="flex gap-2">
+                <input
+                  type="email"
+                  placeholder="friend@email.com"
+                  value={inviteEmail}
+                  onChange={(e) => setInviteEmail(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleInvite()}
+                  className="flex-1 px-3 py-2 text-xs border border-border bg-card text-foreground"
+                />
+                <button
+                  onClick={handleInvite}
+                  disabled={!inviteEmail || sending}
+                  className="px-4 py-2 text-xs font-medium border border-border bg-background hover:bg-foreground hover:text-background transition-colors duration-150 disabled:opacity-50 disabled:pointer-events-none"
+                >
+                  {sending ? "SENDING..." : "INVITE"}
+                </button>
+              </div>
+            </div>
           </div>
         ) : (
           <div className="border border-border p-4 bg-card">

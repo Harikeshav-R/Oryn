@@ -57,37 +57,6 @@ fn build_command_for_path(path: &str) -> Command {
     }
 }
 
-/// Async version for tokio::process::Command
-#[cfg(windows)]
-fn build_async_command_for_path(path: &str) -> tokio::process::Command {
-    if path.ends_with(".cmd") || path.ends_with(".bat") {
-        let mut cmd = tokio::process::Command::new("cmd.exe");
-        cmd.args(["/C", path]);
-        cmd
-    } else if path.ends_with(".exe") {
-        tokio::process::Command::new(path)
-    } else if let Some(bun) = find_bun_executable() {
-        let mut cmd = tokio::process::Command::new(bun);
-        cmd.arg(path);
-        cmd
-    } else {
-        tokio::process::Command::new(path)
-    }
-}
-
-/// On Unix, pi's shebang is `#!/usr/bin/env node` but oryn only bundles
-/// bun. Run `bun <pi_path>` so it works without node installed.
-#[cfg(not(windows))]
-fn build_async_command_for_path(path: &str) -> tokio::process::Command {
-    if let Some(bun) = find_bun_executable() {
-        let mut cmd = tokio::process::Command::new(bun);
-        cmd.arg(path);
-        cmd
-    } else {
-        tokio::process::Command::new(path)
-    }
-}
-
 const PI_PACKAGE: &str = "@mariozechner/pi-coding-agent@0.51.1";
 const ORYN_API_URL: &str = "https://api.oryn.app/v1";
 
@@ -151,6 +120,9 @@ pub struct PiManager {
     /// `pi_terminated(pid)` (crash). Each Pi session creates a fresh Arc so
     /// old reader threads don't interfere with new sessions.
     idle_stopped: Arc<AtomicBool>,
+    /// Guard: ensures only one `pi_terminated` event is emitted per session.
+    /// Both the reader thread and watchdog check-and-set this before emitting.
+    terminated_emitted: Arc<AtomicBool>,
 }
 
 impl PiManager {
@@ -164,6 +136,7 @@ impl PiManager {
             last_activity: std::time::Instant::now(),
             watchdog_handle: None,
             idle_stopped: Arc::new(AtomicBool::new(false)),
+            terminated_emitted: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -880,6 +853,7 @@ pub async fn pi_start_inner(
 
     // Update manager
     let idle_stopped = Arc::new(AtomicBool::new(false));
+    let terminated_emitted = Arc::new(AtomicBool::new(false));
     if let Some(m) = manager_guard.as_mut() {
         m.child = Some(child);
         m.stdin = Some(stdin);
@@ -887,8 +861,9 @@ pub async fn pi_start_inner(
         // Reset idle timer so the watchdog doesn't use a stale timestamp
         // from a previous session and immediately kill this new process
         m.last_activity = std::time::Instant::now();
-        // Fresh flag for this session — old reader threads keep their own Arc
+        // Fresh flags for this session — old reader threads keep their own Arc
         m.idle_stopped = idle_stopped.clone();
+        m.terminated_emitted = terminated_emitted.clone();
     }
 
     // Snapshot the state BEFORE dropping the lock, so we don't hold it during I/O
@@ -907,6 +882,7 @@ pub async fn pi_start_inner(
     // real pid (frontend auto-restarts).
     let app_handle = app.clone();
     let idle_stopped_reader = idle_stopped.clone();
+    let terminated_guard = terminated_emitted.clone();
     std::thread::spawn(move || {
         let reader = BufReader::new(stdout);
         info!("Pi stdout reader started (pid: {})", pid);
@@ -945,8 +921,13 @@ pub async fn pi_start_inner(
             }
         }
         info!("Pi stdout reader ended (pid: {}), processed {} lines", pid, line_count);
-        let terminated_pid = if idle_stopped_reader.load(Ordering::Acquire) { 0u32 } else { pid };
-        let _ = app_handle.emit("pi_terminated", terminated_pid);
+        // Only emit once per session — watchdog or overlapping sessions could race
+        if terminated_guard.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_ok() {
+            let terminated_pid = if idle_stopped_reader.load(Ordering::Acquire) { 0u32 } else { pid };
+            let _ = app_handle.emit("pi_terminated", terminated_pid);
+        } else {
+            debug!("Pi stdout reader: pi_terminated already emitted for this session, skipping");
+        }
     });
 
     // Spawn stderr reader thread — Pi may emit JSON events to stderr in some
@@ -1189,110 +1170,6 @@ pub async fn cleanup_pi(state: &PiState) {
     }
 }
 
-// ============================================================================
-// Legacy functions for obsidian sync (print mode)
-// ============================================================================
-
-/// Run pi with a prompt (non-interactive print mode)
-pub async fn run(
-    prompt: &str,
-    user_token: Option<&str>,
-    working_dir: &str,
-    pid_tx: Option<tokio::sync::oneshot::Sender<u32>>,
-) -> Result<String, String> {
-    ensure_pi_config(user_token, None)?;
-
-    let pi_path = match find_pi_executable() {
-        Some(p) => p,
-        None => {
-            if !PI_INSTALL_DONE.load(Ordering::SeqCst) {
-                info!("Pi not found yet, waiting for background install to finish...");
-                for _ in 0..60 {
-                    tokio::time::sleep(std::time::Duration::from_secs(1)).await;
-                    if PI_INSTALL_DONE.load(Ordering::SeqCst) {
-                        break;
-                    }
-                }
-            }
-            find_pi_executable()
-                .ok_or_else(|| format!("Pi not found. Install with: bun add -g {}", PI_PACKAGE))?
-        }
-    };
-
-    // Use cmd.exe /C wrapper for .cmd files on Windows (Rust 1.77+ CVE fix)
-    let mut cmd = build_async_command_for_path(&pi_path);
-    cmd.current_dir(working_dir);
-    cmd.arg("-p").arg(prompt);
-    cmd.arg("--provider").arg("oryn");
-    cmd.arg("--model").arg("claude-haiku-4-5");
-
-    // Ensure bun is discoverable by pi.exe shim (see pi_start_inner for details)
-    if let Some(bun) = find_bun_executable() {
-        if let Some(bun_dir) = std::path::Path::new(&bun).parent() {
-            let current_path = std::env::var("PATH").unwrap_or_default();
-            let sep = if cfg!(windows) { ";" } else { ":" };
-            let new_path = format!("{}{}{}", bun_dir.display(), sep, current_path);
-            cmd.env("PATH", new_path);
-        }
-    }
-
-    if let Some(token) = user_token {
-        cmd.env("ORYN_API_KEY", token);
-    }
-
-    cmd.stdout(std::process::Stdio::piped());
-    cmd.stderr(std::process::Stdio::piped());
-
-    // On Windows, prevent console window from appearing
-    #[cfg(windows)]
-    {
-        #[allow(unused_imports)]
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x08000000;
-        cmd.creation_flags(CREATE_NO_WINDOW);
-    }
-
-    let child = cmd.spawn()
-        .map_err(|e| format!("Failed to spawn pi: {}", e))?;
-
-    if let Some(tx) = pid_tx {
-        if let Some(pid) = child.id() {
-            let _ = tx.send(pid);
-        }
-    }
-
-    let output = child.wait_with_output().await
-        .map_err(|e| format!("Failed to wait for pi: {}", e))?;
-
-    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
-    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
-
-    if output.status.success() {
-        Ok(stdout)
-    } else {
-        Err(if !stderr.is_empty() { stderr } else { format!("Pi exited with code {:?}", output.status.code()) })
-    }
-}
-
-/// Kill a pi process by PID
-pub fn kill(pid: u32) -> Result<(), String> {
-    #[cfg(unix)]
-    {
-        let _ = std::process::Command::new("kill")
-            .args(["-TERM", &pid.to_string()])
-            .output();
-    }
-    #[cfg(windows)]
-    {
-        use std::os::windows::process::CommandExt;
-        const CREATE_NO_WINDOW: u32 = 0x08000000;
-        let _ = std::process::Command::new("taskkill")
-            .args(["/F", "/PID", &pid.to_string()])
-            .creation_flags(CREATE_NO_WINDOW)
-            .output();
-    }
-    Ok(())
-}
 
 /// Find bun executable (shared by pi_install and ensure_pi_installed_background)
 fn find_bun_executable() -> Option<String> {
