@@ -150,18 +150,11 @@ impl HotFrameCache {
     }
 
     /// Warm the cache from DB on cold start (load last N hours).
-    pub async fn warm_from_db(
-        &self,
-        db: &oryn_db::DatabaseManager,
-        hours: i64,
-    ) {
+    pub async fn warm_from_db(&self, db: &oryn_db::DatabaseManager, hours: i64) {
         let end = Utc::now();
         let start = end - chrono::Duration::hours(hours);
 
-        info!(
-            "hot_frame_cache: warming from DB ({} to {})",
-            start, end
-        );
+        info!("hot_frame_cache: warming from DB ({} to {})", start, end);
 
         match db.find_video_chunks(start, end).await {
             Ok(chunks) => {
@@ -217,10 +210,7 @@ impl HotFrameCache {
                     }
                 }
 
-                info!(
-                    "hot_frame_cache: warmed with {} frame entries",
-                    frame_count
-                );
+                info!("hot_frame_cache: warmed with {} frame entries", frame_count);
             }
             Err(e) => {
                 warn!("hot_frame_cache: failed to warm from DB: {}", e);
@@ -229,12 +219,24 @@ impl HotFrameCache {
     }
 }
 
-/// Find audio entries within ±15s of a frame timestamp (same window as find_video_chunks).
+impl HotFrameCache {
+    /// Public wrapper: find audio entries near a given timestamp.
+    /// Used by the streaming handler to attach audio to live frames.
+    pub async fn find_audio_near(&self, frame_ts: DateTime<Utc>) -> Vec<AudioEntry> {
+        let audio_map = self.audio.read().await;
+        find_audio_for_frame(&audio_map, frame_ts)
+    }
+}
+
+/// Find audio entries within ±60s of a frame timestamp.
+/// Wider than the DB's ±15s window because smart/batch mode can delay
+/// transcription by minutes — audio is keyed by capture_timestamp which
+/// may differ from frame timestamps by up to the chunk duration (~30s).
 fn find_audio_for_frame(
     audio_map: &BTreeMap<DateTime<Utc>, Vec<HotAudio>>,
     frame_ts: DateTime<Utc>,
 ) -> Vec<AudioEntry> {
-    let pad = chrono::Duration::seconds(15);
+    let pad = chrono::Duration::seconds(60);
     let search_start = frame_ts - pad;
     let search_end = frame_ts + pad;
 

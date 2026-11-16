@@ -24,7 +24,10 @@ use crate::{
             remove_tags, validate_media_handler,
         },
         data::delete_time_range_handler,
-        frames::{get_frame_context, get_frame_data, get_frame_metadata, get_frame_ocr_data, get_next_valid_frame},
+        frames::{
+            get_frame_context, get_frame_data, get_frame_metadata, get_frame_ocr_data,
+            get_next_valid_frame,
+        },
         health::{
             api_list_monitors, api_vision_status, audio_metrics_handler, health_check,
             vision_metrics_handler,
@@ -299,7 +302,11 @@ impl SCServer {
             }
         });
 
-        // Use pre-set hot frame cache or create a new one, then warm from DB
+        // Use pre-set hot frame cache or create a new one, then warm from DB.
+        // Spawn warm_from_db in the background — the cache starts empty but fills
+        // within seconds. This avoids blocking server start for 40+ seconds on large DBs.
+        // WS clients that connect before warm completes will see frames without audio
+        // initially, then audio appears as the cache populates.
         let hot_frame_cache = self
             .hot_frame_cache
             .clone()
@@ -416,18 +423,6 @@ impl SCServer {
             .route(
                 "/sync/download",
                 axum::routing::post(sync_api::sync_download),
-            )
-            // Trigger immediate FTS indexing (used by onboarding so search works right away)
-            .route(
-                "/fts/index",
-                axum::routing::post({
-                    use axum::extract::State;
-                    use axum::Json;
-                    |State(state): State<Arc<AppState>>| async move {
-                        let count = oryn_db::fts_indexer::index_all_tables(&state.db).await;
-                        Json(json!({ "indexed": count }))
-                    }
-                }),
             )
             // Vision status endpoint (not in OpenAPI spec to avoid oasgen registration issues)
             .route("/vision/status", get(api_vision_status))

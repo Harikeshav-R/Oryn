@@ -60,8 +60,8 @@ pub struct DeleteTimeRangeResult {
 /// lock immediately, avoiding SQLITE_BUSY_SNAPSHOT (code 517) that occurs when a
 /// deferred reader tries to upgrade to writer.
 ///
-/// Holds an `OwnedSemaphorePermit` to ensure only one writer is active at a time,
-/// eliminating application-level write contention before it reaches SQLite.
+/// Holds an `OwnedSemaphorePermit` so writers queue in Rust memory (zero overhead)
+/// instead of each holding a pool connection while waiting for SQLite's busy_timeout.
 pub struct ImmediateTx {
     conn: Option<PoolConnection<Sqlite>>,
     committed: bool,
@@ -97,22 +97,21 @@ impl ImmediateTx {
 impl Drop for ImmediateTx {
     fn drop(&mut self) {
         if !self.committed {
-            if let Some(mut conn) = self.conn.take() {
-                // Move the write permit into the rollback task so the semaphore
-                // is NOT released until the ROLLBACK actually completes and frees
-                // the SQLite write lock. Without this, the next writer acquires
-                // the semaphore while the old connection still holds the SQLite
-                // write lock, causing BEGIN IMMEDIATE to block for 30-62s.
-                let permit = self._write_permit.take();
-                warn!("ImmediateTx dropped without commit — scheduling rollback");
-                tokio::spawn(async move {
-                    if let Err(e) = sqlx::query("ROLLBACK").execute(&mut *conn).await {
-                        error!("failed to rollback on drop: {}", e);
-                        let _raw = conn.detach();
-                    }
-                    // permit is dropped here AFTER rollback, releasing the semaphore
-                    drop(permit);
-                });
+            if let Some(conn) = self.conn.take() {
+                // Detach the connection immediately so it never returns to the pool
+                // with an open transaction. The previous approach (spawning an async
+                // ROLLBACK) had a race: if the rollback task hadn't completed before
+                // the connection was reused, the next caller would see
+                // "cannot start a transaction within a transaction" → stuck transaction
+                // cascade → pool exhaustion.
+                //
+                // Detaching drops the raw connection (SQLite auto-rollbacks on close).
+                // This "leaks" one pool slot temporarily, but the pool creates a
+                // replacement connection on next acquire(). Much safer than risking
+                // a stuck transaction that poisons the entire pool.
+                warn!("ImmediateTx dropped without commit — detaching connection");
+                let _raw = conn.detach();
+                // Release the write permit so other writers can proceed
             }
         }
     }
@@ -120,9 +119,10 @@ impl Drop for ImmediateTx {
 
 pub struct DatabaseManager {
     pub pool: SqlitePool,
-    /// Serializes all write transactions. Only one writer can hold this at a time,
-    /// eliminating `BEGIN IMMEDIATE` contention that caused 20-40s lock waits and
-    /// cascading "database is locked" / "cannot start a transaction" errors.
+    /// Serializes write transactions. Writers queue in Rust memory (zero overhead)
+    /// instead of each holding a pool connection while waiting for SQLite's busy_timeout.
+    /// With FTS handled by inline triggers (not the removed background indexer),
+    /// each write holds the semaphore for only a few milliseconds.
     write_semaphore: Arc<Semaphore>,
 }
 
@@ -151,7 +151,10 @@ impl DatabaseManager {
             .parse::<SqliteConnectOptions>()?
             // busy_timeout is per-connection; setting it here ensures ALL pooled
             // connections wait before returning SQLITE_BUSY ("database is locked").
-            .busy_timeout(Duration::from_secs(30))
+            // Keep this short (5s) so pool connections aren't held for ages waiting
+            // for the write lock — the app-level retry in begin_immediate_with_retry
+            // handles retries with backoff.
+            .busy_timeout(Duration::from_secs(5))
             .pragma("journal_mode", "WAL")
             // NORMAL is safe with WAL mode — commits only need to wait for WAL
             // write, not fsync to main DB. Reduces commit latency significantly.
@@ -167,22 +170,39 @@ impl DatabaseManager {
             .pragma("wal_autocheckpoint", "4000");
 
         let pool = SqlitePoolOptions::new()
-            // Pool is primarily for read concurrency. Writes are serialized via
-            // write_semaphore so only 1 connection does writes at a time.
+            // Pool handles both read and write concurrency. Writes are serialized
+            // by SQLite's WAL mode + busy_timeout(5s).
             .max_connections(10)
             .min_connections(3) // Minimum number of idle connections
-            .acquire_timeout(Duration::from_secs(30))
+            .acquire_timeout(Duration::from_secs(10))
             .connect_with(connect_options)
             .await?;
 
         let db_manager = DatabaseManager {
             pool,
-            // 1 permit = serialize writes at the app level. With 2 permits the
-            // second writer's BEGIN IMMEDIATE busy-waits 1-5s inside SQLite,
-            // wasting a connection. With 1 permit, writes queue in Rust (zero
-            // overhead) and BEGIN IMMEDIATE succeeds instantly.
             write_semaphore: Arc::new(Semaphore::new(1)),
         };
+
+        // Checkpoint any stale WAL before running migrations or starting captures.
+        // A large WAL (500MB+) from a previous crash slows every read/write until
+        // checkpointed. TRUNCATE mode resets it to zero bytes.
+        match sqlx::query("PRAGMA wal_checkpoint(TRUNCATE)")
+            .fetch_one(&db_manager.pool)
+            .await
+        {
+            Ok(row) => {
+                let busy: i32 = row.get(0);
+                let log_pages: i32 = row.get(1);
+                let checkpointed: i32 = row.get(2);
+                if log_pages > 0 || busy == 1 {
+                    info!(
+                        "startup wal checkpoint: busy={}, pages={}, checkpointed={}",
+                        busy, log_pages, checkpointed
+                    );
+                }
+            }
+            Err(e) => warn!("startup wal checkpoint failed (continuing): {}", e),
+        }
 
         // Run migrations after establishing the connection
         Self::run_migrations(&db_manager.pool).await?;
@@ -194,7 +214,7 @@ impl DatabaseManager {
         let mut migrator = sqlx::migrate!("./src/migrations");
         migrator.set_ignore_missing(true);
         match migrator.run(pool).await {
-            Ok(_) => {},
+            Ok(_) => {}
             Err(e) => {
                 let err_str = e.to_string();
                 // Handle checksum mismatch from modified migrations.
@@ -261,12 +281,11 @@ impl DatabaseManager {
         ];
 
         for (col_name, col_type) in missing_columns {
-            let row: (i64,) = sqlx::query_as(
-                "SELECT COUNT(*) FROM pragma_table_info('frames') WHERE name = ?1",
-            )
-            .bind(col_name)
-            .fetch_one(pool)
-            .await?;
+            let row: (i64,) =
+                sqlx::query_as("SELECT COUNT(*) FROM pragma_table_info('frames') WHERE name = ?1")
+                    .bind(col_name)
+                    .fetch_one(pool)
+                    .await?;
 
             if row.0 == 0 {
                 tracing::info!("Adding missing column frames.{}", col_name);
@@ -305,7 +324,7 @@ impl DatabaseManager {
             sqlx::query(
                 "CREATE VIRTUAL TABLE IF NOT EXISTS frames_fts USING fts5(\
                     name, browser_url, app_name, window_name, focused, \
-                    accessibility_text, id UNINDEXED, tokenize='unicode61')"
+                    accessibility_text, id UNINDEXED, tokenize='unicode61')",
             )
             .execute(pool)
             .await?;
@@ -355,14 +374,7 @@ impl DatabaseManager {
             sqlx::query(
                 "CREATE TRIGGER IF NOT EXISTS frames_ad AFTER DELETE ON frames BEGIN \
                     DELETE FROM frames_fts WHERE id = OLD.id; \
-                END"
-            )
-            .execute(pool)
-            .await?;
-
-            // Reset FTS progress so the background indexer backfills
-            sqlx::query(
-                "UPDATE fts_index_progress SET last_indexed_rowid = 0 WHERE table_name = 'frames'"
+                END",
             )
             .execute(pool)
             .await?;
@@ -375,46 +387,39 @@ impl DatabaseManager {
 
     /// Acquire a connection with `BEGIN IMMEDIATE`, serialized via a single-permit semaphore.
     ///
-    /// Only one writer can hold the semaphore at a time, so `BEGIN IMMEDIATE`
-    /// should always succeed instantly (no SQLITE_BUSY contention at the DB level).
+    /// Writers queue in Rust memory (the semaphore) instead of each holding a pool
+    /// connection while SQLite's busy_timeout retries. With FTS handled by inline
+    /// triggers, each write holds the semaphore for only a few milliseconds.
     ///
-    /// Returns an `ImmediateTx` that automatically detaches the connection on drop
-    /// if not committed (preventing dirty connections from poisoning the pool).
+    /// If a connection has a stuck transaction, it is detached from the pool
+    /// to prevent poisoning other callers.
+    ///
+    /// Returns an `ImmediateTx` that automatically rolls back on drop
+    /// if not committed.
     pub async fn begin_immediate_with_retry(&self) -> Result<ImmediateTx, sqlx::Error> {
-        // Acquire the write semaphore first — this is where serialization happens.
-        // Only one task can pass this point at a time. Use a timeout so captures
-        // don't block indefinitely when FTS holds the semaphore waiting for a pool
-        // connection (which itself may be blocked by streaming queries).
+        // Acquire the write semaphore — this is where serialization happens.
+        // Writers queue here in Rust (zero overhead) instead of each holding
+        // a pool connection during SQLite's busy_timeout.
         let permit = match tokio::time::timeout(
-            Duration::from_secs(5),
+            Duration::from_secs(10),
             Arc::clone(&self.write_semaphore).acquire_owned(),
         )
         .await
         {
             Ok(Ok(permit)) => permit,
             Ok(Err(_)) => return Err(sqlx::Error::PoolClosed),
-            Err(_) => {
-                return Err(sqlx::Error::PoolTimedOut);
-            }
+            Err(_) => return Err(sqlx::Error::PoolTimedOut),
         };
 
-        // With the semaphore held, BEGIN IMMEDIATE should succeed immediately
-        // since no other writer can be active. Retry only for edge cases
-        // (e.g., checkpoint in progress).
         let max_retries = 3;
+        let mut last_error = None;
         for attempt in 1..=max_retries {
-            // Short timeout on pool.acquire — with semaphore held, we don't want
-            // to block for 30s waiting for a pool connection.
-            let mut conn = match tokio::time::timeout(
-                Duration::from_secs(3),
-                self.pool.acquire(),
-            )
-            .await
-            {
-                Ok(Ok(conn)) => conn,
-                Ok(Err(e)) => return Err(e),
-                Err(_) => return Err(sqlx::Error::PoolTimedOut),
-            };
+            let mut conn =
+                match tokio::time::timeout(Duration::from_secs(3), self.pool.acquire()).await {
+                    Ok(Ok(conn)) => conn,
+                    Ok(Err(e)) => return Err(e),
+                    Err(_) => return Err(sqlx::Error::PoolTimedOut),
+                };
             match sqlx::query("BEGIN IMMEDIATE").execute(&mut *conn).await {
                 Ok(_) => {
                     return Ok(ImmediateTx {
@@ -423,63 +428,42 @@ impl DatabaseManager {
                         _write_permit: Some(permit),
                     })
                 }
+                Err(e) if Self::is_nested_transaction_error(&e) => {
+                    // Connection has a stuck transaction — detach it from the pool
+                    // so it doesn't poison subsequent acquire() calls.
+                    warn!(
+                        "BEGIN IMMEDIATE hit stuck transaction (attempt {}/{}), detaching connection",
+                        attempt, max_retries
+                    );
+                    let _raw = conn.detach();
+                    last_error = Some(e);
+                    tokio::time::sleep(Duration::from_millis(50)).await;
+                    continue;
+                }
                 Err(e) if attempt < max_retries && Self::is_busy_error(&e) => {
                     warn!(
-                        "BEGIN IMMEDIATE busy despite semaphore (attempt {}/{}), retrying...",
+                        "BEGIN IMMEDIATE busy (attempt {}/{}), retrying...",
                         attempt, max_retries
                     );
                     drop(conn);
+                    last_error = Some(e);
                     tokio::time::sleep(Duration::from_millis(50 * attempt as u64)).await;
                 }
                 Err(e) => return Err(e),
             }
         }
-        unreachable!()
+        // All retries exhausted
+        Err(last_error.unwrap_or_else(|| sqlx::Error::PoolTimedOut))
     }
 
-    /// Low-priority version of `begin_immediate_with_retry` for background tasks
-    /// like the FTS indexer. Returns `None` if the write semaphore is already held,
-    /// so the caller can skip and retry later instead of blocking real-time captures.
-    ///
-    /// IMPORTANT: pool.acquire has a short timeout to prevent holding the write
-    /// semaphore while waiting for a pool connection. Without this, FTS can hold
-    /// the semaphore for up to 30s (pool acquire_timeout), starving captures.
-    pub async fn try_begin_immediate(&self) -> Result<Option<ImmediateTx>, sqlx::Error> {
-        let permit = match Arc::clone(&self.write_semaphore).try_acquire_owned() {
-            Ok(permit) => permit,
-            Err(_) => return Ok(None), // Someone else is writing — yield
-        };
-
-        // Short timeout on pool.acquire — don't hold the write semaphore while
-        // waiting for a pool connection. If the pool is saturated (streaming queries),
-        // release the semaphore immediately so captures aren't blocked.
-        let conn = match tokio::time::timeout(
-            Duration::from_millis(500),
-            self.pool.acquire(),
-        )
-        .await
-        {
-            Ok(Ok(conn)) => conn,
-            Ok(Err(e)) => return Err(e),
-            Err(_) => {
-                // Pool busy — drop semaphore permit so captures can proceed
-                drop(permit);
-                return Ok(None);
-            }
-        };
-
-        let mut conn = conn;
-        match sqlx::query("BEGIN IMMEDIATE").execute(&mut *conn).await {
-            Ok(_) => Ok(Some(ImmediateTx {
-                conn: Some(conn),
-                committed: false,
-                _write_permit: Some(permit),
-            })),
-            Err(e) if Self::is_busy_error(&e) => {
-                drop(conn);
-                Ok(None) // DB busy (e.g. checkpoint) — yield
-            }
-            Err(e) => Err(e),
+    /// Check if the error indicates a stuck/nested transaction on the connection.
+    fn is_nested_transaction_error(e: &sqlx::Error) -> bool {
+        match e {
+            sqlx::Error::Database(db_err) => db_err
+                .message()
+                .to_lowercase()
+                .contains("cannot start a transaction within a transaction"),
+            _ => false,
         }
     }
 
@@ -1092,10 +1076,22 @@ impl DatabaseManager {
         simhash: Option<i64>,
     ) -> Result<i64, sqlx::Error> {
         self.insert_snapshot_frame_with_ocr(
-            device_name, timestamp, snapshot_path, app_name, window_name,
-            browser_url, focused, capture_trigger, accessibility_text, text_source,
-            accessibility_tree_json, content_hash, simhash, None,
-        ).await
+            device_name,
+            timestamp,
+            snapshot_path,
+            app_name,
+            window_name,
+            browser_url,
+            focused,
+            capture_trigger,
+            accessibility_text,
+            text_source,
+            accessibility_tree_json,
+            content_hash,
+            simhash,
+            None,
+        )
+        .await
     }
 
     /// Insert a snapshot frame AND optional OCR text positions in a single transaction.
@@ -1167,7 +1163,12 @@ impl DatabaseManager {
         }
 
         tx.commit().await?;
-        debug!("insert_snapshot_frame: id={}, trigger={:?}, has_ocr={}", id, capture_trigger, ocr_data.is_some());
+        debug!(
+            "insert_snapshot_frame: id={}, trigger={:?}, has_ocr={}",
+            id,
+            capture_trigger,
+            ocr_data.is_some()
+        );
         Ok(id)
     }
 
@@ -1943,12 +1944,11 @@ impl DatabaseManager {
         frame_id: i64,
     ) -> Result<Option<(String, i64, bool)>, sqlx::Error> {
         // First check if it's a snapshot frame
-        let snapshot: Option<(Option<String>,)> = sqlx::query_as(
-            "SELECT snapshot_path FROM frames WHERE id = ?1",
-        )
-        .bind(frame_id)
-        .fetch_optional(&self.pool)
-        .await?;
+        let snapshot: Option<(Option<String>,)> =
+            sqlx::query_as("SELECT snapshot_path FROM frames WHERE id = ?1")
+                .bind(frame_id)
+                .fetch_optional(&self.pool)
+                .await?;
 
         match snapshot {
             Some((Some(path),)) => Ok(Some((path, 0, true))),
@@ -2738,23 +2738,15 @@ impl DatabaseManager {
                 audio_entries: Vec::new(),
             });
 
-            let text: String = row
-                .try_get::<String, _>("text")
-                .unwrap_or_default();
-            let video_path: String = row
-                .try_get::<String, _>("video_path")
-                .unwrap_or_default();
+            let text: String = row.try_get::<String, _>("text").unwrap_or_default();
+            let video_path: String = row.try_get::<String, _>("video_path").unwrap_or_default();
             // Create an entry if we have text OR a file path (event-driven snapshots
             // may have no OCR text but still need to appear on the timeline).
             if !text.is_empty() || !video_path.is_empty() {
                 frame_data.ocr_entries.push(OCREntry {
                     text,
-                    app_name: row
-                        .try_get::<String, _>("app_name")
-                        .unwrap_or_default(),
-                    window_name: row
-                        .try_get::<String, _>("window_name")
-                        .unwrap_or_default(),
+                    app_name: row.try_get::<String, _>("app_name").unwrap_or_default(),
+                    window_name: row.try_get::<String, _>("window_name").unwrap_or_default(),
                     device_name: row
                         .try_get::<String, _>("screen_device")
                         .unwrap_or_default(),
@@ -3408,13 +3400,11 @@ impl DatabaseManager {
         let ocr_deleted = ocr_result.rows_affected();
 
         // 5. Delete frames — triggers frames_fts delete; vision_tags CASCADE'd automatically
-        let frames_result = sqlx::query(
-            "DELETE FROM frames WHERE timestamp BETWEEN ?1 AND ?2",
-        )
-        .bind(&start_str)
-        .bind(&end_str)
-        .execute(&mut **tx.conn())
-        .await?;
+        let frames_result = sqlx::query("DELETE FROM frames WHERE timestamp BETWEEN ?1 AND ?2")
+            .bind(&start_str)
+            .bind(&end_str)
+            .execute(&mut **tx.conn())
+            .await?;
         let frames_deleted = frames_result.rows_affected();
 
         // 6. Delete orphaned video_chunks (no frames reference them anymore)
@@ -3426,13 +3416,12 @@ impl DatabaseManager {
         let video_chunks_deleted = video_chunks_result.rows_affected();
 
         // 7. Delete audio_transcriptions — triggers audio_transcriptions_fts delete
-        let audio_transcriptions_result = sqlx::query(
-            "DELETE FROM audio_transcriptions WHERE timestamp BETWEEN ?1 AND ?2",
-        )
-        .bind(&start_str)
-        .bind(&end_str)
-        .execute(&mut **tx.conn())
-        .await?;
+        let audio_transcriptions_result =
+            sqlx::query("DELETE FROM audio_transcriptions WHERE timestamp BETWEEN ?1 AND ?2")
+                .bind(&start_str)
+                .bind(&end_str)
+                .execute(&mut **tx.conn())
+                .await?;
         let audio_transcriptions_deleted = audio_transcriptions_result.rows_affected();
 
         // 8. Delete orphaned audio_chunks — audio_tags CASCADE'd automatically
@@ -3444,23 +3433,21 @@ impl DatabaseManager {
         let audio_chunks_deleted = audio_chunks_result.rows_affected();
 
         // 9. Delete accessibility — triggers accessibility_fts delete
-        let accessibility_result = sqlx::query(
-            "DELETE FROM accessibility WHERE timestamp BETWEEN ?1 AND ?2",
-        )
-        .bind(&start_str)
-        .bind(&end_str)
-        .execute(&mut **tx.conn())
-        .await?;
+        let accessibility_result =
+            sqlx::query("DELETE FROM accessibility WHERE timestamp BETWEEN ?1 AND ?2")
+                .bind(&start_str)
+                .bind(&end_str)
+                .execute(&mut **tx.conn())
+                .await?;
         let accessibility_deleted = accessibility_result.rows_affected();
 
         // 10. Delete ui_events — triggers ui_events_fts delete
-        let ui_events_result = sqlx::query(
-            "DELETE FROM ui_events WHERE timestamp BETWEEN ?1 AND ?2",
-        )
-        .bind(&start_str)
-        .bind(&end_str)
-        .execute(&mut **tx.conn())
-        .await?;
+        let ui_events_result =
+            sqlx::query("DELETE FROM ui_events WHERE timestamp BETWEEN ?1 AND ?2")
+                .bind(&start_str)
+                .bind(&end_str)
+                .execute(&mut **tx.conn())
+                .await?;
         let ui_events_deleted = ui_events_result.rows_affected();
 
         // 11. Commit — if this fails, no files are touched (auto-rollback)

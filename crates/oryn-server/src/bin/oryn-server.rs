@@ -25,14 +25,13 @@ use oryn_db::DatabaseManager;
 use oryn_server::{
     analytics,
     cli::{
-        get_or_create_machine_id, AudioCommand, Cli, CliAudioTranscriptionEngine,
-        Command, McpCommand, OutputFormat, RecordArgs, SyncCommand, VisionCommand,
+        get_or_create_machine_id, AudioCommand, Cli, CliAudioTranscriptionEngine, Command,
+        McpCommand, OutputFormat, RecordArgs, SyncCommand, VisionCommand,
     },
     cli_pipe::handle_pipe_command,
     cli_status::handle_status_command,
     hot_frame_cache::HotFrameCache,
-    start_meeting_watcher, start_sleep_monitor,
-    start_speaker_identification, start_ui_recording,
+    start_meeting_watcher, start_sleep_monitor, start_speaker_identification, start_ui_recording,
     sync_provider::OrynSyncProvider,
     vision_manager::{start_monitor_watcher, stop_monitor_watcher, VisionManager},
     watch_pid, ResourceMonitor, SCServer,
@@ -653,8 +652,44 @@ async fn main() -> anyhow::Result<()> {
         audio_manager_builder = audio_manager_builder.meeting_detector(detector.clone());
     }
 
+    // Create shared hot frame cache for zero-DB timeline reads.
+    // Created BEFORE audio manager so we can wire up the transcription callback.
+    let hot_frame_cache = Arc::new(HotFrameCache::new());
+
     let audio_manager = match audio_manager_builder.build(db.clone()).await {
-        Ok(manager) => Arc::new(manager),
+        Ok(mut manager) => {
+            // Wire up audio → hot cache: push new transcriptions so the WS
+            // streaming handler can attach audio to live frames.
+            let cache = hot_frame_cache.clone();
+            let rt = tokio::runtime::Handle::current();
+            // Use the actual capture time (when audio was recorded), not Utc::now().
+            // In smart/batch mode, transcription can be deferred by minutes — using
+            // Utc::now() would place audio far from the frames it belongs to.
+            manager.set_on_transcription_insert(std::sync::Arc::new(move |info| {
+                let cache = cache.clone();
+                let ts = chrono::DateTime::from_timestamp(info.capture_timestamp as i64, 0)
+                    .unwrap_or_else(chrono::Utc::now);
+                rt.spawn(async move {
+                    use oryn_server::hot_frame_cache::HotAudio;
+                    cache
+                        .push_audio(HotAudio {
+                            audio_chunk_id: info.audio_chunk_id,
+                            timestamp: ts,
+                            transcription: info.transcription,
+                            device_name: info.device_name,
+                            is_input: info.is_input,
+                            audio_file_path: info.audio_file_path,
+                            duration_secs: info.duration_secs,
+                            start_time: info.start_time,
+                            end_time: info.end_time,
+                            speaker_id: info.speaker_id,
+                            speaker_name: None,
+                        })
+                        .await;
+                });
+            }));
+            Arc::new(manager)
+        }
         Err(e) => {
             error!("{e}");
             return Ok(());
@@ -664,20 +699,14 @@ async fn main() -> anyhow::Result<()> {
     // Create shared pipeline metrics (used by recording + health endpoint + PostHog)
     let vision_metrics = Arc::new(oryn_vision::PipelineMetrics::new());
 
-    // Create shared hot frame cache for zero-DB timeline reads.
-    let hot_frame_cache = Arc::new(HotFrameCache::new());
-
     // Create VisionManager for event-driven capture on all monitors
     let (handle, capture_trigger_tx) = if !config.disable_vision {
-        let vision_config = config.to_vision_manager_config(
-            output_path_clone.to_string(),
-            vision_metrics.clone(),
+        let vision_config =
+            config.to_vision_manager_config(output_path_clone.to_string(), vision_metrics.clone());
+        let vision_manager = Arc::new(
+            VisionManager::new(vision_config, db_clone.clone(), vision_handle.clone())
+                .with_hot_frame_cache(hot_frame_cache.clone()),
         );
-        let vision_manager = Arc::new(VisionManager::new(
-            vision_config,
-            db_clone.clone(),
-            vision_handle.clone(),
-        ).with_hot_frame_cache(hot_frame_cache.clone()));
 
         // Get the broadcast trigger sender BEFORE moving the VisionManager into
         // the spawned task. This sender is passed to start_ui_recording so UI
@@ -1044,9 +1073,6 @@ async fn main() -> anyhow::Result<()> {
 
     // Start calendar-assisted speaker identification
     let _speaker_id_handle = start_speaker_identification(db.clone(), config.user_name.clone());
-
-    // Start background FTS indexer (replaces synchronous INSERT triggers)
-    let _fts_handle = oryn_db::fts_indexer::start_fts_indexer(db.clone());
 
     // Periodic WAL checkpoint to prevent unbounded WAL growth
     db.start_wal_maintenance();

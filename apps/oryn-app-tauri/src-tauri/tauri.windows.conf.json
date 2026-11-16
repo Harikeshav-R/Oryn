@@ -1,5 +1,6 @@
 {
     "bundle": {
+        "publisher": "Oryn, Inc.",
         "windows": {
             "nsis": {
                 "headerImage": "assets/nsis-header.bmp",
