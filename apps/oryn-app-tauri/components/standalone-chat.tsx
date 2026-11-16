@@ -43,6 +43,7 @@ import {
 import { useAutoSuggestions } from "@/lib/hooks/use-auto-suggestions";
 import { SummaryCards } from "@/components/chat/summary-cards";
 import { type CustomTemplate } from "@/lib/summary-templates";
+import { usePipes } from "@/lib/hooks/use-pipes";
 
 const ORYN_API = "http://localhost:3030";
 
@@ -594,6 +595,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
   const { isMac } = usePlatform();
   const { items: appItems } = useSqlAutocomplete("app");
   const { suggestions: autoSuggestions } = useAutoSuggestions();
+  const { templatePipes, loading: pipesLoading } = usePipes();
 
   // Custom summary templates (persisted in settings)
   const [customTemplates, setCustomTemplates] = useState<CustomTemplate[]>([]);
@@ -660,6 +662,13 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
   const piRestartCountRef = useRef(0);
   const piStoppedIntentionallyRef = useRef(false);
   const piThinkingStartRef = useRef<number | null>(null);
+  const piSessionSyncedRef = useRef(false);
+
+  // Active pipe execution (when watching a running pipe)
+  const [activePipeExecution, setActivePipeExecution] = useState<{
+    name: string;
+    executionId: number;
+  } | null>(null);
 
   // Follow-up suggestions state (TikTok-style)
   const [followUpSuggestions, setFollowUpSuggestions] = useState<string[]>([]);
@@ -840,6 +849,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
     })));
     setConversationId(conv.id);
     setShowHistory(false);
+    piSessionSyncedRef.current = false;
 
     // Update activeConversationId directly in the store (read fresh to avoid
     // overwriting conversations with stale React state)
@@ -885,6 +895,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
     setInput("");
     setShowHistory(false);
     setPastedImage(null);
+    piSessionSyncedRef.current = true;
   };
 
   // Filter conversations by search
@@ -1025,23 +1036,50 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         (async () => {
           if (piInfo?.running) {
             try {
+              // Abort any in-flight message, then reset session
+              if (piMessageIdRef.current) {
+                await commands.piAbort();
+              }
               await commands.piNewSession();
             } catch (e) {
               console.warn("[Pi] Failed to reset session:", e);
             }
           }
+          // Clear all streaming state so sendPiMessage doesn't think a message is in-flight
+          piStreamingTextRef.current = "";
+          piMessageIdRef.current = null;
+          piContentBlocksRef.current = [];
+          setIsLoading(false);
+          setIsStreaming(false);
           setMessages([]);
           setConversationId(null);
           setPrefillContext(null);
           setPrefillFrameId(null);
           // Set input as fallback in case auto-send fails (pi not ready)
           setInput(fullMessage);
-          // Try to auto-send after state settles
-          setTimeout(() => {
-            if (sendMessageRef.current) {
-              sendMessageRef.current(fullMessage);
+          // Wait for Pi to be ready before sending (poll up to 10s)
+          const waitForPi = async (maxMs: number): Promise<boolean> => {
+            const start = Date.now();
+            while (Date.now() - start < maxMs) {
+              try {
+                const info = await commands.piInfo();
+                if (info.status === "ok" && info.data.running) {
+                  // Update React state so canChat becomes true before we send
+                  setPiInfo(info.data);
+                  return true;
+                }
+              } catch {}
+              await new Promise(r => setTimeout(r, 500));
             }
-          }, 500);
+            return false;
+          };
+          const ready = piInfo?.running || await waitForPi(10000);
+          if (ready) {
+            // Give React one tick to re-render with updated piInfo so sendMessage's canChat is true
+            setTimeout(() => {
+              sendMessageRef.current?.(fullMessage);
+            }, 300);
+          }
         })();
         return;
       }
@@ -1388,6 +1426,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         const result = await commands.piStart(dir, settings.user?.token ?? null, providerConfig);
         if (result.status === "ok") {
           setPiInfo(result.data);
+          piSessionSyncedRef.current = false;
         } else {
           console.error("[Pi] Restart failed:", result.error);
           toast({ title: "Failed to restart Pi", description: result.error, variant: "destructive" });
@@ -1395,27 +1434,26 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
       } catch (e) {
         console.error("[Pi] Restart exception:", e);
       } finally {
-        piStartInFlightRef.current = false;
         setPiStarting(false);
+        // Keep the guard active for 2s to absorb delayed re-triggers from
+        // settings/loadUser cascades during boot (prevents double-start race)
+        setTimeout(() => { piStartInFlightRef.current = false; }, 2000);
       }
     };
     restartPi();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activePreset?.provider, activePreset?.model, settings.user?.token]);
 
-  // Listen for Pi events (all providers route through Pi)
+  // Listen for Pi events (all providers route through Pi) and pipe events
   useEffect(() => {
     let unlistenEvent: UnlistenFn | null = null;
+    let unlistenPipeEvent: UnlistenFn | null = null;
     let unlistenTerminated: UnlistenFn | null = null;
     let unlistenLog: UnlistenFn | null = null;
     let mounted = true;
 
-    const setup = async () => {
-      unlistenEvent = await listen<any>("pi_event", (event) => {
-        if (!mounted) return;
-        // Pi sent an event — it's running stably, reset restart counter
-        piRestartCountRef.current = 0;
-        const data = event.payload;
+    // Shared handler for Pi event data — used by both pi_event and pipe_event
+    const handlePiEventData = (data: any) => {
 
         if (data.type === "message_update" && data.assistantMessageEvent) {
           const evt = data.assistantMessageEvent;
@@ -1737,6 +1775,55 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
           setIsLoading(false);
           setIsStreaming(false);
         }
+      };
+
+    const setup = async () => {
+      unlistenEvent = await listen<any>("pi_event", (event) => {
+        if (!mounted) return;
+        // Pi sent an event — it's running stably, reset restart counter
+        piRestartCountRef.current = 0;
+        handlePiEventData(event.payload);
+      });
+
+      // Listen for pipe execution events (same format as pi_event, wrapped with pipe metadata)
+      unlistenPipeEvent = await listen<any>("pipe_event", (event) => {
+        if (!mounted) return;
+        const payload = event.payload;
+        const pipeName = payload?.pipeName;
+        const execId = payload?.executionId;
+        const piEvent = payload?.event;
+        console.log("[Pipe] event received:", pipeName, execId, piEvent?.type);
+        if (!piEvent) return;
+
+        // If no pipe is being watched yet and we see an event, auto-attach
+        // (the Watch button also sets activePipeExecution explicitly)
+        if (!piMessageIdRef.current || piMessageIdRef.current?.startsWith("pipe-")) {
+          // Create or reuse a message for this pipe execution
+          const msgId = `pipe-${pipeName}-${execId}`;
+          if (!piMessageIdRef.current || piMessageIdRef.current !== msgId) {
+            piStreamingTextRef.current = "";
+            piContentBlocksRef.current = [];
+            piThinkingStartRef.current = null;
+            piMessageIdRef.current = msgId;
+            setMessages((prev) => {
+              // Don't add duplicate
+              if (prev.some((m) => m.id === msgId)) return prev;
+              return [
+                ...prev,
+                {
+                  id: msgId,
+                  role: "assistant" as const,
+                  content: "",
+                  timestamp: Date.now(),
+                  contentBlocks: [],
+                },
+              ];
+            });
+            setIsStreaming(true);
+          }
+        }
+
+        handlePiEventData(piEvent);
       });
 
       unlistenTerminated = await listen<number>("pi_terminated", (event) => {
@@ -1797,6 +1884,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
               const result = await commands.piStart(dir, settings.user?.token ?? null, providerConfig);
               if (result.status === "ok") {
                 setPiInfo(result.data);
+                piSessionSyncedRef.current = false;
                 if (result.data.running) piRestartCountRef.current = 0;
               } else {
                 console.error("[Pi] Auto-restart failed:", result.error);
@@ -1855,10 +1943,63 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
     return () => {
       mounted = false;
       unlistenEvent?.();
+      unlistenPipeEvent?.();
       unlistenTerminated?.();
       unlistenLog?.();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Watch pipe: set up tracking from either Tauri event or sessionStorage (for cross-page navigation)
+  useEffect(() => {
+    const initWatch = (pipeName: string, executionId: number) => {
+      setActivePipeExecution({ name: pipeName, executionId });
+      const msgId = `pipe-${pipeName}-${executionId}`;
+      piStreamingTextRef.current = "";
+      piContentBlocksRef.current = [];
+      piThinkingStartRef.current = null;
+      piMessageIdRef.current = msgId;
+      setMessages((prev) => {
+        if (prev.some((m) => m.id === msgId)) return prev;
+        return [
+          ...prev,
+          {
+            id: `pipe-user-${executionId}`,
+            role: "user" as const,
+            content: `Watching pipe: ${pipeName}`,
+            timestamp: Date.now(),
+          },
+          {
+            id: msgId,
+            role: "assistant" as const,
+            content: "",
+            timestamp: Date.now(),
+            contentBlocks: [],
+          },
+        ];
+      });
+      setIsStreaming(true);
+    };
+
+    // Check sessionStorage first (set by pipes-section before navigation)
+    const stored = sessionStorage.getItem("watchPipe");
+    if (stored) {
+      sessionStorage.removeItem("watchPipe");
+      try {
+        const { pipeName, executionId } = JSON.parse(stored);
+        if (pipeName && executionId != null) {
+          initWatch(pipeName, executionId);
+        }
+      } catch {}
+    }
+
+    // Also listen for live events (in case chat is already mounted)
+    let unlisten: (() => void) | null = null;
+    listen<{ pipeName: string; executionId: number }>("watch_pipe", (event) => {
+      const { pipeName, executionId } = event.payload;
+      initWatch(pipeName, executionId);
+    }).then((fn) => { unlisten = fn; });
+    return () => { unlisten?.(); };
   }, []);
 
   // Generate follow-up suggestions using Apple Intelligence
@@ -2031,8 +2172,21 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         { id: assistantMessageId, role: "assistant", content: "Processing...", timestamp: Date.now() },
       ]);
 
+      // If Pi's session is out of sync (restart, conversation load), inject history
+      let promptMessage = userMessage;
+      if (!piSessionSyncedRef.current && messages.length > 0) {
+        const historyLines = messages
+          .slice(-40)
+          .map(m => `${m.role}: ${m.content}`)
+          .join("\n");
+        promptMessage = `<conversation_history>\n${historyLines}\n</conversation_history>\n\n${userMessage}`;
+        piSessionSyncedRef.current = true;
+      } else {
+        piSessionSyncedRef.current = true;
+      }
+
       const result = await commands.piPrompt(
-        userMessage,
+        promptMessage,
         piImages.length > 0 ? piImages : null,
       );
 
@@ -2291,7 +2445,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
           <Plus size={14} />
           <span>New</span>
         </Button>
-        <kbd className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono text-muted-foreground bg-muted/50 border border-border/50 rounded">
+        <kbd suppressHydrationWarning className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-mono text-muted-foreground bg-muted/50 border border-border/50 rounded">
           {formatShortcutDisplay(settings.showChatShortcut || (isMac ? "Control+Super+L" : "Alt+L"), isMac)}
         </kbd>
       </div>
@@ -2428,18 +2582,18 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
           }}
         >
         <div className="max-w-4xl mx-auto w-full p-4 space-y-4">
-        {messages.length === 0 && disabledReason && (
+        {messages.length === 0 && disabledReason && (!hasPresets || !hasValidModel || needsLogin) && (
           <div className="relative flex flex-col items-center justify-center py-12 space-y-4">
             <div className="relative p-6 rounded-2xl border bg-muted/50 border-border/50">
-              {needsLogin || (piStarting || !piReady) ? (
-                <PipeAIIconLarge size={48} thinking={piStarting || !piReady} className="text-muted-foreground" />
+              {needsLogin ? (
+                <PipeAIIconLarge size={48} thinking={false} className="text-muted-foreground" />
               ) : (
                 <Settings className="h-12 w-12 text-muted-foreground" />
               )}
             </div>
             <div className="text-center space-y-2">
               <h3 className="font-semibold tracking-tight">
-                {!hasPresets ? "No AI Presets" : !hasValidModel ? "No Model Selected" : needsLogin ? "Login to continue" : (piStarting || !piReady) ? "Setting up Pi..." : "Setup Required"}
+                {!hasPresets ? "No AI Presets" : !hasValidModel ? "No Model Selected" : needsLogin ? "Login to continue" : "Setup Required"}
               </h3>
               <p className="text-sm text-muted-foreground max-w-sm">
                 {needsLogin ? "Sign in to use the AI assistant" : disabledReason}
@@ -2469,7 +2623,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
             )}
           </div>
         )}
-        {messages.length === 0 && canChat && (
+        {messages.length === 0 && hasPresets && hasValidModel && !needsLogin && (
           <SummaryCards
             onSendMessage={sendMessage}
             autoSuggestions={autoSuggestions}
@@ -2477,6 +2631,8 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
             onSaveCustomTemplate={saveCustomTemplate}
             onDeleteCustomTemplate={deleteCustomTemplate}
             userName={settings.userName}
+            templatePipes={templatePipes}
+            pipesLoading={pipesLoading}
           />
         )}
         <AnimatePresence mode="popLayout">

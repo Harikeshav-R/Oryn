@@ -567,8 +567,6 @@ impl SettingsStore {
     pub fn to_recording_config(&self, data_dir: std::path::PathBuf) -> oryn_server::RecordingConfig {
         use oryn_audio::audio_manager::builder::TranscriptionMode;
         use oryn_audio::core::engine::AudioTranscriptionEngine;
-        use oryn_audio::vad::VadSensitivity;
-
         let audio_engine_str = self.resolve_audio_engine();
 
         oryn_server::RecordingConfig {
@@ -582,8 +580,6 @@ impl SettingsStore {
             enable_accessibility: true, // always enabled, setting removed from UI
             audio_transcription_engine: audio_engine_str.parse()
                 .unwrap_or(AudioTranscriptionEngine::WhisperLargeV3Turbo),
-            vad_sensitivity: self.vad_sensitivity.parse()
-                .unwrap_or(VadSensitivity::High),
             transcription_mode: match self.extra.get("transcriptionMode").and_then(|v| v.as_str()) {
                 Some("smart") => TranscriptionMode::Smart,
                 _ => TranscriptionMode::Realtime,
@@ -691,49 +687,6 @@ pub fn init_onboarding_store(app: &AppHandle) -> Result<OnboardingStore, String>
         onboarding.save(app).unwrap();
     }
     Ok(onboarding)
-}
-
-/// Obsidian sync settings stored persistently
-#[derive(Serialize, Deserialize, Type, Clone, Default)]
-#[serde(rename_all = "camelCase")]
-pub struct ObsidianSettingsStore {
-    pub enabled: bool,
-    pub vault_path: String,
-    #[serde(default = "default_notes_path")]
-    pub notes_path: String,
-    pub sync_interval_minutes: u32,
-    pub custom_prompt: String,
-    pub sync_hours: u32,
-    /// Next scheduled run time (ISO 8601) - used to resume scheduler after app restart
-    #[serde(default)]
-    pub next_scheduled_run: Option<String>,
-}
-
-fn default_notes_path() -> String {
-    "oryn/logs".to_string()
-}
-
-impl ObsidianSettingsStore {
-    pub fn get(app: &AppHandle) -> Result<Option<Self>, String> {
-        let store = get_store(app, None).map_err(|e| e.to_string())?;
-
-        match store.is_empty() {
-            true => Ok(None),
-            false => {
-                let settings = serde_json::from_value(store.get("obsidian").unwrap_or(Value::Null));
-                match settings {
-                    Ok(settings) => Ok(settings),
-                    Err(_) => Ok(None),
-                }
-            }
-        }
-    }
-
-    pub fn save(&self, app: &AppHandle) -> Result<(), String> {
-        let store = get_store(app, None).map_err(|e| e.to_string())?;
-        store.set("obsidian", json!(self));
-        store.save().map_err(|e| e.to_string())
-    }
 }
 
 // ─── Reminders Settings ─────────────────────────────────────────────────────

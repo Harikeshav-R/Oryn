@@ -12,6 +12,7 @@ use crate::audio_fixtures::{self, SAMPLE_RATE};
 use crate::ground_truth::{ScenarioManifest, SpeechSegment, synthetic_manifest};
 use crate::metrics::{self, CrossDeviceResult};
 
+use oryn_audio::utils::audio::normalize_v2;
 use oryn_audio::vad::silero::SileroVad;
 use oryn_audio::vad::VadEngine;
 use vad_rs::VadStatus;
@@ -53,7 +54,9 @@ fn segment_passes_vad(
     }
 
     let segment_audio = &audio[start_sample..end_sample];
-    let ratio = compute_speech_ratio(segment_audio, vad);
+    // Apply normalize_v2, matching production prepare_segments.rs:24
+    let normalized = normalize_v2(segment_audio);
+    let ratio = compute_speech_ratio(&normalized, vad);
     ratio > threshold
 }
 
@@ -184,7 +187,7 @@ async fn cross_device_coverage_synthetic() {
     println!("  Neither: {}", result.neither);
     println!("  Capture rate: {:.1}%", result.capture_rate * 100.0);
 
-    metrics::print_cross_device_table(&[result.clone()]);
+    metrics::print_cross_device_table(std::slice::from_ref(&result));
 
     // Test with lower threshold (0.02)
     let result_low = analyze_cross_device(&mic_audio, &system_audio, &manifest, 0.02, &mut vad);

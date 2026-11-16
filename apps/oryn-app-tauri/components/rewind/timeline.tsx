@@ -28,6 +28,7 @@ import { useSearchHighlight } from "@/lib/hooks/use-search-highlight";
 import { usePlatform } from "@/lib/hooks/use-platform";
 import { useAudioPlayback } from "@/lib/hooks/use-audio-playback";
 import { useHealthCheck } from "@/lib/hooks/use-health-check";
+import { usePipes, type TemplatePipe } from "@/lib/hooks/use-pipes";
 
 import posthog from "posthog-js";
 import { toast } from "@/components/ui/use-toast";
@@ -164,6 +165,10 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 	// for the first frame after a cross-date search navigation (avoids ~5s video load)
 	const [searchNavFrame, setSearchNavFrame] = useState(false);
 
+	// Arrow key navigation flag — disables debounce for instant frame stepping
+	const [isArrowNav, setIsArrowNav] = useState(false);
+	const arrowNavTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
 	const dismissSearchHighlight = useSearchHighlight((s) => s.dismiss);
 	const hasSearchHighlight = useSearchHighlight((s) => s.highlightTerms.length > 0 && !s.dismissed);
 
@@ -178,6 +183,7 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 
 	// Get timeline selection for chat context
 	const { selectionRange, loadTagsForFrames } = useTimelineSelection();
+	const { promptPipes } = usePipes();
 
 	// Load tags when a selection is made (lazy-load)
 	useEffect(() => {
@@ -718,8 +724,8 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 		};
 	}, [showSearchModal]);
 
-	// Send timeline selection context to chat
-	const sendSelectionToChat = useCallback(async () => {
+	// Send timeline selection context to chat (optionally with a specific pipe)
+	const sendSelectionToChat = useCallback(async (pipe?: TemplatePipe) => {
 		if (!selectionRange) return;
 
 		const startTime = selectionRange.start.toLocaleString();
@@ -787,17 +793,30 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 		// Open chat window first, then emit context
 		await commands.showWindow("Chat");
 		setTimeout(() => {
-			emit("chat-prefill", {
-				context,
-				prompt: `Based on my activity from ${startTime} to ${endTime}, `,
-				source: "timeline",
-			});
+			if (pipe) {
+				emit("chat-prefill", {
+					context,
+					prompt: pipe.prompt,
+					autoSend: true,
+				});
+			} else {
+				emit("chat-prefill", {
+					context,
+					prompt: `Based on my activity from ${startTime} to ${endTime}, `,
+					source: "timeline",
+				});
+			}
 		}, 200);
 
 		posthog.capture("timeline_selection_to_chat", {
 			selection_duration_ms: selectionRange.end.getTime() - selectionRange.start.getTime(),
 			frames_in_selection: selectedFrames.length,
+			pipe_name: pipe?.name,
 		});
+
+		if (pipe) {
+			toast({ title: `${pipe.icon} ${pipe.title}`, description: "running pipe with selection context" });
+		}
 	}, [selectionRange, frames]);
 
 	// Pass selection context to chat when chat shortcut is pressed with a selection
@@ -911,6 +930,12 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 			}
 
 			const isAlt = e.altKey;
+
+			// Signal arrow nav to skip debounce
+			setIsArrowNav(true);
+			if (arrowNavTimerRef.current) clearTimeout(arrowNavTimerRef.current);
+			arrowNavTimerRef.current = setTimeout(() => setIsArrowNav(false), 300);
+
 			if (e.key === "ArrowLeft") {
 				e.preventDefault();
 				pausePlayback();
@@ -1504,6 +1529,8 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 							allDeviceIds={allDeviceIds}
 							searchNavFrame={searchNavFrame}
 							onSearchNavComplete={() => setSearchNavFrame(false)}
+							isArrowNav={isArrowNav}
+							adjacentFrames={frames.slice(Math.max(0, currentIndex - 3), currentIndex + 4).filter(Boolean)}
 							onNavigate={(direction) => {
 								// newer = lower index (-1), older = higher index (+1)
 								const newIndex = direction === "next"
@@ -1789,7 +1816,9 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 							zoomLevel={zoomLevel}
 							targetZoom={targetZoom}
 							setTargetZoom={setTargetZoom}
-							onAskAI={sendSelectionToChat}
+							onAskAI={() => sendSelectionToChat()}
+							onRunPipe={(pipe) => sendSelectionToChat(pipe)}
+							templatePipes={promptPipes}
 							isPlaying={isPlaying}
 							onTogglePlayPause={togglePlayPause}
 							selectedDeviceId={selectedDeviceId}

@@ -47,16 +47,19 @@ async checkArcInstalled() : Promise<boolean> {
     return await TAURI_INVOKE("check_arc_installed");
 },
 /**
- * Check if Automation permission for Arc is already granted (without triggering a prompt).
- * Queries the user TCC database for an AppleEvents entry from our bundle to Arc.
+ * Check if Automation permission for Arc is already granted.
+ * In production (.app bundle): uses direct FFI check (correct identity, no Terminal).
+ * In dev mode: runs the binary itself via launchctl (detached from Terminal) so
+ * macOS TCC checks the binary's own identity, not Terminal's.
  */
 async checkArcAutomationPermission() : Promise<boolean> {
     return await TAURI_INVOKE("check_arc_automation_permission");
 },
 /**
- * Request macOS Automation permission for Arc browser by running a harmless AppleScript.
- * This triggers the "oryn wants to control Arc" system prompt if not already granted.
- * Returns true if the command succeeded (permission granted), false otherwise.
+ * Request macOS Automation permission for Arc browser.
+ * In production: triggers "oryn wants to control Arc" prompt via direct FFI.
+ * In dev mode: runs the binary itself via launchctl to trigger the prompt with
+ * the correct binary identity (not Terminal's). Also opens System Settings as fallback.
  */
 async requestArcAutomationPermission() : Promise<boolean> {
     return await TAURI_INVOKE("request_arc_automation_permission");
@@ -570,94 +573,6 @@ async piNewSession() : Promise<Result<null, string>> {
 }
 },
 /**
- * Save obsidian settings to persistent store (called when settings change)
- */
-async obsidianSaveSettings(settings: ObsidianSyncSettings) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("obsidian_save_settings", { settings }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Validate that a path is a valid Obsidian vault (has .obsidian folder)
- */
-async obsidianValidateVault(path: string) : Promise<Result<boolean, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("obsidian_validate_vault", { path }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Get suggested Obsidian vault paths by scanning common locations
- */
-async obsidianGetVaultPaths() : Promise<Result<string[], string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("obsidian_get_vault_paths") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Get current sync status
- */
-async obsidianGetSyncStatus() : Promise<Result<ObsidianSyncStatus, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("obsidian_get_sync_status") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Run a sync operation (manual trigger or from scheduler)
- */
-async obsidianRunSync(settings: ObsidianSyncSettings, userToken: string | null) : Promise<Result<ObsidianSyncStatus, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("obsidian_run_sync", { settings, userToken }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Start the background scheduler for periodic syncs
- */
-async obsidianStartScheduler(settings: ObsidianSyncSettings, userToken: string | null) : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("obsidian_start_scheduler", { settings, userToken }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Stop the background scheduler
- */
-async obsidianStopScheduler() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("obsidian_stop_scheduler") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
- * Cancel the currently running sync
- */
-async obsidianCancelSync() : Promise<Result<null, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("obsidian_cancel_sync") };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
  * Check Reminders authorization + scheduler status (no popup).
  */
 async remindersStatus() : Promise<Result<RemindersStatus, string>> {
@@ -900,49 +815,9 @@ export type EmbeddedLLM = { enabled: boolean; model: string; port: number }
 export type JsonValue = null | boolean | number | string | JsonValue[] | { [key in string]: JsonValue }
 export type LogFile = { name: string; path: string; modified_at: bigint }
 export type MonitorDevice = { id: number; stableId: string; name: string; isDefault: boolean; width: number; height: number }
-export type OSPermission = "screenRecording" | "microphone" | "accessibility"
+export type OSPermission = "screenRecording" | "microphone" | "accessibility" | "automation"
 export type OSPermissionStatus = "notNeeded" | "empty" | "granted" | "denied"
 export type OSPermissionsCheck = { screenRecording: OSPermissionStatus; microphone: OSPermissionStatus; accessibility: OSPermissionStatus }
-/**
- * Obsidian sync settings stored in the app store
- */
-export type ObsidianSyncSettings = { 
-/**
- * Whether sync is enabled
- */
-enabled: boolean; 
-/**
- * Path to the Obsidian vault
- */
-vaultPath: string; 
-/**
- * Subfolder within vault for notes (e.g., "oryn/logs" or "daily/activity")
- */
-notesPath?: string; 
-/**
- * Sync interval in minutes (0 = manual only)
- */
-syncIntervalMinutes: number; 
-/**
- * Custom user prompt to append to system prompt
- */
-customPrompt: string; 
-/**
- * Last successful sync timestamp (ISO 8601)
- */
-lastSyncTime: string | null; 
-/**
- * Number of hours to sync (how far back to look)
- */
-syncHours: number }
-/**
- * Status of an ongoing or completed sync
- */
-export type ObsidianSyncStatus = { isSyncing: boolean; lastSyncTime: string | null; lastError: string | null; notesCreatedToday: number; 
-/**
- * Next scheduled run time (ISO 8601) - for UI display
- */
-nextScheduledRun: string | null }
 export type OnboardingStore = { isCompleted: boolean; completedAt: string | null; 
 /**
  * Current step in onboarding flow (login, intro, usecases, status)

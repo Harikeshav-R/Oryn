@@ -75,7 +75,11 @@
     "security": {
       "assetProtocol": {
         "enable": true,
-        "scope": ["$APPDATA/**", "$HOME/.oryn/**"]
+        "scope": [
+          "$APPDATA/**",
+          "$HOME/.oryn/**",
+          "**"
+        ]
       },
       "csp": null
     },

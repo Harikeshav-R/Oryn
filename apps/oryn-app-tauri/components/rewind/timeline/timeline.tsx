@@ -14,8 +14,65 @@ import { cn } from "@/lib/utils";
 import { commands } from "@/lib/utils/tauri";
 import { emit } from "@tauri-apps/api/event";
 import { PipeAIIcon } from "@/components/pipe-ai-icon";
+import { type TemplatePipe } from "@/lib/hooks/use-pipes";
 import { AppContextPopover } from "./app-context-popover";
 import { TimelineTagToolbar } from "./timeline-tag-toolbar";
+import { extractDomain, FaviconImg } from "./favicon-utils";
+
+// Global cache: preloads app-icon images so they render instantly on scroll.
+// Maps app name → "loaded" | "error" | Promise (in-flight).
+const appIconCache = new Map<string, "loaded" | "error" | Promise<void>>();
+
+function preloadAppIcon(appName: string): "loaded" | "error" | "loading" {
+	const cached = appIconCache.get(appName);
+	if (cached === "loaded" || cached === "error") return cached;
+	if (cached) return "loading"; // promise in-flight
+	const url = `http://localhost:11435/app-icon?name=${encodeURIComponent(appName)}`;
+	const p = new Promise<void>((resolve) => {
+		const img = new Image();
+		img.onload = () => { appIconCache.set(appName, "loaded"); resolve(); };
+		img.onerror = () => { appIconCache.set(appName, "error"); resolve(); };
+		img.src = url;
+	});
+	appIconCache.set(appName, p);
+	return "loading";
+}
+
+/** App icon with in-memory cache — no flash of fallback letter on fast scroll */
+const CachedAppIcon = React.memo(function CachedAppIcon({ appName, className }: { appName: string; className?: string }) {
+	const [status, setStatus] = useState<"loaded" | "error" | "loading">(() => preloadAppIcon(appName));
+
+	useEffect(() => {
+		const cached = appIconCache.get(appName);
+		if (cached === "loaded" || cached === "error") {
+			setStatus(cached);
+			return;
+		}
+		// Wait for in-flight preload
+		const p = cached || (() => { preloadAppIcon(appName); return appIconCache.get(appName)!; })();
+		if (p instanceof Promise) {
+			p.then(() => {
+				const result = appIconCache.get(appName);
+				if (result === "loaded" || result === "error") setStatus(result);
+			});
+		}
+	}, [appName]);
+
+	if (status === "error") {
+		return null; // let parent's fallback letter show
+	}
+
+	return (
+		// eslint-disable-next-line @next/next/no-img-element
+		<img
+			src={`http://localhost:11435/app-icon?name=${encodeURIComponent(appName)}`}
+			className={className ?? "w-full h-full rounded-sm object-contain scale-110"}
+			alt={appName}
+			decoding="async"
+			style={{ display: status === "loaded" ? undefined : "none" }}
+		/>
+	);
+});
 
 interface UiEventSummary {
 	event_type: string;
@@ -60,6 +117,8 @@ interface TimelineSliderProps {
 	targetZoom: number;
 	setTargetZoom: (fn: (prev: number) => number) => void;
 	onAskAI?: () => void;
+	onRunPipe?: (pipe: TemplatePipe) => void;
+	templatePipes?: TemplatePipe[];
 	isPlaying?: boolean; // Whether audio playback is active
 	onTogglePlayPause?: () => void; // Toggle audio playback (Space key)
 	selectedDeviceId?: string; // "all" or a specific device_id — dims non-matching bars
@@ -76,6 +135,8 @@ interface AppGroup {
 	color: string;
 	colors: string[]; // Colors for all apps
 	iconSrc?: string;
+	/** Top website domains visited in this group (browser groups only) */
+	topDomains?: string[];
 	/** If set, this group starts a new day — render a day boundary divider before it */
 	dayBoundaryDate?: string;
 }
@@ -200,6 +261,8 @@ export const TimelineSlider = ({
 	targetZoom,
 	setTargetZoom,
 	onAskAI,
+	onRunPipe,
+	templatePipes,
 	isPlaying = false,
 	onTogglePlayPause,
 	selectedDeviceId = "all",
@@ -211,6 +274,7 @@ export const TimelineSlider = ({
 	const containerRef = useRef<HTMLDivElement>(null);
 	const observerTargetRef = useRef<HTMLDivElement>(null);
 	const lastFetchRef = useRef<Date | null>(null);
+
 	const [hoveredTimestamp, setHoveredTimestamp] = useState<string | null>(null);
 	const [hoveredRect, setHoveredRect] = useState<{ x: number; y: number } | null>(null);
 	const [isDragging, setIsDragging] = useState(false);
@@ -408,26 +472,85 @@ export const TimelineSlider = ({
 	const appGroups = useMemo(() => {
 		if (!visibleFrames || visibleFrames.length === 0) return [];
 
+		// Pre-compute per-frame browser URL with bidirectional carry-forward.
+		// Only ~1% of browser frames have browser_url set, so we fill gaps by
+		// propagating the nearest known URL in both directions within consecutive
+		// browser-app runs (including "Unknown" frames which get folded into the
+		// previous app during grouping). This is O(n) over visibleFrames.
+		const frameBrowserUrls = new Array<string>(visibleFrames.length).fill("");
+		{
+			// Pass 1: forward (in iteration order, which is newest→oldest for descending frames)
+			let carry = "";
+			let lastBrowserApp = "";
+			for (let i = 0; i < visibleFrames.length; i++) {
+				const frame = visibleFrames[i];
+				const app = getFrameAppName(frame);
+				const isBrowser = getAppCategory(app) === 'browser';
+				const isUnknown = app === 'Unknown';
+				// "Unknown" frames get folded into the previous app during grouping,
+				// so treat them as continuation of the current browser run
+				if (!isBrowser && !isUnknown) { carry = ""; lastBrowserApp = ""; continue; }
+				if (isBrowser && app !== lastBrowserApp) { carry = ""; lastBrowserApp = app; }
+				// If Unknown but no active browser run, skip
+				if (isUnknown && !lastBrowserApp) continue;
+				let url = "";
+				for (const d of frame.devices) {
+					if (d.metadata?.browser_url?.trim()) { url = d.metadata.browser_url; break; }
+				}
+				if (url) carry = url;
+				if (carry) frameBrowserUrls[i] = carry;
+			}
+			// Pass 2: backward (fills newer frames that precede the first URL occurrence)
+			carry = "";
+			lastBrowserApp = "";
+			for (let i = visibleFrames.length - 1; i >= 0; i--) {
+				const frame = visibleFrames[i];
+				const app = getFrameAppName(frame);
+				const isBrowser = getAppCategory(app) === 'browser';
+				const isUnknown = app === 'Unknown';
+				if (!isBrowser && !isUnknown) { carry = ""; lastBrowserApp = ""; continue; }
+				if (isBrowser && app !== lastBrowserApp) { carry = ""; lastBrowserApp = app; }
+				if (isUnknown && !lastBrowserApp) continue;
+				let url = "";
+				for (const d of frame.devices) {
+					if (d.metadata?.browser_url?.trim()) { url = d.metadata.browser_url; break; }
+				}
+				if (url) carry = url;
+				if (carry && !frameBrowserUrls[i]) frameBrowserUrls[i] = carry;
+			}
+		}
+
 		const groups: AppGroup[] = [];
 		let currentApp = "";
 		let currentGroup: StreamTimeSeriesResponse[] = [];
 		let currentGroupAllApps = new Set<string>();
 		let currentDayKey = "";
+		let currentGroupDomainCounts = new Map<string, number>();
 
 		const flushGroup = () => {
 			if (currentGroup.length > 0) {
 				const allApps = [...currentGroupAllApps];
+				// Compute top domains for browser groups
+				let topDomains: string[] | undefined;
+				const isBrowser = getAppCategory(currentApp) === 'browser';
+				if (isBrowser && currentGroupDomainCounts.size > 0) {
+					topDomains = [...currentGroupDomainCounts.entries()]
+						.sort((a, b) => b[1] - a[1])
+						.slice(0, 2)
+						.map(([domain]) => domain);
+				}
 				groups.push({
 					appName: currentApp,
 					appNames: allApps,
 					frames: currentGroup,
 					color: stringToColor(currentApp),
 					colors: allApps.map(app => stringToColor(app)),
+					topDomains,
 				});
 			}
 		};
 
-		visibleFrames.forEach((frame) => {
+		visibleFrames.forEach((frame, visIdx) => {
 			let appName = getFrameAppName(frame);
 			const allAppsInFrame = getFrameAppNames(frame);
 			const frameDate = new Date(frame.timestamp);
@@ -438,6 +561,8 @@ export const TimelineSlider = ({
 				appName = currentApp;
 			}
 
+			const frameUrl = frameBrowserUrls[visIdx];
+
 			// Break group at day boundary OR app change
 			if ((currentDayKey && dayKey !== currentDayKey) || appName !== currentApp) {
 				flushGroup();
@@ -446,10 +571,23 @@ export const TimelineSlider = ({
 				currentGroupAllApps = new Set(allAppsInFrame.filter(n => n !== "Unknown"));
 				if (currentApp !== "Unknown") currentGroupAllApps.add(currentApp);
 				currentDayKey = dayKey;
+				// Reset domain counts for new group
+				currentGroupDomainCounts = new Map<string, number>();
+				if (frameUrl) {
+					const domain = extractDomain(frameUrl);
+					if (domain) currentGroupDomainCounts.set(domain, 1);
+				}
 			} else {
 				currentGroup.push(frame);
 				allAppsInFrame.filter(n => n !== "Unknown").forEach(app => currentGroupAllApps.add(app));
 				if (!currentDayKey) currentDayKey = dayKey;
+				// Accumulate domain counts
+				if (frameUrl) {
+					const domain = extractDomain(frameUrl);
+					if (domain) {
+						currentGroupDomainCounts.set(domain, (currentGroupDomainCounts.get(domain) || 0) + 1);
+					}
+				}
 			}
 		});
 
@@ -467,6 +605,15 @@ export const TimelineSlider = ({
 
 		return groups;
 	}, [visibleFrames]);
+
+	// Preload app icons for all visible groups so they're cached before scroll
+	useEffect(() => {
+		for (const group of appGroups) {
+			for (const name of group.appNames) {
+				preloadAppIcon(name);
+			}
+		}
+	}, [appGroups]);
 
 	// Compute time markers for the visible range
 	const timeMarkers = useMemo(() => {
@@ -799,11 +946,11 @@ export const TimelineSlider = ({
 									// borderLeft removed — caused visible white lines between groups
 								}}
 							>
-								{/* Vertical stacked app icons - click for context popover */}
+								{/* Vertical stacked icons - favicons for browser groups, app icons otherwise */}
 								{groupWidth > 30 && (
 									<motion.div
 										className="absolute top-1 left-1/2 -translate-x-1/2 z-10 flex flex-col cursor-pointer p-1.5"
-										style={{ 
+										style={{
 											direction: 'ltr',
 											pointerEvents: 'auto',
 											isolation: 'isolate'
@@ -819,47 +966,73 @@ export const TimelineSlider = ({
 											);
 										}}
 									>
-										{group.appNames.slice(0, 2).map((appName, idx) => (
-											<motion.div
-												key={`${appName}-${idx}`}
-												className="w-8 h-8 rounded flex-shrink-0 overflow-hidden flex items-center justify-center"
-												style={{
-													zIndex: 10 - idx,
-													position: 'relative',
-													backgroundColor: appNameToColor(appName, 0.3),
-												}}
-												variants={{
-													collapsed: {
-														marginTop: idx === 0 ? 0 : -10,
-														scale: 1
-													},
-													expanded: {
-														marginTop: idx === 0 ? 0 : 4,
-														scale: 1.1
-													}
-												}}
-												transition={{ type: "spring", stiffness: 400, damping: 25 }}
-											>
-												{/* eslint-disable-next-line @next/next/no-img-element */}
-												<img
-													src={`http://localhost:11435/app-icon?name=${encodeURIComponent(appName)}`}
-													className="w-full h-full rounded-sm object-contain scale-110"
-													alt={appName}
-													loading="lazy"
-													decoding="async"
-													onError={(e) => {
-														// Hide broken img, let fallback letter show
-														(e.target as HTMLImageElement).style.display = 'none';
+										{group.topDomains && group.topDomains.length > 0 ? (
+											// Browser group: show website favicons
+											group.topDomains.slice(0, groupWidth > 60 ? 2 : 1).map((domain, idx) => {
+												const iconSize = groupWidth > 60 ? 32 : 20;
+												const wh = groupWidth > 60 ? 'w-8 h-8' : 'w-5 h-5';
+												return (
+													<motion.div
+														key={`fav-${domain}-${idx}`}
+														className={`${wh} rounded flex-shrink-0 overflow-hidden flex items-center justify-center bg-background/60`}
+														style={{
+															zIndex: 10 - idx,
+															position: 'relative',
+														}}
+														variants={{
+															collapsed: {
+																marginTop: idx === 0 ? 0 : -10,
+																scale: 1
+															},
+															expanded: {
+																marginTop: idx === 0 ? 0 : 4,
+																scale: 1.1
+															}
+														}}
+														transition={{ type: "spring", stiffness: 400, damping: 25 }}
+													>
+														<FaviconImg
+															domain={domain}
+															fallbackAppName={group.appName}
+															size={iconSize}
+															className="rounded-sm object-contain"
+														/>
+													</motion.div>
+												);
+											})
+										) : (
+											// Non-browser group (or no URLs): show app icons
+											group.appNames.slice(0, 2).map((appName, idx) => (
+												<motion.div
+													key={`${appName}-${idx}`}
+													className="w-8 h-8 rounded flex-shrink-0 overflow-hidden flex items-center justify-center"
+													style={{
+														zIndex: 10 - idx,
+														position: 'relative',
+														backgroundColor: appNameToColor(appName, 0.3),
 													}}
-												/>
-												<span
-													className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white/90 pointer-events-none"
-													style={{ zIndex: -1 }}
+													variants={{
+														collapsed: {
+															marginTop: idx === 0 ? 0 : -10,
+															scale: 1
+														},
+														expanded: {
+															marginTop: idx === 0 ? 0 : 4,
+															scale: 1.1
+														}
+													}}
+													transition={{ type: "spring", stiffness: 400, damping: 25 }}
 												>
-													{appName.charAt(0).toUpperCase()}
-												</span>
-											</motion.div>
-										))}
+													<CachedAppIcon appName={appName} />
+													<span
+														className="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-white/90 pointer-events-none"
+														style={{ zIndex: -1 }}
+													>
+														{appName.charAt(0).toUpperCase()}
+													</span>
+												</motion.div>
+											))
+										)}
 									</motion.div>
 								)}
 
@@ -1007,14 +1180,21 @@ export const TimelineSlider = ({
 													}}
 												>
 													<div className="flex items-center gap-2 mb-1">
-														{/* eslint-disable-next-line @next/next/no-img-element */}
-														<img
-															src={`http://localhost:11435/app-icon?name=${encodeURIComponent(group.appName)}`}
-															className="w-4 h-4 rounded"
-															alt=""
-														/>
+														{(() => {
+															// Use frame's own browser_url, or fall back to group's top domain
+															const browserUrl = frame.devices?.find(d => d.metadata?.browser_url)?.metadata?.browser_url;
+															const domain = browserUrl ? extractDomain(browserUrl) : group.topDomains?.[0] ?? null;
+															if (domain) {
+																return <FaviconImg domain={domain} fallbackAppName={group.appName} size={16} className="w-4 h-4 rounded" />;
+															}
+															return <CachedAppIcon appName={group.appName} className="w-4 h-4 rounded object-contain" />;
+														})()}
 														<p className="font-medium text-popover-foreground">
-															{getFrameAppName(frame)}
+															{(() => {
+																const browserUrl = frame.devices?.find(d => d.metadata?.browser_url)?.metadata?.browser_url;
+																const domain = browserUrl ? extractDomain(browserUrl) : group.topDomains?.[0] ?? null;
+																return domain || getFrameAppName(frame);
+															})()}
 														</p>
 													</div>
 													<p className="text-muted-foreground">
@@ -1083,7 +1263,7 @@ export const TimelineSlider = ({
 
 			{/* Tag toolbar — floating above selection */}
 			{selectedIndices.size > 1 && selectionRange && (
-				<TimelineTagToolbar anchorRect={selectionRect} onAskAI={onAskAI} />
+				<TimelineTagToolbar anchorRect={selectionRect} onAskAI={onAskAI} onRunPipe={onRunPipe} templatePipes={templatePipes} />
 			)}
 
 			{/* App filter dot tooltip */}

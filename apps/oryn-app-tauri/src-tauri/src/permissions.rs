@@ -13,6 +13,7 @@ pub enum OSPermission {
     ScreenRecording,
     Microphone,
     Accessibility,
+    Automation,
 }
 
 #[tauri::command(async)]
@@ -40,6 +41,12 @@ pub fn open_permission_settings(permission: OSPermission) {
                 )
                 .spawn()
                 .expect("Failed to open Accessibility settings"),
+            OSPermission::Automation => Command::new("open")
+                .arg(
+                    "x-apple.systempreferences:com.apple.preference.security?Privacy_Automation",
+                )
+                .spawn()
+                .expect("Failed to open Automation settings"),
         };
     }
 }
@@ -77,9 +84,6 @@ pub async fn request_permission(permission: OSPermission) {
                         request_av_permission(AVMediaType::Audio);
                     }
                     _ => {
-                        // Denied or restricted — system won't show prompt again,
-                        // open System Settings directly so user can toggle it on
-                        info!("microphone permission denied/restricted, opening system settings");
                         open_permission_settings(OSPermission::Microphone);
                     }
                 }
@@ -89,6 +93,10 @@ pub async fn request_permission(permission: OSPermission) {
                 // AXIsProcessTrustedWithOptions with kAXTrustedCheckOptionPrompt
                 // handles both NotDetermined and Denied cases on macOS
                 request_accessibility_permission();
+            }
+            OSPermission::Automation => {
+                // Open Automation settings — user must toggle manually
+                open_permission_settings(OSPermission::Automation);
             }
         }
     }
@@ -246,12 +254,15 @@ pub async fn reset_and_request_permission(
             OSPermission::ScreenRecording => "ScreenCapture",
             OSPermission::Microphone => "Microphone",
             OSPermission::Accessibility => "Accessibility",
+            OSPermission::Automation => {
+                // Automation doesn't use tccutil reset flow — just open settings
+                open_permission_settings(OSPermission::Automation);
+                return Ok(());
+            }
         };
 
         // Get bundle identifier from Tauri config (handles dev/beta/prod automatically)
         let bundle_id = app.config().identifier.as_str();
-
-        info!("resetting permission for service: {} (bundle: {})", service, bundle_id);
 
         // Reset permission using tccutil - ONLY for this app's bundle ID
         let output = Command::new("tccutil")
@@ -265,7 +276,6 @@ pub async fn reset_and_request_permission(
             // Don't fail - tccutil might return non-zero even when it works
         }
 
-        info!("tccutil reset completed for {} (bundle: {}), waiting before re-request", service, bundle_id);
 
         // Wait for TCC database to update
         sleep(Duration::from_millis(500)).await;
@@ -373,85 +383,196 @@ pub fn check_arc_installed() -> bool {
     }
 }
 
-/// Check if Automation permission for Arc is already granted (without triggering a prompt).
-/// Queries the user TCC database for an AppleEvents entry from our bundle to Arc.
+/// Check if Automation permission for Arc is already granted.
+/// In production (.app bundle): uses direct FFI check (correct identity, no Terminal).
+/// In dev mode: runs the binary itself via launchctl (detached from Terminal) so
+/// macOS TCC checks the binary's own identity, not Terminal's.
 #[tauri::command(async)]
 #[specta::specta]
-pub fn check_arc_automation_permission(app: tauri::AppHandle) -> bool {
+pub fn check_arc_automation_permission(_app: tauri::AppHandle) -> bool {
     #[cfg(target_os = "macos")]
     {
-        use std::process::Command;
-
-        let bundle_id = app.config().identifier.as_str().to_string();
-        let arc_bundle = "company.thebrowser.Browser";
-
-        let home = match std::env::var("HOME") {
-            Ok(h) => h,
-            Err(_) => return false,
-        };
-        let tcc_db = format!(
-            "{}/Library/Application Support/com.apple.TCC/TCC.db",
-            home
-        );
-
-        match Command::new("sqlite3")
-            .args([
-                &tcc_db,
-                &format!(
-                    "SELECT auth_value FROM access WHERE service='kTCCServiceAppleEvents' AND client='{}' AND indirect_object_identifier='{}' LIMIT 1;",
-                    bundle_id, arc_bundle
-                ),
-            ])
-            .output()
-        {
-            Ok(output) => {
-                let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
-                // auth_value 2 = granted
-                stdout == "2"
-            }
-            Err(e) => {
-                warn!("failed to query TCC.db for arc automation: {}", e);
-                false
-            }
+        let target = "company.thebrowser.Browser";
+        if is_app_bundle() {
+            ae_check_automation_direct(target, false) == 0
+        } else {
+            // Dev mode: run self via launchctl to check without Terminal inheritance
+            run_self_detached("--check-arc-automation")
         }
     }
 
     #[cfg(not(target_os = "macos"))]
     {
-        let _ = app;
         false
     }
 }
 
-/// Request macOS Automation permission for Arc browser by running a harmless AppleScript.
-/// This triggers the "oryn wants to control Arc" system prompt if not already granted.
-/// Returns true if the command succeeded (permission granted), false otherwise.
+/// Detect whether we're running as a .app bundle (production) or standalone binary (dev mode).
+#[cfg(target_os = "macos")]
+fn is_app_bundle() -> bool {
+    std::env::current_exe()
+        .map(|p| p.to_string_lossy().contains(".app/"))
+        .unwrap_or(false)
+}
+
+/// Call AEDeterminePermissionToAutomateTarget directly from the current process via FFI.
+/// Returns the raw OSStatus: 0 = granted, -1744 = denied, -1745 = not yet asked.
+/// When `ask_user` is true AND permission was not yet asked, macOS shows a system prompt.
+/// Public so main.rs can call it for --check-arc-automation / --trigger-arc-automation.
+#[cfg(target_os = "macos")]
+pub fn ae_check_automation_direct(target_bundle_id: &str, ask_user: bool) -> i32 {
+    use std::ffi::c_void;
+
+    #[repr(C)]
+    struct AEDesc {
+        descriptor_type: u32,
+        data_handle: *mut c_void,
+    }
+
+    #[link(name = "Carbon", kind = "framework")]
+    extern "C" {
+        fn AECreateDesc(
+            type_code: u32,
+            data_ptr: *const u8,
+            data_size: isize,
+            result: *mut AEDesc,
+        ) -> i16;
+        fn AEDeterminePermissionToAutomateTarget(
+            target: *const AEDesc,
+            the_ae_event_class: u32,
+            the_ae_event_id: u32,
+            ask_user_if_needed: u8,
+        ) -> i32;
+        fn AEDisposeDesc(the_ae_desc: *mut AEDesc) -> i16;
+    }
+
+    // 'bund' = typeApplicationBundleID
+    const TYPE_BUND: u32 = u32::from_be_bytes(*b"bund");
+    // '****' = typeWildCard
+    const TYPE_WILD: u32 = u32::from_be_bytes(*b"****");
+
+    unsafe {
+        let mut desc = AEDesc {
+            descriptor_type: 0,
+            data_handle: std::ptr::null_mut(),
+        };
+        let data = target_bundle_id.as_bytes();
+        let err = AECreateDesc(TYPE_BUND, data.as_ptr(), data.len() as isize, &mut desc);
+        if err != 0 {
+            warn!("AECreateDesc failed: {}", err);
+            return -1;
+        }
+        let result = AEDeterminePermissionToAutomateTarget(
+            &desc,
+            TYPE_WILD,
+            TYPE_WILD,
+            if ask_user { 1 } else { 0 },
+        );
+        AEDisposeDesc(&mut desc);
+        result
+    }
+}
+
+
+/// Run the current binary itself via launchctl (detached from Terminal) with a flag.
+/// Waits for the result and returns true if the output is "granted".
+/// Used in dev mode so macOS TCC checks the binary's own identity.
+#[cfg(target_os = "macos")]
+fn run_self_detached(flag: &str) -> bool {
+    use std::process::Command;
+    use std::time::Duration;
+
+    let exe = match std::env::current_exe() {
+        Ok(p) => p,
+        Err(e) => {
+            warn!("failed to get current exe: {}", e);
+            return false;
+        }
+    };
+
+    let label = format!("pe.screenpi.self-{}", flag.trim_start_matches("--"));
+    let result_path = format!("/tmp/oryn_self_{}_result", flag.trim_start_matches("--"));
+
+    let _ = std::fs::remove_file(&result_path);
+    let _ = Command::new("launchctl").args(["remove", &label]).output();
+
+    let exe_str = exe.to_string_lossy().to_string();
+    let submit = Command::new("launchctl")
+        .args(["submit", "-l", &label, "-o", &result_path, "--", &exe_str, flag])
+        .output();
+
+    if submit.is_err() {
+        warn!("failed to submit self via launchctl with {}", flag);
+        return false;
+    }
+
+    // Wait for result (binary exits quickly for --check, so 5s is plenty)
+    for _ in 0..25 {
+        std::thread::sleep(Duration::from_millis(200));
+        if std::path::Path::new(&result_path).exists() {
+            if let Ok(content) = std::fs::read_to_string(&result_path) {
+                if !content.is_empty() {
+                    let _ = Command::new("launchctl").args(["remove", &label]).output();
+                    return content.trim() == "granted";
+                }
+            }
+        }
+    }
+
+    let _ = Command::new("launchctl").args(["remove", &label]).output();
+    warn!("self detached {} timed out", flag);
+    false
+}
+
+/// Fire-and-forget: submit the binary via launchctl with a flag, don't wait for result.
+/// Used for --trigger-arc-automation where the user needs to respond to a prompt.
+#[cfg(target_os = "macos")]
+fn run_self_detached_fire_and_forget(flag: &str) {
+    use std::process::Command;
+
+    let exe = match std::env::current_exe() {
+        Ok(p) => p,
+        Err(e) => {
+            warn!("failed to get current exe: {}", e);
+            return;
+        }
+    };
+
+    let label = format!("pe.screenpi.self-{}", flag.trim_start_matches("--"));
+    let result_path = format!("/tmp/oryn_self_{}_result", flag.trim_start_matches("--"));
+
+    let _ = std::fs::remove_file(&result_path);
+    let _ = Command::new("launchctl").args(["remove", &label]).output();
+
+    let exe_str = exe.to_string_lossy().to_string();
+    let submit = Command::new("launchctl")
+        .args(["submit", "-l", &label, "-o", &result_path, "--", &exe_str, flag])
+        .output();
+
+    if let Err(e) = submit {
+        warn!("failed to submit self via launchctl: {}", e);
+    }
+}
+
+/// Request macOS Automation permission for Arc browser.
+/// In production: triggers "oryn wants to control Arc" prompt via direct FFI.
+/// In dev mode: runs the binary itself via launchctl to trigger the prompt with
+/// the correct binary identity (not Terminal's). Also opens System Settings as fallback.
 #[tauri::command(async)]
 #[specta::specta]
-pub async fn request_arc_automation_permission() -> bool {
+pub fn request_arc_automation_permission(_app: tauri::AppHandle) -> bool {
     #[cfg(target_os = "macos")]
     {
-        use std::process::Command;
-
-        info!("requesting arc automation permission via osascript");
-        match Command::new("osascript")
-            .args(["-e", "tell application \"Arc\" to return \"ok\""])
-            .output()
-        {
-            Ok(output) => {
-                let success = output.status.success();
-                if success {
-                    info!("arc automation permission granted");
-                } else {
-                    let stderr = String::from_utf8_lossy(&output.stderr);
-                    warn!("arc automation permission denied or failed: {}", stderr);
-                }
-                success
+        if is_app_bundle() {
+            let result = ae_check_automation_direct("company.thebrowser.Browser", true);
+            if result != 0 {
+                open_permission_settings(OSPermission::Automation);
             }
-            Err(e) => {
-                error!("failed to run osascript for arc automation: {}", e);
-                false
-            }
+            result == 0
+        } else {
+            open_permission_settings(OSPermission::Automation);
+            run_self_detached_fire_and_forget("--trigger-arc-automation");
+            false
         }
     }
 
@@ -474,10 +595,7 @@ pub async fn start_permission_monitor(app: tauri::AppHandle) {
     loop {
         tokio::time::sleep(Duration::from_secs(5)).await;
         match OnboardingStore::get(&app) {
-            Ok(Some(store)) if store.is_completed => {
-                info!("onboarding completed, starting permission monitor");
-                break;
-            }
+            Ok(Some(store)) if store.is_completed => break,
             _ => continue,
         }
     }
@@ -485,19 +603,31 @@ pub async fn start_permission_monitor(app: tauri::AppHandle) {
     // Extra delay after onboarding to let permissions settle
     tokio::time::sleep(Duration::from_secs(5)).await;
 
+    // Check if Arc is installed once at startup
+    let arc_installed = std::path::Path::new("/Applications/Arc.app").exists();
+
     let mut check_interval = interval(Duration::from_secs(10));
-    let mut last_screen_ok = true;
-    let mut last_mic_ok = true;
-    let mut last_accessibility_ok = true;
 
     // Track consecutive failures to avoid false positives from transient TCC issues
-    // macOS preflight() can return false transiently even when permission is granted
+    // macOS preflight() and AEDeterminePermissionToAutomateTarget can return
+    // inconsistent results transiently, especially Arc automation in dev mode
+    // (run_self_detached has timing-dependent launchctl behavior)
     let mut screen_fail_count = 0u32;
     let mut mic_fail_count = 0u32;
     let mut accessibility_fail_count = 0u32;
-    const REQUIRED_CONSECUTIVE_FAILURES: u32 = 2; // Require 2 consecutive failures (~20 seconds)
+    let mut arc_fail_count = 0u32;
+    // Require consecutive successes before resetting fail count, to prevent
+    // a single transient "OK" from resetting the counter and re-triggering
+    let mut screen_ok_count = 0u32;
+    let mut mic_ok_count = 0u32;
+    let mut accessibility_ok_count = 0u32;
+    let mut arc_ok_count = 0u32;
+    const REQUIRED_CONSECUTIVE_FAILURES: u32 = 2;
+    const REQUIRED_CONSECUTIVE_SUCCESSES: u32 = 3; // need 3 consecutive OKs (~30s) to reset
 
-    info!("permission monitor started");
+    // Cooldown: don't re-emit within 5 minutes even if counters re-trigger
+    let mut last_emitted: Option<tokio::time::Instant> = None;
+    const EMIT_COOLDOWN: Duration = Duration::from_secs(300);
 
     loop {
         check_interval.tick().await;
@@ -507,57 +637,85 @@ pub async fn start_permission_monitor(app: tauri::AppHandle) {
         let mic_ok = perms.microphone.permitted();
         let accessibility_ok = perms.accessibility.permitted();
 
-        // Update consecutive failure counts
+        // Check Arc automation permission if Arc is installed
+        let arc_ok = if arc_installed {
+            check_arc_automation_permission(app.clone())
+        } else {
+            true
+        };
+
+        // Update consecutive failure/success counts
+        // Only reset fail count after REQUIRED_CONSECUTIVE_SUCCESSES in a row
+        // This prevents transient "OK" flickers from resetting the counter
         if screen_ok {
-            screen_fail_count = 0;
-        } else if last_screen_ok || screen_fail_count > 0 {
-            screen_fail_count += 1;
+            screen_ok_count += 1;
+            if screen_ok_count >= REQUIRED_CONSECUTIVE_SUCCESSES {
+                screen_fail_count = 0;
+            }
+        } else {
+            screen_ok_count = 0;
+            screen_fail_count = screen_fail_count.saturating_add(1);
         }
 
         if mic_ok {
-            mic_fail_count = 0;
-        } else if last_mic_ok || mic_fail_count > 0 {
-            mic_fail_count += 1;
+            mic_ok_count += 1;
+            if mic_ok_count >= REQUIRED_CONSECUTIVE_SUCCESSES {
+                mic_fail_count = 0;
+            }
+        } else {
+            mic_ok_count = 0;
+            mic_fail_count = mic_fail_count.saturating_add(1);
         }
 
         if accessibility_ok {
-            accessibility_fail_count = 0;
-        } else if last_accessibility_ok || accessibility_fail_count > 0 {
-            accessibility_fail_count += 1;
+            accessibility_ok_count += 1;
+            if accessibility_ok_count >= REQUIRED_CONSECUTIVE_SUCCESSES {
+                accessibility_fail_count = 0;
+            }
+        } else {
+            accessibility_ok_count = 0;
+            accessibility_fail_count = accessibility_fail_count.saturating_add(1);
+        }
+
+        if arc_ok {
+            arc_ok_count += 1;
+            if arc_ok_count >= REQUIRED_CONSECUTIVE_SUCCESSES {
+                arc_fail_count = 0;
+            }
+        } else {
+            arc_ok_count = 0;
+            arc_fail_count = arc_fail_count.saturating_add(1);
         }
 
         // Only trigger when we have REQUIRED_CONSECUTIVE_FAILURES in a row
-        // This prevents false positives from transient TCC database issues
         let screen_confirmed_lost = screen_fail_count == REQUIRED_CONSECUTIVE_FAILURES;
         let mic_confirmed_lost = mic_fail_count == REQUIRED_CONSECUTIVE_FAILURES;
         let accessibility_confirmed_lost = accessibility_fail_count == REQUIRED_CONSECUTIVE_FAILURES;
+        // Arc automation is tracked but NOT used to trigger the recovery modal —
+        // it's optional and shouldn't block the user. The arc_automation field is
+        // still included in the payload for the banner/recovery page to display.
+        let _ = arc_fail_count; // keep tracking for payload, suppress unused warning
 
-        if screen_confirmed_lost || mic_confirmed_lost || accessibility_confirmed_lost {
-            // Double-check: only emit if at least one permission is actually lost right now
-            // This prevents phantom events from transient TCC flickers
-            if !screen_ok || !mic_ok || !accessibility_ok {
-                warn!(
-                    "permission confirmed lost after {} consecutive failures - screen: {} (fails: {}), mic: {} (fails: {}), accessibility: {} (fails: {})",
-                    REQUIRED_CONSECUTIVE_FAILURES,
-                    screen_ok, screen_fail_count,
-                    mic_ok, mic_fail_count,
-                    accessibility_ok, accessibility_fail_count
-                );
-
-                // Emit event to frontend
+        // Only emit permission-lost when a CORE permission is lost (screen, mic, accessibility).
+        let core_lost = screen_confirmed_lost || mic_confirmed_lost || accessibility_confirmed_lost;
+        if core_lost && (!screen_ok || !mic_ok || !accessibility_ok) {
+            // Enforce cooldown to prevent modal spam from flaky checks
+            let should_emit = match last_emitted {
+                Some(t) => t.elapsed() >= EMIT_COOLDOWN,
+                None => true,
+            };
+            if should_emit {
                 if let Err(e) = app.emit("permission-lost", serde_json::json!({
                     "screen_recording": !screen_ok,
                     "microphone": !mic_ok,
                     "accessibility": !accessibility_ok,
+                    "arc_automation": !arc_ok,
                 })) {
                     error!("failed to emit permission-lost event: {}", e);
                 }
+                last_emitted = Some(tokio::time::Instant::now());
             }
         }
-
-        last_screen_ok = screen_ok;
-        last_mic_ok = mic_ok;
-        last_accessibility_ok = accessibility_ok;
     }
 }
 

@@ -22,6 +22,7 @@ use std::collections::{HashMap, VecDeque};
 use std::path::{Path, PathBuf};
 use std::str::FromStr;
 use std::sync::Arc;
+use std::time::Instant;
 use tokio::sync::{Mutex, Semaphore};
 use tracing::{debug, error, info, warn};
 
@@ -72,13 +73,13 @@ fn default_agent() -> String {
     "pi".into()
 }
 fn default_model() -> String {
-    "claude-haiku-4-5@20251001".into()
+    "claude-haiku-4-5".into()
 }
 fn is_default_agent(s: &String) -> bool {
     s == "pi"
 }
 fn is_default_model(s: &String) -> bool {
-    s == "claude-haiku-4-5@20251001"
+    s == "claude-haiku-4-5" || s == "claude-haiku-4-5@20251001"
 }
 
 /// Result of a single pipe run.
@@ -200,6 +201,8 @@ struct ResolvedPreset {
     url: Option<String>,
     /// API key for the provider (custom / openai BYOK).
     api_key: Option<String>,
+    /// System prompt from the preset (injected before the pipe body).
+    prompt: Option<String>,
 }
 
 /// Read `~/.oryn/store.bin` and find the preset by id.
@@ -273,11 +276,18 @@ fn resolve_preset(pipes_dir: &Path, preset_id: &str) -> Option<ResolvedPreset> {
         .filter(|s| !s.is_empty())
         .map(|s| s.to_string());
 
+    let prompt = preset
+        .get("prompt")
+        .and_then(|v| v.as_str())
+        .filter(|s| !s.is_empty())
+        .map(|s| s.to_string());
+
     Some(ResolvedPreset {
         model,
         provider,
         url,
         api_key,
+        prompt,
     })
 }
 
@@ -328,6 +338,10 @@ fn parse_error_type(stderr: &str) -> (Option<String>, Option<String>) {
 /// Args: (pipe_name, success, duration_secs)
 pub type OnPipeRunComplete = Arc<dyn Fn(&str, bool, f64) + Send + Sync>;
 
+/// Callback fired for each stdout line from a running pipe.
+/// Args: (pipe_name, execution_id, line)
+pub type OnPipeOutputLine = Arc<dyn Fn(&str, i64, &str) + Send + Sync>;
+
 /// Default execution timeout: 5 minutes.
 const DEFAULT_TIMEOUT_SECS: u64 = 300;
 
@@ -336,8 +350,8 @@ pub struct PipeManager {
     pipes_dir: PathBuf,
     /// Registered agent executors keyed by name (e.g. `"pi"`).
     executors: HashMap<String, Arc<dyn AgentExecutor>>,
-    /// Loaded pipe configs keyed by pipe name.
-    pipes: Arc<Mutex<HashMap<String, (PipeConfig, String)>>>, // (config, prompt_body)
+    /// Loaded pipe configs keyed by pipe name: (config, prompt_body, raw_content).
+    pipes: Arc<Mutex<HashMap<String, (PipeConfig, String, String)>>>,
     /// Recent run logs per pipe (last 50).
     logs: Arc<Mutex<HashMap<String, VecDeque<PipeRunLog>>>>,
     /// Currently running pipe PIDs.
@@ -350,10 +364,14 @@ pub struct PipeManager {
     shutdown_tx: Option<tokio::sync::watch::Sender<bool>>,
     /// Optional callback fired after each scheduled pipe run.
     on_run_complete: Option<OnPipeRunComplete>,
+    /// Optional callback fired for each stdout line from a running pipe.
+    on_output_line: Option<OnPipeOutputLine>,
     /// Optional persistence store (None in CLI mode).
     store: Option<Arc<dyn PipeStore>>,
     /// API port for prompt rendering (default 3030).
     api_port: u16,
+    /// Timestamp of last reload_pipes() disk scan, for debouncing.
+    last_reload: Arc<Mutex<Instant>>,
 }
 
 impl PipeManager {
@@ -373,14 +391,21 @@ impl PipeManager {
             semaphore: Arc::new(Semaphore::new(1)),
             shutdown_tx: None,
             on_run_complete: None,
+            on_output_line: None,
             store,
             api_port,
+            last_reload: Arc::new(Mutex::new(Instant::now() - std::time::Duration::from_secs(10))),
         }
     }
 
     /// Set a callback to be invoked after each scheduled pipe run.
     pub fn set_on_run_complete(&mut self, cb: OnPipeRunComplete) {
         self.on_run_complete = Some(cb);
+    }
+
+    /// Set a callback to be invoked for each stdout line from a running pipe.
+    pub fn set_on_output_line(&mut self, cb: OnPipeOutputLine) {
+        self.on_output_line = Some(cb);
     }
 
     /// Mark orphaned 'running' executions as failed on startup.
@@ -436,7 +461,7 @@ impl PipeManager {
                                 .to_string();
                             config.name = dir_name.clone();
                             info!("loaded pipe: {}", dir_name);
-                            pipes.insert(dir_name, (config, body));
+                            pipes.insert(dir_name, (config, body, content));
                         }
                         Err(e) => {
                             warn!("failed to parse {:?}: {}", pipe_md, e);
@@ -454,7 +479,15 @@ impl PipeManager {
     /// Re-scan `pipes_dir` and merge: add new pipes, update configs of existing
     /// ones, remove pipes whose directories were deleted — but preserve runtime
     /// state (running flags, logs, execution IDs).
+    /// Debounced: skips disk scan if last reload was < 2 seconds ago.
     pub async fn reload_pipes(&self) -> Result<()> {
+        {
+            let last = self.last_reload.lock().await;
+            if last.elapsed() < std::time::Duration::from_secs(2) {
+                return Ok(());
+            }
+        }
+
         let mut pipes = self.pipes.lock().await;
 
         let entries = match std::fs::read_dir(&self.pipes_dir) {
@@ -490,7 +523,7 @@ impl PipeManager {
                         if !pipes.contains_key(&dir_name) {
                             info!("discovered new pipe: {}", dir_name);
                         }
-                        pipes.insert(dir_name, (config, body));
+                        pipes.insert(dir_name, (config, body, content));
                     }
                     Err(e) => {
                         warn!("failed to parse {:?}: {}", pipe_md, e);
@@ -514,68 +547,98 @@ impl PipeManager {
             false
         });
 
+        // Update debounce timestamp
+        *self.last_reload.lock().await = Instant::now();
+
         Ok(())
     }
 
     /// List all pipes with status.
     pub async fn list_pipes(&self) -> Vec<PipeStatus> {
-        let pipes = self.pipes.lock().await;
-        let logs = self.logs.lock().await;
-        let running = self.running.lock().await;
-        let exec_ids = self.running_execution_ids.lock().await;
+        // Pass 1: collect pipe data while holding locks
+        let partial: Vec<(String, PipeStatus)> = {
+            let pipes = self.pipes.lock().await;
+            let logs = self.logs.lock().await;
+            let running = self.running.lock().await;
+            let exec_ids = self.running_execution_ids.lock().await;
 
-        let mut result = Vec::new();
-        for (name, (config, body)) in pipes.iter() {
-            let pipe_logs = logs.get(name);
-            let last_log = pipe_logs.and_then(|l| l.back());
-            let last_error = last_log.filter(|l| !l.success).map(|l| l.stderr.clone());
-            // Read raw file from disk for editing
-            let raw_content = std::fs::read_to_string(self.pipes_dir.join(name).join("pipe.md"))
-                .unwrap_or_else(|_| serialize_pipe(config, body).unwrap_or_default());
-            let mut cfg = config.clone();
-            cfg.name = name.clone(); // always use directory name
-            result.push(PipeStatus {
-                config: cfg,
-                last_run: last_log.map(|l| l.finished_at),
-                last_success: last_log.map(|l| l.success),
-                is_running: running.contains_key(name),
-                prompt_body: body.clone(),
-                raw_content,
-                last_error,
-                current_execution_id: exec_ids.get(name).copied(),
-                consecutive_failures: 0,
-            });
+            pipes
+                .iter()
+                .map(|(name, (config, body, raw))| {
+                    let pipe_logs = logs.get(name);
+                    let last_log = pipe_logs.and_then(|l| l.back());
+                    let last_error =
+                        last_log.filter(|l| !l.success).map(|l| l.stderr.clone());
+                    let mut cfg = config.clone();
+                    cfg.name = name.clone();
+                    let status = PipeStatus {
+                        config: cfg,
+                        last_run: last_log.map(|l| l.finished_at),
+                        last_success: last_log.map(|l| l.success),
+                        is_running: running.contains_key(name),
+                        prompt_body: body.clone(),
+                        raw_content: raw.clone(),
+                        last_error,
+                        current_execution_id: exec_ids.get(name).copied(),
+                        consecutive_failures: 0,
+                    };
+                    (name.clone(), status)
+                })
+                .collect()
+        };
+        // locks released
+
+        // Pass 2: query DB for scheduler state (consecutive_failures)
+        let mut result = Vec::with_capacity(partial.len());
+        for (name, mut status) in partial {
+            if let Some(ref store) = self.store {
+                if let Ok(Some(state)) = store.get_scheduler_state(&name).await {
+                    status.consecutive_failures = state.consecutive_failures;
+                }
+            }
+            result.push(status);
         }
         result
     }
 
     /// Get a single pipe's status.
     pub async fn get_pipe(&self, name: &str) -> Option<PipeStatus> {
-        let pipes = self.pipes.lock().await;
-        let logs = self.logs.lock().await;
-        let running = self.running.lock().await;
-        let exec_ids = self.running_execution_ids.lock().await;
+        // Pass 1: collect pipe data while holding locks
+        let mut status = {
+            let pipes = self.pipes.lock().await;
+            let logs = self.logs.lock().await;
+            let running = self.running.lock().await;
+            let exec_ids = self.running_execution_ids.lock().await;
 
-        pipes.get(name).map(|(config, body)| {
-            let pipe_logs = logs.get(name);
-            let last_log = pipe_logs.and_then(|l| l.back());
-            let last_error = last_log.filter(|l| !l.success).map(|l| l.stderr.clone());
-            let raw_content = std::fs::read_to_string(self.pipes_dir.join(name).join("pipe.md"))
-                .unwrap_or_else(|_| serialize_pipe(config, body).unwrap_or_default());
-            let mut cfg = config.clone();
-            cfg.name = name.to_string(); // always use directory name
-            PipeStatus {
-                config: cfg,
-                last_run: last_log.map(|l| l.finished_at),
-                last_success: last_log.map(|l| l.success),
-                is_running: running.contains_key(name),
-                prompt_body: body.clone(),
-                raw_content,
-                last_error,
-                current_execution_id: exec_ids.get(name).copied(),
-                consecutive_failures: 0,
+            pipes.get(name).map(|(config, body, raw)| {
+                let pipe_logs = logs.get(name);
+                let last_log = pipe_logs.and_then(|l| l.back());
+                let last_error =
+                    last_log.filter(|l| !l.success).map(|l| l.stderr.clone());
+                let mut cfg = config.clone();
+                cfg.name = name.to_string();
+                PipeStatus {
+                    config: cfg,
+                    last_run: last_log.map(|l| l.finished_at),
+                    last_success: last_log.map(|l| l.success),
+                    is_running: running.contains_key(name),
+                    prompt_body: body.clone(),
+                    raw_content: raw.clone(),
+                    last_error,
+                    current_execution_id: exec_ids.get(name).copied(),
+                    consecutive_failures: 0,
+                }
+            })
+        }?;
+        // locks released
+
+        // Pass 2: query DB for scheduler state
+        if let Some(ref store) = self.store {
+            if let Ok(Some(state)) = store.get_scheduler_state(name).await {
+                status.consecutive_failures = state.consecutive_failures;
             }
-        })
+        }
+        Some(status)
     }
 
     /// Get recent logs for a pipe.
@@ -595,6 +658,24 @@ impl PipeManager {
         }
     }
 
+    /// List all pipes with status and recent executions in a single call.
+    /// Avoids N+1 requests by fetching executions for all pipes at once.
+    pub async fn list_pipes_with_executions(
+        &self,
+        exec_limit: i32,
+    ) -> Vec<(PipeStatus, Vec<PipeExecution>)> {
+        let statuses = self.list_pipes().await;
+        let mut result = Vec::with_capacity(statuses.len());
+        for status in statuses {
+            let execs = self
+                .get_executions(&status.config.name, exec_limit)
+                .await
+                .unwrap_or_default();
+            result.push((status, execs));
+        }
+        result
+    }
+
     /// Run a pipe once (manual trigger or scheduled).
     /// NOTE: this blocks for the entire execution — avoid calling while
     /// holding the outer PipeManager mutex from an API handler.
@@ -607,7 +688,7 @@ impl PipeManager {
     /// in a spawned tokio task.  Use this from API handlers to avoid holding
     /// the PipeManager mutex for the entire execution duration.
     pub async fn start_pipe_background(&self, name: &str) -> Result<()> {
-        let (config, body) = {
+        let (config, body, _raw) = {
             let pipes = self.pipes.lock().await;
             pipes
                 .get(name)
@@ -638,7 +719,7 @@ impl PipeManager {
         }
 
         // Resolve preset
-        let (run_model, run_provider, run_provider_url, run_api_key) =
+        let (run_model, run_provider, run_provider_url, run_api_key, preset_prompt) =
             if let Some(ref preset_id) = config.preset {
                 match resolve_preset(&self.pipes_dir, preset_id) {
                     Some(resolved) => (
@@ -646,11 +727,12 @@ impl PipeManager {
                         resolved.provider,
                         resolved.url,
                         resolved.api_key,
+                        resolved.prompt,
                     ),
-                    None => (config.model.clone(), config.provider.clone(), None, None),
+                    None => (config.model.clone(), config.provider.clone(), None, None, None),
                 }
             } else {
-                (config.model.clone(), config.provider.clone(), None, None)
+                (config.model.clone(), config.provider.clone(), None, None, None)
             };
 
         // Create DB execution row
@@ -673,7 +755,7 @@ impl PipeManager {
             None
         };
 
-        let prompt = self.render_prompt(&config, &body);
+        let prompt = self.render_prompt(&config, &body, preset_prompt.as_deref());
         let pipe_dir = self.pipes_dir.clone().join(name);
         let pipe_name = name.to_string();
 
@@ -724,6 +806,7 @@ impl PipeManager {
         let semaphore = self.semaphore.clone();
         let store_ref = self.store.clone();
         let on_complete = self.on_run_complete.clone();
+        let on_output = self.on_output_line.clone();
         let pipes_dir_for_log = self.pipes_dir.clone();
         let executors = self.executors.clone();
         let agent = config.agent.clone();
@@ -734,9 +817,23 @@ impl PipeManager {
             let started_at = Utc::now();
             let timeout_duration = std::time::Duration::from_secs(DEFAULT_TIMEOUT_SECS);
 
+            // Create streaming channel and drainer task
+            let (line_tx, mut line_rx) =
+                tokio::sync::mpsc::unbounded_channel::<String>();
+            let drain_pipe_name = pipe_name.clone();
+            let drain_exec_id = exec_id.unwrap_or(0);
+            let drain_on_output = on_output.clone();
+            tokio::spawn(async move {
+                while let Some(line) = line_rx.recv().await {
+                    if let Some(ref cb) = drain_on_output {
+                        cb(&drain_pipe_name, drain_exec_id, &line);
+                    }
+                }
+            });
+
             let run_result = tokio::time::timeout(
                 timeout_duration,
-                executor.run(
+                executor.run_streaming(
                     &prompt,
                     &run_model,
                     &pipe_dir,
@@ -744,6 +841,7 @@ impl PipeManager {
                     run_provider_url.as_deref(),
                     run_api_key.as_deref(),
                     Some(pid_tx),
+                    line_tx,
                 ),
             )
             .await;
@@ -894,7 +992,7 @@ impl PipeManager {
 
     /// Run a pipe once with an explicit trigger type.
     async fn run_pipe_with_trigger(&self, name: &str, trigger: &str) -> Result<PipeRunLog> {
-        let (config, body) = {
+        let (config, body, _raw) = {
             let pipes = self.pipes.lock().await;
             pipes
                 .get(name)
@@ -930,31 +1028,34 @@ impl PipeManager {
         let pipe_dir = self.pipes_dir.join(name);
 
         // Resolve preset → model/provider overrides
-        let (run_model, run_provider, run_provider_url, run_api_key) = if let Some(ref preset_id) =
-            config.preset
-        {
-            match resolve_preset(&self.pipes_dir, preset_id) {
-                Some(resolved) => {
-                    info!(
-                        "pipe '{}': using preset '{}' → model={}, provider={:?}",
-                        name, preset_id, resolved.model, resolved.provider
-                    );
-                    (
-                        resolved.model,
-                        resolved.provider,
-                        resolved.url,
-                        resolved.api_key,
-                    )
+        let (run_model, run_provider, run_provider_url, run_api_key, preset_prompt) =
+            if let Some(ref preset_id) = config.preset {
+                match resolve_preset(&self.pipes_dir, preset_id) {
+                    Some(resolved) => {
+                        info!(
+                            "pipe '{}': using preset '{}' → model={}, provider={:?}",
+                            name, preset_id, resolved.model, resolved.provider
+                        );
+                        (
+                            resolved.model,
+                            resolved.provider,
+                            resolved.url,
+                            resolved.api_key,
+                            resolved.prompt,
+                        )
+                    }
+                    None => {
+                        return Err(anyhow!(
+                            "pipe '{}': preset '{}' not found in settings — \
+                             create the preset in Settings → AI or remove the \
+                             'preset: {}' line from the pipe config",
+                            name, preset_id, preset_id
+                        ));
+                    }
                 }
-                None => {
-                    warn!("pipe '{}': preset '{}' not found in store.bin, falling back to pipe config",
-                        name, preset_id);
-                    (config.model.clone(), config.provider.clone(), None, None)
-                }
-            }
-        } else {
-            (config.model.clone(), config.provider.clone(), None, None)
-        };
+            } else {
+                (config.model.clone(), config.provider.clone(), None, None, None)
+            };
 
         // Create DB execution row
         let exec_id = if let Some(ref store) = self.store {
@@ -978,7 +1079,7 @@ impl PipeManager {
         };
 
         // Build prompt with context header
-        let prompt = self.render_prompt(&config, &body);
+        let prompt = self.render_prompt(&config, &body, preset_prompt.as_deref());
 
         // Create a channel so the executor can report PID immediately
         let (pid_tx, pid_rx) = tokio::sync::oneshot::channel::<u32>();
@@ -1026,11 +1127,25 @@ impl PipeManager {
             }
         }
 
-        // Run with timeout
+        // Run with timeout + streaming
         let timeout_duration = std::time::Duration::from_secs(DEFAULT_TIMEOUT_SECS);
+
+        let (line_tx, mut line_rx) =
+            tokio::sync::mpsc::unbounded_channel::<String>();
+        let drain_pipe_name = name.to_string();
+        let drain_exec_id = exec_id.unwrap_or(0);
+        let drain_on_output = self.on_output_line.clone();
+        tokio::spawn(async move {
+            while let Some(line) = line_rx.recv().await {
+                if let Some(ref cb) = drain_on_output {
+                    cb(&drain_pipe_name, drain_exec_id, &line);
+                }
+            }
+        });
+
         let run_result = tokio::time::timeout(
             timeout_duration,
-            executor.run(
+            executor.run_streaming(
                 &prompt,
                 &run_model,
                 &pipe_dir,
@@ -1038,6 +1153,7 @@ impl PipeManager {
                 run_provider_url.as_deref(),
                 run_api_key.as_deref(),
                 Some(pid_tx),
+                line_tx,
             ),
         )
         .await;
@@ -1186,12 +1302,13 @@ impl PipeManager {
         let (mut config, body) = parse_frontmatter(&content)?;
         config.enabled = enabled;
         let new_content = serialize_pipe(&config, &body)?;
-        std::fs::write(&pipe_md, new_content)?;
+        std::fs::write(&pipe_md, &new_content)?;
 
         // Update in-memory
         let mut pipes = self.pipes.lock().await;
         if let Some(entry) = pipes.get_mut(name) {
             entry.0.enabled = enabled;
+            entry.2 = new_content;
         }
 
         info!(
@@ -1226,6 +1343,7 @@ impl PipeManager {
             if let Some(entry) = pipes.get_mut(name) {
                 entry.0 = config;
                 entry.1 = body;
+                entry.2 = raw.to_string();
             }
             return Ok(());
         }
@@ -1281,13 +1399,14 @@ impl PipeManager {
         }
 
         let new_content = serialize_pipe(&config, &new_body)?;
-        std::fs::write(&pipe_md, new_content)?;
+        std::fs::write(&pipe_md, &new_content)?;
 
         // Update in-memory
         let mut pipes = self.pipes.lock().await;
         if let Some(entry) = pipes.get_mut(name) {
             entry.0 = config;
             entry.1 = new_body;
+            entry.2 = new_content;
         }
 
         Ok(())
@@ -1380,7 +1499,7 @@ impl PipeManager {
                     .lock()
                     .await
                     .get(name)
-                    .and_then(|(c, _)| self.executors.get(&c.agent))
+                    .and_then(|(c, _, _)| self.executors.get(&c.agent))
                 {
                     let _ = executor.kill(&handle);
                 }
@@ -1414,7 +1533,7 @@ impl PipeManager {
         if let Some(handle) = handle {
             if handle.pid != 0 {
                 let pipes = self.pipes.lock().await;
-                if let Some((config, _)) = pipes.get(name) {
+                if let Some((config, _, _)) = pipes.get(name) {
                     if let Some(executor) = self.executors.get(&config.agent) {
                         executor.kill(&handle)?;
                     }
@@ -1447,6 +1566,7 @@ impl PipeManager {
         let executors = self.executors.clone();
         let pipes_dir = self.pipes_dir.clone();
         let on_run_complete = self.on_run_complete.clone();
+        let on_output_line = self.on_output_line.clone();
         let store = self.store.clone();
         let api_port = self.api_port;
 
@@ -1480,7 +1600,7 @@ impl PipeManager {
                 let pipe_snapshot: Vec<(String, PipeConfig, String)> = {
                     let p = pipes.lock().await;
                     p.iter()
-                        .map(|(n, (c, b))| (n.clone(), c.clone(), b.clone()))
+                        .map(|(n, (c, b, _))| (n.clone(), c.clone(), b.clone()))
                         .collect()
                 };
 
@@ -1528,25 +1648,25 @@ impl PipeManager {
                     }
 
                     // Resolve preset → model/provider overrides (same as run_pipe)
-                    let (model, provider, provider_url, api_key) = if let Some(ref preset_id) =
-                        config.preset
-                    {
-                        match resolve_preset(&pipes_dir, preset_id) {
-                            Some(resolved) => {
-                                info!("scheduler: pipe '{}' using preset '{}' → model={}, provider={:?}",
-                                    name, preset_id, resolved.model, resolved.provider);
-                                (
-                                    resolved.model,
-                                    resolved.provider,
-                                    resolved.url,
-                                    resolved.api_key,
-                                )
+                    let (model, provider, provider_url, api_key, preset_prompt) =
+                        if let Some(ref preset_id) = config.preset {
+                            match resolve_preset(&pipes_dir, preset_id) {
+                                Some(resolved) => {
+                                    info!("scheduler: pipe '{}' using preset '{}' → model={}, provider={:?}",
+                                        name, preset_id, resolved.model, resolved.provider);
+                                    (
+                                        resolved.model,
+                                        resolved.provider,
+                                        resolved.url,
+                                        resolved.api_key,
+                                        resolved.prompt,
+                                    )
+                                }
+                                None => (config.model.clone(), config.provider.clone(), None, None, None),
                             }
-                            None => (config.model.clone(), config.provider.clone(), None, None),
-                        }
-                    } else {
-                        (config.model.clone(), config.provider.clone(), None, None)
-                    };
+                        } else {
+                            (config.model.clone(), config.provider.clone(), None, None, None)
+                        };
 
                     // Pre-configure pi with the pipe's provider
                     if config.agent == "pi" {
@@ -1561,7 +1681,7 @@ impl PipeManager {
                         }
                     }
 
-                    let prompt = render_prompt_with_port(config, body, api_port);
+                    let prompt = render_prompt_with_port(config, body, api_port, preset_prompt.as_deref());
                     let pipe_dir = pipes_dir.join(name);
                     let pipe_name = name.clone();
                     let logs_ref = logs.clone();
@@ -1570,6 +1690,7 @@ impl PipeManager {
                     let sem = semaphore.clone();
                     let pipes_dir_for_log = pipes_dir.clone();
                     let on_complete = on_run_complete.clone();
+                    let on_output = on_output_line.clone();
                     let store_ref = store.clone();
 
                     tokio::spawn(async move {
@@ -1631,9 +1752,24 @@ impl PipeManager {
 
                         let started_at = Utc::now();
                         let timeout_duration = std::time::Duration::from_secs(DEFAULT_TIMEOUT_SECS);
+
+                        // Create streaming channel and drainer for scheduler
+                        let (line_tx, mut line_rx) =
+                            tokio::sync::mpsc::unbounded_channel::<String>();
+                        let sched_pipe_name = pipe_name.clone();
+                        let sched_exec_id = exec_id.unwrap_or(0);
+                        let sched_on_output = on_output.clone();
+                        tokio::spawn(async move {
+                            while let Some(line) = line_rx.recv().await {
+                                if let Some(ref cb) = sched_on_output {
+                                    cb(&sched_pipe_name, sched_exec_id, &line);
+                                }
+                            }
+                        });
+
                         let run_result = tokio::time::timeout(
                             timeout_duration,
-                            executor.run(
+                            executor.run_streaming(
                                 &prompt,
                                 &model,
                                 &pipe_dir,
@@ -1641,6 +1777,7 @@ impl PipeManager {
                                 provider_url.as_deref(),
                                 api_key.as_deref(),
                                 Some(pid_tx),
+                                line_tx,
                             ),
                         )
                         .await;
@@ -1834,6 +1971,42 @@ impl PipeManager {
                 "idea-tracker",
                 include_str!("../../assets/pipes/idea-tracker/pipe.md"),
             ),
+            (
+                "day-recap",
+                include_str!("../../assets/pipes/day-recap/pipe.md"),
+            ),
+            (
+                "standup-update",
+                include_str!("../../assets/pipes/standup-update/pipe.md"),
+            ),
+            (
+                "top-of-mind",
+                include_str!("../../assets/pipes/top-of-mind/pipe.md"),
+            ),
+            (
+                "ai-habits",
+                include_str!("../../assets/pipes/ai-habits/pipe.md"),
+            ),
+            (
+                "morning-brief",
+                include_str!("../../assets/pipes/morning-brief/pipe.md"),
+            ),
+            (
+                "time-breakdown",
+                include_str!("../../assets/pipes/time-breakdown/pipe.md"),
+            ),
+            (
+                "collaboration-patterns",
+                include_str!("../../assets/pipes/collaboration-patterns/pipe.md"),
+            ),
+            (
+                "video-export",
+                include_str!("../../assets/pipes/video-export/pipe.md"),
+            ),
+            (
+                "meeting-summary",
+                include_str!("../../assets/pipes/meeting-summary/pipe.md"),
+            ),
         ];
 
         // reminders pipe uses Apple Reminders via osascript — macOS only
@@ -1861,8 +2034,13 @@ impl PipeManager {
     // -----------------------------------------------------------------------
 
     /// Build the full prompt by prepending context header to the pipe body.
-    fn render_prompt(&self, config: &PipeConfig, body: &str) -> String {
-        render_prompt_with_port(config, body, self.api_port)
+    fn render_prompt(
+        &self,
+        config: &PipeConfig,
+        body: &str,
+        system_prompt: Option<&str>,
+    ) -> String {
+        render_prompt_with_port(config, body, self.api_port, system_prompt)
     }
 
     async fn append_log(&self, name: &str, log: &PipeRunLog) {
@@ -1924,7 +2102,12 @@ pub fn serialize_pipe(config: &PipeConfig, body: &str) -> Result<String> {
 ///
 /// The header gives the LLM all the context it needs (time range, date,
 /// timezone). No template variables needed in the prompt body.
-fn render_prompt_with_port(config: &PipeConfig, body: &str, api_port: u16) -> String {
+fn render_prompt_with_port(
+    config: &PipeConfig,
+    body: &str,
+    api_port: u16,
+    system_prompt: Option<&str>,
+) -> String {
     let now = Local::now();
     let date = now.format("%Y-%m-%d").to_string();
     let timezone = now.format("%Z").to_string();
@@ -1941,6 +2124,15 @@ fn render_prompt_with_port(config: &PipeConfig, body: &str, api_port: u16) -> St
     .to_string();
     let end_time = now.to_utc().format("%Y-%m-%dT%H:%M:%SZ").to_string();
 
+    let mut prompt = String::new();
+
+    // Prepend preset system prompt if present
+    if let Some(sp) = system_prompt {
+        prompt.push_str("System prompt:\n");
+        prompt.push_str(sp);
+        prompt.push_str("\n\n");
+    }
+
     let header = format!(
         r#"Time range: {start_time} to {end_time}
 Date: {date}
@@ -1950,7 +2142,10 @@ Oryn API: http://localhost:{api_port}
 "#
     );
 
-    format!("{}\n{}", header, body)
+    prompt.push_str(&header);
+    prompt.push('\n');
+    prompt.push_str(body);
+    prompt
 }
 
 // ---------------------------------------------------------------------------
@@ -2284,7 +2479,7 @@ mod tests {
             preset: None,
             config: HashMap::new(),
         };
-        let prompt = render_prompt_with_port(&config, "body text", 3031);
+        let prompt = render_prompt_with_port(&config, "body text", 3031, None);
         assert!(prompt.contains("http://localhost:3031"));
         assert!(!prompt.contains("http://localhost:3030"));
         assert!(prompt.contains("body text"));
@@ -2302,8 +2497,48 @@ mod tests {
             preset: None,
             config: HashMap::new(),
         };
-        let prompt = render_prompt_with_port(&config, "hello", 3030);
+        let prompt = render_prompt_with_port(&config, "hello", 3030, None);
         assert!(prompt.contains("http://localhost:3030"));
+    }
+
+    #[test]
+    fn test_render_prompt_with_system_prompt() {
+        let config = PipeConfig {
+            name: "test".to_string(),
+            schedule: "every 1h".to_string(),
+            enabled: true,
+            agent: "pi".to_string(),
+            model: "test-model".to_string(),
+            provider: None,
+            preset: None,
+            config: HashMap::new(),
+        };
+        let prompt = render_prompt_with_port(
+            &config,
+            "body text",
+            3030,
+            Some("You are a helpful assistant"),
+        );
+        assert!(prompt.starts_with("System prompt:\nYou are a helpful assistant\n\n"));
+        assert!(prompt.contains("body text"));
+        assert!(prompt.contains("http://localhost:3030"));
+    }
+
+    #[test]
+    fn test_render_prompt_without_system_prompt() {
+        let config = PipeConfig {
+            name: "test".to_string(),
+            schedule: "every 1h".to_string(),
+            enabled: true,
+            agent: "pi".to_string(),
+            model: "test-model".to_string(),
+            provider: None,
+            preset: None,
+            config: HashMap::new(),
+        };
+        let prompt = render_prompt_with_port(&config, "body text", 3030, None);
+        assert!(!prompt.contains("System prompt:"));
+        assert!(prompt.contains("body text"));
     }
 
     // -- PipeExecution / SchedulerState serde roundtrip ----------------------

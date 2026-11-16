@@ -367,6 +367,7 @@ fn ensure_oryn_skill(project_dir: &str) -> Result<(), String> {
     let skills: &[(&str, &str)] = &[
         ("oryn-search", include_str!("../assets/skills/oryn-search/SKILL.md")),
         ("oryn-pipe-creator", include_str!("../assets/skills/oryn-pipe-creator/SKILL.md")),
+        ("oryn-media", include_str!("../assets/skills/oryn-media/SKILL.md")),
     ];
 
     for (name, content) in skills {

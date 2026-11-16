@@ -8,11 +8,12 @@ import { useFrameOcrData } from "@/lib/hooks/use-frame-ocr-data";
 import { usePlatform } from "@/lib/hooks/use-platform";
 import { formatShortcutDisplay } from "@/lib/chat-utils";
 import { TextOverlay, extractUrlsFromText, isUrl, normalizeUrl } from "@/components/text-overlay";
-import { SelectableTextLayer } from "@/components/selectable-text-layer";
+import { SelectableTextLayer, getSelectableLayerText, clearSelectableLayerSelection } from "@/components/selectable-text-layer";
 import { RegionOcrOverlay } from "@/components/rewind/region-ocr-overlay";
 import { useSearchHighlight } from "@/lib/hooks/use-search-highlight";
 import { useSettings } from "@/lib/hooks/use-settings";
-import { ImageOff, ChevronLeft, ChevronRight, Copy, ImageIcon, Link2, MessageCircle, ExternalLink, Type, Lock, Globe } from "lucide-react";
+import { ImageOff, ChevronLeft, ChevronRight, Copy, ImageIcon, Link2, MessageCircle, ExternalLink, Type, Lock, Globe, Zap } from "lucide-react";
+import { usePipes, type TemplatePipe } from "@/lib/hooks/use-pipes";
 import posthog from "posthog-js";
 import { toast } from "@/components/ui/use-toast";
 import { commands } from "@/lib/utils/tauri";
@@ -38,6 +39,10 @@ interface CurrentFrameTimelineProps {
 	searchNavFrame?: boolean;
 	/** Called after the search nav frame has loaded, so subsequent scrolling uses video mode */
 	onSearchNavComplete?: () => void;
+	/** When true, skip debounce for instant arrow-key navigation */
+	isArrowNav?: boolean;
+	/** Adjacent frames for preloading (±PRELOAD_ADJACENT around current) */
+	adjacentFrames?: StreamTimeSeriesResponse[];
 }
 
 
@@ -55,8 +60,12 @@ export const SkeletonLoader: FC = () => {
 	);
 };
 
-// Debounce delay for frame loading (ms)
+// Debounce delay for frame loading (ms) — reduced for arrow keys
 const FRAME_LOAD_DEBOUNCE_MS = 80;
+const FRAME_LOAD_DEBOUNCE_ARROW_MS = 0;
+
+// Number of adjacent frames to preload in each direction
+const PRELOAD_ADJACENT = 3;
 
 // Track which chunks have failed with TTL — entries expire so finished chunks can be retried
 const FAILED_CHUNK_TTL_MS = 30_000;
@@ -94,9 +103,12 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 	allDeviceIds,
 	searchNavFrame,
 	onSearchNavComplete,
+	isArrowNav,
+	adjacentFrames,
 }) => {
 	const { isMac } = usePlatform();
 	const { settings } = useSettings();
+	const { templatePipes } = usePipes();
 	const { highlightTerms, dismissed: highlightDismissed, clear: clearHighlight } = useSearchHighlight();
 	const [isLoading, setIsLoading] = useState(true);
 	const [contextMenuOpen, setContextMenuOpen] = useState(false);
@@ -158,7 +170,7 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 	const [snapshotAssetUrl, setSnapshotAssetUrl] = useState<string | null>(null);
 	const [snapshotFailed, setSnapshotFailed] = useState(false);
 
-	// Debounce frame changes
+	// Debounce frame changes — skip debounce for arrow key navigation
 	useEffect(() => {
 		if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
 		if (!frameId || !filePath) {
@@ -166,17 +178,18 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 			return;
 		}
 		setIsLoading(true);
+		const delay = isArrowNav ? FRAME_LOAD_DEBOUNCE_ARROW_MS : FRAME_LOAD_DEBOUNCE_MS;
 		debounceTimerRef.current = setTimeout(() => {
 			setDebouncedFrame({ filePath, offsetIndex, fps: fpsFromServer, frameId });
-		}, FRAME_LOAD_DEBOUNCE_MS);
+		}, delay);
 		return () => {
 			if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current);
 		};
-	}, [frameId, filePath, offsetIndex, fpsFromServer]);
+	}, [frameId, filePath, offsetIndex, fpsFromServer, isArrowNav]);
 
 	// Clear text selection when frame changes (avoid stale selection from previous frame)
 	useEffect(() => {
-		window.getSelection()?.removeAllRanges();
+		clearSelectableLayerSelection();
 	}, [debouncedFrame?.frameId]);
 
 	// Clear search highlights after fade-out transition completes (600ms)
@@ -601,6 +614,17 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 		toast({ title: "ask about this frame", description: "chat opened with frame context" });
 	}, [debouncedFrame, device, frameContext?.text, textPositions, currentFrame]);
 
+	const runPipeWithContext = useCallback(async (pipe: TemplatePipe) => {
+		if (!debouncedFrame?.frameId || !device) return;
+		const rawText = frameContext?.text || textPositions.map((p) => p.text).join(" ");
+		const textSnippet = rawText.slice(0, 300);
+		const context = `Context from timeline frame:\n${device.metadata?.app_name || "?"} - ${device.metadata?.window_name || "?"}\nTime: ${currentFrame?.timestamp || "?"}\n\nText:\n${textSnippet}${textSnippet.length >= 300 ? "…" : ""}`;
+		await commands.showWindow("Chat");
+		await new Promise((r) => setTimeout(r, 150));
+		await emit("chat-prefill", { context, prompt: pipe.prompt, autoSend: true });
+		toast({ title: `${pipe.icon} ${pipe.title}`, description: "running pipe with frame context" });
+	}, [debouncedFrame, device, frameContext?.text, textPositions, currentFrame]);
+
 	// Context menu: close on outside click
 	useEffect(() => {
 		if (!contextMenuOpen) return;
@@ -623,8 +647,8 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 			const isCopy = (e.metaKey || e.ctrlKey) && e.key === "c";
 			if (!isCopy) return;
 
-			// If the selectable text layer has an active selection, let the browser handle it
-			const sel = window.getSelection()?.toString()?.trim();
+			// If the selectable text layer has an active selection, let it handle copy
+			const sel = getSelectableLayerText()?.trim();
 			if (sel) return;
 
 			// No selection — copy all frame text (accessibility or OCR)
@@ -680,6 +704,32 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 			setUseVideoMode(true);
 		}
 	}, [debouncedFrame?.filePath, isSnapshotFrame]);
+
+	// Preload adjacent video chunks so crossing chunk boundaries feels instant
+	useEffect(() => {
+		if (!adjacentFrames?.length) return;
+		const seen = new Set<string>();
+		if (debouncedFrame?.filePath) seen.add(debouncedFrame.filePath);
+		for (const frame of adjacentFrames) {
+			const path = frame?.devices?.[0]?.metadata?.file_path;
+			if (!path || seen.has(path)) continue;
+			const lower = path.toLowerCase();
+			if (lower.endsWith('.jpg') || lower.endsWith('.jpeg') || lower.endsWith('.png')) continue;
+			seen.add(path);
+			// Preload video chunk: create a hidden video element to trigger browser cache
+			getVideoUrl(path).then((url) => {
+				if (!url) return;
+				const v = document.createElement("video");
+				v.preload = "auto";
+				v.muted = true;
+				v.src = url;
+				// Load just enough for metadata + first frame, then discard
+				v.addEventListener("loadeddata", () => { v.src = ""; }, { once: true });
+				v.addEventListener("error", () => { v.src = ""; }, { once: true });
+				v.load();
+			});
+		}
+	}, [adjacentFrames, debouncedFrame?.filePath, getVideoUrl]);
 
 	if (!frameId) {
 		return (
@@ -749,14 +799,14 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 				>
 					{/* Copy Selected Text — only when there's an active text selection */}
 					{(() => {
-						const sel = window.getSelection()?.toString()?.trim();
+						const sel = getSelectableLayerText()?.trim();
 						if (!sel) return null;
 						return (
 							<button
 								type="button"
 								className="block group w-full text-left px-3 py-2 -my-px first:mt-0 last:mb-0 border-0 outline-none ring-0 bg-transparent hover:bg-foreground hover:text-background text-foreground flex items-center gap-2 cursor-pointer transition-colors duration-150"
 								onClick={() => {
-									const text = window.getSelection()?.toString()?.trim();
+									const text = getSelectableLayerText()?.trim();
 									if (text) {
 										navigator.clipboard.writeText(text).catch(() => {});
 										toast({ title: "copied selection", description: "selected text copied to clipboard" });
@@ -818,10 +868,32 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 						<MessageCircle className="w-4 h-4 shrink-0" />
 						ask about this frame
 					</button>
+					{templatePipes.length > 0 && (
+						<>
+							<div className="h-px bg-border/30 my-0.5" />
+							<div className="px-3 py-1 text-[10px] text-muted-foreground uppercase tracking-wider">
+								run pipe
+							</div>
+							{templatePipes.map((pipe) => (
+								<button
+									key={pipe.name}
+									type="button"
+									className="block w-full text-left px-3 py-1.5 -my-px border-0 outline-none ring-0 bg-transparent hover:bg-foreground hover:text-background text-foreground flex items-center gap-2 cursor-pointer transition-colors duration-150"
+									onClick={() => {
+										runPipeWithContext(pipe);
+										setContextMenuOpen(false);
+									}}
+								>
+									<span className="w-4 h-4 shrink-0 text-center text-xs leading-4">{pipe.icon}</span>
+									<span className="truncate">{pipe.title}</span>
+								</button>
+							))}
+						</>
+					)}
 				</div>
 			)}
 
-			{/* Video element — always visible, no canvas back buffer needed */}
+			{/* Video element — always visible, retains last seeked frame during loading */}
 			<video
 				ref={videoRef}
 				muted
@@ -832,7 +904,7 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 				onError={() => {
 					const err = videoRef.current?.error;
 					console.warn("Video error:", err?.code, err?.message);
-		
+
 					if (debouncedFrame?.filePath) {
 						markChunkFailed(debouncedFrame.filePath);
 					}
@@ -902,7 +974,7 @@ export const CurrentFrameTimeline: FC<CurrentFrameTimelineProps> = ({
 
 			{/* Search highlights + URL links (pointer-events: none wrapper, links have auto) */}
 			{!isLoading && !hasError && !ocrLoading && naturalDimensions && renderedImageInfo && textPositions.length > 0 && (
-				<div className="absolute overflow-hidden" style={{ zIndex: 6, top: 0, left: 0, right: 0, bottom: 0 }}>
+				<div className="absolute overflow-hidden" style={{ zIndex: 6, top: 0, left: 0, right: 0, bottom: 0, pointerEvents: "none" }}>
 					<div style={{
 						position: "absolute",
 						left: renderedImageInfo.offsetX,

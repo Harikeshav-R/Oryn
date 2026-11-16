@@ -57,7 +57,6 @@ mod windows_overlay;
 #[allow(deprecated)]
 mod space_monitor;
 mod sync;
-mod obsidian_sync;
 mod reminders;
 mod calendar;
 mod pi;
@@ -954,6 +953,30 @@ async fn is_server_running(app: AppHandle) -> Result<bool, String> {
 async fn main() {
     let _ = fix_path_env::fix();
 
+    // Handle --check-arc-automation / --trigger-arc-automation flags early,
+    // before any Tauri initialization. Used by the permission system to run
+    // this binary via launchctl (detached from Terminal) so that macOS TCC
+    // checks the binary's own identity instead of Terminal's.
+    #[cfg(target_os = "macos")]
+    {
+        let early_args: Vec<String> = std::env::args().collect();
+        let is_check = early_args.iter().any(|a| a == "--check-arc-automation");
+        let is_trigger = early_args.iter().any(|a| a == "--trigger-arc-automation");
+        if is_check || is_trigger {
+            let result = permissions::ae_check_automation_direct(
+                "company.thebrowser.Browser",
+                is_trigger, // askUserIfNeeded = true for trigger
+            );
+            match result {
+                0 => print!("granted"),
+                -1744 => print!("denied"),
+                -1745 => print!("not_asked"),
+                _ => print!("error"),
+            }
+            return;
+        }
+    }
+
     // Single-instance check: if sidecar server is already listening, hand off and exit.
     // This covers Linux (where tauri-plugin-single-instance is disabled due to
     // zbus/tokio conflict) and acts as a fallback on macOS/Windows.
@@ -1199,15 +1222,6 @@ async fn main() {
                 pi::pi_prompt,
                 pi::pi_abort,
                 pi::pi_new_session,
-                // Obsidian Sync commands
-                obsidian_sync::obsidian_save_settings,
-                obsidian_sync::obsidian_validate_vault,
-                obsidian_sync::obsidian_get_vault_paths,
-                obsidian_sync::obsidian_get_sync_status,
-                obsidian_sync::obsidian_run_sync,
-                obsidian_sync::obsidian_start_scheduler,
-                obsidian_sync::obsidian_stop_scheduler,
-                obsidian_sync::obsidian_cancel_sync,
                 // Reminders commands
                 reminders::reminders_status,
                 reminders::reminders_authorize,
@@ -1237,8 +1251,6 @@ async fn main() {
             .typ::<sync::SyncStatusResponse>()
             .typ::<sync::SyncDeviceInfo>()
             .typ::<sync::SyncConfig>()
-            .typ::<obsidian_sync::ObsidianSyncSettings>()
-            .typ::<obsidian_sync::ObsidianSyncStatus>()
             .typ::<reminders::RemindersStatus>()
             .typ::<reminders::ReminderItem>()
             .typ::<reminders::ScanResult>()
@@ -1262,7 +1274,6 @@ async fn main() {
         is_starting: Arc::new(AtomicBool::new(false)),
     };
     let pi_state = pi::PiState(Arc::new(tokio::sync::Mutex::new(None)));
-    let obsidian_sync_state = obsidian_sync::ObsidianSyncState::new();
     let reminders_state = reminders::RemindersState::new();
     let suggestions_state = suggestions::SuggestionsState::new();
     #[allow(clippy::single_match)]
@@ -1332,7 +1343,6 @@ async fn main() {
 
         let app = app.manage(recording_state)
         .manage(pi_state)
-        .manage(obsidian_sync_state)
         .manage(reminders_state)
         .manage(suggestions_state)
         .invoke_handler(tauri::generate_handler![
@@ -1413,15 +1423,6 @@ async fn main() {
             pi::pi_prompt,
             pi::pi_abort,
             pi::pi_new_session,
-            // Obsidian Sync commands
-            obsidian_sync::obsidian_save_settings,
-            obsidian_sync::obsidian_validate_vault,
-            obsidian_sync::obsidian_get_vault_paths,
-            obsidian_sync::obsidian_get_sync_status,
-            obsidian_sync::obsidian_run_sync,
-            obsidian_sync::obsidian_start_scheduler,
-            obsidian_sync::obsidian_stop_scheduler,
-            obsidian_sync::obsidian_cancel_sync,
             // Reminders commands
             reminders::reminders_status,
             reminders::reminders_authorize,
@@ -1525,8 +1526,15 @@ async fn main() {
                 space_monitor::setup_space_listener(app.handle().clone());
 
                 // Forward native trackpad magnify (pinch) gestures to JS as Tauri events.
-                // WKWebView swallows magnifyWithEvent: and doesn't fire JS gesture events,
-                // so we use an NSEvent local monitor to catch them and emit to the frontend.
+                // WKWebView swallows magnifyWithEvent: and doesn't fire JS gesture events.
+                // We use an NSEvent local monitor to intercept magnify events before they
+                // reach the WKWebView. The handler returns nil to CONSUME the event,
+                // preventing WKWebView's built-in magnification from handling it (which
+                // would steal subsequent gesture events after the first pinch).
+                // Note: magnify events are directed at the window under the cursor, so
+                // the local monitor catches them even when the panel is nonactivating.
+                // A global monitor is NOT used — it would incorrectly trigger zoom when
+                // the user pinches in other apps.
                 {
                     use objc::{class, msg_send, sel, sel_impl, runtime::Object};
                     use tauri_nspanel::block::ConcreteBlock;
@@ -1538,20 +1546,21 @@ async fn main() {
 
                     let block = ConcreteBlock::new(move |event: *mut Object| -> *mut Object {
                         let magnification: f64 = unsafe { msg_send![event, magnification] };
+                        tracing::debug!("magnify event: {magnification}");
                         let _ = app_for_magnify.emit("native-magnify", magnification);
-                        event
+                        event // pass through — returning nil breaks event delivery entirely
                     });
                     let block = block.copy();
-
                     unsafe {
-                        let _monitor: *mut Object = msg_send![
+                        let _: *mut Object = msg_send![
                             class!(NSEvent),
                             addLocalMonitorForEventsMatchingMask: mask
                             handler: &*block
                         ];
                     }
-                    // Intentionally leak block + monitor — lives for app lifetime
                     std::mem::forget(block);
+
+                    info!("magnify event monitor installed");
                 }
             }
 
@@ -1677,7 +1686,6 @@ async fn main() {
                         map.insert("languages".into(), serde_json::json!(store.languages));
                         map.insert("use_pii_removal".into(), serde_json::json!(store.use_pii_removal));
                         map.insert("disable_vision".into(), serde_json::json!(store.disable_vision));
-                        map.insert("vad_sensitivity".into(), serde_json::json!(store.vad_sensitivity));
                         map.insert("enable_input_capture".into(), serde_json::json!(store.enable_input_capture));
                         map.insert("enable_accessibility".into(), serde_json::json!(store.enable_accessibility));
                         map.insert("auto_start_enabled".into(), serde_json::json!(store.auto_start_enabled));
@@ -1845,10 +1853,19 @@ async fn main() {
                 let startup_perms = permissions::do_permissions_check(false);
                 let screen_ok = startup_perms.screen_recording.permitted();
                 let mic_ok = startup_perms.microphone.permitted();
-                if !screen_ok || !mic_ok {
+
+                // Also check Arc automation if Arc is installed
+                let arc_installed = std::path::Path::new("/Applications/Arc.app").exists();
+                let arc_ok = if arc_installed {
+                    permissions::check_arc_automation_permission(app.handle().clone())
+                } else {
+                    true
+                };
+
+                if !screen_ok || !mic_ok || !arc_ok {
                     warn!(
-                        "Startup permission check failed — screen: {:?}, mic: {:?}. Showing recovery window.",
-                        startup_perms.screen_recording, startup_perms.microphone
+                        "Startup permission check failed — screen: {:?}, mic: {:?}, arc: {}. Showing recovery window.",
+                        startup_perms.screen_recording, startup_perms.microphone, arc_ok
                     );
                     let _ = ShowRewindWindow::PermissionRecovery.show(&app.handle());
                 }
@@ -1864,6 +1881,27 @@ async fn main() {
                 recording_state.is_starting.store(true, std::sync::atomic::Ordering::SeqCst);
                 let recording_state_inner = recording_state.handle.clone();
                 let is_starting_clone = recording_state.is_starting.clone();
+
+                // Create pipe output callback that emits Tauri events to the frontend
+                let app_for_pipe = app_handle.clone();
+                let on_pipe_output: Option<oryn_core::pipes::OnPipeOutputLine> = Some(
+                    std::sync::Arc::new(move |pipe_name: &str, exec_id: i64, line: &str| {
+                        let payload = if let Ok(parsed) = serde_json::from_str::<serde_json::Value>(line) {
+                            serde_json::json!({
+                                "pipeName": pipe_name,
+                                "executionId": exec_id,
+                                "event": parsed,
+                            })
+                        } else {
+                            serde_json::json!({
+                                "pipeName": pipe_name,
+                                "executionId": exec_id,
+                                "event": { "type": "raw_line", "text": line },
+                            })
+                        };
+                        let _ = app_for_pipe.emit("pipe_event", &payload);
+                    }),
+                );
 
                 // Spawn a dedicated thread for the server with its own runtime
                 // This prevents CPU contention between UI and recording workloads
@@ -1917,7 +1955,7 @@ async fn main() {
                             info!("Starting embedded oryn server on dedicated runtime...");
                             let config = store_clone.to_recording_config(data_dir_clone);
 
-                            match embedded_server::start_embedded_server(config).await {
+                            match embedded_server::start_embedded_server(config, on_pipe_output).await {
                                 Ok(handle) => {
                                     info!("Embedded oryn server started successfully on dedicated runtime");
                                     // Store handle in state so it can be stopped/restarted later
@@ -2045,20 +2083,6 @@ async fn main() {
                 if let Err(e) = initialize_global_shortcuts(&app_handle_clone).await {
                     warn!("Failed to initialize global shortcuts: {}", e);
                 }
-            });
-
-            // Auto-start obsidian sync scheduler if it was enabled
-            let app_handle_clone = app_handle.clone();
-            let obsidian_state = app_handle.state::<obsidian_sync::ObsidianSyncState>();
-            let obsidian_state_clone = obsidian_sync::ObsidianSyncState {
-                status: obsidian_state.status.clone(),
-                scheduler_handle: obsidian_state.scheduler_handle.clone(),
-                current_pid: obsidian_state.current_pid.clone(),
-            };
-            tauri::async_runtime::spawn(async move {
-                // Small delay to ensure everything is ready
-                tokio::time::sleep(tokio::time::Duration::from_secs(5)).await;
-                obsidian_sync::auto_start_scheduler(app_handle_clone, &obsidian_state_clone).await;
             });
 
             // Auto-start suggestions scheduler (always on)
