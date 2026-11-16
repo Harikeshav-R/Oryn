@@ -55,6 +55,9 @@ pub async fn start_embedded_server(
     if !config.analytics_id.is_empty() {
         std::env::set_var("ORYN_ANALYTICS_ID", &config.analytics_id);
     }
+
+    // Initialize server-side analytics (PostHog) so events like search_performed fire
+    analytics::init(config.analytics_enabled);
     
     // Chinese HuggingFace mirror
     if config.use_chinese_mirror {
@@ -112,9 +115,9 @@ pub async fn start_embedded_server(
     // Create meeting detector for smart transcription mode.
     // Shared between audio manager (checks state) and UI recorder (feeds events).
     let meeting_detector: Option<Arc<MeetingDetector>> =
-        if config.transcription_mode == TranscriptionMode::Smart {
+        if config.transcription_mode == TranscriptionMode::Batch {
             let detector = Arc::new(MeetingDetector::new());
-            info!("smart mode: meeting detector enabled — will defer Whisper during meetings");
+            info!("batch mode: meeting detector enabled — used for metadata only");
             Some(detector)
         } else {
             None

@@ -9,6 +9,7 @@ import { Loader2, RotateCcw, AlertCircle, X, Sparkles, Globe, Lock, ExternalLink
 import { SearchModal } from "@/components/rewind/search-modal";
 import { commands } from "@/lib/utils/tauri";
 import { listen, emit } from "@tauri-apps/api/event";
+import { showChatWithPrefill } from "@/lib/chat-utils";
 import { invoke } from "@tauri-apps/api/core";
 import { AudioTranscript } from "@/components/rewind/timeline/audio-transcript";
 import { SubtitleBar } from "@/components/rewind/timeline/subtitle-bar";
@@ -387,6 +388,10 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 		togglePlayPause,
 		cycleSpeed,
 		pause: pausePlayback,
+		activeDevices,
+		mutedDevices,
+		toggleDeviceMute,
+		seekTo: seekPlayback,
 	} = useAudioPlayback({
 		frames,
 		currentIndex,
@@ -867,23 +872,12 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 
 		const context = contextParts.join("\n\n");
 
-		// Open chat window first, then emit context
-		await commands.showWindow("Chat");
-		setTimeout(() => {
-			if (pipe) {
-				emit("chat-prefill", {
-					context,
-					prompt: pipe.prompt,
-					autoSend: true,
-				});
-			} else {
-				emit("chat-prefill", {
-					context,
-					prompt: `Based on my activity from ${startTime} to ${endTime}, `,
-					source: "timeline",
-				});
-			}
-		}, 200);
+		// Open chat window and deliver prefill reliably (handles fresh webview creation)
+		if (pipe) {
+			await showChatWithPrefill({ context, prompt: pipe.prompt, autoSend: true });
+		} else {
+			await showChatWithPrefill({ context, prompt: `Based on my activity from ${startTime} to ${endTime}, `, source: "timeline" });
+		}
 
 		posthog.capture("timeline_selection_to_chat", {
 			selection_duration_ms: selectionRange.end.getTime() - selectionRange.start.getTime(),
@@ -1015,7 +1009,7 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 
 			if (e.key === "ArrowLeft") {
 				e.preventDefault();
-				pausePlayback();
+				if (!isPlaying) pausePlayback();
 				if (isAlt) {
 					// Alt+ArrowLeft = prev app boundary
 					setCurrentIndex((prev) => {
@@ -1023,7 +1017,10 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 						let i = prev + 1;
 						while (i < frames.length) {
 							if (getFrameAppName(frames[i]) !== currentApp) {
-								if (frames[i]) setCurrentFrame(frames[i]);
+								if (frames[i]) {
+									setCurrentFrame(frames[i]);
+									if (isPlaying) seekPlayback(new Date(frames[i].timestamp).getTime());
+								}
 								return i;
 							}
 							i++;
@@ -1034,13 +1031,16 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 					// ArrowLeft = prev frame (older = higher index)
 					setCurrentIndex((prev) => {
 						const next = findNextDevice(prev, 1);
-						if (frames[next]) setCurrentFrame(frames[next]);
+						if (frames[next]) {
+							setCurrentFrame(frames[next]);
+							if (isPlaying) seekPlayback(new Date(frames[next].timestamp).getTime());
+						}
 						return next;
 					});
 				}
 			} else if (e.key === "ArrowRight") {
 				e.preventDefault();
-				pausePlayback();
+				if (!isPlaying) pausePlayback();
 				if (isAlt) {
 					// Alt+ArrowRight = next app boundary
 					setCurrentIndex((prev) => {
@@ -1048,7 +1048,10 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 						let i = prev - 1;
 						while (i >= 0) {
 							if (getFrameAppName(frames[i]) !== currentApp) {
-								if (frames[i]) setCurrentFrame(frames[i]);
+								if (frames[i]) {
+									setCurrentFrame(frames[i]);
+									if (isPlaying) seekPlayback(new Date(frames[i].timestamp).getTime());
+								}
 								return i;
 							}
 							i--;
@@ -1059,7 +1062,10 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 					// ArrowRight = next frame (newer = lower index)
 					setCurrentIndex((prev) => {
 						const next = findNextDevice(prev, -1);
-						if (frames[next]) setCurrentFrame(frames[next]);
+						if (frames[next]) {
+							setCurrentFrame(frames[next]);
+							if (isPlaying) seekPlayback(new Date(frames[next].timestamp).getTime());
+						}
 						return next;
 					});
 				}
@@ -1068,7 +1074,7 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 
 		window.addEventListener("keydown", handleArrowKeys);
 		return () => window.removeEventListener("keydown", handleArrowKeys);
-	}, [frames, setCurrentFrame, showSearchModal]);
+	}, [frames, setCurrentFrame, showSearchModal, isPlaying, seekPlayback, pausePlayback]);
 
 	useEffect(() => {
 		const getStartDateAndSet = async () => {
@@ -1717,6 +1723,9 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 						onTogglePlayPause={togglePlayPause}
 						onCycleSpeed={cycleSpeed}
 						isNavigating={isNavigating}
+						activeDevices={activeDevices}
+						mutedDevices={mutedDevices}
+						onToggleDeviceMute={toggleDeviceMute}
 					/>
 					{/* Top right buttons */}
 					<div className={`absolute ${embedded ? "top-2" : "top-[calc(env(safe-area-inset-top)+16px)]"} right-4 flex items-center gap-2`}>

@@ -48,7 +48,7 @@ export type AIPreset = {
 	  }
 	| {
 			provider: "custom";
-			apiKey?: string;
+			apiKey: string;
 	  }
 	| {
 			provider: "pi";
@@ -92,8 +92,8 @@ export type Settings = SettingsStore & {
 	adaptiveFps?: boolean;
 	enableInputCapture?: boolean;
 	enableAccessibility?: boolean;
-	/** Audio transcription scheduling: "realtime" (default) or "smart" (defer to idle) */
-	transcriptionMode?: "realtime" | "smart";
+	/** Audio transcription scheduling: "realtime" (default) or "batch" (longer chunks for quality) */
+	transcriptionMode?: "realtime" | "smart" | "batch";
 	/** User's name for speaker identification — input device audio will be labeled with this name */
 	userName?: string;
 	/** When true, screen capture continues but OCR text extraction is skipped (saves CPU) */
@@ -397,6 +397,31 @@ function createSettingsStore() {
 			}
 			(settings as any)._proCloudMigrationDone = true;
 			needsUpdate = true;
+		}
+
+		// Migration: Auto-detect hardware and adjust engine for weak machines (one-time only)
+		if (!(settings as any)._hardwareCapabilityMigrationDone) {
+			try {
+				const { commands: tauriCommands } = await import("../utils/tauri");
+				const hw = await tauriCommands.getHardwareCapability();
+				if (hw.isWeakForLargeModel) {
+					const currentEngine = settings.audioTranscriptionEngine;
+					if (settings.user?.cloud_subscribed) {
+						// Pro subscribers: prefer cloud on weak hardware
+						settings.audioTranscriptionEngine = "oryn-cloud";
+						needsUpdate = true;
+					} else if (currentEngine.includes("large")) {
+						// Non-pro on weak hardware with a large model: downgrade
+						settings.audioTranscriptionEngine = hw.recommendedEngine;
+						needsUpdate = true;
+					}
+				}
+				// Only mark done on success — if backend wasn't ready, retry next load
+				(settings as any)._hardwareCapabilityMigrationDone = true;
+				needsUpdate = true;
+			} catch {
+				// Backend not ready (e.g. during SSR) — skip, will retry next settings load
+			}
 		}
 
 		// Save migrations if needed

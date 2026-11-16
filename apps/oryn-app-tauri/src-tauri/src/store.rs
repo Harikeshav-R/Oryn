@@ -581,7 +581,7 @@ impl SettingsStore {
             audio_transcription_engine: audio_engine_str.parse()
                 .unwrap_or(AudioTranscriptionEngine::WhisperLargeV3Turbo),
             transcription_mode: match self.extra.get("transcriptionMode").and_then(|v| v.as_str()) {
-                Some("smart") => TranscriptionMode::Smart,
+                Some("smart") | Some("batch") => TranscriptionMode::Batch,
                 _ => TranscriptionMode::Realtime,
             },
             audio_devices: self.audio_devices.clone(),
@@ -762,6 +762,41 @@ impl CloudArchiveSettingsStore {
     pub fn save(&self, app: &AppHandle) -> Result<(), String> {
         let store = get_store(app, None).map_err(|e| e.to_string())?;
         store.set("cloud_archive", json!(self));
+        store.save().map_err(|e| e.to_string())
+    }
+}
+
+// ─── ICS Calendar Settings ───────────────────────────────────────────────────
+
+#[derive(Debug, Clone, Serialize, Deserialize, specta::Type)]
+pub struct IcsCalendarEntry {
+    pub name: String,
+    pub url: String,
+    pub enabled: bool,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct IcsCalendarSettingsStore {
+    pub entries: Vec<IcsCalendarEntry>,
+}
+
+impl IcsCalendarSettingsStore {
+    pub fn get(app: &AppHandle) -> Result<Option<Self>, String> {
+        let store = get_store(app, None).map_err(|e| e.to_string())?;
+        if store.is_empty() {
+            return Ok(None);
+        }
+        let settings =
+            serde_json::from_value(store.get("ics_calendars").unwrap_or(Value::Null));
+        match settings {
+            Ok(settings) => Ok(settings),
+            Err(_) => Ok(None),
+        }
+    }
+
+    pub fn save(&self, app: &AppHandle) -> Result<(), String> {
+        let store = get_store(app, None).map_err(|e| e.to_string())?;
+        store.set("ics_calendars", json!(self));
         store.save().map_err(|e| e.to_string())
     }
 }

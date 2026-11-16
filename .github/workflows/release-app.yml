@@ -786,6 +786,14 @@ jobs:
           security import ~/apple-certs/AppleWWDRCAG2.cer \
             -t cert -k "$BUILD_KC" 2>/dev/null || true
 
+          # Developer ID Certification Authority (original, for pre-2024 certs)
+          if [ ! -f ~/apple-certs/DeveloperIDCA.cer ]; then
+            curl -sL -o ~/apple-certs/DeveloperIDCA.cer \
+              "https://www.apple.com/certificateauthority/DeveloperIDCA.cer"
+          fi
+          security import ~/apple-certs/DeveloperIDCA.cer \
+            -t cert -k "$BUILD_KC" 2>/dev/null || true
+
           # Developer ID Certification Authority G2
           if [ ! -f ~/apple-certs/DeveloperIDG2CA.cer ]; then
             curl -sL -o ~/apple-certs/DeveloperIDG2CA.cer \
@@ -795,9 +803,11 @@ jobs:
             -t cert -k "$BUILD_KC" 2>/dev/null || true
 
           # Ensure login keychain + System Roots are in the search list
+          # Include SystemRootCertificates.keychain for the Apple Root CA trust anchor
           security list-keychains -d user -s "$BUILD_KC" \
             "$HOME/Library/Keychains/login.keychain-db" \
-            "/Library/Keychains/System.keychain"
+            "/Library/Keychains/System.keychain" \
+            "/System/Library/Keychains/SystemRootCertificates.keychain"
 
           # Verify signing identity is available
           echo "=== Keychain search list ==="
@@ -959,18 +969,38 @@ jobs:
           AWS_DEFAULT_REGION: auto
           R2_ENDPOINT: https://${{ secrets.CLOUDFLARE_ACCOUNT_ID }}.r2.cloudflarestorage.com
         run: |
-          # Upload helper with retry (R2 intermittently drops TLS on multipart uploads)
+          # Upload helper: tries aws s3 cp first, falls back to curl with
+          # presigned URL. The MacBook self-hosted runner has persistent TLS
+          # failures (SSLV3_ALERT_BAD_RECORD_MAC) with aws cli's Python SSL,
+          # but curl uses macOS SecureTransport which works reliably.
           upload_with_retry() {
             local src="$1" dst="$2"
-            for attempt in 1 2 3; do
+            local bucket_path="${dst#s3://}"
+            local r2_key="${bucket_path#*/}"
+            local bucket="${bucket_path%%/*}"
+
+            # Try aws cli first (2 attempts)
+            for attempt in 1 2; do
               if aws s3 cp "$src" "$dst" --endpoint-url "$R2_ENDPOINT" 2>&1; then
-                echo "  ✅ $(basename "$src")"
+                echo "  ✅ $(basename "$src") (aws)"
                 return 0
               fi
-              echo "  ⚠️ attempt $attempt failed for $(basename "$src"), retrying..."
+              echo "  ⚠️ aws attempt $attempt failed for $(basename "$src")"
               sleep 5
             done
-            echo "  ❌ failed to upload $(basename "$src") after 3 attempts"
+
+            # Fallback: presigned URL + curl (macOS SecureTransport TLS)
+            echo "  🔄 falling back to curl for $(basename "$src")..."
+            for attempt in 1 2 3; do
+              PRESIGNED=$(aws s3 presign "$dst" --endpoint-url "$R2_ENDPOINT" --expires-in 3600 2>/dev/null)
+              if [ -n "$PRESIGNED" ] && curl --retry 3 --retry-delay 5 -sf -T "$src" "$PRESIGNED" 2>&1; then
+                echo "  ✅ $(basename "$src") (curl)"
+                return 0
+              fi
+              echo "  ⚠️ curl attempt $attempt failed for $(basename "$src")"
+              sleep $((attempt * 10))
+            done
+            echo "  ❌ failed to upload $(basename "$src") after all attempts"
             return 1
           }
 
@@ -1127,15 +1157,25 @@ jobs:
         run: |
           upload_with_retry() {
             local src="$1" dst="$2"
-            for attempt in 1 2 3; do
+            for attempt in 1 2; do
               if aws s3 cp "$src" "$dst" --endpoint-url "$R2_ENDPOINT" 2>&1; then
-                echo "  ✅ $(basename "$src")"
+                echo "  ✅ $(basename "$src") (aws)"
                 return 0
               fi
-              echo "  ⚠️ attempt $attempt failed for $(basename "$src"), retrying..."
+              echo "  ⚠️ aws attempt $attempt failed for $(basename "$src")"
               sleep 5
             done
-            echo "  ❌ failed to upload $(basename "$src") after 3 attempts"
+            echo "  🔄 falling back to curl for $(basename "$src")..."
+            for attempt in 1 2 3; do
+              PRESIGNED=$(aws s3 presign "$dst" --endpoint-url "$R2_ENDPOINT" --expires-in 3600 2>/dev/null)
+              if [ -n "$PRESIGNED" ] && curl --retry 3 --retry-delay 5 -sf -T "$src" "$PRESIGNED" 2>&1; then
+                echo "  ✅ $(basename "$src") (curl)"
+                return 0
+              fi
+              echo "  ⚠️ curl attempt $attempt failed for $(basename "$src")"
+              sleep $((attempt * 10))
+            done
+            echo "  ❌ failed to upload $(basename "$src") after all attempts"
             return 1
           }
           VERSION=$(grep '^version = ' apps/oryn-app-tauri/src-tauri/Cargo.toml | sed 's/version = "\(.*\)"/\1/')
