@@ -19,7 +19,7 @@ oryn-vision = { path = "../oryn-vision" }
 oryn-audio = { path = "../oryn-audio" }
 oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync"] }
 oryn-db = { path = "../oryn-db" }
-oryn-accessibility = { path = "../oryn-accessibility", features = ["db"], optional = true }
+oryn-accessibility = { path = "../oryn-accessibility", features = ["db"] }
 oryn-apple-intelligence = { path = "../oryn-apple-intelligence", optional = true }
 
 
@@ -116,14 +116,12 @@ tokio-tungstenite = "0.24"
 criterion = { workspace = true }
 
 [features]
-default = ["ui-events"]
+default = []
 metal = ["oryn-audio/metal"]
 cuda = ["oryn-audio/cuda"]
 vulkan = ["oryn-audio/vulkan"]
 debug-console = ["console-subscriber"]
-adaptive-fps = ["oryn-vision/adaptive-fps"]
 pulseaudio = ["oryn-audio/pulseaudio"]
-ui-events = ["oryn-accessibility"]
 apple-intelligence = ["dep:oryn-apple-intelligence"]
 
 [[bin]]

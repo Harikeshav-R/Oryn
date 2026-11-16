@@ -12,6 +12,8 @@ use crate::hot_frame_cache::{HotFrame, HotFrameCache};
 use crate::paired_capture::{paired_capture, CaptureContext, PairedCaptureResult};
 use anyhow::Result;
 use chrono::Utc;
+use oryn_accessibility::tree::TreeWalkerConfig;
+use oryn_accessibility::ActivityFeed;
 use oryn_db::DatabaseManager;
 use oryn_vision::frame_comparison::{FrameComparer, FrameComparisonConfig};
 use oryn_vision::monitor::SafeMonitor;
@@ -22,11 +24,6 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::broadcast;
 use tracing::{debug, error, info, warn};
-
-#[cfg(feature = "ui-events")]
-use oryn_accessibility::tree::TreeWalkerConfig;
-#[cfg(feature = "ui-events")]
-use oryn_accessibility::ActivityFeed;
 
 /// Types of events that trigger a capture.
 #[derive(Debug, Clone, PartialEq)]
@@ -152,7 +149,6 @@ impl EventDrivenCapture {
     ///
     /// Call this in a loop at ~50ms intervals. Returns `Some(trigger)` when
     /// a state transition is detected that warrants a capture.
-    #[cfg(feature = "ui-events")]
     pub fn poll_activity(&mut self, feed: &ActivityFeed) -> Option<CaptureTrigger> {
         let idle_ms = feed.idle_ms();
         let is_typing = feed.is_typing();
@@ -202,7 +198,6 @@ pub fn trigger_channel() -> (TriggerSender, TriggerReceiver) {
 /// 2. ActivityFeed state transitions (typing pause, idle) via polling
 ///
 /// Each trigger results in a paired capture (screenshot + accessibility tree walk).
-#[cfg(feature = "ui-events")]
 #[allow(clippy::too_many_arguments)]
 pub async fn event_driven_capture_loop(
     db: Arc<DatabaseManager>,
@@ -217,6 +212,7 @@ pub async fn event_driven_capture_loop(
     stop_signal: Arc<AtomicBool>,
     vision_metrics: Arc<oryn_vision::PipelineMetrics>,
     hot_frame_cache: Option<Arc<HotFrameCache>>,
+    use_pii_removal: bool,
 ) -> Result<()> {
     info!(
         "event-driven capture started for monitor {} (device: {})",
@@ -252,25 +248,24 @@ pub async fn event_driven_capture_loop(
             &snapshot_writer,
             &tree_walker_config,
             &CaptureTrigger::Manual,
+            use_pii_removal,
         )
         .await
         {
-            Ok(result) => {
+            Ok(output) => {
                 state.mark_captured();
                 if let Some(ref mut comparer) = frame_comparer {
-                    if let Ok((img, _)) = capture_monitor_image(&monitor).await {
-                        let _ = comparer.compare(&img);
-                    }
+                    let _ = comparer.compare(&output.image);
                 }
                 vision_metrics.record_capture();
-                vision_metrics.record_db_write(Duration::from_millis(result.duration_ms as u64));
+                vision_metrics.record_db_write(Duration::from_millis(output.result.duration_ms as u64));
                 // Push to hot cache for zero-DB timeline reads
                 if let Some(ref cache) = hot_frame_cache {
-                    push_to_hot_cache(cache, &result, &device_name, &CaptureTrigger::Manual).await;
+                    push_to_hot_cache(cache, &output.result, &device_name, &CaptureTrigger::Manual).await;
                 }
                 info!(
                     "startup capture for monitor {}: frame_id={}, dur={}ms",
-                    monitor_id, result.frame_id, result.duration_ms
+                    monitor_id, output.result.frame_id, output.result.duration_ms
                 );
             }
             Err(e) => {
@@ -355,38 +350,38 @@ pub async fn event_driven_capture_loop(
                         &snapshot_writer,
                         &tree_walker_config,
                         &trigger,
+                        use_pii_removal,
                     ),
                 )
                 .await;
 
                 match capture_result {
-                    Ok(Ok(result)) => {
+                    Ok(Ok(output)) => {
                         state.mark_captured();
 
                         // Feed the captured frame to comparer so we don't
-                        // re-trigger on the same visual state
+                        // re-trigger on the same visual state (reuses capture
+                        // image — no extra screenshot needed)
                         if let Some(ref mut comparer) = frame_comparer {
-                            if let Ok((img, _)) = capture_monitor_image(&monitor).await {
-                                let _ = comparer.compare(&img);
-                            }
+                            let _ = comparer.compare(&output.image);
                         }
 
                         // Update vision metrics so health check reports "ok"
                         vision_metrics.record_capture();
                         vision_metrics
-                            .record_db_write(Duration::from_millis(result.duration_ms as u64));
+                            .record_db_write(Duration::from_millis(output.result.duration_ms as u64));
 
                         // Push to hot cache for zero-DB timeline reads
                         if let Some(ref cache) = hot_frame_cache {
-                            push_to_hot_cache(cache, &result, &device_name, &trigger).await;
+                            push_to_hot_cache(cache, &output.result, &device_name, &trigger).await;
                         }
 
                         debug!(
                             "event capture: trigger={}, frame_id={}, text_source={:?}, dur={}ms",
                             trigger.as_str(),
-                            result.frame_id,
-                            result.text_source,
-                            result.duration_ms
+                            output.result.frame_id,
+                            output.result.text_source,
+                            output.result.duration_ms
                         );
                     }
                     Ok(Err(e)) => {
@@ -425,7 +420,6 @@ pub async fn event_driven_capture_loop(
 }
 
 /// Push a capture result into the hot frame cache.
-#[cfg(feature = "ui-events")]
 async fn push_to_hot_cache(
     cache: &HotFrameCache,
     result: &PairedCaptureResult,
@@ -454,8 +448,15 @@ async fn push_to_hot_cache(
     cache.push_frame(hot).await;
 }
 
+/// Result of do_capture: paired capture result + the screenshot image for comparer reuse.
+struct CaptureOutput {
+    result: PairedCaptureResult,
+    /// The captured image — reused for frame comparer update to avoid taking
+    /// a redundant extra screenshot after each capture.
+    image: image::DynamicImage,
+}
+
 /// Perform a single event-driven capture.
-#[cfg(feature = "ui-events")]
 async fn do_capture(
     db: &DatabaseManager,
     monitor: &SafeMonitor,
@@ -464,7 +465,8 @@ async fn do_capture(
     snapshot_writer: &SnapshotWriter,
     tree_walker_config: &TreeWalkerConfig,
     trigger: &CaptureTrigger,
-) -> Result<PairedCaptureResult> {
+    use_pii_removal: bool,
+) -> Result<CaptureOutput> {
     let captured_at = Utc::now();
 
     // Take screenshot
@@ -503,9 +505,15 @@ async fn do_capture(
         browser_url: browser_url_owned.as_deref(),
         focused: true, // event-driven captures are always for the focused window
         capture_trigger: trigger.as_str(),
+        use_pii_removal,
     };
 
-    paired_capture(&ctx, tree_snapshot.as_ref()).await
+    let result = paired_capture(&ctx, tree_snapshot.as_ref()).await?;
+    // Extract image from Arc for comparer reuse. Arc::try_unwrap succeeds
+    // because paired_capture no longer retains a clone.
+    let image = Arc::try_unwrap(ctx.image)
+        .unwrap_or_else(|arc| (*arc).clone());
+    Ok(CaptureOutput { result, image })
 }
 
 #[cfg(test)]

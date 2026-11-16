@@ -399,6 +399,38 @@ export function useTeam() {
     [token, fetchConfigs]
   );
 
+  // send email invite (calls server API)
+  const sendInviteEmail = useCallback(
+    async (email: string) => {
+      if (!token || !state.inviteLink || !state.team)
+        throw new Error("no team");
+      let res: Response;
+      try {
+        res = await fetch(`${API}/invite`, {
+          method: "POST",
+          headers: headers(),
+          body: JSON.stringify({
+            email,
+            team_name: state.team.name,
+            invite_link: state.inviteLink,
+          }),
+        });
+      } catch {
+        throw new Error("network error — could not reach server");
+      }
+      if (!res.ok) {
+        let msg = "failed to send invite";
+        try {
+          const err = await res.json();
+          msg = err.error || msg;
+        } catch {}
+        throw new Error(msg);
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [token, state.inviteLink, state.team]
+  );
+
   // auto-fetch on mount + when token changes
   useEffect(() => {
     fetchTeam();
@@ -414,5 +446,6 @@ export function useTeam() {
     removeMember,
     pushConfig,
     deleteConfig,
+    sendInviteEmail,
   };
 }

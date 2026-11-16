@@ -12,13 +12,9 @@ edition = { workspace = true }
 
 [features]
 default = []
-# Adaptive FPS based on input activity (requires oryn-accessibility)
-# Only supported on macOS and Windows
-adaptive-fps = ["oryn-accessibility"]
 
 [dependencies]
-# Activity feed for adaptive FPS (optional, macOS/Windows only)
-oryn-accessibility = { path = "../oryn-accessibility", optional = true }
+oryn-accessibility = { path = "../oryn-accessibility" }
 serde_json = "1.0"
 chrono = { version = "0.4.31", features = ["serde"] }
 
