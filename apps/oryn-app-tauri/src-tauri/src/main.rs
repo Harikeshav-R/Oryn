@@ -991,11 +991,12 @@ async fn main() {
         .map(|enabled| !enabled)
         .unwrap_or(false);
 
+    let app_version = env!("CARGO_PKG_VERSION");
     let sentry_guard = if !telemetry_disabled {
         Some(sentry::init((
             "https://da4edafe2c8e5e8682505945695ecad7@o4505591122886656.ingest.us.sentry.io/4510761355116544",
             sentry::ClientOptions {
-                release: sentry::release_name!(),
+                release: Some(format!("oryn-app@{}", app_version).into()),
                 send_default_pii: false,
                 server_name: Some("oryn-app".into()),
                 before_send: Some(std::sync::Arc::new(|mut event| {
@@ -1167,9 +1168,10 @@ async fn main() {
                 // Window-specific shortcut commands (dynamic registration)
                 commands::register_window_shortcuts,
                 commands::unregister_window_shortcuts,
-                // Frame quick actions: copy frame image, copy deeplink
+                // Frame quick actions: copy frame image, copy deeplink, copy text
                 commands::copy_frame_to_clipboard,
                 commands::copy_deeplink_to_clipboard,
+                commands::copy_text_to_clipboard,
                 // Rollback commands
                 commands::rollback_to_version,
                 // Commands from tray.rs
@@ -1227,6 +1229,8 @@ async fn main() {
                 voice_training::train_voice,
                 // Suggestions
                 suggestions::get_cached_suggestions,
+                // Config commands
+                config::validate_data_dir,
             ])
             .typ::<SettingsStore>()
             .typ::<OnboardingStore>()
@@ -1377,6 +1381,7 @@ async fn main() {
             // Frame quick actions: copy frame image to clipboard
             commands::copy_frame_to_clipboard,
             commands::copy_deeplink_to_clipboard,
+            commands::copy_text_to_clipboard,
             // Overlay commands (Windows)
             commands::enable_overlay_click_through,
             commands::disable_overlay_click_through,
@@ -1441,7 +1446,9 @@ async fn main() {
             // Voice training
             voice_training::train_voice,
             // Suggestions
-            suggestions::get_cached_suggestions
+            suggestions::get_cached_suggestions,
+            // Config commands
+            config::validate_data_dir
         ])
         .setup(move |app| {
             //deep link register_all
@@ -1516,6 +1523,36 @@ async fn main() {
                 // This no longer causes feedback loops because we removed
                 // activateIgnoringOtherApps + activation policy toggling.
                 space_monitor::setup_space_listener(app.handle().clone());
+
+                // Forward native trackpad magnify (pinch) gestures to JS as Tauri events.
+                // WKWebView swallows magnifyWithEvent: and doesn't fire JS gesture events,
+                // so we use an NSEvent local monitor to catch them and emit to the frontend.
+                {
+                    use objc::{class, msg_send, sel, sel_impl, runtime::Object};
+                    use tauri_nspanel::block::ConcreteBlock;
+
+                    let app_for_magnify = app.handle().clone();
+
+                    // NSEventMaskMagnify = 1 << 30
+                    let mask: u64 = 1 << 30;
+
+                    let block = ConcreteBlock::new(move |event: *mut Object| -> *mut Object {
+                        let magnification: f64 = unsafe { msg_send![event, magnification] };
+                        let _ = app_for_magnify.emit("native-magnify", magnification);
+                        event
+                    });
+                    let block = block.copy();
+
+                    unsafe {
+                        let _monitor: *mut Object = msg_send![
+                            class!(NSEvent),
+                            addLocalMonitorForEventsMatchingMask: mask
+                            handler: &*block
+                        ];
+                    }
+                    // Intentionally leak block + monitor — lives for app lifetime
+                    std::mem::forget(block);
+                }
             }
 
             // Logging setup
@@ -1604,6 +1641,18 @@ async fn main() {
                 store::SettingsStore::default()
             });
             app.manage(store.clone());
+
+            // Resolve data directory from user setting (custom dir or ~/.oryn)
+            let (data_dir, data_dir_fell_back) = config::resolve_data_dir(&store.data_dir);
+            info!("Recording data directory: {}", data_dir.display());
+            if data_dir_fell_back {
+                let app_handle_fb = app_handle.clone();
+                tauri::async_runtime::spawn(async move {
+                    // Small delay so the frontend window is ready to receive events
+                    tokio::time::sleep(std::time::Duration::from_secs(3)).await;
+                    let _ = app_handle_fb.emit("data-dir-fallback", ());
+                });
+            }
 
             // Attach non-sensitive settings to all future Sentry events
             if !telemetry_disabled {
@@ -1809,7 +1858,7 @@ async fn main() {
             // Use a dedicated thread with its own tokio runtime to avoid competing with Tauri's UI runtime
             if !use_dev_mode {
                 let store_clone = store.clone();
-                let base_dir_clone = base_dir.clone();
+                let data_dir_clone = data_dir.clone();
                 let recording_state = app_handle.state::<RecordingState>();
                 // Mark as starting BEFORE spawning thread — prevents race with frontend spawn_oryn
                 recording_state.is_starting.store(true, std::sync::atomic::Ordering::SeqCst);
@@ -1866,7 +1915,7 @@ async fn main() {
                             }
 
                             info!("Starting embedded oryn server on dedicated runtime...");
-                            let config = store_clone.to_recording_config(base_dir_clone);
+                            let config = store_clone.to_recording_config(data_dir_clone);
 
                             match embedded_server::start_embedded_server(config).await {
                                 Ok(handle) => {

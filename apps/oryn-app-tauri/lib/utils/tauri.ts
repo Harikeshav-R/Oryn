@@ -337,6 +337,18 @@ async copyDeeplinkToClipboard(frameId: bigint) : Promise<Result<null, string>> {
 }
 },
 /**
+ * Copy arbitrary text to the system clipboard (native API, works in Tauri webview).
+ * Use this instead of navigator.clipboard.writeText() which fails after async operations.
+ */
+async copyTextToClipboard(text: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("copy_text_to_clipboard", { text }) };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Install a specific older version from R2. Downloads and installs via Tauri updater,
  * then restarts the app.
  */
@@ -832,6 +844,18 @@ async trainVoice(name: string, startTime: string, endTime: string) : Promise<Res
 async getCachedSuggestions() : Promise<Result<CachedSuggestions, string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_cached_suggestions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Tauri command: validate that a path is usable as a data directory.
+ * Called from the frontend before saving the setting.
+ */
+async validateDataDir(path: string) : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("validate_data_dir", { path }) };
 } catch (e) {
     if(e instanceof Error) throw e;
     else return { status: "error", error: e  as any };

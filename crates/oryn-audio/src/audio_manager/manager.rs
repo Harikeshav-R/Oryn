@@ -38,9 +38,10 @@ use crate::{
     transcription::{
         deepgram::streaming::stream_transcription_deepgram,
         handle_new_transcript,
-        stt::process_audio_input,
+        stt::{process_audio_input, SAMPLE_RATE},
         whisper::model::{create_whisper_context_parameters, download_whisper_model},
     },
+    utils::{audio::resample, ffmpeg::{get_new_file_path, write_audio_to_file}},
     vad::{silero::SileroVad, webrtc::WebRtcVad, VadEngine, VadEngineEnum},
     AudioInput, TranscriptionResult,
 };
@@ -81,6 +82,15 @@ pub struct AudioManager {
     /// Shared WhisperContext for re-transcription requests.
     /// Set after the model is loaded in start_audio_receiver_handler.
     whisper_context: Arc<RwLock<Option<Arc<WhisperContext>>>>,
+}
+
+/// Result of checking / restarting the two central handler tasks.
+#[derive(Debug, Default)]
+pub struct CentralHandlerRestartResult {
+    pub recording_restarted: bool,
+    pub transcription_restarted: bool,
+    pub recording_error: Option<String>,
+    pub transcription_error: Option<String>,
 }
 
 impl AudioManager {
@@ -175,6 +185,38 @@ impl AudioManager {
                 loop {
                     detector.refresh();
                     tokio::time::sleep(Duration::from_secs(10)).await;
+                }
+            });
+        }
+
+        // Spawn reconciliation sweep for orphaned audio chunks (smart mode only)
+        if self.idle_detector.is_some() || self.meeting_detector.is_some() {
+            let db = self.db.clone();
+            let whisper_ctx_ref = self.whisper_context.clone();
+            let options = self.options.clone();
+            let transcription_paused = self.transcription_paused.clone();
+            tokio::spawn(async move {
+                // Wait for Whisper model to load + initial recordings
+                tokio::time::sleep(Duration::from_secs(120)).await;
+                loop {
+                    if !transcription_paused.load(Ordering::Relaxed) {
+                        if let Some(ref ctx) = *whisper_ctx_ref.read().await {
+                            let opts = options.read().await;
+                            let engine = opts.transcription_engine.clone();
+                            let key = opts.deepgram_api_key.clone();
+                            let langs = opts.languages.clone();
+                            let vocab = opts.vocabulary.clone();
+                            drop(opts);
+                            let count = super::reconciliation::reconcile_untranscribed(
+                                &db, ctx, engine, key, langs, &vocab,
+                            )
+                            .await;
+                            if count > 0 {
+                                info!("reconciliation: transcribed {} orphaned chunks", count);
+                            }
+                        }
+                    }
+                    tokio::time::sleep(Duration::from_secs(300)).await;
                 }
             });
         }
@@ -388,6 +430,7 @@ impl AudioManager {
         let idle_detector = self.idle_detector.clone();
         let meeting_detector = self.meeting_detector.clone();
         let transcription_paused = self.transcription_paused.clone();
+        let db = self.db.clone();
 
         let quantized_path = self.stt_model_path.clone();
         info!("loading whisper model with GPU acceleration...");
@@ -427,6 +470,42 @@ impl AudioManager {
                     };
                     meeting.on_audio_activity(&audio.device.device_type, rms > 0.05);
                 }
+
+                // ALWAYS persist audio to disk immediately, before any deferral.
+                // This ensures audio survives app restarts and can be retranscribed later.
+                let persisted_file_path = if let Some(ref out) = output_path {
+                    let resampled = if audio.sample_rate != SAMPLE_RATE {
+                        match resample(audio.data.as_ref(), audio.sample_rate, SAMPLE_RATE) {
+                            Ok(r) => r,
+                            Err(e) => {
+                                error!("failed to resample for early persist: {:?}", e);
+                                audio.data.as_ref().to_vec()
+                            }
+                        }
+                    } else {
+                        audio.data.as_ref().to_vec()
+                    };
+                    let path = get_new_file_path(&audio.device.to_string(), out);
+                    if let Err(e) = write_audio_to_file(
+                        &resampled,
+                        SAMPLE_RATE,
+                        &PathBuf::from(&path),
+                        false,
+                    ) {
+                        error!("failed to persist audio before deferral: {:?}", e);
+                        None
+                    } else {
+                        debug!("audio persisted to disk: {}", path);
+                        // Insert into DB immediately so retranscribe can find this audio
+                        // even if transcription is deferred. No transcription yet — just the chunk.
+                        if let Err(e) = db.insert_audio_chunk(&path, None).await {
+                            error!("failed to insert audio chunk into db: {:?}", e);
+                        }
+                        Some(path)
+                    }
+                } else {
+                    None
+                };
 
                 // Smart mode: defer Whisper during meetings, then check CPU idle
                 let mut deferred = false;
@@ -507,6 +586,7 @@ impl AudioManager {
                     &mut whisper_state,
                     metrics.clone(),
                     &vocabulary,
+                    persisted_file_path.clone(),
                 )
                 .await
                 {
@@ -622,6 +702,84 @@ impl AudioManager {
         stale_devices
     }
 
+    /// Check whether the two central handler tasks (audio-receiver and
+    /// transcription-receiver) are still alive. If either has finished
+    /// (crashed / panicked), restart it using the existing `start_*` helpers.
+    ///
+    /// The crossbeam channels are `Arc`-wrapped and survive handler restarts,
+    /// so per-device recording tasks keep sending without interruption.
+    pub async fn check_and_restart_central_handlers(&self) -> CentralHandlerRestartResult {
+        let mut result = CentralHandlerRestartResult::default();
+
+        // --- fast path: read-lock to check liveness ---
+        let recording_dead = {
+            let guard = self.recording_receiver_handle.read().await;
+            match guard.as_ref() {
+                Some(h) => h.is_finished(),
+                None => true,
+            }
+        };
+        let transcription_dead = {
+            let guard = self.transcription_receiver_handle.read().await;
+            match guard.as_ref() {
+                Some(h) => h.is_finished(),
+                None => true,
+            }
+        };
+
+        if !recording_dead && !transcription_dead {
+            return result; // both alive, nothing to do
+        }
+
+        // --- slow path: write-lock and restart dead handlers ---
+        if recording_dead {
+            let mut guard = self.recording_receiver_handle.write().await;
+            // double-check under write lock (another task may have restarted it)
+            let still_dead = match guard.as_ref() {
+                Some(h) => h.is_finished(),
+                None => true,
+            };
+            if still_dead {
+                warn!("central audio-receiver handler is dead, restarting");
+                match self.start_audio_receiver_handler().await {
+                    Ok(handle) => {
+                        *guard = Some(handle);
+                        result.recording_restarted = true;
+                        info!("central audio-receiver handler restarted successfully");
+                    }
+                    Err(e) => {
+                        error!("failed to restart audio-receiver handler: {}", e);
+                        result.recording_error = Some(e.to_string());
+                    }
+                }
+            }
+        }
+
+        if transcription_dead {
+            let mut guard = self.transcription_receiver_handle.write().await;
+            let still_dead = match guard.as_ref() {
+                Some(h) => h.is_finished(),
+                None => true,
+            };
+            if still_dead {
+                warn!("central transcription-receiver handler is dead, restarting");
+                match self.start_transcription_receiver_handler().await {
+                    Ok(handle) => {
+                        *guard = Some(handle);
+                        result.transcription_restarted = true;
+                        info!("central transcription-receiver handler restarted successfully");
+                    }
+                    Err(e) => {
+                        error!("failed to restart transcription-receiver handler: {}", e);
+                        result.transcription_error = Some(e.to_string());
+                    }
+                }
+            }
+        }
+
+        result
+    }
+
     /// Clean up a stale device that had its recording handle crash/timeout
     /// This prepares the device for restart by the device monitor
     pub async fn cleanup_stale_device(&self, device_name: &str) -> anyhow::Result<()> {
@@ -665,5 +823,19 @@ impl Drop for AudioManager {
                 h.value().lock().await.abort();
             }
         });
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_central_handler_restart_result_defaults() {
+        let result = CentralHandlerRestartResult::default();
+        assert!(!result.recording_restarted);
+        assert!(!result.transcription_restarted);
+        assert!(result.recording_error.is_none());
+        assert!(result.transcription_error.is_none());
     }
 }

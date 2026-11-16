@@ -57,6 +57,7 @@ export default function PermissionRecoveryPage() {
   const [permissions, setPermissions] = useState<Record<string, string> | null>(null);
   const [arcInstalled, setArcInstalled] = useState(false);
   const [arcAutomationOk, setArcAutomationOk] = useState(false);
+  const [arcChecked, setArcChecked] = useState(false);
 
   const { isMac: isMacOS } = usePlatform();
 
@@ -72,6 +73,7 @@ export default function PermissionRecoveryPage() {
         const granted = await commands.checkArcAutomationPermission().catch(() => false);
         setArcAutomationOk(granted);
       }
+      setArcChecked(true);
 
       return perms;
     } catch (error) {
@@ -102,8 +104,12 @@ export default function PermissionRecoveryPage() {
     const screenOk = permissions.screenRecording === "granted" || permissions.screenRecording === "notNeeded";
     const micOk = permissions.microphone === "granted" || permissions.microphone === "notNeeded";
 
-    // Close window and restart oryn if all critical permissions are granted
-    if (screenOk && micOk) {
+    // Wait for Arc check to complete before deciding
+    if (!arcChecked) return;
+
+    // Close window and restart oryn if all permissions are granted (including Arc)
+    const arcOk = !arcInstalled || arcAutomationOk;
+    if (screenOk && micOk && arcOk) {
       restartTriggeredRef.current = true;
 
       // Wait a moment to show success state, then restart oryn
@@ -128,7 +134,7 @@ export default function PermissionRecoveryPage() {
         }
       }, 1500);
     }
-  }, [permissions]);
+  }, [permissions, arcChecked, arcInstalled, arcAutomationOk]);
 
   // Open system settings for a permission
   const openSettings = async (permission: OSPermission) => {
@@ -160,6 +166,8 @@ export default function PermissionRecoveryPage() {
     : permissions === null ? "checking" : "denied";
 
   const allCriticalOk = screenStatus === "granted" && micStatus === "granted";
+  const arcNeedsFix = isMacOS && arcInstalled && !arcAutomationOk;
+  const allOk = allCriticalOk && !arcNeedsFix && arcChecked;
 
   return (
     <div className="flex flex-col w-full h-screen overflow-hidden bg-background">
@@ -181,7 +189,7 @@ export default function PermissionRecoveryPage() {
       {/* Main content */}
       <div className="flex-1 flex flex-col items-center justify-center p-6 space-y-6">
         <AnimatePresence mode="wait">
-          {allCriticalOk ? (
+          {allOk ? (
             <motion.div
               key="success"
               initial={{ opacity: 0, scale: 0.95 }}
@@ -208,9 +216,11 @@ export default function PermissionRecoveryPage() {
               className="w-full max-w-md space-y-6"
             >
               <div className="text-center space-y-2">
-                <h2 className="font-mono text-lg">recording paused</h2>
+                <h2 className="font-mono text-lg">{allCriticalOk ? "permissions" : "recording paused"}</h2>
                 <p className="font-mono text-xs text-muted-foreground">
-                  some permissions were revoked. this can happen after macos updates.
+                  {allCriticalOk
+                    ? "some optional permissions need attention."
+                    : "some permissions were revoked. this can happen after macos updates."}
                 </p>
               </div>
 
