@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.0.517"
+version = "2.0.525"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -114,6 +114,7 @@ oryn-accessibility = { path = "../../../crates/oryn-accessibility" }
 oryn-audio = { path = "../../../crates/oryn-audio" }
 oryn-db = { path = "../../../crates/oryn-db" }
 oryn-integrations = { path = "../../../crates/oryn-integrations" }
+oryn-events = { path = "../../../crates/oryn-events" }
 image = "0.25.5"
 
 [target."cfg(not(any(target_os = \"android\", target_os = \"ios\")))".dependencies]

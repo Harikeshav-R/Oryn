@@ -22,7 +22,11 @@ import {
   Gift,
   HelpCircle,
   UserPlus,
+  Monitor,
+  Mic,
+  Volume2,
 } from "lucide-react";
+import { useOverlayData } from "@/app/shortcut-reminder/use-overlay-data";
 import { cn } from "@/lib/utils";
 import { AccountSection } from "@/components/settings/account-section";
 import ShortcutSection from "@/components/settings/shortcut-section";
@@ -82,6 +86,49 @@ function SettingsPageContent() {
   const { settings } = useSettings();
   const posthog = usePostHog();
   const showCloudSync = useMemo(() => posthog?.isFeatureEnabled("cloud-sync") ?? false, [posthog]);
+  const overlayData = useOverlayData();
+
+  // Fetch actual recording devices from health endpoint (same source as tray menu)
+  interface RecordingDevice { name: string; kind: "monitor" | "input" | "output"; active: boolean }
+  const [recordingDevices, setRecordingDevices] = useState<RecordingDevice[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    const fetchDevices = () => {
+      fetch("http://localhost:3030/health")
+        .then((r) => r.ok ? r.json() : null)
+        .then((health: { monitors?: string[]; device_status_details?: string } | null) => {
+          if (cancelled || !health) return;
+          const devices: RecordingDevice[] = [];
+          // Parse monitors
+          if (health.monitors) {
+            for (const name of health.monitors) {
+              devices.push({ name, kind: "monitor", active: true });
+            }
+          }
+          // Parse audio devices from device_status_details
+          // Format: "DeviceName (input): active (last activity: 2s ago), DeviceName (output): inactive"
+          if (health.device_status_details) {
+            for (const part of health.device_status_details.split(", ")) {
+              const match = part.split(": ");
+              if (match.length < 2) continue;
+              const nameAndType = match[0];
+              const active = match[1].startsWith("active");
+              const kind = nameAndType.includes("(input)") ? "input" as const
+                : nameAndType.includes("(output)") ? "output" as const
+                : "input" as const;
+              const name = nameAndType.replace(/\s*\((input|output)\)\s*/gi, "").trim();
+              devices.push({ name, kind, active });
+            }
+          }
+          setRecordingDevices(devices);
+        })
+        .catch(() => {});
+    };
+    fetchDevices();
+    const interval = setInterval(fetchDevices, 10000);
+    return () => { cancelled = true; clearInterval(interval); };
+  }, []);
 
   // Settings modal state
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
@@ -202,8 +249,34 @@ function SettingsPageContent() {
         <div className="flex h-[calc(100vh-2rem)] min-h-0">
           {/* Sidebar */}
           <div className="w-56 border-r bg-background flex flex-col min-h-0 rounded-tl-lg">
-            <div className="px-4 py-3 border-b">
-              <h1 className="text-lg font-bold text-foreground">Oryn</h1>
+            <div className="px-4 py-3 border-b flex items-center justify-between">
+              <h1 className="text-lg font-bold text-foreground">oryn</h1>
+              <div className="flex items-center gap-2">
+                {(() => {
+                  const monitors = recordingDevices.filter((d) => d.kind === "monitor");
+                  const inputs = recordingDevices.filter((d) => d.kind === "input");
+                  const outputs = recordingDevices.filter((d) => d.kind === "output");
+                  const screenOpacity = overlayData.screenActive ? 0.5 + Math.min(overlayData.captureFps / 2, 0.5) : 0.2;
+                  const audioOpacity = overlayData.audioActive ? 0.5 + Math.min(overlayData.speechRatio, 0.5) : 0.2;
+
+                  const groups: { key: string; icon: typeof Monitor; count: number; title: string; opacity: number }[] = [];
+                  if (monitors.length > 0) groups.push({ key: "monitor", icon: Monitor, count: monitors.length, title: monitors.map((d) => d.name).join(", "), opacity: screenOpacity });
+                  if (inputs.length > 0) groups.push({ key: "mic", icon: Mic, count: inputs.length, title: inputs.map((d) => d.name).join(", "), opacity: audioOpacity });
+                  if (outputs.length > 0) groups.push({ key: "output", icon: Volume2, count: outputs.length, title: outputs.map((d) => d.name).join(", "), opacity: audioOpacity });
+
+                  return groups.map(({ key, icon: Icon, count, title, opacity }) => (
+                    <span key={key} className="flex items-center gap-0.5" title={title}>
+                      <Icon
+                        className="h-3.5 w-3.5 text-foreground transition-opacity duration-500"
+                        style={{ opacity }}
+                      />
+                      {count > 1 && (
+                        <span className="text-[9px] text-foreground/50 font-medium leading-none">{count}</span>
+                      )}
+                    </span>
+                  ));
+                })()}
+              </div>
             </div>
 
             {/* Navigation */}
@@ -340,9 +413,9 @@ function SettingsPageContent() {
 
             {/* Settings modal overlay */}
             {settingsModalOpen && (
-              <div className="absolute inset-0 z-50 flex items-center justify-center bg-black/50">
+              <div className="absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
                 <div
-                  className="bg-background border border-border flex w-[800px] max-w-[calc(100%-2rem)] max-h-[calc(100%-2rem)] overflow-hidden"
+                  className="bg-background border border-border flex w-[960px] max-w-[calc(100%-2rem)] h-[calc(100%-2rem)] overflow-hidden"
                   onClick={(e) => e.stopPropagation()}
                 >
                   {/* Modal sidebar */}
@@ -421,16 +494,10 @@ function SettingsPageContent() {
                   {/* Modal content */}
                   <div className="flex-1 flex flex-col min-w-0">
                     {/* Modal header */}
-                    <div className="flex items-center justify-between px-6 py-3 border-b border-border flex-shrink-0">
+                    <div className="flex items-center px-6 py-3 border-b border-border flex-shrink-0">
                       <h2 className="text-sm font-medium text-foreground">
                         {settingsModalSections.find(s => s.id === modalSection)?.label}
                       </h2>
-                      <button
-                        onClick={closeModal}
-                        className="p-1 text-muted-foreground hover:text-foreground transition-colors duration-150"
-                      >
-                        <X className="h-4 w-4" />
-                      </button>
                     </div>
 
                     {/* Modal body */}
@@ -468,7 +535,7 @@ function ReferralSection() {
           refer and earn rewards
         </h2>
         <p className="text-sm text-muted-foreground mt-1">
-          give a month of oryn and get <span className="font-semibold text-foreground">1 free month</span> for each person you refer.
+          give <span className="font-semibold text-foreground">10% off</span> oryn and get <span className="font-semibold text-foreground">1 free month</span> for each person you refer.
         </p>
       </div>
 
@@ -477,7 +544,7 @@ function ReferralSection() {
           <h3 className="text-sm font-medium text-foreground mb-2">how it works</h3>
           <div className="space-y-1.5 text-sm text-muted-foreground">
             <p>1. share your invite link</p>
-            <p>2. they sign up and get a <span className="font-semibold text-foreground">free month</span> of oryn</p>
+            <p>2. they sign up and get <span className="font-semibold text-foreground">10% off</span> oryn</p>
             <p>3. you get a <span className="font-semibold text-foreground">free month</span> when they start using it</p>
           </div>
         </div>

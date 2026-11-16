@@ -2,35 +2,23 @@
 
 use anyhow::Result;
 use dashmap::DashMap;
-use oryn_core::Language;
 use oryn_db::DatabaseManager;
 use oryn_vision::monitor::{get_monitor_by_id, list_monitors};
-use oryn_vision::{OcrEngine, PipelineMetrics};
+use oryn_vision::PipelineMetrics;
+use std::sync::atomic::AtomicBool;
 use std::sync::Arc;
-use std::time::Duration;
 use tokio::runtime::Handle;
 use tokio::sync::RwLock;
 use tokio::task::JoinHandle;
 use tracing::{debug, error, info, warn};
 
-use crate::core::record_video;
-
 /// Configuration for VisionManager
 #[derive(Clone)]
 pub struct VisionManagerConfig {
     pub output_path: String,
-    pub fps: f64,
-    pub video_chunk_duration: Duration,
-    pub ocr_engine: Arc<OcrEngine>,
-    pub use_pii_removal: bool,
     pub ignored_windows: Vec<String>,
     pub included_windows: Vec<String>,
-    pub ignored_urls: Vec<String>,
-    pub languages: Vec<Language>,
-    pub activity_feed: oryn_vision::ActivityFeedOption,
-    pub video_quality: String,
     pub vision_metrics: Arc<PipelineMetrics>,
-    pub disable_ocr: bool,
 }
 
 /// Status of the VisionManager
@@ -133,7 +121,6 @@ impl VisionManager {
     }
 
     /// Start recording on a specific monitor
-    #[allow(clippy::clone_on_copy)] // ActivityFeedOption is not Copy when adaptive-fps feature is enabled
     pub async fn start_monitor(&self, monitor_id: u32) -> Result<()> {
         // Check if already recording
         if self.recording_tasks.contains_key(&monitor_id) {
@@ -153,85 +140,107 @@ impl VisionManager {
             monitor.height()
         );
 
-        // Clone config values for the spawned task
-        let db = self.db.clone();
-        let output_path = Arc::new(self.config.output_path.clone());
-        let fps = self.config.fps;
-        let video_chunk_duration = self.config.video_chunk_duration;
-        let ocr_engine = self.config.ocr_engine.clone();
-        let use_pii_removal = self.config.use_pii_removal;
-        let ignored_windows = self.config.ignored_windows.clone();
-        let included_windows = self.config.included_windows.clone();
-        let ignored_urls = self.config.ignored_urls.clone();
-        let languages = self.config.languages.clone();
-        let activity_feed = self.config.activity_feed.clone();
-        let video_quality = self.config.video_quality.clone();
-        let vision_metrics = self.config.vision_metrics.clone();
-        let disable_ocr = self.config.disable_ocr;
-
-        // Spawn the recording task using the existing record_video function
-        let handle = self.vision_handle.spawn(async move {
-            let mut consecutive_restarts: u32 = 0;
-            loop {
-                match record_video(
-                    db.clone(),
-                    output_path.clone(),
-                    fps,
-                    ocr_engine.clone(),
-                    monitor_id,
-                    use_pii_removal,
-                    &ignored_windows,
-                    &included_windows,
-                    &ignored_urls,
-                    video_chunk_duration,
-                    languages.clone(),
-                    activity_feed.clone(),
-                    video_quality.clone(),
-                    vision_metrics.clone(),
-                    disable_ocr,
-                )
-                .await
-                {
-                    Ok(_) => {
-                        info!("Monitor {} recording completed normally", monitor_id);
-                        break;
-                    }
-                    Err(e) => {
-                        consecutive_restarts += 1;
-
-                        // Before restarting, verify the monitor still exists
-                        let monitor_exists = get_monitor_by_id(monitor_id).await.is_some();
-
-                        if !monitor_exists {
-                            warn!(
-                                "Monitor {} no longer exists after error: {:?}. \
-                                 Stopping task — MonitorWatcher will restart if it reappears.",
-                                monitor_id, e
-                            );
-                            break;
-                        }
-
-                        // Exponential backoff: 1s, 2s, 4s, 8s, 16s, capped at 30s
-                        let backoff =
-                            Duration::from_secs((1u64 << consecutive_restarts.min(4)).min(30));
-                        error!(
-                            "Monitor {} recording error (restart #{}): {:?}, retrying in {:?}",
-                            monitor_id, consecutive_restarts, e, backoff
-                        );
-                        tokio::time::sleep(backoff).await;
-
-                        // Reset restart counter after successful long run (>5 min)
-                        // This is handled implicitly: if record_video runs for a while
-                        // and then fails, the backoff is appropriate. If it fails immediately
-                        // (capture broken), backoff grows quickly to stop hammering.
-                    }
-                }
-            }
-        });
+        let handle = self.start_event_driven_monitor(monitor_id, monitor).await?;
 
         self.recording_tasks.insert(monitor_id, handle);
 
         Ok(())
+    }
+
+    /// Start event-driven capture for a specific monitor.
+    #[cfg(feature = "ui-events")]
+    async fn start_event_driven_monitor(
+        &self,
+        monitor_id: u32,
+        monitor: oryn_vision::monitor::SafeMonitor,
+    ) -> Result<JoinHandle<()>> {
+        use crate::event_driven_capture::{
+            event_driven_capture_loop, trigger_channel, EventDrivenCaptureConfig,
+        };
+        use oryn_accessibility::tree::TreeWalkerConfig;
+        use oryn_accessibility::ActivityFeed;
+        use oryn_vision::snapshot_writer::SnapshotWriter;
+
+        let db = self.db.clone();
+        let output_path = self.config.output_path.clone();
+        let device_name = format!("monitor_{}", monitor_id);
+
+        // Create snapshot writer for this monitor's data directory
+        let snapshot_writer = Arc::new(SnapshotWriter::new(
+            format!("{}/data", output_path),
+            80, // JPEG quality
+        ));
+
+        // Create activity feed for this monitor
+        let activity_feed = ActivityFeed::new();
+
+        // Tree walker config with defaults
+        let tree_walker_config = TreeWalkerConfig::default();
+
+        // Event-driven capture config
+        let capture_config = EventDrivenCaptureConfig::default();
+
+        // Create trigger channel for external events
+        // Keep sender alive in the spawned task so the channel doesn't disconnect
+        let (trigger_tx, trigger_rx) = trigger_channel();
+
+        // Stop signal
+        let stop_signal = Arc::new(AtomicBool::new(false));
+
+        let monitor = Arc::new(monitor);
+        let vision_metrics = self.config.vision_metrics.clone();
+
+        info!(
+            "Starting event-driven capture for monitor {} (device: {})",
+            monitor_id, device_name
+        );
+
+        let handle = self.vision_handle.spawn(async move {
+            // Keep trigger_tx alive so the channel doesn't disconnect
+            let _trigger_tx = trigger_tx;
+
+            // Event-driven capture loop runs once. If it fails,
+            // the task exits and MonitorWatcher will restart it.
+            if let Err(e) = event_driven_capture_loop(
+                db,
+                monitor,
+                monitor_id,
+                device_name,
+                snapshot_writer,
+                activity_feed,
+                tree_walker_config,
+                capture_config,
+                trigger_rx,
+                stop_signal,
+                vision_metrics,
+            )
+            .await
+            {
+                error!(
+                    "Event-driven capture failed for monitor {}: {:?}",
+                    monitor_id, e
+                );
+            }
+            info!(
+                "Event-driven capture for monitor {} exited",
+                monitor_id
+            );
+        });
+
+        Ok(handle)
+    }
+
+    /// Fallback for when ui-events feature is disabled.
+    #[cfg(not(feature = "ui-events"))]
+    async fn start_event_driven_monitor(
+        &self,
+        monitor_id: u32,
+        _monitor: oryn_vision::monitor::SafeMonitor,
+    ) -> Result<JoinHandle<()>> {
+        anyhow::bail!(
+            "Event-driven capture requires the 'ui-events' feature (monitor {})",
+            monitor_id
+        )
     }
 
     /// Stop recording on a specific monitor
