@@ -57,20 +57,20 @@ static RECORDING_INFO: Lazy<RwLock<RecordingInfo>> = Lazy::new(|| {
 });
 
 pub fn get_recording_status() -> RecordingStatus {
-    RECORDING_INFO.read().unwrap().status
+    RECORDING_INFO.read().unwrap_or_else(|e| e.into_inner()).status
 }
 
 pub fn get_recording_info() -> RecordingInfo {
-    RECORDING_INFO.read().unwrap().clone()
+    RECORDING_INFO.read().unwrap_or_else(|e| e.into_inner()).clone()
 }
 
 #[allow(dead_code)]
 fn set_recording_status(status: RecordingStatus) {
-    RECORDING_INFO.write().unwrap().status = status;
+    RECORDING_INFO.write().unwrap_or_else(|e| e.into_inner()).status = status;
 }
 
 fn set_recording_info(status: RecordingStatus, devices: Vec<DeviceInfo>) {
-    let mut info = RECORDING_INFO.write().unwrap();
+    let mut info = RECORDING_INFO.write().unwrap_or_else(|e| e.into_inner());
     info.status = status;
     info.devices = devices;
 }
@@ -332,7 +332,14 @@ async fn check_health(client: &reqwest::Client) -> Result<HealthCheckResponse> {
             .await
             .map_err(|e| anyhow::anyhow!("failed to parse sidecar response: {}", e)),
         Ok(response) => {
-            anyhow::bail!("health check failed with status: {}", response.status())
+            // Server returned non-2xx (e.g. 503 for "degraded") — still try to
+            // parse the JSON body so we can distinguish "degraded but running"
+            // from "server is down". Without this, a high frame-drop rate causes
+            // the tray to show "stopped" even though the server IS recording.
+            match response.json::<HealthCheckResponse>().await {
+                Ok(health) => Ok(health),
+                Err(e) => anyhow::bail!("health check non-2xx with unparseable body: {}", e),
+            }
         }
         Err(e) if e.is_timeout() => {
             anyhow::bail!("health check timeout, sidecar may not be running")

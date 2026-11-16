@@ -18,8 +18,8 @@ use image::{DynamicImage, ImageBuffer, Rgba};
 use oryn_vision::capture_screenshot_by_window::CapturedWindow;
 use oryn_vision::core::RawCaptureResult;
 use oryn_vision::ocr_cache::WindowOcrCache;
-use std::sync::Arc;
 use oryn_vision::{process_ocr_task, OcrEngine};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 use tokio::sync::Mutex;
 
