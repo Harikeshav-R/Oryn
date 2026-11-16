@@ -343,23 +343,30 @@ fn find_pi_executable() -> Option<String> {
     None
 }
 
-/// Ensure the oryn-search skill exists in the project's .pi/skills directory
+/// Ensure the oryn skills exist in the project's .pi/skills directory
 fn ensure_oryn_skill(project_dir: &str) -> Result<(), String> {
-    let skill_dir = std::path::Path::new(project_dir)
-        .join(".pi")
-        .join("skills")
-        .join("oryn-search");
-    let skill_path = skill_dir.join("SKILL.md");
+    let skills: &[(&str, &str)] = &[
+        ("oryn-search", include_str!("../assets/skills/oryn-search/SKILL.md")),
+        ("oryn-pipe-creator", include_str!("../assets/skills/oryn-pipe-creator/SKILL.md")),
+    ];
 
-    // Always overwrite to keep skill up-to-date with app version
-    std::fs::create_dir_all(&skill_dir)
-        .map_err(|e| format!("Failed to create skill dir: {}", e))?;
+    for (name, content) in skills {
+        let skill_dir = std::path::Path::new(project_dir)
+            .join(".pi")
+            .join("skills")
+            .join(name);
+        let skill_path = skill_dir.join("SKILL.md");
 
-    let skill_content = include_str!("../assets/skills/oryn-search/SKILL.md");
-    std::fs::write(&skill_path, skill_content)
-        .map_err(|e| format!("Failed to write oryn-search skill: {}", e))?;
+        // Always overwrite to keep skill up-to-date with app version
+        std::fs::create_dir_all(&skill_dir)
+            .map_err(|e| format!("Failed to create skill dir for {}: {}", name, e))?;
 
-    debug!("Oryn search skill installed at {:?}", skill_path);
+        std::fs::write(&skill_path, content)
+            .map_err(|e| format!("Failed to write {} skill: {}", name, e))?;
+
+        debug!("Oryn {} skill installed at {:?}", name, skill_path);
+    }
+
     Ok(())
 }
 
@@ -412,10 +419,14 @@ fn ensure_pi_config(user_token: Option<&str>, provider_config: Option<&PiProvide
     };
 
     // Always add oryn cloud provider
+    // Use actual token value in apiKey (not env var name) — Pi v0.51.1+ may not
+    // resolve env var names reliably, causing tier=anonymous on the gateway.
+    // Falls back to env var name for backwards compatibility when token is absent.
+    let api_key_value = user_token.unwrap_or("ORYN_API_KEY");
     let oryn_provider = json!({
         "baseUrl": ORYN_API_URL,
         "api": "openai-completions",
-        "apiKey": "ORYN_API_KEY",
+        "apiKey": api_key_value,
         "authHeader": true,
         "models": oryn_cloud_models()
     });
@@ -595,6 +606,77 @@ const PI_IDLE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5 * 
 /// How often the watchdog checks for idle / dead Pi processes.
 const PI_WATCHDOG_INTERVAL: std::time::Duration = std::time::Duration::from_secs(30);
 
+/// Resolve a model name against the oryn cloud models list.
+/// Handles mismatches like "claude-haiku-4-5@20251001" when the list only has
+/// "claude-haiku-4-5" (or vice versa) by stripping date suffixes and finding
+/// the closest match by shared prefix.
+fn resolve_oryn_model(requested: &str, provider: &str) -> String {
+    // Only resolve for oryn provider — other providers use their own model names
+    if provider != "oryn" {
+        return requested.to_string();
+    }
+
+    let models = oryn_cloud_models();
+    let model_ids: Vec<&str> = models
+        .as_array()
+        .map(|arr| {
+            arr.iter()
+                .filter_map(|m| m["id"].as_str())
+                .collect()
+        })
+        .unwrap_or_default();
+
+    // Exact match — no resolution needed
+    if model_ids.contains(&requested) {
+        return requested.to_string();
+    }
+
+    // Strip date suffix (@20261110 or -20261110) and try again
+    let base = requested
+        .split('@')
+        .next()
+        .unwrap_or(requested);
+    // Also strip trailing -YYYYMMDD pattern
+    let base = if base.len() > 9 && base.as_bytes()[base.len() - 9] == b'-' {
+        let suffix = &base[base.len() - 8..];
+        if suffix.chars().all(|c| c.is_ascii_digit()) {
+            &base[..base.len() - 9]
+        } else {
+            base
+        }
+    } else {
+        base
+    };
+
+    // Find the best match: exact base match first, then longest shared prefix
+    if let Some(exact) = model_ids.iter().find(|id| {
+        let id_base = id.split('@').next().unwrap_or(id);
+        id_base == base
+    }) {
+        info!(
+            "resolved model '{}' -> '{}' (stripped date suffix)",
+            requested, exact
+        );
+        return exact.to_string();
+    }
+
+    // Fallback: find model whose id starts with the same base
+    if let Some(prefix_match) = model_ids.iter().find(|id| id.starts_with(base)) {
+        info!(
+            "resolved model '{}' -> '{}' (prefix match)",
+            requested, prefix_match
+        );
+        return prefix_match.to_string();
+    }
+
+    // No match found — return as-is and let Pi report the error
+    warn!(
+        "could not resolve model '{}' against available models: {:?}",
+        requested, model_ids
+    );
+    requested.to_string()
+}
+
 /// Core Pi start logic — callable from both Tauri commands and Rust boot code.
 pub async fn pi_start_inner(
     app: AppHandle,
@@ -630,7 +712,8 @@ pub async fn pi_start_inner(
                 "custom" => "custom",
                 "oryn-cloud" | "pi" | _ => "oryn",
             };
-            (provider_name.to_string(), config.model.clone())
+            let model = resolve_oryn_model(&config.model, provider_name);
+            (provider_name.to_string(), model)
         }
         None => ("oryn".to_string(), "claude-haiku-4-5".to_string()),
     };
