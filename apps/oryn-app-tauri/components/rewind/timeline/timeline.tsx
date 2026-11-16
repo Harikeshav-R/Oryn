@@ -5,7 +5,7 @@ import { StreamTimeSeriesResponse, TimeRange } from "@/components/rewind/timelin
 import { useTimelineSelection } from "@/lib/hooks/use-timeline-selection";
 import { getStore, type ChatConversation } from "@/lib/hooks/use-settings";
 import { isAfter, subDays, format } from "date-fns";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { ZoomIn, ZoomOut, Mic } from "lucide-react";
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -187,11 +187,6 @@ export const TimelineSlider = ({
 	const containerRef = useRef<HTMLDivElement>(null);
 	const observerTargetRef = useRef<HTMLDivElement>(null);
 	const lastFetchRef = useRef<Date | null>(null);
-	const { scrollXProgress } = useScroll({
-		container: containerRef,
-		offset: ["start end", "end start"],
-	});
-	const lineWidth = useTransform(scrollXProgress, [0, 1], ["0%", "100%"]);
 	const [hoveredTimestamp, setHoveredTimestamp] = useState<string | null>(null);
 	const [hoveredRect, setHoveredRect] = useState<{ x: number; y: number } | null>(null);
 	const [isDragging, setIsDragging] = useState(false);
@@ -625,34 +620,33 @@ export const TimelineSlider = ({
 
 	return (
 		<div className="relative w-full" dir="rtl">
-			<motion.div
-				className="absolute top-0 h-1 bg-foreground/30"
-				style={{ width: lineWidth }}
-			/>
-			{/* Monitor filter dots — centered above bars, only with 2+ monitors */}
-			{allDeviceIds.length > 1 && onDeviceChange && (
-				<div className="absolute top-1 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5" dir="ltr">
-					{allDeviceIds.map((id) => (
-						<button
-							key={id}
-							onClick={() => onDeviceChange(selectedDeviceId === id ? "all" : id)}
-							className="rounded-full transition-all duration-200"
-							style={{
-								width: selectedDeviceId === id ? 8 : 6,
-								height: selectedDeviceId === id ? 8 : 6,
-								backgroundColor: selectedDeviceId === id
-									? "hsl(var(--foreground))"
-									: selectedDeviceId === "all"
-										? "hsl(var(--foreground) / 0.4)"
-										: "hsl(var(--foreground) / 0.15)",
-							}}
-							title={`${id.replace("monitor_", "monitor ")}${selectedDeviceId === id ? " (click to show all)" : ""}`}
-						/>
-					))}
-				</div>
-			)}
-			{/* Zoom controls - floating on left side */}
+			{/* Zoom controls + monitor dots - floating on left side */}
 			<div className="absolute left-3 top-1/2 -translate-y-1/2 z-30 flex flex-col gap-1 bg-background/80 backdrop-blur-sm border border-border rounded-lg p-1">
+				{/* Monitor filter dots — above zoom, only with 2+ monitors */}
+				{allDeviceIds.length > 1 && onDeviceChange && (
+					<>
+						<div className="flex items-center justify-center gap-1.5 py-0.5" dir="ltr">
+							{allDeviceIds.map((id) => (
+								<button
+									key={id}
+									onClick={() => onDeviceChange(selectedDeviceId === id ? "all" : id)}
+									className="rounded-full transition-all duration-200 hover:scale-125"
+									style={{
+										width: selectedDeviceId === id ? 8 : 6,
+										height: selectedDeviceId === id ? 8 : 6,
+										backgroundColor: selectedDeviceId === id
+											? "hsl(var(--primary))"
+											: selectedDeviceId === "all"
+												? "hsl(var(--foreground) / 0.4)"
+												: "hsl(var(--foreground) / 0.15)",
+									}}
+									title={`${id.replace("monitor_", "monitor ")}${selectedDeviceId === id ? " (click to show all)" : ""}`}
+								/>
+							))}
+						</div>
+						<div className="h-px bg-border mx-0.5" />
+					</>
+				)}
 				<button
 					onClick={() => setTargetZoom((prev) => Math.min(MAX_ZOOM, prev * 1.5))}
 					className="p-1.5 hover:bg-foreground/10 rounded transition-colors"
@@ -852,17 +846,17 @@ export const TimelineSlider = ({
 												width: `${frameWidth}px`,
 												marginLeft: `${frameMargin}px`,
 												marginRight: `${frameMargin}px`,
-												backgroundColor: isCurrent ? 'hsl(var(--foreground))' : hasAudio ? 'hsl(var(--foreground))' : group.color,
-												height: isCurrent || isSelected || isInRange ? "75%" : hasAudio ? "60%" : "45%",
+												backgroundColor: isCurrent ? '#ffffff' : hasAudio ? 'hsl(var(--foreground))' : group.color,
+												height: isCurrent || isSelected || isInRange ? "80%" : hasAudio ? "60%" : "45%",
 												opacity: !matchesDevice ? 0.15 : isCurrent || isSelected || isInRange ? 1 : hasAudio ? 0.9 : 0.7,
 												borderBottom: matchesDevice && selectedDeviceId !== "all" ? '2px solid hsl(var(--primary))' : 'none',
 												direction: "ltr",
 												boxShadow: isCurrent
 												? isPlaying
-													? '0 0 12px rgba(255, 255, 255, 0.6), 0 0 24px rgba(255, 255, 255, 0.3)'
-													: '0 0 10px rgba(255, 255, 255, 0.4), 0 0 20px rgba(255, 255, 255, 0.2)'
-												: 'none',
-												transform: isCurrent ? 'scale(1.1)' : 'scale(1)',
+													? '0 0 8px rgba(255, 255, 255, 0.9), 0 0 20px rgba(255, 255, 255, 0.5), 0 0 40px rgba(255, 255, 255, 0.2)'
+													: '0 0 6px rgba(255, 255, 255, 0.8), 0 0 16px rgba(255, 255, 255, 0.4), 0 0 32px rgba(255, 255, 255, 0.15)'
+												: 'inset 0 0 0 0.5px rgba(255, 255, 255, 0.15)',
+												transform: isCurrent ? 'scale(1.15)' : 'scale(1)',
 												transition: 'all 0.2s ease-out',
 												borderRadius: '4px 4px 0 0',
 											}}

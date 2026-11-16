@@ -702,7 +702,7 @@ const AISection = ({
                           onSelect={async () => {
                             if (model.id === "claude-opus-4-6" && !settings.user?.cloud_subscribed) {
                               if (!settings.user?.token) {
-                                await openUrl("https://oryn.app/login");
+                                await commands.openLoginWindow();
                               } else {
                                 try {
                                   const res = await fetch("https://oryn.app/api/cloud-sync/checkout", {
