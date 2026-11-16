@@ -62,3 +62,8 @@ __pycache__/
 oryn-app-tauri/src-tauri/.next/
 .vercel
 .wrangler/
+
+
+
+.playwright*
+crates/oryn-audio/onnxruntime-win-x64-1.19.2.zip

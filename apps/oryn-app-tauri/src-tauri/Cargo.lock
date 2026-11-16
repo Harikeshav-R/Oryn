@@ -8097,7 +8097,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.0.525"
+version = "2.0.530"
 dependencies = [
  "anyhow",
  "arboard",
