@@ -2101,14 +2101,16 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
 
   return (
     <div className={cn("flex flex-col bg-background", className ?? "h-screen")}>
-      {/* Header - draggable */}
-      {/* Add left padding on macOS to avoid traffic light overlap */}
+      {/* Header - draggable only in standalone mode */}
+      {/* Add left padding on macOS to avoid traffic light overlap (standalone only) */}
       <div
         className={cn(
-          "relative flex items-center gap-3 px-4 py-3 border-b border-border/50 bg-gradient-to-r from-background to-muted/30 cursor-grab active:cursor-grabbing",
-          isMac && "pl-[72px]"
+          "relative flex items-center gap-3 px-4 py-3 border-b border-border/50 bg-gradient-to-r from-background to-muted/30",
+          !className && "cursor-grab active:cursor-grabbing",
+          isMac && !className && "pl-[72px]"
         )}
         onMouseDown={async (e) => {
+          if (className) return; // embedded — don't drag
           if (e.button === 0) {
             try {
               await getCurrentWindow().startDragging();
@@ -2118,8 +2120,8 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
           }
         }}
       >
-        {/* Geometric corner accent - hidden on macOS where traffic lights are */}
-        {!isMac && (
+        {/* Geometric corner accent - hidden on macOS (traffic lights) and when embedded */}
+        {!isMac && !className && (
           <div className="absolute top-0 left-0 w-8 h-8 border-l-2 border-t-2 border-foreground/10 rounded-tl-lg" />
         )}
         <div className="relative z-10 p-1.5 rounded-lg bg-foreground/5 border border-border/50">
@@ -2258,7 +2260,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
 
         {/* Messages */}
         <div
-          className="relative flex-1 overflow-y-auto overflow-x-hidden p-4 space-y-4"
+          className="relative flex-1 overflow-y-auto overflow-x-hidden"
           onContextMenu={(e) => {
             if (messages.length === 0) return;
             e.preventDefault();
@@ -2286,6 +2288,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
             setTimeout(() => document.addEventListener("mousedown", remove), 0);
           }}
         >
+        <div className="max-w-4xl mx-auto w-full p-4 space-y-4">
         {messages.length === 0 && disabledReason && (
           <div className="relative flex flex-col items-center justify-center py-12 space-y-4">
             <div className="relative p-6 rounded-2xl border bg-muted/50 border-border/50">
@@ -2451,11 +2454,13 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
           )}
         </AnimatePresence>
         <div ref={messagesEndRef} />
+      </div> {/* End of max-w-4xl wrapper */}
       </div>
       </div> {/* End of main content area with history sidebar */}
 
       {/* Input */}
       <div className="relative border-t border-border/50 bg-gradient-to-t from-muted/20 to-transparent">
+        <div className="max-w-4xl mx-auto w-full">
         <div className="p-2 border-b border-border/30">
           <AIPresetsSelector
             onPresetChange={setActivePreset}
@@ -2763,6 +2768,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
             </Button>
           </div>
         </form>
+      </div> {/* End of max-w-4xl input wrapper */}
       </div>
 
       <UpgradeDialog

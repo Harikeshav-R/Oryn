@@ -738,71 +738,55 @@ jobs:
           echo "MACOSX_DEPLOYMENT_TARGET=10.15" >> $GITHUB_ENV
           echo "Setting MACOSX_DEPLOYMENT_TARGET=10.15 for std::filesystem support"
 
-      - name: Fix codesign cert chain on self-hosted runners
+      - name: Import signing cert into login keychain (macOS)
         if: matrix.os_type == 'macos'
         shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
         run: |
-          # On self-hosted runners, System.keychain may be missing Apple intermediate
-          # CA certs needed for codesign chain verification (errSecInternalComponent).
-          # Tauri CLI sets search list to [login, System, temp] — we need the certs
-          # in at least one of those keychains.
+          # Import the signing cert directly into the login keychain instead of letting
+          # Tauri create a temp keychain. On self-hosted runners, Tauri's temp keychain
+          # approach fails with errSecInternalComponent because the runner's security
+          # session (created by SessionCreate=true in the LaunchAgent) can't verify
+          # cert chains through the temp keychain.
           #
-          # IMPORTANT: Do NOT call `security unlock-keychain -p ''` — if the login
-          # keychain has a real password, this can LOCK it (triggering a password
-          # check that fails). The login keychain should already be unlocked in
-          # a logged-in user session on self-hosted runners.
+          # By importing into login.keychain and NOT passing APPLE_CERTIFICATE to Tauri,
+          # Tauri will find the identity in the existing keychain and skip temp keychain
+          # creation entirely.
 
-          # Download Apple intermediate certs if not cached
+          # Decode and import the p12
+          CERT_PATH=$(mktemp /tmp/cert.XXXXXX.p12)
+          echo "$APPLE_CERTIFICATE" | base64 --decode > "$CERT_PATH"
+
+          # Import into login keychain
+          security import "$CERT_PATH" \
+            -P "$APPLE_CERTIFICATE_PASSWORD" \
+            -T /usr/bin/codesign \
+            -T /usr/bin/pkgbuild \
+            -T /usr/bin/productbuild \
+            -k ~/Library/Keychains/login.keychain-db 2>&1 || true
+
+          # Set partition list to allow codesign access without UI prompt
+          security set-key-partition-list \
+            -S apple-tool:,apple:,codesign: \
+            -s -k "" \
+            ~/Library/Keychains/login.keychain-db 2>/dev/null || true
+
+          rm -f "$CERT_PATH"
+
+          # Import Developer ID G2 intermediate cert if needed
           mkdir -p ~/apple-certs
-          for cert_url in \
-            "https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer" \
-            "https://www.apple.com/certificateauthority/AppleWWDRCAG3.cer" \
-            "https://www.apple.com/certificateauthority/AppleIncRootCertificate.cer"; do
-            cert_name=$(basename "$cert_url")
-            if [ ! -f ~/apple-certs/"$cert_name" ]; then
-              curl -sL -o ~/apple-certs/"$cert_name" "$cert_url"
-              echo "Downloaded $cert_name"
-            fi
-          done
+          if [ ! -f ~/apple-certs/DeveloperIDG2CA.cer ]; then
+            curl -sL -o ~/apple-certs/DeveloperIDG2CA.cer \
+              "https://www.apple.com/certificateauthority/DeveloperIDG2CA.cer"
+          fi
+          security import ~/apple-certs/DeveloperIDG2CA.cer \
+            -t cert -k ~/Library/Keychains/login.keychain-db 2>/dev/null || true
 
-          # Import into System.keychain (most reliable — always in search list)
-          for cert in ~/apple-certs/*.cer; do
-            if [ -f "$cert" ]; then
-              sudo security import "$cert" -t cert -k /Library/Keychains/System.keychain 2>/dev/null || true
-              echo "Imported $(basename "$cert") into System.keychain"
-            fi
-          done
-
-          # Also add as trusted certs in the admin trust store (belt-and-suspenders)
-          # This ensures trust evaluation succeeds even if keychain search is limited
-          sudo security add-trusted-cert -d -r trustRoot \
-            -k /Library/Keychains/System.keychain \
-            ~/apple-certs/AppleIncRootCertificate.cer 2>/dev/null || true
-          sudo security add-trusted-cert -d -r unspecified \
-            -k /Library/Keychains/System.keychain \
-            ~/apple-certs/DeveloperIDG2CA.cer 2>/dev/null || true
-          sudo security add-trusted-cert -d -r unspecified \
-            -k /Library/Keychains/System.keychain \
-            ~/apple-certs/AppleWWDRCAG3.cer 2>/dev/null || true
-
-          # Import into login keychain too (without explicit unlock — should be unlocked already)
-          for cert in ~/apple-certs/*.cer; do
-            if [ -f "$cert" ]; then
-              security import "$cert" -t cert -k ~/Library/Keychains/login.keychain-db 2>/dev/null || true
-            fi
-          done
-
-          # Verify certs are findable
-          echo "=== Verifying Apple CA certs in keychains ==="
-          security find-certificate -c "Developer ID Certification Authority" /Library/Keychains/System.keychain > /dev/null 2>&1 \
-            && echo "✅ Developer ID CA found in System.keychain" \
-            || echo "⚠️ Developer ID CA NOT found in System.keychain"
-          security find-certificate -c "Apple Root CA" /Library/Keychains/System.keychain > /dev/null 2>&1 \
-            && echo "✅ Apple Root CA found in System.keychain" \
-            || echo "⚠️ Apple Root CA NOT found in System.keychain"
-          security find-certificate -c "Developer ID Certification Authority" ~/Library/Keychains/login.keychain-db > /dev/null 2>&1 \
-            && echo "✅ Developer ID CA found in login.keychain" \
-            || echo "⚠️ Developer ID CA NOT found in login.keychain"
+          # Verify signing identity is available
+          IDENTITY_COUNT=$(security find-identity -v -p codesigning ~/Library/Keychains/login.keychain-db 2>/dev/null | grep -c "valid identities" || echo "0")
+          security find-identity -v -p codesigning ~/Library/Keychains/login.keychain-db 2>&1 | tail -3
 
       - name: Compute Tauri build args
         id: tauri-args
@@ -825,9 +809,9 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
           # for release
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # for macos signing
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          # for macos signing — cert is pre-imported into login keychain above,
+          # so we do NOT pass APPLE_CERTIFICATE (which would create a temp keychain
+          # that fails with errSecInternalComponent on some self-hosted runners)
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
@@ -873,8 +857,16 @@ jobs:
         with:
           args: ${{ steps.tauri-args.outputs.args || matrix.tauri-args }}
           projectPath: "./apps/oryn-app-tauri"
-          tauriScript: bunx tauri -vvv
+          tauriScript: bunx tauri -v
           retryAttempts: 3
+
+      - name: Clean up signing cert from login keychain (macOS)
+        if: matrix.os_type == 'macos' && always()
+        shell: bash
+        run: |
+          # Remove the imported signing identity to avoid accumulating certs across builds
+          security delete-identity -c "Developer ID Application" ~/Library/Keychains/login.keychain-db 2>/dev/null || true
+          security list-keychain -d user -s ~/Library/Keychains/login.keychain-db 2>/dev/null || true
 
       - name: Notarize and staple DMGs (macOS)
         if: matrix.os_type == 'macos'
@@ -1082,8 +1074,7 @@ jobs:
         env:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_KEY_PASSWORD }}
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          # Cert already in login keychain from earlier import step
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}

@@ -25,6 +25,7 @@ import { findNearestDateWithFrames } from "@/lib/actions/has-frames-date";
 import { CurrentFrameTimeline } from "@/components/rewind/current-frame-timeline";
 import { usePlatform } from "@/lib/hooks/use-platform";
 import { useAudioPlayback } from "@/lib/hooks/use-audio-playback";
+import { useHealthCheck } from "@/lib/hooks/use-health-check";
 
 import posthog from "posthog-js";
 import { toast } from "@/components/ui/use-toast";
@@ -80,9 +81,11 @@ const easeOutCubic = (x: number): number => {
 
 export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 	const { isMac } = usePlatform();
+	const { health } = useHealthCheck();
 	const [currentIndex, setCurrentIndex] = useState(0);
 	const [showAudioTranscript, setShowAudioTranscript] = useState(false);
 	const [showSearchModal, setShowSearchModal] = useState(false);
+	const [selectedDeviceId, setSelectedDeviceId] = useState<string>("all");
 
 
 	const containerRef = useRef<HTMLDivElement | null>(null);
@@ -164,6 +167,74 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 	// Meeting detection from existing frame data
 	const { meetings } = useMeetings(frames);
 
+	// collect unique device ids across all frames (for monitor filter)
+	const allDeviceIds = useMemo(() => {
+		const ids = new Set<string>();
+		for (const frame of frames) {
+			for (const d of frame.devices) {
+				if (d.device_id) ids.add(d.device_id);
+			}
+		}
+		return [...ids].sort();
+	}, [frames]);
+
+	// Navigation helpers for monitor filter — skip non-matching frames
+	const frameMatchesDevice = useCallback((frame: StreamTimeSeriesResponse) => {
+		if (selectedDeviceId === "all" || allDeviceIds.length <= 1) return true;
+		return frame.devices.some((d) => d.device_id === selectedDeviceId);
+	}, [selectedDeviceId, allDeviceIds.length]);
+
+	// Find next frame index matching the device filter in a given direction
+	const findNextDevice = useCallback((fromIndex: number, dir: 1 | -1): number => {
+		if (selectedDeviceId === "all" || allDeviceIds.length <= 1) {
+			return Math.max(0, Math.min(fromIndex + dir, frames.length - 1));
+		}
+		let i = fromIndex + dir;
+		while (i >= 0 && i < frames.length) {
+			if (frames[i]?.devices.some((d) => d.device_id === selectedDeviceId)) return i;
+			i += dir;
+		}
+		return fromIndex; // no match, stay put
+	}, [selectedDeviceId, allDeviceIds.length, frames]);
+
+	// Snap an arbitrary index to the nearest matching frame
+	const snapToDevice = useCallback((idx: number): number => {
+		if (selectedDeviceId === "all" || allDeviceIds.length <= 1) return idx;
+		const clamped = Math.max(0, Math.min(idx, frames.length - 1));
+		if (frames[clamped]?.devices.some((d) => d.device_id === selectedDeviceId)) return clamped;
+		for (let offset = 1; offset < frames.length; offset++) {
+			const lo = clamped - offset;
+			const hi = clamped + offset;
+			if (lo >= 0 && frames[lo]?.devices.some((d) => d.device_id === selectedDeviceId)) return lo;
+			if (hi < frames.length && frames[hi]?.devices.some((d) => d.device_id === selectedDeviceId)) return hi;
+		}
+		return clamped;
+	}, [selectedDeviceId, allDeviceIds.length, frames]);
+
+	// Pre-computed sorted list of frame indices matching the selected device.
+	// Used by scroll handler to navigate in "matching frame space".
+	const matchingIndices = useMemo(() => {
+		if (selectedDeviceId === "all" || allDeviceIds.length <= 1) return null;
+		const indices: number[] = [];
+		for (let i = 0; i < frames.length; i++) {
+			if (frames[i].devices.some((d) => d.device_id === selectedDeviceId)) {
+				indices.push(i);
+			}
+		}
+		return indices.length > 0 ? indices : null;
+	}, [frames, selectedDeviceId, allDeviceIds.length]);
+
+	// When monitor filter changes, snap to nearest matching frame
+	const handleDeviceChange = useCallback((deviceId: string) => {
+		setSelectedDeviceId(deviceId);
+		if (deviceId === "all") return;
+		const snapped = snapToDevice(currentIndex);
+		if (snapped !== currentIndex) {
+			setCurrentIndex(snapped);
+			setCurrentFrame(frames[snapped]);
+		}
+	}, [currentIndex, frames, snapToDevice, setCurrentFrame]);
+
 	// Audio playback engine
 	const {
 		isPlaying,
@@ -182,17 +253,6 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 	// Track if user is at "live edge" (viewing newest frame, index 0)
 	const isAtLiveEdge = currentIndex === 0;
 	const prevFramesLengthRef = useRef(frames.length);
-
-	// collect unique device ids across all frames (for monitor pill)
-	const allDeviceIds = useMemo(() => {
-		const ids = new Set<string>();
-		for (const frame of frames) {
-			for (const d of frame.devices) {
-				if (d.device_id) ids.add(d.device_id);
-			}
-		}
-		return [...ids];
-	}, [frames]);
 
 	// When new frames arrive and user is NOT at live edge, adjust index to stay on same frame
 	useEffect(() => {
@@ -458,9 +518,10 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 					}
 				});
 
-				setCurrentIndex(closestIndex);
-				setCurrentFrame(frames[closestIndex]);
-				console.log("[pendingNavigation] Jumped to frame index:", closestIndex);
+				const snapped = snapToDevice(closestIndex);
+				setCurrentIndex(snapped);
+				setCurrentFrame(frames[snapped]);
+				console.log("[pendingNavigation] Jumped to frame index:", snapped);
 
 				// Clear pending navigation and UI state
 				pendingNavigationRef.current = null;
@@ -503,8 +564,9 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 			return;
 		}
 		if (!currentFrame && frames.length > 0) {
-			setCurrentFrame(frames[0]);
-			setCurrentIndex(0);
+			const first = snapToDevice(0);
+			setCurrentFrame(frames[first]);
+			setCurrentIndex(first);
 		}
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [frames.length, currentFrame, setCurrentFrame, seekingTimestamp]);
@@ -792,9 +854,9 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 						return prev;
 					});
 				} else {
-					// ArrowLeft = prev frame
+					// ArrowLeft = prev frame (older = higher index)
 					setCurrentIndex((prev) => {
-						const next = Math.min(prev + 1, frames.length - 1);
+						const next = findNextDevice(prev, 1);
 						if (frames[next]) setCurrentFrame(frames[next]);
 						return next;
 					});
@@ -817,9 +879,9 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 						return prev;
 					});
 				} else {
-					// ArrowRight = next frame
+					// ArrowRight = next frame (newer = lower index)
 					setCurrentIndex((prev) => {
-						const next = Math.max(prev - 1, 0);
+						const next = findNextDevice(prev, -1);
 						if (frames[next]) setCurrentFrame(frames[next]);
 						return next;
 					});
@@ -965,10 +1027,24 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 
 					requestAnimationFrame(() => {
 						setCurrentIndex((prevIndex) => {
-							const newIndex = Math.min(
-								Math.max(0, Math.floor(prevIndex + indexChange)),
-								frames.length - 1,
-							);
+							let newIndex: number;
+							if (matchingIndices) {
+								// Navigate in matching-frame space: find current position
+								// in the matching list, apply delta there, then map back.
+								let pos = 0;
+								let bestDist = Infinity;
+								for (let j = 0; j < matchingIndices.length; j++) {
+									const dist = Math.abs(matchingIndices[j] - prevIndex);
+									if (dist < bestDist) { bestDist = dist; pos = j; }
+								}
+								const newPos = Math.max(0, Math.min(pos + indexChange, matchingIndices.length - 1));
+								newIndex = matchingIndices[newPos];
+							} else {
+								newIndex = Math.min(
+									Math.max(0, Math.floor(prevIndex + indexChange)),
+									frames.length - 1,
+								);
+							}
 
 							if (newIndex !== prevIndex && frames[newIndex]) {
 								setCurrentFrame(frames[newIndex]);
@@ -982,7 +1058,7 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 				{ leading: true, trailing: false },
 			),
 			// eslint-disable-next-line react-hooks/exhaustive-deps
-	[frames, zoomLevel, pausePlayback], // Re-create when zoom changes
+	[frames, zoomLevel, pausePlayback, matchingIndices], // Re-create when zoom/filter changes
 	);
 
 	// Attach scroll/zoom handler so pinch-to-zoom and scroll-to-navigate work.
@@ -1075,10 +1151,11 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 
 		console.log(`[jumpToTime] Jumping to index ${closestIndex}, diff=${Math.round(closestDiff / 1000)}s from target`);
 
-		// Update cursor position
-		setCurrentIndex(closestIndex);
-		if (frames[closestIndex]) {
-			setCurrentFrame(frames[closestIndex]);
+		// Update cursor position, snap to matching device
+		const snapped = snapToDevice(closestIndex);
+		setCurrentIndex(snapped);
+		if (frames[snapped]) {
+			setCurrentFrame(frames[snapped]);
 		}
 	};
 
@@ -1169,8 +1246,9 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 					return frameDate >= targetDayStart && frameDate <= targetDayEnd;
 				});
 				if (targetIndex !== -1) {
-					setCurrentIndex(targetIndex);
-					setCurrentFrame(frames[targetIndex]);
+					const snapped = snapToDevice(targetIndex);
+					setCurrentIndex(snapped);
+					setCurrentFrame(frames[snapped]);
 				}
 				isNavigatingRef.current = false;
 				setIsNavigating(false);
@@ -1308,16 +1386,17 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 							currentFrame={currentFrame}
 							allDeviceIds={allDeviceIds}
 							onNavigate={(direction) => {
+								// newer = lower index (-1), older = higher index (+1)
 								const newIndex = direction === "next"
-									? Math.min(currentIndex + 1, frames.length - 1)
-									: Math.max(currentIndex - 1, 0);
+									? findNextDevice(currentIndex, 1)
+									: findNextDevice(currentIndex, -1);
 								setCurrentIndex(newIndex);
 								if (frames[newIndex]) {
 									setCurrentFrame(frames[newIndex]);
 								}
 							}}
-							canNavigatePrev={currentIndex > 0}
-							canNavigateNext={currentIndex < frames.length - 1}
+							canNavigatePrev={findNextDevice(currentIndex, 1) !== currentIndex}
+							canNavigateNext={findNextDevice(currentIndex, -1) !== currentIndex}
 							onFrameLoadError={() => {
 								framesFailedRef.current += 1;
 							}}
@@ -1359,13 +1438,17 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 									console.error("Failed to find next valid frame:", error);
 								}
 
-								// Fallback: try the old sequential approach
-								if (currentIndex < frames.length - 1) {
-									setCurrentIndex(currentIndex + 1);
-									setCurrentFrame(frames[currentIndex + 1]);
-								} else if (currentIndex > 0) {
-									setCurrentIndex(currentIndex - 1);
-									setCurrentFrame(frames[currentIndex - 1]);
+								// Fallback: try sequential approach with device snapping
+								const nextIdx = findNextDevice(currentIndex, 1);
+								if (nextIdx !== currentIndex) {
+									setCurrentIndex(nextIdx);
+									setCurrentFrame(frames[nextIdx]);
+								} else {
+									const prevIdx = findNextDevice(currentIndex, -1);
+									if (prevIdx !== currentIndex) {
+										setCurrentIndex(prevIdx);
+										setCurrentFrame(frames[prevIdx]);
+									}
 								}
 							}}
 						/>
@@ -1458,6 +1541,8 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 						currentIndex={currentIndex}
 						isPlaying={isPlaying}
 						onClick={() => setShowAudioTranscript(true)}
+						transcriptionPaused={health?.audio_pipeline?.transcription_paused && !!health?.audio_pipeline?.meeting_app}
+						meetingApp={health?.audio_pipeline?.meeting_app}
 					/>
 				</div>
 
@@ -1551,8 +1636,9 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 										bestIdx = i;
 									}
 								}
-								setCurrentIndex(bestIdx);
-								setCurrentFrame(frames[bestIdx]);
+								const snapped = snapToDevice(bestIdx);
+								setCurrentIndex(snapped);
+								setCurrentFrame(frames[snapped]);
 							}}
 						/>
 					</div>
@@ -1568,9 +1654,10 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 							currentIndex={currentIndex}
 							onFrameChange={(index) => {
 								pausePlayback();
-								setCurrentIndex(index);
-								if (frames[index]) {
-									setCurrentFrame(frames[index]);
+								const snapped = snapToDevice(index);
+								setCurrentIndex(snapped);
+								if (frames[snapped]) {
+									setCurrentFrame(frames[snapped]);
 								}
 							}}
 							fetchNextDayData={fetchNextDayData}
@@ -1585,6 +1672,9 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 							onAskAI={sendSelectionToChat}
 							isPlaying={isPlaying}
 							onTogglePlayPause={togglePlayPause}
+							selectedDeviceId={selectedDeviceId}
+							allDeviceIds={allDeviceIds}
+							onDeviceChange={handleDeviceChange}
 						/>
 					) : (
 						<div className="bg-card/80 backdrop-blur-sm p-4 border-t border-border">
