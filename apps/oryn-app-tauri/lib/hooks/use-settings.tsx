@@ -104,6 +104,8 @@ export type Settings = SettingsStore & {
 		includedWindows: string[];
 		ignoredUrls: string[];
 	};
+	/** Custom vocabulary entries for transcription biasing and word replacement */
+	vocabularyWords?: Array<{ word: string; replacement?: string }>;
 }
 
 export function getEffectiveFilters(settings: Settings) {
@@ -363,6 +365,18 @@ function createSettingsStore() {
 			const p = platform();
 			settings.showChatShortcut = p === "windows" ? "Alt+L" : "Control+Super+L";
 			needsUpdate = true;
+		}
+
+		// Always override platform with runtime detection — never trust persisted value.
+		// Platform can be "unknown" if it was saved during SSR or before Tauri was ready.
+		try {
+			const detectedPlatform = platform();
+			if (settings.platform !== detectedPlatform) {
+				settings.platform = detectedPlatform;
+				needsUpdate = true;
+			}
+		} catch {
+			// platform() unavailable (SSR/tests) — keep existing value
 		}
 
 		// Migration: Default Pro subscribers to cloud transcription (one-time only)

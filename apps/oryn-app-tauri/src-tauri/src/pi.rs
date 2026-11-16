@@ -146,6 +146,11 @@ pub struct PiManager {
     last_activity: std::time::Instant,
     /// Handle to the idle watchdog task so stop() can abort it
     watchdog_handle: Option<tokio::task::JoinHandle<()>>,
+    /// Shared flag: set by the idle watchdog before stopping Pi, read by the
+    /// stdout reader to decide whether to emit `pi_terminated(0)` (idle) or
+    /// `pi_terminated(pid)` (crash). Each Pi session creates a fresh Arc so
+    /// old reader threads don't interfere with new sessions.
+    idle_stopped: Arc<AtomicBool>,
 }
 
 impl PiManager {
@@ -158,6 +163,7 @@ impl PiManager {
             app_handle,
             last_activity: std::time::Instant::now(),
             watchdog_handle: None,
+            idle_stopped: Arc::new(AtomicBool::new(false)),
         }
     }
 
@@ -168,17 +174,16 @@ impl PiManager {
 
     /// Check if the child process is actually alive via try_wait().
     /// If the process has exited, cleans up child/stdin and returns false.
+    /// NOTE: does NOT emit `pi_terminated` — the stdout reader thread is the
+    /// single source of truth for termination events (avoids duplicate emissions).
     fn check_alive(&mut self) -> bool {
         if let Some(ref mut child) = self.child {
             match child.try_wait() {
                 Ok(Some(status)) => {
-                    // Process exited — clean up
                     let pid = child.id();
                     info!("Pi process (pid {}) has exited with status: {}", pid, status);
                     self.child = None;
                     self.stdin = None;
-                    // Emit pi_terminated so frontend can auto-restart
-                    let _ = self.app_handle.emit("pi_terminated", pid);
                     false
                 }
                 Ok(None) => true, // Still running
@@ -770,17 +775,38 @@ pub async fn pi_start_inner(
                 }
             }
             find_pi_executable()
-                .ok_or_else(|| format!("Pi not found. Install with: bun add -g {}", PI_PACKAGE))?
+                .ok_or_else(|| {
+                    let bun_found = find_bun_executable().is_some();
+                    if bun_found {
+                        format!("Pi not found after install attempt. Install manually with: bun add -g {}", PI_PACKAGE)
+                    } else {
+                        format!("Pi not found: bun is not installed. Oryn needs bun to run the AI assistant. Expected bundled bun next to the app executable.")
+                    }
+                })?
         }
     };
 
-    let bun_path = find_bun_executable().unwrap_or_default();
+    let bun_path = find_bun_executable().unwrap_or_else(|| "NOT FOUND".to_string());
     info!("Starting pi from {} in dir: {} with provider: {} model: {} bun: {}", pi_path, project_dir, pi_provider, pi_model, bun_path);
 
     // Build command — use cmd.exe /C wrapper for .cmd files on Windows (Rust 1.77+ CVE fix)
     let mut cmd = build_command_for_path(&pi_path);
     cmd.current_dir(&project_dir)
         .args(["--mode", "rpc", "--provider", &pi_provider, "--model", &pi_model]);
+
+    // Ensure bun is discoverable by pi.exe shim: the bun global-install shim (pi.exe)
+    // needs to find bun.exe to execute the actual JS. If bun isn't in PATH (common on
+    // fresh Windows installs), the shim exits with code 255 and no output.
+    // Inject the bundled bun's directory into PATH so the shim can find it.
+    if bun_path != "NOT FOUND" {
+        if let Some(bun_dir) = std::path::Path::new(&bun_path).parent() {
+            let current_path = std::env::var("PATH").unwrap_or_default();
+            let sep = if cfg!(windows) { ";" } else { ":" };
+            let new_path = format!("{}{}{}", bun_dir.display(), sep, current_path);
+            cmd.env("PATH", new_path);
+            debug!("Injected bun dir into PATH for pi: {}", bun_dir.display());
+        }
+    }
 
     // For local/small models, inject minimal oryn API context directly into the system prompt
     // so they don't need to discover and read the skill file (which they often skip)
@@ -852,6 +878,7 @@ pub async fn pi_start_inner(
     let stderr = child.stderr.take();
 
     // Update manager
+    let idle_stopped = Arc::new(AtomicBool::new(false));
     if let Some(m) = manager_guard.as_mut() {
         m.child = Some(child);
         m.stdin = Some(stdin);
@@ -859,6 +886,8 @@ pub async fn pi_start_inner(
         // Reset idle timer so the watchdog doesn't use a stale timestamp
         // from a previous session and immediately kill this new process
         m.last_activity = std::time::Instant::now();
+        // Fresh flag for this session — old reader threads keep their own Arc
+        m.idle_stopped = idle_stopped.clone();
     }
 
     // Snapshot the state BEFORE dropping the lock, so we don't hold it during I/O
@@ -871,8 +900,12 @@ pub async fn pi_start_inner(
     // queued pi_start calls from stacking behind a 500ms sleep while holding the lock
     drop(manager_guard);
 
-    // Spawn stdout reader thread
+    // Spawn stdout reader thread — this is the SOLE emitter of `pi_terminated`.
+    // Using idle_stopped (shared with the watchdog) to distinguish idle stops
+    // from crashes: idle → emit pid=0 (frontend skips restart), crash → emit
+    // real pid (frontend auto-restarts).
     let app_handle = app.clone();
+    let idle_stopped_reader = idle_stopped.clone();
     std::thread::spawn(move || {
         let reader = BufReader::new(stdout);
         info!("Pi stdout reader started (pid: {})", pid);
@@ -895,7 +928,9 @@ pub async fn pi_start_inner(
                             }
                         }
                         Err(e) => {
-                            warn!("Pi stdout not JSON: {} (line: {})", e, &line[..line.len().min(100)]);
+                            let end = line.len().min(100);
+                            let end = line.floor_char_boundary(end);
+                            warn!("Pi stdout not JSON: {} (line: {})", e, &line[..end]);
                         }
                     }
                     if let Err(e) = app_handle.emit("pi_output", &line) {
@@ -909,7 +944,8 @@ pub async fn pi_start_inner(
             }
         }
         info!("Pi stdout reader ended (pid: {}), processed {} lines", pid, line_count);
-        let _ = app_handle.emit("pi_terminated", pid);
+        let terminated_pid = if idle_stopped_reader.load(Ordering::Acquire) { 0u32 } else { pid };
+        let _ = app_handle.emit("pi_terminated", terminated_pid);
     });
 
     // Spawn stderr reader thread — Pi may emit JSON events to stderr in some
@@ -933,8 +969,8 @@ pub async fn pi_start_inner(
                                 error!("Failed to emit pi_output from stderr: {}", e);
                             }
                         } else {
-                            // Not JSON — log as plain stderr
-                            debug!("Pi stderr (non-JSON): {}", &line[..line.len().min(200)]);
+                            // Not JSON — log as warn so Pi startup errors are visible
+                            warn!("Pi stderr: {}", &line[..line.len().min(500)]);
                         }
                         let _ = app_handle.emit("pi_log", &line);
                     }
@@ -948,25 +984,28 @@ pub async fn pi_start_inner(
         });
     }
 
-    // Spawn idle watchdog — auto-stops Pi after PI_IDLE_TIMEOUT of inactivity
+    // Spawn idle watchdog — auto-stops Pi after PI_IDLE_TIMEOUT of inactivity.
+    // The watchdog does NOT emit `pi_terminated` directly. Instead, it sets
+    // `idle_stopped` and calls stop(). The stdout reader thread detects EOF
+    // from the killed process and emits the single authoritative event.
     {
         let state_clone = state.0.clone();
-        let app_handle_wd = app.clone();
         let watchdog = tokio::spawn(async move {
             loop {
                 tokio::time::sleep(PI_WATCHDOG_INTERVAL).await;
                 let mut guard = state_clone.lock().await;
                 if let Some(m) = guard.as_mut() {
                     if !m.check_alive() {
-                        info!("Watchdog: Pi process is dead, emitting pi_terminated");
-                        let _ = app_handle_wd.emit("pi_terminated", 0u32);
+                        // Process already dead — stdout reader will emit pi_terminated
+                        info!("Watchdog: Pi process is dead, reader thread will handle termination");
                         break;
                     }
                     let idle = m.idle_duration();
                     if idle >= PI_IDLE_TIMEOUT {
                         info!("Watchdog: Pi idle for {:?}, stopping to save resources", idle);
+                        m.idle_stopped.store(true, Ordering::Release);
                         m.stop();
-                        let _ = app_handle_wd.emit("pi_terminated", 0u32);
+                        // stdout reader will see EOF and emit pi_terminated(0)
                         break;
                     }
                 } else {
@@ -994,10 +1033,14 @@ pub async fn pi_start_inner(
                 match child.try_wait() {
                     Ok(Some(status)) => {
                         let code = status.code().unwrap_or(-1);
-                        error!("Pi process exited immediately with code {}", code);
+                        error!("Pi process exited immediately with code {} — check 'Pi stderr:' warnings above for details (bun path: {})", code, bun_path);
+                        // Clean up: abort watchdog so it doesn't emit stale pi_terminated events
+                        if let Some(handle) = m.watchdog_handle.take() {
+                            handle.abort();
+                        }
                         m.child = None;
                         m.stdin = None;
-                        return Err(format!("Pi exited immediately with code {}", code));
+                        return Err(format!("Pi exited immediately with code {} (bun: {}). Check app logs for 'Pi stderr:' lines.", code, bun_path));
                     }
                     Ok(None) => {
                         // Still running — good
@@ -1182,6 +1225,16 @@ pub async fn run(
     cmd.arg("--provider").arg("oryn");
     cmd.arg("--model").arg("claude-haiku-4-5");
 
+    // Ensure bun is discoverable by pi.exe shim (see pi_start_inner for details)
+    if let Some(bun) = find_bun_executable() {
+        if let Some(bun_dir) = std::path::Path::new(&bun).parent() {
+            let current_path = std::env::var("PATH").unwrap_or_default();
+            let sep = if cfg!(windows) { ";" } else { ":" };
+            let new_path = format!("{}{}{}", bun_dir.display(), sep, current_path);
+            cmd.env("PATH", new_path);
+        }
+    }
+
     if let Some(token) = user_token {
         cmd.env("ORYN_API_KEY", token);
     }
@@ -1246,10 +1299,14 @@ fn find_bun_executable() -> Option<String> {
     if let Ok(exe_path) = std::env::current_exe() {
         if let Some(exe_folder) = exe_path.parent() {
             let bundled = exe_folder.join(if cfg!(windows) { "bun.exe" } else { "bun" });
+            debug!("Checking bundled bun at: {}", bundled.display());
             if bundled.exists() {
+                info!("Found bundled bun at: {}", bundled.display());
                 return Some(bundled.to_string_lossy().to_string());
             }
         }
+    } else {
+        warn!("Failed to get current exe path for bun lookup");
     }
 
     let home = dirs::home_dir()
@@ -1269,7 +1326,17 @@ fn find_bun_executable() -> Option<String> {
         format!("{}\\AppData\\Local\\bun\\bin\\bun.exe", home),
     ];
 
-    paths.into_iter().find(|p| std::path::Path::new(p).exists())
+    for p in &paths {
+        debug!("Checking bun at: {}", p);
+    }
+
+    let result = paths.into_iter().find(|p| std::path::Path::new(p).exists());
+    if let Some(ref found) = result {
+        info!("Found bun at: {}", found);
+    } else {
+        warn!("Bun not found in any checked path");
+    }
+    result
 }
 
 /// Background Pi installation — call once from app setup.
@@ -1290,7 +1357,7 @@ pub fn ensure_pi_installed_background() {
                 let bun = match find_bun_executable() {
                     Some(b) => b,
                     None => {
-                        info!("Bun not found, skipping Pi background install");
+                        warn!("Bun not found at any known path, cannot install Pi. Checked: bundled exe dir, ~/.bun/bin/bun.exe, ~/AppData/Local/bun/bin/bun.exe");
                         return;
                     }
                 };
