@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.0.603"
+version = "2.0.608"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -193,6 +193,10 @@ apple-intelligence = ["oryn-server/apple-intelligence"]
 
 # Qwen3-ASR speech-to-text engine (ONNX, 0.6B)
 qwen3-asr = ["oryn-server/qwen3-asr"]
+
+# GPU execution providers for Qwen3-ASR (ort ONNX Runtime)
+coreml = ["oryn-server/coreml"]
+directml = ["oryn-server/directml"]
 
 
 [package.metadata.cargo-machete]

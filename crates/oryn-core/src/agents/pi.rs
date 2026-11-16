@@ -92,6 +92,10 @@ impl PiExecutor {
                 "oryn-retranscribe",
                 include_str!("../../assets/skills/oryn-retranscribe/SKILL.md"),
             ),
+            (
+                "oryn-analytics",
+                include_str!("../../assets/skills/oryn-analytics/SKILL.md"),
+            ),
         ];
 
         for (name, content) in skills {

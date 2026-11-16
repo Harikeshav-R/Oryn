@@ -125,6 +125,8 @@ debug-console = ["console-subscriber"]
 pulseaudio = ["oryn-audio/pulseaudio"]
 apple-intelligence = ["dep:oryn-apple-intelligence"]
 qwen3-asr = ["oryn-audio/qwen3-asr", "dep:audiopipe"]
+coreml = ["oryn-audio/coreml"]
+directml = ["oryn-audio/directml"]
 
 [[bin]]
 name = "oryn"

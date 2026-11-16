@@ -1038,9 +1038,8 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
         </Card>
         )}
 
-        {/* Transcription Mode - only for local Whisper engines */}
-        {!settings.disableAudio && settings.audioTranscriptionEngine !== "deepgram" &&
-         settings.audioTranscriptionEngine !== "oryn-cloud" &&
+        {/* Transcription Mode - available for all engines except disabled */}
+        {!settings.disableAudio &&
          settings.audioTranscriptionEngine !== "disabled" && (
           <Card className="border-border bg-card">
             <CardContent className="px-3 py-2.5">
@@ -1786,7 +1785,7 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
         }
       }}>
         <DialogContent className="max-w-lg">
-          <DialogTitle className="text-sm font-medium">read this aloud</DialogTitle>
+          <DialogTitle className="text-sm font-medium">Read this aloud</DialogTitle>
           <DialogDescription className="text-xs text-muted-foreground">
             speak naturally at your normal pace — this helps oryn learn your voice
           </DialogDescription>
