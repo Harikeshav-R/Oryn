@@ -489,6 +489,22 @@ dependencies = [
 ]
 
 [[package]]
+name = "audiopipe"
+version = "0.1.0"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git#3fe90489bce20dc98d8a45cf9f4e826fd07b76e1"
+dependencies = [
+ "half",
+ "hf-hub",
+ "ndarray",
+ "ort",
+ "realfft",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tracing",
+]
+
+[[package]]
 name = "autocfg"
 version = "1.5.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2611,7 +2627,7 @@ dependencies = [
  "hyper",
  "libc",
  "pin-project-lite",
- "socket2 0.6.2",
+ "socket2 0.5.10",
  "tokio",
  "tower-service",
  "tracing",
@@ -4785,7 +4801,7 @@ dependencies = [
  "quinn-udp",
  "rustc-hash 2.1.1",
  "rustls",
- "socket2 0.6.2",
+ "socket2 0.5.10",
  "thiserror 2.0.18",
  "tokio",
  "tracing",
@@ -4822,7 +4838,7 @@ dependencies = [
  "cfg_aliases",
  "libc",
  "once_cell",
- "socket2 0.6.2",
+ "socket2 0.5.10",
  "tracing",
  "windows-sys 0.60.2",
 ]
@@ -5429,6 +5445,7 @@ name = "oryn-audio"
 version = "0.3.158"
 dependencies = [
  "anyhow",
+ "audiopipe",
  "bytemuck",
  "bytes",
  "chrono",
@@ -5590,6 +5607,7 @@ version = "0.3.158"
 dependencies = [
  "anyhow",
  "async-trait",
+ "audiopipe",
  "axum",
  "base64 0.22.1",
  "bincode",

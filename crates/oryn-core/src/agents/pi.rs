@@ -80,15 +80,18 @@ impl PiExecutor {
     /// Ensure oryn skills exist in `project_dir/.pi/skills/`.
     pub fn ensure_oryn_skill(project_dir: &Path) -> Result<()> {
         let skills: &[(&str, &str)] = &[
-            ("oryn-search", include_str!("../../assets/skills/oryn-search/SKILL.md")),
-            ("oryn-media", include_str!("../../assets/skills/oryn-media/SKILL.md")),
+            (
+                "oryn-search",
+                include_str!("../../assets/skills/oryn-search/SKILL.md"),
+            ),
+            (
+                "oryn-media",
+                include_str!("../../assets/skills/oryn-media/SKILL.md"),
+            ),
         ];
 
         for (name, content) in skills {
-            let skill_dir = project_dir
-                .join(".pi")
-                .join("skills")
-                .join(name);
+            let skill_dir = project_dir.join(".pi").join("skills").join(name);
             let skill_path = skill_dir.join("SKILL.md");
 
             std::fs::create_dir_all(&skill_dir)?;
@@ -139,10 +142,14 @@ impl PiExecutor {
             json!({"providers": {}})
         };
 
+        // Use actual token value in apiKey (not env var name) — Pi v0.51.1+ may not
+        // resolve env var names reliably, causing tier=anonymous on the gateway.
+        // Falls back to env var name for backwards compatibility when token is absent.
+        let api_key_value = user_token.unwrap_or("ORYN_API_KEY");
         let oryn_provider = json!({
             "baseUrl": api_url,
             "api": "openai-completions",
-            "apiKey": "ORYN_API_KEY",
+            "apiKey": api_key_value,
             "authHeader": true,
             "models": oryn_cloud_models()
         });
@@ -651,6 +658,10 @@ impl AgentExecutor for PiExecutor {
 
     fn name(&self) -> &str {
         "pi"
+    }
+
+    fn user_token(&self) -> Option<&str> {
+        self.user_token.as_deref()
     }
 }
 

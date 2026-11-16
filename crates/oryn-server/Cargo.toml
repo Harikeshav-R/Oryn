@@ -17,6 +17,7 @@ oasgen = { workspace = true }
 oryn-events = { path = "../oryn-events" }
 oryn-vision = { path = "../oryn-vision" }
 oryn-audio = { path = "../oryn-audio" }
+audiopipe = { git = "https://github.com/Harikeshav-R/audiopipe.git", default-features = false, features = ["qwen3-asr"], optional = true }
 oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync"] }
 oryn-db = { path = "../oryn-db" }
 oryn-accessibility = { path = "../oryn-accessibility", features = ["db"] }
@@ -123,6 +124,7 @@ vulkan = ["oryn-audio/vulkan"]
 debug-console = ["console-subscriber"]
 pulseaudio = ["oryn-audio/pulseaudio"]
 apple-intelligence = ["dep:oryn-apple-intelligence"]
+qwen3-asr = ["oryn-audio/qwen3-asr", "dep:audiopipe"]
 
 [[bin]]
 name = "oryn"

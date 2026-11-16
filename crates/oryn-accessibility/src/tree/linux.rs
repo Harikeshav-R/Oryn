@@ -26,7 +26,7 @@ use std::time::Instant;
 use tracing::{debug, warn};
 use zbus::blocking::Connection;
 use zbus::names::{BusName, InterfaceName};
-use zbus::zvariant::{ObjectPath, OwnedValue};
+use zbus::zvariant::{ObjectPath, OwnedValue, Value};
 
 // ---------------------------------------------------------------------------
 // AT-SPI2 role constants (from at-spi2-core/atspi-constants.h)
@@ -36,82 +36,84 @@ use zbus::zvariant::{ObjectPath, OwnedValue};
 fn should_skip_role(role: u32) -> bool {
     matches!(
         role,
-        47  // ROLE_SCROLL_BAR
-        | 26 // ROLE_IMAGE
-        | 49 // ROLE_SEPARATOR
-        | 41 // ROLE_PROGRESS_BAR
-        | 65 // ROLE_TOOL_TIP
-        | 36 // ROLE_MENU_BAR
-        | 21 // ROLE_FILLER
-        | 80 // ROLE_REDUNDANT_OBJECT
-        | 48 // ROLE_SCROLL_PANE (often just a container)
-        | 72 // ROLE_ANIMATION
-        | 27 // ROLE_ICON
-        | 35 // ROLE_MENU (menus are transient)
-        | 55 // ROLE_TABLE_ROW_HEADER (header, not content)
-        | 56 // ROLE_TABLE_COLUMN_HEADER
+        48  // ROLE_SCROLL_BAR
+        | 27 // ROLE_IMAGE
+        | 50 // ROLE_SEPARATOR
+        | 42 // ROLE_PROGRESS_BAR
+        | 64 // ROLE_TOOL_TIP
+        | 86 // ROLE_REDUNDANT_OBJECT
+        | 3  // ROLE_ANIMATION
+        | 26 // ROLE_ICON
     )
 }
 
 /// Roles that carry user-visible text in their name, description, or Text interface.
+/// Values from: https://docs.rs/atspi/latest/atspi/enum.Role.html
 fn should_extract_text(role: u32) -> bool {
     matches!(
         role,
         29  // ROLE_LABEL
-        | 60 // ROLE_TEXT
+        | 61 // ROLE_TEXT
         | 73 // ROLE_PARAGRAPH
-        | 81 // ROLE_HEADING
-        | 101 // ROLE_LINK
-        | 34  // ROLE_LIST_ITEM
-        | 37  // ROLE_MENU_ITEM
-        | 62  // ROLE_PAGE_TAB
-        | 58  // ROLE_TABLE_CELL
-        | 82  // ROLE_ENTRY
+        | 83 // ROLE_HEADING
+        | 88 // ROLE_LINK
+        | 32  // ROLE_LIST_ITEM
+        | 35  // ROLE_MENU_ITEM
+        | 37  // ROLE_PAGE_TAB
+        | 56  // ROLE_TABLE_CELL
+        | 79  // ROLE_ENTRY
         | 11  // ROLE_COMBO_BOX
-        | 42  // ROLE_PUSH_BUTTON
-        | 64  // ROLE_TOGGLE_BUTTON
-        | 43  // ROLE_RADIO_BUTTON
+        | 43  // ROLE_PUSH_BUTTON
+        | 62  // ROLE_TOGGLE_BUTTON
+        | 44  // ROLE_RADIO_BUTTON
         | 7   // ROLE_CHECK_BOX
-        | 83  // ROLE_STATIC
+        | 116 // ROLE_STATIC
         | 54  // ROLE_STATUS_BAR
-        | 104 // ROLE_DOCUMENT_WEB
-        | 18  // ROLE_DOCUMENT_TEXT
-        | 17  // ROLE_DOCUMENT_FRAME
-        | 25  // ROLE_HEADER
-        | 69  // ROLE_FOOTER
-        | 9   // ROLE_COLUMN_HEADER
+        | 95  // ROLE_DOCUMENT_WEB
+        | 94  // ROLE_DOCUMENT_TEXT
+        | 82  // ROLE_DOCUMENT_FRAME
+        | 71  // ROLE_HEADER
+        | 10  // ROLE_COLUMN_HEADER
+        | 60  // ROLE_TERMINAL (VTE terminal widget)
     )
 }
 
 /// Map AT-SPI2 role ID to a human-readable name for the TreeNode.
+/// Values from: https://docs.rs/atspi/latest/atspi/enum.Role.html
 fn role_name(role: u32) -> &'static str {
     match role {
-        22 => "Frame",
-        68 => "Window",
+        23 => "Frame",
+        69 => "Window",
         16 => "Dialog",
         75 => "Application",
-        42 => "Button",
-        64 => "ToggleButton",
-        43 => "RadioButton",
+        43 => "Button",
+        62 => "ToggleButton",
+        44 => "RadioButton",
         7 => "CheckBox",
         29 => "Label",
-        60 => "Text",
+        61 => "Text",
         73 => "Paragraph",
-        81 => "Heading",
-        101 => "Link",
-        34 => "ListItem",
-        37 => "MenuItem",
-        62 => "Tab",
-        58 => "TableCell",
-        82 => "Entry",
+        83 => "Heading",
+        88 => "Link",
+        32 => "ListItem",
+        35 => "MenuItem",
+        37 => "Tab",
+        56 => "TableCell",
+        79 => "Entry",
         11 => "ComboBox",
-        83 => "Static",
-        84 => "Section",
+        116 => "Static",
+        85 => "Section",
         54 => "StatusBar",
-        104 => "DocumentWeb",
-        18 => "DocumentText",
-        25 => "Header",
-        46 => "Panel",
+        95 => "DocumentWeb",
+        94 => "DocumentText",
+        71 => "Header",
+        39 => "Panel",
+        51 => "Slider",
+        52 => "SpinButton",
+        60 => "Terminal",
+        55 => "Table",
+        63 => "ToolBar",
+        40 => "PasswordText",
         _ => "Other",
     }
 }
@@ -149,6 +151,13 @@ const EXCLUDED_APPS: &[&str] = &[
     "oryn",
     "nm-connection-editor",
     "polkit",
+    // Window managers — no user content
+    "xfwm4",
+    "mutter",
+    "kwin",
+    "marco",
+    "openbox",
+    "compiz",
 ];
 
 const SENSITIVE_TITLES: &[&str] = &["password", "private", "incognito", "secret"];
@@ -359,8 +368,8 @@ fn find_url_in_children(
     }
     for child in children {
         let role = get_accessible_role(conn, child).unwrap_or(0);
-        // Entry (82) or ComboBox (11) — might contain URL
-        if role == 82 || role == 11 {
+        // Entry (79) or ComboBox (11) — might contain URL
+        if role == 79 || role == 11 {
             if let Some(text) = get_text_content(conn, child) {
                 if looks_like_url(&text) {
                     return Some(text);
@@ -473,7 +482,7 @@ fn walk_accessible(conn: &Connection, aref: &AccessibleRef, depth: usize, state:
     // Extract text from text-bearing elements
     if should_extract_text(role) {
         extract_text(conn, aref, role, depth, state);
-    } else if role == 46 /* Panel */ || role == 84 /* Section */ || role == 22 /* Frame */ {
+    } else if role == 39 /* Panel */ || role == 85 /* Section */ || role == 23 /* Frame */ {
         // Containers: only extract if they have a direct text value
         let name = get_accessible_name(conn, aref);
         if !name.is_empty() && name.len() < 200 {
@@ -510,7 +519,7 @@ fn extract_text(
     let role_str = role_name(role);
 
     // For editable text (Entry, Text, ComboBox), prefer Text interface content
-    if matches!(role, 82 | 60 | 11) {
+    if matches!(role, 79 | 61 | 11) {
         if let Some(text) = get_text_content(conn, aref) {
             append_text(&mut state.text_buffer, &text);
             state.nodes.push(AccessibilityTreeNode {
@@ -524,7 +533,7 @@ fn extract_text(
     }
 
     // For static text (Label, Paragraph, Static), also try Text interface first
-    if matches!(role, 29 | 73 | 83) {
+    if matches!(role, 29 | 73 | 116) {
         if let Some(text) = get_text_content(conn, aref) {
             append_text(&mut state.text_buffer, &text);
             state.nodes.push(AccessibilityTreeNode {
@@ -647,6 +656,37 @@ fn connect_to_atspi_bus() -> Result<Connection> {
     Ok(conn)
 }
 
+/// Enable accessibility for Chromium/Electron apps.
+///
+/// Chromium only builds its AT-SPI2 tree when it detects an AT is active:
+/// 1. IsEnabled=true on session bus — checked at startup (future launches)
+/// 2. RegisterEvent on a11y bus — emits EventListenerRegistered signal (running apps)
+fn enable_accessibility(a11y_conn: &Connection) {
+    // 1. Set IsEnabled on the session bus so future Chromium/Electron launches build their tree
+    if let Ok(session) = Connection::session() {
+        let _ = dbus_call(
+            &session,
+            "org.a11y.Bus",
+            "/org/a11y/bus",
+            DBUS_PROPERTIES,
+            "Set",
+            &("org.a11y.Status", "IsEnabled", Value::Bool(true)),
+        );
+        debug!("Set org.a11y.Status.IsEnabled = true");
+    }
+
+    // 2. Register for events to trigger already-running apps via EventListenerRegistered signal
+    let _ = dbus_call(
+        a11y_conn,
+        "org.a11y.atspi.Registry",
+        "/org/a11y/atspi/registry",
+        "org.a11y.atspi.Registry",
+        "RegisterEvent",
+        &("object:state-changed",),
+    );
+    debug!("Registered AT-SPI2 event listener");
+}
+
 // ---------------------------------------------------------------------------
 // Active window detection
 // ---------------------------------------------------------------------------
@@ -687,8 +727,8 @@ fn find_focused_window(
         let windows = get_accessible_children(conn, app_ref);
         for win_ref in &windows {
             let role = get_accessible_role(conn, win_ref).unwrap_or(0);
-            // Only consider Frame (22), Window (68), Dialog (16)
-            if !matches!(role, 22 | 68 | 16) {
+            // Only consider Frame (23), Window (69), Dialog (16)
+            if !matches!(role, 23 | 69 | 16) {
                 continue;
             }
 
@@ -741,6 +781,7 @@ impl LinuxTreeWalker {
             match connect_to_atspi_bus() {
                 Ok(conn) => {
                     inner.a11y_conn = Some(conn);
+                    enable_accessibility(inner.a11y_conn.as_ref().unwrap());
                     inner.initialized = true;
                 }
                 Err(e) => {
@@ -868,27 +909,30 @@ mod tests {
 
     #[test]
     fn test_should_skip_role() {
-        assert!(should_skip_role(47)); // SCROLL_BAR
-        assert!(should_skip_role(26)); // IMAGE
-        assert!(should_skip_role(49)); // SEPARATOR
-        assert!(!should_skip_role(42)); // PUSH_BUTTON
+        assert!(should_skip_role(48)); // SCROLL_BAR
+        assert!(should_skip_role(27)); // IMAGE
+        assert!(should_skip_role(50)); // SEPARATOR
+        assert!(should_skip_role(26)); // ICON
+        assert!(!should_skip_role(43)); // PUSH_BUTTON
         assert!(!should_skip_role(29)); // LABEL
+        assert!(!should_skip_role(20)); // FILLER (container, must traverse)
+        assert!(!should_skip_role(34)); // MENU_BAR (container, must traverse)
     }
 
     #[test]
     fn test_should_extract_text() {
         assert!(should_extract_text(29)); // LABEL
-        assert!(should_extract_text(60)); // TEXT
-        assert!(should_extract_text(82)); // ENTRY
-        assert!(should_extract_text(42)); // PUSH_BUTTON
-        assert!(!should_extract_text(22)); // FRAME
+        assert!(should_extract_text(61)); // TEXT
+        assert!(should_extract_text(79)); // ENTRY
+        assert!(should_extract_text(43)); // PUSH_BUTTON
+        assert!(!should_extract_text(23)); // FRAME
         assert!(!should_extract_text(75)); // APPLICATION
     }
 
     #[test]
     fn test_role_name() {
-        assert_eq!(role_name(42), "Button");
-        assert_eq!(role_name(82), "Entry");
+        assert_eq!(role_name(43), "Button");
+        assert_eq!(role_name(79), "Entry");
         assert_eq!(role_name(29), "Label");
         assert_eq!(role_name(999), "Other");
     }

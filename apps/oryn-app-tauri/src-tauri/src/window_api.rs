@@ -201,6 +201,74 @@ pub fn clear_frontmost_app() {
     }
 }
 
+/// Check if our own app (oryn) is still the active macOS application.
+/// When the overlay panel loses focus to another oryn window (Settings,
+/// Chat, Search), NSApp.isActive remains true. When focus goes to an external
+/// app, it becomes false. This lets us decide whether to restore the previous
+/// frontmost app or just clear it.
+#[cfg(target_os = "macos")]
+fn is_own_app_still_active() -> bool {
+    use objc::{msg_send, sel, sel_impl};
+    use tauri_nspanel::cocoa::base::id;
+    unsafe {
+        let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
+        let active: bool = msg_send![ns_app, isActive];
+        active
+    }
+}
+
+/// Conditionally restore or clear the saved frontmost app.
+/// If our own app is still active (focus moved to another oryn window
+/// like Settings), we just clear without restoring — otherwise Settings/Chat
+/// would lose keyboard focus. If the app is no longer active (focus went to
+/// an external app like Chrome), we restore as normal.
+#[cfg(target_os = "macos")]
+fn restore_frontmost_app_if_external() {
+    if is_own_app_still_active() {
+        info!("Focus moved to another oryn window, clearing saved app without restoring");
+        clear_frontmost_app();
+    } else {
+        restore_frontmost_app();
+    }
+}
+
+/// Find the WKWebView inside a regular NSWindow and make it first responder.
+/// Similar to `make_webview_first_responder` (for NSPanel) but works with
+/// a raw NSWindow pointer. This ensures keyboard input reaches the webview
+/// when re-showing an existing window.
+#[cfg(target_os = "macos")]
+pub unsafe fn make_nswindow_webview_first_responder(ns_win: tauri_nspanel::cocoa::base::id) {
+    use objc::{class, msg_send, sel, sel_impl};
+    use tauri_nspanel::cocoa::base::{id, nil};
+    use tauri_nspanel::cocoa::foundation::NSArray;
+
+    let content_view: id = msg_send![ns_win, contentView];
+    let wk_class: *const objc::runtime::Class = class!(WKWebView);
+
+    // BFS through subview tree to find WKWebView
+    let mut wk_view: id = nil;
+    let mut queue: Vec<id> = vec![content_view];
+    while let Some(view) = queue.pop() {
+        let is_wk: bool = msg_send![view, isKindOfClass: wk_class];
+        if is_wk {
+            wk_view = view;
+            break;
+        }
+        let subviews: id = msg_send![view, subviews];
+        if subviews != nil {
+            let count: u64 = NSArray::count(subviews);
+            for i in 0..count {
+                let child: id = NSArray::objectAtIndex(subviews, i);
+                queue.push(child);
+            }
+        }
+    }
+
+    if wk_view != nil {
+        let _: () = msg_send![ns_win, makeFirstResponder: wk_view];
+    }
+}
+
 /// Find the WKWebView inside an NSPanel's content view and make it first responder.
 /// This is critical: `make_first_responder(content_view())` steals focus from the
 /// WKWebView, preventing it from receiving trackpad gestures (pinch-to-zoom).
@@ -486,9 +554,9 @@ impl RewindWindowId {
 
     pub fn min_size(&self) -> Option<(f64, f64)> {
         Some(match self {
-            RewindWindowId::Main => (1200.0, 850.0),
-            RewindWindowId::Settings => (1200.0, 850.0),
-            RewindWindowId::Search => (1200.0, 850.0),
+            RewindWindowId::Main => (800.0, 600.0),
+            RewindWindowId::Settings => (800.0, 600.0),
+            RewindWindowId::Search => (800.0, 600.0),
             RewindWindowId::Onboarding => (450.0, 500.0),
             RewindWindowId::Chat => (600.0, 750.0),
             RewindWindowId::PermissionRecovery => (500.0, 580.0),
@@ -498,6 +566,20 @@ impl RewindWindowId {
     pub fn get(&self, app: &AppHandle<Wry>) -> Option<WebviewWindow> {
         let label = self.label();
         app.get_webview_window(&label)
+    }
+}
+
+/// Compute a window size that fits within the user's primary monitor.
+/// Returns `(width, height)` in logical pixels, clamped to 85% of the
+/// monitor's dimensions so the window never overflows off-screen.
+fn screen_aware_size(app: &AppHandle, desired_w: f64, desired_h: f64) -> (f64, f64) {
+    if let Ok(Some(monitor)) = app.primary_monitor() {
+        let logical: LogicalSize<f64> = monitor.size().to_logical(monitor.scale_factor());
+        let max_w = logical.width * 0.85;
+        let max_h = logical.height * 0.85;
+        (desired_w.min(max_w), desired_h.min(max_h))
+    } else {
+        (desired_w, desired_h)
     }
 }
 
@@ -527,8 +609,9 @@ impl ShowRewindWindow {
             .shadow(true);
 
         if let Some(min) = id.min_size() {
+            let (w, h) = screen_aware_size(app, 1200.0, 850.0);
             builder = builder
-                .inner_size(min.0, min.1)
+                .inner_size(w.max(min.0), h.max(min.1))
                 .min_inner_size(min.0, min.1);
         }
 
@@ -548,10 +631,11 @@ impl ShowRewindWindow {
             .accept_first_mouse(true)
             .shadow(true);
 
-        // Set minimum size for windows
+        // Set size clamped to screen, with minimum enforced
         if let Some(min) = id.min_size() {
+            let (w, h) = screen_aware_size(app, 1200.0, 850.0);
             builder = builder
-                .inner_size(min.0, min.1)
+                .inner_size(w.max(min.0), h.max(min.1))
                 .min_inner_size(min.0, min.1);
         }
 
@@ -819,6 +903,11 @@ impl ShowRewindWindow {
                             // Bring window to front and make it key
                             let _: () = msg_send![ns_win as cocoa_id, makeKeyAndOrderFront: cocoa_nil];
 
+                            // Set WKWebView as first responder so keyboard input works.
+                            // Without this, re-showing an existing Settings window may
+                            // leave the content_view as first responder (tao#208).
+                            make_nswindow_webview_first_responder(ns_win as cocoa_id);
+
                             // Remove MoveToActiveSpace so the window stays pinned to this space
                             let _: () = msg_send![ns_win as cocoa_id, setCollectionBehavior: behavior];
                         }
@@ -914,6 +1003,8 @@ impl ShowRewindWindow {
                     // Created hidden — shown after webview + panel setup.
                     // ============================================================
 
+                    let (win_w, win_h) = screen_aware_size(app, 1200.0, 800.0);
+
                     #[cfg(target_os = "macos")]
                     let window = {
                         // NOTE: Do NOT switch to Accessory mode here — it hides dock icon
@@ -921,7 +1012,7 @@ impl ShowRewindWindow {
                         // behaviors handles fullscreen Space visibility instead.
                         let builder = self.window_builder_with_label(app, "/", main_label_for_mode("window"))
                             .title("oryn")
-                            .inner_size(1200.0, 800.0)
+                            .inner_size(win_w, win_h)
                             .min_inner_size(800.0, 600.0)
                             .decorations(true)
                             .visible(false)
@@ -936,7 +1027,7 @@ impl ShowRewindWindow {
                         let app_clone = app.clone();
                         let builder = self.window_builder_with_label(app, "/", main_label_for_mode("window"))
                             .title("oryn")
-                            .inner_size(1200.0, 800.0)
+                            .inner_size(win_w, win_h)
                             .min_inner_size(800.0, 600.0)
                             .decorations(true)
                             .visible(false)
@@ -1023,8 +1114,12 @@ impl ShowRewindWindow {
                                         if cancel.load(std::sync::atomic::Ordering::SeqCst) {
                                             return;
                                         }
+                                        // Use conditional restore: if focus moved to another
+                                        // oryn window (Settings, Chat), just clear the
+                                        // saved app. Only activate the previous external app
+                                        // if our app is no longer active.
                                         #[cfg(target_os = "macos")]
-                                        restore_frontmost_app();
+                                        restore_frontmost_app_if_external();
                                         // order_out removes the invisible panel from
                                         // the screen so it can't receive stray clicks.
                                         #[cfg(target_os = "macos")]
@@ -1209,10 +1304,11 @@ impl ShowRewindWindow {
                 // blank/unresponsive window and premature focus-loss events.
                 #[cfg(target_os = "linux")]
                 let window = {
+                    let (linux_w, linux_h) = screen_aware_size(app, 1200.0, 800.0);
                     let app_clone = app.clone();
                     let builder = self.window_builder_with_label(app, "/", main_label_for_mode("fullscreen"))
                         .title("oryn")
-                        .inner_size(1200.0, 800.0)
+                        .inner_size(linux_w, linux_h)
                         .min_inner_size(800.0, 600.0)
                         .decorations(true)
                         .visible(false)
@@ -1318,8 +1414,12 @@ impl ShowRewindWindow {
                                         return;
                                     }
                                     info!("Main window hiding after debounce");
+                                    // Use conditional restore: if focus moved to another
+                                    // oryn window (Settings, Chat), just clear the
+                                    // saved app. Only activate the previous external app
+                                    // if our app is no longer active.
                                     #[cfg(target_os = "macos")]
-                                    restore_frontmost_app();
+                                    restore_frontmost_app_if_external();
                                     // order_out removes the invisible panel so it
                                     // can't receive stray clicks at alpha=0.
                                     #[cfg(target_os = "macos")]
