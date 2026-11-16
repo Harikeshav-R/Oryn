@@ -4,7 +4,22 @@
 import { useState, useRef, useMemo, useCallback, useEffect } from "react";
 import { AudioData, StreamTimeSeriesResponse, TimeRange } from "@/components/rewind/timeline";
 import { Button } from "@/components/ui/button";
-import { GripHorizontal, X, Users, Copy, Check, BotMessageSquare, Sparkles } from "lucide-react";
+import { GripHorizontal, X, Users, Copy, Check, BotMessageSquare, Sparkles, MoreVertical, RefreshCw, Loader2 } from "lucide-react";
+import {
+	DropdownMenu,
+	DropdownMenuContent,
+	DropdownMenuItem,
+	DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+	Dialog,
+	DialogContent,
+	DialogHeader,
+	DialogTitle,
+	DialogFooter,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { useToast } from "@/components/ui/use-toast";
 import { showChatWithPrefill } from "@/lib/chat-utils";
 import {
 	ConversationBubble,
@@ -124,6 +139,22 @@ export function AudioTranscript({
 	const [speakerIdOverrides, setSpeakerIdOverrides] = useState<
 		Map<number, { speakerId: number; speakerName: string }>
 	>(new Map());
+
+	// Track retranscription overrides (chunk-level text updates)
+	const [transcriptionOverrides, setTranscriptionOverrides] = useState<
+		Map<number, string>
+	>(new Map());
+
+	const handleRetranscribed = useCallback(
+		(audioChunkId: number, newText: string) => {
+			setTranscriptionOverrides((prev) => {
+				const next = new Map(prev);
+				next.set(audioChunkId, newText);
+				return next;
+			});
+		},
+		[]
+	);
 
 	const handleSpeakerAssigned = useCallback(
 		(audioChunkId: number, newSpeakerId: number, newSpeakerName: string) => {
@@ -381,6 +412,70 @@ export function AudioTranscript({
 		});
 	}, [tabMode, meetingConversationData, conversationData, getSpeakerInfo]);
 
+	// Retranscribe: re-run STT on all audio in the current view
+	const [isRetranscribing, setIsRetranscribing] = useState(false);
+	const [showRetranscribeDialog, setShowRetranscribeDialog] = useState(false);
+	const [retranscribePrompt, setRetranscribePrompt] = useState("");
+	const { toast } = useToast();
+
+	const handleRetranscribe = useCallback(async () => {
+		if (isRetranscribing) return; // prevent double-submit
+		const data = tabMode === "meeting" ? meetingConversationData : conversationData;
+		if (!data.items.length) return;
+
+		setShowRetranscribeDialog(false);
+		setIsRetranscribing(true);
+
+		try {
+			// Collect unique audio_chunk_ids from visible items (avoids timestamp mismatch)
+			const chunkIds = [...new Set(data.items.map((item) => item.audio.audio_chunk_id))];
+			const body: Record<string, unknown> = {
+				audio_chunk_ids: chunkIds,
+			};
+			if (retranscribePrompt.trim()) {
+				body.prompt = retranscribePrompt.trim();
+			}
+
+			console.log("[retranscribe] request:", chunkIds.length, "chunks");
+
+			const res = await fetch("http://localhost:3030/audio/retranscribe", {
+				method: "POST",
+				headers: { "Content-Type": "application/json" },
+				body: JSON.stringify(body),
+			});
+
+			if (!res.ok) {
+				const err = await res.json().catch(() => ({}));
+				throw new Error(err.error || `failed (${res.status})`);
+			}
+
+			const result = await res.json();
+			console.log("[retranscribe] response:", JSON.stringify(result));
+
+			// Apply all new transcriptions as overrides
+			const transcriptions = result.transcriptions ?? [];
+			for (const t of transcriptions) {
+				handleRetranscribed(t.audio_chunk_id, t.new_text);
+			}
+
+			const count = result.chunks_processed ?? 0;
+			toast({
+				title: "retranscribed",
+				description: `${count} chunk${count !== 1 ? "s" : ""} updated`,
+			});
+		} catch (e: any) {
+			console.error("[retranscribe] error:", e);
+			toast({
+				title: "retranscribe failed",
+				description: e.message,
+				variant: "destructive",
+			});
+		} finally {
+			setIsRetranscribing(false);
+			setRetranscribePrompt("");
+		}
+	}, [tabMode, meetingConversationData, conversationData, retranscribePrompt, isRetranscribing, handleRetranscribed, toast]);
+
 	const handleSendToChat = useCallback(async () => {
 		const data = tabMode === "meeting" ? meetingConversationData : conversationData;
 		if (!data.items.length) return;
@@ -635,6 +730,32 @@ export function AudioTranscript({
 							</TooltipTrigger>
 							<TooltipContent side="bottom"><p>{copied ? "copied!" : "copy"}</p></TooltipContent>
 						</Tooltip>
+						<DropdownMenu>
+							<Tooltip>
+								<TooltipTrigger asChild>
+									<DropdownMenuTrigger asChild>
+										<Button variant="ghost" size="sm" className="h-6 w-6 p-0">
+											{isRetranscribing ? (
+												<Loader2 className="h-3 w-3 animate-spin" />
+											) : (
+												<MoreVertical className="h-3 w-3" />
+											)}
+										</Button>
+									</DropdownMenuTrigger>
+								</TooltipTrigger>
+								<TooltipContent side="bottom"><p>{isRetranscribing ? "retranscribing..." : "more"}</p></TooltipContent>
+							</Tooltip>
+							<DropdownMenuContent align="end" className="w-44">
+								<DropdownMenuItem
+									onClick={() => setShowRetranscribeDialog(true)}
+									disabled={isRetranscribing}
+									className="text-xs gap-2"
+								>
+									<RefreshCw className="h-3 w-3" />
+									retranscribe
+								</DropdownMenuItem>
+							</DropdownMenuContent>
+						</DropdownMenu>
 						<Tooltip>
 							<TooltipTrigger asChild>
 								<Button variant="ghost" size="sm" className="h-6 w-6 p-0" onClick={handleClose}>
@@ -683,6 +804,14 @@ export function AudioTranscript({
 					WebkitOverflowScrolling: "touch",
 				}}
 			>
+				{/* Retranscribing banner */}
+				{isRetranscribing && (
+					<div className="flex items-center gap-2 px-3 py-2 border-b border-border bg-muted/50 text-xs text-muted-foreground">
+						<Loader2 className="h-3 w-3 animate-spin shrink-0" />
+						<span>retranscribing audio — this may take a moment...</span>
+					</div>
+				)}
+
 				{tabMode === "meeting" && activeMeeting ? (
 					// Full meeting transcript view
 					<div className="p-3 pb-14 space-y-0">
@@ -733,7 +862,7 @@ export function AudioTranscript({
 													audioChunkId={item.audio.audio_chunk_id}
 													speakerId={speakerId}
 													speakerName={speakerName}
-													transcription={item.audio.transcription}
+													transcription={transcriptionOverrides.get(item.audio.audio_chunk_id) ?? item.audio.transcription}
 													audioFilePath={item.audio.audio_file_path}
 													durationSecs={item.audio.duration_secs}
 													timestamp={item.audio.timestamp}
@@ -744,6 +873,7 @@ export function AudioTranscript({
 														playing === item.audio.audio_file_path
 													}
 													startOffsetSecs={item.audio.start_offset}
+													highlighted={transcriptionOverrides.has(item.audio.audio_chunk_id)}
 													onPlay={() =>
 														handlePlay(item.audio.audio_file_path)
 													}
@@ -790,7 +920,7 @@ export function AudioTranscript({
 											audioChunkId={item.audio.audio_chunk_id}
 											speakerId={speakerId}
 											speakerName={speakerName}
-											transcription={item.audio.transcription}
+											transcription={transcriptionOverrides.get(item.audio.audio_chunk_id) ?? item.audio.transcription}
 											audioFilePath={item.audio.audio_file_path}
 											durationSecs={item.audio.duration_secs}
 											timestamp={item.audio.timestamp}
@@ -799,6 +929,7 @@ export function AudioTranscript({
 											isFirstInGroup={item.isFirstInGroup}
 											isPlaying={playing === item.audio.audio_file_path}
 											startOffsetSecs={item.audio.start_offset}
+											highlighted={transcriptionOverrides.has(item.audio.audio_chunk_id)}
 											onPlay={() => handlePlay(item.audio.audio_file_path)}
 											onSpeakerAssigned={(newId, newName) =>
 												handleSpeakerAssigned(
@@ -826,6 +957,55 @@ export function AudioTranscript({
 					borderBottomRightRadius: "12px",
 				}}
 			/>
+
+			{/* Retranscribe dialog */}
+			<Dialog open={showRetranscribeDialog} onOpenChange={setShowRetranscribeDialog}>
+				<DialogContent className="sm:max-w-md">
+					<DialogHeader>
+						<DialogTitle className="text-sm">retranscribe audio</DialogTitle>
+					</DialogHeader>
+					<div className="space-y-3">
+						{(() => {
+							const data = tabMode === "meeting" ? meetingConversationData : conversationData;
+							const chunkCount = new Set(data.items.map((item) => item.audio.audio_chunk_id)).size;
+							return (
+								<p className="text-xs text-muted-foreground">
+									re-run speech-to-text on {chunkCount} audio chunk{chunkCount !== 1 ? "s" : ""}.
+									optionally provide a prompt to guide transcription (e.g. speaker names, technical terms).
+								</p>
+							);
+						})()}
+						<Input
+							placeholder="optional prompt (e.g. 'speakers: marc, ben. topic: AI startups')"
+							value={retranscribePrompt}
+							onChange={(e) => setRetranscribePrompt(e.target.value)}
+							onKeyDown={(e) => {
+								if (e.key === "Enter") handleRetranscribe();
+							}}
+							className="text-xs"
+							autoFocus
+						/>
+					</div>
+					<DialogFooter>
+						<Button
+							variant="outline"
+							size="sm"
+							className="text-xs"
+							onClick={() => setShowRetranscribeDialog(false)}
+						>
+							cancel
+						</Button>
+						<Button
+							size="sm"
+							className="text-xs gap-1.5"
+							onClick={handleRetranscribe}
+						>
+							<RefreshCw className="h-3 w-3" />
+							retranscribe
+						</Button>
+					</DialogFooter>
+				</DialogContent>
+			</Dialog>
 		</div>
 	) : null;
 }

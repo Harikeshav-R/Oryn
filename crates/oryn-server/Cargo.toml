@@ -117,7 +117,7 @@ tokio-tungstenite = "0.24"
 criterion = { workspace = true }
 
 [features]
-default = []
+default = ["qwen3-asr"]
 metal = ["oryn-audio/metal"]
 cuda = ["oryn-audio/cuda"]
 vulkan = ["oryn-audio/vulkan"]

@@ -100,8 +100,9 @@ npx oryn@latest record
 <p align="center">
     <a href="https://docs.oryn.app">docs</a> ·
     <a href="https://discord.gg/dU9EBuw7Uq">discord</a> ·
-    <a href="https://twitter.com/oryn">x</a>
-    <a href="https://www.youtube.com/@oryn">youtube</a>
+    <a href="https://twitter.com/oryn">x</a> ·
+    <a href="https://www.youtube.com/@oryn">youtube</a> ·
+    <a href="https://www.reddit.com/r/oryn">reddit</a>
 </p>
 
 <details>

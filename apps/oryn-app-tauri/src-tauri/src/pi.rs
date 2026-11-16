@@ -341,6 +341,7 @@ fn ensure_oryn_skill(project_dir: &str) -> Result<(), String> {
         ("oryn-search", include_str!("../assets/skills/oryn-search/SKILL.md")),
         ("oryn-pipe-creator", include_str!("../assets/skills/oryn-pipe-creator/SKILL.md")),
         ("oryn-media", include_str!("../assets/skills/oryn-media/SKILL.md")),
+        ("oryn-retranscribe", include_str!("../assets/skills/oryn-retranscribe/SKILL.md")),
     ];
 
     for (name, content) in skills {
