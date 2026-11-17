@@ -1536,9 +1536,8 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
         </Card>
         )}
 
-        {/* Transcription Mode - available for all engines except disabled */}
-        {!settings.disableAudio &&
-         settings.audioTranscriptionEngine !== "disabled" && (
+        {/* Transcription Mode - audio capture setting, independent of transcription engine */}
+        {!settings.disableAudio && (
           <Card className="border-border bg-card">
             <CardContent className="px-3 py-2.5">
               <div className="flex items-center justify-between">
@@ -1564,9 +1563,8 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
           </Card>
         )}
 
-        {/* Filter Music */}
-        {!settings.disableAudio &&
-         settings.audioTranscriptionEngine !== "disabled" && (
+        {/* Filter Music - audio filtering, independent of transcription engine */}
+        {!settings.disableAudio && (
           <Card className="border-border bg-card">
             <CardContent className="px-3 py-2.5">
               <div className="flex items-center justify-between">
@@ -1623,6 +1621,8 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
             const isSelected = settings.audioDevices.includes(device.name);
             const DeviceIcon = getAudioDeviceIcon(device.name);
             const displayName = getAudioDeviceDisplayName(device.name);
+            // Use per-device level if available, fall back to global speechRatio
+            const deviceLevel = overlayData.deviceLevels[device.name] ?? overlayData.speechRatio;
             return (
               <div
                 key={device.name}
@@ -1652,7 +1652,7 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                   <div className="h-1.5 w-full rounded-full bg-muted overflow-hidden">
                     <div
                       className="h-full rounded-full bg-foreground/60 transition-all duration-75"
-                      style={{ width: `${Math.min(100, Math.pow(overlayData.speechRatio, 3) * 100)}%` }}
+                      style={{ width: `${Math.min(100, Math.pow(deviceLevel, 3) * 100)}%` }}
                     />
                   </div>
                 </div>
