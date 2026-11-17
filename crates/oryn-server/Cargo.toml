@@ -22,6 +22,7 @@ oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync"] }
 oryn-db = { path = "../oryn-db" }
 oryn-accessibility = { path = "../oryn-accessibility", features = ["db"] }
 oryn-apple-intelligence = { path = "../oryn-apple-intelligence", optional = true }
+oryn-integrations = { path = "../oryn-integrations" }
 
 
 # Image processing

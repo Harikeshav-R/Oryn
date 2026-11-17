@@ -340,12 +340,14 @@ pub async fn open_pipe_window(
 pub async fn get_disk_usage(
     _app_handle: tauri::AppHandle,
     force_refresh: Option<bool>,
+    data_dir: Option<String>,
 ) -> Result<serde_json::Value, String> {
-    // Always use ~/.oryn as the primary data directory
-    // This is where the sidecar/CLI stores data, which is the main data source
-    let oryn_dir_path = dirs::home_dir()
-        .ok_or_else(|| "Could not get home directory".to_string())?
-        .join(".oryn");
+    let oryn_dir_path = match data_dir {
+        Some(d) if !d.is_empty() && d != "default" => std::path::PathBuf::from(d),
+        _ => dirs::home_dir()
+            .ok_or_else(|| "Could not get home directory".to_string())?
+            .join(".oryn"),
+    };
 
     match crate::disk_usage::disk_usage(&oryn_dir_path, force_refresh.unwrap_or(false)).await
     {
@@ -701,9 +703,9 @@ pub async fn show_shortcut_reminder(
     info!("show_shortcut_reminder called");
 
     // Window dimensions: 2-row grid (3 shortcuts + activity viz)
-    // 3 columns: timeline, chat, search — tight padding to stay compact.
-    let window_width = 190.0;
-    let window_height = 36.0;
+    // 3 columns: timeline, chat, search. Auto-sized columns shrink to content.
+    let window_width = 160.0;
+    let window_height = 40.0;
 
     // Position at top center of the screen where the cursor is
     let (x, y) = {
