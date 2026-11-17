@@ -383,7 +383,34 @@ fn parse_where_output(stdout: &str) -> Option<String> {
 }
 
 /// Find pi executable
+/// Returns the oryn-managed pi install directory (`~/.oryn/pi-agent/`).
+fn pi_local_install_dir() -> Option<PathBuf> {
+    dirs::home_dir().map(|h| h.join(".oryn").join("pi-agent"))
+}
+
+/// Find the JS entrypoint for the locally-installed pi package.
+fn find_local_pi_entrypoint() -> Option<String> {
+    let dir = pi_local_install_dir()?;
+    let cli_js = dir
+        .join("node_modules")
+        .join("@mariozechner")
+        .join("pi-coding-agent")
+        .join("dist")
+        .join("cli.js");
+    if cli_js.exists() {
+        Some(cli_js.to_string_lossy().to_string())
+    } else {
+        None
+    }
+}
+
 fn find_pi_executable() -> Option<String> {
+    // 1. Check oryn-managed local install first (preferred — we control the deps)
+    if let Some(js) = find_local_pi_entrypoint() {
+        return Some(js);
+    }
+
+    // 2. Fallback to global install locations
     let home = dirs::home_dir()
         .map(|h| h.to_string_lossy().to_string())
         .unwrap_or_default();
@@ -471,6 +498,10 @@ fn ensure_oryn_skill(project_dir: &str) -> Result<(), String> {
         (
             "oryn-elements",
             include_str!("../assets/skills/oryn-elements/SKILL.md"),
+        ),
+        (
+            "oryn-pipes",
+            include_str!("../assets/skills/oryn-pipes/SKILL.md"),
         ),
     ];
 
@@ -611,7 +642,7 @@ fn ensure_pi_config(
             let base_url = if config.provider == "native-ollama" && config.url.is_empty() {
                 "http://localhost:11434/v1".to_string()
             } else if config.provider == "openai-chatgpt" {
-                "https://api.openai.com/v1".to_string()
+                "https://chatgpt.com/backend-api".to_string()
             } else {
                 config.url.clone()
             };
@@ -966,7 +997,7 @@ pub async fn pi_start_inner(
                 .ok_or_else(|| {
                     let bun_found = find_bun_executable().is_some();
                     if bun_found {
-                        format!("Pi not found after install attempt. Install manually with: bun add -g {}", PI_PACKAGE)
+                        format!("Pi not found after install attempt. Try restarting the app or delete ~/.oryn/pi-agent and restart.")
                     } else {
                         format!("Pi not found: bun is not installed. Oryn needs bun to run the AI assistant. Expected bundled bun next to the app executable.")
                     }
@@ -999,7 +1030,7 @@ pub async fn pi_start_inner(
         if let Some(bun_dir) = std::path::Path::new(&bun_path).parent() {
             let current_path = std::env::var("PATH").unwrap_or_default();
             let sep = if cfg!(windows) { ";" } else { ":" };
-            let mut new_path = format!("{}{}{}", bun_dir.display(), sep, current_path);
+            let new_path = format!("{}{}{}", bun_dir.display(), sep, current_path);
 
             // On Windows, ensure bash is available for Pi's bash tool.
             // Downloads PortableGit on first use if no bash is found (~50MB, one-time).
@@ -1437,10 +1468,16 @@ pub async fn pi_install(app: AppHandle) -> Result<(), String> {
 
     let bun = find_bun_executable().ok_or("Could not find bun. Install from https://bun.sh")?;
 
+    let install_dir = pi_local_install_dir()
+        .ok_or("Cannot determine home directory for Pi install")?;
+    std::fs::create_dir_all(&install_dir)
+        .map_err(|e| format!("Failed to create Pi install dir: {}", e))?;
+
     let app_handle = app.clone();
     std::thread::spawn(move || {
         let mut cmd = std::process::Command::new(&bun);
-        cmd.args(["add", "-g", PI_PACKAGE]);
+        cmd.current_dir(&install_dir)
+            .args(["add", PI_PACKAGE]);
 
         // On Windows, prevent console window from appearing
         #[cfg(windows)]
@@ -1710,7 +1747,7 @@ fn download_portable_git() -> Result<String, String> {
 
     {
         let mut cmd = std::process::Command::new(&temp_file);
-        cmd.args([&format!("-o{}", extract_temp.to_string_lossy()), "-y"]);
+        cmd.args([&format!("-o{}", extract_temp.to_string_lossy()), "-y", "-gm2"]);
         {
             use std::os::windows::process::CommandExt;
             const CREATE_NO_WINDOW: u32 = 0x08000000;
@@ -1817,12 +1854,15 @@ fn ensure_bash_available() -> Option<String> {
 }
 
 /// Background Pi installation — call once from app setup.
+/// Installs pi into `~/.oryn/pi-agent/` (local install, not global)
+/// so we fully control the dependency tree and avoid version conflicts.
 /// Runs on a dedicated thread, never panics, never blocks the caller.
 /// Sets `PI_INSTALL_DONE` when finished so `pi_start` can wait for it.
 pub fn ensure_pi_installed_background() {
-    // If Pi is already installed, mark done immediately
-    if find_pi_executable().is_some() {
-        debug!("Pi already installed, skipping background install");
+    // If Pi is already installed locally, mark done immediately.
+    // We specifically check the local install (not global) to ensure we control the deps.
+    if find_local_pi_entrypoint().is_some() {
+        debug!("Pi already installed locally, skipping background install");
         PI_INSTALL_DONE.store(true, Ordering::SeqCst);
         return;
     }
@@ -1839,10 +1879,24 @@ pub fn ensure_pi_installed_background() {
                     }
                 };
 
-                info!("Pi not found — installing via bun in background");
+                let install_dir = match pi_local_install_dir() {
+                    Some(d) => d,
+                    None => {
+                        warn!("Cannot determine home directory for Pi install");
+                        return;
+                    }
+                };
+
+                if let Err(e) = std::fs::create_dir_all(&install_dir) {
+                    warn!("Failed to create Pi install dir {}: {}", install_dir.display(), e);
+                    return;
+                }
+
+                info!("Pi not found — installing into {} via bun", install_dir.display());
 
                 let mut cmd = std::process::Command::new(&bun);
-                cmd.args(["add", "-g", PI_PACKAGE]);
+                cmd.current_dir(&install_dir)
+                    .args(["add", PI_PACKAGE]);
 
                 #[cfg(windows)]
                 {
@@ -1853,7 +1907,7 @@ pub fn ensure_pi_installed_background() {
 
                 match cmd.output() {
                     Ok(output) if output.status.success() => {
-                        info!("Pi installed successfully in background");
+                        info!("Pi installed successfully into {}", install_dir.display());
                     }
                     Ok(output) => {
                         let stderr = String::from_utf8_lossy(&output.stderr);
