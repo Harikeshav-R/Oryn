@@ -491,7 +491,7 @@ dependencies = [
 [[package]]
 name = "audiopipe"
 version = "0.2.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=c846356#c8463561962437c4bf55c364d6b6104bee742974"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=c92760e#c92760e7cfc9912162a411ba14ec2d90500fd44c"
 dependencies = [
  "hf-hub 0.4.3",
  "qwen3-asr-sys",
@@ -4905,7 +4905,7 @@ dependencies = [
 [[package]]
 name = "qwen3-asr-sys"
 version = "0.1.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=c846356#c8463561962437c4bf55c364d6b6104bee742974"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=c92760e#c92760e7cfc9912162a411ba14ec2d90500fd44c"
 dependencies = [
  "cc",
  "cmake",
@@ -5512,7 +5512,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.158"
+version = "0.3.159"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -5569,7 +5569,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.158"
+version = "0.3.159"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -5611,7 +5611,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.158"
+version = "0.3.159"
 dependencies = [
  "anyhow",
  "chrono",
@@ -5636,7 +5636,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.158"
+version = "0.3.159"
 dependencies = [
  "anyhow",
  "chrono",
@@ -5654,7 +5654,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-integrations"
-version = "0.3.158"
+version = "0.3.159"
 dependencies = [
  "anyhow",
  "chrono",
@@ -5674,7 +5674,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-server"
-version = "0.3.158"
+version = "0.3.159"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5727,6 +5727,7 @@ dependencies = [
  "tower-http",
  "tracing",
  "tracing-appender",
+ "tracing-oslog",
  "tracing-subscriber",
  "uuid",
  "windows 0.58.0",
@@ -5734,7 +5735,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vision"
-version = "0.3.158"
+version = "0.3.159"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -7265,6 +7266,18 @@ dependencies = [
  "log",
  "once_cell",
  "tracing-core",
+]
+
+[[package]]
+name = "tracing-oslog"
+version = "0.3.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "d76902d2a8d5f9f55a81155c08971734071968c90f2d9bfe645fe700579b2950"
+dependencies = [
+ "cc",
+ "cfg-if",
+ "tracing-core",
+ "tracing-subscriber",
 ]
 
 [[package]]

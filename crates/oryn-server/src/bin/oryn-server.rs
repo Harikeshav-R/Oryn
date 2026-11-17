@@ -57,6 +57,9 @@ use tracing_subscriber::util::SubscriberInitExt;
 use tracing_subscriber::{fmt, EnvFilter};
 use tracing_subscriber::{prelude::__tracing_subscriber_SubscriberExt, Layer};
 
+#[cfg(target_os = "macos")]
+use tracing_oslog::OsLogger;
+
 /// Set the file descriptor limit for the process.
 /// This helps prevent "Too many open files" errors during heavy WebSocket/video usage.
 #[cfg(unix)]
@@ -220,6 +223,9 @@ fn setup_logging(local_data_dir: &PathBuf, cli: &Cli) -> anyhow::Result<WorkerGu
                 .with_filter(make_env_filter()),
         );
 
+    #[cfg(target_os = "macos")]
+    let tracing_registry = tracing_registry.with(OsLogger::new("pe.screenpi", "server"));
+
     #[cfg(feature = "debug-console")]
     let tracing_registry = tracing_registry.with(
         console_subscriber::spawn().with_filter(
@@ -262,7 +268,8 @@ async fn main() -> anyhow::Result<()> {
             "https://123656092b01a72b0417355ebbfb471f@o4505591122886656.ingest.us.sentry.io/4510761360949248",
             sentry::ClientOptions {
                 release: Some(release_name.into()),
-                traces_sample_rate: 0.1,
+                sample_rate: 0.1,
+                traces_sample_rate: 0.01,
                 send_default_pii: false,
                 server_name: Some("oryn-cli".into()),
                 before_send: Some(std::sync::Arc::new(|mut event| {
@@ -737,8 +744,9 @@ async fn main() -> anyhow::Result<()> {
         });
         (h, Some(trigger_tx))
     } else {
-        // Vision disabled — spawn a no-op task so `handle` always exists
-        (tokio::spawn(async {}), None)
+        // Vision disabled — spawn a pending task so `handle` never completes
+        // (otherwise the no-op future wins the tokio::select! race and shuts down the server)
+        (tokio::spawn(std::future::pending::<()>()), None)
     };
 
     let local_data_dir_clone_2 = local_data_dir_clone.clone();
