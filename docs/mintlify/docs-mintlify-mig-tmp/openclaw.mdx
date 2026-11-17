@@ -1,47 +1,46 @@
 ---
 title: "OpenClaw - AI assistant with oryn memory"
 sidebarTitle: "OpenClaw"
-description: "Connect oryn to OpenClaw (formerly Moltbot/Clawdbot) to give your personal AI assistant access to everything you've seen and heard."
+description: "Connect oryn to OpenClaw to give your personal AI assistant access to everything you've seen and heard."
 icon: "robot"
 ---
 
-[OpenClaw](https://openclaw.ai) (formerly Moltbot/Clawdbot) is a self-hosted personal AI assistant that connects to your messaging apps (WhatsApp, Telegram, Discord, iMessage, etc.) and can take actions on your behalf.
+[OpenClaw](https://openclaw.ai) is a self-hosted personal AI assistant that connects to your messaging apps (WhatsApp, Telegram, Discord, iMessage, etc.) and can take actions on your behalf.
 
-with oryn, OpenClaw can recall what you've seen on screen, reference past conversations, and answer questions about your digital history.
+With oryn, OpenClaw can recall what you've seen on screen, reference past conversations, and answer questions about your digital history.
 
-## quick start (one command)
+## same machine
 
-```bash
-# full setup with morning summaries at 8am
-bunx @oryn/agent --setup user@your-server --morning 08:00
+If OpenClaw and oryn run on the same machine, setup is straightforward.
 
-# that's it! you'll get daily briefings via telegram/whatsapp/etc
+### MCP (recommended)
+
+Add oryn to your OpenClaw MCP config:
+
+```json
+{
+  "mcpServers": {
+    "oryn": {
+      "command": "npx",
+      "args": ["-y", "oryn-mcp"]
+    }
+  }
+}
 ```
 
-this single command:
-1. syncs your screen data (permanent daemon, survives reboot)
-2. installs oryn skills (recall, search, digest, context)
-3. schedules morning summary cron job
+Restart OpenClaw — it will now have access to your screen history, audio transcriptions, and more.
 
-### manual setup (if you prefer)
+You can test the MCP server independently:
 
 ```bash
-# step 1: sync data
-bunx @oryn/sync --daemon --remote user@your-server:~/.oryn/
-
-# step 2: install skills
-bunx @oryn/skills install --remote user@your-server
+npx @modelcontextprotocol/inspector npx oryn-mcp
 ```
 
-## setup options
+### custom skill (alternative)
 
-### option 1: custom skill (advanced)
+Create `~/openclaw/skills/oryn/skill.md`:
 
-if you prefer manual setup, create a skill that queries oryn's SQLite database directly.
-
-1. create `~/openclaw/skills/oryn/skill.md`:
-
-```markdown
+````markdown
 ---
 name: oryn
 description: Search screen recordings and audio transcriptions from the user's computer
@@ -51,79 +50,112 @@ tools:
 
 # oryn skill
 
-query the user's screen history via SQLite at ~/.oryn/db.sqlite.
+Query the user's screen history via the local API at http://localhost:3030.
 
 ## search content
 
 ```bash
-# full-text search
-sqlite3 ~/.oryn/db.sqlite "
-  SELECT f.timestamp, o.app_name, substr(o.text, 1, 200)
-  FROM ocr_text o
-  JOIN frames f ON o.frame_id = f.id
-  WHERE o.text LIKE '%QUERY%'
-  ORDER BY f.timestamp DESC
-  LIMIT 20;
-"
-
-# app usage today
-sqlite3 ~/.oryn/db.sqlite "
-  SELECT o.app_name, COUNT(*) as frames
-  FROM ocr_text o
-  JOIN frames f ON o.frame_id = f.id
-  WHERE date(f.timestamp) = date('now')
-  GROUP BY o.app_name
-  ORDER BY frames DESC;
-"
-```
-```
-
-2. restart OpenClaw to load the skill
-
-### option 3: REST API (requires tunnel)
-
-if OpenClaw runs on the same machine as oryn, query the REST API directly:
-
-```bash
-# search content
 curl -s "http://localhost:3030/search?q=QUERY&limit=20"
-
-# filter by type: vision, audio, input
-curl -s "http://localhost:3030/search?q=QUERY&content_type=vision"
-
-# filter by app
-curl -s "http://localhost:3030/search?q=QUERY&app_name=Chrome"
 ```
 
-for remote setups, use a secure tunnel (tailscale, cloudflare tunnel).
-
-### option 4: MCP
-
-OpenClaw supports MCP via the mcporter skill:
+## get recent activity
 
 ```bash
-# test the MCP server
-npx @modelcontextprotocol/inspector npx oryn-mcp
+curl -s "http://localhost:3030/search?limit=10&content_type=ocr"
+```
+````
+
+Restart OpenClaw to load the skill.
+
+## different machines
+
+If OpenClaw runs on a remote server (e.g., a VPS) and oryn runs on your laptop/desktop, you need to expose oryn's API to the remote machine securely.
+
+### option A: Tailscale (easiest)
+
+[Tailscale](https://tailscale.com) creates a private network between your devices — no port forwarding, no config files.
+
+1. Install Tailscale on both machines (your computer + OpenClaw server)
+2. Run `tailscale up` on both
+3. Find your computer's Tailscale IP: `tailscale ip`
+4. On your OpenClaw server, verify connectivity:
+
+```bash
+curl http://<your-tailscale-ip>:3030/health
 ```
 
-add to your OpenClaw MCP config:
+5. Create an OpenClaw skill that queries your oryn over Tailscale:
 
-```json
-{
-  "oryn": {
-    "command": "npx",
-    "args": ["-y", "oryn-mcp"]
-  }
-}
+Create `~/openclaw/skills/oryn/skill.md`:
+
+````markdown
+---
+name: oryn
+description: Search screen recordings and audio transcriptions from the user's computer
+tools:
+  - Bash
+---
+
+# oryn skill
+
+Query the user's screen history via their oryn API.
+
+## search content
+
+```bash
+curl -s "http://TAILSCALE_IP:3030/search?q=QUERY&limit=20"
 ```
 
-<Note>
-MCP uses more context tokens than skills. the OpenClaw team recommends skills for most use cases.
-</Note>
+## filter by type
+
+```bash
+# screen content
+curl -s "http://TAILSCALE_IP:3030/search?q=QUERY&content_type=ocr"
+
+# audio transcriptions
+curl -s "http://TAILSCALE_IP:3030/search?q=QUERY&content_type=audio"
+```
+
+## filter by app
+
+```bash
+curl -s "http://TAILSCALE_IP:3030/search?q=QUERY&app_name=Chrome"
+```
+````
+
+Replace `TAILSCALE_IP` with your actual Tailscale IP (e.g., `100.64.x.x`).
+
+### option B: SSH tunnel
+
+If you don't want to install Tailscale, forward oryn's port over SSH:
+
+```bash
+# run on your computer (where oryn runs)
+ssh -R 3030:localhost:3030 user@openclaw-server
+```
+
+This makes oryn available at `localhost:3030` on your OpenClaw server. Then use the same skill as the "same machine" setup.
+
+To keep the tunnel running permanently, use autossh:
+
+```bash
+autossh -M 0 -f -N -R 3030:localhost:3030 user@openclaw-server
+```
+
+### option C: Cloudflare Tunnel
+
+[Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/) exposes oryn behind a domain with Cloudflare's network.
+
+```bash
+# on your computer
+cloudflared tunnel --url http://localhost:3030
+```
+
+Then point your OpenClaw skill at the tunnel URL.
 
 ## example prompts
 
-once configured, message OpenClaw from any chat app:
+Once configured, message OpenClaw from any chat app:
 
 - "what was I reading about yesterday afternoon?"
 - "find the slack message from john about the deployment"
@@ -132,32 +164,17 @@ once configured, message OpenClaw from any chat app:
 - "what tabs did I have open when researching that bug?"
 - "when did I last see the budget spreadsheet?"
 
-## requirements
-
-- oryn running locally on your computer
-- SSH access to your OpenClaw server (for sync)
-- or: oryn + OpenClaw on same machine (for REST API)
-
 ## troubleshooting
 
-**sync not working?**
-- check SSH access: `ssh user@openclaw-server "echo ok"`
-- check daemon: `launchctl list | grep oryn`
-- check logs: `tail /tmp/oryn-sync.log`
+**MCP not connecting?**
+- Test the server: `npx @modelcontextprotocol/inspector npx oryn-mcp`
+- Check oryn is running: `curl http://localhost:3030/health`
 
-**skills not loading?**
-- check files exist: `ssh server "ls ~/openclaw/skills/oryn/"`
-- restart OpenClaw to reload skills
+**remote machine can't reach oryn?**
+- Check Tailscale is connected: `tailscale status`
+- Check SSH tunnel is up: `curl http://localhost:3030/health` on the remote
+- Make sure oryn is running on your computer
 
 **no results from queries?**
-- verify oryn is running locally: `curl http://localhost:3030/health`
-- check data exists: `sqlite3 ~/.oryn/db.sqlite "SELECT COUNT(*) FROM ocr_text;"`
-- ensure oryn has screen recording permissions
-
-## packages
-
-| Package | Description |
-|---------|-------------|
-| [@oryn/agent](https://www.npmjs.com/package/@oryn/agent) | One-liner full setup (recommended) |
-| [@oryn/sync](https://www.npmjs.com/package/@oryn/sync) | Sync screen data to remote servers |
-| [@oryn/skills](https://www.npmjs.com/package/@oryn/skills) | Pre-built skills for AI agents |
+- Verify oryn is running: `curl http://localhost:3030/health`
+- Ensure oryn has screen recording permissions

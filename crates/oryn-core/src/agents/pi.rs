@@ -11,7 +11,6 @@ use super::{AgentExecutor, AgentOutput, ExecutionHandle};
 use anyhow::{anyhow, Result};
 use serde_json::json;
 use std::path::{Path, PathBuf};
-use tokio::io::AsyncBufReadExt;
 use tracing::{debug, error, info, warn};
 
 const PI_PACKAGE: &str = "@mariozechner/pi-coding-agent@0.53.0";
@@ -118,10 +117,7 @@ impl PiExecutor {
     /// Web search uses the oryn cloud backend, so we only enable it
     /// for oryn-cloud to avoid sending data to our backend when the
     /// user chose a local/custom provider.
-    pub fn ensure_web_search_extension(
-        project_dir: &Path,
-        provider: Option<&str>,
-    ) -> Result<()> {
+    pub fn ensure_web_search_extension(project_dir: &Path, provider: Option<&str>) -> Result<()> {
         let ext_dir = project_dir.join(".pi").join("extensions");
         let ext_path = ext_dir.join("web-search.ts");
 
@@ -505,11 +501,26 @@ impl PiExecutor {
             .take()
             .ok_or_else(|| anyhow!("failed to capture pi stdout"))?;
 
-        let mut reader = tokio::io::BufReader::new(child_stdout).lines();
+        // Use raw byte-level reads with lossy UTF-8 conversion instead of
+        // BufReader::lines() which crashes on invalid UTF-8 bytes.
+        // See: toggl-sync crash "stream did not contain valid UTF-8".
+        let mut reader = tokio::io::BufReader::new(child_stdout);
         let mut stdout_buf = String::new();
         let mut llm_error: Option<String> = None;
+        let mut line_bytes = Vec::new();
 
-        while let Some(line) = reader.next_line().await? {
+        loop {
+            line_bytes.clear();
+            let n =
+                tokio::io::AsyncBufReadExt::read_until(&mut reader, b'\n', &mut line_bytes).await?;
+            if n == 0 {
+                break;
+            }
+            // Strip trailing newline
+            if line_bytes.last() == Some(&b'\n') {
+                line_bytes.pop();
+            }
+            let line = String::from_utf8_lossy(&line_bytes).into_owned();
             let _ = line_tx.send(line.clone());
 
             // Detect LLM-level errors (e.g. credits_exhausted) even when
@@ -542,11 +553,11 @@ impl PiExecutor {
 
         let status = child.wait().await?;
 
-        // Read remaining stderr
+        // Read remaining stderr (lossy — same reason as stdout above)
         let mut stderr = if let Some(mut stderr_handle) = child.stderr.take() {
-            let mut buf = String::new();
-            tokio::io::AsyncReadExt::read_to_string(&mut stderr_handle, &mut buf).await?;
-            buf
+            let mut raw = Vec::new();
+            tokio::io::AsyncReadExt::read_to_end(&mut stderr_handle, &mut raw).await?;
+            String::from_utf8_lossy(&raw).into_owned()
         } else {
             String::new()
         };
@@ -1040,6 +1051,42 @@ pub fn kill_process_group(pid: u32) -> Result<()> {
 mod tests {
     use super::*;
 
+    /// Verifies that `from_utf8_lossy` handles invalid UTF-8 gracefully.
+    /// This is the fix for the toggl-sync crash: "stream did not contain valid UTF-8".
+    /// The fix replaces strict UTF-8 `BufReader::lines()` with raw byte-level
+    /// reading + `String::from_utf8_lossy`.
+    #[test]
+    fn test_lossy_utf8_handles_invalid_bytes() {
+        // Simulate raw bytes from a pipe: "Hi" + 0xFF 0xFE (invalid UTF-8) + newline + "OK" + newline
+        let raw_bytes: &[u8] = b"Hi\xff\xfe\nOK\n";
+
+        // Strict UTF-8 should fail
+        assert!(
+            std::str::from_utf8(raw_bytes).is_err(),
+            "raw bytes should not be valid UTF-8"
+        );
+
+        // Lossy conversion should succeed — this is what our fix does
+        let mut lines = Vec::new();
+        for line in raw_bytes.split(|&b| b == b'\n') {
+            if !line.is_empty() {
+                lines.push(String::from_utf8_lossy(line).into_owned());
+            }
+        }
+
+        assert_eq!(lines.len(), 2);
+        assert!(
+            lines[0].starts_with("Hi"),
+            "first line should start with Hi, got: {}",
+            lines[0]
+        );
+        assert!(
+            lines[0].contains('\u{FFFD}'),
+            "invalid bytes should become replacement chars"
+        );
+        assert_eq!(lines[1], "OK");
+    }
+
     #[test]
     fn test_ensure_pi_config_adds_ollama_provider() {
         // Call ensure_pi_config with ollama provider info
@@ -1060,10 +1107,11 @@ mod tests {
 
         let providers = config.get("providers").unwrap().as_object().unwrap();
 
-        // Should have both oryn and ollama providers
+        // When a non-oryn provider is explicitly set, oryn provider
+        // is intentionally NOT added (to avoid silent credit drain via fallback).
         assert!(
-            providers.contains_key("oryn"),
-            "missing oryn provider"
+            !providers.contains_key("oryn"),
+            "oryn provider should NOT be added when ollama is explicitly chosen"
         );
         assert!(providers.contains_key("ollama"), "missing ollama provider");
 

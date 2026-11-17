@@ -33,7 +33,9 @@ use tokio::sync::{broadcast, mpsc, Mutex};
 
 #[derive(Deserialize)]
 pub struct StreamFramesRequest {
+    #[serde(deserialize_with = "super::time::deserialize_flexible_datetime")]
     start_time: DateTime<Utc>,
+    #[serde(deserialize_with = "super::time::deserialize_flexible_datetime")]
     end_time: DateTime<Utc>,
     #[serde(rename = "order")]
     #[serde(default = "Order::default")]
@@ -341,15 +343,12 @@ async fn handle_stream_frames_socket(
                                         Ok(mut chunks) => {
                                             if is_descending {
                                                 chunks.frames.sort_by_key(|a| {
-                                                    std::cmp::Reverse((
-                                                        a.timestamp,
-                                                        a.offset_index,
-                                                    ))
+                                                    std::cmp::Reverse((a.timestamp, a.offset_index))
                                                 });
                                             } else {
-                                                chunks.frames.sort_by_key(|a| {
-                                                    (a.timestamp, a.offset_index)
-                                                });
+                                                chunks
+                                                    .frames
+                                                    .sort_by_key(|a| (a.timestamp, a.offset_index));
                                             }
                                             let mut sent = sent_ids_backfill.lock().await;
                                             for chunk in chunks.frames {
@@ -1010,7 +1009,15 @@ use crate::video_utils::extract_high_quality_frame;
 #[derive(Debug, Deserialize)]
 pub struct VideoExportPostRequest {
     frame_ids: Option<Vec<i64>>,
+    #[serde(
+        default,
+        deserialize_with = "super::time::deserialize_flexible_datetime_option"
+    )]
     start_time: Option<DateTime<Utc>>,
+    #[serde(
+        default,
+        deserialize_with = "super::time::deserialize_flexible_datetime_option"
+    )]
     end_time: Option<DateTime<Utc>>,
     #[serde(default = "default_post_fps")]
     fps: f64,

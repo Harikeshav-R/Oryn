@@ -198,7 +198,10 @@ pub trait PipeStore: Send + Sync {
     async fn get_all_scheduler_states(&self) -> Result<HashMap<String, SchedulerState>>;
 
     /// Get recent executions for all pipes in a single query.
-    async fn get_all_executions(&self, limit_per_pipe: i32) -> Result<HashMap<String, Vec<PipeExecution>>>;
+    async fn get_all_executions(
+        &self,
+        limit_per_pipe: i32,
+    ) -> Result<HashMap<String, Vec<PipeExecution>>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -291,8 +294,7 @@ fn resolve_preset(pipes_dir: &Path, preset_id: &str) -> Option<ResolvedPreset> {
 
     // ChatGPT OAuth: read token from stored file (no apiKey in preset)
     if provider.as_deref() == Some("openai-chatgpt") && api_key.is_none() {
-        let token_path = dirs::home_dir()
-            .map(|h| h.join(".oryn").join("chatgpt-oauth.json"));
+        let token_path = dirs::home_dir().map(|h| h.join(".oryn").join("chatgpt-oauth.json"));
         if let Some(path) = token_path {
             if let Ok(content) = std::fs::read_to_string(&path) {
                 if let Ok(token_data) = serde_json::from_str::<serde_json::Value>(&content) {
@@ -2386,7 +2388,11 @@ fn truncate_string(s: &str, max_len: usize) -> String {
     if s.len() <= max_len {
         s.to_string()
     } else {
-        format!("{}…[truncated]", &s[..max_len])
+        let mut end = max_len;
+        while !s.is_char_boundary(end) {
+            end -= 1;
+        }
+        format!("{}…[truncated]", &s[..end])
     }
 }
 
