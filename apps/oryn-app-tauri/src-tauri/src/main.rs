@@ -69,6 +69,9 @@ mod window_api;
 #[cfg(target_os = "windows")]
 mod windows_overlay;
 mod chatgpt_oauth;
+#[cfg(target_os = "macos")]
+mod livetext_ffi;
+mod livetext;
 
 pub use server::*;
 
@@ -1191,6 +1194,7 @@ async fn main() {
                 permissions::reset_and_request_permission,
                 permissions::do_permissions_check,
                 permissions::check_microphone_permission,
+                permissions::check_screen_recording_permission,
                 permissions::check_accessibility_permission_cmd,
                 permissions::check_arc_installed,
                 permissions::check_arc_automation_permission,
@@ -1298,6 +1302,7 @@ async fn main() {
                 voice_training::train_voice,
                 // Suggestions
                 suggestions::get_cached_suggestions,
+                suggestions::force_regenerate_suggestions,
                 // Config commands
                 config::validate_data_dir,
                 // Hardware detection
@@ -1425,6 +1430,7 @@ async fn main() {
             permissions::request_permission,
             permissions::do_permissions_check,
             permissions::check_microphone_permission,
+            permissions::check_screen_recording_permission,
             permissions::check_accessibility_permission_cmd,
             permissions::reset_and_request_permission,
             permissions::get_missing_permissions,
@@ -1530,10 +1536,19 @@ async fn main() {
             commands::rollback_to_version,
             // OCR commands
             commands::perform_ocr_on_image,
+            // Live Text (native macOS ImageAnalysisOverlayView)
+            livetext::livetext_is_available,
+            livetext::livetext_init,
+            livetext::livetext_analyze,
+            livetext::livetext_update_position,
+            livetext::livetext_highlight,
+            livetext::livetext_clear_highlights,
+            livetext::livetext_hide,
             // Voice training
             voice_training::train_voice,
             // Suggestions
             suggestions::get_cached_suggestions,
+                suggestions::force_regenerate_suggestions,
             // Config commands
             config::validate_data_dir,
             // Hardware detection

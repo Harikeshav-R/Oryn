@@ -101,7 +101,7 @@ export const registerCommand = new Command()
         "Harikeshav-R"
       )} on Discord.
       Join the Discord server: ${colors.highlight(
-        "https://discord.gg/dU9EBuw7Uq"
+        "https://discord.gg/oryn"
       )}
       This step is required to complete the publishing process.`,
       "Contact Required"

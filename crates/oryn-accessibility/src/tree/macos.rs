@@ -56,7 +56,7 @@ fn extract_browser_url(
     // Tier 2: For Arc, use AppleScript (AXDocument may not be set)
     let app_lower = app_name.to_lowercase();
     if app_lower.contains("arc") {
-        if let Some(url) = get_arc_url(window_name) {
+        if let Some(url) = get_arc_url() {
             debug!("browser_url: tier2 Arc AppleScript hit: {}", url);
             return Some(url);
         }
@@ -79,13 +79,8 @@ fn extract_browser_url(
 }
 
 /// Get Arc browser's current URL via AppleScript.
-/// Cross-checks the returned title against window_name to avoid stale results.
-fn get_arc_url(window_name: &str) -> Option<String> {
-    let script = r#"tell application "Arc"
-        set t to title of active tab of front window
-        set u to URL of active tab of front window
-        return t & "\n" & u
-    end tell"#;
+fn get_arc_url() -> Option<String> {
+    let script = r#"tell application "Arc" to return URL of active tab of front window"#;
 
     let output = match Command::new("osascript").arg("-e").arg(script).output() {
         Ok(o) => o,
@@ -105,36 +100,10 @@ fn get_arc_url(window_name: &str) -> Option<String> {
         return None;
     }
 
-    let result = String::from_utf8_lossy(&output.stdout).trim().to_string();
-    let mut lines = result.lines();
-    let title = match lines.next() {
-        Some(t) => t,
-        None => {
-            debug!("get_arc_url: no title line in output");
-            return None;
-        }
-    };
-    let url = match lines.next() {
-        Some(u) => u,
-        None => {
-            debug!("get_arc_url: no URL line in output (title={})", title);
-            return None;
-        }
-    };
-
-    // Cross-check: window title should contain the tab title (or vice versa)
-    let window_lower = window_name.to_lowercase();
-    let title_lower = title.to_lowercase();
-    if !window_lower.contains(&title_lower) && !title_lower.contains(&window_lower) {
-        debug!(
-            "get_arc_url: title mismatch — window='{}', arc_title='{}', url='{}'",
-            window_name, title, url
-        );
-        return None;
-    }
+    let url = String::from_utf8_lossy(&output.stdout).trim().to_string();
 
     if url.starts_with("http://") || url.starts_with("https://") {
-        Some(url.to_string())
+        Some(url)
     } else {
         debug!("get_arc_url: URL not http(s): {}", url);
         None
@@ -213,11 +182,19 @@ impl MacosTreeWalker {
     fn walk_focused_window_inner(&self) -> Result<Option<TreeSnapshot>> {
         let start = Instant::now();
 
-        // 1. Get the focused (active) application via NSWorkspace
-        let workspace = ns::Workspace::shared();
-        let apps = workspace.running_apps();
-        let active_app = apps.iter().find(|app| app.is_active());
-        let Some(app) = active_app else {
+        // 1. Get the focused application via the AX system-wide element.
+        // This stays within the accessibility stack instead of relying on
+        // NSWorkspace's foreground-app state from a background thread.
+        let sys = ax::UiElement::sys_wide();
+        let focused_app = match sys.focused_app() {
+            Ok(app) => app,
+            Err(_) => return Ok(None),
+        };
+        let pid = match focused_app.pid() {
+            Ok(pid) => pid,
+            Err(_) => return Ok(None),
+        };
+        let Some(app) = ns::RunningApp::with_pid(pid) else {
             return Ok(None);
         };
 
@@ -225,7 +202,6 @@ impl MacosTreeWalker {
             .localized_name()
             .map(|s| s.to_string())
             .unwrap_or_default();
-        let pid = app.pid();
 
         // Skip excluded apps (password managers, etc.)
         let app_lower = app_name.to_lowercase();
@@ -252,7 +228,7 @@ impl MacosTreeWalker {
         }
 
         // 2. Get the focused window via AX API
-        let mut ax_app = ax::UiElement::with_app_pid(pid);
+        let mut ax_app = focused_app;
         let _ = ax_app.set_messaging_timeout_secs(self.config.element_timeout_secs);
 
         // Enable accessibility for Chromium/Electron apps. These apps only build

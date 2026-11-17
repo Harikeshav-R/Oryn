@@ -831,8 +831,16 @@ impl PipeManager {
             None
         };
 
-        let prompt = self.render_prompt(&config, &body, preset_prompt.as_deref());
+        // Check if history/session continuation is enabled for this pipe
+        let history_enabled = config
+            .config
+            .get("history")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+
         let pipe_dir = self.pipes_dir.clone().join(name);
+
+        let prompt = self.render_prompt(&config, &body, preset_prompt.as_deref());
         let pipe_name = name.to_string();
 
         // Mark running in DB
@@ -921,6 +929,7 @@ impl PipeManager {
                     run_api_key.as_deref(),
                     Some(pid_tx),
                     line_tx,
+                    history_enabled,
                 ),
             )
             .await;
@@ -1165,6 +1174,13 @@ impl PipeManager {
             None
         };
 
+        // Check if history/session continuation is enabled for this pipe
+        let history_enabled = config
+            .config
+            .get("history")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+
         // Build prompt with context header
         let prompt = self.render_prompt(&config, &body, preset_prompt.as_deref());
 
@@ -1244,6 +1260,7 @@ impl PipeManager {
                 run_api_key.as_deref(),
                 Some(pid_tx),
                 line_tx,
+                history_enabled,
             ),
         )
         .await;
@@ -1608,6 +1625,17 @@ impl PipeManager {
         Ok(())
     }
 
+    /// Clear a pipe's chat history by deleting its Pi session files.
+    pub async fn clear_pipe_history(&self, name: &str) -> Result<()> {
+        let pipe_dir = self.pipes_dir.join(name);
+        if !pipe_dir.exists() {
+            return Err(anyhow!("pipe '{}' not found", name));
+        }
+        delete_pi_sessions(&pipe_dir)?;
+        info!("cleared history for pipe '{}'", name);
+        Ok(())
+    }
+
     /// Stop a running pipe.
     pub async fn stop_pipe(&self, name: &str) -> Result<()> {
         let handle = {
@@ -1787,9 +1815,17 @@ impl PipeManager {
                         }
                     }
 
+                    // Check if history/session continuation is enabled
+                    let history_enabled = config
+                        .config
+                        .get("history")
+                        .and_then(|v| v.as_bool())
+                        .unwrap_or(false);
+
+                    let pipe_dir = pipes_dir.join(name);
+
                     let prompt =
                         render_prompt_with_port(config, body, api_port, preset_prompt.as_deref());
-                    let pipe_dir = pipes_dir.join(name);
                     let pipe_name = name.clone();
                     let logs_ref = logs.clone();
                     let running_ref = running.clone();
@@ -1889,6 +1925,7 @@ impl PipeManager {
                                 api_key.as_deref(),
                                 Some(pid_tx),
                                 line_tx,
+                                history_enabled,
                             ),
                         )
                         .await;
@@ -2422,6 +2459,36 @@ fn copy_dir_recursive(src: &Path, dst: &Path) -> Result<()> {
 }
 
 // ---------------------------------------------------------------------------
+// Pi session helpers (for pipe history / --continue)
+// ---------------------------------------------------------------------------
+
+/// Encode a working-directory path the same way Pi does for session storage.
+/// Pi uses the CWD as a key: `~/.pi/agent/sessions/<encoded-cwd>/`.
+/// The encoding wraps the path with `--` and replaces `/` (or `\`) with `-`.
+/// Example: `/Users/me/.oryn/pipes/foo/` → `--Users-me-.oryn-pipes-foo--`
+fn encode_pi_session_dir(working_dir: &Path) -> Option<PathBuf> {
+    let home = dirs::home_dir()?;
+    let sessions_base = home.join(".pi").join("agent").join("sessions");
+    // Pi encodes: strip leading/trailing separators, replace all separators
+    // with `-`, wrap with `--` prefix and `--` suffix
+    let cwd_str = working_dir.to_string_lossy();
+    let stripped = cwd_str.trim_matches(|c| c == '/' || c == '\\');
+    let encoded = format!("--{}--", stripped.replace(['/', '\\'], "-"));
+    Some(sessions_base.join(encoded))
+}
+
+/// Delete all Pi session files for a pipe's working directory.
+pub fn delete_pi_sessions(pipe_dir: &Path) -> Result<()> {
+    let session_dir = encode_pi_session_dir(pipe_dir)
+        .ok_or_else(|| anyhow!("could not determine Pi session directory"))?;
+    if session_dir.exists() {
+        std::fs::remove_dir_all(&session_dir)?;
+        info!("deleted Pi sessions at {:?}", session_dir);
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
 // Tests
 // ---------------------------------------------------------------------------
 
@@ -2781,5 +2848,57 @@ mod tests {
             url_to_pipe_name("https://example.com/pipes/my-pipe"),
             "my-pipe"
         );
+    }
+
+    // -- Pi session encoding ------------------------------------------------
+
+    #[test]
+    fn test_encode_pi_session_dir_unix_path() {
+        // Verify the encoding matches Pi's actual format:
+        // /Users/me/.oryn/pipes/foo → --Users-me-.oryn-pipes-foo--
+        let dir = Path::new("/Users/me/.oryn/pipes/foo");
+        let result = encode_pi_session_dir(dir);
+        // We can't assert the full path (depends on $HOME), but we can check
+        // the directory name component
+        if let Some(path) = result {
+            let dir_name = path.file_name().unwrap().to_str().unwrap();
+            assert_eq!(dir_name, "--Users-me-.oryn-pipes-foo--");
+        }
+    }
+
+    #[test]
+    fn test_encode_pi_session_dir_trailing_slash() {
+        let dir = Path::new("/Users/me/.oryn/pipes/foo/");
+        if let Some(path) = encode_pi_session_dir(dir) {
+            let dir_name = path.file_name().unwrap().to_str().unwrap();
+            // Trailing slash is stripped
+            assert_eq!(dir_name, "--Users-me-.oryn-pipes-foo--");
+        }
+    }
+
+    // -- frontmatter history flag -------------------------------------------
+
+    #[test]
+    fn test_parse_frontmatter_history_flag() {
+        let content = "---\nschedule: every 4h\nenabled: true\nhistory: true\n---\n\nPrompt";
+        let (config, _) = parse_frontmatter(content).unwrap();
+        let history = config
+            .config
+            .get("history")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        assert!(history, "history flag should be true");
+    }
+
+    #[test]
+    fn test_parse_frontmatter_history_default_false() {
+        let content = "---\nschedule: every 1h\n---\n\nPrompt";
+        let (config, _) = parse_frontmatter(content).unwrap();
+        let history = config
+            .config
+            .get("history")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        assert!(!history, "history should default to false");
     }
 }

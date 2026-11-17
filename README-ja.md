@@ -34,7 +34,7 @@
 </p>
 
 <p align="center">
-    <a href="https://discord.gg/dU9EBuw7Uq">
+    <a href="https://discord.gg/oryn">
         <img src="https://img.shields.io/discord/823813159592001537?color=5865F2&logo=discord&logoColor=white&style=flat-square" alt="discord">
     </a>
     <a href="https://twitter.com/oryn">
@@ -80,6 +80,6 @@ orynは画面と音声を24時間365日録画し、すべてをローカルに�
 
 <p align="center">
     <a href="https://docs.oryn.app">ドキュメント</a> ·
-    <a href="https://discord.gg/dU9EBuw7Uq">discord</a> ·
+    <a href="https://discord.gg/oryn">discord</a> ·
     <a href="https://twitter.com/oryn">x</a>
 </p>

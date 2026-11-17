@@ -790,6 +790,8 @@ const AISection = ({
             { id: "claude-haiku-4-5", name: "Haiku 4.5 (fast)", provider: "oryn" },
             { id: "claude-sonnet-4-5", name: "Sonnet 4.5 (balanced)", provider: "oryn" },
             { id: "claude-opus-4-6", name: "Opus 4.6 (powerful, pro)", provider: "oryn" },
+            { id: "gemini-3-flash", name: "Gemini 3 Flash (fast)", provider: "oryn" },
+            { id: "gemini-3-pro", name: "Gemini 3.1 Pro (balanced)", provider: "oryn" },
           ];
           setModels(piModels);
           break;
@@ -904,8 +906,8 @@ const AISection = ({
           {piAvailable && (
             <AIProviderCard
               type="pi"
-              title="Pi Agent"
-              description="AI coding agent powered by Claude. Requires login."
+              title="Oryn Cloud"
+              description="AI coding agent powered by Oryn Cloud. Requires login."
               imageSrc="/images/oryn.png"
               selected={settingsPreset?.provider === "pi"}
               onClick={() => handleAiProviderChange("pi")}

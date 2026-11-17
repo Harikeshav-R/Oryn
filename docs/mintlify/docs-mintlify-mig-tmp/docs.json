@@ -35,7 +35,7 @@
           },
           {
             "group": "integrations",
-            "pages": ["apple-intelligence", "ollama", "claude-code", "opencode", "openclaw", "cline", "continue", "gemini-cli", "obsidian"]
+            "pages": ["chatgpt", "apple-intelligence", "ollama", "claude-code", "opencode", "openclaw", "cline", "continue", "gemini-cli", "obsidian"]
           },
           {
             "group": "reference",
@@ -74,7 +74,7 @@
       },
       {
         "label": "discord",
-        "href": "https://discord.gg/dU9EBuw7Uq"
+        "href": "https://discord.gg/oryn"
       },
       {
         "label": "github",
@@ -91,7 +91,7 @@
     "socials": {
       "github": "https://github.com/Harikeshav-R/Oryn",
       "x": "https://x.com/oryn",
-      "discord": "https://discord.gg/dU9EBuw7Uq"
+      "discord": "https://discord.gg/oryn"
     }
   },
   "search": {
