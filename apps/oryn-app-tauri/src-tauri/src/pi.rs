@@ -476,32 +476,12 @@ fn find_pi_executable() -> Option<String> {
 fn ensure_oryn_skill(project_dir: &str) -> Result<(), String> {
     let skills: &[(&str, &str)] = &[
         (
-            "oryn-search",
-            include_str!("../assets/skills/oryn-search/SKILL.md"),
+            "oryn-api",
+            include_str!("../assets/skills/oryn-api/SKILL.md"),
         ),
         (
-            "oryn-pipe-creator",
-            include_str!("../assets/skills/oryn-pipe-creator/SKILL.md"),
-        ),
-        (
-            "oryn-media",
-            include_str!("../assets/skills/oryn-media/SKILL.md"),
-        ),
-        (
-            "oryn-retranscribe",
-            include_str!("../assets/skills/oryn-retranscribe/SKILL.md"),
-        ),
-        (
-            "oryn-analytics",
-            include_str!("../assets/skills/oryn-analytics/SKILL.md"),
-        ),
-        (
-            "oryn-elements",
-            include_str!("../assets/skills/oryn-elements/SKILL.md"),
-        ),
-        (
-            "oryn-pipes",
-            include_str!("../assets/skills/oryn-pipes/SKILL.md"),
+            "oryn-cli",
+            include_str!("../assets/skills/oryn-cli/SKILL.md"),
         ),
     ];
 
@@ -908,7 +888,7 @@ pub async fn pi_start_inner(
     std::fs::create_dir_all(&project_dir)
         .map_err(|e| format!("Failed to create project directory: {}", e))?;
 
-    // Ensure oryn-search skill exists in project
+    // Ensure oryn skills exist in project
     ensure_oryn_skill(&project_dir)?;
 
     // Install web-search extension only for oryn-cloud presets
@@ -1030,7 +1010,7 @@ pub async fn pi_start_inner(
         if let Some(bun_dir) = std::path::Path::new(&bun_path).parent() {
             let current_path = std::env::var("PATH").unwrap_or_default();
             let sep = if cfg!(windows) { ";" } else { ":" };
-            let new_path = format!("{}{}{}", bun_dir.display(), sep, current_path);
+            let mut new_path = format!("{}{}{}", bun_dir.display(), sep, current_path);
 
             // On Windows, ensure bash is available for Pi's bash tool.
             // Downloads PortableGit on first use if no bash is found (~50MB, one-time).

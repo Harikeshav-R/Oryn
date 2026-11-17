@@ -98,28 +98,12 @@ impl PiExecutor {
     pub fn ensure_oryn_skill(project_dir: &Path) -> Result<()> {
         let skills: &[(&str, &str)] = &[
             (
-                "oryn-search",
-                include_str!("../../assets/skills/oryn-search/SKILL.md"),
+                "oryn-api",
+                include_str!("../../assets/skills/oryn-api/SKILL.md"),
             ),
             (
-                "oryn-media",
-                include_str!("../../assets/skills/oryn-media/SKILL.md"),
-            ),
-            (
-                "oryn-retranscribe",
-                include_str!("../../assets/skills/oryn-retranscribe/SKILL.md"),
-            ),
-            (
-                "oryn-analytics",
-                include_str!("../../assets/skills/oryn-analytics/SKILL.md"),
-            ),
-            (
-                "oryn-elements",
-                include_str!("../../assets/skills/oryn-elements/SKILL.md"),
-            ),
-            (
-                "oryn-pipes",
-                include_str!("../../assets/skills/oryn-pipes/SKILL.md"),
+                "oryn-cli",
+                include_str!("../../assets/skills/oryn-cli/SKILL.md"),
             ),
         ];
 
@@ -173,34 +157,14 @@ impl PiExecutor {
 
         let all_skills: &[(&str, &str, Box<dyn Fn(&PipePermissions) -> bool>)] = &[
             (
-                "oryn-search",
-                include_str!("../../assets/skills/oryn-search/SKILL.md"),
-                Box::new(|_| true), // always installed
+                "oryn-api",
+                include_str!("../../assets/skills/oryn-api/SKILL.md"),
+                Box::new(|_| true), // always installed — unified API skill
             ),
             (
-                "oryn-media",
-                include_str!("../../assets/skills/oryn-media/SKILL.md"),
-                Box::new(|p: &PipePermissions| p.allow_frames),
-            ),
-            (
-                "oryn-retranscribe",
-                include_str!("../../assets/skills/oryn-retranscribe/SKILL.md"),
-                Box::new(|p: &PipePermissions| p.is_content_type_allowed("audio")),
-            ),
-            (
-                "oryn-analytics",
-                include_str!("../../assets/skills/oryn-analytics/SKILL.md"),
-                Box::new(|p: &PipePermissions| p.allow_raw_sql),
-            ),
-            (
-                "oryn-elements",
-                include_str!("../../assets/skills/oryn-elements/SKILL.md"),
-                Box::new(|p: &PipePermissions| p.is_content_type_allowed("accessibility")),
-            ),
-            (
-                "oryn-pipes",
-                include_str!("../../assets/skills/oryn-pipes/SKILL.md"),
-                Box::new(|_| true), // always installed — pipe management is always available
+                "oryn-cli",
+                include_str!("../../assets/skills/oryn-cli/SKILL.md"),
+                Box::new(|_| true), // always installed — pipe & connection management
             ),
         ];
 

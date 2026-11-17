@@ -15,7 +15,7 @@ use oryn_audio::core::device::{
 };
 use oryn_audio::meeting_detector::MeetingDetector;
 use oryn_db::DatabaseManager;
-use oryn_server::{
+use oryn_engine::{
     analytics,
     hot_frame_cache::HotFrameCache,
     server::bind_listener,
@@ -30,7 +30,7 @@ use tracing::{error, info, warn};
 #[allow(dead_code)]
 pub struct EmbeddedServerHandle {
     shutdown_tx: broadcast::Sender<()>,
-    ui_recorder_handle: Option<oryn_server::UiRecorderHandle>,
+    ui_recorder_handle: Option<oryn_engine::UiRecorderHandle>,
 }
 
 #[allow(dead_code)]
@@ -221,7 +221,7 @@ pub async fn start_embedded_server(
                 .unwrap_or_else(chrono::Utc::now);
             rt.spawn(async move {
                 cache
-                    .push_audio(oryn_server::hot_frame_cache::HotAudio {
+                    .push_audio(oryn_engine::hot_frame_cache::HotAudio {
                         audio_chunk_id: info.audio_chunk_id,
                         timestamp: ts,
                         transcription: info.transcription,
@@ -249,14 +249,14 @@ pub async fn start_embedded_server(
     let vision_handle = tokio::runtime::Handle::current();
 
     // Create shared pipeline metrics (used by recording + health endpoint + PostHog)
-    let vision_metrics = Arc::new(oryn_vision::PipelineMetrics::new());
+    let vision_metrics = Arc::new(oryn_screen::PipelineMetrics::new());
 
     // Start power manager — polls battery/thermal state and broadcasts profile changes
     let power_manager = start_power_manager();
 
     // Capture trigger sender — set by VisionManager when vision is enabled.
     // Passed to start_ui_recording so UI events (clicks, app switches) trigger captures.
-    let mut capture_trigger_tx: Option<oryn_server::event_driven_capture::TriggerSender> =
+    let mut capture_trigger_tx: Option<oryn_engine::event_driven_capture::TriggerSender> =
         None;
 
     // Start vision recording (event-driven capture via VisionManager)
@@ -351,17 +351,17 @@ pub async fn start_embedded_server(
 
         // Persist meeting state transitions to DB (was missing — meetings were never saved in desktop app)
         let _meeting_persister =
-            oryn_server::start_meeting_persister(detector.clone(), db.clone());
+            oryn_engine::start_meeting_persister(detector.clone(), db.clone());
         info!("meeting persister started");
 
         // Bridge calendar events from event bus into meeting detector
-        let _calendar_bridge = oryn_server::start_calendar_bridge(detector.clone());
+        let _calendar_bridge = oryn_engine::start_calendar_bridge(detector.clone());
         info!("calendar bridge started for meeting detection");
     }
 
     // Start calendar-assisted speaker identification
     let _speaker_id_handle =
-        oryn_server::start_speaker_identification(db.clone(), config.user_name.clone());
+        oryn_engine::start_speaker_identification(db.clone(), config.user_name.clone());
 
     // Start resource monitor
     let resource_monitor = ResourceMonitor::new(config.analytics_enabled);
@@ -372,7 +372,7 @@ pub async fn start_embedded_server(
     start_sleep_monitor();
 
     // Start background snapshot compaction (JPEG → MP4)
-    oryn_server::start_snapshot_compaction(
+    oryn_engine::start_snapshot_compaction(
         db.clone(),
         config.video_quality.clone(),
         shutdown_tx_clone.subscribe(),
@@ -411,7 +411,7 @@ pub async fn start_embedded_server(
     // Create pipe store backed by the main SQLite DB
     let pipe_store: Option<std::sync::Arc<dyn oryn_core::pipes::PipeStore>> =
         Some(std::sync::Arc::new(
-            oryn_server::pipe_store::SqlitePipeStore::new(db.pool.clone()),
+            oryn_engine::pipe_store::SqlitePipeStore::new(db.pool.clone()),
         ));
 
     let mut pipe_manager = oryn_core::pipes::PipeManager::new(
@@ -497,7 +497,7 @@ mod tests {
         let (shutdown_tx, _) = broadcast::channel::<()>(1);
         let handle = EmbeddedServerHandle {
             shutdown_tx,
-            ui_recorder_handle: Some(oryn_server::UiRecorderHandle::new_for_test(flag)),
+            ui_recorder_handle: Some(oryn_engine::UiRecorderHandle::new_for_test(flag)),
         };
 
         assert!(!flag_clone.load(Ordering::Relaxed));

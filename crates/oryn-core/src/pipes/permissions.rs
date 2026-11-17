@@ -13,7 +13,7 @@ use std::collections::HashSet;
 
 use super::PipeConfig;
 
-/// Registry for active pipe tokens. Implemented by oryn-server
+/// Registry for active pipe tokens. Implemented by oryn-engine
 /// (DashMap on AppState) to bridge the gap between oryn-core
 /// (where PipeManager lives) and the server (where the middleware runs).
 #[async_trait::async_trait]

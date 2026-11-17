@@ -71,10 +71,10 @@ curl "http://localhost:3030/search?limit=20&content_type=all&start_time=<ISO8601
 
 ## after creating the file
 
-IMPORTANT: always use "bunx oryn@latest" (not "bunx oryn" or "oryn") to ensure the latest CLI version:
+IMPORTANT: always use "bun x oryn@latest" (not "bun x oryn" or "oryn") to ensure the latest CLI version:
 
-install: bunx oryn@latest pipe install ~/.oryn/pipes/my-pipe
-enable:  bunx oryn@latest pipe enable my-pipe
+install: bun x oryn@latest pipe install ~/.oryn/pipes/my-pipe
+enable:  bun x oryn@latest pipe enable my-pipe
 
 ## important formatting rules
 
