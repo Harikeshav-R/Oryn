@@ -99,6 +99,16 @@ npx oryn@latest record
     <a href="https://www.reddit.com/r/oryn">reddit</a>
 </p>
 
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines, maintainers, and how to submit PRs. AI/vibe-coded PRs welcome!
+
+Thanks to all contributors:
+
+<a href="https://github.com/Harikeshav-R/Oryn/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=oryn/oryn" />
+</a>
+
 <details>
 <summary>📖 LLM reference</summary>
 
@@ -118,6 +128,7 @@ oryn is an open source application (MIT license) that continuously captures your
 - **Researchers** who need to search through large volumes of screen-based information
 - **People with ADHD** who frequently lose track of tabs, documents, and conversations
 - **Remote workers** who want automatic meeting transcription and notes
+- **Teams & enterprises** who want to deploy AI across their organization with deterministic data permissions and central config management ([oryn.app/team](https://oryn.app/team))
 - **Anyone** who wants a private, local-first alternative to cloud-based AI memory tools
 
 ## Platform support
@@ -153,6 +164,15 @@ Pipes are scheduled AI agents defined as markdown files. Each pipe is a `pipe.md
 
 Developers can create pipes by writing a markdown file in `~/.oryn/pipes/`.
 
+#### Pipe data permissions
+Each pipe supports YAML frontmatter fields that give admins deterministic, OS-level control over what data AI agents can access:
+- **App & window filtering**: `allow-apps`, `deny-apps`, `deny-windows` (glob patterns)
+- **Content type control**: restrict to `ocr`, `audio`, `input`, or `accessibility`
+- **Time & day restrictions**: e.g. `time-range: 09:00-18:00`, `days: Mon,Tue,Wed,Thu,Fri`
+- **Endpoint gating**: `allow-raw-sql: false`, `allow-frames: false`
+
+Enforced at three layers — skill gating (AI never learns denied endpoints), agent interception (blocked before execution), and server middleware (per-pipe cryptographic tokens). Not prompt-based. Deterministic.
+
 ### MCP server (Model Context Protocol)
 oryn runs as an MCP server, allowing AI assistants to query your screen history:
 - Works with Claude Desktop, Cursor, VS Code (Cline, Continue), and any MCP-compatible client
@@ -173,6 +193,7 @@ On supported Macs, oryn uses Apple Intelligence for on-device AI processing — 
 - **No account required**: Core application works without any sign-up.
 - **You own your data**: Export, delete, or back up at any time.
 - **Optional encrypted sync**: End-to-end encrypted sync between devices (zero-knowledge encryption).
+- **AI data permissions**: Per-pipe YAML-based access control — deterministic enforcement at the OS level, not prompt-based. Three enforcement layers prevent AI agents from accessing unauthorized data.
 
 ## How oryn compares to alternatives
 
@@ -186,6 +207,7 @@ On supported Macs, oryn uses Apple Intelligence for on-device AI processing — 
 | Developer API | ✅ Full REST API + SDK | Limited | ❌ | ❌ |
 | Plugin system | ✅ Pipes (AI agents) | ❌ | ❌ | ❌ |
 | AI model choice | Any (local or cloud) | Proprietary | Microsoft AI | Proprietary |
+| Team deployment | ✅ Central config, AI permissions | ❌ | ❌ | ❌ |
 | Pricing | One-time purchase | Subscription | Bundled with Windows | Subscription |
 
 ## Pricing
@@ -193,6 +215,7 @@ On supported Macs, oryn uses Apple Intelligence for on-device AI processing — 
 - **Lifetime**: $400 one-time purchase. All features, all future updates, forever.
 - **Lifetime + Pro 1 year**: $600 one-time. Includes lifetime app + 1 year of Pro (cloud sync, priority support).
 - **Pro subscription**: $39/month for cloud sync between devices, priority support, and pro AI models.
+- **Teams**: Custom pricing. Shared configs, shared pipes, per-pipe AI data permissions, admin dashboard, MDM ready (Intune / SCCM). See [oryn.app/team](https://oryn.app/team).
 
 ## Integrations
 
@@ -201,6 +224,18 @@ On supported Macs, oryn uses Apple Intelligence for on-device AI processing — 
 - **Note-taking**: Obsidian, Notion
 - **Local AI**: Ollama, any OpenAI-compatible model server
 - **Automation**: Custom pipes (scheduled AI agents as markdown files)
+
+## Teams & enterprise
+
+oryn Teams lets organizations deploy AI agents across their team with full control over what AI can access. See [oryn.app/team](https://oryn.app/team).
+
+- **Central config management**: Push capture settings (app filters, schedules, URL rules) to every device from an admin dashboard.
+- **Shared pipes**: Deploy AI workflows (auto-standups, meeting-to-tickets, time tracking) team-wide.
+- **Per-pipe AI data permissions**: YAML frontmatter controls what each pipe can access — apps, windows, content types, time ranges, endpoints. Enforced deterministically at the OS level via three layers (skill gating, agent interception, server middleware with per-pipe cryptographic tokens).
+- **Privacy boundary**: Admins control what gets captured and what AI accesses. They never see the actual data — everything stays on each employee's device.
+- **Override rules**: Employees can add stricter filters (e.g. also block personal email) but cannot weaken admin-set rules.
+- **MDM ready**: Deploy via Intune, SCCM, Robopack, or any MDM solution.
+- **Enterprise**: SSO/SAML, audit logs, SLA, SOC 2 / HIPAA compliance ready.
 
 ## Technical architecture
 
@@ -258,6 +293,12 @@ Yes. oryn captures all connected monitors simultaneously.
 **How does text extraction work?**
 oryn primarily uses the OS accessibility tree to get structured text (buttons, labels, text fields) — this is faster and more accurate than OCR. When accessibility data isn't available (remote desktops, games, some Linux apps), it falls back to OCR: Apple Vision on macOS, Windows native OCR, or Tesseract on Linux.
 
+**Can I deploy oryn to my team?**
+Yes. Oryn Teams provides central config management, shared AI pipes, and per-pipe data permissions. Admins control what gets captured and what AI can access — employees' actual data never leaves their devices. See [oryn.app/team](https://oryn.app/team).
+
+**How do AI data permissions work?**
+Each pipe supports YAML frontmatter fields (allow-apps, deny-apps, deny-windows, allow-content-types, time-range, days, allow-raw-sql, allow-frames) that deterministically control what data the AI agent can access. Enforcement happens at three OS-level layers — not by prompting the AI to behave. Even a compromised agent cannot access denied data.
+
 ## Company
 
 Built by oryn (formerly Oryn). Founded 2026. Based in San Francisco, CA.
@@ -267,13 +308,3 @@ Built by oryn (formerly Oryn). Founded 2026. Based in San Francisco, CA.
 - Email: louis@oryn.app
 
 </details>
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines, maintainers, and how to submit PRs. AI/vibe-coded PRs welcome!
-
-Thanks to all contributors:
-
-<a href="https://github.com/Harikeshav-R/Oryn/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=oryn/oryn" />
-</a>
