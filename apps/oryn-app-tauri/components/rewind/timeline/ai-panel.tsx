@@ -35,6 +35,7 @@ import posthog from "posthog-js";
 
 const providerIcons: Record<AIPreset["provider"], JSX.Element> = {
 	openai: <Image src="/images/openai.png" alt="OpenAI" width={16} height={16} />,
+	"openai-chatgpt": <Image src="/images/openai.png" alt="ChatGPT" width={16} height={16} />,
 	"native-ollama": <Image src="/images/ollama.png" alt="Ollama" width={16} height={16} />,
 	custom: <Image src="/images/custom.png" alt="Custom" width={16} height={16} />,
 	"oryn-cloud": <Image src="/images/oryn.png" alt="Oryn Cloud" width={16} height={16} />,

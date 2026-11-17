@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.2.0"
+version = "2.2.5"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -69,6 +69,7 @@ tracing-subscriber = { version = "0.3.18", features = ["env-filter"] }
 tracing-appender = "0.2.3"
 
 
+sha2 = "0.10"
 anyhow = "1.0.71"
 arboard = "3.4"
 
@@ -99,6 +100,7 @@ async-stream = "0.3"
 chrono = "0.4.39"
 tauri-plugin-opener = "2.5.3"
 uuid = { version = "1.0", features = ["v4"] }
+urlencoding = "2"
 
 # Cloud sync utilities
 hostname = "0.4"

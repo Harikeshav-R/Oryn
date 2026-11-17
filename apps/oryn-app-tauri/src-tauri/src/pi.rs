@@ -153,7 +153,10 @@ impl PiManager {
             match child.try_wait() {
                 Ok(Some(status)) => {
                     let pid = child.id();
-                    info!("Pi process (pid {}) has exited with status: {}", pid, status);
+                    info!(
+                        "Pi process (pid {}) has exited with status: {}",
+                        pid, status
+                    );
                     self.child = None;
                     self.stdin = None;
                     false
@@ -218,15 +221,27 @@ impl PiManager {
 
         let cmd_str = serde_json::to_string(&cmd).map_err(|e| e.to_string())?;
         let child_pid = self.child.as_ref().map(|c| c.id());
-        let cmd_type = cmd.get("type").and_then(|t| t.as_str()).unwrap_or("?").to_string();
+        let cmd_type = cmd
+            .get("type")
+            .and_then(|t| t.as_str())
+            .unwrap_or("?")
+            .to_string();
 
         let stdin = self.stdin.as_mut().ok_or("Pi not running")?;
 
-        info!("Sending to Pi (req_{}): type={}, child_pid={:?}, bytes={}",
-            self.request_id, cmd_type, child_pid, cmd_str.len() + 1);
+        info!(
+            "Sending to Pi (req_{}): type={}, child_pid={:?}, bytes={}",
+            self.request_id,
+            cmd_type,
+            child_pid,
+            cmd_str.len() + 1
+        );
 
-        writeln!(stdin, "{}", cmd_str).map_err(|e| format!("Failed to write to Pi stdin: {}", e))?;
-        stdin.flush().map_err(|e| format!("Failed to flush Pi stdin: {}", e))?;
+        writeln!(stdin, "{}", cmd_str)
+            .map_err(|e| format!("Failed to write to Pi stdin: {}", e))?;
+        stdin
+            .flush()
+            .map_err(|e| format!("Failed to flush Pi stdin: {}", e))?;
         info!("Sent to Pi (req_{}): flushed ok", self.request_id);
 
         Ok(())
@@ -235,8 +250,7 @@ impl PiManager {
 
 /// Get the Pi config directory (~/.pi/agent)
 fn get_pi_config_dir() -> Result<PathBuf, String> {
-    let home_dir = dirs::home_dir()
-        .ok_or_else(|| "Could not find home directory".to_string())?;
+    let home_dir = dirs::home_dir().ok_or_else(|| "Could not find home directory".to_string())?;
     Ok(home_dir.join(".pi").join("agent"))
 }
 
@@ -246,7 +260,7 @@ fn get_pi_config_dir() -> Result<PathBuf, String> {
 fn parse_where_output(stdout: &str) -> Option<String> {
     // On Windows, prefer .cmd files over shell scripts
     // `where pi` may return multiple results, shell script first then .cmd
-    
+
     // First try to find a .cmd file
     for line in stdout.lines() {
         let path = line.trim();
@@ -254,7 +268,7 @@ fn parse_where_output(stdout: &str) -> Option<String> {
             return Some(path.to_string());
         }
     }
-    
+
     // Fallback to first result if no .cmd found
     if let Some(path) = stdout.lines().next() {
         let path = path.trim().to_string();
@@ -262,7 +276,7 @@ fn parse_where_output(stdout: &str) -> Option<String> {
             return Some(path);
         }
     }
-    
+
     None
 }
 
@@ -332,12 +346,30 @@ fn find_pi_executable() -> Option<String> {
 /// Ensure the oryn skills exist in the project's .pi/skills directory
 fn ensure_oryn_skill(project_dir: &str) -> Result<(), String> {
     let skills: &[(&str, &str)] = &[
-        ("oryn-search", include_str!("../assets/skills/oryn-search/SKILL.md")),
-        ("oryn-pipe-creator", include_str!("../assets/skills/oryn-pipe-creator/SKILL.md")),
-        ("oryn-media", include_str!("../assets/skills/oryn-media/SKILL.md")),
-        ("oryn-retranscribe", include_str!("../assets/skills/oryn-retranscribe/SKILL.md")),
-        ("oryn-analytics", include_str!("../assets/skills/oryn-analytics/SKILL.md")),
-        ("oryn-elements", include_str!("../assets/skills/oryn-elements/SKILL.md")),
+        (
+            "oryn-search",
+            include_str!("../assets/skills/oryn-search/SKILL.md"),
+        ),
+        (
+            "oryn-pipe-creator",
+            include_str!("../assets/skills/oryn-pipe-creator/SKILL.md"),
+        ),
+        (
+            "oryn-media",
+            include_str!("../assets/skills/oryn-media/SKILL.md"),
+        ),
+        (
+            "oryn-retranscribe",
+            include_str!("../assets/skills/oryn-retranscribe/SKILL.md"),
+        ),
+        (
+            "oryn-analytics",
+            include_str!("../assets/skills/oryn-analytics/SKILL.md"),
+        ),
+        (
+            "oryn-elements",
+            include_str!("../assets/skills/oryn-elements/SKILL.md"),
+        ),
     ];
 
     for (name, content) in skills {
@@ -375,10 +407,7 @@ fn ensure_web_search_extension(
     let ext_path = ext_dir.join("web-search.ts");
 
     let is_oryn_cloud = match provider_config {
-        Some(config) => matches!(
-            config.provider.as_str(),
-            "oryn-cloud" | "pi"
-        ),
+        Some(config) => matches!(config.provider.as_str(), "oryn-cloud" | "pi"),
         None => true, // default preset = oryn cloud
     };
 
@@ -420,7 +449,10 @@ pub struct PiProviderConfig {
 
 /// Merge providers into pi's existing config (preserves other providers/auth).
 /// Now supports any OpenAI-compatible provider (OpenAI, Ollama, custom, oryn-cloud).
-fn ensure_pi_config(user_token: Option<&str>, provider_config: Option<&PiProviderConfig>) -> Result<(), String> {
+fn ensure_pi_config(
+    user_token: Option<&str>,
+    provider_config: Option<&PiProviderConfig>,
+) -> Result<(), String> {
     let config_dir = get_pi_config_dir()?;
     std::fs::create_dir_all(&config_dir)
         .map_err(|e| format!("Failed to create pi config dir: {}", e))?;
@@ -447,7 +479,10 @@ fn ensure_pi_config(user_token: Option<&str>, provider_config: Option<&PiProvide
         "models": oryn_cloud_models()
     });
 
-    if let Some(providers) = models_config.get_mut("providers").and_then(|p| p.as_object_mut()) {
+    if let Some(providers) = models_config
+        .get_mut("providers")
+        .and_then(|p| p.as_object_mut())
+    {
         providers.insert("oryn".to_string(), oryn_provider);
     } else {
         models_config = json!({"providers": {"oryn": oryn_provider}});
@@ -457,6 +492,7 @@ fn ensure_pi_config(user_token: Option<&str>, provider_config: Option<&PiProvide
     if let Some(config) = provider_config {
         let provider_name = match config.provider.as_str() {
             "openai" => "openai-byok",
+            "openai-chatgpt" => "openai-chatgpt",
             "native-ollama" => "ollama",
             "custom" => "custom",
             _ => "", // oryn-cloud already added above
@@ -465,6 +501,8 @@ fn ensure_pi_config(user_token: Option<&str>, provider_config: Option<&PiProvide
         if !provider_name.is_empty() {
             let base_url = if config.provider == "native-ollama" && config.url.is_empty() {
                 "http://localhost:11434/v1".to_string()
+            } else if config.provider == "openai-chatgpt" {
+                "https://api.openai.com/v1".to_string()
             } else {
                 config.url.clone()
             };
@@ -474,6 +512,7 @@ fn ensure_pi_config(user_token: Option<&str>, provider_config: Option<&PiProvide
             let api_key = match config.provider.as_str() {
                 "native-ollama" => "ollama".to_string(), // Ollama ignores API key but Pi requires one
                 "openai" => "OPENAI_API_KEY".to_string(), // Pi will read from env
+                "openai-chatgpt" => "OPENAI_CHATGPT_TOKEN".to_string(), // OAuth token from env
                 "custom" => "CUSTOM_API_KEY".to_string(), // Pi will read from env
                 _ => "".to_string(),
             };
@@ -494,7 +533,10 @@ fn ensure_pi_config(user_token: Option<&str>, provider_config: Option<&PiProvide
                 ]
             });
 
-            if let Some(providers) = models_config.get_mut("providers").and_then(|p| p.as_object_mut()) {
+            if let Some(providers) = models_config
+                .get_mut("providers")
+                .and_then(|p| p.as_object_mut())
+            {
                 providers.insert(provider_name.to_string(), user_provider);
             }
         }
@@ -532,7 +574,10 @@ fn ensure_pi_config(user_token: Option<&str>, provider_config: Option<&PiProvide
 /// Get Pi info
 #[tauri::command]
 #[specta::specta]
-pub async fn pi_info(state: State<'_, PiState>, session_id: Option<String>) -> Result<PiInfo, String> {
+pub async fn pi_info(
+    state: State<'_, PiState>,
+    session_id: Option<String>,
+) -> Result<PiInfo, String> {
     let sid = session_id.unwrap_or_else(|| "chat".to_string());
     let mut pool = state.0.lock().await;
     match pool.sessions.get_mut(&sid) {
@@ -544,7 +589,10 @@ pub async fn pi_info(state: State<'_, PiState>, session_id: Option<String>) -> R
 /// Stop the Pi sidecar
 #[tauri::command]
 #[specta::specta]
-pub async fn pi_stop(state: State<'_, PiState>, session_id: Option<String>) -> Result<PiInfo, String> {
+pub async fn pi_stop(
+    state: State<'_, PiState>,
+    session_id: Option<String>,
+) -> Result<PiInfo, String> {
     let sid = session_id.unwrap_or_else(|| "chat".to_string());
     info!("Stopping pi sidecar for session: {}", sid);
 
@@ -589,7 +637,10 @@ fn kill_orphan_pi_processes(managed_alive: bool) {
                 if output.status.success() {
                     info!("Killed orphan Pi RPC processes");
                 } else {
-                    debug!("No orphan Pi RPC processes found (pkill exit={})", output.status);
+                    debug!(
+                        "No orphan Pi RPC processes found (pkill exit={})",
+                        output.status
+                    );
                 }
             }
             Err(e) => {
@@ -640,11 +691,7 @@ fn resolve_oryn_model(requested: &str, provider: &str) -> String {
     let models = oryn_cloud_models();
     let model_ids: Vec<&str> = models
         .as_array()
-        .map(|arr| {
-            arr.iter()
-                .filter_map(|m| m["id"].as_str())
-                .collect()
-        })
+        .map(|arr| arr.iter().filter_map(|m| m["id"].as_str()).collect())
         .unwrap_or_default();
 
     // Exact match — no resolution needed
@@ -653,10 +700,7 @@ fn resolve_oryn_model(requested: &str, provider: &str) -> String {
     }
 
     // Strip date suffix (@20261110 or -20261110) and try again
-    let base = requested
-        .split('@')
-        .next()
-        .unwrap_or(requested);
+    let base = requested.split('@').next().unwrap_or(requested);
     // Also strip trailing -YYYYMMDD pattern
     let base = if base.len() > 9 && base.as_bytes()[base.len() - 9] == b'-' {
         let suffix = &base[base.len() - 8..];
@@ -733,6 +777,7 @@ pub async fn pi_start_inner(
         Some(config) => {
             let provider_name = match config.provider.as_str() {
                 "openai" => "openai-byok",
+                "openai-chatgpt" => "openai-chatgpt",
                 "native-ollama" => "ollama",
                 "custom" => "custom",
                 "oryn-cloud" | "pi" | _ => "oryn",
@@ -751,7 +796,10 @@ pub async fn pi_start_inner(
     if let Some(m) = pool.sessions.get_mut(&sid) {
         if m.is_running() {
             let old_pid = m.child.as_ref().map(|c| c.id());
-            info!("Stopping existing pi instance (pid {:?}) for session '{}' to start new one", old_pid, sid);
+            info!(
+                "Stopping existing pi instance (pid {:?}) for session '{}' to start new one",
+                old_pid, sid
+            );
             m.stop();
         }
     }
@@ -784,7 +832,8 @@ pub async fn pi_start_inner(
     }
 
     // Insert a fresh PiManager for this session
-    pool.sessions.insert(sid.clone(), PiManager::new(app.clone()));
+    pool.sessions
+        .insert(sid.clone(), PiManager::new(app.clone()));
 
     // Find pi executable — if not found, wait for background install (up to 60s)
     let pi_path = match find_pi_executable() {
@@ -812,12 +861,21 @@ pub async fn pi_start_inner(
     };
 
     let bun_path = find_bun_executable().unwrap_or_else(|| "NOT FOUND".to_string());
-    info!("Starting pi from {} in dir: {} with provider: {} model: {} bun: {}", pi_path, project_dir, pi_provider, pi_model, bun_path);
+    info!(
+        "Starting pi from {} in dir: {} with provider: {} model: {} bun: {}",
+        pi_path, project_dir, pi_provider, pi_model, bun_path
+    );
 
     // Build command — use cmd.exe /C wrapper for .cmd files on Windows (Rust 1.77+ CVE fix)
     let mut cmd = build_command_for_path(&pi_path);
-    cmd.current_dir(&project_dir)
-        .args(["--mode", "rpc", "--provider", &pi_provider, "--model", &pi_model]);
+    cmd.current_dir(&project_dir).args([
+        "--mode",
+        "rpc",
+        "--provider",
+        &pi_provider,
+        "--model",
+        &pi_model,
+    ]);
 
     // Ensure bun is discoverable by pi.exe shim: the bun global-install shim (pi.exe)
     // needs to find bun.exe to execute the actual JS. If bun isn't in PATH (common on
@@ -855,8 +913,7 @@ pub async fn pi_start_inner(
     // drops large JSON commands (prompts are 2500+ bytes), so pipe is required.
     cmd.stdin(Stdio::piped());
 
-    cmd.stdout(Stdio::piped())
-        .stderr(Stdio::piped());
+    cmd.stdout(Stdio::piped()).stderr(Stdio::piped());
 
     // On Windows, prevent console window from appearing
     #[cfg(windows)]
@@ -872,12 +929,26 @@ pub async fn pi_start_inner(
 
     // Pass the user's API key as env var for non-oryn providers
     if let Some(ref config) = provider_config {
+        // ChatGPT OAuth: inject token from stored OAuth file (no api_key in config)
+        if config.provider == "openai-chatgpt" {
+            match crate::chatgpt_oauth::get_valid_token().await {
+                Ok(token) => { cmd.env("OPENAI_CHATGPT_TOKEN", token); }
+                Err(e) => {
+                    return Err(format!("ChatGPT OAuth token unavailable: {}. Please sign in again.", e));
+                }
+            }
+        }
+
         if let Some(ref api_key) = config.api_key {
             if !api_key.is_empty() {
                 // Pi resolves apiKey from env vars, so set it
                 match config.provider.as_str() {
-                    "openai" => { cmd.env("OPENAI_API_KEY", api_key); }
-                    "custom" => { cmd.env("CUSTOM_API_KEY", api_key); }
+                    "openai" => {
+                        cmd.env("OPENAI_API_KEY", api_key);
+                    }
+                    "custom" => {
+                        cmd.env("CUSTOM_API_KEY", api_key);
+                    }
                     _ => {}
                 }
             }
@@ -885,18 +956,23 @@ pub async fn pi_start_inner(
     }
 
     // Spawn process
-    let mut child = cmd.spawn()
+    let mut child = cmd
+        .spawn()
         .map_err(|e| format!("Failed to spawn pi: {}", e))?;
 
     let pid = child.id();
     info!("Pi started with PID: {}", pid);
 
     // Take stdin for writing commands
-    let stdin = child.stdin.take()
+    let stdin = child
+        .stdin
+        .take()
         .ok_or_else(|| "Failed to get pi stdin".to_string())?;
 
     // Take stdout for reading events
-    let stdout = child.stdout.take()
+    let stdout = child
+        .stdout
+        .take()
         .ok_or_else(|| "Failed to get pi stdout".to_string())?;
 
     // Take stderr for logging
@@ -934,18 +1010,28 @@ pub async fn pi_start_inner(
     let sid_clone = sid.clone();
     std::thread::spawn(move || {
         let reader = BufReader::new(stdout);
-        info!("Pi stdout reader started (pid: {}, session: {})", pid, sid_clone);
+        info!(
+            "Pi stdout reader started (pid: {}, session: {})",
+            pid, sid_clone
+        );
         let mut line_count = 0u64;
         let mut ready_signalled = false;
         for line in reader.lines() {
             match line {
                 Ok(line) => {
                     line_count += 1;
-                    let event_type = serde_json::from_str::<Value>(&line)
-                        .ok()
-                        .and_then(|v| v.get("type").and_then(|t| t.as_str()).map(|s| s.to_string()));
-                    debug!("Pi stdout #{} (pid {}, session {}): type={}", line_count, pid, sid_clone,
-                        event_type.as_deref().unwrap_or("non-json"));
+                    let event_type = serde_json::from_str::<Value>(&line).ok().and_then(|v| {
+                        v.get("type")
+                            .and_then(|t| t.as_str())
+                            .map(|s| s.to_string())
+                    });
+                    debug!(
+                        "Pi stdout #{} (pid {}, session {}): type={}",
+                        line_count,
+                        pid,
+                        sid_clone,
+                        event_type.as_deref().unwrap_or("non-json")
+                    );
 
                     // Signal readiness on first successful JSON line
                     if !ready_signalled {
@@ -979,10 +1065,19 @@ pub async fn pi_start_inner(
                 }
             }
         }
-        info!("Pi stdout reader ended (pid: {}, session: {}), processed {} lines", pid, sid_clone, line_count);
+        info!(
+            "Pi stdout reader ended (pid: {}, session: {}), processed {} lines",
+            pid, sid_clone, line_count
+        );
         // Only emit once per session — overlapping sessions could race
-        if terminated_guard.compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire).is_ok() {
-            let _ = app_handle.emit("pi_terminated", json!({ "sessionId": sid_clone, "pid": pid }));
+        if terminated_guard
+            .compare_exchange(false, true, Ordering::AcqRel, Ordering::Acquire)
+            .is_ok()
+        {
+            let _ = app_handle.emit(
+                "pi_terminated",
+                json!({ "sessionId": sid_clone, "pid": pid }),
+            );
         } else {
             debug!("Pi stdout reader: pi_terminated already emitted for this session, skipping");
         }
@@ -1001,8 +1096,12 @@ pub async fn pi_start_inner(
                     Ok(line) => {
                         // Try to parse as JSON RPC event and forward like stdout
                         if let Ok(event) = serde_json::from_str::<Value>(&line) {
-                            let event_type = event.get("type").and_then(|t| t.as_str()).unwrap_or("?");
-                            debug!("Pi stderr JSON (session {}): type={}", sid_stderr, event_type);
+                            let event_type =
+                                event.get("type").and_then(|t| t.as_str()).unwrap_or("?");
+                            debug!(
+                                "Pi stderr JSON (session {}): type={}",
+                                sid_stderr, event_type
+                            );
                             let tagged = json!({ "sessionId": sid_stderr, "event": event });
                             if let Err(e) = app_handle.emit("pi_event", &tagged) {
                                 error!("Failed to emit pi_event from stderr: {}", e);
@@ -1121,7 +1220,10 @@ pub async fn pi_abort(state: State<'_, PiState>, session_id: Option<String>) -> 
 /// Start a new Pi session (clears conversation history)
 #[tauri::command]
 #[specta::specta]
-pub async fn pi_new_session(state: State<'_, PiState>, session_id: Option<String>) -> Result<(), String> {
+pub async fn pi_new_session(
+    state: State<'_, PiState>,
+    session_id: Option<String>,
+) -> Result<(), String> {
     let sid = session_id.unwrap_or_else(|| "chat".to_string());
     let mut pool = state.0.lock().await;
     let m = pool.sessions.get_mut(&sid).ok_or("Pi not initialized")?;
@@ -1169,7 +1271,15 @@ pub async fn pi_update_config(
         .to_string();
 
     // Restart Pi for the "chat" session with the new provider/model
-    pi_start_inner(app, &state, "chat", project_dir, user_token, provider_config).await?;
+    pi_start_inner(
+        app,
+        &state,
+        "chat",
+        project_dir,
+        user_token,
+        provider_config,
+    )
+    .await?;
 
     Ok(())
 }
@@ -1180,8 +1290,7 @@ pub async fn pi_update_config(
 pub async fn pi_install(app: AppHandle) -> Result<(), String> {
     info!("Installing pi via bun...");
 
-    let bun = find_bun_executable()
-        .ok_or("Could not find bun. Install from https://bun.sh")?;
+    let bun = find_bun_executable().ok_or("Could not find bun. Install from https://bun.sh")?;
 
     let app_handle = app.clone();
     std::thread::spawn(move || {
@@ -1228,7 +1337,6 @@ pub async fn cleanup_pi(state: &PiState) {
         m.stop();
     }
 }
-
 
 /// Find bun executable (shared by pi_install and ensure_pi_installed_background)
 fn find_bun_executable() -> Option<String> {
@@ -1376,9 +1484,7 @@ mod tests {
     /// parsed JSON values through a channel. This avoids blocking the test
     /// thread on read_line() which would prevent timeout enforcement.
     #[cfg(not(windows))]
-    fn spawn_line_reader(
-        reader: BufReader<std::process::ChildStdout>,
-    ) -> mpsc::Receiver<Value> {
+    fn spawn_line_reader(reader: BufReader<std::process::ChildStdout>) -> mpsc::Receiver<Value> {
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
             let mut reader = reader;
@@ -1460,7 +1566,10 @@ mod tests {
         );
 
         let agent_start = wait_for_type(&rx, "agent_start", Duration::from_secs(15));
-        assert!(agent_start.is_ok(), "should receive agent_start after prompt");
+        assert!(
+            agent_start.is_ok(),
+            "should receive agent_start after prompt"
+        );
 
         let _ = child.kill();
         let _ = child.wait();
@@ -1605,9 +1714,12 @@ mod tests {
     fn test_parse_where_output_prefers_cmd() {
         // Simulates typical `where pi` output on Windows with npm global install
         let output = "C:\\Users\\louis\\AppData\\Roaming\\npm\\pi\r\nC:\\Users\\louis\\AppData\\Roaming\\npm\\pi.cmd\r\n";
-        
+
         let result = parse_where_output(output);
-        assert_eq!(result, Some("C:\\Users\\louis\\AppData\\Roaming\\npm\\pi.cmd".to_string()));
+        assert_eq!(
+            result,
+            Some("C:\\Users\\louis\\AppData\\Roaming\\npm\\pi.cmd".to_string())
+        );
     }
 
     /// Test that parse_where_output works when only .cmd is present
@@ -1615,9 +1727,12 @@ mod tests {
     #[cfg(windows)]
     fn test_parse_where_output_cmd_only() {
         let output = "C:\\Users\\louis\\AppData\\Roaming\\npm\\pi.cmd\r\n";
-        
+
         let result = parse_where_output(output);
-        assert_eq!(result, Some("C:\\Users\\louis\\AppData\\Roaming\\npm\\pi.cmd".to_string()));
+        assert_eq!(
+            result,
+            Some("C:\\Users\\louis\\AppData\\Roaming\\npm\\pi.cmd".to_string())
+        );
     }
 
     /// Test that parse_where_output falls back to first result if no .cmd
@@ -1626,9 +1741,12 @@ mod tests {
     fn test_parse_where_output_no_cmd_fallback() {
         // Edge case: only shell script available (e.g., WSL or custom install)
         let output = "C:\\Users\\louis\\AppData\\Roaming\\npm\\pi\r\n";
-        
+
         let result = parse_where_output(output);
-        assert_eq!(result, Some("C:\\Users\\louis\\AppData\\Roaming\\npm\\pi".to_string()));
+        assert_eq!(
+            result,
+            Some("C:\\Users\\louis\\AppData\\Roaming\\npm\\pi".to_string())
+        );
     }
 
     /// Test that parse_where_output handles empty output
@@ -1636,7 +1754,7 @@ mod tests {
     #[cfg(windows)]
     fn test_parse_where_output_empty() {
         let output = "";
-        
+
         let result = parse_where_output(output);
         assert_eq!(result, None);
     }
@@ -1646,7 +1764,7 @@ mod tests {
     #[cfg(windows)]
     fn test_parse_where_output_whitespace() {
         let output = "   \r\n  \r\n";
-        
+
         let result = parse_where_output(output);
         assert_eq!(result, None);
     }
@@ -1657,7 +1775,7 @@ mod tests {
     fn test_parse_where_output_cmd_not_first() {
         // .cmd file is last in the list
         let output = "C:\\Some\\Path\\pi\r\nC:\\Another\\Path\\pi\r\nC:\\Users\\npm\\pi.cmd\r\n";
-        
+
         let result = parse_where_output(output);
         assert_eq!(result, Some("C:\\Users\\npm\\pi.cmd".to_string()));
     }
@@ -1693,5 +1811,4 @@ mod tests {
     fn test_ready_timeout_constant() {
         assert_eq!(super::PI_READY_TIMEOUT.as_secs(), 2);
     }
-
 }
