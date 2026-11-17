@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.2.80"
+version = "2.2.81"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -116,6 +116,7 @@ oryn-screen = { path = "../../../crates/oryn-screen" }
 oryn-a11y = { path = "../../../crates/oryn-a11y" }
 oryn-audio = { path = "../../../crates/oryn-audio" }
 oryn-db = { path = "../../../crates/oryn-db" }
+oryn-vault = { path = "../../../crates/oryn-vault" }
 oryn-connect = { path = "../../../crates/oryn-connect" }
 oryn-events = { path = "../../../crates/oryn-events" }
 image = "0.25.5"

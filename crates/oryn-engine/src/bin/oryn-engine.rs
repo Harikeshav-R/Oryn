@@ -277,6 +277,10 @@ async fn main() -> anyhow::Result<()> {
             oryn_engine::cli::connection::handle_connection_command(subcommand).await?;
             return Ok(());
         }
+        Command::Vault { ref subcommand } => {
+            oryn_engine::cli::vault::handle_vault_command(subcommand).await?;
+            return Ok(());
+        }
         Command::Record(args) => args,
     };
 

@@ -23,6 +23,7 @@ oryn-db = { path = "../oryn-db" }
 oryn-a11y = { path = "../oryn-a11y", features = ["db"] }
 oryn-apple-intelligence = { path = "../oryn-apple-intelligence", optional = true }
 oryn-connect = { path = "../oryn-connect" }
+oryn-vault = { path = "../oryn-vault" }
 
 
 # Image processing
@@ -73,6 +74,9 @@ futures = { version = "0.3.31", features = ["std"] }
 
 # Directory management
 dirs = "5.0"
+
+# Password input (no-echo for vault CLI)
+rpassword = "5"
 
 # Client http
 reqwest = { workspace = true }

@@ -98,6 +98,7 @@ const ShortcutRow = ({
     startAudioShortcut: string;
     stopAudioShortcut: string;
     showChatShortcut: string;
+    lockVaultShortcut?: string;
   }) => {
     console.log("syncing shortcuts:", {
       showShortcut: updatedShortcuts.showOrynShortcut,
@@ -134,6 +135,7 @@ const ShortcutRow = ({
         stopAudioShortcut: settings.stopAudioShortcut,
         showChatShortcut: settings.showChatShortcut,
         searchShortcut: settings.searchShortcut,
+        lockVaultShortcut: settings.lockVaultShortcut || "",
       };
       const conflict = Object.entries(allShortcuts).find(
         ([key, value]) =>
@@ -156,16 +158,16 @@ const ShortcutRow = ({
         description: `${shortcut.replace(/_/g, " ")} enabled`,
       });
 
-      // Remove from disabled shortcuts if it exists
-      updateSettings({
-        disabledShortcuts: settings.disabledShortcuts.filter(
-          (s) => s !== shortcut
-        ),
-      });
-
+      // Remove from disabled shortcuts and set the key value in a single update
+      // to avoid race condition (both updates do read-modify-write)
       switch (type) {
         case "global":
-          updateSettings({ [shortcut]: keys });
+          await updateSettings({
+            disabledShortcuts: settings.disabledShortcuts.filter(
+              (s) => s !== shortcut
+            ),
+            [shortcut]: keys,
+          });
           // Build updated shortcuts with the NEW value for the changed shortcut
           const updatedShortcuts = {
             showOrynShortcut: shortcut === "showOrynShortcut" ? keys : settings.showOrynShortcut,
@@ -174,6 +176,7 @@ const ShortcutRow = ({
             startAudioShortcut: shortcut === "startAudioShortcut" ? keys : settings.startAudioShortcut,
             stopAudioShortcut: shortcut === "stopAudioShortcut" ? keys : settings.stopAudioShortcut,
             showChatShortcut: shortcut === "showChatShortcut" ? keys : settings.showChatShortcut,
+            lockVaultShortcut: shortcut === "lockVaultShortcut" ? keys : (settings.lockVaultShortcut || ""),
           };
           await syncShortcuts(updatedShortcuts);
 
@@ -218,6 +221,7 @@ const ShortcutRow = ({
       startAudioShortcut: settings.startAudioShortcut,
       stopAudioShortcut: settings.stopAudioShortcut,
       showChatShortcut: settings.showChatShortcut,
+      lockVaultShortcut: settings.lockVaultShortcut || "",
     });
   };
 
