@@ -72,6 +72,7 @@ mod chatgpt_oauth;
 #[cfg(target_os = "macos")]
 mod livetext_ffi;
 mod livetext;
+mod remote_sync_commands;
 
 pub use server::*;
 
@@ -1350,9 +1351,8 @@ async fn main() {
                 let _ = window.set_visible_on_all_workspaces(false);
                 #[cfg(target_os = "macos")]
                 crate::window_api::reset_to_regular_and_refresh_tray(window.app_handle());
-                // On Windows, minimize "main-window" (window mode) so it stays
-                // in the taskbar. Hide everything else — "main" (fullscreen
-                // overlay) is a transparent panel that doesn't belong in taskbar.
+                // On Windows, minimize the main windowed window so it stays
+                // visible in the taskbar instead of vanishing to the tray.
                 #[cfg(target_os = "windows")]
                 {
                     if window.label() == "main-window" {
@@ -1553,7 +1553,11 @@ async fn main() {
             // Config commands
             config::validate_data_dir,
             // Hardware detection
-            hardware::get_hardware_capability
+            hardware::get_hardware_capability,
+            // Remote sync (OpenClaw)
+            remote_sync_commands::remote_sync_test,
+            remote_sync_commands::remote_sync_now,
+            remote_sync_commands::remote_sync_discover_hosts
         ])
         .setup(move |app| {
             //deep link register_all

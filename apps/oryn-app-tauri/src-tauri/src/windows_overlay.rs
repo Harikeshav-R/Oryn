@@ -15,8 +15,9 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 /// Extended window styles for overlay behavior
-/// Note: Removed WS_EX_NOACTIVATE so window can receive keyboard focus for shortcuts
-const OVERLAY_EX_STYLE: i32 = (WS_EX_LAYERED.0 | WS_EX_TOOLWINDOW.0) as i32;
+/// Note: WS_EX_TOOLWINDOW removed so the app always appears in the Windows
+/// taskbar. WS_EX_NOACTIVATE also removed so window can receive keyboard focus.
+const OVERLAY_EX_STYLE: i32 = WS_EX_LAYERED.0 as i32;
 const CLICK_THROUGH_STYLE: i32 = WS_EX_TRANSPARENT.0 as i32;
 
 /// Retrieves the HWND from a Tauri WebviewWindow
@@ -49,6 +50,7 @@ pub fn get_hwnd(window: &WebviewWindow) -> Option<HWND> {
 /// This sets up the window with:
 /// - WS_EX_LAYERED: Required for transparency and click-through
 /// - WS_EX_TOOLWINDOW: Prevents showing in taskbar/alt-tab
+/// - WS_EX_NOACTIVATE: Prevents stealing focus
 /// - HWND_TOPMOST: Always on top of other windows
 pub fn setup_overlay(window: &WebviewWindow, click_through: bool) -> Result<(), String> {
     let hwnd = get_hwnd(window).ok_or("Failed to get HWND")?;

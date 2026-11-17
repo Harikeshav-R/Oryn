@@ -267,3 +267,13 @@ Built by oryn (formerly Oryn). Founded 2026. Based in San Francisco, CA.
 - Email: louis@oryn.app
 
 </details>
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines, maintainers, and how to submit PRs. AI/vibe-coded PRs welcome!
+
+Thanks to all contributors:
+
+<a href="https://github.com/Harikeshav-R/Oryn/graphs/contributors">
+  <img src="https://contrib.rocks/image?repo=oryn/oryn" />
+</a>
