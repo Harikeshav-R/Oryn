@@ -1,10 +1,11 @@
 {
   "name": "oryn-mcp",
-  "version": "0.8.3",
+  "version": "0.8.4",
   "description": "MCP server for oryn - search your screen recordings and audio transcriptions",
   "main": "dist/index.js",
   "bin": {
-    "oryn-mcp": "dist/index.js"
+    "oryn-mcp": "dist/index.js",
+    "oryn-mcp-http": "dist/http-server.js"
   },
   "scripts": {
     "build": "tsc",

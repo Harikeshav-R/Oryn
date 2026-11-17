@@ -283,19 +283,9 @@ fn create_dynamic_menu(
         .and_then(|v| v.as_str().map(String::from))
         .unwrap_or_else(|| default_chat.to_string());
 
-    // --- Header: version ---
-    let is_beta = app.config().identifier.contains("beta");
-    let version_text = if is_beta {
-        format!("oryn v{} (Beta)", app.package_info().version)
-    } else {
-        format!("oryn v{}", app.package_info().version)
-    };
+    // --- Open oryn ---
     menu_builder = menu_builder
-        .item(
-            &MenuItemBuilder::with_id("version", version_text)
-                .enabled(false)
-                .build(app)?,
-        )
+        .item(&MenuItemBuilder::with_id("settings_top", "Open oryn").build(app)?)
         .item(&PredefinedMenuItem::separator(app)?);
 
     // --- Primary actions (most-used first) ---
@@ -392,6 +382,19 @@ fn create_dynamic_menu(
             .item(&PredefinedMenuItem::separator(app)?)
             .item(update_item);
     }
+
+    // --- Version (below update item) ---
+    let is_beta = app.config().identifier.contains("beta");
+    let version_text = if is_beta {
+        format!("oryn v{} (Beta)", app.package_info().version)
+    } else {
+        format!("oryn v{}", app.package_info().version)
+    };
+    menu_builder = menu_builder.item(
+        &MenuItemBuilder::with_id("version", version_text)
+            .enabled(false)
+            .build(app)?,
+    );
 
     // --- Recording controls ---
     let (default_start_rec, default_stop_rec) = if cfg!(target_os = "windows") {
@@ -504,9 +507,11 @@ fn handle_menu_event(app_handle: &AppHandle, event: tauri::menu::MenuEvent) {
         "upgrade" => {
             let app = app_handle.clone();
             let _ = app_handle.run_on_main_thread(move || {
-                let _ = app
-                    .opener()
-                    .open_url("https://oryn.app/pro", None::<&str>);
+                let _ = ShowRewindWindow::Settings {
+                    page: Some("account".to_string()),
+                }
+                .show(&app);
+                let _ = app.emit("tray-upgrade", ());
             });
         }
         "releases" => {
@@ -558,7 +563,7 @@ fn handle_menu_event(app_handle: &AppHandle, event: tauri::menu::MenuEvent) {
                 }
             });
         }
-        "settings" => {
+        "settings" | "settings_top" => {
             let app = app_handle.clone();
             let _ = app_handle.run_on_main_thread(move || {
                 let _ = ShowRewindWindow::Settings { page: None }.show(&app);
