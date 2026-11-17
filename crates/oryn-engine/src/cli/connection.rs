@@ -12,15 +12,42 @@ pub async fn handle_connection_command(command: &ConnectionCommand) -> anyhow::R
         .ok_or_else(|| anyhow::anyhow!("could not find home directory"))?
         .join(".oryn");
 
-    let cm = ConnectionManager::new(oryn_dir);
+    let cm = ConnectionManager::new(oryn_dir.clone());
 
     match command {
         ConnectionCommand::List { json: use_json } => {
-            let list = cm.list();
+            let mut list = cm.list();
+
+            // Add WhatsApp — check session on disk
+            let wa_connected = oryn_dir
+                .join("whatsapp-session")
+                .join("creds.json")
+                .exists();
+            let wa_desc = if wa_connected {
+                "WhatsApp messaging. First GET http://localhost:3035/contacts to resolve names to phone numbers, then POST http://localhost:3035/send with {\"to\":\"+PHONE\",\"text\":\"MSG\"}".to_string()
+            } else {
+                "Not paired. User must pair via Settings > Connections in the desktop app first.".to_string()
+            };
+
             if *use_json {
-                println!("{}", serde_json::to_string_pretty(&list)?);
-            } else if list.is_empty() {
-                println!("no connections available");
+                let mut items: Vec<Value> = list
+                    .iter()
+                    .map(|info| {
+                        json!({
+                            "id": info.def.id,
+                            "name": info.def.name,
+                            "description": info.def.description,
+                            "connected": info.connected,
+                        })
+                    })
+                    .collect();
+                items.push(json!({
+                    "id": "whatsapp",
+                    "name": "WhatsApp",
+                    "description": wa_desc,
+                    "connected": wa_connected,
+                }));
+                println!("{}", serde_json::to_string_pretty(&items)?);
             } else {
                 println!("{:<20} {:<12} {:<40}", "ID", "STATUS", "NAME");
                 println!("{}", "-".repeat(72));
@@ -31,10 +58,43 @@ pub async fn handle_connection_command(command: &ConnectionCommand) -> anyhow::R
                         info.def.id, status, info.def.name
                     );
                 }
+                let wa_status = if wa_connected { "connected" } else { "-" };
+                println!("{:<20} {:<12} {:<40}", "whatsapp", wa_status, "WhatsApp");
             }
         }
 
         ConnectionCommand::Get { id, json: use_json } => {
+            if id == "whatsapp" {
+                let connected = oryn_dir
+                    .join("whatsapp-session")
+                    .join("creds.json")
+                    .exists();
+                let info = if connected {
+                    json!({
+                        "id": "whatsapp",
+                        "connected": true,
+                        "description": "WhatsApp messaging. First GET http://localhost:3035/contacts to resolve names to phone numbers, then POST http://localhost:3035/send with {\"to\":\"+PHONE\",\"text\":\"MSG\"}"
+                    })
+                } else {
+                    json!({
+                        "id": "whatsapp",
+                        "connected": false,
+                        "description": "Not paired. User must pair via Settings > Connections in the desktop app first."
+                    })
+                };
+                if *use_json {
+                    println!("{}", serde_json::to_string_pretty(&info)?);
+                } else {
+                    let status = if connected { "connected" } else { "not connected" };
+                    println!("whatsapp: {}", status);
+                    println!(
+                        "\n{}",
+                        info.get("description").and_then(|v| v.as_str()).unwrap_or("")
+                    );
+                }
+                return Ok(());
+            }
+
             match cm.get_credentials(id)? {
                 Some(creds) => {
                     if *use_json {
