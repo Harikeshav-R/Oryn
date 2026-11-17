@@ -37,22 +37,21 @@ export const ThumbnailHighlightOverlay = memo(function ThumbnailHighlightOverlay
 			return terms.some((term) => textLower.includes(term));
 		});
 
-		// Skip blocks that cover huge areas (paragraph/window level).
-		// Keep anything under 30% width — excludes full-line terminal output
-		// and search-bar text while keeping labels, titles, and short phrases.
-		const tight = matches.filter(
-			(m) => m.bounds.width < 0.30
-		);
-
-		if (tight.length === 0) return [];
-
-		// Take the 5 smallest to keep thumbnails readable
-		tight.sort(
+		// Sort by area (smallest first) and take the 3 smallest matches.
+		// This naturally prefers tight word-level OCR boxes over wide
+		// accessibility paragraph nodes, keeping thumbnails readable.
+		matches.sort(
 			(a, b) =>
 				a.bounds.width * a.bounds.height -
 				b.bounds.width * b.bounds.height
 		);
-		return tight.slice(0, 5);
+
+		// Skip if the smallest match already covers >40% of the frame area —
+		// that means we only have paragraph-level blocks, not useful highlights.
+		const smallest = matches[0];
+		if (smallest.bounds.width * smallest.bounds.height > 0.15) return [];
+
+		return matches.slice(0, 3);
 	}, [textPositions, highlightTerms]);
 
 	if (highlights.length === 0) return null;

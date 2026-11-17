@@ -280,12 +280,31 @@ impl ShortcutConfig {
             .unwrap_or_default()
             .unwrap_or_default();
 
+        let default_start_audio = if cfg!(target_os = "windows") {
+            "Alt+Shift+A"
+        } else {
+            "Super+Ctrl+A"
+        };
+        let default_stop_audio = if cfg!(target_os = "windows") {
+            "Alt+Shift+Z"
+        } else {
+            "Super+Ctrl+Z"
+        };
+
         Ok(Self {
             show: store.show_oryn_shortcut,
             start: store.start_recording_shortcut,
             stop: store.stop_recording_shortcut,
-            start_audio: store.start_audio_shortcut,
-            stop_audio: store.stop_audio_shortcut,
+            start_audio: if store.start_audio_shortcut.trim().is_empty() {
+                default_start_audio.to_string()
+            } else {
+                store.start_audio_shortcut
+            },
+            stop_audio: if store.stop_audio_shortcut.trim().is_empty() {
+                default_stop_audio.to_string()
+            } else {
+                store.stop_audio_shortcut
+            },
             show_chat: store.show_chat_shortcut,
             search: store.search_shortcut,
             disabled: store.disabled_shortcuts,
@@ -1365,11 +1384,14 @@ async fn main() {
                 let _ = window.set_visible_on_all_workspaces(false);
                 #[cfg(target_os = "macos")]
                 crate::window_api::reset_to_regular_and_refresh_tray(window.app_handle());
-                // On Windows, minimize the main windowed window so it stays
-                // visible in the taskbar instead of vanishing to the tray.
+                // On Windows, let the settings window close normally when user
+                // clicks X. For other windows, minimize or hide.
                 #[cfg(target_os = "windows")]
                 {
-                    if window.label() == "main-window" {
+                    if window.label() == "settings" {
+                        // Let the close proceed (don't prevent it)
+                        return;
+                    } else if window.label() == "main-window" {
                         let _ = window.minimize();
                     } else {
                         let _ = window.hide();
@@ -1880,7 +1902,7 @@ async fn main() {
             if !onboarding_store.is_completed {
                 let _ = ShowRewindWindow::Onboarding.show(&app.handle());
             } else {
-                let _ = ShowRewindWindow::Main.show(&app.handle());
+                let _ = ShowRewindWindow::Settings { page: None }.show(&app.handle());
             }
 
             // Pre-create chat panel (hidden) so the shortcut can show an
