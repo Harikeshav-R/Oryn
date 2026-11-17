@@ -155,25 +155,36 @@ impl PiExecutor {
             json!({"providers": {}})
         };
 
-        // Use actual token value in apiKey (not env var name) — Pi v0.51.1+ may not
-        // resolve env var names reliably, causing tier=anonymous on the gateway.
-        // Falls back to env var name for backwards compatibility when token is absent.
-        let api_key_value = user_token.unwrap_or("ORYN_API_KEY");
-        let oryn_provider = json!({
-            "baseUrl": api_url,
-            "api": "openai-completions",
-            "apiKey": api_key_value,
-            "authHeader": true,
-            "models": oryn_cloud_models()
-        });
+        // Only add oryn cloud provider if it's the intended provider
+        // (or no provider specified). If the user explicitly chose ollama/openai/custom,
+        // do NOT write oryn into models.json to avoid silent credit drain via fallback.
+        let should_add_oryn = match provider {
+            None => true,
+            Some("oryn") | Some("oryn-cloud") | Some("pi") => true,
+            Some(_) => false,
+        };
 
-        if let Some(providers) = models_config
-            .get_mut("providers")
-            .and_then(|p| p.as_object_mut())
-        {
-            providers.insert("oryn".to_string(), oryn_provider);
-        } else {
-            models_config = json!({"providers": {"oryn": oryn_provider}});
+        if should_add_oryn {
+            // Use actual token value in apiKey (not env var name) — Pi v0.51.1+ may not
+            // resolve env var names reliably, causing tier=anonymous on the gateway.
+            // Falls back to env var name for backwards compatibility when token is absent.
+            let api_key_value = user_token.unwrap_or("ORYN_API_KEY");
+            let oryn_provider = json!({
+                "baseUrl": api_url,
+                "api": "openai-completions",
+                "apiKey": api_key_value,
+                "authHeader": true,
+                "models": oryn_cloud_models()
+            });
+
+            if let Some(providers) = models_config
+                .get_mut("providers")
+                .and_then(|p| p.as_object_mut())
+            {
+                providers.insert("oryn".to_string(), oryn_provider);
+            } else {
+                models_config = json!({"providers": {"oryn": oryn_provider}});
+            }
         }
 
         // Add the pipe's own provider (ollama, openai, custom) if specified
@@ -227,29 +238,32 @@ impl PiExecutor {
         std::fs::rename(&models_tmp, &models_path)?;
 
         // -- auth.json: merge oryn token, preserve other providers --
-        if let Some(token) = user_token {
-            let auth_path = config_dir.join("auth.json");
-            let mut auth: serde_json::Value = if auth_path.exists() {
-                let content = std::fs::read_to_string(&auth_path).unwrap_or_default();
-                serde_json::from_str(&content).unwrap_or_else(|_| json!({}))
-            } else {
-                json!({})
-            };
+        // Only write oryn auth when oryn provider is actually being used
+        if should_add_oryn {
+            if let Some(token) = user_token {
+                let auth_path = config_dir.join("auth.json");
+                let mut auth: serde_json::Value = if auth_path.exists() {
+                    let content = std::fs::read_to_string(&auth_path).unwrap_or_default();
+                    serde_json::from_str(&content).unwrap_or_else(|_| json!({}))
+                } else {
+                    json!({})
+                };
 
-            if let Some(obj) = auth.as_object_mut() {
-                obj.insert("oryn".to_string(), json!(token));
-            }
+                if let Some(obj) = auth.as_object_mut() {
+                    obj.insert("oryn".to_string(), json!(token));
+                }
 
-            let auth_tmp = config_dir.join("auth.json.tmp");
-            std::fs::write(&auth_tmp, serde_json::to_string_pretty(&auth)?)?;
-            std::fs::rename(&auth_tmp, &auth_path)?;
+                let auth_tmp = config_dir.join("auth.json.tmp");
+                std::fs::write(&auth_tmp, serde_json::to_string_pretty(&auth)?)?;
+                std::fs::rename(&auth_tmp, &auth_path)?;
 
-            // Set restrictive permissions (user read/write only)
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::PermissionsExt;
-                let perms = std::fs::Permissions::from_mode(0o600);
-                let _ = std::fs::set_permissions(&auth_path, perms);
+                // Set restrictive permissions (user read/write only)
+                #[cfg(unix)]
+                {
+                    use std::os::unix::fs::PermissionsExt;
+                    let perms = std::fs::Permissions::from_mode(0o600);
+                    let _ = std::fs::set_permissions(&auth_path, perms);
+                }
             }
         }
 
@@ -467,14 +481,18 @@ impl PiExecutor {
             // with stopReason "error".
             if llm_error.is_none() {
                 if let Ok(evt) = serde_json::from_str::<serde_json::Value>(&line) {
-                    let is_assistant = evt.get("message")
+                    let is_assistant = evt
+                        .get("message")
                         .and_then(|m| m.get("role"))
-                        .and_then(|r| r.as_str()) == Some("assistant");
-                    let stop_reason = evt.get("message")
+                        .and_then(|r| r.as_str())
+                        == Some("assistant");
+                    let stop_reason = evt
+                        .get("message")
                         .and_then(|m| m.get("stopReason"))
                         .and_then(|r| r.as_str());
                     if is_assistant && stop_reason == Some("error") {
-                        llm_error = evt.get("message")
+                        llm_error = evt
+                            .get("message")
                             .and_then(|m| m.get("errorMessage"))
                             .and_then(|e| e.as_str())
                             .map(|s| s.to_string());
@@ -876,7 +894,10 @@ fn build_async_command(path: &str) -> tokio::process::Command {
             }
         } else if path.ends_with(".cmd") || path.ends_with(".bat") {
             // Fallback: use cmd.exe /C (may mangle multi-line args)
-            warn!("could not resolve JS entry from {}, falling back to cmd.exe /C", path);
+            warn!(
+                "could not resolve JS entry from {}, falling back to cmd.exe /C",
+                path
+            );
             let mut c = tokio::process::Command::new("cmd.exe");
             c.args(["/C", path]);
             c
