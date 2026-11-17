@@ -49,7 +49,6 @@ pub fn get_hwnd(window: &WebviewWindow) -> Option<HWND> {
 /// This sets up the window with:
 /// - WS_EX_LAYERED: Required for transparency and click-through
 /// - WS_EX_TOOLWINDOW: Prevents showing in taskbar/alt-tab
-/// - WS_EX_NOACTIVATE: Prevents stealing focus
 /// - HWND_TOPMOST: Always on top of other windows
 pub fn setup_overlay(window: &WebviewWindow, click_through: bool) -> Result<(), String> {
     let hwnd = get_hwnd(window).ok_or("Failed to get HWND")?;
