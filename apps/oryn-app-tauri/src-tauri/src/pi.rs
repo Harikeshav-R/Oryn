@@ -445,6 +445,13 @@ pub struct PiProviderConfig {
     pub model: String,
     /// Optional API key for the provider
     pub api_key: Option<String>,
+    /// Max output tokens (default 4096)
+    #[serde(default = "default_max_tokens")]
+    pub max_tokens: i32,
+}
+
+fn default_max_tokens() -> i32 {
+    4096
 }
 
 /// Merge providers into pi's existing config (preserves other providers/auth).
@@ -517,17 +524,22 @@ fn ensure_pi_config(
                 _ => "".to_string(),
             };
 
+            let wire_api = if config.provider == "openai-chatgpt" {
+                "openai-codex-responses"
+            } else {
+                "openai-completions"
+            };
+
             let user_provider = json!({
                 "baseUrl": base_url,
-                "api": "openai-completions",
+                "api": wire_api,
                 "apiKey": api_key,
                 "models": [
                     {
                         "id": config.model,
                         "name": config.model,
-                        "input": ["text"],
-                        "contextWindow": 128000,
-                        "maxTokens": 16384,
+                        "input": ["text", "image"],
+                        "maxTokens": config.max_tokens,
                         "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}
                     }
                 ]

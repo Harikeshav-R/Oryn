@@ -32,6 +32,7 @@ export enum Shortcut {
 export type AIPreset = {
 	id: string;
 	maxContextChars: number;
+	maxTokens?: number;
 	url: string;
 	model: string;
 	defaultPreset: boolean;
@@ -269,7 +270,7 @@ let DEFAULT_SETTINGS: Settings = {
 			overlayMode: "fullscreen",
 			showOverlayInScreenRecording: false,
 			videoQuality: "balanced",
-			transcriptionMode: "realtime",
+			transcriptionMode: "batch",
 			cloudArchiveEnabled: false,
 			cloudArchiveRetentionDays: 7,
 		};
