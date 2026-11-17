@@ -179,54 +179,111 @@ const TOOL_ICONS: Record<string, string> = {
   ls: "📁",
 };
 
-// Grid dissolve loading indicator — 5x4 grid of cells that randomly toggle
-// black/white like pixels being scanned. Geometric, screen-capture themed.
-function GridDissolveLoader({ label = "analyzing..." }: { label?: string }) {
+// Animation phase for the grid dissolve loader.
+type LoaderPhase = "analyzing" | "thinking" | "tool" | "streaming";
+
+// Grid dissolve loading indicator — 5x4 grid of cells with animation patterns
+// that shift based on what the model is doing. Geometric, screen-capture themed.
+function GridDissolveLoader({
+  phase = "analyzing",
+  label,
+  toolName,
+  thinkingSecs,
+}: {
+  phase?: LoaderPhase;
+  label?: string;
+  toolName?: string;
+  thinkingSecs?: number;
+}) {
   const ROWS = 4;
   const COLS = 5;
   const TOTAL = ROWS * COLS;
+  const tickRef = useRef(0);
   const [cells, setCells] = useState<boolean[]>(() =>
     Array.from({ length: TOTAL }, () => Math.random() > 0.5)
   );
 
+  const phaseRef = useRef(phase);
+  phaseRef.current = phase;
+
   useEffect(() => {
+    const interval = phaseRef.current === "streaming" ? 200 : 120;
     const id = window.setInterval(() => {
+      const p = phaseRef.current;
+      const tick = tickRef.current++;
       setCells((prev) => {
-        const next = [...prev];
-        const count = 3 + Math.floor(Math.random() * 3);
-        for (let i = 0; i < count; i++) {
-          const idx = Math.floor(Math.random() * TOTAL);
-          next[idx] = !next[idx];
+        if (p === "thinking") {
+          // Wave sweep: diagonal band moves across the grid
+          return Array.from({ length: TOTAL }, (_, i) => {
+            const row = Math.floor(i / COLS);
+            const col = i % COLS;
+            const wave = (tick * 1.2) % (ROWS + COLS);
+            const dist = Math.abs(row + col - wave);
+            return dist < 1.8;
+          });
         }
-        return next;
+        if (p === "tool") {
+          // Columns fill bottom-up like a bar chart loading
+          return Array.from({ length: TOTAL }, (_, i) => {
+            const row = Math.floor(i / COLS);
+            const col = i % COLS;
+            const fillHeight = ((tick + col * 2) % (ROWS + 2));
+            return (ROWS - 1 - row) < fillHeight;
+          });
+        }
+        if (p === "streaming") {
+          // Sparse fade-out: mostly off, a few random cells flicker
+          return Array.from({ length: TOTAL }, () => Math.random() > 0.82);
+        }
+        // "analyzing" — classic random toggle (use prev state for continuity)
+        return prev.map((was) => Math.random() > 0.7 ? !was : was);
       });
-    }, 120);
+    }, interval);
     return () => window.clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [phase]);
+
+  const displayLabel = label ?? (
+    phase === "thinking" ? `thinking${thinkingSecs != null ? ` ${thinkingSecs}s` : ""}...` :
+    phase === "tool" ? (toolName ?? "running tool...") :
+    phase === "streaming" ? "writing..." :
+    "analyzing..."
+  );
+
+  // Smaller grid (3x2) during streaming to be less intrusive
+  const gridRows = phase === "streaming" ? 2 : ROWS;
+  const gridCols = phase === "streaming" ? 3 : COLS;
+  const gridCells = phase === "streaming" ? cells.slice(0, 6) : cells;
 
   return (
     <div className="flex items-center gap-3">
       <div
         className="grid shrink-0"
         style={{
-          gridTemplateColumns: `repeat(${COLS}, 8px)`,
-          gridTemplateRows: `repeat(${ROWS}, 8px)`,
+          gridTemplateColumns: `repeat(${gridCols}, ${phase === "streaming" ? 6 : 8}px)`,
+          gridTemplateRows: `repeat(${gridRows}, ${phase === "streaming" ? 6 : 8}px)`,
           gap: "2px",
         }}
       >
-        {cells.map((on, i) => (
+        {gridCells.map((on, i) => (
           <div
             key={i}
             className={cn(
-              "border transition-colors duration-[120ms]",
-              on ? "bg-foreground border-foreground" : "bg-transparent border-border"
+              "border transition-colors",
+              phase === "streaming" ? "duration-[200ms]" : "duration-[120ms]",
+              on
+                ? phase === "streaming"
+                  ? "bg-foreground/40 border-foreground/40"
+                  : "bg-foreground border-foreground"
+                : "bg-transparent border-border/50"
             )}
-            style={{ width: 8, height: 8 }}
+            style={{ width: phase === "streaming" ? 6 : 8, height: phase === "streaming" ? 6 : 8 }}
           />
         ))}
       </div>
-      <span className="text-xs font-mono text-muted-foreground tracking-wide">{label}</span>
+      <span className="text-xs font-mono text-muted-foreground tracking-wide">
+        {displayLabel}
+      </span>
     </div>
   );
 }
@@ -1655,7 +1712,10 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
             }
           }
         } else if (data.type === "agent_end") {
-          if (piMessageIdRef.current) {
+          // When watching a pipe, agent_end fires before pipe_done — don't
+          // clear pipe refs here, let pipe_done handle cleanup instead.
+          const isPipeWatch = piMessageIdRef.current?.startsWith("pipe-");
+          if (piMessageIdRef.current && !isPipeWatch) {
             const msgId = piMessageIdRef.current;
             // Use streamed text if available, otherwise extract from agent_end messages
             let content = piStreamingTextRef.current;
@@ -1710,13 +1770,15 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
               return prev.map((m) => m.id === msgId ? { ...m, content, contentBlocks } : m);
             });
           }
-          piStreamingTextRef.current = "";
-          piMessageIdRef.current = null;
-          piContentBlocksRef.current = [];
-          piThinkingStartRef.current = null;
-          followUpFiredRef.current = false;
-          setIsLoading(false);
-          setIsStreaming(false);
+          if (!isPipeWatch) {
+            piStreamingTextRef.current = "";
+            piMessageIdRef.current = null;
+            piContentBlocksRef.current = [];
+            piThinkingStartRef.current = null;
+            followUpFiredRef.current = false;
+            setIsLoading(false);
+            setIsStreaming(false);
+          }
         } else if (data.type === "response" && data.success === false) {
           const errorStr = data.error || "Unknown error";
           if (piMessageIdRef.current) {
@@ -1757,6 +1819,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
             }
           }
           piStreamingTextRef.current = "";
+          if (piMessageIdRef.current?.startsWith("pipe-")) setActivePipeExecution(null);
           piMessageIdRef.current = null;
           piContentBlocksRef.current = [];
           setIsLoading(false);
@@ -1774,6 +1837,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
             piMessageIdRef.current = null;
             piContentBlocksRef.current = [];
             piThinkingStartRef.current = null;
+            setActivePipeExecution(null);
             setIsLoading(false);
             setIsStreaming(false);
           }
@@ -1910,8 +1974,78 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
 
   // Watch pipe: set up tracking from either Tauri event or sessionStorage (for cross-page navigation)
   useEffect(() => {
-    const initWatch = (pipeName: string, executionId: number) => {
+    let watchPollTimer: ReturnType<typeof setTimeout> | null = null;
+
+    // Poll execution API to check if pipe already finished (race condition fix)
+    const pollExecutionStatus = async (pipeName: string, executionId: number, msgId: string) => {
+      try {
+        const res = await fetch(`http://localhost:3030/pipes/${pipeName}/executions?limit=20`);
+        if (!res.ok) return;
+        const data = await res.json();
+        const exec = (data.data || []).find((e: any) => e.id === executionId);
+        if (!exec) return;
+
+        // If execution is already done (completed/failed/timed_out), show the result
+        if (exec.status !== "running") {
+          // Parse stdout to extract assistant text (same logic as cleanPipeStdout)
+          let output = "";
+          if (exec.stdout) {
+            const parts: string[] = [];
+            for (const line of exec.stdout.split("\n")) {
+              if (!line.trim()) continue;
+              try {
+                const evt = JSON.parse(line);
+                if (evt.type === "content_block_delta" && evt.delta?.type === "text_delta") {
+                  parts.push(evt.delta.text);
+                } else if ((evt.type === "message_start" || evt.type === "message_end") &&
+                           evt.message?.role === "assistant") {
+                  for (const c of evt.message?.content || []) {
+                    if (c.type === "text" && c.text) parts.push(c.text);
+                  }
+                }
+              } catch {}
+            }
+            output = parts.join("").trim();
+          }
+
+          if (!output && exec.status === "failed") {
+            output = `Pipe failed: ${exec.error_message || exec.stderr || "unknown error"}`;
+          } else if (!output) {
+            output = "Pipe completed with no output.";
+          }
+
+          // Only update if we're still watching this pipe
+          if (piMessageIdRef.current === msgId) {
+            piStreamingTextRef.current = output;
+            setMessages((prev) =>
+              prev.map((m) => m.id === msgId ? { ...m, content: output } : m)
+            );
+            // Clean up watch state
+            piStreamingTextRef.current = "";
+            piMessageIdRef.current = null;
+            piContentBlocksRef.current = [];
+            piThinkingStartRef.current = null;
+            setActivePipeExecution(null);
+            setIsLoading(false);
+            setIsStreaming(false);
+          }
+          return true; // done
+        }
+        return false; // still running
+      } catch {
+        return false;
+      }
+    };
+
+    const initWatch = (pipeName: string, executionId: number, presetId?: string | null) => {
       setActivePipeExecution({ name: pipeName, executionId });
+
+      // Apply the pipe's AI preset so the chat header reflects it
+      if (presetId && settings.aiPresets) {
+        const match = settings.aiPresets.find((p) => p.id === presetId);
+        if (match) setActivePreset(match);
+      }
+
       const msgId = `pipe-${pipeName}-${executionId}`;
       piStreamingTextRef.current = "";
       piContentBlocksRef.current = [];
@@ -1937,6 +2071,41 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         ];
       });
       setIsStreaming(true);
+
+      // Poll immediately in case execution already finished before we started listening
+      // Then poll every 3s as a fallback if streaming events are missed
+      let pollCount = 0;
+      const maxPolls = 10; // 30s max (10 * 3s)
+      const doPoll = async () => {
+        if (piMessageIdRef.current !== msgId) return; // no longer watching
+        const done = await pollExecutionStatus(pipeName, executionId, msgId);
+        if (done) {
+          watchPollTimer = null;
+          return;
+        }
+        pollCount++;
+        if (pollCount >= maxPolls) {
+          // Timeout — give up watching, show what we have
+          if (piMessageIdRef.current === msgId) {
+            const content = piStreamingTextRef.current || "Pipe is still running — check execution history for results.";
+            setMessages((prev) =>
+              prev.map((m) => m.id === msgId ? { ...m, content } : m)
+            );
+            piStreamingTextRef.current = "";
+            piMessageIdRef.current = null;
+            piContentBlocksRef.current = [];
+            piThinkingStartRef.current = null;
+            setActivePipeExecution(null);
+            setIsLoading(false);
+            setIsStreaming(false);
+          }
+          watchPollTimer = null;
+          return;
+        }
+        watchPollTimer = setTimeout(doPoll, 3000);
+      };
+      // Small delay before first poll to let streaming events arrive first
+      watchPollTimer = setTimeout(doPoll, 1500);
     };
 
     // Check sessionStorage first (set by pipes-section before navigation)
@@ -1944,20 +2113,23 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
     if (stored) {
       sessionStorage.removeItem("watchPipe");
       try {
-        const { pipeName, executionId } = JSON.parse(stored);
+        const { pipeName, executionId, presetId } = JSON.parse(stored);
         if (pipeName && executionId != null) {
-          initWatch(pipeName, executionId);
+          initWatch(pipeName, executionId, presetId);
         }
       } catch {}
     }
 
     // Also listen for live events (in case chat is already mounted)
     let unlisten: (() => void) | null = null;
-    listen<{ pipeName: string; executionId: number }>("watch_pipe", (event) => {
-      const { pipeName, executionId } = event.payload;
-      initWatch(pipeName, executionId);
+    listen<{ pipeName: string; executionId: number; presetId?: string | null }>("watch_pipe", (event) => {
+      const { pipeName, executionId, presetId } = event.payload;
+      initWatch(pipeName, executionId, presetId);
     }).then((fn) => { unlisten = fn; });
-    return () => { unlisten?.(); };
+    return () => {
+      unlisten?.();
+      if (watchPollTimer) clearTimeout(watchPollTimer);
+    };
   }, []);
 
   // Generate follow-up suggestions using Apple Intelligence
@@ -2720,17 +2892,47 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
           ))}
         </AnimatePresence>
         <AnimatePresence>
-          {isLoading && messages.some(m => m.role === "assistant" && m.content === "Processing..." && !m.contentBlocks?.length) && (
-            <motion.div
-              initial={{ opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -5 }}
-              transition={{ duration: 0.15 }}
-              className="px-4 py-3 border border-border/50 w-fit"
-            >
-              <GridDissolveLoader label="analyzing..." />
-            </motion.div>
-          )}
+          {isLoading && (() => {
+            // Derive loader phase from the last assistant message's content blocks
+            const lastAssistant = [...messages].reverse().find(m => m.role === "assistant");
+            const blocks = lastAssistant?.contentBlocks;
+            let loaderPhase: LoaderPhase = "analyzing";
+            let toolName: string | undefined;
+            let thinkingSecs: number | undefined;
+
+            if (blocks && blocks.length > 0) {
+              const lastBlock = blocks[blocks.length - 1];
+              if (lastBlock.type === "thinking" && (lastBlock as any).isThinking) {
+                loaderPhase = "thinking";
+              } else if (lastBlock.type === "tool" && (lastBlock as any).toolCall?.isRunning) {
+                loaderPhase = "tool";
+                toolName = (lastBlock as any).toolCall?.toolName;
+              } else if (lastBlock.type === "text" && lastBlock.text) {
+                loaderPhase = "streaming";
+              }
+            }
+
+            return (
+              <motion.div
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -5 }}
+                transition={{ duration: 0.15 }}
+                className={cn(
+                  "w-fit",
+                  loaderPhase === "streaming"
+                    ? "px-3 py-1.5"
+                    : "px-4 py-3 border border-border/50"
+                )}
+              >
+                <GridDissolveLoader
+                  phase={loaderPhase}
+                  toolName={toolName}
+                  thinkingSecs={thinkingSecs}
+                />
+              </motion.div>
+            );
+          })()}
         </AnimatePresence>
         <div ref={messagesEndRef} />
       </div> {/* End of max-w-4xl wrapper */}

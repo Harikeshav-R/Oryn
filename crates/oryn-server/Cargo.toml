@@ -17,7 +17,7 @@ oasgen = { workspace = true }
 oryn-events = { path = "../oryn-events" }
 oryn-vision = { path = "../oryn-vision" }
 oryn-audio = { path = "../oryn-audio" }
-audiopipe = { git = "https://github.com/Harikeshav-R/audiopipe.git", default-features = false, features = ["qwen3-asr"], optional = true }
+audiopipe = { git = "https://github.com/Harikeshav-R/audiopipe.git", rev = "c846356", default-features = false, features = ["qwen3-asr-ggml"], optional = true }
 oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync"] }
 oryn-db = { path = "../oryn-db" }
 oryn-accessibility = { path = "../oryn-accessibility", features = ["db"] }

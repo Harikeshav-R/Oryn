@@ -235,6 +235,7 @@ function formatDuration(ms: number): string {
  *  non-JSON lines as-is. */
 function cleanPipeStdout(raw: string): string {
   const parts: string[] = [];
+  let errorMessage: string | null = null;
   for (const line of raw.split("\n")) {
     const trimmed = line.trim();
     if (!trimmed) continue;
@@ -251,16 +252,25 @@ function cleanPipeStdout(raw: string): string {
           parts.push(evt.assistantMessageEvent.delta);
           continue;
         }
-        // message_start may contain initial text content
-        if (evt.type === "message_start" && evt.message?.content) {
-          for (const block of evt.message.content) {
-            if (block.type === "text" && block.text) {
-              parts.push(block.text);
+        // message_start/message_end for assistant role only
+        if (
+          (evt.type === "message_start" || evt.type === "message_end") &&
+          evt.message?.role === "assistant"
+        ) {
+          // Capture LLM-level errors (e.g. credits_exhausted)
+          if (evt.message.stopReason === "error" && evt.message.errorMessage) {
+            errorMessage = evt.message.errorMessage;
+          }
+          if (evt.message?.content) {
+            for (const block of evt.message.content) {
+              if (block.type === "text" && block.text) {
+                parts.push(block.text);
+              }
             }
           }
           continue;
         }
-        // Skip all other JSON events (session, agent_start, tool calls, etc.)
+        // Skip all other JSON events (session, agent_start, user messages, tool calls, etc.)
         continue;
       } catch {
         // Not valid JSON — fall through to treat as plain text
@@ -269,7 +279,11 @@ function cleanPipeStdout(raw: string): string {
     // Non-JSON line — keep as-is
     parts.push(trimmed);
   }
-  return parts.join("").trim();
+  const text = parts.join("").trim();
+  if (!text && errorMessage) {
+    return `error: ${errorMessage}`;
+  }
+  return text;
 }
 
 function ElapsedTimer({ startedAt }: { startedAt: string }) {
@@ -345,9 +359,10 @@ export function PipesSection() {
   const pendingSaves = useRef<Record<string, string>>({});
   // Track in-flight config saves so runPipe can await them
   const pendingConfigSaves = useRef<Record<string, Promise<void>>>({});
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
   const team = useTeam();
   const { toast } = useToast();
+  const [pipeSyncing, setPipeSyncing] = useState(false);
   const isTeamAdmin = !!team.team && team.role === "admin";
   const [sharingPipe, setSharingPipe] = useState<string | null>(null);
   const [pipeFilter, setPipeFilter] = useState<"all" | "personal" | "team">("all");
@@ -704,6 +719,51 @@ export function PipesSection() {
             <FolderOpen className="h-4 w-4 mr-1" />
             open folder
           </Button>
+          {settings.user?.cloud_subscribed && (
+            <>
+              <div className="flex items-center gap-1.5 ml-2 pl-2 border-l">
+                <Switch
+                  id="pipe-sync-toggle"
+                  checked={!!settings.pipeSyncEnabled}
+                  onCheckedChange={async (checked) => {
+                    await updateSettings({ pipeSyncEnabled: checked });
+                    toast({
+                      title: checked ? "pipe sync enabled" : "pipe sync disabled",
+                      description: checked
+                        ? "pipes will sync across your devices"
+                        : "pipes will no longer sync",
+                    });
+                  }}
+                />
+                <Label htmlFor="pipe-sync-toggle" className="text-xs text-muted-foreground cursor-pointer">
+                  sync
+                </Label>
+              </div>
+              {settings.pipeSyncEnabled && (
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={pipeSyncing}
+                  onClick={async () => {
+                    setPipeSyncing(true);
+                    try {
+                      await fetch("http://localhost:3030/sync/pipes/pull", { method: "POST" });
+                      await fetch("http://localhost:3030/sync/pipes/push", { method: "POST" });
+                      await fetchPipes();
+                      toast({ title: "pipes synced" });
+                    } catch (e: any) {
+                      toast({ title: "sync failed", description: e.message, variant: "destructive" });
+                    } finally {
+                      setPipeSyncing(false);
+                    }
+                  }}
+                >
+                  <RefreshCw className={`h-3 w-3 mr-1 ${pipeSyncing ? "animate-spin" : ""}`} />
+                  sync now
+                </Button>
+              )}
+            </>
+          )}
         </div>
       </div>
 
@@ -932,11 +992,13 @@ export function PipesSection() {
                               JSON.stringify({
                                 pipeName: pipe.config.name,
                                 executionId: exec.id,
+                                presetId: pipe.config.preset || null,
                               })
                             );
                             emit("watch_pipe", {
                               pipeName: pipe.config.name,
                               executionId: exec.id,
+                              presetId: pipe.config.preset || null,
                             });
                           }}
                           title="watch live output"
