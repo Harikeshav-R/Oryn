@@ -17,7 +17,7 @@ use oryn_db::DatabaseManager;
 use oryn_server::{
     analytics, RecordingConfig,
     ResourceMonitor, SCServer, start_meeting_watcher,
-    start_sleep_monitor, start_ui_recording,
+    start_sleep_monitor, start_power_manager, start_ui_recording,
     hot_frame_cache::HotFrameCache,
     vision_manager::{VisionManager, start_monitor_watcher, stop_monitor_watcher},
 };
@@ -155,16 +155,17 @@ pub async fn start_embedded_server(
 
     // Build audio manager
     use oryn_audio::core::engine::AudioTranscriptionEngine;
-    use oryn_audio::transcription::stt::OpenAICompatibleConfig;
-    
+    use oryn_audio::transcription::stt::{OpenAICompatibleConfig, DEFAULT_OPENAI_COMPATIBLE_ENDPOINT, DEFAULT_OPENAI_COMPATIBLE_MODEL};
+
     // Build OpenAI Compatible config if applicable
     let openai_compatible_config = if config.audio_transcription_engine == AudioTranscriptionEngine::OpenAICompatible {
         Some(OpenAICompatibleConfig {
             endpoint: config.openai_compatible_endpoint.clone()
-                .unwrap_or_else(|| "http://127.0.0.1:8080".to_string()),
+                .unwrap_or_else(|| DEFAULT_OPENAI_COMPATIBLE_ENDPOINT.to_string()),
             api_key: config.openai_compatible_api_key.clone(),
             model: config.openai_compatible_model.clone()
-                .unwrap_or_else(|| "whisper-1".to_string()),
+                .unwrap_or_else(|| DEFAULT_OPENAI_COMPATIBLE_MODEL.to_string()),
+            client: None, // Will be created in TranscriptionEngine::new() via get_or_create_client()
         })
     } else {
         None
@@ -240,6 +241,9 @@ pub async fn start_embedded_server(
     // Create shared pipeline metrics (used by recording + health endpoint + PostHog)
     let vision_metrics = Arc::new(oryn_vision::PipelineMetrics::new());
 
+    // Start power manager — polls battery/thermal state and broadcasts profile changes
+    let power_manager = start_power_manager();
+
     // Capture trigger sender — set by VisionManager when vision is enabled.
     // Passed to start_ui_recording so UI events (clicks, app switches) trigger captures.
     let mut capture_trigger_tx: Option<oryn_server::event_driven_capture::TriggerSender> = None;
@@ -258,7 +262,9 @@ pub async fn start_embedded_server(
             vision_config,
             db_clone,
             vision_handle.clone(),
-        ).with_hot_frame_cache(hot_frame_cache.clone()));
+        )
+        .with_hot_frame_cache(hot_frame_cache.clone())
+        .with_power_profile(power_manager.subscribe()));
 
         // Get the broadcast trigger sender BEFORE moving VisionManager into the
         // spawned task. Passed to start_ui_recording so UI events trigger captures.
@@ -373,6 +379,7 @@ pub async fn start_embedded_server(
     server.vision_metrics = vision_metrics;
     server.audio_metrics = audio_manager.metrics.clone();
     server.hot_frame_cache = Some(hot_frame_cache);
+    server.power_manager = Some(power_manager);
 
     // Initialize pipe manager
     let pipes_dir = config.data_dir.join("pipes");

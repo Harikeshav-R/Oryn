@@ -231,9 +231,9 @@ jobs:
             tauri-args: "--target x86_64-apple-darwin --features metal,official-build"
             os_type: "macos"
           - platform: ${{ needs.check_commit.outputs.windows_runner || 'windows-2022' }}
-            args: "--target x86_64-pc-windows-msvc --features vulkan"
+            args: "--target x86_64-pc-windows-msvc"
             pre-build-args: ""
-            tauri-args: "--target x86_64-pc-windows-msvc --features official-build,vulkan"
+            tauri-args: "--target x86_64-pc-windows-msvc --features official-build"
             os_type: "windows"
           # Linux disabled - too many bundling issues
           # - platform: "ubuntu-22.04"
@@ -285,25 +285,6 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.inputs.commit_hash || github.ref }}
-
-      - name: Install Vulkan SDK (Windows)
-        if: matrix.os_type == 'windows'
-        shell: powershell
-        run: |
-          $installer = "$env:TEMP\VulkanSDK.exe"
-          Write-Host "Downloading Vulkan SDK..."
-          Invoke-WebRequest -Uri "https://sdk.lunarg.com/sdk/download/latest/windows/vulkan-sdk.exe" -OutFile $installer
-          Write-Host "Installing Vulkan SDK silently..."
-          Start-Process -FilePath $installer -Args "--accept-licenses --default-answer --confirm-command install" -Wait
-          Remove-Item $installer -Force
-          # Find where it installed and set env
-          $sdkDir = Get-ChildItem "C:\VulkanSDK" -Directory | Sort-Object Name -Descending | Select-Object -First 1
-          if ($sdkDir) {
-            Write-Host "Vulkan SDK installed at $($sdkDir.FullName)"
-            echo "VULKAN_SDK=$($sdkDir.FullName)" >> $env:GITHUB_ENV
-          } else {
-            throw "Vulkan SDK installation failed - directory not found"
-          }
 
       - name: Shorten target dir to avoid MAX_PATH (Windows)
         if: matrix.os_type == 'windows'
@@ -1081,7 +1062,7 @@ jobs:
           Push-Location ..
           # Skip frontend rebuild (already built for stable) and vulkan
           $env:TAURI_CLI_CONFIG = '{"build":{"beforeBuildCommand":""}}'
-          bunx tauri build --target x86_64-pc-windows-msvc --features vulkan,official-build
+          bunx tauri build --target x86_64-pc-windows-msvc --features official-build
           Pop-Location
           Write-Host "=== Beta rebuild complete ==="
 

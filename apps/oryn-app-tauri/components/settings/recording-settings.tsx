@@ -4,6 +4,8 @@
 
 "use client";
 
+const DEFAULT_OPENAI_COMPATIBLE_ENDPOINT = "http://127.0.0.1:8080";
+
 import React, { useEffect, useState, useMemo, useCallback, useRef } from "react";
 import { Label } from "@/components/ui/label";
 import {
@@ -85,6 +87,7 @@ import { useSqlAutocomplete } from "@/lib/hooks/use-sql-autocomplete";
 import * as Sentry from "@sentry/react";
 import { defaultOptions } from "tauri-plugin-sentry-api";
 import { useLoginDialog } from "../login-dialog";
+import { BatterySaverSection } from "./battery-saver-section";
 import { ValidatedInput } from "../ui/validated-input";
 import {
   validateField,
@@ -562,14 +565,16 @@ export function RecordingSettings() {
     }
   }, [allOpenAIModels, filterTranscriptionModels]);
 
-  // Fetch models when OpenAI Compatible is selected and endpoint changes
+  // Fetch models when OpenAI Compatible is selected - manually triggered
+  // (not on every keystroke - only on focus change or enter key)
   useEffect(() => {
     if (settings.audioTranscriptionEngine === 'openai-compatible') {
-      const endpoint = settings.openaiCompatibleEndpoint || 'http://127.0.0.1:8080';
       const apiKey = settings.openaiCompatibleApiKey;
+      // Use default endpoint if not set
+      const endpoint = settings.openaiCompatibleEndpoint || DEFAULT_OPENAI_COMPATIBLE_ENDPOINT;
       fetchOpenAIModels(endpoint, apiKey);
     }
-  }, [settings.audioTranscriptionEngine, settings.openaiCompatibleEndpoint, settings.openaiCompatibleApiKey, fetchOpenAIModels]);
+  }, [settings.audioTranscriptionEngine, settings.openaiCompatibleApiKey, fetchOpenAIModels]);
 
   // Run transcription diagnostics (endpoint → auth → models → transcription test)
   const runTranscriptionDiagnostics = useCallback(async () => {
@@ -586,7 +591,7 @@ export function RecordingSettings() {
     });
     setTxDiagnosticsOpen(true);
 
-    const endpoint = settings.openaiCompatibleEndpoint || "http://127.0.0.1:8080";
+    const endpoint = settings.openaiCompatibleEndpoint || DEFAULT_OPENAI_COMPATIBLE_ENDPOINT;
     const apiKey = settings.openaiCompatibleApiKey;
 
     const headers: Record<string, string> = {};
@@ -1200,6 +1205,12 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
         </p>
       </div>
 
+      {/* Battery Saver / Power Mode */}
+      <Card className="border-border bg-card">
+        <CardContent className="px-3 py-3">
+          <BatterySaverSection />
+        </CardContent>
+      </Card>
 
       {/* Data Directory */}
       <div className="space-y-2">
@@ -1398,8 +1409,14 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                 <ValidatedInput
                   id="openaiCompatibleEndpoint"
                   label=""
-                  value={settings.openaiCompatibleEndpoint || "http://127.0.0.1:8080"}
+                  value={settings.openaiCompatibleEndpoint || DEFAULT_OPENAI_COMPATIBLE_ENDPOINT}
                   onChange={(value: string) => handleSettingsChange({ openaiCompatibleEndpoint: value }, true)}
+                  onBlur={() => fetchOpenAIModels(settings.openaiCompatibleEndpoint || DEFAULT_OPENAI_COMPATIBLE_ENDPOINT, settings.openaiCompatibleApiKey)}
+                  onKeyDown={(e: React.KeyboardEvent) => {
+                    if (e.key === 'Enter') {
+                      fetchOpenAIModels(settings.openaiCompatibleEndpoint || DEFAULT_OPENAI_COMPATIBLE_ENDPOINT, settings.openaiCompatibleApiKey);
+                    }
+                  }}
                   placeholder="API Endpoint (e.g., http://127.0.0.1:8080)"
                   className="h-7 text-xs"
                 />
