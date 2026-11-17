@@ -549,6 +549,18 @@ fn handle_menu_event(app_handle: &AppHandle, event: tauri::menu::MenuEvent) {
                         debug!("No recording running to stop");
                     }
                 }
+                info!("All tasks stopped, exiting process");
+                // Use _exit() instead of exit() to skip C++ atexit/static destructors.
+                // The whisper/ggml Metal GPU context registers a global destructor that
+                // asserts during teardown (ggml_metal_rsets_free), causing SIGABRT.
+                // We've already done our own cleanup above, so atexit handlers have
+                // nothing useful left to do.
+                #[cfg(unix)]
+                {
+                    extern "C" { fn _exit(status: i32) -> !; }
+                    unsafe { _exit(0); }
+                }
+                #[cfg(not(unix))]
                 app_handle_clone.exit(0);
             });
         }
@@ -671,6 +683,10 @@ pub fn setup_tray_menu_updater(app: AppHandle, update_item: &tauri::menu::MenuIt
         let mut interval = tokio::time::interval(std::time::Duration::from_secs(5));
         loop {
             interval.tick().await;
+            if QUIT_REQUESTED.load(Ordering::SeqCst) {
+                info!("Tray menu updater received quit request, shutting down.");
+                break;
+            }
             if let Err(e) = update_menu_if_needed(&app, &update_item).await {
                 error!("Failed to update tray menu: {:#}", e);
             }

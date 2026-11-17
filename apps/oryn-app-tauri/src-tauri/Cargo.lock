@@ -8223,7 +8223,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.0.617"
+version = "2.1.1"
 dependencies = [
  "anyhow",
  "arboard",
@@ -8478,7 +8478,6 @@ version = "0.3.159"
 dependencies = [
  "anyhow",
  "async-trait",
- "audiopipe",
  "axum 0.7.9",
  "base64 0.22.1",
  "bincode",

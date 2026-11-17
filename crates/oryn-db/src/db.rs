@@ -1461,10 +1461,7 @@ impl DatabaseManager {
             match result {
                 Ok(id) => {
                     // Trim stack to current depth, then push
-                    while depth_stack
-                        .last()
-                        .map_or(false, |(d, _)| *d as i32 >= depth)
-                    {
+                    while depth_stack.last().is_some_and(|(d, _)| *d as i32 >= depth) {
                         depth_stack.pop();
                     }
                     depth_stack.push((node.depth, id));
@@ -1871,14 +1868,19 @@ impl DatabaseManager {
 
         match content_type {
             ContentType::All => {
+                // For All: each sub-function must fetch enough rows to cover the
+                // global pagination window. We pass limit+offset with offset=0 to
+                // each, then apply skip(offset).take(limit) once on the merged set.
+                let fetch_limit = limit.saturating_add(offset);
+
                 let (ocr_results, audio_results, ui_results) =
                     if app_name.is_none() && window_name.is_none() && frame_name.is_none() {
                         // Run all three queries in parallel
                         let (ocr, audio, ui) = tokio::try_join!(
                             self.search_ocr(
                                 query,
-                                limit,
-                                offset,
+                                fetch_limit,
+                                0,
                                 start_time,
                                 end_time,
                                 app_name,
@@ -1891,8 +1893,8 @@ impl DatabaseManager {
                             ),
                             self.search_audio(
                                 query,
-                                limit,
-                                offset,
+                                fetch_limit,
+                                0,
                                 start_time,
                                 end_time,
                                 min_length,
@@ -1906,8 +1908,8 @@ impl DatabaseManager {
                                 window_name,
                                 start_time,
                                 end_time,
-                                limit,
-                                offset,
+                                fetch_limit,
+                                0,
                             )
                         )?;
                         (ocr, Some(audio), ui)
@@ -1916,8 +1918,8 @@ impl DatabaseManager {
                         let (ocr, ui) = tokio::try_join!(
                             self.search_ocr(
                                 query,
-                                limit,
-                                offset,
+                                fetch_limit,
+                                0,
                                 start_time,
                                 end_time,
                                 app_name,
@@ -1934,8 +1936,8 @@ impl DatabaseManager {
                                 window_name,
                                 start_time,
                                 end_time,
-                                limit,
-                                offset,
+                                fetch_limit,
+                                0,
                             )
                         )?;
                         (ocr, None, ui)
@@ -2032,12 +2034,15 @@ impl DatabaseManager {
             timestamp_b.cmp(&timestamp_a)
         });
 
-        // Apply offset and limit after sorting
-        results = results
-            .into_iter()
-            .skip(offset as usize)
-            .take(limit as usize)
-            .collect();
+        // For ContentType::All, sub-functions each fetched limit+offset rows
+        // with offset=0. Now apply pagination once on the globally-sorted set.
+        if matches!(content_type, ContentType::All) {
+            results = results
+                .into_iter()
+                .skip(offset as usize)
+                .take(limit as usize)
+                .collect();
+        }
 
         Ok(results)
     }
@@ -2094,17 +2099,17 @@ impl DatabaseManager {
             ocr_text.text_json,
             frames.timestamp,
             frames.name as frame_name,
-            video_chunks.file_path,
+            COALESCE(frames.snapshot_path, video_chunks.file_path) as file_path,
             frames.offset_index,
             frames.app_name,
             ocr_text.ocr_engine,
             frames.window_name,
-            video_chunks.device_name,
+            COALESCE(video_chunks.device_name, frames.device_name) as device_name,
             GROUP_CONCAT(tags.name, ',') as tags,
             frames.browser_url,
             frames.focused
         FROM frames
-        JOIN video_chunks ON frames.video_chunk_id = video_chunks.id
+        LEFT JOIN video_chunks ON frames.video_chunk_id = video_chunks.id
         JOIN ocr_text ON frames.id = ocr_text.frame_id
         LEFT JOIN vision_tags ON frames.id = vision_tags.vision_id
         LEFT JOIN tags ON vision_tags.tag_id = tags.id
