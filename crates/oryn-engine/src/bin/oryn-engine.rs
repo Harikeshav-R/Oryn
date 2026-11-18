@@ -710,7 +710,7 @@ async fn main() -> anyhow::Result<()> {
     // Create pipe store backed by the main SQLite DB
     let pipe_store: Option<std::sync::Arc<dyn oryn_core::pipes::PipeStore>> =
         Some(std::sync::Arc::new(
-            oryn_engine::pipe_store::SqlitePipeStore::new(db.pool.clone()),
+            oryn_engine::pipe_store::SqlitePipeStore::new(db.clone()),
         ));
 
     let mut pipe_manager = oryn_core::pipes::PipeManager::new(
