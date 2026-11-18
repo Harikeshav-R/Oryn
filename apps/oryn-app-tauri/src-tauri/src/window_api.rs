@@ -4,7 +4,6 @@
 
 use std::{path::PathBuf, str::FromStr, sync::Mutex};
 
-use axum::{extract::State, http::StatusCode, Json};
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use tauri::{
@@ -198,40 +197,45 @@ unsafe fn attach_magnify_gesture_to_view(view: tauri_nspanel::cocoa::base::id) {
 /// the process (Rust panics inside `run_on_main_thread` cross the Obj-C FFI
 /// boundary in `tao::send_event`, which is `nounwind` → calls `abort()`).
 ///
-/// The closure is wrapped in its own `NSAutoreleasePool` so that any
-/// autoreleased ObjC objects created inside are drained immediately,
-/// rather than accumulating in the main event-loop pool (where a
-/// use-after-free causes `objc_autoreleasePoolPop` to SIGSEGV).
+/// Runs `f` on the main thread with panic safety. Does NOT create a
+/// manual autorelease pool — `[NSApplication run]` already drains its
+/// own pool each event-loop iteration. Wrapping in an extra pool caused
+/// objects to be released prematurely (before AppKit was done with them),
+/// leading to SIGSEGV in `objc_autoreleasePoolPop` when the outer pool
+/// tried to drain already-freed objects.
 #[cfg(target_os = "macos")]
 pub fn run_on_main_thread_safe<F: FnOnce() + Send + 'static>(app: &AppHandle, f: F) {
     let _ = app.run_on_main_thread(move || {
-        if let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            with_autorelease_pool(f);
-        })) {
+        if let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
             error!("panic caught in run_on_main_thread: {:?}", e);
         }
     });
 }
 
-/// Execute `f` inside a fresh `NSAutoreleasePool`.
-/// This scopes any autoreleased ObjC objects so they are drained
-/// immediately rather than leaking into the caller's pool.
-#[cfg(target_os = "macos")]
+/// Execute `f` inside a scoped autorelease pool (macOS) or just call `f` (other platforms).
+/// On macOS, uses the modern `objc_autoreleasePoolPush/Pop` C API.
+/// On other platforms, this is a no-op wrapper so callers don't need `#[cfg]` guards.
 pub fn with_autorelease_pool<R, F: FnOnce() -> R>(f: F) -> R {
-    use objc::{class, msg_send, sel, sel_impl};
-    use tauri_nspanel::cocoa::base::id;
-    unsafe {
-        let pool: id = msg_send![class!(NSAutoreleasePool), new];
-        let result = f();
-        let _: () = msg_send![pool, drain];
-        result
+    #[cfg(target_os = "macos")]
+    {
+        extern "C" {
+            fn objc_autoreleasePoolPush() -> *mut std::ffi::c_void;
+            fn objc_autoreleasePoolPop(pool: *mut std::ffi::c_void);
+        }
+        unsafe {
+            let pool = objc_autoreleasePoolPush();
+            let result = f();
+            objc_autoreleasePoolPop(pool);
+            result
+        }
+    }
+    #[cfg(not(target_os = "macos"))]
+    {
+        f()
     }
 }
 
-use crate::{
-    store::{OnboardingStore, SettingsStore},
-    ServerState,
-};
+use crate::store::{OnboardingStore, SettingsStore};
 
 /// Stores the previously frontmost application so we can re-activate it
 /// when the overlay hides. This prevents macOS from switching Spaces when
@@ -422,52 +426,8 @@ pub unsafe fn make_nswindow_webview_first_responder(ns_win: tauri_nspanel::cocoa
         // Attach pinch-to-zoom gesture recognizer (same as NSPanel overlay)
         attach_magnify_gesture_to_view(wk_view);
 
-        // Set first responder immediately (handles the common case)
+        // Set first responder immediately
         let _: () = msg_send![ns_win, makeFirstResponder: wk_view];
-
-        // Also schedule on the next run-loop tick to win the race against any
-        // deferred responder-chain reset triggered by makeKeyAndOrderFront.
-        // Same pattern as make_webview_first_responder for NSPanel.
-        //
-        // SAFETY: retain both objects so they survive until the callback fires.
-        // Without this, hiding/closing the panel between now and the next tick
-        // would leave dangling pointers → use-after-free → SIGSEGV in
-        // objc_autoreleasePoolPop.
-        let _: () = msg_send![ns_win, retain];
-        let _: () = msg_send![wk_view, retain];
-        let win_id = ns_win as usize;
-        let wk_id = wk_view as usize;
-        extern "C" {
-            static _dispatch_main_q: std::ffi::c_void;
-            fn dispatch_async_f(
-                queue: *const std::ffi::c_void,
-                context: *mut std::ffi::c_void,
-                work: extern "C" fn(*mut std::ffi::c_void),
-            );
-        }
-        struct Ctx {
-            win_id: usize,
-            wk_id: usize,
-        }
-        extern "C" fn set_responder(ctx: *mut std::ffi::c_void) {
-            with_autorelease_pool(|| unsafe {
-                use objc::{msg_send, sel, sel_impl};
-                use tauri_nspanel::cocoa::base::id;
-                let ctx = Box::from_raw(ctx as *mut Ctx);
-                let window: id = ctx.win_id as id;
-                let wk: id = ctx.wk_id as id;
-                let _: () = msg_send![window, makeFirstResponder: wk];
-                // Balance the retains from when we scheduled this callback
-                let _: () = msg_send![window, release];
-                let _: () = msg_send![wk, release];
-            });
-        }
-        let ctx = Box::into_raw(Box::new(Ctx { win_id, wk_id }));
-        dispatch_async_f(
-            &_dispatch_main_q,
-            ctx as *mut std::ffi::c_void,
-            set_responder,
-        );
     }
     }); // with_autorelease_pool
 }
@@ -519,55 +479,8 @@ pub unsafe fn make_webview_first_responder(panel: &tauri_nspanel::raw_nspanel::R
     // before WebKit's internal multi-process routing claims them.
     attach_magnify_gesture_to_view(wk_view);
 
-    // Set first responder immediately (handles the common case)
+    // Set first responder immediately
     panel.make_first_responder(Some(wk_view));
-
-    // Also schedule on the next run-loop tick to win the race against any
-    // deferred responder-chain reset triggered by make_key_window().
-    // We use dispatch_async(main_queue) so our call lands after AppKit's
-    // deferred responder chain updates from the current event.
-    //
-    // SAFETY: retain both objects so they survive until the callback fires.
-    // Without this, hiding/closing the panel between now and the next tick
-    // would leave dangling pointers → use-after-free → SIGSEGV.
-    let window: id = msg_send![panel.content_view(), window];
-    let _: () = msg_send![window, retain];
-    let _: () = msg_send![wk_view, retain];
-    let panel_id = window as usize;
-    let wk_id = wk_view as usize;
-    extern "C" {
-        // dispatch_get_main_queue() is a C macro, not a real symbol.
-        // The actual global is _dispatch_main_q provided by libSystem.
-        static _dispatch_main_q: std::ffi::c_void;
-        fn dispatch_async_f(
-            queue: *const std::ffi::c_void,
-            context: *mut std::ffi::c_void,
-            work: extern "C" fn(*mut std::ffi::c_void),
-        );
-    }
-    struct Ctx {
-        panel_id: usize,
-        wk_id: usize,
-    }
-    extern "C" fn set_responder(ctx: *mut std::ffi::c_void) {
-        with_autorelease_pool(|| unsafe {
-            use objc::{msg_send, sel, sel_impl};
-            use tauri_nspanel::cocoa::base::id;
-            let ctx = Box::from_raw(ctx as *mut Ctx);
-            let window: id = ctx.panel_id as id;
-            let wk: id = ctx.wk_id as id;
-            let _: () = msg_send![window, makeFirstResponder: wk];
-            // Balance the retains from when we scheduled this callback
-            let _: () = msg_send![window, release];
-            let _: () = msg_send![wk, release];
-        });
-    }
-    let ctx = Box::into_raw(Box::new(Ctx { panel_id, wk_id }));
-    dispatch_async_f(
-        &_dispatch_main_q,
-        ctx as *mut std::ffi::c_void,
-        set_responder,
-    );
     }); // with_autorelease_pool
 }
 
@@ -638,135 +551,6 @@ pub fn reset_to_regular_and_refresh_tray(app: &AppHandle) {
     let _ = app.set_activation_policy(tauri::ActivationPolicy::Regular);
 }
 
-#[derive(Deserialize, Debug)]
-pub struct OpenLocalPathPayload {
-    path: String,
-    port: u16,
-    title: String,
-    width: f64,
-    height: f64,
-    x: Option<i32>,
-    y: Option<i32>,
-    always_on_top: Option<bool>,
-    transparent: Option<bool>,
-    decorations: Option<bool>,
-    #[allow(dead_code)] // read only on macOS
-    hidden_title: Option<bool>,
-    is_focused: Option<bool>,
-    visible_on_all_workspaces: Option<bool>,
-}
-
-#[derive(Serialize)]
-pub struct ApiResponse {
-    success: bool,
-    message: String,
-}
-
-pub async fn show_specific_window(
-    State(state): State<ServerState>,
-    Json(payload): Json<OpenLocalPathPayload>,
-) -> Result<Json<ApiResponse>, (StatusCode, String)> {
-    info!("opening local path: {}", payload.path);
-
-    // Close existing window if it exists
-    if let Some(existing_window) = state.app_handle.get_webview_window(&payload.title) {
-        if let Err(e) = existing_window.destroy() {
-            error!("failed to close existing window: {}", e);
-        }
-        tokio::time::sleep(tokio::time::Duration::from_millis(100)).await;
-    }
-    // NOTE: Accessory mode removed — it hides dock icon and tray on notched MacBooks
-    let url = format!("http://localhost:{}{}", payload.port, payload.path);
-    #[allow(unused_mut)]
-    let mut builder = tauri::WebviewWindowBuilder::new(
-        &state.app_handle,
-        &payload.title,
-        tauri::WebviewUrl::External(url.parse().unwrap()),
-    )
-    .title(&payload.title)
-    .transparent(payload.transparent.unwrap_or(true))
-    .decorations(payload.decorations.unwrap_or(false))
-    .focused(payload.is_focused.unwrap_or(true))
-    .inner_size(payload.width, payload.height)
-    .always_on_top(payload.always_on_top.unwrap_or(true))
-    .visible_on_all_workspaces(payload.visible_on_all_workspaces.unwrap_or(true));
-
-    #[cfg(target_os = "macos")]
-    {
-        builder = builder.hidden_title(payload.hidden_title.unwrap_or(true));
-    }
-
-    let window = builder.build();
-
-    match window {
-        Ok(window) => {
-            // Set position if provided
-            if let (Some(x), Some(y)) = (payload.x, payload.y) {
-                let _ = window
-                    .set_position(tauri::Position::Physical(tauri::PhysicalPosition { x, y }));
-            }
-
-            // Add event handler to reset activation policy when window closes
-            #[cfg(target_os = "macos")]
-            {
-                // No longer toggling activation policy — panel uses nonactivating mask
-            }
-
-            if let Err(e) = window.show() {
-                error!("failed to show window: {}", e);
-                return Err((
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    format!("failed to show window: {}", e),
-                ));
-            }
-
-            Ok(Json(ApiResponse {
-                success: true,
-                message: "window opened successfully".to_string(),
-            }))
-        }
-        Err(e) => {
-            error!("failed to create window: {}", e);
-            Err((
-                StatusCode::INTERNAL_SERVER_ERROR,
-                format!("failed to create window: {}", e),
-            ))
-        }
-    }
-}
-
-#[derive(Deserialize, Debug)]
-pub struct CloseWindowPayload {
-    title: String,
-}
-
-pub async fn close_window(
-    State(state): State<ServerState>,
-    Json(payload): Json<CloseWindowPayload>,
-) -> Result<Json<ApiResponse>, (StatusCode, String)> {
-    info!("received window close request: {:?}", payload);
-
-    if let Some(window) = state.app_handle.get_webview_window(&payload.title) {
-        match window.destroy() {
-            Ok(_) => Ok(Json(ApiResponse {
-                success: true,
-                message: "window closed successfully".to_string(),
-            })),
-            Err(e) => {
-                error!("failed to close window: {}", e);
-                Err((
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    format!("failed to close window: {}", e),
-                ))
-            }
-        }
-    } else {
-        Err((
-            StatusCode::NOT_FOUND,
-            format!("window with title '{}' not found", payload.title),
-        ))
-    }
-}
 
 #[derive(PartialEq)]
 pub enum RewindWindowId {
@@ -1470,18 +1254,16 @@ impl ShowRewindWindow {
                                         {
                                             let app2 = app.clone();
                                             let _ = app.run_on_main_thread(move || {
-                                                with_autorelease_pool(|| {
-                                                    // Conditional restore: if focus moved to another
-                                                    // oryn window (Settings, Chat), just clear.
-                                                    // Only activate previous external app if our app
-                                                    // is no longer active.
-                                                    restore_frontmost_app_if_external_with_app(Some(&app2));
-                                                    // order_out removes the invisible panel from
-                                                    // the screen so it can't receive stray clicks.
-                                                    if let Ok(panel) = app2.get_webview_panel("main-window") {
-                                                        panel.order_out(None);
-                                                    }
-                                                });
+                                                // Conditional restore: if focus moved to another
+                                                // oryn window (Settings, Chat), just clear.
+                                                // Only activate previous external app if our app
+                                                // is no longer active.
+                                                restore_frontmost_app_if_external_with_app(Some(&app2));
+                                                // order_out removes the invisible panel from
+                                                // the screen so it can't receive stray clicks.
+                                                if let Ok(panel) = app2.get_webview_panel("main-window") {
+                                                    panel.order_out(None);
+                                                }
                                             });
                                         }
                                         // Unregister window shortcuts on focus loss (#2219)
@@ -1818,17 +1600,15 @@ impl ShowRewindWindow {
                                             main_label_for_mode(&mode).to_string()
                                         };
                                         let _ = app.run_on_main_thread(move || {
-                                            with_autorelease_pool(|| {
-                                                // Conditional restore: if focus moved to another
-                                                // oryn window, just clear. Only activate
-                                                // previous external app if ours is inactive.
-                                                restore_frontmost_app_if_external_with_app(Some(&app2));
-                                                // order_out removes the invisible panel so it
-                                                // can't receive stray clicks at alpha=0.
-                                                if let Ok(panel) = app2.get_webview_panel(&lbl) {
-                                                    panel.order_out(None);
-                                                }
-                                            });
+                                            // Conditional restore: if focus moved to another
+                                            // oryn window, just clear. Only activate
+                                            // previous external app if ours is inactive.
+                                            restore_frontmost_app_if_external_with_app(Some(&app2));
+                                            // order_out removes the invisible panel so it
+                                            // can't receive stray clicks at alpha=0.
+                                            if let Ok(panel) = app2.get_webview_panel(&lbl) {
+                                                panel.order_out(None);
+                                            }
                                         });
                                     }
                                     // Unregister window-specific shortcuts (arrows, Escape)
@@ -2264,6 +2044,7 @@ impl ShowRewindWindow {
                 window.minimize().ok();
                 return Ok(());
             }
+
             window.close().ok();
         }
         Ok(())
