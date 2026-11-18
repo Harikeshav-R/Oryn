@@ -2034,8 +2034,13 @@ impl PipeManager {
 
                     let pipe_dir = pipes_dir.join(name);
 
-                    let prompt =
-                        render_prompt_with_port(config, body, api_port, preset_prompt.as_deref(), extra_context.as_deref());
+                    let prompt = render_prompt_with_port(
+                        config,
+                        body,
+                        api_port,
+                        preset_prompt.as_deref(),
+                        extra_context.as_deref(),
+                    );
                     let pipe_name = name.clone();
                     let logs_ref = logs.clone();
                     let running_ref = running.clone();
@@ -2883,6 +2888,7 @@ mod tests {
             allow_raw_sql: true,
             allow_frames: true,
             config: HashMap::new(),
+            connections: vec![],
         };
         let body = "Do something useful";
         let serialized = serialize_pipe(&config, body).unwrap();
@@ -2977,6 +2983,7 @@ mod tests {
             allow_raw_sql: true,
             allow_frames: true,
             config: HashMap::new(),
+            connections: vec![],
         };
         let prompt = render_prompt_with_port(&config, "body text", 3031, None, None);
         assert!(prompt.contains("http://localhost:3031"));
@@ -3005,6 +3012,7 @@ mod tests {
             allow_raw_sql: true,
             allow_frames: true,
             config: HashMap::new(),
+            connections: vec![],
         };
         let prompt = render_prompt_with_port(&config, "hello", 3030, None, None);
         assert!(prompt.contains("http://localhost:3030"));
@@ -3031,6 +3039,7 @@ mod tests {
             allow_raw_sql: true,
             allow_frames: true,
             config: HashMap::new(),
+            connections: vec![],
         };
         let prompt = render_prompt_with_port(
             &config,
@@ -3065,6 +3074,7 @@ mod tests {
             allow_raw_sql: true,
             allow_frames: true,
             config: HashMap::new(),
+            connections: vec![],
         };
         let prompt = render_prompt_with_port(&config, "body text", 3030, None, None);
         assert!(!prompt.contains("System prompt:"));
@@ -3138,6 +3148,7 @@ mod tests {
                 allow_raw_sql: true,
                 allow_frames: true,
                 config: HashMap::new(),
+                connections: vec![],
             },
             last_run: None,
             last_success: None,
