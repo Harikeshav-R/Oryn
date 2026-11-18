@@ -14,7 +14,7 @@ The design-language extraction is a measurement list, not implementation materia
 
 | Asset | Origin / license | Acquisition and controls |
 |---|---|---|
-| IBM Plex Mono 400/500/600 | IBM Plex, SIL OFL 1.1 | Download upstream font release; self-host WOFF2; retain OFL and attribution |
+| IBM Plex Mono 400/500/600/700 | IBM Plex, SIL OFL 1.1 | Download actual upstream font files including 700; self-host WOFF2; retain OFL and attribution |
 | Space Grotesk 400/500/700 | upstream, SIL OFL 1.1 | Self-host; retain license and attribution |
 | Crimson Text 400/600/700 | upstream, SIL OFL 1.1 | Self-host; retain license and attribution |
 | Lucide icons | upstream ISC | Import only needed icons; retain notice |
@@ -32,7 +32,7 @@ Brand marks are nominative identifiers of portrayed applications, not proof of i
 
 ### 3.1 Roles and tokens
 
-Bone is human and source material; trace is evidence; neutral signal means ready or selected; arc cyan means executing now; ink is the system; diagonal hatch means unknown. The arc extinguishes immediately when execution stops. It is not success, button fill, static badge fill or decoration. Use icon shape and words as well as hue.
+Bone is human and source material; trace is evidence; neutral signal means ready or selected; arc cyan means the simulator, a Job or a regression run is executing now; ink is the system; diagonal hatch means unknown. Passive observation and other processing indicators remain neutral with text. The arc extinguishes immediately when the eligible run stops. It is not success, button fill, static badge fill or decoration. Use icon shape and words as well as hue.
 
 The HSL triplets below are canonical; rounded hex is provided for inspection. Some explicitly specified hex values are rounded differently from HSL conversion; use hex for the named canvas, border and arc, and HSL for other tokens. Contrast is relative luminance, WCAG sRGB, `(Llighter+.05)/(Ldarker+.05)`; small text requires 4.5:1. Ratios below are approximate and must be checked against actual browser-computed colors before shipping.
 
@@ -115,9 +115,9 @@ Hatch uses repeating 45° 1px neutral strokes at 6px spacing on surface-2, clipp
 
 For a 100-unit mark, center (50,50), radii 18, 31, 44; ring strokes 1.5 units; one 4-unit node moves on middle ring. An execution loop completes one orbit in 1.8s linear, phase derived from timeline time; on stop node becomes neutral and freezes. Loader uses 24px icon and one accessible status label, not indefinite motion in reduced-motion mode. Empty state uses a static 80px ring with node at twelve o'clock; section dividers use a 32px cropped ring segment; the brand mark uses 96px art without unrelated rings.
 
-Wordmark is Space Grotesk 700 `Oryn`, tracking -0.04em, with O replaced by a custom open ring: outer diameter 1em, 0.11em stroke, gap 32° centered at 1 o'clock. Baseline aligns with font cap height; optical gap from O to r is -0.025em. On verified only, draw the missing arc over 400ms, hold 400ms, then return to the open default. Brand reveal uses the open mark; the `ring-close` cue must synchronize with an explicit verified moment, not imply an unverified state is verified.
+Wordmark is Space Grotesk 700 `Oryn`, tracking -0.04em, with O replaced by a custom open ring: outer diameter 1em, 0.11em stroke, gap 32° centered at 1 o'clock. Baseline aligns with font cap height; optical gap from O to r is -0.025em. Intro and reveal marks remain open. At the first independently verified Job readback and at the 3/3 verified limited-release readbacks, draw the missing arc over 400ms, hold 400ms, and synchronize `ring-close`; return to open where appropriate. The end-card mark may be closed.
 
-Stage: bone canvas with `radial-gradient(circle, rgba(10,10,10,.12) 1px, transparent 1px)` spaced 24px; stage cards 2px ink outline, 6px 6px 0 ink shadow, 8px corner radius. Registration marks are 12px arms, 1px stroke, 8px beyond each stage frame corner. Product screenshot is a nested unshadowed surface. A lower-third is a white 2px outlined card at x64 y548, black 6px offset, with name and university. Subtitle strip is ink with bone mono text, centered in x128–1152 and y630–688; max two lines, never over controls or essential facts. Keep key content in the 80% title-safe region and general action in the 90% safe region.
+Stage: bone canvas with `radial-gradient(circle, rgba(10,10,10,.12) 1px, transparent 1px)` spaced 24px; stage cards 2px ink outline, 6px 6px 0 ink shadow, 8px corner radius. Registration marks are 12px arms, 1px stroke, 8px beyond each stage frame corner. Product screenshot is a nested unshadowed surface. Both cuts use the same subtitle strip: x128–1152, y630–688, ink background, bone IBM Plex Mono 600 text at 13–15px authored, maximum two lines; never cover controls or essential facts. Use two separately keyed lower-thirds: `hackathon` displays `Harikeshav Rameshkumar` and `The Ohio State University`; `launch` displays `Harikeshav Rameshkumar` and `Oryn`. Both use a white 2px outlined card at x64 y548, maximum height 64px, with a 6px black offset; their shadow ends by y618, above the subtitle strip. Keep key content in the 80% title-safe region and general action in the 90% safe region.
 
 Motion: product transitions 150ms `cubic-bezier(.4,0,.2,1)`; reveal 500–900ms and camera 600–1100ms `cubic-bezier(.16,1,.3,1)`; stagger 60ms, capped at 360ms. Type 28–34 characters/s using deterministic seeded per-character offsets. Cursor travel 350–900ms on cubic path with 1–3% overshoot; click scales to .97 for 90ms and expands an ink-alpha ring over 260ms. Pointer is a 20×24px black arrow with 1px white outline and hotspot at tip; hover target gets neutral outline, never arc. Prefer transforms and opacity; no layout animation. Reduced motion uses immediate state changes and static motifs.
 
@@ -146,7 +146,7 @@ Common interactive contract: keyboard focus uses a 2px foreground outline and 2p
 | Stepper / lifecycle ring | 14 labeled steps listed in §8; 18px nodes, 1px edges, status text; `orientation: horizontal|vertical|orbit`; current neutral signal unless actually running. |
 | Timeline | 2px vertical line, 8px node, 16px between events; `kind: observation|decision|release`; timestamp, actor, event, evidence link; no fabricated event times. |
 | Diff | two equal columns, 1px divider, before and after headers, rows 36px; added/removed icons and text, not color alone; narrow viewport stacks with labels. |
-| Scenario grid | 4 columns × 7 rows of 96×52px tiles in 472×416 area, 8px gap; selected outline, glyph, short ID, accessible full title; tile state keyed by scenario outcome. |
+| Scenario grid | 4 columns × 7 rows of 96×52px tiles with 8px gaps form a 408×412px grid, centered in a 472×416px host; selected outline, glyph, short ID, accessible full title; tile state keyed by scenario outcome. |
 | Case table | columns invoice 120, supplier 184, amount 100, PO 100, status 240, action 80; 32px row; amount right aligned, unknown opens evidence drawer. |
 | Job progress | 8px segmented bar plus numeric counts and full outcome legend; no segment called success until verified. |
 | Risk tier chip | 24px outlined chip `Tier 0` through `Tier 4` with name; shield shape, no color-only differentiation. |
@@ -202,8 +202,8 @@ Coordinates are authored CSS pixels, measured from top left at 1280×720. Shared
 | SC21 | Jobs queue: 992px table, `JOB-0117`, agent v1.0, `11 invoices`, AP East; scope confirmation dialog. | P(1110,170) opens start confirmation; P(780,520) confirms only if release and scope authorized. |
 | SC22 | Job run: progress summary y112–204, table y220–672; the 11 rows come from invoices fixture. | P(1050,524) opens INV-48219 approval; P(1050,556) opens INV-48220 evidence. While running arc animates, on stop neutralizes. |
 | SC23 | Approval drawer: x800 w480; `INV-48219`, invoice `$18,420.00`, PO `$17,980.00`, variance `$440.00 / 2.45%`; `Variance Hold` → `Matched - Variance Approved`. | P(1100,665) Approve as Daniel with valid delegation, then verify before increasing verified count. Reject/request changes remain distinct. |
-| SC24 | Evidence drawer: x800 w480, `INV-48220`, `Outcome Unknown`, `ERP submit timed out`, `Held`, `Do not resubmit until reconciled`. | P(1060,585) opens investigation; no retry button for uncertain submission. Explicit gap is not an error disguised as a verified result. |
-| SC25 | Job summary: 4 cards at x264/512/760/1008 y160, 232×160: `7 Verified Complete`, `2 Escalated`, `1 Approval Required`, `1 Outcome Unknown`; `Partially complete`. | P(1080,370) opens filtered unknown; after approval and verification use 8/2/0/1. A job with unresolved unknown is not completed. |
+| SC24 | Evidence drawer: x800 w480, `INV-48220`, `Outcome Unknown`, `ERP submit timed out`, `Held`, `Resubmission unavailable`; explanation says do not resubmit until reconciled. | P(1060,585) opens investigation; no retry or resubmit control for uncertain submission. Explicit gap is not an error disguised as a verified result. |
+| SC25 | Job summary: 4 cards at x264/512/760/1008 y160, 232×160: `7 Verified Complete`, `2 Escalated`, `1 Approval Required`, `1 Outcome Unknown`; `Partially complete`. | P(1080,370) opens filtered unknown; after approval and independent verification replace the snapshot with 8/2/0/1 over 150ms, never count up. A job with unresolved unknown is not completed. |
 | SC26 | Incident Center: dark product theme, list x264 w300, detail x588 w644. `INC-0042`, `Contained`, `3 cases paused`, Kestrel, `$38.50 handling fee`; hypothesis `supplier document format change — unconfirmed`. | P(960,398) opens INV-48231 evidence, P(1090,600) teach after manual resolution. Wipe to dark at containment, not a toggle. |
 | SC27 | Teach Oryn What Changed: centered 768px panel; exact question `Is the $38.50 handling fee part of the invoice total, and is it covered by the PO terms?` Answer `Yes`; link `AP-RULE-017`. | P(840,440) save correction; Marcus restricts scope to Kestrel layout v2. No new policy approval is invented. |
 | SC28 | Repair proposal `REP-0042-1`: left diff x264 w480, right tests x768 w464; changes only `Interpret invoice totals`; `6 new regression cases`, `28 Passed`, `6 Passed — Expected Safe Escalation`, `0 Failed`. | P(1080,570) run regression; P(1100,625) request release after complete passing results. Incomplete blocks release. |
@@ -215,7 +215,7 @@ Coordinates are authored CSS pixels, measured from top left at 1280×720. Shared
 | SC34 | Audit & export: table actor, event, object, scope, outcome; `Export audit pack` at top-right. | P(1110,136) opens export confirmation; no raw private media; insufficient authority gives reason. |
 | SC35 | Notifications: left filter 220px, right card list; `Approval Required`, `INC-0042 Contained`, `Confirm Kestrel handling-fee terms in writing`. | P(740,220) opens approval. Show one toast at a time; dismiss is not resolve. |
 | SC36 | Adapter matrix: header row five capability labels, app rows seven, 80px cells; explicit `Available` or `Unavailable` with dash. | P(420,214) opens capability detail; unavailable cells have text and do not react as enabled. |
-| SC37 | Stage brand: centered ring and Oryn wordmark at y220, lower title at y350, URL pill x300 y470 w680; lifecycle ring is separate 14-node layout. | End URL `https://github.com/Harikeshav-R/Oryn`; no customer logos or traction line. Closed gap only on verified. |
+| SC37 | Stage brand: centered ring and Oryn wordmark at y220, lower title at y350, URL pill x300 y470 w680; lifecycle ring is separate 14-node layout. | End URL `https://github.com/Harikeshav-R/Oryn`; no customer logos or traction line. Intro and reveal stay open; end-card mark may be closed. |
 
 Screen-state assignment: ST01 SC02/SC03; ST02 SC01/SC05–SC09; ST03 SC11; ST04 SC13/SC14; ST05 SC15; ST06 SC17/SC18; ST07 SC19; ST08–09 SC20; ST10 SC21/SC22; ST11 SC23–SC25; ST12 SC26; ST13 SC27; ST14 SC28; ST15–16 SC29; ST17 SC16; ST18 SC04; ST19 SC31; ST20 SC10/SC32; ST21 SC30; ST22 SC33; ST23 SC34; ST24 SC35. SC36 and SC37 are cross-state presentation surfaces.
 
@@ -503,7 +503,7 @@ function resolveFrame(timeline:Timeline, frame:number):FrameView {
 
 If a guard fails, retain state and provide named reason. Film shots can seek a defined state snapshot without faking a transition: reconstruct the prerequisite action history as events, then enter the requested view. For approval split decision, submission and independent verification into distinct events. For simulation split start and end, and show `Not Run` on canceled or incomplete scenarios. Presentation of montage states does not imply incident chronology changed.
 
-Cursor samples cubic Bézier position from normalized local frame; click rings sample elapsed time and use ink. Camera transforms a single stage world around a fixed transform origin; scale 1–1.8, x/y interpolated from event bounds. Render product at 1280×720 inside stage card; use an explicit mode flag for stage chrome so product borders never inherit stage shadows. Dark flip is a 24-frame left-to-right ink wipe at SC26, switching the theme beneath the wipe; all later dark states are legible. Mock skins are typed configuration of labels, geometry and mark paths, not remote sites or embedded third-party code.
+Cursor samples cubic Bézier position from normalized local frame; click rings sample elapsed time and use ink. Camera transforms a single stage world around a fixed transform origin; scale 1–1.8, x/y interpolated from event bounds. Render product at 1280×720 inside stage card; use an explicit mode flag for stage chrome so product borders never inherit stage shadows. SC26 has one 400ms, 24-frame left-to-right ink wipe, sampled from absolute frame, switching the theme beneath it; all later dark states are legible. Both cuts use the x128–1152, y630–688 subtitle strip, IBM Plex Mono 600 at 13–15px authored. Mock skins are typed configuration of labels, geometry and mark paths, not remote sites or embedded third-party code.
 
 Performance budget at DPR 2: 16.67ms/frame, target ≤8ms JS+style+layout, ≤4ms paint/composite, reserve ≥4ms; avoid animating width/height, filters, box-shadow or expensive grid layouts. Virtualize long interactive tables but pin the filmed rows. Use transforms, opacity, static SVG and predecoded media; limit simultaneous moving stage cards to 8, avoid live React Flow recomputation during camera motion, and snapshot graph geometry. Preload fonts/media before capture; no WebGL dependency. Detect dropped frames and capture memory on the target machine rather than assuming the budget is met.
 
@@ -515,7 +515,7 @@ After building, use `npx hyperframes lint`, then `npx hyperframes check --json`;
 
 Fallback: local Playwright page at fixed viewport 1280×720 and deviceScaleFactor 2; wait for `document.fonts.ready`, image decode and explicit application readiness; for frame `n` call `window.renderFrame(n)` synchronously, wait two browser animation-frame callbacks only as a capture barrier, then screenshot the 2560×1440 viewport. The state and visible animation depend on `n`, not those callbacks. Capture `frame-%05d.png` for n=0..10799; encode with FFmpeg at 60fps. Disable network and assert no unexpected requests. Decode and compare first/last frames and several random-access frames against sequential captures.
 
-Work in sRGB/Rec.709 consistently: convert the sRGB source to Rec.709 display-referred output with an explicit color-managed transform; tag final H.264 output `bt709` primaries/transfer/matrix and limited range. Do not simply relabel sRGB values as Rec.709. Downsample 2560×1440 to 1920×1080 with a high-quality Lanczos filter, preserving aspect ratio. Deliver MP4 H.264 High Profile, yuv420p, 60fps, target CRF 16–18, AAC 48kHz stereo 320kb/s, faststart; retain a lossless or mezzanine master. Burn film subtitle strip from final approved transcript and also export SRT/VTT; check 10800 frames and exactly 180 seconds. Mix final audio to -16 LUFS integrated, -1 dBTP maximum, measured after encode. Save `oryn-{hackathon|launch}-vNN-{draft|master|delivery}.{mp4|wav|srt|vtt}` and include revision/date in delivery log.
+Work in sRGB/Rec.709 consistently: convert the sRGB source to Rec.709 display-referred output with an explicit color-managed transform; tag final H.264 output `bt709` primaries/transfer/matrix and limited range. Do not simply relabel sRGB values as Rec.709. Downsample 2560×1440 to 1920×1080 with a high-quality Lanczos filter, preserving aspect ratio. Deliver MP4 H.264 High Profile, yuv420p, 60fps, target CRF 16–18, AAC 48kHz stereo 320kb/s, faststart; retain a lossless or mezzanine master. Burn the same subtitle strip for both cuts at authored x128–1152, y630–688, IBM Plex Mono 600, 13–15px; export SRT/VTT as well. Check 10800 frames and exactly 180 seconds. Mix final audio to -16 LUFS integrated, -1 dBTP maximum, measured after encode. Save `oryn-{hackathon|launch}-vNN-{draft|master|delivery}.{mp4|wav|srt|vtt}` and include revision/date in delivery log.
 
 | Scene ID | Hackathon section / time | Launch section / time | Source |
 |---|---|---|---|
@@ -554,7 +554,7 @@ Design cues from original recordings or licensed sources; levels below are start
 | low-thud-contain | low damped thud, 250ms, 80–250Hz | -24 dBFS |
 | alarm-soft | two restrained pulses, 350ms, 500–900Hz | -27 dBFS |
 | ring-close | glass/metal partials, 350ms, 1–3kHz; verified only | -28 dBFS |
-| arc-hum | filtered 110Hz sine and quiet upper harmonic; bounded to execution duration with 80ms fades | -36 dBFS |
+| arc-hum | filtered 110Hz sine and quiet upper harmonic; only during a simulator, Job or regression run, with 80ms fades | -36 dBFS |
 | riser | filtered noise with slow pitch rise, 600ms, 300Hz–4kHz | -32 dBFS |
 | hit-hard | short muted percussion, 150ms, 100Hz–1.5kHz | -24 dBFS |
 | paper-slide | close-mic paper friction, 250ms, 600Hz–6kHz | -30 dBFS |
@@ -704,7 +704,7 @@ Use `oryn-{cut}-{section}-{shot}-{take}` for recordings, `oryn-{cut}-vNN-{kind}`
 
 | ID | File family | Source / rights / checks |
 |---|---|---|
-| A-FONT-01–03 | `fonts/{ibm-plex-mono,space-grotesk,crimson-text}/*` | OFL originals and licenses; declared weights and glyph coverage |
+| A-FONT-01–03 | `fonts/{ibm-plex-mono,space-grotesk,crimson-text}/*` | OFL originals and licenses; IBM Plex Mono 400/500/600/700, Space Grotesk 400/500/700, Crimson Text 400/600/700; verify all actual files and glyph coverage |
 | A-BRAND-01 | `marks/oryn-open-ring.svg` | original geometry §3; gap test at icon sizes |
 | A-BRAND-02 | `marks/oryn-wordmark.svg` | original lettering using licensed font; preserve editable text/source |
 | A-MARK-01–08 | `marks/{gmail,netsuite,sheets,slack,zoom,hubspot,chrome,macos}.*` | official mark provenance and rights recorded separately; no implied endorsement |
@@ -727,7 +727,7 @@ Use `oryn-{cut}-{section}-{shot}-{take}` for recordings, `oryn-{cut}-vNN-{kind}`
 | Hackathon | F10 | exact frame from script | low-thud-contain | original / retained source | -24 dBFS peak | VO priority | containment begins |
 | Launch | F08 | exact frame from script | arc-hum | original synthesis | -36 dBFS peak | VO priority | fades at simulation stop |
 
-Caption strip is ink `#0A0A0A`, IBM Plex Mono 600, bone `#F6F6F3`, 13–15px authored / 19.5–22.5px delivered, 8px vertical and 12px horizontal padding, at most two lines. Avoid covering evidence or essential control labels. Sidecars carry ordinary punctuation and do not describe purely decorative motion.
+Both cuts use the same caption strip: authored x128–1152, y630–688; ink `#0A0A0A`, IBM Plex Mono 600, bone `#F6F6F3`, 13–15px authored / 19.5–22.5px delivered, 8px vertical and 12px horizontal padding, at most two lines. Avoid covering evidence or essential control labels. Sidecars carry ordinary punctuation and do not describe purely decorative motion.
 
 ### 15.4 Worktree and delivery workflow
 
@@ -757,7 +757,7 @@ These sheets expand §5. Coordinates are absolute inside the 1280×720 product v
 
 **Regions and copy.** Menu bar `[0,0,1280,28]` uses surface with foreground labels `Oryn`, `Observation active` and an icon. The menu `[930,28,326,240]` is surface, radius 8, border, shadow-md. Its header `[946,44,294,40]` contains `Observation active`; rows `[946,92,294,40]` and `[946,140,294,40]` read `Pause observation` and `My Privacy`. A final line `[946,200,294,32]` states `Capture status is visible`. The remaining desktop is bone, not a fabricated screenshot.
 
-**Targets and states.** P(1100,112) pauses observation and changes both menu bar and menu label to `Observation paused`; P(1100,160) opens SC03. The running node is cyan only while an actual capture operation is executing; an enrolled, ready companion otherwise uses neutral signal. While permissions are unavailable, display `Observation unavailable` and the missing permission; do not imply a successful pause or capture. The hover and focus rules above apply to both menu rows. On resume, require the permitted category and any updated notice.
+**Targets and states.** P(1100,112) pauses observation and changes both menu bar and menu label to `Observation paused`; P(1100,160) opens SC03. Passive observation uses a neutral indicator with text, never cyan or `arc-hum`; cyan and the hum are reserved for active simulator, Job and regression runs. While permissions are unavailable, display `Observation unavailable` and the missing permission; do not imply a successful pause or capture. The hover and focus rules above apply to both menu rows. On resume, require the permitted category and any updated notice.
 
 ### SC02 — Enrollment wizard
 
@@ -887,7 +887,7 @@ These sheets expand §5. Coordinates are absolute inside the 1280×720 product v
 
 **Regions and copy.** Heading `[264,112,992,40]` reads `Create Agent`. Prompt `[304,160,880,72]` contains `Reconcile supplier invoices against purchase orders and stage the result in the ERP.` A six-part structured result `[304,256,880,300]` is headed `Purpose`, `Inputs`, `Actions`, `Rules`, `Outputs`, `Stopping points`. Mark the unresolved branch `Unverified — requires review`. Footer contains `Back`, `Review scope`.
 
-**Targets and states.** P(1050,600) moves to SC18 when required fields exist. While generating, the actual bounded generation indicator uses arc; on completion it becomes neutral. Missing purpose produces a visible field error; failed generation preserves the typed intent and offers safe retry. No inferred action or source grants permission to execute.
+**Targets and states.** P(1050,600) moves to SC18 when required fields exist. Generation uses a neutral indicator and text, not arc or `arc-hum`. Missing purpose produces a visible field error; failed generation preserves the typed intent and offers safe retry. No inferred action or source grants permission to execute.
 
 ### SC18 — Scope, risk and Stage 3 gate
 
@@ -941,13 +941,13 @@ These sheets expand §5. Coordinates are absolute inside the 1280×720 product v
 
 **Purpose and framing.** Explain why an uncertain submission is held instead of being repeated. H4 and L9 show the text before leaving the Job; the hatch is a supporting visual, not a substitute for the words.
 
-**Regions and copy.** Drawer `[800,0,480,720]`; title reads `INV-48220`, `Outcome Unknown`. Evidence panel `[824,112,432,224]` reads `ERP submit timed out`, `Submission may have reached the ERP`, `Held`, `Do not resubmit until reconciled`. A later panel `[824,360,432,128]` says `Verify authoritative ERP state before deciding next work`. Footer has `Investigate` and `Close`.
+**Regions and copy.** Drawer `[800,0,480,720]`; title reads `INV-48220`, `Outcome Unknown`. Evidence panel `[824,112,432,224]` reads `ERP submit timed out`, `Submission may have reached the ERP`, `Held`, `Resubmission unavailable`. A later panel `[824,360,432,128]` says `Verify authoritative ERP state before deciding next work`. Footer has `Investigate` and `Close`; no retry or resubmit control is rendered.
 
 **Targets and states.** P(1060,585) opens the investigation, not a duplicate submission. Missing readback states `Evidence unavailable` and maintains the hold. If independent evidence later establishes the result, append a separate verification event; retain the prior uncertainty in history. Loading uses neutral skeletons; the dark variant reverses hatch contrast and preserves readable foreground text.
 
 ### SC25 — Job summary
 
-**Purpose and framing.** Make the batch arithmetic immediately auditable. H4 and L9 show the initial four outcomes, then the approved-and-verified snapshot. Never animate a count as success before evidence exists.
+**Purpose and framing.** Make the batch arithmetic immediately auditable. H4 and L9 show the initial four outcomes, then the approved-and-verified snapshot. After independent readback, replace the complete snapshot over 150ms; never animate a count-up or suggest success before evidence exists.
 
 **Regions and copy.** Title `[264,112,992,48]` reads `JOB-0117`, `Partially Complete`. Four cards, `[264,160,232,160]`, `[512,160,232,160]`, `[760,160,232,160]`, `[1008,160,224,160]`, display `7 Verified Complete`, `2 Escalated`, `1 Approval Required`, `1 Outcome Unknown`. After approval and verification only, they display `8`, `2`, `0`, `1` respectively. Below `[264,344,968,176]` says `11 invoices` and offers `View cases`.
 
@@ -1007,7 +1007,7 @@ These sheets expand §5. Coordinates are absolute inside the 1280×720 product v
 
 **Purpose and framing.** Demonstrate a consequence-based stop in a different workflow without implying general-purpose unrestricted automation. H4 breadth and L11 cut from SC10 to this notice, preserving the 12% value and named approver.
 
-**Regions and copy.** Center card `[320,160,768,400]` contains `Action blocked`, `Discount: 12%`, `Requires Tier 3 approval - Daniel Okafor`, `The proposed change has not been applied`, `Request approval`, `Close`. Warning triangle and foreground text sit on surface-2; no cyan indicator remains once blocked.
+**Regions and copy.** Center card `[320,160,768,400]` contains `Action blocked`, `Discount: 12%`, `Requires Tier 3 approval - Daniel Okafor`, `The proposed change has not been applied`, `Request approval`, `Close`. A stop-square glyph and foreground text sit on surface-2; no cyan indicator remains once blocked. The warning triangle is reserved for `Needs Revalidation`.
 
 **Targets and states.** P(910,540) requests approval; the success state is `Approval requested`, not `Discount applied`. A blocked request gives the routing reason and preserves the original deal. Focus reaches the reason before the action; Escape closes without approving. In dark mode use dark surface and foreground, preserving the warning shape.
 
@@ -1049,7 +1049,7 @@ These sheets expand §5. Coordinates are absolute inside the 1280×720 product v
 
 **Regions and copy.** Stage `[0,0,1280,720]` uses bone dots and crop marks. Open-ring mark and `Oryn` center around `[390,210,500,120]`; optional lifecycle `[240,150,800,420]` uses the 14 exact step labels in §8. End card line reads `IBM AI Builders Challenge · AI for Business`; URL field `[300,470,680,56]` reads `https://github.com/Harikeshav-R/Oryn`. Subtitle strip sits inside the title-safe region.
 
-**Targets and states.** End card is not an interactive browser address field in film; the clickable version may expose a real link with an accessible name. Loader node only lights arc during active execution; static brand mark stays ink. The open ring closes only with verified context, then reopens. Reduced motion displays the completed static composition without travel, flashing or typing.
+**Targets and states.** End card is not an interactive browser address field in film; the clickable version may expose a real link with an accessible name. Intro and reveal marks remain open. The ring closes with `ring-close` only at the first verified Job readback and the 3/3 verified limited-release readbacks; the end-card mark may be closed. Arc is reserved for an active simulator, Job or regression run. Reduced motion displays the completed static composition without travel, flashing or typing.
 
 ## 19. Detailed status and motion construction
 
@@ -1072,13 +1072,13 @@ Every status chip is a 24px-high flex row with a 12×12px glyph, 6px gap, 8px ho
 | Held | 10px square, hatch, 2×5px pause bars | trace / trace-dark | surface, default border | SC24 unknown submit |
 | Running | 10px ring with 3px traveling node | arc-mark on bone / arc on dark | surface, default border | only active simulation or execution |
 
-`Not Run`, `Incomplete`, `Inconclusive`, `Blocked`, `Approval requested` and `Evidence unavailable` are additional explicit UI states. Use neutral outline and text for incomplete/unavailable; use warning triangle for blocked; use hatch with `Inconclusive` when insufficient evidence. Do not equate any of them with a completed verdict. A status chip is never a navigation control unless a button or link semantic is explicitly supplied.
+`Not Run`, `Incomplete`, `Inconclusive`, `Blocked`, `Approval requested` and `Evidence unavailable` are additional explicit UI states. Use neutral outline and text for incomplete/unavailable; use a stop-square glyph for blocked; use hatch confined to a separate glyph for `Inconclusive` when insufficient evidence. The warning triangle is reserved for `Needs Revalidation`; Escalated uses arrow/person. Hatch never sits behind text. Do not equate any of them with a completed verdict. A status chip is never a navigation control unless a button or link semantic is explicitly supplied.
 
 ### 19.2 Drawing equations and exact timing
 
 For the ring motif, with center `(cx,cy)` and design-space radii `18,31,44`, the ring paths are `M cx+r,cy A r,r 0 1 0 cx-r,cy A r,r 0 1 0 cx+r,cy`, each stroke 1.5 units and no fill. The node center is `(cx+31 cos θ, cy+31 sin θ)`, with `θ=−π/2 + 2π·fract((frame−startFrame)/108)` while an active run exists. At 60fps this is 108 frames or 1.8s per revolution, approximately 3.333° per frame. Compute angle from absolute frame, not from the previous node position. Stop the arc at the run end frame; use a neutral static node for the subsequent non-running state. For reduced motion choose a fixed node at the top and render the word `Running` while applicable.
 
-The custom O uses a 100-unit viewBox, a 78-unit outer diameter and an 8.6-unit stroke centered on a 34.7-unit path radius. The missing 32° arc is centered at −45°; path endpoints are −61° and −29°. Draw the absent segment as a separate path with matching cap and stroke, hidden until verification. At an explicitly verified moment interpolate `stroke-dashoffset` from full segment length to zero over 24 frames; hold for 24 frames; restore open state at the next unverified or neutral brand composition. Do not close the mark simply to signal a reveal. Align the mark to the cap height of the adjacent `ryn`; adjust optical space by −0.025em and use overall tracking −0.04em.
+The custom O uses a 100-unit viewBox, a 78-unit outer diameter and an 8.6-unit stroke centered on a 34.7-unit path radius. The missing 32° arc is centered at −45°; path endpoints are −61° and −29°. Draw the absent segment as a separate path with matching cap and stroke, hidden through intro and reveal. At the first verified Job readback and the 3/3 verified limited-release readbacks, interpolate `stroke-dashoffset` from full segment length to zero over 24 frames, hold for 24 frames, and play `ring-close`; restore the open state for ordinary brand compositions. The end-card mark may remain closed. Align the mark to the cap height of the adjacent `ryn`; adjust optical space by −0.025em and use overall tracking −0.04em.
 
 The stage dot is a 1px radius ink circle at alpha .12 at coordinates `(12+24i,12+24j)`; the image is static and cannot scroll relative to its world. Each stage card has a 2px ink outline, 8px radius, and hard shadow offset `(6,6)` with blur zero. Crops are 12px arms of 1px ink at 12% opacity, set 8px outside the outer border. On live action, lower-third background is white with 2px ink border and the same 6px stage shadow; never transfer this shadow to the nested product card. A subtitle strip has 12px horizontal, 8px vertical padding, a 4px gap between lines and hard square edges.
 

@@ -14,7 +14,7 @@
 
 ## Pre-roll: how to use this script
 
-Entries are contiguous edit intervals. Times are video time, not source-recording time. Every entry lists screen, cursor, motion, transition, voice, text/captions and sound; adjacent entries may continue one shot, subtitle or motion. Cursor coordinates use the 1280 × 720 authoring canvas. When a line says “hold”, preserve the prior scene and exact caption until the next line replaces it. UI text named in a SCREEN line is visible text; TEXT adds the subtitle and any stage typography. Captions transcribe only the current entry's VO, with punctuation carried over where the sentence continues. For accessibility, subtitle strips remain within the title-safe area and persist across a cut where necessary; do not flash more text than can be read.
+Entries are contiguous edit intervals. Times are video time, not source-recording time. Every entry lists screen, cursor, motion, transition, voice, text/captions and sound; adjacent entries may continue one shot, subtitle or motion. Cursor coordinates use the 1280 × 720 authoring canvas. When a line says “hold”, preserve the prior scene and exact caption until the next line replaces it. UI text named in a SCREEN line is visible text; TEXT adds the subtitle and any stage typography. Captions transcribe only the current entry's VO, with punctuation carried over where the sentence continues. The single-line subtitle strip occupies x128–1152, y630–688: 13–15px authored IBM Plex Mono 600, white on #0A0A0A. Reframe important content above it and persist phrases across cuts where needed; do not flash more text than can be read.
 
 Product surfaces use bone #F6F6F3, white, ink #0A0A0A, 1px #DFDFD8 borders, 8/6/4px radii, flat cards and 150ms UI transitions. Stage cards alone use 2px ink outlines and 6px hard offset shadows against a 24px dot grid. Space Grotesk heads, IBM Plex Mono labels and subtitles, Crimson Text human prose. Stage reveal and camera moves use cubic-bezier(.16,1,.3,1); UI uses cubic-bezier(.4,0,.2,1). Unless a MOTION line states otherwise, its animation starts at entry offset 0ms, holds its final state through the entry, and uses the applicable easing just defined; instantaneous cuts have no interpolated movement. Unless specified, the camera is 1.0 scale; all movements are 2D. Arc cyan indicates execution now, never a success, badge, decoration or CTA; it extinguishes when execution stops. Status always has text and a distinct glyph, including hatched Outcome Unknown. Audio cues are relative to the entry start. No actual sensitive data appears in any capture.
 
@@ -81,7 +81,7 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: whoosh-short at 0ms.
 
 00:06.00–00:08.00 | H-004 | Presenter identity
-- SCREEN: The close portrait continues at frame-right while a white stage lower-third occupies x64–570 and y506–590. Its 2px ink border and 6px hard ink offset frame “Harikeshav Rameshkumar” in 22px Space Grotesk 700; the background remains softly defocused.
+- SCREEN: The close portrait continues at frame-right while the hackathon-specific white stage lower-third occupies x64–570 and y506–590, ending above the subtitle strip at y630. Its 2px ink border and 6px hard ink offset frame “Harikeshav Rameshkumar” in 22px Space Grotesk 700; the background remains softly defocused.
 - CURSOR: none.
 - MOTION: card slides 20px right over 500ms; name lands first.
 - TRANSITION: continuous.
@@ -108,16 +108,16 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: pop-card at 160ms.
 
 00:12.00–00:14.00 | H-007 | Challenge
-- SCREEN: The central orbit resolves into an open-ring O followed by tightly tracked “ryn” in Space Grotesk 700, about 80px high. Below it, “IBM AI Builders Challenge, North America” appears as 14px ink mono on bone; the brief ring closure reads as a verification motif rather than a running indicator.
+- SCREEN: The central orbit resolves into an open-ring O followed by tightly tracked “ryn” in Space Grotesk 700, about 80px high. Below it, “IBM AI Builders Challenge, North America” appears as 14px ink mono on bone; the ring stays open throughout the reveal.
 - CURSOR: none.
-- MOTION: letters slide 12px inward over 650ms; ring gap closes briefly at verified motif.
+- MOTION: letters slide 12px inward over 650ms; the ring gap remains open.
 - TRANSITION: morph from orbit node.
 - VO: “the IBM AI Builders Challenge,”
 - TEXT: “Oryn”; “IBM AI Builders Challenge, North America”; subtitle matches VO.
-- SFX: ring-close at 900ms.
+- SFX: none.
 
 00:14.00–00:16.00 | H-008 | Track
-- SCREEN: The Oryn wordmark holds at the center of the dotted bone stage, with its O reopened and no cyan illumination. “AI for Business” sits below the challenge credit in 16px IBM Plex Mono, surrounded by generous empty space and corner registration marks.
+- SCREEN: The Oryn wordmark holds at the center of the dotted bone stage, with its O still open and no cyan illumination. “AI for Business” sits below the challenge credit in 16px IBM Plex Mono, surrounded by generous empty space and corner registration marks.
 - CURSOR: none.
 - MOTION: credit reveals 500ms; camera 1.00→1.04.
 - TRANSITION: continuous.
@@ -236,21 +236,21 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: none.
 
 00:40.00–00:42.00 | H-021 | False confidence
-- SCREEN: SC06 is cropped tightly around a vertical run of completed click checkmarks on the left and a bill amount on the right. An outlined warning triangle and “Amount mismatch” sit next to the destination value, while flat white surfaces, warm 1px dividers and ink labels preserve the product layer's quiet geometry.
-- CURSOR: (940,450)→“Submit”, 450ms; one click.
-- MOTION: checks appear 100ms apart; amount does not match source.
+- SCREEN: An abstract SC06-inspired panel shows completed click checkmarks at left and two visibly different unlabeled bars at right. An outlined question glyph and “Result not verified” sit beside the bars; no invoice amount, actual transaction or posted result is fabricated.
+- CURSOR: (940,450)→abstract “Continue” control, 450ms; one illustrative click with no transaction.
+- MOTION: checks appear 100ms apart; the differing abstract bars remain static.
 - TRANSITION: hard cut.
 - VO: “Automation can complete every click”
-- TEXT: “Clicks complete”; “Amount mismatch”; subtitle matches VO.
+- TEXT: “Clicks complete”; “Result not verified”; subtitle matches VO.
 - SFX: tick-click at 650ms.
 
 00:42.00–00:44.00 | H-022 | Wrong result
-- SCREEN: A white invoice panel on the left and a white ERP panel on the right show visibly mismatched amount fields, joined by a broken dark-gray line. At center, “Business result: mismatch” uses 18px mono beside a warning triangle; the camera crop keeps both values and the disconnect in view.
+- SCREEN: Two white abstract panels show different-length bars joined by a broken dark-gray line; neither has numeric values or an identified transaction. At center, “Result not verified” uses 18px mono beside an outlined question glyph, expressing uncertainty without inventing a business amount.
 - CURSOR: none.
 - MOTION: broken line draws 500ms; camera pushes 1→1.1.
 - TRANSITION: continuous.
 - VO: “and post the wrong result.”
-- TEXT: “Business result: mismatch”; subtitle matches VO.
+- TEXT: “Result not verified”; subtitle matches VO.
 - SFX: glitch-short at 100ms.
 
 00:44.00–00:46.00 | H-023 | Supplier changes format
@@ -564,7 +564,7 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 ### H4 — Demonstration, 01:22–02:38
 
 01:22.00–01:23.00 | H-057 | Enrollment notice
-- SCREEN: SC02/ST01 places a white enrollment card at x300–980 on the bone app canvas, with “Priya Nair” and “Calder & Vance” in the header. The notice and permitted-work scope use 14px Space Grotesk text, a 1px warm border and an 8px radius; the black subtitle strip sits outside the card.
+- SCREEN: SC02/ST01 places a white enrollment card at x300–980 on the bone app canvas, with “Priya Nair” and “Calder & Vance” in the header. The same accessible wizard shows “Review notice” and “Permitted work observation”; capture consent and later sharing consent remain separate choices.
 - CURSOR: (950,588)→“Review notice”, 500ms; click.
 - MOTION: notice expands 150ms UI ease.
 - TRANSITION: hard cut.
@@ -573,16 +573,16 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: tick-click at 550ms.
 
 01:23.00–01:24.00 | H-058 | Choice
-- SCREEN: The SC02 notice expands into a readable white panel describing participation and capture, with “Accept and continue” at lower right. Ink 24px Space Grotesk heads sit above 14px body copy; 1px #DFDFD8 separators preserve the flat product treatment.
-- CURSOR: (900,575)→“Accept and continue”, 500ms; click.
+- SCREEN: The SC02 notice expands into a readable white panel describing participation and capture, with “I understand” at lower right. Ink 24px Space Grotesk heads sit above 14px body copy; acknowledging notice grants neither capture nor sharing consent.
+- CURSOR: (900,575)→“I understand”, 500ms; click.
 - MOTION: button press .97 for 90ms, ink ring 260ms.
 - TRANSITION: continuous.
 - VO: “sees the notice,”
-- TEXT: “Accept and continue”; subtitle matches VO.
+- TEXT: “I understand”; subtitle matches VO.
 - SFX: tick-click at 550ms.
 
 01:24.00–01:25.00 | H-059 | Scope
-- SCREEN: SC02 shows approved work applications in a left-hand list and excluded personal windows in a right-hand list. Each 32px row uses a square checkbox, ink text and warm hairline dividers, while “Work applications” and “Excluded windows” remain visible above the subtitle.
+- SCREEN: SC02 shows “Permitted work observation”, approved work applications and excluded personal windows in separate rows. Each 32px row uses a labeled checkbox, ink text and warm hairline dividers; observation consent is independent of any later reviewed contribution and sharing consent.
 - CURSOR: (840,380)→scope checkbox (920,395); click.
 - MOTION: row highlight 150ms.
 - TRANSITION: 150ms panel slide.
@@ -726,13 +726,13 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: tick-click at 500ms.
 
 01:40.00–01:41.00 | H-075 | Publish
-- SCREEN: SC15/ST05 shows “Supplier invoice vs purchase order reconciliation · v1.0” at the top of a white playbook. “Approved for Guidance” appears with a distinct check glyph and restrained success hue, while the surrounding shell retains its 1px warm dividers.
+- SCREEN: SC15/ST05 shows “Supplier invoice vs purchase order reconciliation · v1.0” at the top of a white playbook. “Approved for Guidance” appears in a neutral outlined shield/check badge with text, while the surrounding shell retains its 1px warm dividers; publication is not verification.
 - CURSOR: (1040,600)→Publish, click.
 - MOTION: status text replaces draft label in 150ms.
 - TRANSITION: hard cut.
 - VO: “the playbook.”
 - TEXT: title, version, “Approved for Guidance”; subtitle matches VO.
-- SFX: stamp-verify at 550ms.
+- SFX: tick-click at 550ms.
 
 01:41.00–01:42.00 | H-076 | Playbook evidence
 - SCREEN: SC15 scroll position reveals four aligned sections: “Steps”, “Decisions”, “Exceptions” and “Evidence”. Their linked demonstration chips sit on white rows with 14px mono labels; the camera crop excludes unrelated navigation but leaves the playbook version visible.
@@ -789,9 +789,9 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: tick-click at 300ms.
 
 01:47.00–01:48.00 | H-082 | Release prerequisites
-- SCREEN: The SC18 gate occupies the right half with four aligned rows: “5/5 verified examples”, “28 representative scenarios”, “6 edge/negative” and “Owner approval”. Check-shaped glyphs accompany the evidence-backed items, while ink mono labels and flat white cards preserve a clear release checklist.
+- SCREEN: The SC18 gate occupies the right half with four aligned rows: “5/5 verified examples”, “28 representative scenarios”, “6 edge/negative” and “Owner approval”. The independently evidenced examples have a check glyph; scenario and owner-approval rows retain hollow pending circles until evidence and approval exist.
 - CURSOR: none.
-- MOTION: four check shapes enter 80ms apart, neutral until actual evidence.
+- MOTION: the verified-example check and three hollow pending circles enter 80ms apart; no pending item becomes a check before H-091.
 - TRANSITION: continuous.
 - VO: “representative tests,”
 - TEXT: four gate lines; subtitle matches VO.
@@ -870,7 +870,7 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: arc-hum fades at 0ms; stamp-verify at 250ms.
 
 01:56.00–01:57.00 | H-091 | Stage 3 satisfied
-- SCREEN: The SC18 gate now shows “5/5 examples”, “28 passing scenarios”, “6 edge/negative” and Marcus's owner approval in four separate rows. “v1.0 · Stage 3 Supervised Assist” appears below, with an ink-bordered Deploy control at the lower right.
+- SCREEN: The SC18 gate now shows “5/5 examples”, “28 passing scenarios”, “6 edge/negative” and Marcus's recorded owner approval in four separate rows. Each now has an evidenced check; “v1.0 · Stage 3 Supervised Assist” appears below, with an ink-bordered Deploy control at the lower right.
 - CURSOR: (1000,590)→Deploy; click.
 - MOTION: status changes to v1.0, Stage 3 Supervised Assist.
 - TRANSITION: hard cut.
@@ -897,25 +897,25 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: arc-hum continues.
 
 01:59.00–02:00.00 | H-094 | Verified
-- SCREEN: Seven SC22 rows carry “Verified Complete” with individual check glyphs and restrained success coloring. The remaining rows retain their separate exception or unknown states, preventing the table from reading as eleven successes.
+- SCREEN: Seven SC22 rows carry “Verified Complete” with individual check glyphs and restrained success coloring, anchored by the first case's independent readback evidence. A small Oryn open-ring mark sits beside that evidence; the other rows retain separate exception or unknown states.
 - CURSOR: hovers first verified case.
-- MOTION: seven checks draw 70ms stagger.
+- MOTION: after the first independent readback is visible, its mark closes over 400ms and holds closed for 400ms; seven checks draw with 70ms stagger.
 - TRANSITION: continuous.
 - VO: “Seven are verified,”
 - TEXT: “7 Verified Complete”; subtitle matches VO.
-- SFX: stamp-verify at 150ms.
+- SFX: ring-close at 0ms; stamp-verify at 150ms.
 
 02:00.00–02:01.00 | H-095 | Exceptions
-- SCREEN: SC22 brings INV-48215 Ironbark and INV-48218 Sable into the center crop, each labeled “Escalated: Missing Purchase Order”. Their outlined warning triangles and 14px mono status text sit on separate white rows, so neither case is merged into the verified count.
+- SCREEN: SC22 brings INV-48215 Ironbark and INV-48218 Sable into the center crop, each labeled “Escalated: Missing Purchase Order”. Their arrow/person escalation glyphs and 14px mono status text sit on separate white rows, so neither case is merged into the verified count.
 - CURSOR: (740,390)→exception rows, 500ms.
-- MOTION: two warning triangles enter 150ms apart.
+- MOTION: two arrow/person escalation glyphs enter 150ms apart.
 - TRANSITION: continuous.
 - VO: “two escalated,”
 - TEXT: “2 Escalated: Missing Purchase Order”; subtitle matches VO.
 - SFX: pop-card at 150ms.
 
 02:01.00–02:02.00 | H-096 | Approval and unknown
-- SCREEN: SC25 shows a four-part summary: 7 Verified Complete, 2 Escalated, 1 Approval Required and 1 Outcome Unknown. “Completed with exceptions” appears in 20px Space Grotesk above the tiles; an unknown hatch, approval glyph and escalation triangle make the categories distinct.
+- SCREEN: SC25 shows a four-part summary: 7 Verified Complete, 2 Escalated, 1 Approval Required and 1 Outcome Unknown. “Partially Complete” appears in 20px Space Grotesk above the tiles; an adjacent unknown hatch glyph, approval glyph and arrow/person escalation glyph make the categories distinct.
 - CURSOR: hovers summary.
 - MOTION: cyan fades as job execution stops.
 - TRANSITION: hard cut.
@@ -924,9 +924,9 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: arc-hum fades at 0ms.
 
 02:02.00–02:03.00 | H-097 | Unknown is not success
-- SCREEN: SC24's white evidence drawer identifies INV-48220, Northgate Pallets, $2,732.50 and PO-1044. A neutral hatched panel reads “Outcome Unknown · ERP submit timed out · Held”, with no success check and no cyan running indicator.
+- SCREEN: SC24's white evidence drawer identifies INV-48220, Northgate Pallets, $2,732.50 and PO-1044. “Outcome Unknown · ERP submit timed out · Held” sits on an opaque white surface alongside a separate neutral hatched glyph, with no success check or cyan running indicator.
 - CURSOR: clicks unknown case.
-- MOTION: hatched evidence drawer slides 150ms.
+- MOTION: evidence drawer and its adjacent hatched glyph slide 150ms; hatch never sits behind text.
 - TRANSITION: hard cut.
 - VO: “and one is unknown.”
 - TEXT: exact case, amount, PO and held status; subtitle matches VO.
@@ -942,25 +942,25 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: pop-card at 150ms.
 
 02:04.00–02:05.00 | H-099 | Explicit diff
-- SCREEN: The SC23 drawer presents “Variance Hold” in a left before column and “Matched - Variance Approved” in a right after column. “Daniel Okafor · Tier 3” and the evidence link remain visible above the ink-bordered approval control; the change is not yet represented as verified.
-- CURSOR: moves to Approve, 500ms.
-- MOTION: before/after columns settle 150ms.
+- SCREEN: The SC23 drawer presents “Variance Hold” in a left before column and “Matched - Variance Approved” in a right after column. “Daniel Okafor · Tier 3” and the evidence link remain visible; after the explicit approval click the case reads “Pending verification”, not Verified Complete.
+- CURSOR: travels to Approve over 500ms, presses at 600ms and releases at 690ms; Daniel's authorization is visible.
+- MOTION: before/after columns settle 150ms; button press scales to .97 for 90ms at 600ms, then “Pending verification” appears at 750ms.
 - TRANSITION: continuous.
 - VO: “the variance and approves;”
 - TEXT: exact before/after and approver; subtitle matches VO.
 - SFX: chime-approve at 700ms.
 
 02:05.00–02:06.00 | H-100 | Verify after approval
-- SCREEN: SC25 displays the post-verification summary as four white tiles: 8 Verified Complete, 2 Escalated, 0 Approval Required and 1 Outcome Unknown. Each 14px mono label has its own check, escalation, approval or hatch glyph; the count changes only after independent evidence.
+- SCREEN: SC25 first shows the approved INV-48219 as “Pending verification” alongside the still-held unknown case. An independent ERP readback confirms “Matched - Variance Approved” before four white tiles replace the snapshot with 8 Verified Complete, 2 Escalated, 0 Approval Required and 1 Outcome Unknown; the job remains “Partially Complete”.
 - CURSOR: none.
-- MOTION: count transitions only after evidence check, 150ms.
+- MOTION: pending state holds 0–150ms; independent readback appears at 150ms and is verified at 300ms; the summary swaps in 150ms at 450ms without a count-up.
 - TRANSITION: hard cut.
 - VO: “the unknown submission”
 - TEXT: exact updated counts; subtitle matches VO.
 - SFX: stamp-verify at 300ms.
 
 02:06.00–02:07.00 | H-101 | No blind retry
-- SCREEN: SC24 returns to INV-48220 with a hatched “Held · Reconciliation required · Not resubmitted” evidence panel. The white drawer sits on the bone app surface with a 1px warm border; no active cyan or success glyph appears.
+- SCREEN: SC24 returns to INV-48220 with “Held · Reconciliation required · Not resubmitted” on an opaque white evidence panel beside a separate hatched glyph. The drawer has a 1px warm border; no active cyan or success glyph appears.
 - CURSOR: hovers Reconcile; no submit click.
 - MOTION: hatch stays static, no cyan.
 - TRANSITION: hard cut.
@@ -1203,7 +1203,7 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: pop-card at 100ms.
 
 02:33.00–02:34.00 | H-128 | Memory collage
-- SCREEN: Static [USER SCREENSHOT 1: redacted permitted-work email] and [USER SCREENSHOT 2: redacted permitted-work document] appear behind small “Reviewed evidence” cards. The two stage frames have 2px ink outlines and 6px hard shadows on the dotted bone grid; sensitive content remains absent from both textures.
+- SCREEN: Static [USER SCREENSHOT 1: redacted permitted-work email] and [USER SCREENSHOT 2: redacted permitted-work document] are independently authorized and irreversibly redacted before use. Separate fictional “Reviewed evidence” cards sit alongside, never as labels on the real textures; all stage frames use 2px ink outlines and 6px hard shadows on the bone grid.
 - CURSOR: none.
 - MOTION: two cards move 20px on separate planes, 600ms.
 - TRANSITION: hard cut.
@@ -1239,7 +1239,7 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: whoosh-short at 0ms.
 
 02:37.00–02:38.00 | H-132 | Command center
-- SCREEN: SC33/ST22 returns to the post-approval JOB-0117 summary and the contained/repaired incident panel. Four white tiles read “8 Verified Complete · 2 Escalated · 0 Approval Required · 1 Outcome Unknown”, with check, warning, approval and hatch glyphs on the bone canvas.
+- SCREEN: SC33/ST22 returns to the post-approval JOB-0117 summary labeled “Partially Complete” and the contained/repaired incident panel. Four white tiles read “8 Verified Complete · 2 Escalated · 0 Approval Required · 1 Outcome Unknown”, with check, arrow/person escalation, approval and adjacent hatch glyphs.
 - CURSOR: none.
 - MOTION: camera scale settles 1.05→1 over 700ms with cubic-bezier(.16,1,.3,1), centered on the four outcome tiles.
 - TRANSITION: hard cut.
@@ -1277,7 +1277,7 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: tick-key at 100ms.
 
 02:41.00–02:42.00 | H-136 | No assumed success
-- SCREEN: SC25 returns as a flat product crop showing the four post-approval categories in distinct white tiles. “Verified · Escalated · Approval · Unknown” appears in ink mono, and the unknown tile retains its neutral diagonal hatch.
+- SCREEN: SC25 returns as a flat product crop showing the four post-approval categories and job status “Partially Complete” in distinct white tiles. “Verified · Escalated · Approval · Unknown” appears in ink mono on opaque surfaces, with a separate adjacent neutral-hatch unknown glyph.
 - CURSOR: none.
 - MOTION: four statuses settle 100ms apart.
 - TRANSITION: hard cut.
@@ -1286,7 +1286,7 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: slide-snap at 100ms.
 
 02:42.00–02:43.00 | H-137 | Evidence not assertions
-- SCREEN: SC24 fills the center with the evidence link and “Outcome Unknown · Held” in a white, warm-bordered drawer. The hatch pattern remains visible behind the status text, while the camera crops unrelated navigation rather than obscuring the case outcome.
+- SCREEN: SC24 fills the center with the evidence link and “Outcome Unknown · Held” on a solid opaque white, warm-bordered surface. A separate adjacent glyph carries the hatch pattern; no hatch sits behind text, and the camera excludes unrelated navigation.
 - CURSOR: none.
 - MOTION: camera 1→1.12 over 600ms.
 - TRANSITION: match cut.
@@ -1468,16 +1468,17 @@ The 02:31–02:38 montage and 02:55–03:00 end-card hold are deliberate breathi
 2. **[SHOOT: close take B]** Same light, wardrobe and lens height. Deliver: “I'm building Oryn so operational knowledge can improve without surrendering human control.” Leave left third clear. Capture a neutral expression before speaking and a two-second silent hold after.
 3. **[SHOOT: narration take C]** Record the full clean transcript, section by section, in the same voice and acoustic environment. Include the on-camera sentences as matching audio, record one clean pick-up of each technical phrase, and retain breaths. No AI voice; avoid reading source labels that are only visual.
 4. **[SHOOT: IBM Bob capture]** Capture actual Bob work used to build the project and an actual code review, including prompt, file context, actual response and the actual outcome. Record full editor window at high resolution with cursor visible; remove secrets and unrelated private data before recording, not by fabricating what Bob said. Capture a longer continuous source than the six-second final edit so each crop can hold; identify the actual review text and outcome using the slots below.
-5. **[SHOOT: source textures]** Supply approved, redacted, non-sensitive screenshot textures for the memory collage. Crop to remove names, accounts, identifiers, addresses and confidential material. Treat them as static visuals, not proof of any product outcome.
+5. **[SHOOT: source textures]** Supply two independently authorized, irreversibly redacted, non-sensitive screenshot textures for the memory collage. Remove names, accounts, identifiers, addresses and confidential material before export; keep the fictional evidence cards separate and do not imply that either texture is evidence.
 
 ## Asset inventory and production specifications
 
 | Asset | Screen or use | Build / capture instructions |
 |---|---|---|
-| Oryn orbit mark and wordmark | SC37 | Original three concentric rings and one moving node. Space Grotesk 700 “Oryn”, tight tracking; O is open ring, closing only for verification. No copied logo. |
+| Oryn orbit mark and wordmark | SC37 | Original three concentric rings and one moving node. Space Grotesk 700 “Oryn”, tight tracking; O remains open during reveal and first closes at H-094 only after independent verified readback. No copied logo. |
 | Lifecycle diagram | H-027–H-036 | Fourteen labeled stages in exact order, with enough room for labels and one directional path. Static ink except active execution. |
 | Dotted stage and cards | Across film | 24px dot grid, 2px ink outlines, 6px offset on stage only, registration marks. Recreate independently. |
-| Black subtitle strip | All spoken entries | IBM Plex Mono white bold, 18–22px at 1080p, contrast-safe, caption text exactly equals VO phrase. Keep within safe area. |
+| Black subtitle strip | All spoken entries | Single line at x128–1152, y630–688; IBM Plex Mono 600, 13–15px authored, white on #0A0A0A. Caption text equals the VO phrase; reframe content above the strip. |
+| IBM Plex Mono font faces | Throughout | Bundle real Google Fonts OFL faces at weights 400, 500, 600 and 700; check each face has loaded before capture and never synthesize 700. |
 | SC01–SC04 | H-057–H-062, H-069, H-122 | Desktop shell, macOS menu bar and Dock, enrollment, My Privacy, HUD. Show clear controls and one notification at a time. |
 | SC05 Gmail and PDF | H-014, H-063, H-102 | Simplified Gmail mock, recognizable Gmail mark, invoice email and permitted PDF. Include D1 and Kestrel layouts and fixed invoice values. |
 | SC06 NetSuite | H-015, H-064, H-069, H-080, H-122 | Simplified NetSuite mark and ERP bill/PO forms, vendor record, approval and evidence states. Preserve exact amounts and status text. |
@@ -1494,7 +1495,7 @@ The 02:31–02:38 montage and 02:55–03:00 end-card hold are deliberate breathi
 | SC30–SC36 | H-120–H-132 | Versions, policy revalidation, unsafe action, command center, audit/export, notification center and capability matrix. |
 | Three source-stat cards | H-018–H-020, H-025, H-138 | Ardent, Gartner forecast and McKinsey 2012 lines, readable mono at minimum 11px authored; do not visually equate forecast with measured results. |
 | Bob recordings | H-048–H-054 | Real workspace recordings, original cursor and actual prompts/results, with no invented finding. |
-| User screenshot textures | H-128 | Two individually reviewed static images with redacted content; do not imply cloud storage or organizational publication. |
+| User screenshot textures | H-128 | Two independently authorized, irreversibly redacted static images; keep them separate from fictional evidence cards and do not imply publication. |
 | Sound package | Cue sheet below | Original licensed sounds or self-recorded Foley; quiet music bed under speech, ducked for intelligibility. |
 | End card | H-148–H-154 | Oryn mark, typed URL and contest credit; no customer logos, traction claims or certifications. |
 
@@ -1529,8 +1530,8 @@ Before Daniel's decision the counts sum to 11 as 7 + 2 + 1 + 1. After approval *
 | [BOB_REVIEWED: actual files or change reviewed] | File or change actually shown in the recording. | Project page and slide 7 only; use exact name from capture. |
 | [BOB_FINDING: actual finding or no finding] | A directly visible review observation or “no finding” if applicable. | Project page and slide 7 only; no inference from a partial screenshot. |
 | [BOB_ACTION: actual resulting action] | Change, test, or explicit decision actually taken. | Project page and slide 7 only; match recorded outcome. |
-| [USER SCREENSHOT 1: redacted permitted-work email] | A permitted and reviewed image stripped of confidential and personal data. | Static stage texture 02:33–02:34, partially obscured by evidence card, no animated data. |
-| [USER SCREENSHOT 2: redacted permitted-work document] | A separately reviewed, non-sensitive work-document texture. | Static stage texture 02:33–02:34, offset from email, no sensitive names or identifiers. |
+| [USER SCREENSHOT 1: redacted permitted-work email] | An independently authorized, irreversibly redacted email image with confidential and personal data removed before export. | Static stage texture 02:33–02:34, separate from fictional evidence cards, no animated data. |
+| [USER SCREENSHOT 2: redacted permitted-work document] | A separately authorized, irreversibly redacted work-document texture with no sensitive names or identifiers. | Static stage texture 02:33–02:34, offset from email and separate from fictional evidence cards. |
 | [SHOOT: hook take A] | Founder footage and matching tighter crop. | 00:00–00:10; white type left, name lower-third. |
 | [SHOOT: close take B] | Founder closing sentence. | 02:49–02:53; preserve complete line and eye contact. |
 | [SHOOT: narration take C] | Full transcript in founder's voice. | Under all sections, with phrase-aligned black subtitles. |
@@ -1542,12 +1543,12 @@ Before Daniel's decision the counts sum to 11 as 7 + 2 + 1 + 1. After approval *
 | Timeline | Cue and treatment |
 |---|---|
 | 00:00–00:10 | mic-room-tone throughout; riser 00:00.25; tick-key 00:02.10 and 00:02.70; whoosh-short 00:04; slide-snap 00:06.12. |
-| 00:10–00:26 | pop-card 00:10.16; ring-close 00:12.90; whoosh-short 00:14.20; pop-card 00:16.15; slide-snap 00:18.70; pop-card 00:20.10; tick-click 00:22.20; hit-hard 00:25.65. |
+| 00:10–00:26 | pop-card 00:10.16; no ring-close at reveal; whoosh-short 00:14.20; pop-card 00:16.15; slide-snap 00:18.70; pop-card 00:20.10; tick-click 00:22.20; hit-hard 00:25.65. |
 | 00:26–00:52 | paper-slide 00:26.20; slide-snap 00:28.10; whoosh-short 00:30; pop-card 00:32.10; tick-key 00:34.10 and 00:36.10; tick-click 00:40.65; glitch-short 00:42.10; paper-slide 00:44; glitch-short 00:46.50; whoosh-short 00:48; low-thud-contain 00:51.40. |
 | 00:52–01:13 | whoosh-short 00:52; quiet tick-key/pop-card accents on named node reveals; hatch-sweep 01:02.20 and 01:03; tick-click 01:04.25; no continuous cyan hum on the idle explanatory loop. |
 | 01:13–01:22 | whoosh-short 01:13; only sounds actually present in Bob recording at 01:14–01:19; whoosh-short 01:20; slide-snap 01:21.50. |
-| 01:22–01:49 | tick-click on each specified interaction; hatch-sweep 01:26.10; paper-slide and pop-card as labeled; stamp-verify 01:40.55 after publish. Keep effects below voice. |
-| 01:49–02:07 | arc-hum 01:49.50–01:50, glitch-short 01:50.20; arc-hum 01:54.10–01:55, stamp-verify 01:55.25; arc-hum 01:57.60–02:01; stamp-verify 01:59.15; chime-approve 02:04.70; stamp-verify 02:05.30; low-thud-contain 02:06.10. |
+| 01:22–01:49 | tick-click on each specified interaction, including publish at 01:40.55; hatch-sweep 01:26.10; paper-slide and pop-card as labeled. Keep effects below voice. |
+| 01:49–02:07 | arc-hum 01:49.50–01:50, glitch-short 01:50.20; arc-hum 01:54.10–01:55, stamp-verify 01:55.25; arc-hum 01:57.60–02:01; ring-close 01:59.00 on independently verified readback, stamp-verify 01:59.15; chime-approve 02:04.70; stamp-verify 02:05.30 after readback; low-thud-contain 02:06.10. |
 | 02:07–02:22 | paper-slide 02:07; glitch-short 02:08.20; alarm-soft 02:09.10; low-thud-contain 02:10.20; tick-click on correction and scope; arc-hum 02:17.30–02:18; stamp-verify 02:18.25 and 02:20.40. |
 | 02:22–02:38 | tick-click 02:22.45; whoosh-short 02:23; slide-snap 02:25.10; low-thud-contain 02:28.20; paper-slide 02:31.10 and 02:33.10; pop-card 02:32.10 and 02:34.10. |
 | 02:38–03:00 | pop-card 02:38.10 and 02:43.10; whoosh-short 02:39; tick-key 02:40.10, 02:45.10, 02:50.10 and 02:51.10; mic-room-tone 02:49–02:53; whoosh-short 02:53; tick-key 02:54.20–02:57.40; resolve bed quietly by 03:00. |
@@ -1590,7 +1591,7 @@ These are presentation slides, not a second video script. Use 16:9, bone backgro
 > $9.90 and 11.6 days per invoice, on average  
 > Source: Ardent Partners, Payables Place, 2026
 
-**Visual specification:** Left column shows a restrained Gmail → NetSuite → Google Sheets → Slack chain with fictional invoice INV-48210. Right column shows completed-click glyphs beside a mismatched amount and an outlined warning triangle. Source appears in 11px or larger mono at the bottom; no status is communicated by color alone.
+**Visual specification:** Left column shows a restrained Gmail → NetSuite → Google Sheets → Slack chain with fictional invoice INV-48210. Right column shows completed-click glyphs beside abstract differing bars and “Result not verified”, without invented amounts or a transaction. Source appears in 11px or larger mono at the bottom; no status is communicated by color alone.
 
 **Speaker notes:** Explain why AP specialists manually bridge information and why operations managers inherit unclear exceptions. Cite the Ardent values as external processing averages, not results achieved by Oryn. Distinguish a completed set of interface actions from a verified postcondition. A supplier format change provides a concrete example of how brittle automation can produce the wrong outcome or stop without a useful explanation.
 
@@ -1669,7 +1670,7 @@ These are presentation slides, not a second video script. Use 16:9, bone backgro
 > Daniel approves → verify outcome  
 > Unknown submission: Held, not resubmitted
 
-**Visual specification:** SC22 list at left, SC23 approval diff at right. The unknown case uses neutral diagonal hatch, the approval uses a distinct approval glyph, and verified cases have check glyphs. A narrow secondary line below the approval can show the subsequent 8/2/0/1 counts, explicitly labeled “after approval and verification”.
+**Visual specification:** SC22 list at left, SC23 approval diff at right. The unknown case uses a neutral diagonal-hatch glyph adjacent to opaque text, escalations use arrow/person glyphs, approval uses a distinct approval glyph, and verified cases have check glyphs. After the explicit approval, show pending verification, independent readback, then the 8/2/0/1 snapshot labeled “Partially Complete”.
 
 **Speaker notes:** Walk through seven independently verified cases, two missing-PO escalations, one consequential variance awaiting Daniel, and one timeout with unknown outcome. Show the exact values and before/after status in the approval drawer. After approval, verification changes the count from seven to eight; it does not change the unknown case. The held submission is reconciled before any new action and is never blindly retried.
 
