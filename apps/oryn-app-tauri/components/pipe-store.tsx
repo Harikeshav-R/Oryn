@@ -222,15 +222,15 @@ function relativeDate(dateStr: string): string {
 // --- Main Unified Component ---
 
 export function PipeStoreView() {
-  const [activeTab, setActiveTab] = useState<"discover" | "my-pipes">("discover");
+  const [activeTab, setActiveTab] = useState<"discover" | "my-pipes">("my-pipes");
 
   return (
     <div className="space-y-0">
       {/* Tab bar */}
       <div className="flex items-center gap-6 border-b border-border pb-0 mb-6">
         {([
-          { key: "discover" as const, label: "Discover" },
           { key: "my-pipes" as const, label: "My Pipes" },
+          { key: "discover" as const, label: "Discover" },
         ]).map(({ key, label }) => (
           <button
             key={key}
@@ -325,7 +325,8 @@ function DiscoverView() {
       const res = await fetch(`http://localhost:3030/pipes/store?${params}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
-      setPipes(data.pipes || data || []);
+      const list = data.data || data.pipes || (Array.isArray(data) ? data : []);
+      setPipes(list);
     } catch (err) {
       console.error("failed to fetch pipe store:", err);
       setPipes([]);
@@ -479,7 +480,7 @@ function DiscoverView() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="text-xl font-semibold tracking-tight">discover pipes</h3>
+          <h3 className="text-xl font-semibold tracking-tight">Discover Pipes</h3>
           <p className="text-sm text-muted-foreground mt-0.5">
             browse, install, and review community pipes
           </p>
@@ -578,7 +579,7 @@ function DiscoverView() {
       ) : pipes.length === 0 ? (
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
-            <p className="text-sm">no pipes found</p>
+            <p className="text-sm">No pipes found</p>
             {debouncedQuery && (
               <p className="text-xs mt-1.5">try a different search term</p>
             )}
@@ -1187,6 +1188,11 @@ function PublishDialog({
     if (!selectedPipe || !title) return;
     setPublishing(true);
     try {
+      // Get pipe content from local pipes list
+      const pipe = localPipes.find((p: any) => p.name === selectedPipe);
+      const sourceMd = pipe?.raw_content;
+      if (!sourceMd) throw new Error("could not read pipe content");
+
       const headers: Record<string, string> = {
         "Content-Type": "application/json",
       };
@@ -1195,15 +1201,15 @@ function PublishDialog({
         method: "POST",
         headers,
         body: JSON.stringify({
-          pipe_name: selectedPipe,
+          source_md: sourceMd,
           title,
           description,
           icon,
           category: publishCategory.toLowerCase(),
         }),
       });
-      if (!res.ok) {
-        const data = await res.json().catch(() => ({}));
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) {
         throw new Error(data.error || `HTTP ${res.status}`);
       }
       posthog.capture("pipe_published_to_store", { pipe: selectedPipe });
@@ -1267,6 +1273,8 @@ function PublishDialog({
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="my awesome pipe"
                 className="h-8 text-sm mt-1"
+                spellCheck={false}
+                autoCorrect="off"
               />
             </div>
             <div>
@@ -1276,6 +1284,8 @@ function PublishDialog({
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="what does this pipe do?"
                 className="text-xs min-h-[60px] mt-1"
+                spellCheck={false}
+                autoCorrect="off"
               />
             </div>
             <div className="flex gap-3">

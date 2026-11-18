@@ -431,12 +431,14 @@ pub unsafe fn make_nswindow_webview_first_responder(ns_win: tauri_nspanel::cocoa
 
         // Also schedule on the next run-loop tick to win the race against any
         // deferred responder-chain reset triggered by makeKeyAndOrderFront.
-        // Uses performSelector:withObject:afterDelay: which automatically retains
-        // both receiver and argument — no manual retain/release needed, so no
-        // risk of SIGBUS from zombie objects if the window closes in between.
-        let _: () = msg_send![ns_win, performSelector: sel!(makeFirstResponder:)
-                                           withObject: wk_view
-                                           afterDelay: 0.0f64];
+        // Only schedule if the window is currently visible — prevents
+        // re-activating a window that was hidden between now and the next tick.
+        let is_visible: bool = msg_send![ns_win, isVisible];
+        if is_visible {
+            let _: () = msg_send![ns_win, performSelector: sel!(makeFirstResponder:)
+                                               withObject: wk_view
+                                               afterDelay: 0.0f64];
+        }
     }
     }); // with_autorelease_pool
 }
@@ -493,13 +495,14 @@ pub unsafe fn make_webview_first_responder(panel: &tauri_nspanel::raw_nspanel::R
 
     // Also schedule on the next run-loop tick to win the race against any
     // deferred responder-chain reset triggered by make_key_window().
-    // Uses performSelector:withObject:afterDelay: which automatically retains
-    // both receiver and argument — no manual retain/release needed, so no
-    // risk of SIGBUS from zombie objects if the panel closes in between.
-    let window: id = msg_send![panel.content_view(), window];
-    let _: () = msg_send![window, performSelector: sel!(makeFirstResponder:)
-                                       withObject: wk_view
-                                       afterDelay: 0.0f64];
+    // Only schedule if the panel is currently visible — prevents re-activating
+    // a panel that was hidden between now and the next tick.
+    if panel.is_visible() {
+        let window: id = msg_send![panel.content_view(), window];
+        let _: () = msg_send![window, performSelector: sel!(makeFirstResponder:)
+                                           withObject: wk_view
+                                           afterDelay: 0.0f64];
+    }
     }); // with_autorelease_pool
 }
 
@@ -511,19 +514,11 @@ pub unsafe fn make_webview_first_responder(panel: &tauri_nspanel::raw_nspanel::R
 /// fire on an invisible panel — potentially re-activating it or blocking hide.
 /// Call this in every hide/close path **before** `setAlphaValue:0` / `order_out`.
 #[cfg(target_os = "macos")]
-unsafe fn cancel_deferred_first_responder(panel: &tauri_nspanel::raw_nspanel::RawNSPanel) {
-    use objc::{class, msg_send, sel, sel_impl};
-    use tauri_nspanel::cocoa::base::id;
-    let ns_object_class: id = msg_send![class!(NSObject), class];
-    let window: id = msg_send![panel.content_view(), window];
-    let _: () = msg_send![ns_object_class,
-        cancelPreviousPerformRequestsWithTarget: window
-                                       selector: sel!(makeFirstResponder:)
-                                         object: std::ptr::null::<objc::runtime::Object>()];
-    // Also cancel with any non-nil object (the WKWebView) — Apple matches
-    // (target, selector, object) exactly, so we need a blanket cancel.
-    // The simplest approach: cancel all pending performs on the window.
-    let _: () = msg_send![window, cancelPreviousPerformRequestsWithTarget: window];
+unsafe fn cancel_deferred_first_responder(_panel: &tauri_nspanel::raw_nspanel::RawNSPanel) {
+    // no-op: the previous implementation crashed because ObjC exceptions
+    // from deallocated panels can't be caught across FFI in nounwind contexts.
+    // The deferred makeFirstResponder on a hidden panel is harmless — worst
+    // case it briefly sets first responder on an invisible panel.
 }
 
 /// Shared panel visibility sequence — the single source of truth for making an

@@ -894,7 +894,7 @@ const AISection = ({
             { id: "claude-sonnet-4-5", name: "Sonnet 4.5 (balanced)", provider: "oryn" },
             { id: "claude-opus-4-6", name: "Opus 4.6 (powerful, pro)", provider: "oryn" },
             { id: "gemini-3-flash", name: "Gemini 3 Flash (fast)", provider: "oryn" },
-            { id: "gemini-3-pro", name: "Gemini 3.1 Pro (balanced)", provider: "oryn" },
+            { id: "gemini-3.1-pro", name: "Gemini 3.1 Pro (balanced)", provider: "oryn" },
           ];
           setModels(piModels);
           break;

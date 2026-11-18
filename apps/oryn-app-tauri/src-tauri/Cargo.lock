@@ -836,7 +836,7 @@ dependencies = [
 [[package]]
 name = "audiopipe"
 version = "0.2.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=9fcfc6876c73dea0ac27b0992e68f5b536f55be1#9fcfc6876c73dea0ac27b0992e68f5b536f55be1"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=4ceceb0#4ceceb04ed8c0939cfca904bd8b649e8537bc316"
 dependencies = [
  "hf-hub 0.4.3",
  "qwen3-asr-sys",
@@ -8288,7 +8288,7 @@ checksum = "640c9bd8497b02465aeef5375144c26062e0dcd5939dfcbb0f5db76cb8c17c73"
 [[package]]
 name = "qwen3-asr-sys"
 version = "0.1.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=9fcfc6876c73dea0ac27b0992e68f5b536f55be1#9fcfc6876c73dea0ac27b0992e68f5b536f55be1"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=4ceceb0#4ceceb04ed8c0939cfca904bd8b649e8537bc316"
 dependencies = [
  "cc",
  "cmake",
@@ -9329,7 +9329,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.2.128"
+version = "2.2.133"
 dependencies = [
  "anyhow",
  "arboard",
