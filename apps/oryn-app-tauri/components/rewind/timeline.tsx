@@ -181,6 +181,7 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 		selectedDomain,
 		selectedSpeaker,
 		selectedTag,
+		selectedMeeting,
 		matchingIndices,
 		resetFilters,
 		allDeviceIds,
@@ -190,6 +191,7 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 		handleDomainChange,
 		handleSpeakerChange,
 		handleTagChange,
+		handleMeetingChange,
 		findNextDevice,
 		selectedDeviceIdRef,
 		selectedAppNameRef,
@@ -202,6 +204,7 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 		setCurrentIndex,
 		setCurrentFrame,
 		tags,
+		meetings,
 	});
 
 	// Audio playback engine
@@ -756,6 +759,19 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 		getStartDateAndSet();
 	}, []);
 
+	// Keep the end date fresh so the timeline doesn't get stuck at an old boundary
+	useEffect(() => {
+		const updateEnd = () => {
+			setStartAndEndDates((prev) => ({
+				...prev,
+				end: new Date(),
+			}));
+		};
+		// Update every minute
+		const interval = setInterval(updateEnd, 60_000);
+		return () => clearInterval(interval);
+	}, []);
+
 	const MAX_DATE_RETRIES = 7; // Don't walk back more than 7 days
 
 	useEffect(() => {
@@ -1290,6 +1306,9 @@ export default function Timeline({ embedded = false }: { embedded?: boolean }) {
 							onSpeakerChange={handleSpeakerChange}
 							selectedTag={selectedTag}
 							onTagChange={handleTagChange}
+							meetings={meetings}
+							selectedMeeting={selectedMeeting}
+							onMeetingChange={handleMeetingChange}
 							onRefresh={handleRefresh}
 						/>
 					) : (
