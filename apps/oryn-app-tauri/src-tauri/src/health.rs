@@ -138,6 +138,12 @@ struct HealthCheckResponse {
     /// Audio pipeline metrics for stall detection
     #[serde(default)]
     audio_pipeline: Option<AudioPipelineInfo>,
+    /// Vision capture alive but DB writes stopped (pool exhaustion)
+    #[serde(default)]
+    vision_db_write_stalled: bool,
+    /// Audio devices active but DB writes stopped (pool exhaustion)
+    #[serde(default)]
+    audio_db_write_stalled: bool,
 }
 
 /// Decide recording status based on health check result and time since startup.
@@ -309,6 +315,11 @@ pub async fn start_health_check(app: tauri::AppHandle) -> Result<()> {
     let mut consecutive_vision_stall: u32 = 0;
     let mut last_audio_notification: Option<Instant> = None;
     let mut last_vision_notification: Option<Instant> = None;
+    let mut wake_reset_done = false;
+    // Grace period after restart: suppress stall detection for 120s after a
+    // restart notification was shown, giving the new pipeline time to produce
+    // its first DB write (metrics reset to 0 on restart).
+    let mut last_restart_triggered: Option<Instant> = None;
 
     tokio::spawn(async move {
         loop {
@@ -434,9 +445,17 @@ pub async fn start_health_check(app: tauri::AppHandle) -> Result<()> {
             }
 
             // ── Capture stall detection ──
-            // Only check when the server is responding (status == Recording)
-            // and we're past the startup grace period.
-            if status == RecordingStatus::Recording && start_time.elapsed() > Duration::from_secs(120) {
+            // Only check when the server is responding (status == Recording),
+            // we're past the startup grace period, and not in a post-restart
+            // grace period (120s after a restart notification, giving the new
+            // pipeline time to produce its first DB write).
+            let in_restart_grace = last_restart_triggered
+                .map(|t| t.elapsed() < Duration::from_secs(120))
+                .unwrap_or(false);
+            if status == RecordingStatus::Recording
+                && start_time.elapsed() > Duration::from_secs(120)
+                && !in_restart_grace
+            {
                 if let Ok(ref health) = health_result {
                     let audio_bad = matches!(
                         health.audio_status.as_deref(),
@@ -457,8 +476,14 @@ pub async fn start_health_check(app: tauri::AppHandle) -> Result<()> {
                         })
                         .unwrap_or(false);
 
-                    // Audio stall tracking
-                    if audio_bad && !audio_excused {
+                    // Audio stall tracking:
+                    // - audio_bad (capture stale/not_started): always counts
+                    // - audio_db_write_stalled: only counts as a stall signal.
+                    //   Change #1 (engine side) ensures this flag only fires after
+                    //   at least one successful DB write, so silent environments
+                    //   (last_db_write_ts == 0) won't trigger false positives.
+                    let audio_db_stalled = health.audio_db_write_stalled;
+                    if (audio_bad || audio_db_stalled) && !audio_excused {
                         consecutive_audio_stall = consecutive_audio_stall.saturating_add(1);
                     } else {
                         if consecutive_audio_stall >= CAPTURE_STALL_THRESHOLD {
@@ -467,14 +492,32 @@ pub async fn start_health_check(app: tauri::AppHandle) -> Result<()> {
                         consecutive_audio_stall = 0;
                     }
 
-                    // Vision stall tracking
-                    if vision_bad {
+                    // Vision stall tracking — also trigger on DB write stalls
+                    // (capture loop alive but pool exhaustion blocking writes)
+                    let vision_db_stalled = health.vision_db_write_stalled;
+                    if vision_bad || vision_db_stalled {
                         consecutive_vision_stall = consecutive_vision_stall.saturating_add(1);
                     } else {
                         if consecutive_vision_stall >= CAPTURE_STALL_THRESHOLD {
                             info!("vision capture recovered after {} stale checks", consecutive_vision_stall);
                         }
                         consecutive_vision_stall = 0;
+                    }
+
+                    // After wake from sleep, reset stall counters and notification
+                    // cooldowns once so degraded recording is re-detected from scratch.
+                    // Only reset once per wake event to avoid suppressing the counter
+                    // for the entire 30s wake window.
+                    let woke = oryn_engine::sleep_monitor::recently_woke_from_sleep();
+                    if woke && !wake_reset_done {
+                        wake_reset_done = true;
+                        consecutive_audio_stall = 0;
+                        consecutive_vision_stall = 0;
+                        last_audio_notification = None;
+                        last_vision_notification = None;
+                    }
+                    if !woke {
+                        wake_reset_done = false;
                     }
 
                     // Show notification if threshold hit and cooldown expired
@@ -490,6 +533,7 @@ pub async fn start_health_check(app: tauri::AppHandle) -> Result<()> {
                                 CAPTURE_STALL_THRESHOLD
                             );
                             last_audio_notification = Some(now_instant);
+                            last_restart_triggered = Some(now_instant);
                             let _ = show_capture_stall_notification(&app, "audio").await;
                         }
                     }
@@ -499,11 +543,13 @@ pub async fn start_health_check(app: tauri::AppHandle) -> Result<()> {
                             .map(|t| now_instant.duration_since(t) >= NOTIFICATION_COOLDOWN)
                             .unwrap_or(true);
                         if cooldown_ok {
+                            let reason = if vision_db_stalled { "db write stall" } else { "capture stall" };
                             warn!(
-                                "vision capture stalled for {}s, showing restart notification",
-                                CAPTURE_STALL_THRESHOLD
+                                "vision {} for {}s, showing restart notification",
+                                reason, CAPTURE_STALL_THRESHOLD
                             );
                             last_vision_notification = Some(now_instant);
+                            last_restart_triggered = Some(now_instant);
                             let _ = show_capture_stall_notification(&app, "screen").await;
                         }
                     }
@@ -520,7 +566,16 @@ pub async fn start_health_check(app: tauri::AppHandle) -> Result<()> {
 }
 
 /// Show a notification telling the user that capture has stalled, with a restart button.
+/// Skips showing if the main overlay panel is visible — the notification panel
+/// steals focus and causes a deadlock with the overlay's focus-loss handler.
 async fn show_capture_stall_notification(app: &tauri::AppHandle, system: &str) -> Result<()> {
+    #[cfg(target_os = "macos")]
+    {
+        if crate::window::MAIN_PANEL_SHOWN.load(std::sync::atomic::Ordering::SeqCst) {
+            tracing::debug!("skipping capture stall notification — overlay is visible");
+            return Ok(());
+        }
+    }
     let payload = serde_json::json!({
         "id": format!("capture_stall_{}", system),
         "type": "capture_stall",
