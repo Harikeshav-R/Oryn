@@ -526,7 +526,7 @@ dependencies = [
 [[package]]
 name = "audiopipe"
 version = "0.2.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=1785a66884a6a9a42826b1a0fbf5a17f7b5c53f4#1785a66884a6a9a42826b1a0fbf5a17f7b5c53f4"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=9fcfc6876c73dea0ac27b0992e68f5b536f55be1#9fcfc6876c73dea0ac27b0992e68f5b536f55be1"
 dependencies = [
  "hf-hub 0.4.3",
  "qwen3-asr-sys",
@@ -5727,7 +5727,7 @@ checksum = "640c9bd8497b02465aeef5375144c26062e0dcd5939dfcbb0f5db76cb8c17c73"
 [[package]]
 name = "qwen3-asr-sys"
 version = "0.1.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=1785a66884a6a9a42826b1a0fbf5a17f7b5c53f4#1785a66884a6a9a42826b1a0fbf5a17f7b5c53f4"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=9fcfc6876c73dea0ac27b0992e68f5b536f55be1#9fcfc6876c73dea0ac27b0992e68f5b536f55be1"
 dependencies = [
  "cc",
  "cmake",
@@ -6498,7 +6498,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.183"
+version = "0.3.184"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -6552,11 +6552,12 @@ dependencies = [
  "webrtc-vad",
  "which 7.0.3",
  "whisper-rs",
+ "windows 0.58.0",
 ]
 
 [[package]]
 name = "oryn-connect"
-version = "0.3.183"
+version = "0.3.184"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6582,7 +6583,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.183"
+version = "0.3.184"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -6625,7 +6626,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.183"
+version = "0.3.184"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6650,7 +6651,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.3.183"
+version = "0.3.184"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6717,7 +6718,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.183"
+version = "0.3.184"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6735,7 +6736,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.3.183"
+version = "0.3.184"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -6775,7 +6776,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.3.183"
+version = "0.3.184"
 dependencies = [
  "argon2",
  "chacha20poly1305",
