@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import {
   Play,
+  Sparkles,
   Square,
   Trash2,
   ChevronDown,
@@ -33,8 +34,8 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { homeDir, join } from "@tauri-apps/api/path";
 import { revealItemInDir, openUrl } from "@tauri-apps/plugin-opener";
-import { emit } from "@tauri-apps/api/event";
-import { showChatWithPrefill } from "@/lib/chat-utils";
+import { emit, once } from "@tauri-apps/api/event";
+import { ChatPrefillData } from "@/lib/chat-utils";
 import { commands } from "@/lib/utils/tauri";
 import { cn } from "@/lib/utils";
 import {
@@ -122,6 +123,48 @@ the pipe.md file MUST start with --- on the very first line (YAML front-matter).
 ## task
 
 create the pipe.md file, install it, and enable it. here is what the user wants:`;
+
+function navigateHomeAndPrefill(data: ChatPrefillData): void {
+  // Store prefill data before navigating — the page will reload so
+  // any code after location change won't execute.
+  sessionStorage.setItem("pendingChatPrefill", JSON.stringify(data));
+  const url = new URL(window.location.href);
+  url.searchParams.set("section", "home");
+  window.location.href = url.toString();
+}
+
+function buildOptimizePrompt(pipeName: string): string {
+  const sessionDir = `~/.pi/agent/sessions/`;
+  return `i need help optimizing my oryn pipe "${pipeName}".
+
+## your task
+
+1. first, ask me: what do i expect this pipe to produce? what's the ideal output?
+2. then read the pipe prompt: ~/.oryn/pipes/${pipeName}/pipe.md
+3. check the last few execution logs by querying the oryn API: GET http://localhost:3030/pipes/${pipeName}/executions?limit=5
+4. look at the pi agent session files in ${sessionDir} for the full conversation history (tool calls, reasoning, errors)
+5. based on all of this, suggest specific improvements to the pipe.md prompt
+
+## optimization guidelines
+
+follow these prompt engineering best practices (from anthropic's guide):
+- be specific and explicit about expected output format
+- give the agent clear step-by-step instructions
+- include examples of good output
+- add error handling: "if the API returns empty results, try content_type=accessibility instead of ocr"
+- add validation: "before writing the file, verify you have at least 3 activity entries"
+- avoid ambiguity: specify exact file paths, exact API parameters, exact output structure
+
+## common issues to check for
+
+- pipe queries content_type=ocr but user may not have OCR enabled (try accessibility instead)
+- pipe doesn't specify output file path explicitly (agent guesses wrong location)
+- pipe prompt is too vague for small/local models (needs more explicit steps)
+- schedule is too frequent (burning credits on empty time ranges)
+- no error handling for empty API responses (agent exits successfully with no output)
+
+after analyzing, show me the improved pipe.md and explain what you changed and why.`;
+}
 
 function parsePipeError(stderr: string): {
   type: "daily_limit" | "credits_exhausted" | "rate_limit" | "unknown";
@@ -1164,6 +1207,18 @@ export function PipesSection() {
                           </DropdownMenuItem>
                         </>
                       )}
+                      <DropdownMenuItem
+                        onClick={async () => {
+                          navigateHomeAndPrefill({
+                            context: "the user wants to optimize their pipe",
+                            prompt: buildOptimizePrompt(pipe.config.name),
+                            autoSend: true,
+                          });
+                        }}
+                      >
+                        <Sparkles className="h-3.5 w-3.5 mr-2" />
+                        optimize
+                      </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuItem
                         className="text-destructive"
@@ -1601,7 +1656,7 @@ export function PipesSection() {
           if (!value) return;
           input.value = "";
 
-          await showChatWithPrefill({
+          navigateHomeAndPrefill({
             context: PIPE_CREATION_PROMPT,
             prompt: value,
             autoSend: true,

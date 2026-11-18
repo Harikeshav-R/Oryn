@@ -951,6 +951,16 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
     const unlisten = listen("chat-ping", () => {
       emit("chat-ready", {});
     });
+    // Check for pending prefill from same-window navigation (e.g. pipes → home)
+    const pending = sessionStorage.getItem("pendingChatPrefill");
+    if (pending) {
+      sessionStorage.removeItem("pendingChatPrefill");
+      try {
+        const data = JSON.parse(pending);
+        // Small delay to let the chat fully initialize
+        setTimeout(() => emit("chat-prefill", data), 500);
+      } catch {}
+    }
     return () => { unlisten.then((fn) => fn()); };
   }, []);
 
@@ -982,11 +992,11 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
               // Abort any in-flight processing, then reset session
               // Always abort — Pi may be processing even if our ref was cleared
               await commands.piAbort(PI_CHAT_SESSION);
-              // Wait for Pi to process the abort before sending new_session
-              await new Promise(r => setTimeout(r, 500));
+              // Wait for Pi to fully finish aborting before sending new_session
+              await new Promise(r => setTimeout(r, 1500));
               await commands.piNewSession(PI_CHAT_SESSION);
               // Wait for Pi to process the session reset before sending prompt
-              await new Promise(r => setTimeout(r, 500));
+              await new Promise(r => setTimeout(r, 1000));
             } catch (e) {
               console.warn("[Pi] Failed to reset session:", e);
             }
@@ -2384,18 +2394,34 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         piSessionSyncedRef.current = true;
       }
 
-      const result = await commands.piPrompt(
+      // Send prompt with retry on "already processing" (Pi may still be finishing previous work)
+      let result = await commands.piPrompt(
         PI_CHAT_SESSION,
         promptMessage,
         piImages.length > 0 ? piImages : null,
       );
+
+      if (result.status === "error" && result.error.includes("already processing")) {
+        for (let attempt = 0; attempt < 3; attempt++) {
+          console.warn(`[Pi] Already processing, retry ${attempt + 1}/3 after delay`);
+          await new Promise(r => setTimeout(r, 1500 * (attempt + 1)));
+          result = await commands.piPrompt(
+            PI_CHAT_SESSION,
+            promptMessage,
+            piImages.length > 0 ? piImages : null,
+          );
+          if (result.status !== "error" || !result.error.includes("already processing")) break;
+        }
+      }
 
       if (result.status === "error") {
         clearTimeout(timeoutId);
         piMessageIdRef.current = null;
         // Provide helpful error messages for common failures
         let errorMsg = result.error;
-        if (errorMsg.includes("Broken pipe") || errorMsg.includes("not running") || errorMsg.includes("has died")) {
+        if (errorMsg.includes("already processing")) {
+          errorMsg = "AI is busy — please wait a moment and try again.";
+        } else if (errorMsg.includes("Broken pipe") || errorMsg.includes("not running") || errorMsg.includes("has died")) {
           const provider = activePreset?.provider;
           if (provider === "native-ollama") {
             errorMsg = "Ollama is not running. Start it with: `ollama serve`";
@@ -3198,7 +3224,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
                     ? disabledReason
                     : "Ask about your screen... (type @ for filters, paste images)"
                 }
-                disabled={isLoading || !canChat}
+                disabled={!canChat}
                 rows={1}
                 className={cn(
                   "flex w-full border border-border bg-input px-3 py-2 text-sm font-mono ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:border-foreground disabled:cursor-not-allowed disabled:opacity-50 caret-foreground resize-none overflow-y-auto",
