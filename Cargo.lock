@@ -6476,7 +6476,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.178"
+version = "0.3.179"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -6533,7 +6533,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.3.178"
+version = "0.3.179"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6559,7 +6559,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.178"
+version = "0.3.179"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -6602,7 +6602,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.178"
+version = "0.3.179"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6627,7 +6627,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.3.178"
+version = "0.3.179"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6694,7 +6694,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.178"
+version = "0.3.179"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6712,7 +6712,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.3.178"
+version = "0.3.179"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -6752,7 +6752,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.3.178"
+version = "0.3.179"
 dependencies = [
  "anyhow",
  "argon2",
