@@ -137,6 +137,10 @@ interface TimelineSliderProps {
 	selectedMeeting?: string; // "all" or a meeting id
 	onMeetingChange?: (meetingId: string) => void;
 	onRefresh?: () => void;
+	/** Ref attached to the filter column — used for Live Text click guard */
+	filtersRef?: React.MutableRefObject<HTMLDivElement | null>;
+	/** Ref attached to the scrubber area — used for Live Text click guard */
+	scrubberRef?: React.MutableRefObject<HTMLDivElement | null>;
 }
 
 interface AppGroup {
@@ -291,6 +295,8 @@ export const TimelineSlider = ({
 	selectedMeeting = "all",
 	onMeetingChange,
 	onRefresh,
+	filtersRef,
+	scrubberRef,
 }: TimelineSliderProps) => {
 	const containerRef = useRef<HTMLDivElement>(null);
 	const observerTargetRef = useRef<HTMLDivElement>(null);
@@ -943,6 +949,7 @@ export const TimelineSlider = ({
 		<div className="relative w-full" dir="rtl">
 			{/* Filter icon column + inline expand (design E) */}
 			<div
+				ref={(el) => { if (filtersRef) filtersRef.current = el; }}
 				className="absolute left-3 bottom-[calc(100%-60px)] z-30 flex flex-col gap-0.5 items-start"
 				dir="ltr"
 				onMouseLeave={() => setExpandedFilterSection(null)}
@@ -1308,7 +1315,10 @@ export const TimelineSlider = ({
 			</div>
 
 			<div
-				ref={containerRef}
+				ref={(el) => {
+					(containerRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+					if (scrubberRef) (scrubberRef as React.MutableRefObject<HTMLDivElement | null>).current = el;
+				}}
 				tabIndex={0}
 				className="w-full overflow-x-auto overflow-y-visible scrollbar-hide bg-gradient-to-t from-black/50 to-black/0 outline-none"
 				style={{
@@ -1489,7 +1499,8 @@ export const TimelineSlider = ({
 										frameDate <= selectionRange.end;
 
 									const hasAudio = frame?.devices?.some((d) => d.audio?.some((a) => a.transcription?.trim()));
-									const isCurrent = frameIndex === currentIndex;
+									const isCurrent = frameIndex === currentIndex
+										&& frame.devices?.[0]?.device_id === frames[currentIndex]?.devices?.[0]?.device_id;
 									const matchesDevice = selectedDeviceId === "all" || frame.devices.some((d) => d.device_id === selectedDeviceId);
 									const matchesApp = selectedAppName === "all" || frame.devices.some((d) => d.metadata?.app_name === selectedAppName);
 									const matchesDomain = selectedDomain === "all" || frame.devices.some((d) => {
@@ -1500,7 +1511,9 @@ export const TimelineSlider = ({
 									const frameIdForTag = frame.devices?.[0]?.frame_id || '';
 									const frameTagsForFilter = frameIdForTag ? (tags[frameIdForTag] || []) : [];
 									const matchesTag = selectedTag === "all" || frameTagsForFilter.includes(selectedTag);
-									const matchesFilter = matchesDevice && matchesApp && matchesDomain && matchesSpeaker && matchesTag;
+									const activeMeeting = selectedMeeting !== "all" ? meetings.find((m) => m.id === selectedMeeting) : null;
+									const matchesMeeting = !activeMeeting || (frameIndex >= activeMeeting.frameIndexRange.first && frameIndex <= activeMeeting.frameIndexRange.last);
+									const matchesFilter = matchesDevice && matchesApp && matchesDomain && matchesSpeaker && matchesTag && matchesMeeting;
 
 									// Show time marker on first frame of each hour
 									const showTimeMarker = timeMarkers.some(

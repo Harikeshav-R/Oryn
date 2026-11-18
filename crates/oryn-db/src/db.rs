@@ -490,6 +490,38 @@ impl DatabaseManager {
         Ok(())
     }
 
+    /// Check whether an audio chunk row exists.
+    pub async fn audio_chunk_exists(&self, chunk_id: i64) -> Result<bool, sqlx::Error> {
+        let exists: bool = sqlx::query_scalar(
+            "SELECT EXISTS(SELECT 1 FROM audio_chunks WHERE id = ?1)",
+        )
+        .bind(chunk_id)
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(exists)
+    }
+
+    /// Delete multiple audio chunks and their transcriptions in a single transaction.
+    /// Much cheaper than N individual delete_audio_chunk calls under write contention.
+    pub async fn delete_audio_chunks_batch(&self, chunk_ids: &[i64]) -> Result<(), sqlx::Error> {
+        if chunk_ids.is_empty() {
+            return Ok(());
+        }
+        let mut tx = self.begin_immediate_with_retry().await?;
+        for &id in chunk_ids {
+            sqlx::query("DELETE FROM audio_transcriptions WHERE audio_chunk_id = ?1")
+                .bind(id)
+                .execute(&mut **tx.conn())
+                .await?;
+            sqlx::query("DELETE FROM audio_chunks WHERE id = ?1")
+                .bind(id)
+                .execute(&mut **tx.conn())
+                .await?;
+        }
+        tx.commit().await?;
+        Ok(())
+    }
+
     pub async fn count_audio_transcriptions(
         &self,
         audio_chunk_id: i64,

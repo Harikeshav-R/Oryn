@@ -47,7 +47,7 @@ pub fn init_magnify_handler(app: tauri::AppHandle) {
         let superclass = Class::get("NSObject").unwrap();
         let mut decl = ClassDecl::new("OrynMagnifyHandler", superclass).unwrap();
         extern "C" fn handle_magnify(_this: &Object, _sel: Sel, recognizer: *mut Object) {
-            unsafe {
+            with_autorelease_pool(|| unsafe {
                 use objc::{msg_send, sel, sel_impl};
                 let magnification: f64 = msg_send![recognizer, magnification];
                 // Reset so next callback gives delta, not cumulative
@@ -55,7 +55,7 @@ pub fn init_magnify_handler(app: tauri::AppHandle) {
                 if let Some(app) = MAGNIFY_APP_HANDLE.get() {
                     let _ = app.emit("native-magnify", magnification);
                 }
-            }
+            });
         }
         unsafe {
             use objc::{sel, sel_impl};
@@ -81,7 +81,7 @@ pub fn init_magnify_handler(app: tauri::AppHandle) {
         > = std::sync::OnceLock::new();
 
         extern "C" fn swizzled_scroll_wheel(this: &Object, sel: Sel, event: *mut Object) {
-            unsafe {
+            with_autorelease_pool(|| unsafe {
                 use objc::{msg_send, sel, sel_impl};
                 // Emit Tauri event with scroll data
                 if let Some(app) = MAGNIFY_APP_HANDLE.get() {
@@ -108,7 +108,7 @@ pub fn init_magnify_handler(app: tauri::AppHandle) {
                 if let Some(original) = ORIGINAL_SCROLL_WHEEL.get() {
                     original(this, sel, event);
                 }
-            }
+            });
         }
 
         // Swizzle WKWebView scrollWheel:
@@ -151,57 +151,81 @@ pub fn init_magnify_handler(_app: tauri::AppHandle) {}
 /// Safe to call multiple times — skips if already attached.
 #[cfg(target_os = "macos")]
 unsafe fn attach_magnify_gesture_to_view(view: tauri_nspanel::cocoa::base::id) {
-    use objc::{class, msg_send, sel, sel_impl};
-    use tauri_nspanel::cocoa::base::{id, nil};
-    use tauri_nspanel::cocoa::foundation::NSArray;
+    with_autorelease_pool(|| {
+        use objc::{class, msg_send, sel, sel_impl};
+        use tauri_nspanel::cocoa::base::{id, nil};
+        use tauri_nspanel::cocoa::foundation::NSArray;
 
-    if view == nil {
-        return;
-    }
+        if view == nil {
+            return;
+        }
 
-    // Check if we already added our recognizer (look for OrynMagnifyHandler target)
-    let recognizers: id = msg_send![view, gestureRecognizers];
-    if recognizers != nil {
-        let count: u64 = NSArray::count(recognizers);
-        let handler_class = class!(OrynMagnifyHandler);
-        for i in 0..count {
-            let r: id = NSArray::objectAtIndex(recognizers, i);
-            let target: id = msg_send![r, target];
-            if target != nil {
-                let is_ours: bool = msg_send![target, isKindOfClass: handler_class];
-                if is_ours {
-                    return; // already attached
+        // Check if we already added our recognizer (look for OrynMagnifyHandler target)
+        let recognizers: id = msg_send![view, gestureRecognizers];
+        if recognizers != nil {
+            let count: u64 = NSArray::count(recognizers);
+            let handler_class = class!(OrynMagnifyHandler);
+            for i in 0..count {
+                let r: id = NSArray::objectAtIndex(recognizers, i);
+                let target: id = msg_send![r, target];
+                if target != nil {
+                    let is_ours: bool = msg_send![target, isKindOfClass: handler_class];
+                    if is_ours {
+                        return; // already attached
+                    }
                 }
             }
         }
-    }
 
-    // Create handler instance
-    let handler_class = class!(OrynMagnifyHandler);
-    let handler: id = msg_send![handler_class, new];
+        // Create handler instance
+        let handler_class = class!(OrynMagnifyHandler);
+        let handler: id = msg_send![handler_class, new];
 
-    // Create NSMagnificationGestureRecognizer
-    let recognizer: id = msg_send![class!(NSMagnificationGestureRecognizer), alloc];
-    let recognizer: id = msg_send![
-        recognizer,
-        initWithTarget: handler
-        action: sel!(handleMagnify:)
-    ];
+        // Create NSMagnificationGestureRecognizer
+        let recognizer: id = msg_send![class!(NSMagnificationGestureRecognizer), alloc];
+        let recognizer: id = msg_send![
+            recognizer,
+            initWithTarget: handler
+            action: sel!(handleMagnify:)
+        ];
 
-    // Add to view
-    let _: () = msg_send![view, addGestureRecognizer: recognizer];
+        // Add to view
+        let _: () = msg_send![view, addGestureRecognizer: recognizer];
+    });
 }
 
 /// Run a closure on the main thread, catching any panics so they don't abort
 /// the process (Rust panics inside `run_on_main_thread` cross the Obj-C FFI
 /// boundary in `tao::send_event`, which is `nounwind` → calls `abort()`).
+///
+/// The closure is wrapped in its own `NSAutoreleasePool` so that any
+/// autoreleased ObjC objects created inside are drained immediately,
+/// rather than accumulating in the main event-loop pool (where a
+/// use-after-free causes `objc_autoreleasePoolPop` to SIGSEGV).
 #[cfg(target_os = "macos")]
 pub fn run_on_main_thread_safe<F: FnOnce() + Send + 'static>(app: &AppHandle, f: F) {
     let _ = app.run_on_main_thread(move || {
-        if let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f)) {
+        if let Err(e) = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            with_autorelease_pool(f);
+        })) {
             error!("panic caught in run_on_main_thread: {:?}", e);
         }
     });
+}
+
+/// Execute `f` inside a fresh `NSAutoreleasePool`.
+/// This scopes any autoreleased ObjC objects so they are drained
+/// immediately rather than leaking into the caller's pool.
+#[cfg(target_os = "macos")]
+pub fn with_autorelease_pool<R, F: FnOnce() -> R>(f: F) -> R {
+    use objc::{class, msg_send, sel, sel_impl};
+    use tauri_nspanel::cocoa::base::id;
+    unsafe {
+        let pool: id = msg_send![class!(NSAutoreleasePool), new];
+        let result = f();
+        let _: () = msg_send![pool, drain];
+        result
+    }
 }
 
 use crate::{
@@ -219,47 +243,51 @@ static PREVIOUS_FRONTMOST_APP: Lazy<Mutex<usize>> = Lazy::new(|| Mutex::new(0));
 /// Save the current frontmost app before activating our overlay.
 #[cfg(target_os = "macos")]
 fn save_frontmost_app() {
-    use objc::{class, msg_send, sel, sel_impl};
-    use tauri_nspanel::cocoa::base::{id, nil};
-    unsafe {
-        let workspace: id = msg_send![class!(NSWorkspace), sharedWorkspace];
-        let frontmost: id = msg_send![workspace, frontmostApplication];
-        if frontmost != nil {
-            let _: () = msg_send![frontmost, retain];
-            let mut prev = PREVIOUS_FRONTMOST_APP
-                .lock()
-                .unwrap_or_else(|e| e.into_inner());
-            if *prev != 0 {
-                let old = *prev as id;
-                let _: () = msg_send![old, release];
+    with_autorelease_pool(|| {
+        use objc::{class, msg_send, sel, sel_impl};
+        use tauri_nspanel::cocoa::base::{id, nil};
+        unsafe {
+            let workspace: id = msg_send![class!(NSWorkspace), sharedWorkspace];
+            let frontmost: id = msg_send![workspace, frontmostApplication];
+            if frontmost != nil {
+                let _: () = msg_send![frontmost, retain];
+                let mut prev = PREVIOUS_FRONTMOST_APP
+                    .lock()
+                    .unwrap_or_else(|e| e.into_inner());
+                if *prev != 0 {
+                    let old = *prev as id;
+                    let _: () = msg_send![old, release];
+                }
+                *prev = frontmost as usize;
             }
-            *prev = frontmost as usize;
         }
-    }
+    });
 }
 
 /// Re-activate the previously frontmost app (saved on show).
 /// This keeps macOS in the same Space instead of switching.
 #[cfg(target_os = "macos")]
 pub fn restore_frontmost_app() {
-    use objc::{msg_send, sel, sel_impl};
-    let ptr = {
-        let mut prev = PREVIOUS_FRONTMOST_APP
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
-        let p = *prev;
-        *prev = 0;
-        p
-    };
-    if ptr != 0 {
-        use tauri_nspanel::cocoa::base::id;
-        unsafe {
-            let app: id = ptr as id;
-            // NSApplicationActivateIgnoringOtherApps = 1 << 1 = 2
-            let _: bool = msg_send![app, activateWithOptions: 2u64];
-            let _: () = msg_send![app, release];
+    with_autorelease_pool(|| {
+        use objc::{msg_send, sel, sel_impl};
+        let ptr = {
+            let mut prev = PREVIOUS_FRONTMOST_APP
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let p = *prev;
+            *prev = 0;
+            p
+        };
+        if ptr != 0 {
+            use tauri_nspanel::cocoa::base::id;
+            unsafe {
+                let app: id = ptr as id;
+                // NSApplicationActivateIgnoringOtherApps = 1 << 1 = 2
+                let _: bool = msg_send![app, activateWithOptions: 2u64];
+                let _: () = msg_send![app, release];
+            }
         }
-    }
+    });
 }
 
 /// Clear the saved frontmost app without re-activating it.
@@ -267,22 +295,24 @@ pub fn restore_frontmost_app() {
 /// pull them back by re-activating the previous app.
 #[cfg(target_os = "macos")]
 pub fn clear_frontmost_app() {
-    use objc::{msg_send, sel, sel_impl};
-    let ptr = {
-        let mut prev = PREVIOUS_FRONTMOST_APP
-            .lock()
-            .unwrap_or_else(|e| e.into_inner());
-        let p = *prev;
-        *prev = 0;
-        p
-    };
-    if ptr != 0 {
-        use tauri_nspanel::cocoa::base::id;
-        unsafe {
-            let app: id = ptr as id;
-            let _: () = msg_send![app, release];
+    with_autorelease_pool(|| {
+        use objc::{msg_send, sel, sel_impl};
+        let ptr = {
+            let mut prev = PREVIOUS_FRONTMOST_APP
+                .lock()
+                .unwrap_or_else(|e| e.into_inner());
+            let p = *prev;
+            *prev = 0;
+            p
+        };
+        if ptr != 0 {
+            use tauri_nspanel::cocoa::base::id;
+            unsafe {
+                let app: id = ptr as id;
+                let _: () = msg_send![app, release];
+            }
         }
-    }
+    });
 }
 
 /// Check if our own app (oryn) is still the active macOS application.
@@ -292,13 +322,15 @@ pub fn clear_frontmost_app() {
 /// frontmost app or just clear it.
 #[cfg(target_os = "macos")]
 fn is_own_app_still_active() -> bool {
-    use objc::{msg_send, sel, sel_impl};
-    use tauri_nspanel::cocoa::base::id;
-    unsafe {
-        let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
-        let active: bool = msg_send![ns_app, isActive];
-        active
-    }
+    with_autorelease_pool(|| {
+        use objc::{msg_send, sel, sel_impl};
+        use tauri_nspanel::cocoa::base::id;
+        unsafe {
+            let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
+            let active: bool = msg_send![ns_app, isActive];
+            active
+        }
+    })
 }
 
 /// Conditionally restore or clear the saved frontmost app.
@@ -347,6 +379,7 @@ fn restore_frontmost_app_if_external_with_app(app: Option<&AppHandle>) {
 /// when re-showing an existing window.
 #[cfg(target_os = "macos")]
 pub unsafe fn make_nswindow_webview_first_responder(ns_win: tauri_nspanel::cocoa::base::id) {
+    with_autorelease_pool(|| {
     use objc::{class, msg_send, sel, sel_impl};
     use tauri_nspanel::cocoa::base::{id, nil};
     use tauri_nspanel::cocoa::foundation::NSArray;
@@ -395,6 +428,13 @@ pub unsafe fn make_nswindow_webview_first_responder(ns_win: tauri_nspanel::cocoa
         // Also schedule on the next run-loop tick to win the race against any
         // deferred responder-chain reset triggered by makeKeyAndOrderFront.
         // Same pattern as make_webview_first_responder for NSPanel.
+        //
+        // SAFETY: retain both objects so they survive until the callback fires.
+        // Without this, hiding/closing the panel between now and the next tick
+        // would leave dangling pointers → use-after-free → SIGSEGV in
+        // objc_autoreleasePoolPop.
+        let _: () = msg_send![ns_win, retain];
+        let _: () = msg_send![wk_view, retain];
         let win_id = ns_win as usize;
         let wk_id = wk_view as usize;
         extern "C" {
@@ -410,12 +450,17 @@ pub unsafe fn make_nswindow_webview_first_responder(ns_win: tauri_nspanel::cocoa
             wk_id: usize,
         }
         extern "C" fn set_responder(ctx: *mut std::ffi::c_void) {
-            unsafe {
+            with_autorelease_pool(|| unsafe {
+                use objc::{msg_send, sel, sel_impl};
+                use tauri_nspanel::cocoa::base::id;
                 let ctx = Box::from_raw(ctx as *mut Ctx);
                 let window: id = ctx.win_id as id;
                 let wk: id = ctx.wk_id as id;
                 let _: () = msg_send![window, makeFirstResponder: wk];
-            }
+                // Balance the retains from when we scheduled this callback
+                let _: () = msg_send![window, release];
+                let _: () = msg_send![wk, release];
+            });
         }
         let ctx = Box::into_raw(Box::new(Ctx { win_id, wk_id }));
         dispatch_async_f(
@@ -424,6 +469,7 @@ pub unsafe fn make_nswindow_webview_first_responder(ns_win: tauri_nspanel::cocoa
             set_responder,
         );
     }
+    }); // with_autorelease_pool
 }
 
 /// Find the WKWebView inside an NSPanel's content view and make it first responder.
@@ -436,6 +482,7 @@ pub unsafe fn make_nswindow_webview_first_responder(ns_win: tauri_nspanel::cocoa
 /// own responder-chain update to the end of the current event, overwriting our call.
 #[cfg(target_os = "macos")]
 pub unsafe fn make_webview_first_responder(panel: &tauri_nspanel::raw_nspanel::RawNSPanel) {
+    with_autorelease_pool(|| {
     use objc::{class, msg_send, sel, sel_impl};
     use tauri_nspanel::cocoa::base::{id, nil};
     use tauri_nspanel::cocoa::foundation::NSArray;
@@ -479,7 +526,13 @@ pub unsafe fn make_webview_first_responder(panel: &tauri_nspanel::raw_nspanel::R
     // deferred responder-chain reset triggered by make_key_window().
     // We use dispatch_async(main_queue) so our call lands after AppKit's
     // deferred responder chain updates from the current event.
+    //
+    // SAFETY: retain both objects so they survive until the callback fires.
+    // Without this, hiding/closing the panel between now and the next tick
+    // would leave dangling pointers → use-after-free → SIGSEGV.
     let window: id = msg_send![panel.content_view(), window];
+    let _: () = msg_send![window, retain];
+    let _: () = msg_send![wk_view, retain];
     let panel_id = window as usize;
     let wk_id = wk_view as usize;
     extern "C" {
@@ -497,12 +550,17 @@ pub unsafe fn make_webview_first_responder(panel: &tauri_nspanel::raw_nspanel::R
         wk_id: usize,
     }
     extern "C" fn set_responder(ctx: *mut std::ffi::c_void) {
-        unsafe {
+        with_autorelease_pool(|| unsafe {
+            use objc::{msg_send, sel, sel_impl};
+            use tauri_nspanel::cocoa::base::id;
             let ctx = Box::from_raw(ctx as *mut Ctx);
             let window: id = ctx.panel_id as id;
             let wk: id = ctx.wk_id as id;
             let _: () = msg_send![window, makeFirstResponder: wk];
-        }
+            // Balance the retains from when we scheduled this callback
+            let _: () = msg_send![window, release];
+            let _: () = msg_send![wk, release];
+        });
     }
     let ctx = Box::into_raw(Box::new(Ctx { panel_id, wk_id }));
     dispatch_async_f(
@@ -510,6 +568,7 @@ pub unsafe fn make_webview_first_responder(panel: &tauri_nspanel::raw_nspanel::R
         ctx as *mut std::ffi::c_void,
         set_responder,
     );
+    }); // with_autorelease_pool
 }
 
 /// Shared panel visibility sequence — the single source of truth for making an
@@ -527,24 +586,26 @@ unsafe fn show_panel_visible(
     app: &AppHandle,
     activate_app: bool,
 ) {
-    use objc::{msg_send, sel, sel_impl};
-    use tauri_nspanel::cocoa::base::id;
+    with_autorelease_pool(|| {
+        use objc::{msg_send, sel, sel_impl};
+        use tauri_nspanel::cocoa::base::id;
 
-    save_frontmost_app();
+        save_frontmost_app();
 
-    let _: () = msg_send![&*panel, setAlphaValue: 1.0f64];
+        let _: () = msg_send![&*panel, setAlphaValue: 1.0f64];
 
-    if activate_app {
-        let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
-        let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
-    }
+        if activate_app {
+            let ns_app: id = msg_send![objc::class!(NSApplication), sharedApplication];
+            let _: () = msg_send![ns_app, activateIgnoringOtherApps: true];
+        }
 
-    panel.order_front_regardless();
-    panel.make_key_window();
-    make_webview_first_responder(panel);
+        panel.order_front_regardless();
+        panel.make_key_window();
+        make_webview_first_responder(panel);
 
-    MAIN_PANEL_SHOWN.store(true, std::sync::atomic::Ordering::SeqCst);
-    let _ = app.emit("window-focused", true);
+        MAIN_PANEL_SHOWN.store(true, std::sync::atomic::Ordering::SeqCst);
+        let _ = app.emit("window-focused", true);
+    });
 }
 
 /// Logical visibility of the main panel. `true` means the panel is (or should
@@ -707,6 +768,7 @@ pub async fn close_window(
     }
 }
 
+#[derive(PartialEq)]
 pub enum RewindWindowId {
     Main,
     Home,
@@ -772,7 +834,7 @@ impl RewindWindowId {
         Some(match self {
             RewindWindowId::Main => (800.0, 600.0),
             RewindWindowId::Home => (800.0, 600.0),
-            RewindWindowId::Search => (800.0, 600.0),
+            RewindWindowId::Search => (400.0, 56.0),
             RewindWindowId::Onboarding => (450.0, 500.0),
             RewindWindowId::Chat => (600.0, 750.0),
             RewindWindowId::PermissionRecovery => (500.0, 580.0),
@@ -1095,7 +1157,27 @@ impl ShowRewindWindow {
                         .eval(&format!("window.location.replace(`/search/{}`);", query))
                         .ok();
                 }
-                window.show().ok();
+                // Bring Search panel to front above Main (level 1002)
+                #[cfg(target_os = "macos")]
+                {
+                    let window_clone = window.clone();
+                    run_on_main_thread_safe(app, move || {
+                        use objc::{msg_send, sel, sel_impl};
+                        if let Ok(panel) = window_clone.to_panel() {
+                            panel.set_level(1002);
+                            panel.order_front_regardless();
+                            unsafe {
+                                let _: () = msg_send![&*panel, makeKeyWindow];
+                            }
+                        } else {
+                            let _ = window_clone.show();
+                        }
+                    });
+                }
+                #[cfg(not(target_os = "macos"))]
+                {
+                    window.show().ok();
+                }
                 return Ok(window);
             }
 
@@ -1382,21 +1464,24 @@ impl ShowRewindWindow {
                                         if cancel.load(std::sync::atomic::Ordering::SeqCst) {
                                             return;
                                         }
-                                        // Use conditional restore: if focus moved to another
-                                        // oryn window (Settings, Chat), just clear the
-                                        // saved app. Only activate the previous external app
-                                        // if our app is no longer active.
-                                        #[cfg(target_os = "macos")]
-                                        restore_frontmost_app_if_external_with_app(Some(&app));
-                                        // order_out removes the invisible panel from
-                                        // the screen so it can't receive stray clicks.
+                                        // Dispatch all AppKit work to main thread — this
+                                        // closure runs on a spawned background thread.
                                         #[cfg(target_os = "macos")]
                                         {
                                             let app2 = app.clone();
                                             let _ = app.run_on_main_thread(move || {
-                                                if let Ok(panel) = app2.get_webview_panel("main-window") {
-                                                    panel.order_out(None);
-                                                }
+                                                with_autorelease_pool(|| {
+                                                    // Conditional restore: if focus moved to another
+                                                    // oryn window (Settings, Chat), just clear.
+                                                    // Only activate previous external app if our app
+                                                    // is no longer active.
+                                                    restore_frontmost_app_if_external_with_app(Some(&app2));
+                                                    // order_out removes the invisible panel from
+                                                    // the screen so it can't receive stray clicks.
+                                                    if let Ok(panel) = app2.get_webview_panel("main-window") {
+                                                        panel.order_out(None);
+                                                    }
+                                                });
                                             });
                                         }
                                         // Unregister window shortcuts on focus loss (#2219)
@@ -1575,6 +1660,7 @@ impl ShowRewindWindow {
                         .focused(true)
                         .transparent(true)
                         .visible(false)
+                        .skip_taskbar(true)
                         .drag_and_drop(false)
                         .min_inner_size(clamped_min.0, clamped_min.1)
                         .inner_size(logical_size.width, logical_size.height)
@@ -1722,14 +1808,8 @@ impl ShowRewindWindow {
                                         return;
                                     }
                                     info!("Main window hiding after debounce");
-                                    // Use conditional restore: if focus moved to another
-                                    // oryn window (Settings, Chat), just clear the
-                                    // saved app. Only activate the previous external app
-                                    // if our app is no longer active.
-                                    #[cfg(target_os = "macos")]
-                                    restore_frontmost_app_if_external_with_app(Some(&app));
-                                    // order_out removes the invisible panel so it
-                                    // can't receive stray clicks at alpha=0.
+                                    // Dispatch all AppKit work to main thread — this
+                                    // closure runs on a spawned background thread.
                                     #[cfg(target_os = "macos")]
                                     {
                                         let app2 = app.clone();
@@ -1738,9 +1818,17 @@ impl ShowRewindWindow {
                                             main_label_for_mode(&mode).to_string()
                                         };
                                         let _ = app.run_on_main_thread(move || {
-                                            if let Ok(panel) = app2.get_webview_panel(&lbl) {
-                                                panel.order_out(None);
-                                            }
+                                            with_autorelease_pool(|| {
+                                                // Conditional restore: if focus moved to another
+                                                // oryn window, just clear. Only activate
+                                                // previous external app if ours is inactive.
+                                                restore_frontmost_app_if_external_with_app(Some(&app2));
+                                                // order_out removes the invisible panel so it
+                                                // can't receive stray clicks at alpha=0.
+                                                if let Ok(panel) = app2.get_webview_panel(&lbl) {
+                                                    panel.order_out(None);
+                                                }
+                                            });
                                         });
                                     }
                                     // Unregister window-specific shortcuts (arrows, Escape)
@@ -1832,15 +1920,100 @@ impl ShowRewindWindow {
                 let mut url = "/search".to_string();
                 info!("query: {:?}", query);
                 if let Some(q) = query {
-                    // Simple URL encoding for the query parameter
-                    // let encoded_query = q.replace(' ', "%20").replace('#', "%23").replace('&', "%26");
                     url.push_str(&format!("{}", q));
                 }
 
-                let builder = self.window_builder(app, url.clone()).focused(true);
-                #[cfg(target_os = "macos")]
-                let builder = builder.hidden_title(true);
+                // Raycast-style floating search bar — compact, centered, no chrome
+                // Start thin (just the input row), JS will resize as results appear
+                let bar_w = 680.0_f64;
+                let bar_h = 80.0; // input row + footer
+                let (x, y) = if let Ok(Some(monitor)) = app.primary_monitor() {
+                    let logical: LogicalSize<f64> = monitor.size().to_logical(monitor.scale_factor());
+                    let pos = monitor.position();
+                    let scale = monitor.scale_factor();
+                    let origin_x = pos.x as f64 / scale;
+                    let origin_y = pos.y as f64 / scale;
+                    (
+                        origin_x + (logical.width - bar_w.min(logical.width - 40.0)) / 2.0,
+                        origin_y + logical.height * 0.22, // ~22% from top
+                    )
+                } else {
+                    (200.0, 140.0)
+                };
+                let bar_w = if let Ok(Some(monitor)) = app.primary_monitor() {
+                    let logical: LogicalSize<f64> = monitor.size().to_logical(monitor.scale_factor());
+                    bar_w.min(logical.width - 40.0)
+                } else {
+                    bar_w
+                };
+
+                let builder = WebviewWindow::builder(
+                    app,
+                    self.id().label(),
+                    WebviewUrl::App(url.into()),
+                )
+                .title("")
+                .visible(false) // show after panel conversion
+                .accept_first_mouse(true)
+                .shadow(true)
+                .decorations(false)
+                .transparent(true)
+                .always_on_top(true)
+                .inner_size(bar_w, bar_h)
+                .min_inner_size(400.0, 56.0)
+                .position(x, y)
+                .focused(true)
+                .resizable(true);
+
                 let window = builder.build()?;
+
+                // Convert to NSPanel at level 1002 so it floats above Main (1001)
+                #[cfg(target_os = "macos")]
+                {
+                    if let Ok(_panel) = window.to_panel() {
+                        info!("search window converted to panel");
+                    }
+                    let window_clone = window.clone();
+                    run_on_main_thread_safe(app, move || {
+                        use tauri_nspanel::cocoa::appkit::NSWindowCollectionBehavior;
+                        use objc::{msg_send, sel, sel_impl};
+
+                        if let Ok(panel) = window_clone.to_panel() {
+                            // Level 1002 — above Main timeline (1001)
+                            panel.set_level(1002);
+
+                            // NSNonactivatingPanelMask (128) — critical for appearing
+                            // over fullscreen apps without triggering Space switch
+                            unsafe {
+                                let current: i32 = msg_send![&*panel, styleMask];
+                                panel.set_style_mask(current | 128);
+                            }
+
+                            panel.set_hides_on_deactivate(false);
+
+                            // Full-screen + move-to-active-space behaviors
+                            panel.set_collection_behaviour(
+                                NSWindowCollectionBehavior::NSWindowCollectionBehaviorCanJoinAllSpaces
+                                | NSWindowCollectionBehavior::NSWindowCollectionBehaviorFullScreenAuxiliary,
+                            );
+
+                            panel.order_front_regardless();
+
+                            // Make the panel key so the search input receives keyboard focus
+                            unsafe {
+                                let _: () = msg_send![&*panel, makeKeyWindow];
+                            }
+                        } else {
+                            info!("search panel conversion failed, showing as regular window");
+                            let _ = window_clone.show();
+                        }
+                    });
+                }
+
+                #[cfg(not(target_os = "macos"))]
+                {
+                    let _ = window.show();
+                }
 
                 window
             }
@@ -2033,12 +2206,12 @@ impl ShowRewindWindow {
                 MAIN_PANEL_SHOWN.store(false, std::sync::atomic::Ordering::SeqCst);
                 let app_clone = app.clone();
                 run_on_main_thread_safe(app, move || {
-                    use objc::{msg_send, sel, sel_impl};
                     for label in &["main", "main-window"] {
                         if let Ok(panel) = app_clone.get_webview_panel(label) {
                             if panel.is_visible() {
                                 // Alpha=0 first for instant visual hide
                                 unsafe {
+                                    use objc::{msg_send, sel, sel_impl};
                                     let _: () = msg_send![&*panel, setAlphaValue: 0.0f64];
                                 }
                                 panel.order_out(None);
@@ -2064,11 +2237,11 @@ impl ShowRewindWindow {
             }
             #[cfg(target_os = "windows")]
             {
-                // Minimize instead of hide so the app stays in the Windows taskbar.
-                // hide() removes the window from the taskbar entirely.
+                // Hide overlay windows — the Home window is the persistent taskbar
+                // presence, so the overlay doesn't need to stay visible there.
                 for label in &["main", "main-window"] {
                     if let Some(window) = app.get_webview_window(label) {
-                        window.minimize().ok();
+                        window.hide().ok();
                     }
                 }
             }
