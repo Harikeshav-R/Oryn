@@ -1309,7 +1309,10 @@ impl PipeManager {
             if cb_error_type.as_deref() == Some("context_overflow") {
                 let pipe_dir = pipes_dir_for_log.join(&pipe_name);
                 if let Err(e) = delete_pi_sessions(&pipe_dir) {
-                    warn!("failed to clear Pi session after context overflow for '{}': {}", pipe_name, e);
+                    warn!(
+                        "failed to clear Pi session after context overflow for '{}': {}",
+                        pipe_name, e
+                    );
                 } else {
                     info!("cleared Pi session for '{}' after context overflow — next run starts fresh", pipe_name);
                 }
@@ -1347,6 +1350,12 @@ impl PipeManager {
 
     /// Run a pipe once with an explicit trigger type.
     async fn run_pipe_with_trigger(&self, name: &str, trigger: &str) -> Result<PipeRunLog> {
+        self.run_pipe_with_trigger_inner(name, trigger, 0).await
+    }
+
+    /// Inner implementation with retry depth tracking for preset fallback.
+    fn run_pipe_with_trigger_inner<'a>(&'a self, name: &'a str, trigger: &'a str, retry_depth: usize) -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<PipeRunLog>> + Send + 'a>> {
+        Box::pin(async move {
         let (config, body, _raw) = {
             let pipes = self.pipes.lock().await;
             pipes
@@ -1383,58 +1392,64 @@ impl PipeManager {
         let pipe_dir = self.pipes_dir.join(name);
 
         // Resolve preset → model/provider overrides (with fallback support)
-        let (run_model, run_provider, run_provider_url, run_api_key, preset_prompt, active_preset_id) =
-            if !config.preset.is_empty() {
-                // Pick the best available preset using circuit breaker
-                let (preset_id, _idx) = self
-                    .fallback_registry
-                    .pick_preset(&config.preset)
-                    .ok_or_else(|| anyhow!("pipe '{}': no presets configured", name))?;
+        let (
+            run_model,
+            run_provider,
+            run_provider_url,
+            run_api_key,
+            preset_prompt,
+            active_preset_id,
+        ) = if !config.preset.is_empty() {
+            // Pick the best available preset using circuit breaker
+            let (preset_id, _idx) = self
+                .fallback_registry
+                .pick_preset(&config.preset)
+                .ok_or_else(|| anyhow!("pipe '{}': no presets configured", name))?;
 
-                match resolve_preset(&self.pipes_dir, preset_id) {
-                    Some(resolved) => {
-                        info!(
-                            "pipe '{}': using preset '{}' → model={}, provider={:?}{}",
-                            name,
-                            preset_id,
-                            resolved.model,
-                            resolved.provider,
-                            if _idx > 0 {
-                                format!(" (fallback #{})", _idx)
-                            } else {
-                                String::new()
-                            }
-                        );
-                        (
-                            resolved.model,
-                            resolved.provider,
-                            resolved.url,
-                            resolved.api_key,
-                            resolved.prompt,
-                            Some(preset_id.to_string()),
-                        )
-                    }
-                    None => {
-                        return Err(anyhow!(
-                            "pipe '{}': preset '{}' not found in settings — \
+            match resolve_preset(&self.pipes_dir, preset_id) {
+                Some(resolved) => {
+                    info!(
+                        "pipe '{}': using preset '{}' → model={}, provider={:?}{}",
+                        name,
+                        preset_id,
+                        resolved.model,
+                        resolved.provider,
+                        if _idx > 0 {
+                            format!(" (fallback #{})", _idx)
+                        } else {
+                            String::new()
+                        }
+                    );
+                    (
+                        resolved.model,
+                        resolved.provider,
+                        resolved.url,
+                        resolved.api_key,
+                        resolved.prompt,
+                        Some(preset_id.to_string()),
+                    )
+                }
+                None => {
+                    return Err(anyhow!(
+                        "pipe '{}': preset '{}' not found in settings — \
                              create the preset in Settings → AI or remove the \
                              'preset: {}' line from the pipe config",
-                            name,
-                            preset_id,
-                            preset_id
-                        ));
-                    }
+                        name,
+                        preset_id,
+                        preset_id
+                    ));
                 }
-            } else {
-                (
-                    config.model.clone(),
-                    config.provider.clone(),
-                    None,
-                    None,
-                    None,
-                    None,
-                )
-            };
+            }
+        } else {
+            (
+                config.model.clone(),
+                config.provider.clone(),
+                None,
+                None,
+                None,
+                None,
+            )
+        };
 
         // Create DB execution row
         let exec_id = if let Some(ref store) = self.store {
@@ -1699,11 +1714,36 @@ impl PipeManager {
             cleanup_pipe_token(token, self.token_registry.as_ref());
         }
 
+        // Immediate fallback retry: if the pipe failed with a retryable error
+        // and there are fallback presets available, retry now instead of waiting
+        // for the next scheduled run.
+        if !log.success && config.preset.len() > 1 && retry_depth < config.preset.len() - 1 {
+            // Check if the circuit breaker picked a different preset for retry
+            if let Some((next_preset_id, _)) = self.fallback_registry.pick_preset(&config.preset) {
+                let should_retry = match &active_preset_id {
+                    Some(current_id) => next_preset_id != current_id.as_str(),
+                    None => false,
+                };
+                if should_retry {
+                    info!(
+                        "pipe '{}': primary preset failed, immediately retrying with fallback '{}'",
+                        name, next_preset_id
+                    );
+                    // Save log of the failed attempt
+                    self.append_log(name, &log).await;
+                    let _ = self.write_log_to_disk(name, &log);
+                    // Retry with next preset
+                    return self.run_pipe_with_trigger_inner(name, trigger, retry_depth + 1).await;
+                }
+            }
+        }
+
         // Save log (in-memory + disk)
         self.append_log(name, &log).await;
         let _ = self.write_log_to_disk(name, &log);
 
         Ok(log)
+        }) // end Box::pin(async move { ... })
     }
 
     /// Enable or disable a pipe (writes back to pipe.md front-matter).

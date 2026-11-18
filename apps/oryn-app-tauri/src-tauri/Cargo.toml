@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.2.161"
+version = "2.2.166"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -110,6 +110,7 @@ hostname = "0.4"
 oryn-core = { path = "../../../crates/oryn-core", features = ["cloud-sync"] }
 
 # Embedded oryn server
+oryn-config = { path = "../../../crates/oryn-config", features = ["specta"] }
 oryn-engine = { path = "../../../crates/oryn-engine", default-features = false }
 oryn-screen = { path = "../../../crates/oryn-screen" }
 oryn-a11y = { path = "../../../crates/oryn-a11y" }
