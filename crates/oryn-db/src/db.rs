@@ -330,6 +330,7 @@ impl DatabaseManager {
             ("accessibility_tree_json", "TEXT DEFAULT NULL"),
             ("content_hash", "INTEGER DEFAULT NULL"),
             ("simhash", "INTEGER DEFAULT NULL"),
+            ("elements_ref_frame_id", "INTEGER DEFAULT NULL"),
         ];
 
         for (col_name, col_type) in missing_columns {
@@ -506,6 +507,171 @@ impl DatabaseManager {
                 time_end: time_end.to_string(),
             })
             .await?;
+        Ok(())
+    }
+
+    /// Insert a synced frame via the write queue. Returns the frame ID (0 if skipped due to conflict).
+    pub async fn sync_insert_frame(
+        &self,
+        sync_id: &str,
+        machine_id: &str,
+        timestamp: &str,
+        offset_index: i64,
+        app_name: Option<&str>,
+        window_name: Option<&str>,
+        browser_url: Option<&str>,
+        device_name: &str,
+    ) -> Result<i64, sqlx::Error> {
+        use crate::write_queue::{WriteOp, WriteResult};
+        match self.write_queue.submit(WriteOp::SyncInsertFrame {
+            sync_id: sync_id.to_string(),
+            machine_id: machine_id.to_string(),
+            timestamp: timestamp.to_string(),
+            offset_index,
+            app_name: app_name.map(|s| s.to_string()),
+            window_name: window_name.map(|s| s.to_string()),
+            browser_url: browser_url.map(|s| s.to_string()),
+            device_name: device_name.to_string(),
+        }).await? {
+            WriteResult::Id(id) => Ok(id),
+            _ => Ok(0),
+        }
+    }
+
+    /// Insert a synced OCR record via the write queue.
+    pub async fn sync_insert_ocr(
+        &self,
+        frame_id: i64,
+        text: &str,
+        focused: bool,
+        app_name: &str,
+        window_name: Option<&str>,
+        sync_id: &str,
+    ) -> Result<(), sqlx::Error> {
+        use crate::write_queue::WriteOp;
+        self.write_queue.submit(WriteOp::SyncInsertOcr {
+            frame_id,
+            text: text.to_string(),
+            focused,
+            app_name: app_name.to_string(),
+            window_name: window_name.map(|s| s.to_string()),
+            sync_id: sync_id.to_string(),
+        }).await?;
+        Ok(())
+    }
+
+    /// Insert a synced transcription via the write queue. Returns the audio_chunk_id.
+    pub async fn sync_insert_transcription(
+        &self,
+        sync_id: &str,
+        machine_id: &str,
+        timestamp: &str,
+        transcription: &str,
+        device: &str,
+        is_input_device: bool,
+        speaker_id: Option<i64>,
+    ) -> Result<i64, sqlx::Error> {
+        use crate::write_queue::{WriteOp, WriteResult};
+        match self.write_queue.submit(WriteOp::SyncInsertTranscription {
+            sync_id: sync_id.to_string(),
+            machine_id: machine_id.to_string(),
+            timestamp: timestamp.to_string(),
+            transcription: transcription.to_string(),
+            device: device.to_string(),
+            is_input_device,
+            speaker_id,
+        }).await? {
+            WriteResult::Id(id) => Ok(id),
+            _ => Ok(0),
+        }
+    }
+
+    /// Insert a synced accessibility record via the write queue.
+    pub async fn sync_insert_accessibility(
+        &self,
+        sync_id: &str,
+        machine_id: &str,
+        timestamp: &str,
+        app_name: &str,
+        window_name: &str,
+        browser_url: Option<&str>,
+        text_content: &str,
+    ) -> Result<(), sqlx::Error> {
+        use crate::write_queue::WriteOp;
+        self.write_queue.submit(WriteOp::SyncInsertAccessibility {
+            sync_id: sync_id.to_string(),
+            machine_id: machine_id.to_string(),
+            timestamp: timestamp.to_string(),
+            app_name: app_name.to_string(),
+            window_name: window_name.to_string(),
+            browser_url: browser_url.map(|s| s.to_string()),
+            text_content: text_content.to_string(),
+        }).await?;
+        Ok(())
+    }
+
+    /// Insert a synced UI event via the write queue.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn sync_insert_ui_event(
+        &self,
+        sync_id: &str,
+        machine_id: &str,
+        timestamp: &str,
+        event_type: &str,
+        app_name: Option<&str>,
+        window_title: Option<&str>,
+        browser_url: Option<&str>,
+        text_content: Option<&str>,
+        x: Option<i32>,
+        y: Option<i32>,
+        key_code: Option<i32>,
+        modifiers: Option<i32>,
+        element_role: Option<&str>,
+        element_name: Option<&str>,
+        session_id: Option<&str>,
+        relative_ms: Option<i32>,
+        delta_x: Option<i32>,
+        delta_y: Option<i32>,
+        button: Option<i32>,
+        click_count: Option<i32>,
+        text_length: Option<i32>,
+        app_pid: Option<i32>,
+        element_value: Option<&str>,
+        element_description: Option<&str>,
+        element_automation_id: Option<&str>,
+        element_bounds: Option<&str>,
+        frame_id: Option<i64>,
+    ) -> Result<(), sqlx::Error> {
+        use crate::write_queue::WriteOp;
+        self.write_queue.submit(WriteOp::SyncInsertUiEvent {
+            sync_id: sync_id.to_string(),
+            machine_id: machine_id.to_string(),
+            timestamp: timestamp.to_string(),
+            event_type: event_type.to_string(),
+            app_name: app_name.map(|s| s.to_string()),
+            window_title: window_title.map(|s| s.to_string()),
+            browser_url: browser_url.map(|s| s.to_string()),
+            text_content: text_content.map(|s| s.to_string()),
+            x,
+            y,
+            key_code,
+            modifiers,
+            element_role: element_role.map(|s| s.to_string()),
+            element_name: element_name.map(|s| s.to_string()),
+            session_id: session_id.map(|s| s.to_string()),
+            relative_ms,
+            delta_x,
+            delta_y,
+            button,
+            click_count,
+            text_length,
+            app_pid,
+            element_value: element_value.map(|s| s.to_string()),
+            element_description: element_description.map(|s| s.to_string()),
+            element_automation_id: element_automation_id.map(|s| s.to_string()),
+            element_bounds: element_bounds.map(|s| s.to_string()),
+            frame_id,
+        }).await?;
         Ok(())
     }
 
@@ -1418,6 +1584,7 @@ impl DatabaseManager {
             content_hash,
             simhash,
             None,
+            None, // elements_ref_frame_id
         )
         .await
     }
@@ -1744,6 +1911,7 @@ impl DatabaseManager {
         content_hash: Option<i64>,
         simhash: Option<i64>,
         ocr_data: Option<(&str, &str, &str)>, // (text, text_json, ocr_engine)
+        elements_ref_frame_id: Option<i64>,
     ) -> Result<i64, sqlx::Error> {
         use crate::write_queue::{WriteOp, WriteResult};
 
@@ -1789,6 +1957,7 @@ impl DatabaseManager {
                 ocr_text_json: ocr_data.map(|(_, j, _)| j.to_string()),
                 ocr_engine: ocr_data.map(|(_, _, e)| e.to_string()),
                 full_text,
+                elements_ref_frame_id,
             })
             .await?;
 
@@ -4022,6 +4191,62 @@ impl DatabaseManager {
         .await?;
         let ocr_deleted = ocr_result.rows_affected();
 
+        // 4b. Migrate elements from anchor frames being deleted that are referenced
+        // by frames outside the delete range. For each such anchor, move its elements
+        // to the first referencing frame and update all references.
+        let anchor_ids: Vec<i64> = sqlx::query_scalar(
+            r#"SELECT DISTINCT f.id FROM frames f
+               WHERE f.timestamp BETWEEN ?1 AND ?2
+               AND EXISTS (
+                   SELECT 1 FROM frames ref
+                   WHERE ref.elements_ref_frame_id = f.id
+                   AND ref.timestamp NOT BETWEEN ?1 AND ?2
+               )"#,
+        )
+        .bind(&start_str)
+        .bind(&end_str)
+        .fetch_all(&mut **tx.conn())
+        .await?;
+
+        for anchor_id in &anchor_ids {
+            // Find the first referencing frame outside the delete range
+            let new_anchor_id: Option<i64> = sqlx::query_scalar(
+                r#"SELECT MIN(id) FROM frames
+                   WHERE elements_ref_frame_id = ?1
+                   AND timestamp NOT BETWEEN ?2 AND ?3"#,
+            )
+            .bind(anchor_id)
+            .bind(&start_str)
+            .bind(&end_str)
+            .fetch_optional(&mut **tx.conn())
+            .await?
+            .flatten();
+
+            if let Some(new_id) = new_anchor_id {
+                // Move elements to the new anchor frame
+                sqlx::query("UPDATE elements SET frame_id = ?1 WHERE frame_id = ?2")
+                    .bind(new_id)
+                    .bind(anchor_id)
+                    .execute(&mut **tx.conn())
+                    .await?;
+                // Update all references to point to new anchor
+                sqlx::query(
+                    "UPDATE frames SET elements_ref_frame_id = ?1 WHERE elements_ref_frame_id = ?2",
+                )
+                .bind(new_id)
+                .bind(anchor_id)
+                .execute(&mut **tx.conn())
+                .await?;
+                // Clear ref on the new anchor (it now owns the elements)
+                sqlx::query(
+                    "UPDATE frames SET elements_ref_frame_id = NULL WHERE id = ?1",
+                )
+                .bind(new_id)
+                .execute(&mut **tx.conn())
+                .await?;
+            }
+        }
+
         // 5. Delete frames — triggers frames_fts delete; vision_tags CASCADE'd automatically
         let frames_result = sqlx::query("DELETE FROM frames WHERE timestamp BETWEEN ?1 AND ?2")
             .bind(&start_str)
@@ -4846,18 +5071,30 @@ LIMIT ? OFFSET ?
 
     /// Get all elements for a single frame, ordered by sort_order.
     /// Returns the full tree; clients reconstruct hierarchy from `parent_id`/`depth`.
+    ///
+    /// If the frame has `elements_ref_frame_id` set (element dedup), this follows
+    /// the reference and returns elements from the anchor frame instead.
     pub async fn get_frame_elements(
         &self,
         frame_id: i64,
         source: Option<&ElementSource>,
     ) -> Result<Vec<Element>, sqlx::Error> {
+        // Check if this frame references another frame's elements
+        let effective_frame_id: i64 = sqlx::query_scalar(
+            "SELECT COALESCE(elements_ref_frame_id, id) FROM frames WHERE id = ?1",
+        )
+        .bind(frame_id)
+        .fetch_optional(&self.pool)
+        .await?
+        .unwrap_or(frame_id);
+
         let sql = if source.is_some() {
             "SELECT id, frame_id, source, role, text, parent_id, depth, left_bound, top_bound, width_bound, height_bound, confidence, sort_order FROM elements WHERE frame_id = ?1 AND source = ?2 ORDER BY sort_order"
         } else {
             "SELECT id, frame_id, source, role, text, parent_id, depth, left_bound, top_bound, width_bound, height_bound, confidence, sort_order FROM elements WHERE frame_id = ?1 ORDER BY sort_order"
         };
 
-        let mut query = sqlx::query_as::<_, ElementRow>(sql).bind(frame_id);
+        let mut query = sqlx::query_as::<_, ElementRow>(sql).bind(effective_frame_id);
         if let Some(src) = source {
             query = query.bind(src.to_string());
         }
