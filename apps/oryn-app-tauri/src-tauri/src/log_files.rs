@@ -90,7 +90,7 @@ pub async fn get_log_files(app: AppHandle) -> Result<Vec<LogFile>, String> {
 }
 
 pub fn get_data_dir(app: &AppHandle) -> anyhow::Result<PathBuf> {
-    let default_path = app.path().home_dir().unwrap().join(".oryn");
+    let default_path = oryn_core::paths::default_oryn_data_dir();
 
     let data_dir = match get_store(app, None) {
         Ok(store) => {
@@ -117,7 +117,6 @@ pub fn get_data_dir(app: &AppHandle) -> anyhow::Result<PathBuf> {
     }
 }
 
-pub fn get_oryn_data_dir(app: &AppHandle) -> anyhow::Result<PathBuf> {
-    let default_path = app.path().home_dir().unwrap().join(".oryn");
-    Ok(default_path)
+pub fn get_oryn_data_dir(_app: &AppHandle) -> anyhow::Result<PathBuf> {
+    Ok(oryn_core::paths::default_oryn_data_dir())
 }

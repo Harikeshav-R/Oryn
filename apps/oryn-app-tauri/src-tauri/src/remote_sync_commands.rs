@@ -6,9 +6,7 @@ use oryn_connect::remote_sync::{self, DiscoveredHost, SyncConfig, SyncResult};
 use std::path::PathBuf;
 
 fn default_oryn_dir() -> PathBuf {
-    dirs::home_dir()
-        .unwrap_or_else(|| PathBuf::from("."))
-        .join(".oryn")
+    oryn_core::paths::default_oryn_data_dir()
 }
 
 #[tauri::command]

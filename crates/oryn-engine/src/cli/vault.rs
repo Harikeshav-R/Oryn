@@ -9,9 +9,7 @@ use oryn_vault::{VaultManager, VaultState};
 use serde_json::json;
 
 fn oryn_dir() -> anyhow::Result<std::path::PathBuf> {
-    Ok(dirs::home_dir()
-        .ok_or_else(|| anyhow::anyhow!("no home dir"))?
-        .join(".oryn"))
+    Ok(oryn_core::paths::default_oryn_data_dir())
 }
 
 pub async fn handle_vault_command(command: &VaultCommand) -> anyhow::Result<()> {

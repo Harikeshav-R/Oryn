@@ -1008,9 +1008,9 @@ pub fn find_bun_executable() -> Option<String> {
     paths.into_iter().find(|p| std::path::Path::new(p).exists())
 }
 
-/// Returns the oryn-managed pi install directory (`~/.oryn/pi-agent/`).
+/// Returns the oryn-managed pi install directory (`~/.oryn/pi-agent/` or ORYN_DATA_DIR/pi-agent).
 fn pi_local_install_dir() -> Option<PathBuf> {
-    dirs::home_dir().map(|h| h.join(".oryn").join("pi-agent"))
+    Some(crate::paths::default_oryn_data_dir().join("pi-agent"))
 }
 
 /// Check whether the locally-installed Pi version matches `PI_PACKAGE`.

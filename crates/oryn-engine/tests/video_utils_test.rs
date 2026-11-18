@@ -1,5 +1,5 @@
 use anyhow::Result;
-use dirs::{self, home_dir};
+use oryn_core::paths;
 use oryn_core::Language;
 use oryn_engine::video_utils::extract_frames_from_video;
 use oryn_screen::capture_screenshot_by_window::CapturedWindow;
@@ -18,10 +18,7 @@ async fn setup_test_env() -> Result<()> {
 }
 
 async fn create_test_video() -> Result<PathBuf> {
-    let oryn_dir = dirs::home_dir()
-        .expect("couldn't find home dir")
-        .join(".oryn")
-        .join("data");
+    let oryn_dir = paths::default_oryn_data_dir().join("data");
 
     info!("looking for monitor video in {}", oryn_dir.display());
 

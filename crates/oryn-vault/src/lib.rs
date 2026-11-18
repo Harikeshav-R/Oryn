@@ -10,10 +10,9 @@
 //! # Usage
 //! ```no_run
 //! use oryn_vault::VaultManager;
-//! use std::path::PathBuf;
 //!
 //! # async fn example() -> anyhow::Result<()> {
-//! let vault = VaultManager::new(PathBuf::from("~/.oryn"));
+//! let vault = VaultManager::new(oryn_core::paths::default_oryn_data_dir());
 //! vault.setup("my-password").await?;
 //! vault.lock().await?;
 //! vault.unlock("my-password").await?;

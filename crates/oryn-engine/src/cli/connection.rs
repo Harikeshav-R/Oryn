@@ -8,9 +8,7 @@ use serde_json::{json, Map, Value};
 
 /// Handle connection subcommands (standalone — does NOT require a running server).
 pub async fn handle_connection_command(command: &ConnectionCommand) -> anyhow::Result<()> {
-    let oryn_dir = dirs::home_dir()
-        .ok_or_else(|| anyhow::anyhow!("could not find home directory"))?
-        .join(".oryn");
+    let oryn_dir = oryn_core::paths::default_oryn_data_dir();
 
     let cm = ConnectionManager::new(oryn_dir.clone());
 

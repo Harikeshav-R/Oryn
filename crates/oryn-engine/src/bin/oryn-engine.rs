@@ -5,7 +5,6 @@
 use clap::Parser;
 #[allow(unused_imports)]
 use colored::Colorize;
-use dirs::home_dir;
 use futures::pin_mut;
 use port_check::is_local_ipv4_port_free;
 use oryn_audio::{
@@ -14,6 +13,7 @@ use oryn_audio::{
 };
 use oryn_core::agents::AgentExecutor;
 use oryn_core::find_ffmpeg_path;
+use oryn_core::paths;
 use oryn_db::DatabaseManager;
 use oryn_engine::{
     analytics,
@@ -120,9 +120,7 @@ const DISPLAY: &str = r"
 ";
 
 fn get_base_dir(custom_path: &Option<String>) -> anyhow::Result<PathBuf> {
-    let default_path = home_dir()
-        .ok_or_else(|| anyhow::anyhow!("failed to get home directory"))?
-        .join(".oryn");
+    let default_path = paths::default_oryn_data_dir();
 
     let base_dir = custom_path
         .as_ref()
