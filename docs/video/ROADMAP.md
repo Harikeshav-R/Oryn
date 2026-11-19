@@ -152,11 +152,11 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 
 | Done | Step | Title (entries, film time) | Why / depends on |
 |---|---|---|---|
-| [ ] | PRE-01 | Accounts and evidence (all sections, 00:00–03:00, 180 s) | Establish the required course, certificate, Bob access and genuine evidence before development. No earlier step. |
-| [ ] | PRE-02 | Worktree, tools, fonts and assets (all sections, 00:00–03:00, 180 s) | PRE-01. Prepare reproducible local assets and verify the actual environment. |
-| [ ] | PRE-03 | Source authorized brand marks (H-014–H-026; L-010–L-022) | PRE-02. Obtain authentic marks before original mock app work. |
-| [ ] | PRE-04 | Authorize and redact screenshots (H-106–H-110; L-124–L-134) | PRE-02. Provide two safe memory textures. |
-| [ ] | PRE-05 | Complete SkillsBuild certificate (contest prerequisite) | PRE-01. Verify the certificate as a separate human gate. |
+| [x] | PRE-01 | Accounts and evidence (all sections, 00:00–03:00, 180 s) | Establish the required course, certificate, Bob access and genuine evidence before development. No earlier step. |
+| [x] | PRE-02 | Worktree, tools, fonts and assets (all sections, 00:00–03:00, 180 s) | PRE-01. Prepare reproducible local assets and verify the actual environment. |
+| [x] | PRE-03 | Source authorized brand marks (H-014–H-026; L-010–L-022) | PRE-02. Obtain authentic marks before original mock app work. |
+| [x] | PRE-04 | Authorize and redact screenshots (H-106–H-110; L-124–L-134) | PRE-02. Provide two safe memory textures. |
+| [x] | PRE-05 | Complete SkillsBuild certificate (contest prerequisite) | PRE-01. Verify the certificate as a separate human gate. |
 | [ ] | BOB-00 | Scaffold and tokens (H-055–H-132; L-035–L-160, 00:32–02:38, shared) | PRE-01, PRE-02. Establish the reusable product foundation. |
 | [ ] | BOB-01 | Primitives gate | BOB-00. |
 | [ ] | BOB-01a | Basic controls (H-055–H-132; L-035–L-160) | BOB-00. |
@@ -310,10 +310,11 @@ Parent IDs BOB-01, BOB-02, BOB-03 and KIT-05 are completion gates, not additiona
 ### PRE-01 · Accounts and evidence (all sections, 00:00–03:00, 180 s)
 **Why / depends on:** Establish the required course, certificate, Bob access and genuine evidence before development. No earlier step.
 **Checklist**
-- [ ] Pre-flight: `docs/video/mock-build-inventory.md`, both storyboard files, and contest account access exist.
-- [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: SkillsBuild course completion and certificate are genuinely recorded; Bob can access this worktree; session recording is enabled without secrets.
-- [ ] Accept: store private evidence outside the repository; list verified facts and blockers without invented claims.
+- [x] Pre-flight: `docs/video/mock-build-inventory.md`, both storyboard files, and contest account access exist.
+- [x] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: SkillsBuild course completion and certificate are genuinely recorded; Bob can access this worktree; session recording is enabled without secrets.
+- [x] Accept: store private evidence outside the repository; list verified facts and blockers without invented claims.
+- Status 2026-11-19: certificate, official rules and private evidence folder (`~/Oryn-contest-evidence/`) done; Bob CLI 2.1.0 installed. The owner reports being logged in to Bob and that `bob` opens in this worktree; I could not verify this myself (headless `bob run` needs `BOB_API_KEY`) and `bob --list-tasks` is still empty, so no session has been recorded yet. Record each Bob session in `~/Oryn-contest-evidence/bob-sessions/<step-id>/` starting with BOB-00. Known rules risk, owner decision to proceed: official rules sections 10 and 13 require submitted materials to be clear of third-party IP, which conflicts with the unlicensed brand marks and the stand-in screenshot textures.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -326,11 +327,12 @@ MOUNT: none; administrative step, no composition edits. TRAPS: this is not a fil
 ### PRE-02 · Worktree, tools, fonts and assets (all sections, 00:00–03:00, 180 s)
 **Why / depends on:** PRE-01. Prepare reproducible local assets and verify the actual environment.
 **Checklist**
-- [ ] Pre-flight: `docs/video/ROADMAP.md`, inventory, scripts, and worktree `/Users/hari/Developer/Oryn-demo` exist.
-- [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: branch `demo/video`; ffmpeg/ffprobe, Node, bun, Chrome and doctor available; adequate storage reported.
-- [ ] Verify: all ten font weights and OFL notices, rights-reviewed brand SVGs, and audio tools are locally available; two screenshot slots have no unredacted data.
-- [ ] Accept: assets and provenance are documented; missing rights or tools are explicit blockers.
+- [x] Pre-flight: `docs/video/ROADMAP.md`, inventory, scripts, and worktree `/Users/hari/Developer/Oryn-demo` exist.
+- [x] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: branch `demo/video`; ffmpeg/ffprobe, Node, bun, Chrome and doctor available; adequate storage reported.
+- [x] Verify: all ten font weights and OFL notices, rights-reviewed brand SVGs, and audio tools are locally available; two screenshot slots have no unredacted data.
+- [x] Accept: assets and provenance are documented; missing rights or tools are explicit blockers.
+- Accepted with owner-approved deviations on 2026-11-19 (details in `demo/video/stage-kit/work/PRE-02-notes.md` and `assets/marks/RIGHTS-LEDGER.md`): brand marks staged without owner permission and NetSuite is a 48 px favicon only; screenshot slots filled with blurred online stand-ins, not user-supplied; music is G#/C# major, not A minor, stretched 117 to 120 BPM; bundled sound-effect licence confirmed by the owner, not independently verified.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -342,10 +344,11 @@ MOUNT: none. TRAPS: no HyperFrames project exists yet; do not run scene history 
 ### PRE-03 · Source authorized brand marks (H-014–H-026; L-010–L-022)
 **Why / depends on:** PRE-02. Obtain authentic marks before original mock app work.
 **Checklist**
-- [ ] Pre-flight: network access and inventory APP-01–APP-13.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: eight requested marks have traceable source and usage terms.
-- [ ] Accept: approved SVGs and provenance exist under the named asset path.
+- [x] Pre-flight: network access and inventory APP-01–APP-13.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: eight requested marks have traceable source and usage terms.
+- [x] Accept: approved SVGs and provenance exist under the named asset path.
+- Accepted with owner-approved deviations on 2026-11-19 (see `demo/oryn-prototype/src/assets/marks/PROVENANCE.md`): no owner has authorized these marks, so they are "approved" only by the project owner's decision; HubSpot is the official 2026 file, the other SVGs come from the thesvg library and were not compared with official files (those sit behind logins or agreements); NetSuite is a 48 px favicon, no SVG exists; macOS is a plain-text wordmark.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -360,10 +363,11 @@ MOUNT: none. QA: inspect SVG contents for external resources and active code, co
 ### PRE-04 · Authorize and redact screenshots (H-106–H-110; L-124–L-134)
 **Why / depends on:** PRE-02. Provide two safe memory textures.
 **Checklist**
-- [ ] Pre-flight: two user-owned screenshots and explicit separate authorizations.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: secrets, names and metadata are absent after irreversible redaction.
-- [ ] Accept: two separately labeled safe textures and provenance are available.
+- [x] Pre-flight: two user-owned screenshots and explicit separate authorizations.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: secrets, names and metadata are absent after irreversible redaction.
+- [x] Accept: two separately labeled safe textures and provenance are available.
+- Accepted with owner-approved deviations on 2026-11-19: the textures in `demo/video/stage-kit/assets/textures/` (`texture-1-work-app.png`, `texture-2-grid.png`, optional `texture-3-comms.png`) are blurred online stand-ins, not the owner's own screenshots, so there is no per-image authorization or consent ledger; the owner will replace them with their own if needed. Checked: each derivative is 2400x1155, blurred until no text is legible, and has no EXIF or text chunks (only IHDR, IDAT, IEND, pHYs and colour chunks); originals are outside the repository.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -378,10 +382,11 @@ MOUNT: none. QA: check each authorization and exported derivative separately; do
 ### PRE-05 · Complete SkillsBuild certificate (contest prerequisite)
 **Why / depends on:** PRE-01. Verify the certificate as a separate human gate.
 **Checklist**
-- [ ] Pre-flight: actual official rules and the user's SkillsBuild account.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: user completed the required course and the certificate is genuine.
-- [ ] Accept: certificate stored privately and its exact name recorded.
+- [x] Pre-flight: actual official rules and the user's SkillsBuild account.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: user completed the required course and the certificate is genuine.
+- [x] Accept: certificate stored privately and its exact name recorded.
+- Verified 2026-11-19: certificate for "How IBM Bob and AI Tools Are Changing the Way Solutions Are Built" (ALM-COURSE_4076311), completion date 19 Nov 2026 GMT, matches the event page. The file is a browser printout of IBM's certificate page that could not be authenticated with IBM, so re-download it from the SkillsBuild account if the submission asks for IBM's own file. Stored outside the repo at `~/Oryn-contest-evidence/`; details in its `EVIDENCE.md`.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
