@@ -155,65 +155,46 @@ pub async fn archive_init(
     // Use persistent machine ID
     let machine_id = oryn_core::sync::get_or_create_machine_id();
 
-    // Reuse the sync manager if sync is already initialized (same encryption keys).
-    // If sync is not initialized, derive a deterministic password from the token.
-    // This works for archive-only users but will fail if sync was set up on another
-    // device with a different (random) password — in that case the user must enable
-    // sync first so archive can reuse its manager.
+    // Archive uses its OWN encryption keys, completely independent of cloud sync.
+    // Keys are derived deterministically from the user's token so they're
+    // consistent across restarts without needing server-side key storage.
     let manager = {
-        let sync_guard = state.sync_state.read().await;
-        if let Some(ref sync_rt) = *sync_guard {
-            info!("archive: reusing sync manager (already initialized)");
-            sync_rt.manager.clone()
-        } else {
-            drop(sync_guard);
+        let device_name = hostname::get()
+            .map(|h| h.to_string_lossy().to_string())
+            .unwrap_or_else(|_| "Unknown".to_string());
+        let device_os = std::env::consts::OS.to_string();
 
-            let device_name = hostname::get()
-                .map(|h| h.to_string_lossy().to_string())
-                .unwrap_or_else(|_| "Unknown".to_string());
-            let device_os = std::env::consts::OS.to_string();
+        let config = SyncClientConfig::new(
+            request.token.clone(),
+            machine_id.clone(),
+            device_name,
+            device_os,
+        );
 
-            let config = SyncClientConfig::new(
-                request.token.clone(),
-                machine_id.clone(),
-                device_name,
-                device_os,
-            );
+        let mgr = SyncManager::new(config).map_err(|e| {
+            error!("archive: failed to create sync manager: {}", e);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({"error": format!("failed to create sync manager: {}", e)})),
+            )
+        })?;
 
-            let mgr = SyncManager::new(config).map_err(|e| {
-                error!("archive: failed to create sync manager: {}", e);
-                (
-                    StatusCode::INTERNAL_SERVER_ERROR,
-                    Json(json!({"error": format!("failed to create sync manager: {}", e)})),
-                )
-            })?;
+        // Derive encryption keys locally from the token — no server call,
+        // no dependency on sync's key storage.
+        let password = format!(
+            "oryn-archive-{:x}",
+            md5::compute(request.token.as_bytes())
+        );
 
-            // Derive encryption password from the token (deterministic across devices)
-            let password = format!(
-                "oryn-archive-{:x}",
-                md5::compute(request.token.as_bytes())
-            );
+        mgr.initialize_local(&password).await.map_err(|e| {
+            error!("archive: failed to derive encryption keys: {}", e);
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                Json(json!({"error": format!("failed to initialize encryption: {}", e)})),
+            )
+        })?;
 
-            match mgr.initialize(&password).await {
-                Ok(_) => Arc::new(mgr),
-                Err(e) => {
-                    let err_str = e.to_string();
-                    if err_str.contains("decryption failed") || err_str.contains("authentication error") {
-                        // Keys exist on server but were created with a different password
-                        // (likely from cloud sync setup). User needs to enable sync first.
-                        warn!("archive: encryption keys exist but password doesn't match (likely set up via cloud sync on another device)");
-                        return Err((
-                            StatusCode::PRECONDITION_FAILED,
-                            Json(json!({"error": "encryption keys were set up on another device via cloud sync. please enable cloud sync first in Settings → Sync, then try archive again."})),
-                        ));
-                    }
-                    return Err((
-                        StatusCode::INTERNAL_SERVER_ERROR,
-                        Json(json!({"error": format!("failed to initialize encryption: {}", e)})),
-                    ));
-                }
-            }
-        }
+        Arc::new(mgr)
     };
 
     let archive_config = ArchiveConfig {
@@ -952,7 +933,10 @@ async fn do_cleanup(db: &Arc<DatabaseManager>, cutoff: DateTime<Utc>) -> anyhow:
     while batch_start < cutoff {
         let batch_end = (batch_start + batch_size).min(cutoff);
 
-        match db.delete_time_range_batch(batch_start, batch_end, false).await {
+        match db
+            .delete_time_range_batch(batch_start, batch_end, false)
+            .await
+        {
             Ok(result) => {
                 let batch_total = result.frames_deleted
                     + result.ocr_deleted
@@ -987,7 +971,10 @@ async fn do_cleanup(db: &Arc<DatabaseManager>, cutoff: DateTime<Utc>) -> anyhow:
                 }
             }
             Err(e) => {
-                warn!("archive: batch delete failed for range {} to {}: {}", batch_start, batch_end, e);
+                warn!(
+                    "archive: batch delete failed for range {} to {}: {}",
+                    batch_start, batch_end, e
+                );
             }
         }
 

@@ -309,6 +309,8 @@ let DEFAULT_SETTINGS: Settings = {
 			filterMusic: false,
 			ignoreIncognitoWindows: true,
 			pauseOnDrmContent: false,
+			localRetentionEnabled: true,
+			localRetentionDays: 14,
 		};
 
 export function createDefaultSettingsObject(): Settings {
@@ -463,13 +465,6 @@ function createSettingsStore() {
 			// platform() unavailable (SSR/tests) — keep existing value
 		}
 
-		// Migration: Move users OFF oryn-cloud to local transcription (cost reduction)
-		// Previously Pro subscribers were auto-migrated to cloud; now local is preferred.
-		if (settings.audioTranscriptionEngine === "oryn-cloud" || settings.audioTranscriptionEngine === "deepgram") {
-			const p = platform();
-			settings.audioTranscriptionEngine = p === "windows" ? "whisper-tiny-quantized" : "whisper-large-v3-turbo";
-			needsUpdate = true;
-		}
 		// Mark pro migration as done so the old migration doesn't re-trigger
 		if (!(settings as any)._proCloudMigrationDone) {
 			(settings as any)._proCloudMigrationDone = true;

@@ -3116,6 +3116,31 @@ pub fn parse_frontmatter(content: &str) -> Result<(PipeConfig, String)> {
 pub fn serialize_pipe(config: &PipeConfig, body: &str) -> Result<String> {
     let mut cfg = config.clone();
     cfg.name = String::new(); // empty → skip_serializing_if kicks in
+
+    // Remove legacy "config" key from extras — old pipe.md files had a nested
+    // `config: { enabled: true }` block that gets captured by the flattened
+    // HashMap and re-emitted forever. Also strip any keys that shadow real
+    // struct fields to prevent duplicates.
+    const KNOWN_FIELDS: &[&str] = &[
+        "config",
+        "name",
+        "schedule",
+        "enabled",
+        "agent",
+        "model",
+        "provider",
+        "preset",
+        "connections",
+        "permissions",
+        "timeout",
+        "source_slug",
+        "installed_version",
+        "source_hash",
+    ];
+    for key in KNOWN_FIELDS {
+        cfg.config.remove(*key);
+    }
+
     let yaml = serde_yaml::to_string(&cfg)?;
     Ok(format!("---\n{}---\n\n{}\n", yaml, body))
 }
@@ -3664,6 +3689,52 @@ mod tests {
         assert!(parsed.name.is_empty());
     }
 
+    #[test]
+    fn test_serialize_strips_legacy_config_block() {
+        // Old pipe.md files had `config: { enabled: true }` which gets caught
+        // by the flattened HashMap. Verify serialize_pipe strips it.
+        let content = "---\nschedule: every 30m\nenabled: true\nconfig:\n  enabled: true\n---\n\nHello prompt";
+        let (config, body) = parse_frontmatter(content).unwrap();
+
+        // Confirm the legacy key was captured in the extras HashMap
+        assert!(
+            config.config.contains_key("config"),
+            "expected 'config' key in extras HashMap after parsing legacy frontmatter"
+        );
+
+        // Serialize and re-parse — the nested config block should be gone
+        let serialized = serialize_pipe(&config, &body).unwrap();
+        assert!(
+            !serialized.contains("config:"),
+            "serialized output should not contain legacy 'config:' block, got:\n{}",
+            serialized
+        );
+
+        let (reparsed, reparsed_body) = parse_frontmatter(&serialized).unwrap();
+        assert!(
+            reparsed.config.is_empty(),
+            "extras HashMap should be empty after roundtrip"
+        );
+        assert_eq!(reparsed.enabled, true);
+        assert_eq!(reparsed.schedule, "every 30m");
+        assert_eq!(reparsed_body, "Hello prompt");
+    }
+
+    #[test]
+    fn test_serialize_preserves_unknown_extra_fields() {
+        // Extra fields that are NOT known struct fields should survive roundtrip
+        let content = "---\nschedule: every 1h\nenabled: true\nhistory: true\n---\n\nBody";
+        let (config, body) = parse_frontmatter(content).unwrap();
+        assert!(config.config.contains_key("history"));
+
+        let serialized = serialize_pipe(&config, &body).unwrap();
+        assert!(
+            serialized.contains("history: true"),
+            "unknown extra field 'history' should be preserved, got:\n{}",
+            serialized
+        );
+    }
+
     // -- schedule parsing ---------------------------------------------------
 
     #[test]
@@ -3728,6 +3799,8 @@ mod tests {
 
     #[test]
     fn test_render_prompt_uses_port() {
+        // render_prompt_with_port is the *user* prompt (time context only).
+        // Port / body / system_prompt are handled by render_pipe_system_prompt.
         let config = PipeConfig {
             name: "test".to_string(),
             schedule: "every 1h".to_string(),
@@ -3745,9 +3818,14 @@ mod tests {
             source_hash: None,
         };
         let prompt = render_prompt_with_port(&config, "body text", 3031, None, None);
-        assert!(prompt.contains("http://localhost:3031"));
-        assert!(!prompt.contains("http://localhost:3030"));
-        assert!(prompt.contains("body text"));
+        // User prompt contains time range and the "Execute" instruction
+        assert!(prompt.contains("Time range:"));
+        assert!(prompt.contains("Execute the pipe now."));
+        // Port / body go into system prompt, not user prompt
+        let sys = render_pipe_system_prompt("body text", 3031, None);
+        assert!(sys.contains("http://localhost:3031"));
+        assert!(!sys.contains("http://localhost:3030"));
+        assert!(sys.contains("body text"));
     }
 
     #[test]
@@ -3768,8 +3846,8 @@ mod tests {
             installed_version: None,
             source_hash: None,
         };
-        let prompt = render_prompt_with_port(&config, "hello", 3030, None, None);
-        assert!(prompt.contains("http://localhost:3030"));
+        let sys = render_pipe_system_prompt("hello", 3030, None);
+        assert!(sys.contains("http://localhost:3030"));
     }
 
     #[test]
@@ -3790,16 +3868,14 @@ mod tests {
             installed_version: None,
             source_hash: None,
         };
-        let prompt = render_prompt_with_port(
-            &config,
+        let sys = render_pipe_system_prompt(
             "body text",
             3030,
             Some("You are a helpful assistant"),
-            None,
         );
-        assert!(prompt.starts_with("System prompt:\nYou are a helpful assistant\n\n"));
-        assert!(prompt.contains("body text"));
-        assert!(prompt.contains("http://localhost:3030"));
+        assert!(sys.starts_with("You are a helpful assistant\n\n"));
+        assert!(sys.contains("body text"));
+        assert!(sys.contains("http://localhost:3030"));
     }
 
     #[test]
@@ -3820,9 +3896,9 @@ mod tests {
             installed_version: None,
             source_hash: None,
         };
-        let prompt = render_prompt_with_port(&config, "body text", 3030, None, None);
-        assert!(!prompt.contains("System prompt:"));
-        assert!(prompt.contains("body text"));
+        let sys = render_pipe_system_prompt("body text", 3030, None);
+        assert!(!sys.contains("System prompt:"));
+        assert!(sys.contains("body text"));
     }
 
     // -- PipeExecution / SchedulerState serde roundtrip ----------------------

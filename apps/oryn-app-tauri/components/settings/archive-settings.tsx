@@ -116,7 +116,8 @@ export function ArchiveSettings() {
 
     try {
       if (enabled) {
-        // Initialize archive — encryption key is derived server-side from the token
+        // Initialize archive — encryption keys are derived locally from the
+        // token, completely independent of cloud sync.
         const res = await fetch("http://localhost:3030/archive/init", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
