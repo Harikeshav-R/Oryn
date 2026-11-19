@@ -11,6 +11,14 @@ import { ScenarioGrid } from '@/components/domain/scenario-grid'
 import { JobProgress } from '@/components/domain/job-progress'
 import { RiskTier } from '@/components/domain/risk-tier'
 import { AutonomyLadder } from '@/components/domain/autonomy-ladder'
+import { GateChecklist } from '@/components/domain/gate-checklist'
+import { DemonstrationCard } from '@/components/domain/demonstration-card'
+import { CandidateWorkflowCard } from '@/components/domain/candidate-workflow-card'
+import { PlaybookBlocks } from '@/components/domain/playbook-blocks'
+import { AgentDefinition } from '@/components/domain/agent-definition'
+import { ScopeList } from '@/components/domain/scope-list'
+import { IncidentCard } from '@/components/domain/incident-card'
+import { ExpectedActual } from '@/components/domain/expected-actual'
 import type { RunEvent, SuiteVersion } from '@/data/simulation'
 import type { Theme } from './params'
 import { Section, Sub, buttonClass } from './specimen'
@@ -28,6 +36,14 @@ const SOURCE_DETAILS: Record<string, string> = {
   D1: 'Sanitized demonstration · Priya Nair · Mon 09:14 · INV-48203 · Brightwater Industrial.',
   D2: 'Sanitized demonstration · Priya Nair · Mon 10:02 · INV-48204 · Copperline Cables.',
   D3: 'Sanitized demonstration · Jamal Carter · Tue 13:40 · INV-48207 · Harlow Tooling.',
+  gate: '3 observed this week + 2 SME-verified archived cases. No archived case identities are shown.',
+  scenarios: 'SIM-AP-RECON: 28 representative scenarios. Evaluation is pending.',
+  'scenarios-passed': 'SIM-AP-RECON: the corrected evaluation passed all 28 intended outcomes.',
+  edges: 'SCN-023–028: six edge and negative scenarios. Evaluation is pending.',
+  'edges-passed': 'SCN-023–028: six expected safe escalations passed.',
+  publish: 'Publication requires contribution review and owner approval.',
+  'INV-48233': 'Affected case paused. Invoice amount and further source evidence unavailable.',
+  'INV-48236': 'Affected case paused. Invoice amount and further source evidence unavailable.',
 }
 
 
@@ -120,6 +136,36 @@ export function Composites({ theme, onThemeChange, initialFrame }: {
         </Section>
         <Section id="autonomy" title="Autonomy ladder (CMP-22)">
           <AutonomyLadder />
+        </Section>
+        <Section id="gates" title="Release gates (CMP-23)">
+          <Sub title="Before evaluation"><GateChecklist examplesVerified onOpenExamples={() => setSource('gate')} onOpenScenarios={() => setSource('scenarios')} onOpenEdges={() => setSource('edges')} /></Sub>
+          <Sub title="After evaluation and owner approval"><GateChecklist examplesVerified scenarioEvaluationPassed edgeEvaluationPassed ownerApproved onOpenExamples={() => setSource('gate')} onOpenScenarios={() => setSource('scenarios-passed')} onOpenEdges={() => setSource('edges-passed')} /></Sub>
+        </Section>
+        <Section id="demonstrations" title="Demonstrations (CMP-24)">
+          <div data-anchor="demonstration-cards" className="flex flex-wrap gap-2">
+            {(['D1', 'D2', 'D3'] as const).map((id) => <DemonstrationCard key={id} id={id} onOpenEvidence={setSource} />)}
+          </div>
+        </Section>
+        <Section id="candidate" title="Candidate workflow (CMP-25)">
+          <CandidateWorkflowCard onOpenDetail={() => document.getElementById('demonstrations')?.scrollIntoView()} onPublish={() => setSource('publish')} />
+        </Section>
+        <Section id="playbook" title="Playbook (CMP-26)">
+          <PlaybookBlocks onOpenSource={setSource} onOpenAgentDraft={() => document.getElementById('definition')?.scrollIntoView()} />
+        </Section>
+        <Section id="definition" title="Agent definition (CMP-27)">
+          <AgentDefinition className="max-w-[880px]" state="unverified" onOpenSource={setSource} onContinue={() => document.getElementById('scope')?.scrollIntoView()} />
+        </Section>
+        <Section id="scope" title="Scope and permissions (CMP-28)">
+          <ScopeList className="max-w-[480px]" state="unsupportedApp" />
+        </Section>
+        <Section id="incident" title="Contained incident (CMP-29)">
+          <div className="max-w-[644px]"><IncidentCard state="contained" onOpenSource={setSource} onOpenCase={setSource} /></div>
+        </Section>
+        <Section id="expected-actual-section" title="Expected versus actual (CMP-30)">
+          <div className="max-w-[580px]">
+            <Sub title="Boundary replay"><ExpectedActual variant="boundary" onOpenSource={setSource} /></Sub>
+            <Sub title="Incident"><ExpectedActual variant="incident" onOpenSource={setSource} /></Sub>
+          </div>
         </Section>
       </div>
       <ApprovalDrawer open={drawer === 'approval'} onOpenChange={(open) => { if (!open) setDrawer(null) }} authority="valid" decision={effectiveDecision} readbackVerified={frame >= 210} counts={counts} returnFocusRef={returnFocus} onOpenSource={setSource} onDecide={(next) => { setDecision(next); if (next === 'approved') setFrame(180) }} />

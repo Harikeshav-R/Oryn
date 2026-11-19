@@ -498,6 +498,8 @@ ACCEPTANCE: Inspect all inventory Done when, both themes and accessibility at 12
 ### BOB-02b · Gates and agent blocks (H-070–H-110; L-058–L-135)
 **Why / depends on:** BOB-02a.
 **Checklist**
+- The owner authorized proceeding without the IBM Bob prerequisite gate. This assistant session is not IBM Bob; no Bob build or review evidence is implied.
+- Assistant-built CMP-23–CMP-30 specimens; independent assistant review replaced Bob review. No Bob transcript or contest evidence was produced. Typecheck and lint passed; Chromium was inspected at 1280×720 CSS pixels, DPR 2. Measured candidate 992×110, agent definition 880×492, scope 480×508 and incident 644×486 differ from inventory heights; acceptance remains open.
 - [ ] Pre-flight: inventory CMP-23–CMP-30.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: unverified evidence and pending gate checks.
