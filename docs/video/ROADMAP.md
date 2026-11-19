@@ -614,10 +614,12 @@ ACCEPTANCE: Check every DAT Done when, exact labels and arithmetic; run SO-B5–
 ### BOB-03b · State and permissions (H-057–H-132; L-035–L-160)
 **Why / depends on:** BOB-03a.
 **Checklist**
-- [ ] Pre-flight: RT-01–RT-02 and fixtures.
+- [x] Pre-flight: RT-01–RT-02 and fixtures.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: ST01–ST24, role guards, independent consent.
-- [ ] Accept: all reducer Done when checks pass.
+- [x] Verify: ST01–ST24, role guards, independent consent.
+- [x] Accept: all reducer Done when checks pass.
+
+Built in `demo/oryn-prototype/src/state/` by a coding-agent session, not IBM Bob; the Bob run and the Bob review (SO-B5, SO-B7) remain unmet. The self-review used 14 mutation checks on a temporary copy (each broken guard failed at least one test); the delegated review agent failed on a usage limit. `bun run test` (bun test) was added; 87 tests cover every ST01–ST24 entry/exit, every lifecycle action outside its own state and the RT-01/RT-02 Done-when clauses. No visual surface was built: the reducer has no UI binding until BOB-03c and BOB-04+, so SO-B6 at 1280x720 DPR 2 does not apply yet. Assumptions to confirm: SC04, SC19, SC21, SC27 and SC28 are reachable one state before their view binding because they hold the control for the next state; the Admin and Workflow Owner may export the audit pack; Marcus holds the `start-job` grant for A05 "authorized operator".
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).

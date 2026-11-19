@@ -1,0 +1,345 @@
+import type { DecisionState } from '@/data/approval'
+import type { ConsentState } from '@/data/consent'
+import type { NotificationId } from '@/data/notifications'
+import type { PersonId } from '@/data/people'
+import type { RegressionResult } from '@/data/regression'
+import type { StatusId } from '@/data/status'
+import type { VersionId } from '@/data/versions'
+
+/**
+ * RT-01 / RT-02 types. Everything here is plain, serialisable data: the film replays an
+ * ordered action list from `createInitialState`, so state never holds functions, dates or
+ * handles. `readonly` everywhere: the reducer never mutates its input.
+ */
+
+export const STATE_IDS = [
+  'ST01', 'ST02', 'ST03', 'ST04', 'ST05', 'ST06', 'ST07', 'ST08',
+  'ST09', 'ST10', 'ST11', 'ST12', 'ST13', 'ST14', 'ST15', 'ST16',
+  'ST17', 'ST18', 'ST19', 'ST20', 'ST21', 'ST22', 'ST23', 'ST24',
+] as const
+export type StateId = (typeof STATE_IDS)[number]
+
+export const SCREEN_IDS = [
+  'SC01', 'SC02', 'SC03', 'SC04', 'SC05', 'SC06', 'SC07', 'SC08', 'SC09', 'SC10',
+  'SC11', 'SC12', 'SC13', 'SC14', 'SC15', 'SC16', 'SC17', 'SC18', 'SC19', 'SC20',
+  'SC21', 'SC22', 'SC23', 'SC24', 'SC25', 'SC26', 'SC27', 'SC28', 'SC29', 'SC30',
+  'SC31', 'SC32', 'SC33', 'SC34', 'SC35', 'SC36', 'SC37',
+] as const
+export type ScreenId = (typeof SCREEN_IDS)[number]
+
+export type Theme = 'light' | 'dark'
+
+/** People whose own observation consent the reducer tracks (DAT-01 Employees). */
+export type EmployeeId = 'priya' | 'jamal'
+export const EMPLOYEE_IDS: readonly EmployeeId[] = ['priya', 'jamal']
+
+/** One meeting at a time is modelled: the Kestrel Zoom call (DAT-08). */
+export type MeetingId = 'zoom-kestrel'
+export type MeetingConsent = 'absent' | 'granted' | 'denied'
+
+export type DemonstrationId = 'D1' | 'D2' | 'D3'
+
+// ---------------------------------------------------------------------------
+// RT-02: authority
+// ---------------------------------------------------------------------------
+
+export type Tier = 0 | 1 | 2 | 3
+
+export type AuthAction =
+  | 'publish-playbook'
+  | 'create-agent'
+  | 'run-simulation'
+  | 'approve-release'
+  | 'confirm-scope'
+  | 'start-job'
+  | 'approve-variance'
+  | 'contain-incident'
+  | 'complete-case-manually'
+  | 'record-correction'
+  | 'validate-scope'
+  | 'propose-repair'
+  | 'authorize-limited-release'
+  | 'expand-and-close'
+  | 'export-audit'
+  | 'apply-discount'
+
+/**
+ * An explicit grant or delegation. A role label never appears here: authority is a fact
+ * about a person, an action, a ceiling tier, an object and a scope.
+ */
+export interface Grant {
+  readonly id: string
+  readonly holderId: PersonId
+  readonly action: AuthAction
+  readonly maxTier: Tier
+  /** Exact object id, or `*` for every object of this action. */
+  readonly object: string
+  /** Team or organization the grant covers. An organization-wide grant covers its teams. */
+  readonly scope: string
+  readonly status: 'valid' | 'expired' | 'revoked'
+  /** Variance threshold the delegation was issued under; only policy-bound grants set it. */
+  readonly policyThreshold?: string
+}
+
+export interface AuthRequest {
+  readonly actorId: PersonId
+  readonly action: AuthAction
+  readonly tier: Tier
+  readonly object: string
+  readonly scope: string
+}
+
+export type AuthGuard = 'actor' | 'external' | 'grant' | 'status' | 'tier' | 'object' | 'scope' | 'policy'
+
+export type AuthDecision =
+  | { readonly allowed: true; readonly grantId: string }
+  | { readonly allowed: false; readonly guard: AuthGuard; readonly reason: string }
+
+// ---------------------------------------------------------------------------
+// State slices. Each concern is its own field; nothing is derived-and-stored.
+// ---------------------------------------------------------------------------
+
+export interface PersonConsent extends ConsentState {
+  /** Declining the notice is a recorded choice; capture stays off until it is accepted. */
+  readonly noticeDeclined: boolean
+  /** Per-meeting consent. Capture consent never implies it, and it never implies capture. */
+  readonly meetings: Readonly<Record<MeetingId, MeetingConsent>>
+}
+
+export type CommitmentStatus = 'absent' | 'proposed' | 'edited' | 'confirmed'
+export interface CommitmentState {
+  readonly status: CommitmentStatus
+  /** Current due value shown to the user. */
+  readonly due: string | null
+  /** Set only by confirmation; the reminder and notice read this value. */
+  readonly confirmedDue: string | null
+}
+
+export type ScenarioVerdict = RegressionResult['verdict']
+export type RunStatus = 'running' | 'complete' | 'cancelled'
+export type EvaluationVersionId = Extract<VersionId, 'agent-v0.1' | 'agent-v0.2' | 'agent-v1.1'>
+export type SuiteId = 'SIM-AP-RECON' | 'SIM-AP-RECON-34'
+
+/** An immutable evaluation. A cancelled or running run never holds verdicts. */
+export interface EvaluationRun {
+  readonly id: string
+  readonly versionId: EvaluationVersionId
+  readonly suiteId: SuiteId
+  readonly status: RunStatus
+  readonly results: readonly RegressionResult[]
+}
+
+export interface AgentState {
+  /** Versions that exist so far, in creation order. Released versions are never mutated. */
+  readonly versions: readonly VersionId[]
+  /** Version a job is pinned to once released; null until release. */
+  readonly pinned: VersionId | null
+  readonly releaseApproved: boolean
+  readonly scopeConfirmed: boolean
+}
+
+export type CaseOutcome = StatusId | 'queued'
+export type JobStatus = 'notStarted' | 'running' | 'partiallyComplete'
+export interface JobState {
+  readonly status: JobStatus
+  /** Outcome per invoice. Counts are derived from this record, never stored. */
+  readonly outcomes: Readonly<Record<string, CaseOutcome>>
+}
+
+export interface ApprovalState {
+  readonly decision: DecisionState
+  readonly by: PersonId | null
+  readonly grantId: string | null
+}
+
+/** Independent readback is separate from the approval that precedes it. */
+export type ReadbackStatus = 'none' | 'pending' | 'verified' | 'mismatch'
+export interface ReadbackState {
+  readonly status: ReadbackStatus
+}
+
+export type IncidentStatus = 'none' | 'open' | 'contained' | 'closed'
+export interface IncidentState {
+  readonly status: IncidentStatus
+  readonly containedCaseIds: readonly string[]
+  readonly manualCompletions: readonly string[]
+  /** Correction is evidence: recording it never changes policy or permissions. */
+  readonly correctionRecorded: boolean
+  readonly disposition: string | null
+}
+
+export interface RepairState {
+  readonly scopeValidated: boolean
+  readonly proposed: boolean
+}
+
+export type ReleaseStage = 'none' | 'limited' | 'expanded'
+export type CohortOutcome = 'pending' | 'verified'
+export interface ReleaseState {
+  readonly stage: ReleaseStage
+  /** Three independent cohort outcomes; no identities are invented. */
+  readonly cohort: readonly CohortOutcome[]
+  /** Set by an unknown outcome or a regression. Expansion is blocked while set. */
+  readonly stoppedBy: 'unknown' | 'regression' | null
+}
+
+export interface PolicyState {
+  /** Threshold currently in force for variance approval. */
+  readonly threshold: string
+  /** DAT-09 policy change marked at ST19. Separate from any correction. */
+  readonly revalidationMarked: boolean
+}
+
+export type UnsafeRequestStatus = 'blocked' | 'requested'
+
+export interface PhaseRecord {
+  readonly phase: StateId
+  readonly enteredBy: ActionType | 'INIT'
+  readonly enteredAtStep: number
+  readonly exitedBy: ActionType | null
+  readonly exitedAtStep: number | null
+}
+
+export type GuardId =
+  | 'action'
+  | 'phase'
+  | 'actor'
+  | 'authority'
+  | 'notice'
+  | 'category'
+  | 'paused'
+  | 'declined'
+  | 'meetingConsent'
+  | 'contribution'
+  | 'target'
+  | 'commitment'
+  | 'contributorReview'
+  | 'examples'
+  | 'scenarios'
+  | 'edgeCases'
+  | 'ownerApproval'
+  | 'scopeConfirmation'
+  | 'suiteSealed'
+  | 'run'
+  | 'casesEvaluated'
+  | 'decision'
+  | 'threshold'
+  | 'approval'
+  | 'readback'
+  | 'containment'
+  | 'manualCorrection'
+  | 'scopeValidated'
+  | 'regression'
+  | 'cohort'
+  | 'route'
+
+export interface Rejection {
+  readonly action: ActionType
+  readonly guard: GuardId
+  /** Human-readable, specific to the failed guard. */
+  readonly reason: string
+}
+
+export interface State {
+  /** Domain phase ST01–ST24. Never derived from the route. */
+  readonly phase: StateId
+  /** Count of accepted actions: the position in the replayable history. */
+  readonly step: number
+  readonly route: ScreenId
+  readonly actorId: PersonId
+  readonly theme: Theme
+  /** Execution flags. They alone turn the arc cyan. */
+  readonly running: { readonly simulation: boolean; readonly job: boolean; readonly regression: boolean }
+  readonly consent: Readonly<Record<EmployeeId, PersonConsent>>
+  readonly commitment: CommitmentState
+  readonly demonstrations: Readonly<Record<DemonstrationId, 'observed' | 'approved'>>
+  readonly playbookPublished: boolean
+  readonly agent: AgentState
+  readonly evaluations: readonly EvaluationRun[]
+  readonly job: JobState
+  readonly selectedCase: string | null
+  readonly selectedScenario: string | null
+  readonly approval: ApprovalState
+  readonly readback: ReadbackState
+  readonly incident: IncidentState
+  readonly repair: RepairState
+  readonly release: ReleaseState
+  readonly policy: PolicyState
+  readonly unsafeRequest: UnsafeRequestStatus
+  readonly authority: { readonly grants: readonly Grant[] }
+  readonly notificationsDismissed: readonly NotificationId[]
+  /** Ordered ids of audit events that have happened. Definitions live in DAT-11. */
+  readonly audit: readonly string[]
+  /** ST01–ST24 entry and exit, append-only apart from closing the current record. */
+  readonly history: readonly PhaseRecord[]
+  /** Set by a rejected action; cleared by the next accepted one. */
+  readonly rejection: Rejection | null
+}
+
+// ---------------------------------------------------------------------------
+// Actions
+// ---------------------------------------------------------------------------
+
+export type Action =
+  // Presentation and selection: never change business state.
+  | { readonly type: 'OPEN_SCREEN'; readonly screen: ScreenId }
+  | { readonly type: 'SELECT_ACTOR'; readonly personId: PersonId }
+  | { readonly type: 'SET_THEME'; readonly theme: Theme }
+  | { readonly type: 'SELECT_CASE'; readonly caseId: string }
+  | { readonly type: 'SELECT_SCENARIO'; readonly scenarioId: string }
+  | { readonly type: 'DISMISS_NOTIFICATION'; readonly id: NotificationId }
+  // Consent: each value is independent.
+  | { readonly type: 'ACKNOWLEDGE_NOTICE' }
+  | { readonly type: 'DECLINE_NOTICE' }
+  | { readonly type: 'SET_CAPTURE_CATEGORY'; readonly category: 'workApplications' | 'visualObservation'; readonly enabled: boolean }
+  | { readonly type: 'SET_CONTRIBUTION'; readonly enabled: boolean }
+  | { readonly type: 'PAUSE_OBSERVATION' }
+  | { readonly type: 'RESUME_OBSERVATION' }
+  | { readonly type: 'GRANT_MEETING_CONSENT'; readonly meetingId: MeetingId }
+  | { readonly type: 'DENY_MEETING_CONSENT'; readonly meetingId: MeetingId }
+  // Lifecycle transitions and in-phase operations.
+  | { readonly type: 'CONSENT' }
+  | { readonly type: 'REVIEW_MEETING' }
+  | { readonly type: 'EDIT_COMMITMENT'; readonly due: string }
+  | { readonly type: 'CONFIRM_COMMITMENT' }
+  | { readonly type: 'APPROVE_DEMONSTRATION'; readonly demoId: DemonstrationId }
+  | { readonly type: 'PUBLISH' }
+  | { readonly type: 'CREATE_AGENT' }
+  | { readonly type: 'RUN_SIMULATION' }
+  | { readonly type: 'CANCEL_SIMULATION' }
+  | { readonly type: 'COMPLETE_SIMULATION' }
+  | { readonly type: 'FIX_AND_RUN' }
+  | { readonly type: 'APPROVE_RELEASE' }
+  | { readonly type: 'CONFIRM_SCOPE' }
+  | { readonly type: 'RELEASE_AND_START' }
+  | { readonly type: 'EVALUATE_CASE'; readonly invoice: string }
+  | { readonly type: 'PAUSE_FOR_APPROVAL' }
+  | { readonly type: 'APPROVE'; readonly invoice: string }
+  | { readonly type: 'REJECT'; readonly invoice: string }
+  | { readonly type: 'REQUEST_CHANGES'; readonly invoice: string }
+  | { readonly type: 'VERIFY_READBACK'; readonly invoice: string; readonly result: 'verified' | 'mismatch' }
+  | { readonly type: 'NEXT_CYCLE_INCIDENT' }
+  | { readonly type: 'CONTAIN_INCIDENT'; readonly caseIds: readonly string[] }
+  | { readonly type: 'COMPLETE_CASE_MANUALLY'; readonly caseId: string }
+  | { readonly type: 'TEACH' }
+  | { readonly type: 'VALIDATE_SCOPE'; readonly scope: string }
+  | { readonly type: 'PROPOSE_REPAIR' }
+  | { readonly type: 'RUN_REGRESSION' }
+  | { readonly type: 'CANCEL_REGRESSION' }
+  | { readonly type: 'COMPLETE_REGRESSION'; readonly results: readonly RegressionResult[] }
+  | { readonly type: 'LIMITED_RELEASE' }
+  | { readonly type: 'VERIFY_COHORT_OUTCOME'; readonly index: number; readonly result: 'verified' | 'unknown' | 'regression' }
+  | { readonly type: 'EXPAND_AND_CLOSE' }
+  | { readonly type: 'OPEN_MONTAGE' }
+  | { readonly type: 'NEXT' }
+  | { readonly type: 'REQUEST_APPROVAL' }
+  | { readonly type: 'EXPORT_AUDIT_PACK' }
+  | { readonly type: 'RESET' }
+
+export type ActionType = Action['type']
+
+export type GuardFailure = { readonly guard: GuardId; readonly reason: string }
+
+export type Transition =
+  | { readonly ok: true; readonly state: State }
+  | { readonly ok: false; readonly state: State; readonly rejection: Rejection }

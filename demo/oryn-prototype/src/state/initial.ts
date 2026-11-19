@@ -1,0 +1,49 @@
+import { CONSENT_INITIAL } from '@/data/consent'
+import { DEMONSTRATIONS } from '@/data/demonstrations'
+import { DEFAULT_GRANTS, VARIANCE_THRESHOLD } from './permissions'
+import type { DemonstrationId, EmployeeId, Grant, MeetingId, PersonConsent, State } from './types'
+
+const MEETING_NONE: Readonly<Record<MeetingId, 'absent'>> = { 'zoom-kestrel': 'absent' }
+
+/** Nothing is pre-selected: capture, contribution and meeting consent all start off. */
+const initialConsent = (): PersonConsent => ({ ...CONSENT_INITIAL, noticeDeclined: false, meetings: MEETING_NONE })
+
+export interface InitialOptions {
+  readonly grants?: readonly Grant[]
+  readonly threshold?: string
+}
+
+/** The fixed initial snapshot. The film replays ordered actions from here, never from a frame. */
+export function createInitialState(options: InitialOptions = {}): State {
+  const consent: Record<EmployeeId, PersonConsent> = { priya: initialConsent(), jamal: initialConsent() }
+  const demonstrations = Object.fromEntries(DEMONSTRATIONS.map((demo) => [demo.id, 'observed' as const])) as Record<DemonstrationId, 'observed'>
+  return {
+    phase: 'ST01',
+    step: 0,
+    route: 'SC02',
+    actorId: 'priya',
+    theme: 'light',
+    running: { simulation: false, job: false, regression: false },
+    consent,
+    commitment: { status: 'absent', due: null, confirmedDue: null },
+    demonstrations,
+    playbookPublished: false,
+    agent: { versions: [], pinned: null, releaseApproved: false, scopeConfirmed: false },
+    evaluations: [],
+    job: { status: 'notStarted', outcomes: {} },
+    selectedCase: null,
+    selectedScenario: null,
+    approval: { decision: 'pending', by: null, grantId: null },
+    readback: { status: 'none' },
+    incident: { status: 'none', containedCaseIds: [], manualCompletions: [], correctionRecorded: false, disposition: null },
+    repair: { scopeValidated: false, proposed: false },
+    release: { stage: 'none', cohort: [], stoppedBy: null },
+    policy: { threshold: options.threshold ?? VARIANCE_THRESHOLD, revalidationMarked: false },
+    unsafeRequest: 'blocked',
+    authority: { grants: options.grants ?? DEFAULT_GRANTS },
+    notificationsDismissed: [],
+    audit: [],
+    history: [{ phase: 'ST01', enteredBy: 'INIT', enteredAtStep: 0, exitedBy: null, exitedAtStep: null }],
+    rejection: null,
+  }
+}

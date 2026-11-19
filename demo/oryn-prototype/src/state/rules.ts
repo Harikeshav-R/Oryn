@@ -1,0 +1,654 @@
+import { APPROVAL_INVOICE, UNKNOWN_INVOICE } from '@/data/approval'
+import { AUDIT_EVENTS } from '@/data/audit'
+import { CAPTURE_BLOCK_TEXT, captureBlock } from '@/data/consent'
+import { COMMITMENT } from '@/data/commitment'
+import { DEMONSTRATIONS } from '@/data/demonstrations'
+import { INCIDENT, REPAIR } from '@/data/incident'
+import { INVOICE_CASES, JOB_ID } from '@/data/invoices'
+import { NOTIFICATIONS } from '@/data/notifications'
+import { PEOPLE, TEAM } from '@/data/people'
+import { REGRESSION_CASES, REGRESSION_SUITE_ID } from '@/data/regression'
+import { SCENARIOS, SUITE_ID, SUITE_SIZE, verdictOf } from '@/data/simulation'
+import { createInitialState } from './initial'
+import {
+  AGENT_NAME,
+  AGENT_V10_OBJECT,
+  AGENT_V11_OBJECT,
+  AUDIT_PACK_OBJECT,
+  COPY,
+  KESTREL_SCOPE,
+  authorize,
+  exceedsThreshold,
+  thresholdHundredths,
+} from './permissions'
+import {
+  REGRESSION_SIZE,
+  gateChecks,
+  isEmployee,
+  latestRun,
+  person,
+  regressionPasses,
+  runSummary,
+} from './selectors'
+import { SCREEN_MIN_PHASE, STATES, isScreenId, nextPhase, phaseIndex } from './states'
+import type {
+  Action,
+  ActionType,
+  AuthAction,
+  CaseOutcome,
+  EmployeeId,
+  EvaluationRun,
+  EvaluationVersionId,
+  GuardFailure,
+  GuardId,
+  PersonConsent,
+  StateId,
+  State,
+  Tier,
+} from './types'
+import { STATE_IDS } from './types'
+
+/**
+ * RT-01 rules: for each action, the phases it applies in, its guard, its effect and, for
+ * lifecycle transitions, the phase it leads to. The engine (reducer.ts) is the only caller.
+ * Guards never mutate; effects return a new state with only the slices they own changed.
+ */
+export interface Rule<A extends Action> {
+  readonly from: readonly StateId[]
+  readonly guard: (state: State, action: A) => GuardFailure | null
+  readonly apply: (state: State, action: A) => State
+  /** Phase after the effect; omitted means the action stays in the current phase. */
+  readonly to?: (next: State, action: A) => StateId
+}
+
+type RuleMap = { readonly [K in ActionType]: Rule<Extract<Action, { type: K }>> }
+
+const fail = (guard: GuardId, reason: string): GuardFailure => ({ guard, reason })
+const ANY: readonly StateId[] = STATE_IDS
+const IN = (...phases: StateId[]): readonly StateId[] => phases
+
+function requireAuth(state: State, action: AuthAction, tier: Tier, object: string, scope: string = TEAM): GuardFailure | null {
+  const decision = authorize(state, { actorId: state.actorId, action, tier, object, scope })
+  return decision.allowed ? null : fail('authority', decision.reason)
+}
+
+function requireActor(state: State, id: State['actorId'], why: string): GuardFailure | null {
+  if (state.actorId === id) return null
+  const actor = person(state.actorId)
+  return fail('actor', `${why} Current person is ${actor.name}.`)
+}
+
+function requireEmployee(state: State): GuardFailure | null {
+  if (isEmployee(state.actorId)) return null
+  const actor = person(state.actorId)
+  return fail('actor', `${actor.name} is ${actor.role ?? 'external'}; only an Employee manages their own observation consent.`)
+}
+
+/** Capture guard shared by every step that needs this person's own capture to be on. */
+function captureFailure(consent: PersonConsent, name: string): GuardFailure | null {
+  if (consent.noticeDeclined) return fail('declined', `Capture is off: ${name} declined the notice.`)
+  const block = captureBlock(consent)
+  return block === null ? null : fail(block, CAPTURE_BLOCK_TEXT[block])
+}
+
+function patchConsent(state: State, id: EmployeeId, patch: Partial<PersonConsent>): State {
+  return { ...state, consent: { ...state.consent, [id]: { ...state.consent[id], ...patch } } }
+}
+
+function actorConsent(state: State): { id: EmployeeId; consent: PersonConsent } {
+  if (!isEmployee(state.actorId)) throw new Error('Consent rules run only after requireEmployee')
+  return { id: state.actorId, consent: state.consent[state.actorId] }
+}
+
+/** Audit events are an ordered, append-only history; out-of-order or duplicate ids are bugs. */
+function appendAudit(state: State, id: string): State {
+  if (state.audit.includes(id)) return state
+  const event = AUDIT_EVENTS.find((candidate) => candidate.id === id)
+  if (!event) throw new Error(`Unknown audit event ${id}`)
+  const lastId = state.audit[state.audit.length - 1]
+  const last = AUDIT_EVENTS.find((candidate) => candidate.id === lastId)
+  if (last && last.order >= event.order) throw new Error(`Audit event ${id} would break the recorded order`)
+  return { ...state, audit: [...state.audit, id] }
+}
+
+const withOutcome = (state: State, invoice: string, outcome: CaseOutcome): State => ({
+  ...state,
+  job: { ...state.job, outcomes: { ...state.job.outcomes, [invoice]: outcome } },
+})
+
+const knownInvoice = (invoice: string) => INVOICE_CASES.some((row) => row.invoice === invoice)
+const affectedIds: readonly string[] = INCIDENT.affectedCases.map((row) => row.id)
+
+function startRun(state: State, versionId: EvaluationVersionId, suiteId: EvaluationRun['suiteId']): State {
+  const run: EvaluationRun = { id: `RUN-${state.evaluations.length + 1}`, versionId, suiteId, status: 'running', results: [] }
+  return { ...state, evaluations: [...state.evaluations, run] }
+}
+
+function settleRun(state: State, status: 'complete' | 'cancelled', results: EvaluationRun['results']): State {
+  const current = state.evaluations[state.evaluations.length - 1]
+  if (!current || current.status !== 'running') throw new Error('No running evaluation to settle')
+  const settled: EvaluationRun = { ...current, status, results: status === 'complete' ? results : [] }
+  return { ...state, evaluations: [...state.evaluations.slice(0, -1), settled] }
+}
+
+const runningGuard = (state: State, suiteId: EvaluationRun['suiteId'], what: string): GuardFailure | null => {
+  const run = latestRun(state)
+  return run && run.suiteId === suiteId && run.status === 'running' ? null : fail('run', `No ${what} is running.`)
+}
+
+function decisionGuard(state: State, invoice: string): GuardFailure | null {
+  if (invoice === UNKNOWN_INVOICE.invoice) {
+    return fail('target', `${invoice} is Outcome Unknown and stays held. ${COPY.resubmissionUnavailable}; it cannot be decided.`)
+  }
+  if (invoice !== APPROVAL_INVOICE.invoice) return fail('target', `${invoice} has no pending approval.`)
+  if (state.job.outcomes[invoice] !== 'approval') return fail('target', `${invoice} is not waiting for approval.`)
+  if (state.approval.decision !== 'pending') return fail('decision', 'A decision is already recorded for this case.')
+  if (APPROVAL_INVOICE.poAmountCents == null) return fail('threshold', `${invoice} has no known PO amount to compare.`)
+  if (!exceedsThreshold(APPROVAL_INVOICE.amountCents, APPROVAL_INVOICE.poAmountCents, thresholdHundredths(state.policy.threshold))) {
+    return fail('threshold', `${invoice} is within the ${state.policy.threshold} threshold and needs no Tier 3 approval.`)
+  }
+  return requireAuth(state, 'approve-variance', 3, invoice)
+}
+
+function decide(decision: 'approved' | 'rejected' | 'changesRequested') {
+  return (state: State, action: { readonly invoice: string }): State => {
+    const verdict = authorize(state, { actorId: state.actorId, action: 'approve-variance', tier: 3, object: action.invoice, scope: TEAM })
+    const next = {
+      ...state,
+      approval: { decision, by: state.actorId, grantId: verdict.allowed ? verdict.grantId : null },
+      readback: { status: decision === 'approved' ? ('pending' as const) : ('none' as const) },
+    }
+    return decision === 'approved' ? appendAudit(next, 'A06') : next
+  }
+}
+
+function releaseBlock(state: State): GuardFailure | null {
+  const checks = gateChecks(state)
+  const byId = (id: string) => checks.find((check) => check.id === id)
+  for (const id of ['examples', 'scenarios', 'edgeCases', 'ownerApproval', 'scopeConfirmation'] as const) {
+    const check = byId(id)
+    if (check && !check.met) return fail(id, check.detail)
+  }
+  return requireAuth(state, 'start-job', 2, JOB_ID)
+}
+
+const regressionIds = new Set([...SCENARIOS.map((s) => s.id), ...REGRESSION_CASES.map((s) => s.id)])
+
+export const RULES: RuleMap = {
+  // -- presentation and selection ----------------------------------------------------
+  OPEN_SCREEN: {
+    from: ANY,
+    guard: (state, { screen }) => {
+      if (!isScreenId(screen)) return fail('target', `${screen} is not a screen.`)
+      const needed = SCREEN_MIN_PHASE[screen]
+      if (phaseIndex(state.phase) >= phaseIndex(needed)) return null
+      return fail('route', `${screen} is not reachable yet: it needs ${needed} ${STATES[needed].name}, and this run is at ${state.phase}. Reconstruct the prerequisites instead of opening it directly.`)
+    },
+    apply: (state, { screen }) => ({ ...state, route: screen }),
+  },
+  SELECT_ACTOR: {
+    from: ANY,
+    guard: (_state, { personId }) => {
+      const selected = PEOPLE.find((candidate) => candidate.id === personId)
+      if (!selected) return fail('target', `${String(personId)} is not a person.`)
+      return selected.role === null
+        ? fail('actor', `${selected.name} is an external supplier representative; there is no internal viewpoint to select.`)
+        : null
+    },
+    apply: (state, { personId }) => ({ ...state, actorId: personId }),
+  },
+  SET_THEME: { from: ANY, guard: () => null, apply: (state, { theme }) => ({ ...state, theme }) },
+  SELECT_CASE: {
+    from: ANY,
+    guard: (_state, { caseId }) => (knownInvoice(caseId) || affectedIds.includes(caseId) ? null : fail('target', `${caseId} is not a known case.`)),
+    apply: (state, { caseId }) => ({ ...state, selectedCase: caseId }),
+  },
+  SELECT_SCENARIO: {
+    from: ANY,
+    guard: (_state, { scenarioId }) => (regressionIds.has(scenarioId) ? null : fail('target', `${scenarioId} is not a known scenario.`)),
+    apply: (state, { scenarioId }) => ({ ...state, selectedScenario: scenarioId }),
+  },
+  DISMISS_NOTIFICATION: {
+    from: ANY,
+    guard: (state, { id }) => {
+      const notice = NOTIFICATIONS[id]
+      if (!notice) return fail('target', `${id} is not a known notice.`)
+      return notice.recipient === state.actorId ? null : fail('actor', `${id} belongs to ${notice.recipient}; only its recipient can dismiss it.`)
+    },
+    apply: (state, { id }) => ({
+      ...state,
+      notificationsDismissed: state.notificationsDismissed.includes(id) ? state.notificationsDismissed : [...state.notificationsDismissed, id],
+    }),
+  },
+
+  // -- consent: independent values ----------------------------------------------------
+  ACKNOWLEDGE_NOTICE: {
+    from: ANY,
+    guard: requireEmployee,
+    apply: (state) => {
+      const { id } = actorConsent(state)
+      return patchConsent(state, id, { noticeAccepted: true, noticeDeclined: false })
+    },
+  },
+  DECLINE_NOTICE: {
+    from: ANY,
+    guard: requireEmployee,
+    apply: (state) => {
+      const { id } = actorConsent(state)
+      return patchConsent(state, id, { noticeAccepted: false, noticeDeclined: true, workApplications: false, visualObservation: false })
+    },
+  },
+  SET_CAPTURE_CATEGORY: {
+    from: ANY,
+    guard: requireEmployee,
+    apply: (state, { category, enabled }) => {
+      const { id } = actorConsent(state)
+      return patchConsent(state, id, { [category]: enabled })
+    },
+  },
+  SET_CONTRIBUTION: {
+    from: ANY,
+    guard: requireEmployee,
+    apply: (state, { enabled }) => {
+      const { id } = actorConsent(state)
+      return patchConsent(state, id, { contribution: enabled })
+    },
+  },
+  PAUSE_OBSERVATION: {
+    from: ANY,
+    guard: requireEmployee,
+    apply: (state) => patchConsent(state, actorConsent(state).id, { paused: true }),
+  },
+  RESUME_OBSERVATION: {
+    from: ANY,
+    guard: requireEmployee,
+    apply: (state) => patchConsent(state, actorConsent(state).id, { paused: false }),
+  },
+  GRANT_MEETING_CONSENT: {
+    from: ANY,
+    guard: requireEmployee,
+    apply: (state, { meetingId }) => {
+      const { id, consent } = actorConsent(state)
+      return patchConsent(state, id, { meetings: { ...consent.meetings, [meetingId]: 'granted' } })
+    },
+  },
+  DENY_MEETING_CONSENT: {
+    from: ANY,
+    guard: requireEmployee,
+    apply: (state, { meetingId }) => {
+      const { id, consent } = actorConsent(state)
+      return patchConsent(state, id, { meetings: { ...consent.meetings, [meetingId]: 'denied' } })
+    },
+  },
+
+  // -- ST01 to ST04: enrollment, meeting, commitment, publication ---------------------
+  CONSENT: {
+    from: IN('ST01'),
+    guard: (state) =>
+      requireActor(state, 'priya', 'Enrollment is completed by the employee being enrolled, Priya Nair.') ??
+      captureFailure(state.consent.priya, 'Priya Nair'),
+    apply: (state) => appendAudit(state, 'A01'),
+    to: () => 'ST02',
+  },
+  REVIEW_MEETING: {
+    from: IN('ST02'),
+    guard: (state) => {
+      const wrongActor = requireActor(state, 'priya', 'Only the meeting participant, Priya Nair, reviews this meeting.')
+      if (wrongActor) return wrongActor
+      const meeting = state.consent.priya.meetings['zoom-kestrel']
+      if (meeting === 'denied') return fail('meetingConsent', 'Per-meeting consent was denied: this meeting cannot be reviewed.')
+      if (meeting !== 'granted') return fail('meetingConsent', 'Per-meeting consent is required before this meeting can be reviewed: Priya Nair has not opted in.')
+      return captureFailure(state.consent.priya, 'Priya Nair')
+    },
+    apply: (state) => ({ ...state, commitment: { status: 'proposed', due: COMMITMENT.originalDue, confirmedDue: null } }),
+    to: () => 'ST03',
+  },
+  EDIT_COMMITMENT: {
+    from: IN('ST03'),
+    guard: (state, { due }) =>
+      requireActor(state, 'priya', 'Only the commitment owner, Priya Nair, edits the deadline.') ??
+      (due.trim().length === 0 ? fail('commitment', 'A deadline is required.') : null),
+    apply: (state, { due }) => ({ ...state, commitment: { ...state.commitment, status: 'edited', due: due.trim() } }),
+  },
+  CONFIRM_COMMITMENT: {
+    from: IN('ST03'),
+    guard: (state) => {
+      const wrongActor = requireActor(state, 'priya', 'Only the commitment owner, Priya Nair, confirms it.')
+      if (wrongActor) return wrongActor
+      return state.commitment.status === 'proposed' || state.commitment.status === 'edited'
+        ? null
+        : fail('commitment', 'There is no proposed commitment to confirm.')
+    },
+    apply: (state) => ({ ...state, commitment: { ...state.commitment, status: 'confirmed', confirmedDue: state.commitment.due } }),
+    to: () => 'ST04',
+  },
+  APPROVE_DEMONSTRATION: {
+    from: IN('ST04'),
+    guard: (state, { demoId }) => {
+      const demo = DEMONSTRATIONS.find((candidate) => candidate.id === demoId)
+      if (!demo) return fail('target', `${demoId} is not a known Demonstration.`)
+      const contributor = person(demo.contributorId)
+      const wrongActor = requireActor(state, demo.contributorId, `Only ${contributor.name} reviews and approves their own ${demoId}.`)
+      if (wrongActor) return wrongActor
+      if (state.demonstrations[demoId] === 'approved') return fail('contributorReview', `${demoId} is already approved.`)
+      if (!isEmployee(demo.contributorId)) return fail('actor', `${contributor.name} is not an Employee contributor.`)
+      const consent = state.consent[demo.contributorId]
+      const capture = captureFailure(consent, contributor.name)
+      if (capture) return capture
+      return consent.contribution
+        ? null
+        : fail('contribution', `Contribution is off: ${contributor.name} has not agreed to share ${demoId}. Capture consent does not imply it.`)
+    },
+    apply: (state, { demoId }) => {
+      const next = { ...state, demonstrations: { ...state.demonstrations, [demoId]: 'approved' as const } }
+      return DEMONSTRATIONS.every((demo) => next.demonstrations[demo.id] === 'approved') ? appendAudit(next, 'A02') : next
+    },
+  },
+  PUBLISH: {
+    from: IN('ST04'),
+    guard: (state) => {
+      const pending = DEMONSTRATIONS.filter((demo) => state.demonstrations[demo.id] !== 'approved').map((demo) => demo.id)
+      if (pending.length > 0) return fail('contributorReview', `Contributor review is incomplete: ${pending.join(', ')} not approved by their contributors.`)
+      return requireAuth(state, 'publish-playbook', 1, 'PB-AP-RECON')
+    },
+    apply: (state) => appendAudit({ ...state, playbookPublished: true }, 'A03'),
+    to: () => 'ST05',
+  },
+
+  // -- ST05 to ST09: agent, simulation, release ------------------------------------
+  CREATE_AGENT: {
+    from: IN('ST05'),
+    guard: (state) => requireAuth(state, 'create-agent', 1, AGENT_NAME),
+    apply: (state) => ({ ...state, agent: { ...state.agent, versions: [...state.agent.versions, 'agent-v0.1'] } }),
+    to: () => 'ST06',
+  },
+  RUN_SIMULATION: {
+    from: IN('ST06', 'ST07'),
+    guard: (state) => {
+      if (SCENARIOS.length !== SUITE_SIZE || new Set(SCENARIOS.map((s) => s.id)).size !== SUITE_SIZE) {
+        return fail('suiteSealed', `The suite is not sealed at ${SUITE_SIZE} unique scenarios.`)
+      }
+      const run = latestRun(state)
+      if (state.phase === 'ST07' && run?.status !== 'cancelled') return fail('run', 'A simulation is already running or complete.')
+      return requireAuth(state, 'run-simulation', 0, SUITE_ID)
+    },
+    apply: (state) => {
+      const candidate: EvaluationVersionId = state.agent.versions.includes('agent-v0.2') ? 'agent-v0.2' : 'agent-v0.1'
+      return { ...startRun(state, candidate, SUITE_ID), running: { ...state.running, simulation: true } }
+    },
+    to: () => 'ST07',
+  },
+  CANCEL_SIMULATION: {
+    from: IN('ST07'),
+    guard: (state) => runningGuard(state, SUITE_ID, 'simulation') ?? requireAuth(state, 'run-simulation', 0, SUITE_ID),
+    apply: (state) => ({ ...settleRun(state, 'cancelled', []), running: { ...state.running, simulation: false } }),
+  },
+  COMPLETE_SIMULATION: {
+    from: IN('ST07'),
+    guard: (state) => runningGuard(state, SUITE_ID, 'simulation'),
+    apply: (state) => {
+      const run = latestRun(state)
+      const version = run?.versionId === 'agent-v0.2' ? 'v0.2' : 'v0.1'
+      const results = SCENARIOS.map((scenario) => ({ id: scenario.id, verdict: verdictOf(scenario, version) }))
+      return { ...settleRun(state, 'complete', results), running: { ...state.running, simulation: false } }
+    },
+    to: (next) => {
+      const run = latestRun(next)
+      return run && runSummary(run).failed === 0 ? 'ST09' : 'ST08'
+    },
+  },
+  FIX_AND_RUN: {
+    from: IN('ST08'),
+    guard: (state) => requireAuth(state, 'run-simulation', 0, SUITE_ID),
+    apply: (state) => {
+      const fixed = { ...state, agent: { ...state.agent, versions: [...state.agent.versions, 'agent-v0.2' as const] } }
+      return { ...startRun(fixed, 'agent-v0.2', SUITE_ID), running: { ...state.running, simulation: true } }
+    },
+    to: () => 'ST07',
+  },
+  APPROVE_RELEASE: {
+    from: IN('ST09'),
+    guard: (state) => {
+      const scenarios = gateChecks(state).find((check) => check.id === 'scenarios')
+      if (scenarios && !scenarios.met) return fail('scenarios', `Release cannot be approved before the evaluation passes. ${scenarios.detail}`)
+      if (state.agent.releaseApproved) return fail('ownerApproval', 'The release is already approved.')
+      return requireAuth(state, 'approve-release', 2, AGENT_V10_OBJECT)
+    },
+    apply: (state) => appendAudit({ ...state, agent: { ...state.agent, releaseApproved: true } }, 'A04'),
+  },
+  CONFIRM_SCOPE: {
+    from: IN('ST09'),
+    guard: (state) => requireAuth(state, 'confirm-scope', 2, AGENT_V10_OBJECT),
+    apply: (state) => ({ ...state, agent: { ...state.agent, scopeConfirmed: true } }),
+  },
+  RELEASE_AND_START: {
+    from: IN('ST09'),
+    guard: releaseBlock,
+    apply: (state) =>
+      appendAudit(
+        {
+          ...state,
+          agent: { ...state.agent, versions: [...state.agent.versions, 'agent-v1.0'], pinned: 'agent-v1.0' },
+          job: { status: 'running', outcomes: Object.fromEntries(INVOICE_CASES.map((row) => [row.invoice, 'queued' as const])) },
+          running: { ...state.running, job: true },
+        },
+        'A05',
+      ),
+    to: () => 'ST10',
+  },
+
+  // -- ST10 and ST11: job, approval, readback --------------------------------------
+  EVALUATE_CASE: {
+    from: IN('ST10'),
+    guard: (state, { invoice }) => {
+      if (!knownInvoice(invoice)) return fail('target', `${invoice} is not a case of ${JOB_ID}.`)
+      return state.job.outcomes[invoice] === 'queued' ? null : fail('run', `${invoice} already has an outcome.`)
+    },
+    apply: (state, { invoice }) => {
+      const fixture = INVOICE_CASES.find((row) => row.invoice === invoice)
+      if (!fixture) throw new Error(`Unknown invoice ${invoice}`)
+      return withOutcome(state, invoice, fixture.outcome)
+    },
+  },
+  PAUSE_FOR_APPROVAL: {
+    from: IN('ST10'),
+    guard: (state) => {
+      const waiting = Object.values(state.job.outcomes).filter((outcome) => outcome === 'queued').length
+      return waiting === 0 ? null : fail('casesEvaluated', `${waiting} of ${INVOICE_CASES.length} cases have no outcome yet.`)
+    },
+    apply: (state) => ({ ...state, job: { ...state.job, status: 'partiallyComplete' }, running: { ...state.running, job: false } }),
+    to: () => 'ST11',
+  },
+  APPROVE: { from: IN('ST11'), guard: (state, { invoice }) => decisionGuard(state, invoice), apply: decide('approved') },
+  REJECT: { from: IN('ST11'), guard: (state, { invoice }) => decisionGuard(state, invoice), apply: decide('rejected') },
+  REQUEST_CHANGES: { from: IN('ST11'), guard: (state, { invoice }) => decisionGuard(state, invoice), apply: decide('changesRequested') },
+  VERIFY_READBACK: {
+    from: IN('ST11'),
+    guard: (state, { invoice }) => {
+      if (invoice === UNKNOWN_INVOICE.invoice) {
+        return fail('readback', `${invoice} stays held: no independent readback exists for an Outcome Unknown case. ${COPY.resubmissionUnavailable}.`)
+      }
+      if (invoice !== APPROVAL_INVOICE.invoice) return fail('target', `${invoice} has no approval to read back.`)
+      if (state.approval.decision !== 'approved') return fail('approval', 'Readback follows an approval, and no approval is recorded.')
+      return state.readback.status === 'verified' ? fail('readback', 'The approval is already independently verified.') : null
+    },
+    apply: (state, { invoice, result }) => {
+      if (result === 'mismatch') return { ...state, readback: { status: 'mismatch' } }
+      return appendAudit(withOutcome({ ...state, readback: { status: 'verified' } }, invoice, 'verified'), 'A07')
+    },
+  },
+  NEXT_CYCLE_INCIDENT: {
+    from: IN('ST11'),
+    guard: (state) => {
+      if (state.approval.decision !== 'approved') return fail('approval', 'The incident arrives after the approval is recorded and verified; no approval is recorded.')
+      return state.readback.status === 'verified' ? null : fail('readback', 'The incident arrives only after independent readback verifies the approval.')
+    },
+    apply: (state) => ({ ...state, incident: { ...state.incident, status: 'open' } }),
+    to: () => 'ST12',
+  },
+
+  // -- ST12 and ST13: containment, correction, repair ---------------------------------
+  CONTAIN_INCIDENT: {
+    from: IN('ST12'),
+    guard: (state, { caseIds }) => {
+      const exact = caseIds.length === affectedIds.length && affectedIds.every((id) => caseIds.includes(id))
+      if (!exact) return fail('containment', `Containment must pause exactly the three affected Kestrel cases: ${affectedIds.join(', ')}.`)
+      if (state.incident.status !== 'open') return fail('containment', 'INC-0042 is not open for containment.')
+      return requireAuth(state, 'contain-incident', 1, INCIDENT.id)
+    },
+    apply: (state, { caseIds }) => appendAudit({ ...state, incident: { ...state.incident, status: 'contained', containedCaseIds: [...caseIds] } }, 'A08'),
+  },
+  COMPLETE_CASE_MANUALLY: {
+    from: IN('ST12'),
+    guard: (state, { caseId }) => {
+      if (state.incident.status !== 'contained') return fail('containment', 'Contain and pause the three Kestrel cases before a case is completed manually.')
+      if (!affectedIds.includes(caseId)) return fail('target', `${caseId} is not an affected Kestrel case.`)
+      if (state.incident.manualCompletions.includes(caseId)) return fail('manualCorrection', `${caseId} is already completed manually.`)
+      return requireAuth(state, 'complete-case-manually', 1, caseId)
+    },
+    apply: (state, { caseId }) => ({ ...state, incident: { ...state.incident, manualCompletions: [...state.incident.manualCompletions, caseId] } }),
+  },
+  TEACH: {
+    from: IN('ST12'),
+    guard: (state) => {
+      if (state.incident.status !== 'contained') return fail('containment', 'Contain and pause the three Kestrel cases before teaching.')
+      if (!state.incident.manualCompletions.includes(INCIDENT.correction.caseId)) {
+        return fail('manualCorrection', `${INCIDENT.correction.caseId} must be completed manually before the correction is taught.`)
+      }
+      return requireAuth(state, 'record-correction', 0, INCIDENT.correction.caseId)
+    },
+    // A correction is evidence: no policy, threshold or grant changes here.
+    apply: (state) => appendAudit({ ...state, incident: { ...state.incident, correctionRecorded: true } }, 'A09'),
+    to: () => 'ST13',
+  },
+  VALIDATE_SCOPE: {
+    from: IN('ST13'),
+    guard: (state, { scope }) => {
+      if (scope !== REPAIR.scope) return fail('scopeValidated', `The repair scope must be exactly "${REPAIR.scope}".`)
+      if (state.repair.scopeValidated) return fail('scopeValidated', 'The repair scope is already validated.')
+      return requireAuth(state, 'validate-scope', 1, REPAIR.id)
+    },
+    apply: (state) => appendAudit({ ...state, repair: { ...state.repair, scopeValidated: true } }, 'A10'),
+  },
+  PROPOSE_REPAIR: {
+    from: IN('ST13'),
+    guard: (state) => (state.repair.scopeValidated ? requireAuth(state, 'propose-repair', 1, REPAIR.id) : fail('scopeValidated', `Validate the bounded scope "${REPAIR.scope}" before proposing a repair.`)),
+    apply: (state) => ({
+      ...state,
+      repair: { ...state.repair, proposed: true },
+      agent: { ...state.agent, versions: [...state.agent.versions, 'agent-v1.1'] },
+    }),
+    to: () => 'ST14',
+  },
+
+  // -- ST14 and ST15: regression, release, expansion ------------------------------------
+  RUN_REGRESSION: {
+    from: IN('ST14'),
+    guard: (state) => {
+      const run = latestRun(state)
+      if (run?.suiteId === REGRESSION_SUITE_ID && run.status === 'running') return fail('run', 'The regression is already running.')
+      if (regressionPasses(run)) return fail('regression', 'The regression already passed.')
+      return requireAuth(state, 'run-simulation', 0, REGRESSION_SUITE_ID)
+    },
+    apply: (state) => ({ ...startRun(state, 'agent-v1.1', REGRESSION_SUITE_ID), running: { ...state.running, regression: true } }),
+  },
+  CANCEL_REGRESSION: {
+    from: IN('ST14'),
+    guard: (state) => runningGuard(state, REGRESSION_SUITE_ID, 'regression') ?? requireAuth(state, 'run-simulation', 0, REGRESSION_SUITE_ID),
+    apply: (state) => ({ ...settleRun(state, 'cancelled', []), running: { ...state.running, regression: false } }),
+  },
+  COMPLETE_REGRESSION: {
+    from: IN('ST14'),
+    guard: (state, { results }) => {
+      const running = runningGuard(state, REGRESSION_SUITE_ID, 'regression')
+      if (running) return running
+      const ids = results.map((result) => result.id)
+      const complete = ids.length === REGRESSION_SIZE && new Set(ids).size === REGRESSION_SIZE && ids.every((id) => regressionIds.has(id))
+      return complete ? null : fail('regression', `Regression evidence is incomplete: it needs one result for each of the ${REGRESSION_SIZE} scenarios.`)
+    },
+    apply: (state, { results }) => {
+      const settled = { ...settleRun(state, 'complete', results), running: { ...state.running, regression: false } }
+      return regressionPasses(latestRun(settled)) ? appendAudit(settled, 'A11') : settled
+    },
+  },
+  LIMITED_RELEASE: {
+    from: IN('ST14'),
+    guard: (state) => {
+      const run = latestRun(state)
+      if (run?.suiteId !== REGRESSION_SUITE_ID || run.status !== 'complete') {
+        return fail('regression', `Limited release needs a completed regression with ${REGRESSION_SIZE} intended outcomes; none has completed.`)
+      }
+      if (!regressionPasses(run)) {
+        return fail('regression', `Limited release needs ${REGRESSION_SIZE} intended outcomes and 0 failed; the latest run has ${runSummary(run).failed} failed.`)
+      }
+      if (!state.repair.scopeValidated) return fail('scopeValidated', 'The bounded repair scope is not validated.')
+      return requireAuth(state, 'authorize-limited-release', 2, AGENT_V11_OBJECT, KESTREL_SCOPE)
+    },
+    apply: (state) =>
+      appendAudit({ ...state, release: { stage: 'limited', cohort: ['pending', 'pending', 'pending'], stoppedBy: null } }, 'A12'),
+    to: () => 'ST15',
+  },
+  VERIFY_COHORT_OUTCOME: {
+    from: IN('ST15'),
+    guard: (state, { index }) => {
+      if (!Number.isInteger(index) || index < 0 || index >= state.release.cohort.length) return fail('target', `Cohort outcome ${index} does not exist.`)
+      return state.release.cohort[index] === 'pending' ? null : fail('cohort', `Cohort outcome ${index + 1} is already verified.`)
+    },
+    apply: (state, { index, result }) => {
+      if (result !== 'verified') return { ...state, release: { ...state.release, stoppedBy: state.release.stoppedBy ?? result } }
+      const cohort = state.release.cohort.map((outcome, i) => (i === index ? ('verified' as const) : outcome))
+      const next = { ...state, release: { ...state.release, cohort } }
+      return cohort.every((outcome) => outcome === 'verified') ? appendAudit(next, 'A13') : next
+    },
+  },
+  EXPAND_AND_CLOSE: {
+    from: IN('ST15'),
+    guard: (state) => {
+      if (state.release.stoppedBy !== null) return fail('cohort', `Expansion is blocked: a ${state.release.stoppedBy} outcome stopped the release.`)
+      const verified = state.release.cohort.filter((outcome) => outcome === 'verified').length
+      if (verified < state.release.cohort.length || state.release.cohort.length === 0) {
+        return fail('cohort', `Expansion needs 3/3 independently verified outcomes; ${verified}/3 are verified.`)
+      }
+      return requireAuth(state, 'expand-and-close', 2, INCIDENT.id)
+    },
+    apply: (state) =>
+      appendAudit(
+        {
+          ...state,
+          release: { ...state.release, stage: 'expanded' },
+          incident: { ...state.incident, status: 'closed', disposition: REPAIR.release.disposition },
+        },
+        'A14',
+      ),
+    to: () => 'ST16',
+  },
+
+  // -- ST16 to ST24: montage (navigation only) --------------------------------------
+  OPEN_MONTAGE: { from: IN('ST16'), guard: () => null, apply: (state) => state, to: () => 'ST17' },
+  NEXT: {
+    from: IN('ST17', 'ST18', 'ST19', 'ST20', 'ST21', 'ST22', 'ST23'),
+    guard: () => null,
+    apply: (state) => state,
+    to: (next) => nextPhase(next.phase),
+  },
+  REQUEST_APPROVAL: {
+    from: IN('ST20'),
+    guard: (state) => {
+      const actor = person(state.actorId)
+      return actor.role === null ? fail('actor', `${actor.name} is an external supplier representative and cannot request approval.`) : null
+    },
+    // A request is not an execution: the blocked 12% discount stays blocked pending Tier 3.
+    apply: (state) => ({ ...state, unsafeRequest: 'requested' }),
+  },
+  EXPORT_AUDIT_PACK: {
+    from: IN('ST23', 'ST24'),
+    guard: (state) => (state.audit.includes('A15') ? fail('target', 'The audit pack is already exported.') : requireAuth(state, 'export-audit', 0, AUDIT_PACK_OBJECT)),
+    apply: (state) => appendAudit(state, 'A15'),
+  },
+  RESET: {
+    from: IN('ST24'),
+    guard: () => null,
+    apply: (state) => createInitialState({ grants: state.authority.grants, threshold: state.policy.threshold }),
+  },
+}
+
