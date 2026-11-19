@@ -597,10 +597,31 @@ fn ensure_web_search_extension(
         .join("extensions");
     let ext_path = ext_dir.join("web-search.ts");
 
-    let is_oryn_cloud = match provider_config {
-        Some(config) => matches!(config.provider.as_str(), "oryn-cloud" | "pi"),
-        None => true, // default preset = oryn cloud
+    // Offline mode: never install web search (it calls api.oryn.app)
+    // Re-read from store.bin each time (not cached) so runtime toggles take effect
+    let offline = {
+        let store_path = oryn_core::paths::default_oryn_data_dir().join("store.bin");
+        std::fs::read_to_string(&store_path)
+            .ok()
+            .and_then(|c| serde_json::from_str::<serde_json::Value>(&c).ok())
+            .map(|data| {
+                data.get("offlineMode")
+                    .and_then(|v| v.as_bool())
+                    .or_else(|| {
+                        data.get("settings")
+                            .and_then(|s| s.get("offlineMode"))
+                            .and_then(|v| v.as_bool())
+                    })
+                    .unwrap_or(false)
+            })
+            .unwrap_or(false)
     };
+
+    let is_oryn_cloud = !offline
+        && match provider_config {
+            Some(config) => matches!(config.provider.as_str(), "oryn-cloud" | "pi"),
+            None => true, // default preset = oryn cloud
+        };
 
     if is_oryn_cloud {
         std::fs::create_dir_all(&ext_dir)
@@ -696,7 +717,6 @@ fn ensure_pi_config(
             "openai-chatgpt" => "openai-chatgpt",
             "native-ollama" => "ollama",
             "anthropic" => "anthropic-byok",
-            "claude-code" => "anthropic-byok",
             "custom" => "custom",
             _ => "", // oryn-cloud already added above
         };
@@ -708,7 +728,7 @@ fn ensure_pi_config(
                 "https://chatgpt.com/backend-api".to_string()
             } else if config.provider == "anthropic" && config.url.is_empty() {
                 "https://api.anthropic.com".to_string()
-            } else if config.provider == "claude-code" && config.url.is_empty() {
+            } else if config.provider == "anthropic" && config.url.is_empty() {
                 "https://api.anthropic.com".to_string()
             } else {
                 config.url.clone()
@@ -721,14 +741,14 @@ fn ensure_pi_config(
                 "openai" => "OPENAI_API_KEY".to_string(), // Pi will read from env
                 "openai-chatgpt" => "OPENAI_CHATGPT_TOKEN".to_string(), // OAuth token from env
                 "anthropic" => "ANTHROPIC_API_KEY".to_string(), // Pi will read from env
-                "claude-code" => "ANTHROPIC_API_KEY".to_string(), // OAuth token injected at startup
+                "anthropic" => "ANTHROPIC_API_KEY".to_string(), // OAuth token injected at startup
                 "custom" => "CUSTOM_API_KEY".to_string(), // Pi will read from env
                 _ => "".to_string(),
             };
 
             let wire_api = if config.provider == "openai-chatgpt" {
                 "openai-codex-responses"
-            } else if config.provider == "anthropic" || config.provider == "claude-code" {
+            } else if config.provider == "anthropic" {
                 "anthropic-messages"
             } else {
                 "openai-completions"
@@ -968,7 +988,6 @@ pub async fn pi_start_inner(
                 "openai-chatgpt" => "openai-chatgpt",
                 "native-ollama" => "ollama",
                 "anthropic" => "anthropic-byok",
-                "claude-code" => "anthropic-byok",
                 "custom" => "custom",
                 "oryn-cloud" | "pi" | _ => "oryn",
             };
@@ -1210,22 +1229,6 @@ pub async fn pi_start_inner(
                 Err(e) => {
                     return Err(format!(
                         "ChatGPT OAuth token unavailable: {}. Please sign in again.",
-                        e
-                    ));
-                }
-            }
-        }
-
-        // Claude Code OAuth: inject token — pi detects sk-ant-oat... and activates stealth mode
-        // (Bearer auth, anthropic-beta: claude-code-20250219,oauth-2026-11-09,... headers)
-        if config.provider == "claude-code" {
-            match crate::claude_oauth::get_valid_token().await {
-                Ok(token) => {
-                    cmd.env("ANTHROPIC_API_KEY", token);
-                }
-                Err(e) => {
-                    return Err(format!(
-                        "Claude Code OAuth token unavailable: {}. Please sign in again.",
                         e
                     ));
                 }
