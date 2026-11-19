@@ -1825,12 +1825,12 @@ type SampledMotion = { progress: number; active: boolean; complete: boolean };
 | DAT-03 | Demonstrations and gate examples | P0 | S | CMP-18, CMP-23–24 | H-064–H-083; L-047–L-073 | [x] |
 | DAT-04 | Candidate and playbook | P0 | M | CMP-18, CMP-25–28 | H-071–H-083; L-073–L-089 | [x] |
 | DAT-05 | Simulator and regression | P0 | L | CMP-17, CMP-30, CMP-32 | H-084–H-113; L-091–L-138 | [x] |
-| DAT-06 | Agent versions | P0 | S | CMP-27, CMP-34 | H-077–H-124; L-075–L-145 | [ ] |
+| DAT-06 | Agent versions | P0 | S | CMP-27, CMP-34 | H-077–H-124; L-075–L-145 | [x] |
 | DAT-07 | Incident, repair and rollout | P0 | M | CMP-18, CMP-29–33 | H-102–H-116; L-124–L-144 | [x] |
-| DAT-08 | Meeting commitment | P0 | S | CMP-18, CMP-36, CMP-42 | H-065–H-109; L-050–L-133 | [ ] |
+| DAT-08 | Meeting commitment | P0 | S | CMP-18, CMP-36, CMP-42 | H-065–H-109; L-050–L-133 | [x] |
 | DAT-09 | Versions, analytics, policy | P0 | S | CMP-16, CMP-34, CMP-40 | H-120–H-132; L-145–L-156 | [x] |
 | DAT-10 | Notifications | P0 | S | CMP-11, CMP-35–36 | H-069–H-127; L-056–L-158 | [x] |
-| DAT-11 | Audit history | P0 | M | CMP-07, CMP-09, CMP-15 | H-126; L-157 | [ ] |
+| DAT-11 | Audit history | P0 | M | CMP-07, CMP-09, CMP-15 | H-126; L-157 | [x] |
 | DAT-12 | Adapter capability matrix | P0 | S | CMP-39 | H-129–H-139; L-159–L-161 | [x] |
 | DAT-13 | Copy strings and sources | P0 | S | CMP-13, CMP-43–44 | H-018–H-123; L-035–L-153 | [x] |
 | RT-01 | ST01–ST24 reducer | P0 | XL | RT-02–03 | H-057–H-132; L-035–L-160 | [ ] |

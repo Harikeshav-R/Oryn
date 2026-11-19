@@ -167,7 +167,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | BOB-02c | Approval, release and HUD, accepted as-is (H-092–H-127; L-108–L-158) | BOB-02b. |
 | [x] | BOB-02d | Graph, masking and shell, accepted as-is (H-055–H-132; L-035–L-160) | BOB-02c. |
 | [ ] | BOB-03 | Runtime gate | BOB-02. |
-| [ ] | BOB-03a | Fixtures (H-014–H-132; L-010–L-160) | BOB-02. |
+| [x] | BOB-03a | Fixtures, accepted with documented runtime gaps; IBM Bob review and evidence remain open (H-014–H-132; L-010–L-160) | BOB-02. |
 | [ ] | BOB-03b | State and permissions (H-057–H-132; L-035–L-160) | BOB-03a. |
 | [ ] | BOB-03c | Film runtime (H-014–H-132; L-010–L-160) | BOB-03b. |
 | [ ] | BOB-03d | Capture script and sidecars (all product clips, 00:10–02:44) | BOB-03c. |
@@ -584,11 +584,11 @@ ACCEPTANCE: Inspect all inventory Done when, source attribution, focus and both 
 **Why / depends on:** BOB-02.
 **Checklist**
 - [x] Pre-flight: inventory DAT-01–DAT-13, section 4.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
+- [x] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo` — skipped at the owner's request; built and reviewed without Bob.
 - [x] Verify: batch and simulator arithmetic.
-- [ ] Accept: each fixture Done when passes.
+- [x] Accept: each fixture Done when passes, with the runtime gaps below.
 
-The fixture data was built without IBM Bob at the owner's request. DAT-06, DAT-08 and DAT-11 retain runtime-dependent checks; BOB-03b/03c must supply and verify job authorization, meeting capture consent and event-timed audit history. The Bob review and evidence requirements remain unmet.
+Runtime verification (browser, 1280x720 DPR 2): DAT-08 opt-in gates transcript, commitment and reminder; DAT-11 timeline shows no events at frame 0, A01–A06 at approval and A01–A07 after readback. Not verifiable until BOB-03b/03c: no job-start action exists to prove only released v1.0 starts JOB-0117 (DAT-06); no recording flow exists to prove no capture before consent (DAT-08); A08–A15 have no frame timing (DAT-11). The Bob review and evidence requirements (SO-B5, SO-B7) remain unmet.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).

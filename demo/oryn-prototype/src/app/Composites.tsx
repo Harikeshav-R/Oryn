@@ -104,7 +104,7 @@ export function Composites({ theme, onThemeChange, initialFrame }: {
       </div>
       <div className="mt-8 space-y-12">
         <Section id="timeline" title="Evidence timeline (CMP-15)">
-          <Sub title="Audit history"><EvidenceTimeline throughOrder={frame >= 210 ? 7 : frame >= 180 ? 6 : 5} selectedId={selectedEvent} onSelect={setSelectedEvent} onOpenSource={setSource} /></Sub>
+          <Sub title="Audit history"><EvidenceTimeline throughOrder={frame >= 210 ? 7 : frame >= 180 ? 6 : 0} selectedId={selectedEvent} onSelect={setSelectedEvent} onOpenSource={setSource} /></Sub>
           <Sub title="Demonstrations"><EvidenceTimeline variant="demonstrations" onOpenSource={setSource} /></Sub>
         </Section>
         <Section id="comparison" title="Before and after (CMP-16)">
