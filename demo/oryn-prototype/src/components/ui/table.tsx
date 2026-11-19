@@ -1,3 +1,4 @@
+import { ArrowDown, ArrowUp, ChevronsUpDown } from 'lucide-react'
 import type { ComponentPropsWithoutRef, ReactNode } from 'react'
 import { OrbitNode } from '@/components/domain/orbit'
 import { Button } from '@/components/ui/button'
@@ -13,17 +14,48 @@ export function Table({ className, ...props }: ComponentPropsWithoutRef<'table'>
   return <table className={cn('w-full table-fixed border-collapse type-data', className)} {...props} />
 }
 
-export function Th({ numeric, className, ...props }: ComponentPropsWithoutRef<'th'> & { numeric?: boolean }) {
+export type SortDirection = 'none' | 'asc' | 'desc'
+
+/**
+ * Column header. With `onSort` the label becomes a button that exposes the direction
+ * through `aria-sort` on the header and an icon plus text in its accessible name.
+ */
+export function Th({
+  numeric,
+  className,
+  sortDirection,
+  onSort,
+  children,
+  ...props
+}: ComponentPropsWithoutRef<'th'> & { numeric?: boolean; sortDirection?: SortDirection; onSort?: () => void }) {
+  const Icon = sortDirection === 'asc' ? ArrowUp : sortDirection === 'desc' ? ArrowDown : ChevronsUpDown
   return (
     <th
       scope="col"
+      aria-sort={onSort ? (sortDirection === 'asc' ? 'ascending' : sortDirection === 'desc' ? 'descending' : 'none') : undefined}
       className={cn(
         'sticky top-0 z-10 h-8 border-b bg-background px-3 font-medium',
         numeric ? 'text-right' : 'text-left',
         className,
       )}
       {...props}
-    />
+    >
+      {onSort ? (
+        <button
+          type="button"
+          onClick={onSort}
+          className={cn('inline-flex items-center gap-1 rounded-sm', numeric && 'flex-row-reverse')}
+        >
+          <span>{children}</span>
+          <Icon aria-hidden="true" className={cn('size-3.5', sortDirection === 'none' && 'text-muted-foreground')} strokeWidth={1.75} />
+          <span className="sr-only">
+            {sortDirection === 'asc' ? ', sorted ascending' : sortDirection === 'desc' ? ', sorted descending' : ', not sorted'}
+          </span>
+        </button>
+      ) : (
+        children
+      )}
+    </th>
   )
 }
 

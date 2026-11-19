@@ -75,4 +75,5 @@ Specimen: `/?view=controls` (one frame scrubber drives orbit, typing and the fil
 - `Orbit` (three rings) is for 32px and up. At 24px or less use `OrbitNode`, whose 1.5px ring stays visible.
 - Case table selection is presentation only (`selectedId`); it never reads or writes an outcome.
 - Audit rows are `{id, order, actor, action, object, scope, outcome}`; fields the source does not state are `null` and render as an em dash. No timestamps.
-- Not built here: table sort buttons (CMP-07 interactions); row open actions only select the row until the drawer (CMP-09) exists.
+- Case table headers Invoice, Supplier, Amount and PO sort (none, ascending, descending) with `aria-sort`; default is fixture order so filmed rows stay pinned. The audit table is an ordered history and does not sort.
+- Row `Open` only selects the row until the drawer (CMP-09) exists; it grants nothing.

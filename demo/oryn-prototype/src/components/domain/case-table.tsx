@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { StatusBadge } from '@/components/domain/status-badge'
 import { Button } from '@/components/ui/button'
 import { rowClass, type TableDensity } from '@/components/ui/table-row'
-import { Table, TableStateRow, Td, Th, type TableState, type TableStateCopy } from '@/components/ui/table'
+import { Table, TableStateRow, Td, Th, type SortDirection, type TableState, type TableStateCopy } from '@/components/ui/table'
 import { INVOICE_CASES, JOB_ID, formatCents, type InvoiceCase } from '@/data/invoices'
 import { STATUS_META } from '@/data/status'
 
@@ -11,14 +12,30 @@ import { STATUS_META } from '@/data/status'
  * reads or writes an outcome. Visible record details imply no approval.
  * Anchor `case-table`; a film selects a row by passing `selectedId`.
  */
+type SortKey = 'invoice' | 'supplier' | 'amount' | 'po'
+
 const COLUMNS = [
-  ['Invoice', 120, false],
-  ['Supplier', 184, false],
-  ['Amount', 100, true],
-  ['PO', 100, false],
-  ['Status', 240, false],
-  ['Action', 80, false],
+  ['Invoice', 120, false, 'invoice'],
+  ['Supplier', 184, false, 'supplier'],
+  ['Amount', 100, true, 'amount'],
+  ['PO', 100, false, 'po'],
+  ['Status', 240, false, undefined],
+  ['Action', 80, false, undefined],
 ] as const
+
+/** Sort keys read fixture fields only. Sorting reorders rows; it never touches an outcome. A missing PO sorts last. */
+function compare(key: SortKey, a: InvoiceCase, b: InvoiceCase): number {
+  switch (key) {
+    case 'invoice':
+      return a.invoice.localeCompare(b.invoice, 'en-US')
+    case 'supplier':
+      return a.supplier.localeCompare(b.supplier, 'en-US')
+    case 'amount':
+      return a.amountCents - b.amountCents
+    case 'po':
+      return (a.po ?? '\uffff').localeCompare(b.po ?? '\uffff', 'en-US')
+  }
+}
 
 const STATE_COPY: Record<Exclude<TableState, 'ready'>, TableStateCopy> = {
   loading: { reason: 'Loading case records. No outcome is shown until records arrive.' },
@@ -45,6 +62,15 @@ export function CaseTable({
   frame?: number
 }) {
   const copy = state === 'ready' ? null : STATE_COPY[state]
+  // Default is fixture order, so filmed rows stay pinned. Click cycles none, ascending, descending.
+  const [sort, setSort] = useState<{ key: SortKey; direction: Exclude<SortDirection, 'none'> } | null>(null)
+  const nextSort = (key: SortKey) =>
+    setSort((current) =>
+      current?.key !== key ? { key, direction: 'asc' } : current.direction === 'asc' ? { key, direction: 'desc' } : null,
+    )
+  const ordered = sort
+    ? [...rows].sort((a, b) => (sort.direction === 'asc' ? 1 : -1) * compare(sort.key, a, b))
+    : rows
   return (
     <Table data-anchor="case-table" aria-label={`${JOB_ID} invoice cases`} aria-rowcount={rows.length + 1}>
       <colgroup>
@@ -54,8 +80,13 @@ export function CaseTable({
       </colgroup>
       <thead>
         <tr>
-          {COLUMNS.map(([name, , numeric]) => (
-            <Th key={name} numeric={numeric}>
+          {COLUMNS.map(([name, , numeric, key]) => (
+            <Th
+              key={name}
+              numeric={numeric}
+              sortDirection={key ? (sort?.key === key ? sort.direction : 'none') : undefined}
+              onSort={key ? () => nextSort(key) : undefined}
+            >
               {name}
             </Th>
           ))}
@@ -70,7 +101,7 @@ export function CaseTable({
             frame={frame}
           />
         ) : (
-          rows.map((row) => {
+          ordered.map((row) => {
             const selected = row.invoice === selectedId
             return (
               <tr
