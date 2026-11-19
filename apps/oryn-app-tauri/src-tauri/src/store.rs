@@ -267,7 +267,7 @@ impl Default for AIPreset {
             prompt: String::new(),
             provider: AIProviderType::OrynCloud,
             url: "https://api.oryn.app/v1".to_string(),
-            model: "claude-haiku-4-5".to_string(),
+            model: "qwen/qwen3.5-flash-02-23".to_string(),
             default_preset: false,
             api_key: None,
             max_context_chars: 512000,
@@ -414,7 +414,7 @@ impl Default for SettingsStore {
 "#.to_string(),
             provider: AIProviderType::OrynCloud,
             url: "https://api.oryn.app/v1".to_string(),
-            model: "claude-haiku-4-5".to_string(),
+            model: "qwen/qwen3.5-flash-02-23".to_string(),
             default_preset: true,
             api_key: None,
             max_context_chars: 128000,
@@ -555,6 +555,7 @@ impl SettingsStore {
                     }
                 }
             }
+
         }
         val
     }
@@ -656,15 +657,23 @@ impl SettingsStore {
 pub fn init_store(app: &AppHandle) -> Result<SettingsStore, String> {
     println!("Initializing settings store");
 
-    let should_persist_restart_notification_migration = get_store(app, None)
+    let raw_obj = get_store(app, None)
         .ok()
         .and_then(|store| store.get("settings"))
-        .and_then(|raw| raw.as_object().cloned())
+        .and_then(|raw| raw.as_object().cloned());
+
+    let should_persist_restart_notification_migration = raw_obj
+        .as_ref()
         .map(|obj| !obj.contains_key("restartNotificationsDefaultedOff"))
         .unwrap_or(false);
 
-    let (store, should_save) = match SettingsStore::get(app) {
-        Ok(Some(store)) => (store, should_persist_restart_notification_migration),
+    let needs_haiku_migration = raw_obj
+        .as_ref()
+        .map(|obj| !obj.contains_key("haikuToQwenFlashMigrated"))
+        .unwrap_or(false);
+
+    let (mut store, should_save) = match SettingsStore::get(app) {
+        Ok(Some(store)) => (store, should_persist_restart_notification_migration || needs_haiku_migration),
         Ok(None) => (SettingsStore::default(), true), // New store, save defaults
         Err(e) => {
             // Fallback to defaults when deserialization fails (e.g., corrupted store)
@@ -677,6 +686,22 @@ pub fn init_store(app: &AppHandle) -> Result<SettingsStore, String> {
             (SettingsStore::default(), false)
         }
     };
+
+    // One-time migration: move default Haiku users to Qwen3.5 Flash
+    if needs_haiku_migration {
+        for preset in &mut store.ai_presets {
+            let is_oryn = matches!(preset.provider, AIProviderType::Pi | AIProviderType::OrynCloud);
+            if is_oryn && preset.model == "claude-haiku-4-5" {
+                tracing::info!("migrating default Haiku preset to Qwen3.5 Flash");
+                preset.model = "qwen/qwen3.5-flash-02-23".to_string();
+            }
+        }
+        // Persist the flag so this runs only once
+        store.extra.insert(
+            "haikuToQwenFlashMigrated".to_string(),
+            Value::Bool(true),
+        );
+    }
 
     if should_save {
         if let Err(e) = store.save(app) {
