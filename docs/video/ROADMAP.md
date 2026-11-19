@@ -428,9 +428,9 @@ MOUNT: none; prototype only. TRAPS: inventory's old 60 fps is superseded by 30 f
 **Why / depends on:** BOB-00.
 **Checklist**
 - [x] Pre-flight: inventory CMP-03–CMP-08 and `demo/oryn-prototype/`.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. (Not done: this step was built by an Opus session, not Bob. No Bob transcript exists.)
-- [x] Verify: keyboard, status glyphs, neutral stopped states. (Headless Chromium, 1280x720 DPR 2, light and dark, `/?view=controls`.)
-- [ ] Accept: all six Done when lists pass. (Opus-side checks pass; the Bob self-review required by SO-B5 has not happened, so this stays open.)
+- [x] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. (Owner pasted the prompt into Bob Shell 2.1.0 on `demo/video` after the code already existed. Screenshots in `demo/video/stage-kit/work/`: `SCR-20261119-ogjy.png` shows the pasted prompt (account email redacted), `SCR-20261119-ohhx.png` shows the tail of Bob's report. Bob ran 3m 27s and left no edits and no commits.)
+- [x] Verify: keyboard, status glyphs, neutral stopped states. (Headless Chromium, 1280x720 DPR 2, light and dark, `/?view=controls` and `/?view=controls&mode=film`: root 1280x720, no text under 11px, no table cell overflow.)
+- [x] Accept: all six Done when lists pass. (Code commits `013ab8e8fc` and `e9ce64a1d0` were written by an Opus session, not Bob. Bob's report tail marks every visible Done-when row passing, citing code symbols rather than browser measurements, and says its light/dark check was an HTTP 200. The browser measurements are the Opus-side checks above. Bob's two open questions: `?view=controls` is a development viewer, not a film screen (BOB-03c builds that); the DPR 2 inspection it asked a human to do was done here. `bun run typecheck` and `bun run lint` pass. No full Bob transcript is retained.)
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
