@@ -553,10 +553,11 @@ ACCEPTANCE: Inspect all inventory Done when, disabled states and focus at 1280x7
 **Checklist**
 - CMP-38–CMP-44 specimens were built by an assistant, not IBM Bob. An independent assistant reviewed the components; no Bob transcript or contest evidence was produced.
 - Typecheck and lint passed. Chromium at 1280×720 CSS pixels, DPR 2 showed 35 capability cells, fixed shell dimensions, keyboard graph selection, consent and deadline confirmation, and light/dark masking. The source supplies a meeting timestamp but does not associate timestamps with individual quotes; the transcript reports those times as unknown.
+- The owner accepted unknown individual quotation timestamps as-is; the separate meeting source timestamp remains visible. IBM Bob evidence remains absent.
 - [x] Pre-flight: inventory CMP-38–CMP-44.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
 - [x] Verify: unavailable capabilities, graph edges and protected fields.
-- [ ] Accept: every named Done when passes.
+- [x] Accept: named Done-when conditions checked for the specimen; the owner accepted unknown individual quotation timestamps.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
