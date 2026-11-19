@@ -474,10 +474,10 @@ ACCEPTANCE: Inspect each item's full Done when, both themes and keyboard at 1280
 ### BOB-02a · Evidence and simulation (H-070–H-100; L-058–L-122)
 **Why / depends on:** BOB-01.
 **Checklist**
-- [ ] Pre-flight: inventory CMP-15–CMP-22.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: 28-tile geometry and status text.
-- [ ] Accept: every named Done when passes.
+- [x] Pre-flight: inventory CMP-15–CMP-22. The owner authorized bypassing the unchecked BOB-01 gate.
+- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. Skipped at the owner's direction; this implementation was not built or reviewed by Bob.
+- [x] Verify: 28-tile geometry and status text. Chromium at 1280×720 CSS pixels, DPR 2: host 472×416, grid 408×412, tiles 96×52, gaps 8px; 28 distinct accessible scenario names.
+- [ ] Accept: every named Done when passes. Independent assistant review and browser checks were performed; no Bob review or contest evidence was produced.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).

@@ -52,6 +52,7 @@ export function CaseTable({
   state = 'ready',
   onRecover,
   frame = 0,
+  workProgress,
 }: {
   rows?: readonly InvoiceCase[]
   selectedId?: string | null
@@ -60,6 +61,7 @@ export function CaseTable({
   state?: TableState
   onRecover?: () => void
   frame?: number
+  workProgress?: { processed: number; running: boolean }
 }) {
   const copy = state === 'ready' ? null : STATE_COPY[state]
   // Default is fixture order, so filmed rows stay pinned. Click cycles none, ascending, descending.
@@ -103,6 +105,10 @@ export function CaseTable({
         ) : (
           ordered.map((row) => {
             const selected = row.invoice === selectedId
+            const fixtureIndex = rows.indexOf(row)
+            const pending = workProgress && fixtureIndex >= workProgress.processed
+            const active = pending && fixtureIndex === workProgress?.processed
+            const displayLabel = pending ? (active && workProgress?.running ? 'Running' : 'Queued') : STATUS_META[row.outcome].label
             return (
               <tr
                 key={row.invoice}
@@ -110,6 +116,10 @@ export function CaseTable({
                 data-selected={selected ? 'true' : undefined}
                 aria-current={selected ? 'true' : undefined}
                 className={rowClass(density, selected)}
+                tabIndex={onSelect ? 0 : undefined}
+                onKeyDown={(event) => {
+                  if (event.target === event.currentTarget && event.key === 'Enter') onSelect?.(row.invoice)
+                }}
                 onClick={() => onSelect?.(row.invoice)}
               >
                 <Td>{row.invoice}</Td>
@@ -125,15 +135,24 @@ export function CaseTable({
                 </Td>
                 <Td>
                   <span className="flex items-center gap-2">
-                    <StatusBadge status={row.outcome} />
-                    {row.qualifier && <span className="whitespace-nowrap">{row.qualifier}</span>}
+                    {pending ? (
+                      active && workProgress?.running ? <StatusBadge status="running" frame={frame} /> : <span>Queued</span>
+                    ) : (
+                      <>
+                        <StatusBadge status={row.outcome} />
+                        {row.qualifier && <span className="whitespace-nowrap">{row.qualifier}</span>}
+                      </>
+                    )}
                   </span>
                 </Td>
                 <Td>
                   <Button
                     variant="link"
-                    onClick={() => onSelect?.(row.invoice)}
-                    aria-label={`Open ${row.invoice}, ${STATUS_META[row.outcome].label}`}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      onSelect?.(row.invoice)
+                    }}
+                    aria-label={`Open ${row.invoice}, ${displayLabel}`}
                   >
                     Open
                   </Button>

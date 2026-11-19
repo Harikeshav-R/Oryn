@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { FontGate } from '@/fonts/FontGate'
 import { Controls } from './Controls'
+import { Composites } from './Composites'
 import { Foundation } from './Foundation'
 import { Overlays } from './Overlays'
 import { parseParams } from './params'
@@ -28,6 +29,8 @@ export function App() {
             initialFrame={initial.frame}
             initialOverlay={initial.overlay}
           />
+        ) : initial.view === 'composites' ? (
+          <Composites theme={theme} onThemeChange={setTheme} initialFrame={initial.frame} />
         ) : (
           <Foundation
             theme={theme}
