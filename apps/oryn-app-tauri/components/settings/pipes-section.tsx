@@ -1150,7 +1150,7 @@ export function PipesSection() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" disabled={refreshing} onClick={async () => {
+          <Button variant="outline" size="icon" className="h-8 w-8" disabled={refreshing} onClick={async () => {
             setRefreshing(true);
             await Promise.all([
               fetchPipes(),
@@ -1484,7 +1484,7 @@ export function PipesSection() {
 
               {/* Expanded detail */}
               {expanded === pipe.config.name && (
-                  <div className="mt-4 space-y-4 border-t pt-4">
+                  <div className="mt-4 space-y-4 border-t pt-4 px-4">
                     <PipePresetSelector
                       pipe={pipe}
                       setPipes={setPipes}

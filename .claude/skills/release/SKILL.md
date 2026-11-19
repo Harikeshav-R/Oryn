@@ -15,9 +15,6 @@ Automate releasing all components of the oryn monorepo.
 | Desktop App | `oryn-app-tauri/src-tauri/Cargo.toml` | `version = "X.Y.Z"` | `release-app.yml` |
 | CLI/Server | `Cargo.toml` (workspace.package) | `version = "0.2.X"` | `release-cli.yml` |
 | MCP | `oryn-integrations/oryn-mcp/package.json` | `"version": "X.Y.Z"` | `release-mcp.yml` |
-| JS Browser SDK | `oryn-js/browser-sdk/package.json` | `"version": "X.Y.Z"` | npm publish |
-| JS Node SDK | `oryn-js/node-sdk/package.json` | `"version": "X.Y.Z"` | npm publish |
-| JS CLI | `oryn-js/cli/package.json` | `"version": "X.Y.Z"` | npm publish |
 
 ## When to Release What
 

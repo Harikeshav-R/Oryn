@@ -25,6 +25,7 @@ interface NotificationAction {
   method?: string;
   body?: Record<string, unknown>;
   toast?: string;
+  open_in_chat?: boolean;
 }
 
 interface NotificationPayload {
@@ -47,6 +48,8 @@ export default function NotificationPanelPage() {
   const [restartError, setRestartError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const autoDismissMsRef = useRef(20000);
+  const hoveredRef = useRef(false);
+  const pausedProgressRef = useRef<number | null>(null);
 
   const hide = useCallback(
     async (auto: boolean) => {
@@ -89,11 +92,25 @@ export default function NotificationPanelPage() {
             case "pipe": {
               const pipeName = actionObj.pipe || payload?.pipe_name;
               if (pipeName) {
-                await fetch(`http://localhost:3030/pipes/${pipeName}/run`, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ notification_context: actionObj.context }),
-                });
+                if (actionObj.open_in_chat) {
+                  // Open in chat UI so user sees the output live
+                  const contextStr = actionObj.context
+                    ? JSON.stringify(actionObj.context, null, 2)
+                    : "";
+                  await showChatWithPrefill({
+                    context: `run pipe "${pipeName}" with this context:\n${contextStr}`,
+                    prompt: `run the ${pipeName} pipe${actionObj.context ? " with the provided context" : ""}`,
+                    autoSend: true,
+                    source: `notification-${payload?.id}`,
+                  });
+                } else {
+                  // Run in background
+                  await fetch(`http://localhost:3030/pipes/${pipeName}/run`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ notification_context: actionObj.context }),
+                  });
+                }
               }
               break;
             }
@@ -109,7 +126,19 @@ export default function NotificationPanelPage() {
             }
             case "deeplink": {
               if (actionObj.url) {
-                window.location.href = actionObj.url;
+                if (actionObj.url.startsWith("oryn://")) {
+                  // Emit to main window's DeeplinkHandler which knows how to
+                  // route oryn:// URLs (timeline, frame, settings, etc.)
+                  await emit("deep-link-received", actionObj.url);
+                } else {
+                  // External URL — open in system browser
+                  try {
+                    const { open } = await import("@tauri-apps/plugin-shell");
+                    await open(actionObj.url);
+                  } catch {
+                    // shell plugin not available in this window
+                  }
+                }
               }
               break;
             }
@@ -237,11 +266,26 @@ export default function NotificationPanelPage() {
   useEffect(() => {
     if (!visible) return;
 
-    const startTime = Date.now();
     const totalMs = autoDismissMsRef.current;
+    let elapsedBeforePause = 0;
+    let resumedAt = Date.now();
+    let wasHovered = false;
 
     intervalRef.current = setInterval(() => {
-      const elapsed = Date.now() - startTime;
+      if (hoveredRef.current) {
+        if (!wasHovered) {
+          // Just entered hover — snapshot elapsed time
+          elapsedBeforePause += Date.now() - resumedAt;
+          wasHovered = true;
+        }
+        return;
+      }
+      if (wasHovered) {
+        // Just left hover — restart the clock
+        resumedAt = Date.now();
+        wasHovered = false;
+      }
+      const elapsed = elapsedBeforePause + (Date.now() - resumedAt);
       const remaining = Math.max(0, 100 - (elapsed / totalMs) * 100);
       setProgress(remaining);
 
@@ -263,7 +307,11 @@ export default function NotificationPanelPage() {
   }
 
   return (
-    <div style={{ width: "100%", height: "100%", background: "transparent" }}>
+    <div
+      style={{ width: "100%", height: "100%", background: "transparent" }}
+      onMouseEnter={() => { hoveredRef.current = true; }}
+      onMouseLeave={() => { hoveredRef.current = false; }}
+    >
       <div
         style={{
           background: "rgba(255, 255, 255, 0.92)",
@@ -484,8 +532,9 @@ export default function NotificationPanelPage() {
         >
           <span
             onClick={async () => {
-              await emit("open-notification-settings");
-              try { await invoke("show_window", { window: "Settings" }); } catch {}
+              await hide(false);
+              await emit("navigate", { url: "/home?section=notifications" });
+              try { await invoke("show_window", { window: "home" }); } catch {}
             }}
             style={{
               fontSize: "9px",

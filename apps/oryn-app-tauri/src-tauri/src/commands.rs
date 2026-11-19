@@ -492,8 +492,11 @@ pub async fn show_window(
     // Chat overlays on top of Main (level 1002 vs 1001)
     let window_id = window.id();
     if !matches!(window_id, RewindWindowId::Main | RewindWindowId::Chat | RewindWindowId::Search) {
+        // Hide Main without restoring the previous frontmost app — we're
+        // transitioning to another oryn window so focus should stay
+        // with us, not bounce to the previous app.
         ShowRewindWindow::Main
-            .close(&app_handle)
+            .hide_without_restore(&app_handle)
             .map_err(|e| e.to_string())?;
     }
 
@@ -944,6 +947,9 @@ pub async fn show_shortcut_reminder(
                     // Exclude from screen capture (NSWindowSharingNone = 0)
                     let _: () = unsafe { msg_send![&*panel, setSharingType: 0_u64] };
 
+                    // Accept mouse events without requiring click-to-activate
+                    let _: () = unsafe { msg_send![&*panel, setAcceptsMouseMovedEvents: true] };
+
                     // CanJoinAllSpaces: visible on ALL Spaces simultaneously
                     // (not MoveToActiveSpace which only follows the active Space)
                     panel.set_collection_behaviour(
@@ -1082,7 +1088,14 @@ pub async fn show_notification_panel(
         info!("notification-panel window exists, repositioning and showing");
         let _ = window.set_position(tauri::Position::Logical(tauri::LogicalPosition::new(x, y)));
         let _ = app_handle.emit_to(label, "notification-panel-update", &payload);
-        let _ = window.show();
+
+        // On macOS, skip window.show() — it calls makeKeyAndOrderFront which
+        // steals focus from the user's current app. Use orderFront: on the
+        // NSPanel instead which respects NSNonactivatingPanelMask.
+        #[cfg(not(target_os = "macos"))]
+        {
+            let _ = window.show();
+        }
 
         #[cfg(target_os = "macos")]
         {
@@ -1144,7 +1157,8 @@ pub async fn show_notification_panel(
         if let Ok(_panel) = window.to_panel() {
             info!("Successfully converted notification-panel to panel");
 
-            let _ = window.show();
+            // Don't use window.show() — it calls makeKeyAndOrderFront which
+            // steals focus. orderFront: in the main thread block handles visibility.
 
             let window_clone = window.clone();
             let _ = app_handle.run_on_main_thread(move || {
@@ -1159,6 +1173,11 @@ pub async fn show_notification_panel(
 
                     // Exclude from screen capture (NSWindowSharingNone = 0)
                     let _: () = unsafe { msg_send![&*panel, setSharingType: 0_u64] };
+
+                    // Accept mouse events without requiring click-to-activate.
+                    // NSNonactivatingPanelMask prevents the panel from becoming key,
+                    // which blocks webview hover events. This re-enables mouse tracking.
+                    let _: () = unsafe { msg_send![&*panel, setAcceptsMouseMovedEvents: true] };
 
                     panel.set_collection_behaviour(
                         NSWindowCollectionBehavior::NSWindowCollectionBehaviorCanJoinAllSpaces
