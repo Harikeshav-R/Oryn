@@ -310,7 +310,7 @@ Each pipe supports YAML frontmatter fields (allow-apps, deny-apps, deny-windows,
 
 ## Company
 
-Built by oryn (formerly Oryn). Founded 2026. Based in San Francisco, CA.
+Built by oryn (Oryn, Inc.). Founded 2026. Based in San Francisco, CA.
 
 - Founder: Harikeshav Rameshkumar (@Harikeshav-R)
 - Twitter: @oryn

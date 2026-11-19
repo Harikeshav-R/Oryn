@@ -10,11 +10,9 @@ import type { UpdateChannel } from "@/lib/hooks/use-settings";
 const UPDATE_ENDPOINTS = {
   stable: [
     "https://oryn.app/api/app-update/stable",
-    "https://cdn.crabnebula.app/update/oryn/oryn",
   ],
   beta: [
     "https://oryn.app/api/app-update/beta",
-    "https://cdn.crabnebula.app/update/oryn/oryn-beta",
   ],
 } as const;
 

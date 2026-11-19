@@ -16,6 +16,7 @@ import {
   Loader2,
   GitMerge,
   ArrowUpDown,
+  Sparkles,
 } from "lucide-react";
 
 interface MeetingRecord {
@@ -25,6 +26,7 @@ interface MeetingRecord {
   meeting_app: string;
   title: string | null;
   attendees: string | null;
+  note: string | null;
   detection_source: string;
   created_at: string;
 }
@@ -33,6 +35,8 @@ interface EditState {
   title: string;
   meeting_start: string;
   meeting_end: string;
+  attendees: string;
+  note: string;
 }
 
 function formatDuration(start: string, end: string | null): string {
@@ -150,6 +154,8 @@ export function MeetingsSection() {
     title: "",
     meeting_start: "",
     meeting_end: "",
+    attendees: "",
+    note: "",
   });
   const [savingId, setSavingId] = useState<number | null>(null);
   const [deletingId, setDeletingId] = useState<number | null>(null);
@@ -241,7 +247,80 @@ export function MeetingsSection() {
       meeting_end: meeting.meeting_end
         ? toDatetimeLocal(meeting.meeting_end)
         : "",
+      attendees: meeting.attendees ?? "",
+      note: meeting.note ?? "",
     });
+  };
+
+  const [suggestingAttendees, setSuggestingAttendees] = useState(false);
+
+
+
+  const suggestAttendees = async (meeting: MeetingRecord) => {
+    setSuggestingAttendees(true);
+    try {
+      const startTime = new Date(meeting.meeting_start).toISOString();
+      const endTime = meeting.meeting_end
+        ? new Date(meeting.meeting_end).toISOString()
+        : new Date().toISOString();
+
+      const attendees = new Set<string>();
+
+      // Source 1: calendar events overlapping this meeting
+      try {
+        const hoursBack = Math.ceil((Date.now() - new Date(meeting.meeting_start).getTime()) / 3600000) + 1;
+        const hoursAhead = Math.max(1, Math.ceil((new Date(meeting.meeting_end || Date.now()).getTime() - Date.now()) / 3600000) + 1);
+        const calRes = await fetch(
+          `http://localhost:3030/connections/calendar/events?hours_back=${hoursBack}&hours_ahead=${hoursAhead}`
+        );
+        if (calRes.ok) {
+          const calData = await calRes.json();
+          const meetingStart = new Date(meeting.meeting_start).getTime();
+          const meetingEnd = meeting.meeting_end ? new Date(meeting.meeting_end).getTime() : Date.now();
+          for (const ev of calData.data || []) {
+            const evStart = new Date(ev.start).getTime();
+            const evEnd = new Date(ev.end).getTime();
+            if (evStart < meetingEnd && evEnd > meetingStart) {
+              for (const a of ev.attendees || []) {
+                if (typeof a === "string" && a) attendees.add(a);
+              }
+            }
+          }
+        }
+      } catch {}
+
+      // Source 2: audio speakers during meeting
+      try {
+        const audioRes = await fetch(
+          `http://localhost:3030/search?content_type=audio&start_time=${startTime}&end_time=${endTime}&limit=100`
+        );
+        if (audioRes.ok) {
+          const audioData = await audioRes.json();
+          for (const item of audioData.data || []) {
+            if (item.type === "Audio" && item.content) {
+              const speaker = item.content.speaker_name;
+              if (speaker && speaker !== "unknown" && !speaker.startsWith("speaker_")) {
+                attendees.add(speaker);
+              }
+            }
+          }
+        }
+      } catch {}
+
+      if (attendees.size === 0) {
+        toast({ title: "no attendees found", description: "no calendar events or named speakers during this meeting" });
+      } else {
+        setEditState((s) => ({
+          ...s,
+          attendees: Array.from(attendees).join(", "),
+        }));
+        toast({ title: `${attendees.size} attendee(s) found` });
+      }
+    } catch (err) {
+      toast({ title: "failed to suggest attendees", description: String(err), variant: "destructive" });
+    } finally {
+      setSuggestingAttendees(false);
+    }
   };
 
   const cancelEdit = () => {
@@ -254,6 +333,8 @@ export function MeetingsSection() {
       const body: Record<string, string> = {
         title: editState.title,
         meeting_start: new Date(editState.meeting_start).toISOString(),
+        attendees: editState.attendees,
+        note: editState.note,
       };
       if (editState.meeting_end) {
         body.meeting_end = new Date(editState.meeting_end).toISOString();
@@ -457,6 +538,40 @@ export function MeetingsSection() {
                         className="w-full rounded border border-border bg-background px-2 py-1 text-sm focus:outline-none focus:ring-1 focus:ring-ring"
                         placeholder="title"
                       />
+                      <div className="flex gap-1.5 items-center">
+                        <input
+                          type="text"
+                          value={editState.attendees}
+                          onChange={(e) =>
+                            setEditState((s) => ({ ...s, attendees: e.target.value }))
+                          }
+                          className="flex-1 rounded border border-border bg-background px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-ring"
+                          placeholder="attendees (comma separated)"
+                        />
+                        <Button
+                          size="icon"
+                          variant="ghost"
+                          className="h-7 w-7 shrink-0"
+                          onClick={() => suggestAttendees(meeting)}
+                          disabled={suggestingAttendees}
+                          title="suggest from calendar & speakers"
+                        >
+                          {suggestingAttendees ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Sparkles className="h-3.5 w-3.5" />
+                          )}
+                        </Button>
+                      </div>
+                      <textarea
+                        value={editState.note}
+                        onChange={(e) =>
+                          setEditState((s) => ({ ...s, note: e.target.value }))
+                        }
+                        className="w-full rounded border border-border bg-background px-2 py-1 text-xs focus:outline-none focus:ring-1 focus:ring-ring resize-y min-h-[2rem]"
+                        placeholder="paste note here..."
+                        rows={2}
+                      />
                       <div className="flex gap-2 flex-wrap">
                         <label className="text-xs text-muted-foreground">
                           start
@@ -525,6 +640,16 @@ export function MeetingsSection() {
                           )
                         </span>
                       </div>
+                      {meeting.attendees && (
+                        <div className="text-xs text-muted-foreground/80 mt-0.5">
+                          attendees: {meeting.attendees}
+                        </div>
+                      )}
+                      {meeting.note && (
+                        <div className="text-xs text-muted-foreground/80 mt-0.5 whitespace-pre-wrap line-clamp-2">
+                          {meeting.note}
+                        </div>
+                      )}
                     </>
                   )}
                 </div>
@@ -544,7 +669,7 @@ export function MeetingsSection() {
                         {isSaving ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
                         ) : (
-                          <Check className="h-3.5 w-3.5 text-green-600" />
+                          <Check className="h-3.5 w-3.5 text-muted-foreground" />
                         )}
                       </Button>
                       <Button
@@ -626,6 +751,7 @@ export function MeetingsSection() {
           </div>
         </div>
       )}
+
     </div>
   );
 }
