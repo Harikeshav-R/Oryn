@@ -126,6 +126,25 @@ pub struct PipeConfig {
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub connections: Vec<String>,
 
+    /// API endpoint permissions using `Api(METHOD /path)` patterns.
+    ///
+    /// Accepts either a preset string (`"reader"`) or a structured block:
+    /// ```yaml
+    /// permissions:
+    ///   allow:
+    ///     - Api(GET /search)
+    ///     - Api(POST /notify)
+    ///   deny:
+    ///     - Api(* /meetings/stop)
+    /// ```
+    /// Evaluation: deny → allow → default allowlist. Omit for safe defaults.
+    #[serde(
+        default,
+        deserialize_with = "deserialize_permissions_field",
+        skip_serializing_if = "PipePermissionsConfig::is_default"
+    )]
+    pub permissions: PipePermissionsConfig,
+
     /// Execution timeout in seconds. Default: 300 (5 minutes).
     /// Set higher for long-running pipes (e.g. coding agents): `timeout: 2400`
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -192,6 +211,96 @@ where
     deserializer.deserialize_any(PresetVisitor)
 }
 
+/// Pipe API permissions config — either a preset name or explicit allow/deny rules.
+///
+/// ```yaml
+/// permissions: reader                    # preset
+/// permissions:                           # explicit
+///   allow:
+///     - Api(GET /search)
+///   deny:
+///     - Api(* /meetings/stop)
+/// ```
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+#[serde(untagged)]
+pub enum PipePermissionsConfig {
+    /// Named preset: `"reader"`, `"writer"`, or `"admin"`.
+    Preset(String),
+    /// Explicit allow/deny rules with `Api(METHOD /path)` patterns.
+    Rules {
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        allow: Vec<String>,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        deny: Vec<String>,
+    },
+}
+
+impl Default for PipePermissionsConfig {
+    fn default() -> Self {
+        // No permissions block = full access, no restrictions
+        PipePermissionsConfig::Preset("none".to_string())
+    }
+}
+
+impl PipePermissionsConfig {
+    pub fn is_default(&self) -> bool {
+        matches!(self, PipePermissionsConfig::Preset(s) if s == "none")
+    }
+}
+
+/// Deserialize `permissions` field: accepts a string preset or a structured block.
+fn deserialize_permissions_field<'de, D>(
+    deserializer: D,
+) -> Result<PipePermissionsConfig, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    use serde::de;
+
+    struct PermissionsVisitor;
+
+    impl<'de> de::Visitor<'de> for PermissionsVisitor {
+        type Value = PipePermissionsConfig;
+
+        fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            f.write_str("a string preset (\"reader\") or a map with allow/deny lists")
+        }
+
+        fn visit_str<E: de::Error>(self, v: &str) -> Result<PipePermissionsConfig, E> {
+            Ok(PipePermissionsConfig::Preset(v.to_string()))
+        }
+
+        fn visit_none<E: de::Error>(self) -> Result<PipePermissionsConfig, E> {
+            Ok(PipePermissionsConfig::default())
+        }
+
+        fn visit_unit<E: de::Error>(self) -> Result<PipePermissionsConfig, E> {
+            Ok(PipePermissionsConfig::default())
+        }
+
+        fn visit_map<A: de::MapAccess<'de>>(
+            self,
+            map: A,
+        ) -> Result<PipePermissionsConfig, A::Error> {
+            #[derive(Deserialize)]
+            struct RulesHelper {
+                #[serde(default)]
+                allow: Vec<String>,
+                #[serde(default)]
+                deny: Vec<String>,
+            }
+            let helper: RulesHelper =
+                de::Deserialize::deserialize(de::value::MapAccessDeserializer::new(map))?;
+            Ok(PipePermissionsConfig::Rules {
+                allow: helper.allow,
+                deny: helper.deny,
+            })
+        }
+    }
+
+    deserializer.deserialize_any(PermissionsVisitor)
+}
+
 fn default_schedule() -> String {
     "manual".into()
 }
@@ -222,6 +331,70 @@ fn simple_hash(content: &str) -> String {
         hash = hash.wrapping_mul(0x100000001b3);
     }
     format!("{:016x}", hash)
+}
+
+// ---------------------------------------------------------------------------
+// Tombstone tracking — prevents deleted pipes from being restored by
+// builtin installation or cloud sync.
+// ---------------------------------------------------------------------------
+
+/// A single tombstone entry for a deleted pipe.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TombstoneEntry {
+    /// When the pipe was deleted (UTC ISO 8601).
+    pub deleted_at: String,
+    /// FNV-1a hash of the pipe.md content at the time of deletion.
+    /// Used by `install_builtin_pipes` to detect updated builtins.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub content_hash: Option<String>,
+}
+
+/// File name for the tombstone registry inside the pipes directory.
+const TOMBSTONES_FILE: &str = ".tombstones.json";
+
+/// Read the tombstone file from a pipes directory.
+/// Returns an empty map on any error (missing file, corrupt JSON).
+pub fn read_tombstones(pipes_dir: &Path) -> HashMap<String, TombstoneEntry> {
+    let path = pipes_dir.join(TOMBSTONES_FILE);
+    match std::fs::read_to_string(&path) {
+        Ok(content) => serde_json::from_str(&content).unwrap_or_else(|e| {
+            warn!("tombstones file corrupt, ignoring: {}", e);
+            HashMap::new()
+        }),
+        Err(_) => HashMap::new(),
+    }
+}
+
+/// Write the tombstone file atomically (write to temp, then rename).
+fn write_tombstones(pipes_dir: &Path, tombstones: &HashMap<String, TombstoneEntry>) -> Result<()> {
+    let path = pipes_dir.join(TOMBSTONES_FILE);
+    let tmp_path = pipes_dir.join(".tombstones.json.tmp");
+    let json = serde_json::to_string_pretty(tombstones)?;
+    std::fs::write(&tmp_path, &json)?;
+    std::fs::rename(&tmp_path, &path)?;
+    Ok(())
+}
+
+/// Add a tombstone for a deleted pipe.
+fn add_tombstone(pipes_dir: &Path, name: &str, content_hash: Option<String>) -> Result<()> {
+    let mut tombstones = read_tombstones(pipes_dir);
+    tombstones.insert(
+        name.to_string(),
+        TombstoneEntry {
+            deleted_at: Utc::now().to_rfc3339(),
+            content_hash,
+        },
+    );
+    write_tombstones(pipes_dir, &tombstones)
+}
+
+/// Remove a tombstone (e.g. when a pipe is re-installed explicitly).
+fn remove_tombstone(pipes_dir: &Path, name: &str) -> Result<()> {
+    let mut tombstones = read_tombstones(pipes_dir);
+    if tombstones.remove(name).is_some() {
+        write_tombstones(pipes_dir, &tombstones)?;
+    }
+    Ok(())
 }
 
 /// Result of a single pipe run.
@@ -593,7 +766,7 @@ async fn setup_pipe_permissions(
 
         Some(t)
     } else {
-        // Clean up any stale permissions file
+        // No restrictions — clean up any stale permissions file
         let _ = std::fs::remove_file(pipe_dir.join(".oryn-permissions.json"));
         None
     }
@@ -1987,6 +2160,9 @@ impl PipeManager {
         let source_path = Path::new(source);
 
         if source_path.exists() {
+            // Canonicalize source for reliable same-path detection
+            let source_canonical = source_path.canonicalize().unwrap_or_else(|_| source_path.to_path_buf());
+
             // Local file or directory
             if source_path.is_file() && source_path.extension().is_some_and(|e| e == "md") {
                 // Single .md file — derive name from filename
@@ -2007,9 +2183,18 @@ impl PipeManager {
                 };
 
                 let dest_dir = self.pipes_dir.join(&name);
-                std::fs::create_dir_all(&dest_dir)?;
-                std::fs::copy(source_path, dest_dir.join("pipe.md"))?;
+                let dest_file = dest_dir.join("pipe.md");
+                let dest_canonical = dest_file.canonicalize().unwrap_or_else(|_| dest_file.clone());
+
+                // Skip copy if source and destination are the same file — copying
+                // a file onto itself can truncate it to 0 bytes on some platforms.
+                if source_canonical != dest_canonical {
+                    std::fs::create_dir_all(&dest_dir)?;
+                    std::fs::copy(source_path, &dest_file)?;
+                }
                 self.load_pipes().await?;
+                // Clear any tombstone — user is explicitly re-installing
+                let _ = remove_tombstone(&self.pipes_dir, &name);
                 info!("installed pipe '{}' from local file", name);
                 return Ok(name);
             } else if source_path.is_dir() {
@@ -2020,8 +2205,15 @@ impl PipeManager {
                     .to_string_lossy()
                     .to_string();
                 let dest_dir = self.pipes_dir.join(&name);
-                copy_dir_recursive(source_path, &dest_dir)?;
+                let dest_canonical = dest_dir.canonicalize().unwrap_or_else(|_| dest_dir.clone());
+
+                // Skip copy if source and destination are the same directory —
+                // copying a directory onto itself can clobber file contents.
+                if source_canonical != dest_canonical {
+                    copy_dir_recursive(source_path, &dest_dir)?;
+                }
                 self.load_pipes().await?;
+                let _ = remove_tombstone(&self.pipes_dir, &name);
                 info!("installed pipe '{}' from local dir", name);
                 return Ok(name);
             }
@@ -2043,6 +2235,7 @@ impl PipeManager {
             let content = response.text().await?;
             std::fs::write(dest_dir.join("pipe.md"), &content)?;
             self.load_pipes().await?;
+            let _ = remove_tombstone(&self.pipes_dir, &name);
             info!("installed pipe '{}' from URL", name);
             return Ok(name);
         }
@@ -2081,6 +2274,7 @@ impl PipeManager {
         std::fs::write(dest_dir.join("pipe.md"), &content)?;
 
         self.load_pipes().await?;
+        let _ = remove_tombstone(&self.pipes_dir, &name);
         info!("installed pipe '{}' from store (v{})", name, version);
         Ok(name)
     }
@@ -2122,6 +2316,8 @@ impl PipeManager {
     }
 
     /// Delete a pipe and its folder.
+    /// Writes a tombstone so the pipe is not restored by builtin installation
+    /// or cloud sync.
     pub async fn delete_pipe(&self, name: &str) -> Result<()> {
         let dir = self.pipes_dir.join(name);
         if !dir.exists() {
@@ -2144,7 +2340,17 @@ impl PipeManager {
             }
         }
 
+        // Compute content hash before deleting (for builtin upgrade detection)
+        let content_hash = std::fs::read_to_string(dir.join("pipe.md"))
+            .ok()
+            .map(|c| simple_hash(&c));
+
         std::fs::remove_dir_all(&dir)?;
+
+        // Write tombstone so builtin install and cloud sync don't restore it
+        if let Err(e) = add_tombstone(&self.pipes_dir, name, content_hash) {
+            warn!("failed to write tombstone for '{}': {}", name, e);
+        }
 
         let mut pipes = self.pipes.lock().await;
         pipes.remove(name);
@@ -2756,10 +2962,33 @@ impl PipeManager {
             ),
         ];
 
+        let tombstones = read_tombstones(&self.pipes_dir);
+
         for (name, content) in builtins {
             let dir = self.pipes_dir.join(name);
             let pipe_md = dir.join("pipe.md");
             if !pipe_md.exists() {
+                // Check tombstone — user may have intentionally deleted this pipe
+                if let Some(entry) = tombstones.get(name) {
+                    let new_hash = simple_hash(content);
+                    if entry.content_hash.as_deref() == Some(&new_hash) {
+                        // Same content as when deleted — respect user's deletion
+                        debug!(
+                            "skipping tombstoned builtin pipe '{}' (content unchanged)",
+                            name
+                        );
+                        continue;
+                    }
+                    // Content changed (new app version) — install updated version
+                    // and clear the tombstone so user gets the improvement
+                    info!(
+                        "builtin pipe '{}' updated since deletion, re-installing",
+                        name
+                    );
+                    if let Err(e) = remove_tombstone(&self.pipes_dir, name) {
+                        warn!("failed to remove tombstone for '{}': {}", name, e);
+                    }
+                }
                 std::fs::create_dir_all(&dir)?;
                 std::fs::write(&pipe_md, content)?;
                 info!("installed built-in pipe: {}", name);
@@ -2868,7 +3097,7 @@ fn render_pipe_system_prompt(
     }
 
     sys.push_str(&format!(
-        "OS: {os}\nOutput directory: ./output/\nOryn API: http://localhost:{api_port}\n\n"
+        "OS: {os}\nOutput directory: ./output/\nOryn API: http://localhost:{api_port}\nPrefer bun/TypeScript for scripts. Python may not be installed.\nSend notifications via POST http://localhost:11435/notify with {{\"title\": \"...\", \"body\": \"...\"}}\n\n"
     ));
     sys.push_str(body);
     sys
@@ -2915,6 +3144,8 @@ Timezone: {timezone} (UTC{tz_offset})
     if let Some(ctx) = extra_context {
         prompt.push_str(ctx);
     }
+
+    prompt.push_str("\nExecute the pipe now.");
 
     prompt
 }
@@ -3239,6 +3470,7 @@ mod tests {
             days: None,
             allow_raw_sql: true,
             allow_frames: true,
+            permissions: PipePermissionsConfig::default(),
             config: HashMap::new(),
             connections: vec![],
             timeout: None,
@@ -3338,6 +3570,7 @@ mod tests {
             days: None,
             allow_raw_sql: true,
             allow_frames: true,
+            permissions: PipePermissionsConfig::default(),
             config: HashMap::new(),
             connections: vec![],
             timeout: None,
@@ -3371,6 +3604,7 @@ mod tests {
             days: None,
             allow_raw_sql: true,
             allow_frames: true,
+            permissions: PipePermissionsConfig::default(),
             config: HashMap::new(),
             connections: vec![],
             timeout: None,
@@ -3402,6 +3636,7 @@ mod tests {
             days: None,
             allow_raw_sql: true,
             allow_frames: true,
+            permissions: PipePermissionsConfig::default(),
             config: HashMap::new(),
             connections: vec![],
             timeout: None,
@@ -3441,6 +3676,7 @@ mod tests {
             days: None,
             allow_raw_sql: true,
             allow_frames: true,
+            permissions: PipePermissionsConfig::default(),
             config: HashMap::new(),
             connections: vec![],
             timeout: None,
@@ -3519,6 +3755,7 @@ mod tests {
                 days: None,
                 allow_raw_sql: true,
                 allow_frames: true,
+                permissions: PipePermissionsConfig::default(),
                 config: HashMap::new(),
                 connections: vec![],
                 timeout: None,
