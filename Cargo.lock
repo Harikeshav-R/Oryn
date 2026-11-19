@@ -242,7 +242,7 @@ dependencies = [
 [[package]]
 name = "antirez-asr-sys"
 version = "0.1.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=2449595#2449595c9b66295f407106f021884aaa51cfcced"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=80eba1e#80eba1ef49263ed5bf20ef34ba575d7fca3f99d7"
 dependencies = [
  "cc",
 ]
@@ -540,7 +540,7 @@ dependencies = [
 [[package]]
 name = "audiopipe"
 version = "0.2.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=2449595#2449595c9b66295f407106f021884aaa51cfcced"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=80eba1e#80eba1ef49263ed5bf20ef34ba575d7fca3f99d7"
 dependencies = [
  "antirez-asr-sys",
  "half",
@@ -768,7 +768,7 @@ dependencies = [
  "bitflags 2.11.0",
  "cexpr",
  "clang-sys",
- "itertools 0.12.1",
+ "itertools 0.10.5",
  "lazy_static",
  "lazycell",
  "log",
@@ -784,26 +784,6 @@ dependencies = [
 
 [[package]]
 name = "bindgen"
-version = "0.71.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5f58bf3d7db68cfbac37cfc485a8d711e87e064c3d0fe0435b92f7a407f9d6b3"
-dependencies = [
- "bitflags 2.11.0",
- "cexpr",
- "clang-sys",
- "itertools 0.10.5",
- "log",
- "prettyplease",
- "proc-macro2",
- "quote",
- "regex",
- "rustc-hash 2.1.1",
- "shlex",
- "syn 2.0.117",
-]
-
-[[package]]
-name = "bindgen"
 version = "0.72.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "993776b509cfb49c750f11b8f07a46fa23e0a1386ffc01fb1e7d343efc387895"
@@ -813,6 +793,8 @@ dependencies = [
  "cexpr",
  "clang-sys",
  "itertools 0.10.5",
+ "log",
+ "prettyplease",
  "proc-macro2",
  "quote",
  "regex",
@@ -2994,11 +2976,9 @@ checksum = "629d8f3bbeda9d148036d6b0de0a3ab947abd08ce90626327fc3547a49d59d97"
 dependencies = [
  "dirs 6.0.0",
  "futures",
- "http",
  "indicatif",
  "libc",
  "log",
- "native-tls",
  "num_cpus",
  "rand 0.9.2",
  "reqwest",
@@ -3006,7 +2986,6 @@ dependencies = [
  "serde_json",
  "thiserror 2.0.18",
  "tokio",
- "ureq 2.12.1",
  "windows-sys 0.60.2",
 ]
 
@@ -5759,7 +5738,7 @@ checksum = "640c9bd8497b02465aeef5375144c26062e0dcd5939dfcbb0f5db76cb8c17c73"
 [[package]]
 name = "qwen3-asr-sys"
 version = "0.1.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=2449595#2449595c9b66295f407106f021884aaa51cfcced"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=80eba1e#80eba1ef49263ed5bf20ef34ba575d7fca3f99d7"
 dependencies = [
  "cc",
  "cmake",
@@ -6562,7 +6541,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.231"
+version = "0.3.232"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -6620,7 +6599,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.3.231"
+version = "0.3.232"
 dependencies = [
  "dirs 6.0.0",
  "serde",
@@ -6632,7 +6611,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.3.231"
+version = "0.3.232"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6658,7 +6637,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.231"
+version = "0.3.232"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -6701,7 +6680,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.231"
+version = "0.3.232"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6726,7 +6705,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.3.231"
+version = "0.3.232"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6796,7 +6775,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.231"
+version = "0.3.232"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6814,7 +6793,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.3.231"
+version = "0.3.232"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -6854,7 +6833,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.3.231"
+version = "0.3.232"
 dependencies = [
  "argon2",
  "chacha20poly1305",
@@ -9290,8 +9269,8 @@ dependencies = [
 
 [[package]]
 name = "whisper-rs"
-version = "0.15.1"
-source = "git+https://github.com/divanshu-go/whisper-rs.git?rev=43a3a2cd4db3609fa266a0d695b00acb737be1b3#43a3a2cd4db3609fa266a0d695b00acb737be1b3"
+version = "0.16.0"
+source = "git+https://github.com/Harikeshav-R/whisper-rs.git?rev=97e4070#97e40705033724dee601e89f3bd701af8096c846"
 dependencies = [
  "tracing",
  "whisper-rs-sys",
@@ -9299,13 +9278,14 @@ dependencies = [
 
 [[package]]
 name = "whisper-rs-sys"
-version = "0.14.1"
-source = "git+https://github.com/divanshu-go/whisper-rs.git?rev=43a3a2cd4db3609fa266a0d695b00acb737be1b3#43a3a2cd4db3609fa266a0d695b00acb737be1b3"
+version = "0.15.0"
+source = "git+https://github.com/Harikeshav-R/whisper-rs.git?rev=97e4070#97e40705033724dee601e89f3bd701af8096c846"
 dependencies = [
- "bindgen 0.71.1",
+ "bindgen 0.72.1",
  "cfg-if",
  "cmake",
  "fs_extra",
+ "semver",
 ]
 
 [[package]]

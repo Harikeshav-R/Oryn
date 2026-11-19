@@ -1308,6 +1308,7 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                     <SelectItem value="whisper-tiny">Whisper Tiny</SelectItem>
                     <SelectItem value="whisper-tiny-quantized">Whisper Tiny (fast)</SelectItem>
                     {!isMacOS && <SelectItem value="qwen3-asr">Qwen3-ASR</SelectItem>}
+                    <SelectItem value="parakeet">Parakeet</SelectItem>
                   </SelectGroup>
                   <SelectGroup>
                     <SelectLabel className="text-[10px] text-muted-foreground/70 uppercase tracking-wider">other</SelectLabel>
@@ -1317,17 +1318,6 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                 </SelectContent>
               </Select>
             </div>
-            {hwCapability?.isWeakForLargeModel && settings.audioTranscriptionEngine.includes("large") && (
-              <div className="mt-2 ml-[26px] p-2 rounded-md bg-yellow-500/10 border border-yellow-500/30">
-                <p className="text-xs text-yellow-600 dark:text-yellow-400">
-                  <AlertCircle className="h-3 w-3 inline mr-1" />
-                  {hwCapability.reason}
-                  {settings.user?.cloud_subscribed
-                    ? " Consider switching to Oryn Cloud for better performance."
-                    : ` Consider switching to ${hwCapability.recommendedEngine} to avoid high CPU usage.`}
-                </p>
-              </div>
-            )}
             {settings.audioTranscriptionEngine === "deepgram" && (
               <div className="mt-2 ml-[26px] relative">
                 <ValidatedInput
@@ -1609,12 +1599,13 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                   }
                 />
               </div>
-              {["smart", "batch"].includes(settings.transcriptionMode ?? "realtime") && (
+              {["smart", "batch"].includes(settings.transcriptionMode ?? "realtime") &&
+                settings.audioTranscriptionEngine === "openai-compatible" && (
                 <div className="mt-2.5 pt-2.5 border-t border-border/50">
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                       Max batch duration
-                      <HelpTooltip text="Maximum duration of audio to batch before transcribing. Longer batches give better context for full meetings. 0 = auto (Deepgram ~83min, OpenAI ~50min, Whisper ~10min). Audio is compressed to MP3 before upload." />
+                      <HelpTooltip text="Maximum audio to batch before transcribing. Depends on your endpoint's file size limit. 0 = auto (~50min). Audio is compressed to MP3 before upload." />
                     </span>
                     <span className="text-xs font-mono text-foreground">
                       {(settings.batchMaxDurationSecs ?? 0) === 0
