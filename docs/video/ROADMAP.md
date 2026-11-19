@@ -406,9 +406,9 @@ All Bob steps use `demo/oryn-prototype/`, preserve session evidence and obey SO-
 **Why / depends on:** PRE-01, PRE-02. Establish the reusable product foundation.
 **Checklist**
 - [x] Pre-flight: inventory CMP-01–CMP-02 and the licensed font files from PRE-02 exist.
-- [x] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Owner pasted the prompt into Bob; screenshot `~/Documents/Screenshots/SCR-20261119-nnuv.png`.)
+- [x] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Owner pasted the prompt into Bob Shell 2.1.0 on branch `demo/video`; screenshot `demo/video/stage-kit/work/SCR-20261119-nnuv.png` shows the pasted prompt only, not Bob's output.)
 - [x] Verify: `demo/oryn-prototype/` starts; all ten actual font faces load; flat light and dark tokens match inventory. (Checked in headless Chromium at 1280x720, DPR 2.)
-- [x] Accept: typecheck, lint and Bob review pass; retain transcript and commit hash. (Scaffold commit `84e1aac307`; `bun run typecheck`, `bun run lint`, `bun run build` pass. The scaffold files were written by an Opus session, not Bob; Bob made no commits and left no uncommitted changes in the worktree.)
+- [x] Accept: typecheck, lint and Bob review pass; retain transcript and commit hash. (Scaffold commit `84e1aac307`; `bun run typecheck`, `bun run lint`, `bun run build` pass. The scaffold files were written by an Opus session, not Bob; Bob made no commits and left no uncommitted changes in the worktree. Owner reports Bob's review had no findings; no Bob transcript is retained in the repo.)
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
