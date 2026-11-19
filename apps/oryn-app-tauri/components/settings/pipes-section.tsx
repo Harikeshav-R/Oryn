@@ -29,6 +29,7 @@ import {
   Upload,
   ArrowUpCircle,
   MessageSquare,
+  Copy,
 } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -67,6 +68,9 @@ import { saveConversationFile } from "@/lib/chat-storage";
 import { UpgradeDialog } from "@/components/upgrade-dialog";
 import { PublishDialog } from "@/components/pipe-store";
 import posthog from "posthog-js";
+import { MemoizedReactMarkdown } from "@/components/markdown";
+import { useDeviceMonitor } from "@/lib/hooks/use-device-monitor";
+import { Monitor, Wifi, WifiOff, ScanSearch } from "lucide-react";
 
 const PIPE_CREATION_PROMPT = `create a oryn pipe that does the following.
 
@@ -476,7 +480,7 @@ export function cleanPipeStdout(raw: string): string {
     parts.push(trimmed);
   }
 
-  const text = parts.join("").trim();
+  const text = parts.join("\n\n").trim();
   if (!text && errorMessage) {
     return `error: ${errorMessage}`;
   }
@@ -544,11 +548,13 @@ function PipePresetSelector({
   setPipes,
   fetchPipes,
   pendingConfigSaves,
+  apiBase,
 }: {
   pipe: { config: PipeConfig };
   setPipes: React.Dispatch<React.SetStateAction<any[]>>;
   fetchPipes: () => void;
   pendingConfigSaves: React.MutableRefObject<Record<string, Promise<void>>>;
+  apiBase: string;
 }) {
   const presetList: string[] = Array.isArray(pipe.config.preset)
     ? pipe.config.preset
@@ -574,7 +580,7 @@ function PipePresetSelector({
       )
     );
 
-    const savePromise = fetch(`http://localhost:3030/pipes/${pipeName}/config`, {
+    const savePromise = fetch(`${apiBase}/pipes/${pipeName}/config`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ preset: presetValue }),
@@ -642,6 +648,10 @@ function PipePresetSelector({
 }
 
 export function PipesSection() {
+  // Device selector: null = local machine, string = remote address
+  const [selectedDevice, setSelectedDevice] = useState<string | null>(null);
+  const { devices, discoverDevices, discovering } = useDeviceMonitor();
+
   const [pipes, setPipes] = useState<PipeStatus[]>([]);
   const [expanded, setExpanded] = useState<string | null>(null);
   const expandedRef = useRef<string | null>(null);
@@ -714,13 +724,17 @@ export function PipesSection() {
       return true;
     })
     .sort((a, b) => {
-      // Running first, then enabled, then rest
+      // Running first
       if (a.is_running !== b.is_running) return a.is_running ? -1 : 1;
+      // Then by most recent execution from DB (matches the "Xm ago" display)
+      const aExecs = pipeExecutions[a.config.name] || [];
+      const bExecs = pipeExecutions[b.config.name] || [];
+      const aTime = aExecs[0]?.started_at ? new Date(aExecs[0].started_at).getTime() : 0;
+      const bTime = bExecs[0]?.started_at ? new Date(bExecs[0].started_at).getTime() : 0;
+      if (aTime !== bTime) return bTime - aTime;
+      // Then enabled before disabled
       if (a.config.enabled !== b.config.enabled) return a.config.enabled ? -1 : 1;
-      // Then by last run time (most recent first)
-      const aTime = a.last_run ? new Date(a.last_run).getTime() : 0;
-      const bTime = b.last_run ? new Date(b.last_run).getTime() : 0;
-      return bTime - aTime;
+      return 0;
     });
 
   // Counts for filter chips
@@ -769,9 +783,12 @@ export function PipesSection() {
     }
   };
 
+  const apiBase = selectedDevice ? `http://${selectedDevice}` : "http://localhost:3030";
+  const isRemote = !!selectedDevice;
+
   const fetchPipes = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:3030/pipes?include_executions=true");
+      const res = await fetch(`${apiBase}/pipes?include_executions=true`);
       const data = await res.json();
       const rawItems: Array<PipeStatus & { recent_executions?: PipeExecution[] }> = data.data || [];
       const fetched: PipeStatus[] = [];
@@ -813,11 +830,11 @@ export function PipesSection() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [apiBase]);
 
   const fetchConnections = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:3030/connections");
+      const res = await fetch(`${apiBase}/connections`);
       const data = await res.json();
       if (data.data) {
         const conns: AvailableConnection[] = data.data.map((c: any) => ({
@@ -826,7 +843,7 @@ export function PipesSection() {
         // fetch instances for connected integrations to support multi-instance selection
         await Promise.all(conns.filter(c => c.connected).map(async (c) => {
           try {
-            const instRes = await fetch(`http://localhost:3030/connections/${c.id}/instances`);
+            const instRes = await fetch(`${apiBase}/connections/${c.id}/instances`);
             if (!instRes.ok) return;
             const instData = await instRes.json();
             const list = instData.data || instData.instances || instData || [];
@@ -845,7 +862,7 @@ export function PipesSection() {
 
   const checkForUpdates = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:3030/pipes/store/check-updates");
+      const res = await fetch(`${apiBase}/pipes/store/check-updates`);
       if (!res.ok) return;
       const json = await res.json();
       const updates: Record<string, { latest_version: number; installed_version: number; locally_modified: boolean }> = {};
@@ -861,7 +878,7 @@ export function PipesSection() {
   const updatePipe = async (pipeName: string, slug: string) => {
     setUpdatingPipe(pipeName);
     try {
-      const res = await fetch("http://localhost:3030/pipes/store/update", {
+      const res = await fetch(`${apiBase}/pipes/store/update`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ slug }),
@@ -911,7 +928,7 @@ export function PipesSection() {
 
   const fetchAllExecutions = useCallback(async () => {
     try {
-      const res = await fetch("http://localhost:3030/pipes?include_executions=true");
+      const res = await fetch(`${apiBase}/pipes?include_executions=true`);
       const data = await res.json();
       const rawItems: Array<PipeStatus & { recent_executions?: PipeExecution[] }> = data.data || [];
       const fetched: PipeStatus[] = [];
@@ -940,7 +957,7 @@ export function PipesSection() {
       const exp = expandedRef.current;
       if (exp) {
         try {
-          const execRes = await fetch(`http://localhost:3030/pipes/${exp}/executions?limit=20`);
+          const execRes = await fetch(`${apiBase}/pipes/${exp}/executions?limit=20`);
           const execData = await execRes.json();
           setExecutions(execData.data || []);
           // Clean up live output for executions that are no longer running
@@ -979,7 +996,7 @@ export function PipesSection() {
 
   const fetchLogs = async (name: string) => {
     try {
-      const res = await fetch(`http://localhost:3030/pipes/${name}/logs`);
+      const res = await fetch(`${apiBase}/pipes/${name}/logs`);
       const data = await res.json();
       setLogs(data.data || []);
     } catch (e) {
@@ -989,7 +1006,7 @@ export function PipesSection() {
 
   const fetchExecutions = async (name: string) => {
     try {
-      const res = await fetch(`http://localhost:3030/pipes/${name}/executions?limit=20`);
+      const res = await fetch(`${apiBase}/pipes/${name}/executions?limit=20`);
       const data = await res.json();
       setExecutions(data.data || []);
     } catch (e) {
@@ -1009,7 +1026,7 @@ export function PipesSection() {
       )
     );
     try {
-      await fetch(`http://localhost:3030/pipes/${name}/enable`, {
+      await fetch(`${apiBase}/pipes/${name}/enable`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ enabled }),
@@ -1035,7 +1052,7 @@ export function PipesSection() {
         await pendingConfigSaves.current[name];
       }
       const minDelay = new Promise((r) => setTimeout(r, 2000));
-      await fetch(`http://localhost:3030/pipes/${name}/run`, {
+      await fetch(`${apiBase}/pipes/${name}/run`, {
         method: "POST",
       });
       if (expanded === name) {
@@ -1055,7 +1072,7 @@ export function PipesSection() {
     posthog.capture("pipe_stopped", { pipe: name });
     setStoppingPipe(name);
     try {
-      await fetch(`http://localhost:3030/pipes/${name}/stop`, {
+      await fetch(`${apiBase}/pipes/${name}/stop`, {
         method: "POST",
       });
       if (expanded === name) {
@@ -1071,7 +1088,7 @@ export function PipesSection() {
 
   const deletePipe = async (name: string) => {
     posthog.capture("pipe_deleted", { pipe: name });
-    await fetch(`http://localhost:3030/pipes/${name}`, { method: "DELETE" });
+    await fetch(`${apiBase}/pipes/${name}`, { method: "DELETE" });
     setExpanded(null);
     fetchPipes();
   };
@@ -1092,7 +1109,7 @@ export function PipesSection() {
     setSaveStatus((prev) => ({ ...prev, [name]: "saving" }));
     setSaveErrors((prev) => { const next = { ...prev }; delete next[name]; return next; });
     try {
-      const res = await fetch(`http://localhost:3030/pipes/${name}/config`, {
+      const res = await fetch(`${apiBase}/pipes/${name}/config`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ raw_content: content }),
@@ -1234,23 +1251,69 @@ export function PipesSection() {
   return (
     <div className="space-y-4" data-testid="section-pipes">
       <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-medium">My Pipes</h3>
-          <p className="text-sm text-muted-foreground">
-            {pipeTypeFilter === "scheduled"
-              ? "scheduled agents that run on your screen data"
-              : "pipes you trigger manually"}
-            {" · "}
-            <a
-              href="https://docs.oryn.app/pipes"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground transition-colors"
-            >
-              docs
-              <ExternalLink className="h-3 w-3" />
-            </a>
-          </p>
+        <div className="flex items-center gap-3">
+          <div>
+            <h3 className="text-lg font-medium">My Pipes</h3>
+            <p className="text-sm text-muted-foreground">
+              {pipeTypeFilter === "scheduled"
+                ? "scheduled agents that run on your screen data"
+                : "pipes you trigger manually"}
+              {" · "}
+              <a
+                href="https://docs.oryn.app/pipes"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground transition-colors"
+              >
+                docs
+                <ExternalLink className="h-3 w-3" />
+              </a>
+            </p>
+          </div>
+          {/* Device selector dropdown */}
+          {devices.length > 0 && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm" className="gap-1.5 h-7 text-xs">
+                  <Monitor className="h-3 w-3" />
+                  {selectedDevice
+                    ? devices.find((d) => d.address === selectedDevice)?.label || selectedDevice
+                    : "This Mac"}
+                  <ChevronDown className="h-3 w-3 opacity-50" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start">
+                <DropdownMenuItem
+                  onClick={() => { setSelectedDevice(null); setLoading(true); }}
+                  className={cn(!selectedDevice && "font-medium")}
+                >
+                  <Monitor className="h-3.5 w-3.5 mr-2" />
+                  This Mac
+                  {!selectedDevice && <Check className="h-3.5 w-3.5 ml-auto" />}
+                </DropdownMenuItem>
+                {devices.map((d) => (
+                  <DropdownMenuItem
+                    key={d.address}
+                    onClick={() => { setSelectedDevice(d.address); setLoading(true); }}
+                    className={cn(selectedDevice === d.address && "font-medium")}
+                  >
+                    {d.status === "online" ? (
+                      <Wifi className="h-3.5 w-3.5 mr-2 text-green-500" />
+                    ) : (
+                      <WifiOff className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
+                    )}
+                    {d.label}
+                    {selectedDevice === d.address && <Check className="h-3.5 w-3.5 ml-auto" />}
+                  </DropdownMenuItem>
+                ))}
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={() => discoverDevices()} disabled={discovering}>
+                  <ScanSearch className="h-3.5 w-3.5 mr-2" />
+                  {discovering ? "Scanning..." : "Discover devices"}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" size="icon" className={`h-8 w-8 ${refreshing ? "pointer-events-none opacity-70" : ""}`} onClick={async () => {
@@ -1472,7 +1535,7 @@ export function PipesSection() {
                     : pipe.config.schedule || "manual"}
                 >
                   {(pipe.config.trigger?.events?.length || 0) + (pipe.config.trigger?.custom?.length || 0) > 0
-                    ? `⚡ ${(pipe.config.trigger?.events?.length || 0) + (pipe.config.trigger?.custom?.length || 0)} trigger${((pipe.config.trigger?.events?.length || 0) + (pipe.config.trigger?.custom?.length || 0)) > 1 ? "s" : ""}`
+                    ? `› ${(pipe.config.trigger?.events?.length || 0) + (pipe.config.trigger?.custom?.length || 0)} trigger${((pipe.config.trigger?.events?.length || 0) + (pipe.config.trigger?.custom?.length || 0)) > 1 ? "s" : ""}`
                     : humanizeSchedule(pipe.config.schedule)}
                 </span>
 
@@ -1645,6 +1708,7 @@ export function PipesSection() {
                           setPipes={setPipes}
                           fetchPipes={fetchPipes}
                           pendingConfigSaves={pendingConfigSaves}
+                          apiBase={apiBase}
                         />
 
                         {/* Schedule */}
@@ -1660,7 +1724,7 @@ export function PipesSection() {
                                 : p
                             )
                           );
-                          const savePromise = fetch(`http://localhost:3030/pipes/${pipeName}/config`, {
+                          const savePromise = fetch(`${apiBase}/pipes/${pipeName}/config`, {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({ schedule: value }),
@@ -1753,7 +1817,7 @@ export function PipesSection() {
                                     onClick={() => {
                                       const updated = (pipe.config.connections || []).filter((c) => c !== connId);
                                       setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, connections: updated } } : p));
-                                      fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ connections: updated }) }).then(() => fetchPipes());
+                                      fetch(`${apiBase}/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ connections: updated }) }).then(() => fetchPipes());
                                     }}
                                   >
                                     ×
@@ -1773,7 +1837,7 @@ export function PipesSection() {
                                   const addConn = (key: string) => {
                                     const updated = [...existing, key];
                                     setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, connections: updated } } : p));
-                                    fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ connections: updated }) }).then(() => fetchPipes());
+                                    fetch(`${apiBase}/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ connections: updated }) }).then(() => fetchPipes());
                                   };
                                   // filter to connections not yet fully added
                                   const available = availableConnections.filter((c) => {
@@ -1830,24 +1894,24 @@ export function PipesSection() {
                             {/* Show built-in event triggers (from pipe.md frontmatter) */}
                             {(pipe.config.trigger?.events || []).map((event: string, i: number) => (
                               <div key={`ev-${i}`} className="flex items-center gap-1.5 group/item">
-                                <span className="text-xs bg-muted/50 border px-3 py-1.5 flex-1 font-mono">⚡ {event.replace(/_/g, " ")}</span>
+                                <span className="text-xs bg-muted/50 border px-3 py-1.5 flex-1 font-mono">› {event.replace(/_/g, " ")}</span>
                                 <button className="text-xs text-muted-foreground/0 group-hover/item:text-muted-foreground hover:!text-destructive transition-all duration-150" onClick={() => {
                                   const updated = (pipe.config.trigger?.events || []).filter((_: string, j: number) => j !== i);
                                   const newTrigger = { ...pipe.config.trigger, events: updated };
                                   setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, trigger: newTrigger } } : p));
-                                  fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: newTrigger }) }).then(() => fetchPipes());
+                                  fetch(`${apiBase}/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: newTrigger }) }).then(() => fetchPipes());
                                 }}>×</button>
                               </div>
                             ))}
                             {/* Show custom plain-language triggers */}
                             {(pipe.config.trigger?.custom || []).map((trigger: string, i: number) => (
                                 <div key={i} className="flex items-center gap-1.5 group/item">
-                                  <span className="text-xs bg-muted/50 px-2 py-1 rounded flex-1 font-mono">⚡ {trigger}</span>
+                                  <span className="text-xs bg-muted/50 px-2 py-1 rounded flex-1 font-mono">› {trigger}</span>
                                   <button className="text-xs text-muted-foreground/0 group-hover/item:text-muted-foreground hover:!text-destructive transition-all duration-150" onClick={() => {
                                     const updated = (pipe.config.trigger?.custom || []).filter((_: string, j: number) => j !== i);
                                     const newTrigger = { ...pipe.config.trigger, custom: updated };
                                     setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, trigger: newTrigger } } : p));
-                                    fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: newTrigger }) }).then(() => fetchPipes());
+                                    fetch(`${apiBase}/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: newTrigger }) }).then(() => fetchPipes());
                                   }}>×</button>
                                 </div>
                               ))}
@@ -1859,7 +1923,7 @@ export function PipesSection() {
                                 const existing = pipe.config.trigger?.custom || [];
                                 const newTrigger = { ...pipe.config.trigger, custom: [...existing, value] };
                                 setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, trigger: newTrigger } } : p));
-                                fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: newTrigger }) }).then(() => fetchPipes());
+                                fetch(`${apiBase}/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: newTrigger }) }).then(() => fetchPipes());
                                 input.value = "";
                               }}>
                                 <Input placeholder="when should this pipe run?" className="h-7 text-xs flex-1 font-mono" spellCheck={false} autoCorrect="off" />
@@ -1904,10 +1968,19 @@ export function PipesSection() {
                                 </div>
                                 {exec.error_message && <p className="text-xs text-muted-foreground">{exec.error_message}</p>}
                                 {exec.status === "completed" && exec.stdout && cleanPipeStdout(exec.stdout) && (
-                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">{cleanPipeStdout(exec.stdout)}</pre>
+                                  <div className="relative group">
+                                    <button
+                                      className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-muted"
+                                      onClick={() => navigator.clipboard.writeText(cleanPipeStdout(exec.stdout))}
+                                      title="copy"
+                                    >
+                                      <Copy className="h-3 w-3 text-muted-foreground" />
+                                    </button>
+                                    <div className="text-xs text-muted-foreground max-h-96 overflow-y-auto scrollbar-hide"><MemoizedReactMarkdown className="prose prose-xs dark:prose-invert max-w-none break-words text-xs [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_h1]:text-sm [&_h2]:text-xs [&_h3]:text-xs [&_p]:text-xs [&_li]:text-xs [&_code]:text-[10px]">{cleanPipeStdout(exec.stdout)}</MemoizedReactMarkdown></div>
+                                  </div>
                                 )}
                                 {exec.status === "failed" && exec.stderr && !exec.error_message && (
-                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">{exec.stderr}</pre>
+                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto scrollbar-hide">{exec.stderr}</pre>
                                 )}
                               </div>
                             ))
@@ -1920,10 +1993,19 @@ export function PipesSection() {
                                   <span className="text-muted-foreground">{Math.round((new Date(log.finished_at).getTime() - new Date(log.started_at).getTime()) / 1000)}s</span>
                                 </div>
                                 {log.success && log.stdout && cleanPipeStdout(log.stdout) && (
-                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">{cleanPipeStdout(log.stdout)}</pre>
+                                  <div className="relative group">
+                                    <button
+                                      className="absolute top-1 right-1 opacity-0 group-hover:opacity-100 transition-opacity p-1 rounded hover:bg-muted"
+                                      onClick={() => navigator.clipboard.writeText(cleanPipeStdout(log.stdout))}
+                                      title="copy"
+                                    >
+                                      <Copy className="h-3 w-3 text-muted-foreground" />
+                                    </button>
+                                    <div className="text-xs text-muted-foreground max-h-96 overflow-y-auto scrollbar-hide"><MemoizedReactMarkdown className="prose prose-xs dark:prose-invert max-w-none break-words text-xs [&>*:first-child]:mt-0 [&>*:last-child]:mb-0 [&_h1]:text-sm [&_h2]:text-xs [&_h3]:text-xs [&_p]:text-xs [&_li]:text-xs [&_code]:text-[10px]">{cleanPipeStdout(log.stdout)}</MemoizedReactMarkdown></div>
+                                  </div>
                                 )}
                                 {!log.success && log.stderr && (
-                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">{log.stderr}</pre>
+                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto scrollbar-hide">{log.stderr}</pre>
                                 )}
                               </div>
                             ))
@@ -1946,7 +2028,7 @@ export function PipesSection() {
                                 : p
                             )
                           );
-                          const savePromise = fetch(`http://localhost:3030/pipes/${pipeName}/config`, {
+                          const savePromise = fetch(`${apiBase}/pipes/${pipeName}/config`, {
                             method: "POST",
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({ history: checked }),

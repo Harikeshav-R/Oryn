@@ -127,6 +127,10 @@ static SKIP_APPS: Lazy<HashSet<&'static str>> = Lazy::new(|| {
         "i3bar",
         "Plank",
         "Dock",
+        "Cinnamon",
+        "cinnamon",
+        "Muffin",
+        "Budgie-panel",
         // Oryn's own UI should never be captured
         "oryn",
         "oryn - Development",

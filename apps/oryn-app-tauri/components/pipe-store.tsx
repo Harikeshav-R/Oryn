@@ -5,7 +5,7 @@
 "use client";
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
-import { PipeMonitorView } from "@/components/pipe-monitor";
+// PipeMonitorView merged into PipesSection as device dropdown
 import { apiCache } from "@/lib/cache";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -45,6 +45,7 @@ import {
   Database,
   Image,
   Plug,
+  Accessibility,
   Clock,
   BadgeCheck,
   Upload,
@@ -142,6 +143,7 @@ const PERMISSION_LABELS: { key: string; label: string; icon: React.ReactNode }[]
   { key: "raw_sql", label: "Raw SQL", icon: <Database className="h-3.5 w-3.5" /> },
   { key: "frames", label: "Screenshots", icon: <Image className="h-3.5 w-3.5" /> },
   { key: "connections", label: "Connections", icon: <Plug className="h-3.5 w-3.5" /> },
+  { key: "accessibility", label: "Accessibility", icon: <Accessibility className="h-3.5 w-3.5" /> },
 ];
 
 function getPermissionStatus(perms: PipePermissions | undefined, key: string): "allowed" | "denied" | "unset" {
@@ -227,13 +229,11 @@ function normalizePipe(raw: any): any {
 // --- Main Unified Component ---
 
 export function PipeStoreView() {
-  const [activeTab, setActiveTab] = useState<"discover" | "my-pipes" | "fleet">("my-pipes");
-  const showFleet = posthog.isFeatureEnabled?.("pipe-monitor");
+  const [activeTab, setActiveTab] = useState<"discover" | "my-pipes">("my-pipes");
 
   const tabs = [
     { key: "my-pipes" as const, label: "My Pipes" },
     { key: "discover" as const, label: "Discover" },
-    ...(showFleet ? [{ key: "fleet" as const, label: "Fleet" }] : []),
   ];
 
   return (
@@ -259,8 +259,6 @@ export function PipeStoreView() {
       {/* Tab content */}
       {activeTab === "discover" ? (
         <DiscoverView />
-      ) : activeTab === "fleet" ? (
-        <PipeMonitorView />
       ) : (
         <PipesSection />
       )}

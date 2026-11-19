@@ -170,7 +170,7 @@ export default function EngineStartup({
       await updateSettings({
         aiPresets: [
           {
-            id: "pi-agent",
+            id: "oryn-cloud",
             provider: "oryn-cloud" as const,
             url: "",
             model: "claude-haiku-4-5",
