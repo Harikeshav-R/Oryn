@@ -501,7 +501,8 @@ ACCEPTANCE: Inspect all inventory Done when, both themes and accessibility at 12
 - The owner authorized proceeding without the IBM Bob prerequisite gate. This assistant session is not IBM Bob; no Bob build or review evidence is implied.
 - Assistant-built CMP-23–CMP-30 specimens; independent assistant review replaced Bob review. No Bob transcript or contest evidence was produced. Typecheck and lint passed; Chromium was inspected at 1280×720 CSS pixels, DPR 2. Measured candidate 992×110, agent definition 880×492, scope 480×508 and incident 644×486 differ from inventory heights.
 - The owner accepted BOB-02b as-is to proceed to BOB-02c, including the documented geometry differences and without claiming exhaustive checks or IBM Bob evidence.
-- [ ] Pre-flight: inventory CMP-23–CMP-30.
+- Follow-up verification found open gaps: scenario gate counts are hard-coded and no combined release guard is demonstrated; unsupported action states are not modeled in the scope specimen; containment-before-repair is not enforced or demonstrated. The specimen also lacks capability-detail and manual-resolution interactions. The owner previously accepted geometry deviations, not these behavioral gaps.
+- [x] Pre-flight: inventory CMP-23–CMP-30.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: unverified evidence and pending gate checks.
 - [ ] Accept: every named Done when passes.
