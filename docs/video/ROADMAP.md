@@ -526,7 +526,8 @@ ACCEPTANCE: Check all inventory Done when, interactions, geometry and copy at 12
 **Why / depends on:** BOB-02b.
 **Checklist**
 - CMP-31–CMP-37 specimens were built by an assistant, not IBM Bob. An independent assistant review replaced the requested Bob review; no Bob transcript or contest evidence was produced.
-- Typecheck and lint passed. Chromium inspection used 1280×720 CSS pixels at DPR 2; approval/readback, regression, cohort, role restrictions, notification and HUD interactions were exercised. Geometry differs from the inventory: authority 480×287 versus 432×128, regression 464×356 versus 464×330, and cohort 480×371 versus 480×360. Full acceptance remains open.
+- Typecheck and lint passed. Chromium inspection used 1280×720 CSS pixels at DPR 2; approval/readback, regression, cohort, role restrictions, notification and HUD interactions were exercised. Geometry differs from the inventory: authority 480×287 versus 432×128, regression 464×356 versus 464×330, and cohort 480×371 versus 480×360.
+- The owner accepted BOB-02c as-is, including the documented geometry differences. This acceptance does not establish exhaustive Done-when checks or IBM Bob evidence.
 - [ ] Pre-flight: inventory CMP-31–CMP-37.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: approval, readback and release remain separate.
