@@ -12,7 +12,7 @@ interface NotificationFixture {
 
 export const NOTIFICATIONS: Readonly<Record<NotificationId, NotificationFixture>> = {
   'N-01': { recipient: 'daniel', title: 'Approval Required', detail: 'INV-48219', action: 'Review approval', target: 'INV-48219' },
-  'N-02': { recipient: 'marcus', title: 'INC-0042 Contained', detail: '3 affected cases paused', action: 'View incident', target: 'INC-0042' },
+  'N-02': { recipient: 'marcus', title: 'INC-0042 Contained', detail: 'three Kestrel cases paused', action: 'View incident', target: 'INC-0042' },
   'N-03': { recipient: 'priya', title: 'Confirm Kestrel handling-fee terms in writing', detail: 'Fri 12:00 · NetSuite vendor record', action: 'View commitment', target: 'kestrel-commitment' },
   'N-04': { recipient: 'marcus', title: 'Repair Ready', detail: 'REP-0042-1', action: 'View repair', target: 'REP-0042-1' },
   'N-05': { recipient: 'marcus', title: 'Release Status', detail: 'v1.1 limited cohort', action: 'View release', target: 'v1.1-limited-cohort' },
@@ -20,6 +20,7 @@ export const NOTIFICATIONS: Readonly<Record<NotificationId, NotificationFixture>
 
 export interface NotificationEligibility {
   recipient: NotificationRecipient
+  commitmentConfirmed: boolean
   regressionPassed: boolean
   releaseAuthorized: boolean
   /** Explicit object-level read access; a selected role alone is not a grant. */
@@ -28,10 +29,10 @@ export interface NotificationEligibility {
 }
 
 /** Select the first eligible notice in fixture priority order, never a stack. */
-export function selectNotification({ recipient, regressionPassed, releaseAuthorized, canAccess, dismissed = [] }: NotificationEligibility): NotificationId | undefined {
+export function selectNotification({ recipient, commitmentConfirmed, regressionPassed, releaseAuthorized, canAccess, dismissed = [] }: NotificationEligibility): NotificationId | undefined {
   return (Object.keys(NOTIFICATIONS) as NotificationId[]).find((id) => {
     const item = NOTIFICATIONS[id]
     return item.recipient === recipient && !dismissed.includes(id) &&
-      (id !== 'N-04' || regressionPassed) && (id !== 'N-05' || releaseAuthorized) && canAccess(item.target)
+      (id !== 'N-03' || commitmentConfirmed) && (id !== 'N-04' || regressionPassed) && (id !== 'N-05' || releaseAuthorized) && canAccess(item.target)
   })
 }
