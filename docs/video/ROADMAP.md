@@ -450,9 +450,9 @@ ACCEPTANCE: Open each Done when, verify each item at 1280x720 DPR 2, review diff
 **Why / depends on:** BOB-01a.
 **Checklist**
 - [x] Pre-flight: inventory CMP-09–CMP-14 and BOB-01a.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. (Not done. The code was written by an Opus session, not Bob. Paste the prompt into Bob to review the existing code; do not claim Bob built it.)
+- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. (Skipped by owner decision for this step. The code was written by an Opus session, not Bob; never claim Bob built it. Left unticked so the Bob run can still be done later.)
 - [x] Verify: Escape, focus return, checkbox and progress. (Headless Chromium, 1280x720 DPR 2, light and dark, `/?view=overlays` and `&mode=film`: focus trapped in both drawers and returned to the opener on Escape, Enter-run and the ⌘K path; blocked approval cannot decide; approval leaves 7/2/1/1 and only the separate readback gives 8/2/0/1; unknown drawer has no retry; consent logic and capture guard; run seek repeatable with cyan only while running; no text under 11px. `bun run typecheck`, `bun run lint` and `bun run build` pass.)
-- [ ] Accept: each inventory Done when passes. (Pending the Bob review pass, SO-B5.)
+- [x] Accept: each inventory Done when passes. (Accepted on the Opus-side checks above, with no Bob review pass: SO-B5 not run, by owner decision. Owner answers: executed scenarios stay neutral "Executed" until a complete event; the `INC-0042 Contained` toast is a warning, not danger.)
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).

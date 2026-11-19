@@ -67,7 +67,7 @@ const TIMEOUT_TOAST: ToastItem = {
 const APPROVAL_TOAST: ToastItem = { id: 'approval', kind: 'info', title: 'Approval Required', description: 'INV-48219' }
 const CONTAINED_TOAST: ToastItem = {
   id: 'contained',
-  kind: 'danger',
+  kind: 'warning',
   title: 'INC-0042 Contained',
   description: 'three Kestrel cases paused',
 }
@@ -317,7 +317,7 @@ export function Overlays({
                   Queue an info toast
                 </Button>
                 <Button variant="outline" onClick={() => addToast(CONTAINED_TOAST)}>
-                  Queue a critical toast
+                  Queue a containment toast
                 </Button>
               </div>
               <p className="mt-2 type-data" data-toast-queue="">
