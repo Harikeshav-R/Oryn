@@ -427,10 +427,10 @@ MOUNT: none; prototype only. TRAPS: inventory's old 60 fps is superseded by 30 f
 ### BOB-01a · Basic controls (H-055–H-132; L-035–L-160)
 **Why / depends on:** BOB-00.
 **Checklist**
-- [ ] Pre-flight: inventory CMP-03–CMP-08 and `demo/oryn-prototype/`.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: keyboard, status glyphs, neutral stopped states.
-- [ ] Accept: all six Done when lists pass.
+- [x] Pre-flight: inventory CMP-03–CMP-08 and `demo/oryn-prototype/`.
+- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. (Not done: this step was built by an Opus session, not Bob. No Bob transcript exists.)
+- [x] Verify: keyboard, status glyphs, neutral stopped states. (Headless Chromium, 1280x720 DPR 2, light and dark, `/?view=controls`.)
+- [ ] Accept: all six Done when lists pass. (Opus-side checks pass; the Bob self-review required by SO-B5 has not happened, so this stays open.)
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
