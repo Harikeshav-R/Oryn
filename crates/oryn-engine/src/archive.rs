@@ -268,12 +268,26 @@ pub async fn archive_configure(
     Json(request): Json<ArchiveConfigureRequest>,
 ) -> Result<Json<Value>, (StatusCode, Json<Value>)> {
     let mut guard = state.archive_state.inner.write().await;
-    let runtime = guard.as_mut().ok_or_else(|| {
-        (
-            StatusCode::BAD_REQUEST,
-            Json(json!({"error": "archive not initialized"})),
-        )
-    })?;
+
+    let runtime = match guard.as_mut() {
+        Some(rt) => rt,
+        None => {
+            // Archive not initialized — if caller wants to disable, that's a no-op
+            let wants_enabled = request.enabled.unwrap_or(false);
+            if !wants_enabled {
+                info!("archive: configure(disable) on uninitialized state — no-op");
+                return Ok(Json(json!({
+                    "success": true,
+                    "enabled": false,
+                    "retention_days": request.retention_days.unwrap_or(7),
+                })));
+            }
+            return Err((
+                StatusCode::BAD_REQUEST,
+                Json(json!({"error": "archive not initialized, call /archive/init first"})),
+            ));
+        }
+    };
 
     if let Some(days) = request.retention_days {
         runtime.config.retention_days = days;
@@ -916,32 +930,77 @@ async fn count_records_in_range(
 /// Delete data before cutoff and remove orphan media files from disk.
 /// Only deletes video/snapshot files that have been uploaded to cloud
 /// (cloud_blob_id IS NOT NULL).
+///
+/// Batches deletes into 1-hour chunks. Each batch only deletes time-bounded
+/// rows (fast). The expensive orphan cleanup (full-table NOT IN scans) runs
+/// once at the end.
 async fn do_cleanup(db: &Arc<DatabaseManager>, cutoff: DateTime<Utc>) -> anyhow::Result<()> {
-    let epoch = DateTime::<Utc>::MIN_UTC;
-    let result = db.delete_time_range(epoch, cutoff).await?;
+    let batch_size = Duration::hours(1);
 
-    info!(
-        "archive: deleted frames={} ocr={} audio={} accessibility={} ui_events={} \
-         (video_files={} snapshot_files={} audio_files={})",
-        result.frames_deleted,
-        result.ocr_deleted,
-        result.audio_transcriptions_deleted,
-        result.accessibility_deleted,
-        result.ui_events_deleted,
-        result.video_files.len(),
-        result.snapshot_files.len(),
-        result.audio_files.len(),
-    );
+    let oldest = match db.get_oldest_timestamp().await {
+        Ok(Some(ts)) => ts,
+        Ok(None) => return Ok(()),
+        Err(e) => {
+            warn!("archive: failed to get oldest timestamp: {}", e);
+            return Ok(());
+        }
+    };
 
-    // Delete orphan media files from disk (only those confirmed uploaded)
-    for path in result
-        .video_files
-        .iter()
-        .chain(result.audio_files.iter())
-        .chain(result.snapshot_files.iter())
-    {
-        if let Err(e) = tokio::fs::remove_file(path).await {
-            warn!("archive: failed to delete file {}: {}", path, e);
+    let mut batch_start = oldest;
+    let mut any_deleted = false;
+
+    while batch_start < cutoff {
+        let batch_end = (batch_start + batch_size).min(cutoff);
+
+        match db.delete_time_range_batch(batch_start, batch_end, false).await {
+            Ok(result) => {
+                let batch_total = result.frames_deleted
+                    + result.ocr_deleted
+                    + result.audio_transcriptions_deleted
+                    + result.ui_events_deleted;
+
+                if batch_total > 0 {
+                    any_deleted = true;
+                    info!(
+                        "archive: batch deleted frames={} ocr={} audio={} ui_events={} \
+                         (video_files={} snapshot_files={} audio_files={})",
+                        result.frames_deleted,
+                        result.ocr_deleted,
+                        result.audio_transcriptions_deleted,
+                        result.ui_events_deleted,
+                        result.video_files.len(),
+                        result.snapshot_files.len(),
+                        result.audio_files.len(),
+                    );
+                }
+
+                // Delete media files from disk
+                for path in result
+                    .video_files
+                    .iter()
+                    .chain(result.audio_files.iter())
+                    .chain(result.snapshot_files.iter())
+                {
+                    if let Err(e) = tokio::fs::remove_file(path).await {
+                        warn!("archive: failed to delete file {}: {}", path, e);
+                    }
+                }
+            }
+            Err(e) => {
+                warn!("archive: batch delete failed for range {} to {}: {}", batch_start, batch_end, e);
+            }
+        }
+
+        batch_start = batch_end;
+
+        // Yield between batches so other writes can acquire the semaphore
+        tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+    }
+
+    // One-time orphan cleanup after all batches
+    if any_deleted {
+        if let Err(e) = db.cleanup_orphaned_chunks().await {
+            warn!("archive: orphan chunk cleanup failed: {}", e);
         }
     }
 
