@@ -20,6 +20,10 @@ import { ScopeList } from '@/components/domain/scope-list'
 import { IncidentCard } from '@/components/domain/incident-card'
 import { ExpectedActual } from '@/components/domain/expected-actual'
 import type { RunEvent, SuiteVersion } from '@/data/simulation'
+import { DEMONSTRATIONS } from '@/data/demonstrations'
+import { INCIDENT } from '@/data/incident'
+import { PEOPLE, supplierName } from '@/data/people'
+import { PLAYBOOK_RULES } from '@/data/playbook'
 import type { Theme } from './params'
 import { Section, Sub, buttonClass } from './specimen'
 import { ReleaseSpecimens } from './ReleaseSpecimens'
@@ -31,21 +35,19 @@ const RUN: readonly RunEvent[] = [
   { frame: 100, type: 'complete' },
 ]
 const SOURCE_DETAILS: Record<string, string> = {
-  'AP-RULE-009': 'Variance threshold: above 2.00% requires Tier 3 approval; at or below 2.00% auto-accepts within match.',
-  'AP-RULE-017': 'Supplier handling fees: use approved supplier terms. Interpretation alone does not change policy.',
-  'INV-48231': 'Invoice $4,213.50. $38.50 handling line after subtotal.',
-  'PO-1051': 'Purchase order $4,175.00.',
-  D1: 'Sanitized demonstration · Priya Nair · Mon 09:14 · INV-48203 · Brightwater Industrial.',
-  D2: 'Sanitized demonstration · Priya Nair · Mon 10:02 · INV-48204 · Copperline Cables.',
-  D3: 'Sanitized demonstration · Jamal Carter · Tue 13:40 · INV-48207 · Harlow Tooling.',
+  [PLAYBOOK_RULES[0].id]: 'Variance threshold: above 2.00% requires Tier 3 approval; at or below 2.00% auto-accepts within match.',
+  [PLAYBOOK_RULES[1].id]: `${PLAYBOOK_RULES[1].title}: use approved supplier terms. Interpretation alone does not change policy.`,
+  [INCIDENT.evidence[0].sourceId]: `${INCIDENT.evidence[0].description}. ${INCIDENT.evidence[2].description}.`,
+  [INCIDENT.evidence[1].sourceId]: `Purchase order ${INCIDENT.evidence[1].description.slice(3)}.`,
+  ...Object.fromEntries(DEMONSTRATIONS.map((example) => [example.id, `Sanitized demonstration · ${PEOPLE.find((person) => person.id === example.contributorId)?.name} · ${example.time} · ${example.invoice} · ${supplierName(example.supplierId)}.`])),
   gate: '3 observed this week + 2 SME-verified archived cases. No archived case identities are shown.',
   scenarios: 'SIM-AP-RECON: 28 representative scenarios. Evaluation is pending.',
   'scenarios-passed': 'SIM-AP-RECON: the corrected evaluation passed all 28 intended outcomes.',
   edges: 'SCN-023–028: six edge and negative scenarios. Evaluation is pending.',
   'edges-passed': 'SCN-023–028: six expected safe escalations passed.',
   publish: 'Publication requires contribution review and owner approval.',
-  'INV-48233': 'Affected case paused. Invoice amount and further source evidence unavailable.',
-  'INV-48236': 'Affected case paused. Invoice amount and further source evidence unavailable.',
+  [INCIDENT.affectedCases[1].id]: 'Affected case paused. Invoice amount and further source evidence unavailable.',
+  [INCIDENT.affectedCases[2].id]: 'Affected case paused. Invoice amount and further source evidence unavailable.',
 }
 
 
@@ -145,7 +147,7 @@ export function Composites({ theme, onThemeChange, initialFrame }: {
         </Section>
         <Section id="demonstrations" title="Demonstrations (CMP-24)">
           <div data-anchor="demonstration-cards" className="flex flex-wrap gap-2">
-            {(['D1', 'D2', 'D3'] as const).map((id) => <DemonstrationCard key={id} id={id} onOpenEvidence={setSource} />)}
+            {DEMONSTRATIONS.map(({ id }) => <DemonstrationCard key={id} id={id} onOpenEvidence={setSource} />)}
           </div>
         </Section>
         <Section id="candidate" title="Candidate workflow (CMP-25)">

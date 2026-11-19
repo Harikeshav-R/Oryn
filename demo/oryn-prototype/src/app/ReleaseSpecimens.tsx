@@ -10,6 +10,7 @@ import { NOTIFICATIONS, selectNotification, type NotificationId, type Notificati
 import { HudCard, type HudCardVariant } from '@/components/domain/hud-card'
 import { IncidentCard } from '@/components/domain/incident-card'
 import type { DecisionState } from '@/data/approval'
+import { INCIDENT, REPAIR } from '@/data/incident'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
 import { Section, buttonClass } from './specimen'
 
@@ -32,6 +33,8 @@ export function ReleaseSpecimens({ onOpenSource }: { onOpenSource: (source: stri
   const [restoreAuthorized, setRestoreAuthorized] = useState(false)
   const [restored, setRestored] = useState(false)
   const [recipient, setRecipient] = useState<NotificationRecipient>('daniel')
+  const [approvalRequired, setApprovalRequired] = useState(false)
+  const [incidentContained, setIncidentContained] = useState(false)
   const [grants, setGrants] = useState<Partial<Record<NotificationRecipient, NotificationTarget[]>>>({})
   const [dismissed, setDismissed] = useState<NotificationId[]>([])
   const [expanded, setExpanded] = useState(true)
@@ -46,7 +49,7 @@ export function ReleaseSpecimens({ onOpenSource }: { onOpenSource: (source: stri
   const regressionPassed = regressionPhase === 'complete'
   const releaseAuthorized = cohortPhase !== 'awaiting-owner'
   const canAccess = (target: NotificationTarget) => grants[recipient]?.includes(target) ?? false
-  const notification = selectNotification({ recipient, regressionPassed, releaseAuthorized, commitmentConfirmed, canAccess, dismissed })
+  const notification = selectNotification({ recipient, approvalRequired, incidentContained, regressionPassed, releaseAuthorized, commitmentConfirmed, canAccess, dismissed })
   const results = regressionPhase === 'complete' ? REGRESSION_PASS_RESULTS : regressionPhase === 'partial' ? REGRESSION_PASS_RESULTS.slice(0, 17) : []
 
   function startRegression() {
@@ -93,6 +96,8 @@ export function ReleaseSpecimens({ onOpenSource }: { onOpenSource: (source: stri
     <Section id="notifications-specimen" title="Notifications (CMP-35)">
       <div className="flex flex-wrap items-center gap-3">
         <label className="type-data">Recipient <select value={recipient} onChange={(event) => { setRecipient(event.target.value as NotificationRecipient); setNoticeTarget(null); setRead(false); setExpanded(true) }} className="rounded border bg-surface p-2"><option value="daniel">Daniel</option><option value="marcus">Marcus</option><option value="priya">Priya</option></select></label>
+        <label className="type-data"><input type="checkbox" checked={approvalRequired} onChange={(event) => setApprovalRequired(event.target.checked)} /> Approval required</label>
+        <label className="type-data"><input type="checkbox" checked={incidentContained} onChange={(event) => setIncidentContained(event.target.checked)} /> Incident contained</label>
         {Object.values(NOTIFICATIONS).filter((item) => item.recipient === recipient).map((item) => <label key={item.target} className="flex items-center gap-2 type-data"><input type="checkbox" checked={canAccess(item.target)} onChange={(event) => {
           const granted = event.target.checked
           if (!granted && noticeTarget === item.target) setNoticeTarget(null)
@@ -100,7 +105,7 @@ export function ReleaseSpecimens({ onOpenSource }: { onOpenSource: (source: stri
         }} /> Access to {item.target}</label>)}
         <button type="button" className={buttonClass} onClick={() => { setDismissed([]); setRead(false) }}>Restore dismissed notices</button>
       </div>
-      {notification ? <NotificationCard id={notification} recipient={recipient} regressionPassed={regressionPassed} releaseAuthorized={releaseAuthorized} commitmentConfirmed={commitmentConfirmed} canAccess={canAccess} dismissed={dismissed} read={read} expanded={expanded} onExpandedChange={setExpanded} onDismiss={(id) => { setDismissed((current) => [...current, id]); setRead(false) }} onOpen={(target) => { setNoticeTarget(target); setRead(true) }} /> : <p className="type-data">No eligible notification for this recipient and access state.</p>}
+      {notification ? <NotificationCard id={notification} recipient={recipient} approvalRequired={approvalRequired} incidentContained={incidentContained} regressionPassed={regressionPassed} releaseAuthorized={releaseAuthorized} commitmentConfirmed={commitmentConfirmed} canAccess={canAccess} dismissed={dismissed} read={read} expanded={expanded} onExpandedChange={setExpanded} onDismiss={(id) => { setDismissed((current) => [...current, id]); setRead(false) }} onOpen={(target) => { setNoticeTarget(target); setRead(true) }} /> : <p className="type-data">No eligible notification for this recipient and access state.</p>}
     </Section>
     <Section id="hud-specimen" title="Contextual guidance (CMP-36)">
       <div className="flex flex-wrap items-center gap-3">
@@ -135,9 +140,9 @@ export function ReleaseSpecimens({ onOpenSource }: { onOpenSource: (source: stri
     {fixtureEvidence && <Dialog open onOpenChange={(open) => { if (!open) setFixtureEvidence(null) }}><DialogContent title={WATCH_EVENTS.some((id) => id === fixtureEvidence) ? 'Independent readback' : fixtureEvidence} description="Evidence">{WATCH_EVENTS.some((id) => id === fixtureEvidence) ? <div className="space-y-2 type-data"><p>Watch {WATCH_EVENTS.findIndex((id) => id === fixtureEvidence) + 1} · Kestrel Components invoices · AP East · Agent v1.1</p><p>Independent readback · Verified Complete</p><p>Separate cohort; not an addition to JOB-0117.</p></div> : <p className="type-data">{REGRESSION_CASES.find((item) => item.id === fixtureEvidence)?.description}</p>}</DialogContent></Dialog>}
     {noticeTarget && canAccess(noticeTarget) && <Dialog open onOpenChange={(open) => { if (!open) setNoticeTarget(null) }}><DialogContent title={noticeTarget} description={Object.values(NOTIFICATIONS).find((item) => item.target === noticeTarget)?.title ?? 'Notification target'}>
       {noticeTarget === 'INV-48219' && <ApprovalAuthority personId={personId} delegation={delegation} decision={decision} readbackVerified={readback} onDecide={setDecision} onOpenSource={onOpenSource} />}
-      {noticeTarget === 'INC-0042' && <IncidentCard state={cohortPhase === 'closed' ? 'repaired-closed' : 'contained'} onOpenSource={onOpenSource} />}
+      {noticeTarget === INCIDENT.id && <IncidentCard state={cohortPhase === 'closed' ? 'repaired-closed' : 'contained'} onOpenSource={onOpenSource} />}
       {noticeTarget === 'kestrel-commitment' && <div className="space-y-2 type-data"><p>Confirm Kestrel handling-fee terms in writing.</p><p>Fri 12:00 · NetSuite vendor record</p><p>Commitment confirmed: {commitmentConfirmed ? 'Yes' : 'No'}</p></div>}
-      {noticeTarget === 'REP-0042-1' && <div className="space-y-2 type-data"><p>Repair for INC-0042</p><p>Scope: Kestrel Components layout v2 only.</p><p>Regression: {regressionPassed ? 'Complete' : 'Not complete'}</p></div>}
+      {noticeTarget === REPAIR.id && <div className="space-y-2 type-data"><p>Repair for {REPAIR.incidentId}</p><p>Scope: {REPAIR.scope}.</p><p>Regression: {regressionPassed ? 'Complete' : 'Not complete'}</p></div>}
       {noticeTarget === 'v1.1-limited-cohort' && <RolloutCohort phase={cohortPhase} watches={watches} ownerAuthorized={ownerAuthorized} regressionPassed={regressionPassed && releaseRequested} film onAuthorizeLimitedRelease={() => setCohortPhase('limited-release')} onExpand={() => setCohortPhase('expanded')} onCloseIncident={() => setCohortPhase('closed')} onOpenEvidence={setFixtureEvidence} />}
     </DialogContent></Dialog>}
   </>

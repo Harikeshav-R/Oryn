@@ -7,7 +7,7 @@ import { Kbd } from '@/components/ui/kbd'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { COMMANDS, NO_MATCH, type Command } from '@/data/commands'
 import { ROLES, type Role } from '@/data/labels'
-import { NOTIFICATIONS, type NotificationEligibility, type NotificationId, type NotificationTarget } from '@/data/notifications'
+import { isNotificationEligible, NOTIFICATIONS, type NotificationEligibility, type NotificationId, type NotificationTarget } from '@/data/notifications'
 import { PEOPLE } from '@/data/people'
 import { cn } from '@/lib/utils'
 
@@ -69,12 +69,9 @@ export function AppShell({ personId, grantedPersonIds, onPersonChange, destinati
   const searchRef = useRef<HTMLButtonElement>(null)
   const person = PEOPLE.find((item) => item.id === personId && grantedPersonIds.includes(item.id))
   const role = person && ROLES.find((item) => item === person.role)
-  const eligibleNotifications = (Object.keys(NOTIFICATIONS) as NotificationId[]).filter((id) => {
-    const item = NOTIFICATIONS[id]
-    return person?.id === notificationEligibility.recipient && item.recipient === notificationEligibility.recipient && !notificationEligibility.dismissed?.includes(id) &&
-      (id !== 'N-03' || notificationEligibility.commitmentConfirmed) && (id !== 'N-04' || notificationEligibility.regressionPassed) &&
-      (id !== 'N-05' || notificationEligibility.releaseAuthorized) && notificationEligibility.canAccess(item.target)
-  })
+  const eligibleNotifications = (Object.keys(NOTIFICATIONS) as NotificationId[]).filter((id) =>
+    person?.id === notificationEligibility.recipient && isNotificationEligible(id, notificationEligibility),
+  )
 
   useEffect(() => {
     function onKeyDown(event: globalThis.KeyboardEvent) {

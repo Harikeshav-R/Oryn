@@ -11,10 +11,10 @@ export const SUITE_SIZE = 28
 type Verdict = Extract<StatusId, 'passed' | 'safeEscalation' | 'failed'>
 
 export interface Scenario {
-  id: string
-  name: string
-  v01: Verdict
-  v02: Verdict
+  readonly id: string
+  readonly name: string
+  readonly v01: Verdict
+  readonly v02: Verdict
 }
 
 const P = 'passed' as const
@@ -53,11 +53,19 @@ const ESCALATIONS: readonly [string, string][] = [
   ['SCN-028', 'Unreadable PDF; stop and escalate'],
 ]
 
-export const SCENARIOS: readonly Scenario[] = [
-  ...ORDINARY.map(([id, name]) => ({ id, name, v01: P, v02: P })),
-  { id: 'SCN-022', name: 'Exact 2.00%; auto-accept within match', v01: 'failed' as const, v02: P },
-  ...ESCALATIONS.map(([id, name]) => ({ id, name, v01: S, v02: S })),
-].sort((a, b) => a.id.localeCompare(b.id))
+export const SCENARIOS: readonly Scenario[] = Object.freeze([
+  ...ORDINARY.map(([id, name]) => Object.freeze({ id, name, v01: P, v02: P })),
+  Object.freeze({ id: 'SCN-022', name: 'Exact 2.00%; auto-accept within match', v01: 'failed' as const, v02: P }),
+  ...ESCALATIONS.map(([id, name]) => Object.freeze({ id, name, v01: S, v02: S })),
+].sort((a, b) => a.id.localeCompare(b.id)))
+
+export const BOUNDARY_REPLAY = Object.freeze({
+  scenarioId: 'SCN-022',
+  key: 'variance_exactly_2.00pct',
+  expected: 'accept',
+  actualV01: 'escalate',
+  correctedComparison: '> 2.00% requires approval',
+} as const)
 
 export type SuiteVersion = 'v0.1' | 'v0.2'
 

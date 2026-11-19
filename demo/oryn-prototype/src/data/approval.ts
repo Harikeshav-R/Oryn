@@ -16,8 +16,9 @@ function findCase(invoice: string): InvoiceCase {
 export const APPROVAL_INVOICE = findCase('INV-48219')
 export const UNKNOWN_INVOICE = findCase('INV-48220')
 
-/** PO-1042 amount. The invoice fixture does not infer PO amounts, so it is held here. */
-export const APPROVAL_PO_CENTS = 1_798_000
+/** PO-1042 amount comes from the canonical invoice fixture. */
+if (APPROVAL_INVOICE.poAmountCents == null) throw new Error('Approval fixture requires a known PO amount')
+export const APPROVAL_PO_CENTS = APPROVAL_INVOICE.poAmountCents
 export const APPROVAL_RULE = 'AP-RULE-009'
 export const APPROVER_NAME = 'Daniel Okafor'
 export const APPROVER_AUTHORITY = 'Daniel Okafor \u00b7 Tier 3'

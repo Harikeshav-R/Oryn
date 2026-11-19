@@ -1,5 +1,7 @@
 import { FileText, LockKeyhole } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { INCIDENT } from '@/data/incident'
+import { PLAYBOOK_RULES } from '@/data/playbook'
 
 export type EvidenceSource = 'rule009' | 'rule017' | 'invoice' | 'purchaseOrder' | 'handling'
 export type EvidenceCardState = 'available' | 'selected' | 'unverified' | 'restricted' | 'unavailable' | 'none'
@@ -17,11 +19,11 @@ export interface EvidenceCardProps {
 }
 
 const SOURCES: Record<EvidenceSource, { id: string; title: string; detail: string }> = {
-  rule009: { id: 'AP-RULE-009', title: 'Variance threshold', detail: 'Above 2.00% requires Tier 3 approval; at or below 2.00% auto-accepts within match.' },
-  rule017: { id: 'AP-RULE-017', title: 'Supplier handling fees', detail: 'Use approved supplier terms; interpretation alone does not change policy.' },
-  invoice: { id: 'INV-48231', title: 'Invoice', detail: 'Invoice $4,213.50' },
-  purchaseOrder: { id: 'PO-1051', title: 'Purchase order', detail: 'PO $4,175.00' },
-  handling: { id: 'INV-48231', title: 'Handling line', detail: '$38.50 handling line after subtotal' },
+  rule009: { id: PLAYBOOK_RULES[0].id, title: PLAYBOOK_RULES[0].title, detail: 'Above 2.00% requires Tier 3 approval; at or below 2.00% auto-accepts within match.' },
+  rule017: { id: PLAYBOOK_RULES[1].id, title: PLAYBOOK_RULES[1].title, detail: `${PLAYBOOK_RULES[1].description}.` },
+  invoice: { id: INCIDENT.evidence[0].sourceId, title: 'Invoice', detail: INCIDENT.evidence[0].description },
+  purchaseOrder: { id: INCIDENT.evidence[1].sourceId, title: 'Purchase order', detail: INCIDENT.evidence[1].description },
+  handling: { id: INCIDENT.evidence[2].sourceId, title: 'Handling line', detail: INCIDENT.evidence[2].description },
 }
 
 export function EvidenceCard({ source = 'rule009', state = 'available', compact = false, reason, onOpenSource }: EvidenceCardProps) {

@@ -37,7 +37,7 @@ function Value({ value }: { value: string | null }) {
 
 export function AuditTable({
   events = AUDIT_EVENTS,
-  visibleCount = events.length,
+  visibleCount = 0,
   selectedId,
   onSelect,
   density = 'dense',

@@ -4,14 +4,30 @@
  * values. Contribution never implies capture and capture never implies contribution.
  */
 export const CONSENT_COPY = {
+  title: 'Your work, your choice',
+  accept: 'Accept and continue',
   notice: 'I understand',
   workApplications: 'Work applications',
   excludedWindows: 'Excluded windows',
+  exclusions: 'Excluded apps, windows and URLs',
+  mandatoryExclusions: 'Mandatory exclusions',
+  localRetention: 'Local retention: 7 days',
+  deleteLocalHistory: 'Delete local history',
   visualObservation: 'Visual observation',
   contribution: 'Organizational contribution',
   pause: 'Pause observation',
   mandatoryReason: 'Mandatory exclusion: always on',
 } as const
+
+/** Exclusions are mandatory, not user-controlled consent choices. */
+export const MANDATORY_EXCLUSIONS = {
+  label: CONSENT_COPY.mandatoryExclusions,
+  scope: CONSENT_COPY.exclusions,
+  enabled: true,
+  canDisable: false,
+} as const
+
+export const PROTECTED_FIELD_LABELS = ['BANK ACCT', 'TAX ID', 'CARD'] as const
 
 export const PRIVACY_LABEL = 'My Privacy'
 

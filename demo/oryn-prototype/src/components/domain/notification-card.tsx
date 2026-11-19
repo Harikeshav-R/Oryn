@@ -2,7 +2,7 @@ import { BellRing, Clock3, GitPullRequest, ShieldAlert, Square, X } from 'lucide
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 
-import { NOTIFICATIONS, type NotificationEligibility, type NotificationId, type NotificationTarget } from '@/data/notifications'
+import { isNotificationEligible, NOTIFICATIONS, type NotificationEligibility, type NotificationId, type NotificationTarget } from '@/data/notifications'
 
 export interface NotificationCardProps extends NotificationEligibility {
   id: NotificationId
@@ -18,9 +18,9 @@ export interface NotificationCardProps extends NotificationEligibility {
   onDismiss?: (id: NotificationId) => void
 }
 
-export function NotificationCard({ id, recipient, commitmentConfirmed, regressionPassed, releaseAuthorized, canAccess, dismissed = [], read = false, expanded = true, overlay = false, entryFrame, reducedMotion = false, onExpandedChange, onOpen, onDismiss }: NotificationCardProps) {
+export function NotificationCard({ id, recipient, approvalRequired, incidentContained, commitmentConfirmed, regressionPassed, releaseAuthorized, canAccess, dismissed = [], read = false, expanded = true, overlay = false, entryFrame, reducedMotion = false, onExpandedChange, onOpen, onDismiss }: NotificationCardProps) {
   const item = NOTIFICATIONS[id]
-  if (item.recipient !== recipient || dismissed.includes(id) || (id === 'N-03' && !commitmentConfirmed) || (id === 'N-04' && !regressionPassed) || (id === 'N-05' && !releaseAuthorized) || !canAccess(item.target)) return null
+  if (!isNotificationEligible(id, { recipient, approvalRequired, incidentContained, commitmentConfirmed, regressionPassed, releaseAuthorized, canAccess, dismissed })) return null
   const Icon = id === 'N-01' ? ShieldAlert : id === 'N-02' ? Square : id === 'N-03' ? Clock3 : id === 'N-04' ? GitPullRequest : BellRing
   const progress = reducedMotion || entryFrame === undefined ? 1 : Math.min(1, Math.max(0, entryFrame / 4.5))
 

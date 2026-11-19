@@ -20,6 +20,9 @@ export const NOTIFICATIONS: Readonly<Record<NotificationId, NotificationFixture>
 
 export interface NotificationEligibility {
   recipient: NotificationRecipient
+  /** These events must have occurred; absence never implies eligibility. */
+  approvalRequired?: boolean
+  incidentContained?: boolean
   commitmentConfirmed: boolean
   regressionPassed: boolean
   releaseAuthorized: boolean
@@ -28,11 +31,16 @@ export interface NotificationEligibility {
   dismissed?: readonly NotificationId[]
 }
 
+/** Eligibility is separate from opening, reading, or dismissing a notice. */
+export function isNotificationEligible(id: NotificationId, { recipient, approvalRequired = false, incidentContained = false, commitmentConfirmed, regressionPassed, releaseAuthorized, canAccess, dismissed = [] }: NotificationEligibility): boolean {
+  const item = NOTIFICATIONS[id]
+  return item.recipient === recipient && !dismissed.includes(id) &&
+    (id !== 'N-01' || approvalRequired) && (id !== 'N-02' || incidentContained) &&
+    (id !== 'N-03' || commitmentConfirmed) && (id !== 'N-04' || regressionPassed) &&
+    (id !== 'N-05' || releaseAuthorized) && canAccess(item.target)
+}
+
 /** Select the first eligible notice in fixture priority order, never a stack. */
-export function selectNotification({ recipient, commitmentConfirmed, regressionPassed, releaseAuthorized, canAccess, dismissed = [] }: NotificationEligibility): NotificationId | undefined {
-  return (Object.keys(NOTIFICATIONS) as NotificationId[]).find((id) => {
-    const item = NOTIFICATIONS[id]
-    return item.recipient === recipient && !dismissed.includes(id) &&
-      (id !== 'N-03' || commitmentConfirmed) && (id !== 'N-04' || regressionPassed) && (id !== 'N-05' || releaseAuthorized) && canAccess(item.target)
-  })
+export function selectNotification(eligibility: NotificationEligibility): NotificationId | undefined {
+  return (Object.keys(NOTIFICATIONS) as NotificationId[]).find((id) => isNotificationEligible(id, eligibility))
 }

@@ -20,7 +20,7 @@ export const AUDIT_EVENTS: readonly AuditEvent[] = [
     order: 2,
     actor: 'Priya Nair, Jamal Carter',
     action: 'Approve Demonstration',
-    object: 'Sanitized Demonstrations D1\u2013D3',
+    object: 'Their respective sanitized Demonstrations',
     scope: null,
     outcome: null,
   },
@@ -126,3 +126,14 @@ export const AUDIT_EVENTS: readonly AuditEvent[] = [
     outcome: null,
   },
 ]
+
+/** Only completed events belong in a snapshot; no future rows are inferred. */
+export function auditEventsThrough(order: number): readonly AuditEvent[] {
+  return AUDIT_EVENTS.filter((event) => event.order <= order)
+}
+
+/** Audit exports contain event records, not private recordings or raw media. */
+export const AUDIT_EXPORT_SCOPE = {
+  includes: 'Authorized audit event records',
+  excludes: 'Raw media and private recordings',
+} as const

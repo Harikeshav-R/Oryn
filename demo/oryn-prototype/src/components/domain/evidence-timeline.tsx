@@ -4,6 +4,8 @@ import { cn } from '@/lib/utils'
 
 export interface TimelineEvent {
   id: string
+  /** Required for audit events to establish their snapshot boundary. */
+  order?: number
   actor: string | null
   action: string
   object: string | null
@@ -31,10 +33,12 @@ export interface EvidenceTimelineProps {
   onOpenSource?: (id: string) => void
 }
 
-export function EvidenceTimeline({ variant = 'audit', events, throughOrder = 15, selectedId, onSelect, onOpenSource }: EvidenceTimelineProps) {
+export function EvidenceTimeline({ variant = 'audit', events, throughOrder = 0, selectedId, onSelect, onOpenSource }: EvidenceTimelineProps) {
   const [localSelection, setLocalSelection] = useState<string | null>(null)
   const selected = selectedId === undefined ? localSelection : selectedId
-  const rows: readonly TimelineEvent[] = events ?? (variant === 'audit' ? AUDIT_EVENTS.filter((event) => event.order <= throughOrder) : DEMONSTRATIONS)
+  const rows: readonly TimelineEvent[] = variant === 'audit'
+    ? (events ?? AUDIT_EVENTS).filter((event) => event.order !== undefined && event.order <= throughOrder)
+    : events ?? DEMONSTRATIONS
 
   return (
     <ol data-anchor="evidence-timeline" aria-label={variant === 'audit' ? 'Audit history' : 'Demonstrations'} className="space-y-4">

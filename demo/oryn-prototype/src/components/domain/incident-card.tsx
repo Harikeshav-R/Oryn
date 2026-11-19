@@ -1,9 +1,10 @@
 import { Square } from 'lucide-react'
 import { ExpectedActual } from '@/components/domain/expected-actual'
 import { StatusBadge } from '@/components/domain/status-badge'
+import { INCIDENT, REPAIR } from '@/data/incident'
 
 export type IncidentCardState = 'opened' | 'contained' | 'manual-resolution' | 'repaired-closed'
-export type IncidentCaseId = 'INV-48231' | 'INV-48233' | 'INV-48236'
+export type IncidentCaseId = (typeof INCIDENT.affectedCases)[number]['id']
 
 export interface IncidentCardProps {
   /** State is supplied by the parent after the corresponding event. */
@@ -17,7 +18,6 @@ export interface IncidentCardProps {
   onTeach?: () => void
 }
 
-const CASES: readonly IncidentCaseId[] = ['INV-48231', 'INV-48233', 'INV-48236']
 
 export function IncidentCard({ state = 'opened', sourceAccessible = true, sourceUnavailableReason = 'Source restricted for this viewpoint', onOpenSource, onOpenCase, manualCompletionEvidenceId, onTeach }: IncidentCardProps) {
   const contained = state !== 'opened'
@@ -25,28 +25,28 @@ export function IncidentCard({ state = 'opened', sourceAccessible = true, source
   const manual = (state === 'manual-resolution' || closed) && Boolean(manualCompletionEvidenceId)
 
   return (
-    <section data-anchor="incident-card" aria-label="Incident INC-0042" className="min-w-0 rounded border bg-surface text-foreground">
+    <section data-anchor="incident-card" aria-label={`Incident ${INCIDENT.id}`} className="min-w-0 rounded border bg-surface text-foreground">
       <header className="flex flex-wrap items-start justify-between gap-3 border-b p-4">
         <div>
-          <h3 className="type-data font-semibold">INC-0042 <span className="font-normal text-muted-foreground">· Agent v1.0</span></h3>
-          <p className="mt-2 text-sm">Required amount could not be verified on 3 Kestrel invoices</p>
+          <h3 className="type-data font-semibold">{INCIDENT.id} <span className="font-normal text-muted-foreground">· Agent v1.0</span></h3>
+          <p className="mt-2 text-sm">{INCIDENT.summary}</p>
         </div>
-        {closed ? <span className="inline-flex h-6 items-center gap-1 rounded-sm border px-2 type-data"><Square aria-hidden="true" className="size-3" />Repaired - Validated · Closed</span> : contained ? <StatusBadge status="contained" /> : <span className="inline-flex h-6 items-center gap-1 rounded-sm border px-2 type-data"><Square aria-hidden="true" className="size-3" />Incident opened</span>}
+        {closed ? <span className="inline-flex h-6 items-center gap-1 rounded-sm border px-2 type-data"><Square aria-hidden="true" className="size-3" />{REPAIR.release.disposition} · Closed</span> : contained ? <StatusBadge status="contained" /> : <span className="inline-flex h-6 items-center gap-1 rounded-sm border px-2 type-data"><Square aria-hidden="true" className="size-3" />Incident opened</span>}
       </header>
       <div className="p-4">
         <p className="mb-2 text-sm font-medium">{closed ? '3 affected cases contained before repair' : contained ? '3 affected cases paused' : '3 affected cases'}</p>
         <ul className="divide-y rounded border">
-          {CASES.map((id) => (
+          {INCIDENT.affectedCases.map(({ id }) => (
             <li key={id} className="flex items-center justify-between gap-3 px-3 py-1">
               {sourceAccessible && onOpenCase ? <button type="button" onClick={() => onOpenCase(id)} className="type-data underline underline-offset-2">{id}</button> : <span className="type-data">{id}</span>}
-              <span className="text-xs text-muted-foreground">{closed ? 'Affected case' : manual && id === 'INV-48231' ? 'Manually completed' : contained ? 'Paused' : 'Affected'}</span>
+              <span className="text-xs text-muted-foreground">{closed ? 'Affected case' : manual && id === INCIDENT.correction.caseId ? 'Manually completed' : contained ? 'Paused' : 'Affected'}</span>
             </li>
           ))}
         </ul>
         {!sourceAccessible && <p className="mt-2 text-xs text-muted-foreground">{sourceUnavailableReason}</p>}
         {manual && <div className="mt-3 flex flex-wrap items-center gap-2 text-xs"><span>Elena manually completed INV-48231.</span>{sourceAccessible && onOpenSource ? <button type="button" className="underline underline-offset-2" onClick={() => onOpenSource(manualCompletionEvidenceId!)}>Completion evidence</button> : <span className="text-muted-foreground">{sourceAccessible ? 'Completion evidence unavailable' : sourceUnavailableReason}</span>}{!closed && <button type="button" disabled={!onTeach || !sourceAccessible} onClick={onTeach} className="rounded border px-2 py-1 disabled:opacity-50">Teach</button>}</div>}
         <div className="mt-4"><h4 className="mb-2 text-sm font-medium">Evidence</h4><ExpectedActual variant="incident" sourceState={sourceAccessible ? 'available' : 'restricted'} sourceUnavailableReason={sourceUnavailableReason} onOpenSource={onOpenSource} /></div>
-        <div className="mt-4 border-t pt-3"><h4 className="text-sm font-medium">Hypothesis <span className="font-normal text-muted-foreground">· unconfirmed</span></h4><p className="mt-1 text-sm">supplier document format change — unconfirmed</p></div>
+        <div className="mt-4 border-t pt-3"><h4 className="text-sm font-medium">Hypothesis <span className="font-normal text-muted-foreground">· {INCIDENT.hypothesis.status}</span></h4><p className="mt-1 text-sm">{INCIDENT.hypothesis.description} — {INCIDENT.hypothesis.status}</p></div>
       </div>
     </section>
   )

@@ -43,3 +43,6 @@ export const INTENT = 'Reconcile supplier invoices against purchase orders and s
 export const DEADLINE_DRAFT = 'Fri 17:00'
 export const DEADLINE_CONFIRMED = 'Fri 12:00'
 export const COMMAND_PLACEHOLDER = 'Type a command\u2026'
+
+export const APPROVAL_REQUIRED_LABEL = 'Requires Tier 3 approval - Daniel Okafor'
+export const REQUEST_APPROVAL_LABEL = 'Request approval'

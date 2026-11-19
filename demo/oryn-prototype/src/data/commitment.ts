@@ -1,4 +1,8 @@
 export const COMMITMENT = {
+  id: 'kestrel-commitment',
+  ownerId: 'priya',
+  vendorId: 'kestrel',
+  consent: 'per-meeting opt-in',
   title: 'Confirm Kestrel handling-fee terms in writing',
   owner: 'Priya Nair',
   source: 'Zoom 00:14:32',

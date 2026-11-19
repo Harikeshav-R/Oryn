@@ -1,6 +1,8 @@
 import { ShieldCheck, TriangleAlert } from 'lucide-react'
 import { EvidenceCard, type EvidenceCardState } from '@/components/domain/evidence-card'
 import { Button } from '@/components/ui/button'
+import { PEOPLE } from '@/data/people'
+import { PLAYBOOK, PLAYBOOK_EXCEPTIONS, PLAYBOOK_RULES, PLAYBOOK_STEPS } from '@/data/playbook'
 
 export type PlaybookState = 'draft' | 'suggested' | 'evidenceReview' | 'approved' | 'needsRevalidation'
 
@@ -14,16 +16,6 @@ export interface PlaybookBlocksProps {
   className?: string
 }
 
-const STEPS = [
-  'Receive invoice and identify supplier',
-  'Locate purchase order and verify identity',
-  'Interpret invoice totals',
-  'Compare totals against approved variance rule',
-  'Stage ERP result or escalate',
-  'Verify authoritative business outcome',
-] as const
-
-const EXCEPTIONS = ['Missing Purchase Order', 'Duplicate invoice', 'Approval Required', 'Outcome Unknown', 'Unreadable PDF'] as const
 const LABELS: Record<PlaybookState, string> = {
   draft: 'Draft', suggested: 'Suggested', evidenceReview: 'Evidence review', approved: 'Approved for Guidance', needsRevalidation: 'Needs Revalidation',
 }
@@ -34,9 +26,9 @@ export function PlaybookBlocks({ state = 'approved', evidenceState = 'available'
     <section data-anchor="playbook-blocks" className={className}>
       <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="type-data text-muted-foreground">PB-AP-RECON · v1.0</p>
-          <h2 className="text-base font-semibold">Supplier invoice vs purchase order reconciliation</h2>
-          <p className="text-sm text-muted-foreground">Owner: Marcus Webb</p>
+          <p className="type-data text-muted-foreground">{PLAYBOOK.id} · v{PLAYBOOK.version}</p>
+          <h2 className="text-base font-semibold">{PLAYBOOK.title}</h2>
+          <p className="text-sm text-muted-foreground">Owner: {PEOPLE.find((person) => person.id === PLAYBOOK.ownerId)?.name}</p>
         </div>
         <span className="inline-flex items-center gap-1 rounded border px-2 py-1 text-xs">
           {state === 'approved' && <ShieldCheck aria-hidden="true" className="size-4" />}
@@ -49,20 +41,20 @@ export function PlaybookBlocks({ state = 'approved', evidenceState = 'available'
           <section data-anchor="playbook-steps" className="rounded-lg border bg-surface p-4">
             <h3 className="text-base font-semibold">Steps</h3>
             <ol className="mt-2 divide-y divide-border">
-              {STEPS.map((step, index) => <li key={step} className="flex min-h-10 items-center gap-3 py-2 text-sm"><span className="shrink-0 type-data text-muted-foreground">AP-STEP-0{index + 1}</span><span>{step}</span></li>)}
+              {PLAYBOOK_STEPS.map((step) => <li key={step.id} className="flex min-h-10 items-center gap-3 py-2 text-sm"><span className="shrink-0 type-data text-muted-foreground">{step.id}</span><span>{step.title}</span></li>)}
             </ol>
           </section>
           <section className="rounded-lg border bg-surface p-4">
             <h3 className="text-base font-semibold">Exceptions</h3>
-            <ul className="mt-2 divide-y divide-border">{EXCEPTIONS.map((item) => <li key={item} className="min-h-10 py-2 text-sm">{item}</li>)}</ul>
+            <ul className="mt-2 divide-y divide-border">{PLAYBOOK_EXCEPTIONS.map((item) => <li key={item} className="min-h-10 py-2 text-sm">{item}</li>)}</ul>
           </section>
         </div>
         <div className="space-y-4">
           <section className="rounded-lg border bg-surface p-4">
             <h3 className="text-base font-semibold">Decisions</h3>
             <div className="mt-2 space-y-3">
-              <div><p className="mb-1 text-sm">Owner: Daniel Okafor</p><EvidenceCard source="rule009" state={evidenceState} onOpenSource={onOpenSource} /></div>
-              <div><p className="mb-1 text-sm">Owner: Daniel Okafor</p><EvidenceCard source="rule017" state={evidenceState} onOpenSource={onOpenSource} /></div>
+              <div><p className="mb-1 text-sm">Owner: {PEOPLE.find((person) => person.id === PLAYBOOK_RULES[0].ownerId)?.name}</p><EvidenceCard source="rule009" state={evidenceState} onOpenSource={onOpenSource} /></div>
+              <div><p className="mb-1 text-sm">Owner: {PEOPLE.find((person) => person.id === PLAYBOOK_RULES[1].ownerId)?.name}</p><EvidenceCard source="rule017" state={evidenceState} onOpenSource={onOpenSource} /></div>
             </div>
           </section>
           <section className="rounded-lg border bg-surface p-4">

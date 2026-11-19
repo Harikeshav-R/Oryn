@@ -92,3 +92,10 @@ The `/?view=composites` specimen includes a fixed shell, application capabilitie
 Navigation, search, notifications, transcript access, and identity selection use explicit grants; capability labels do not grant authority.
 The meeting requires per-meeting opt-in. A deadline edit remains separate from confirmation, and unavailable quotation timestamps remain unknown.
 The three protected fields accept no raw values and remain masked in light, dark, and reduced-motion views.
+
+## Fixture data (DAT-01 to DAT-13)
+
+Canonical local records live in `src/data/`. Money uses integer cents; unknown amounts are `null`.
+Job approval and readback are separate, and incident rollout cases are not part of JOB-0117.
+Scenario verdicts belong to their evaluated version. Notification and audit visibility require explicit lifecycle evidence.
+These records describe fixture identities and a deterministic demonstration, not customers or live operation.

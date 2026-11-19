@@ -1,4 +1,5 @@
 import type { StatusId } from './status'
+import { TEAM, supplierName, type SupplierId } from './people'
 
 /**
  * DAT-02: the eleven JOB-0117 invoice cases (Supplier Invoice Reconciler v1.0, AP East).
@@ -11,46 +12,57 @@ export interface InvoiceCase {
   supplier: string
   amountCents: number
   po: string | null
+  supplierId?: SupplierId
+  /** Null when the source does not provide the purchase order amount. */
+  poAmountCents?: number | null
   outcome: StatusId
   /** Exact qualifier text from the fixture, shown beside the badge. */
   qualifier?: string
 }
 
 export const JOB_ID = 'JOB-0117'
+export const JOB_NAME = 'Supplier Invoice Reconciler v1.0'
+export const JOB_TEAM = TEAM
 
 export const INVOICE_CASES: readonly InvoiceCase[] = [
-  { invoice: 'INV-48210', supplier: 'Brightwater Industrial', amountCents: 624000, po: 'PO-1031', outcome: 'verified' },
-  { invoice: 'INV-48211', supplier: 'Copperline Cables', amountCents: 311840, po: 'PO-1032', outcome: 'verified' },
-  { invoice: 'INV-48212', supplier: 'Northgate Pallets', amountCents: 190500, po: 'PO-1034', outcome: 'verified' },
-  { invoice: 'INV-48213', supplier: 'Orchard Lane Foods', amountCents: 1248000, po: 'PO-1036', outcome: 'verified' },
-  { invoice: 'INV-48214', supplier: 'Harlow Tooling', amountCents: 84725, po: 'PO-1037', outcome: 'verified' },
+  { invoice: 'INV-48210', supplierId: 'brightwater', supplier: supplierName('brightwater'), amountCents: 624000, po: 'PO-1031', poAmountCents: null, outcome: 'verified' },
+  { invoice: 'INV-48211', supplierId: 'copperline', supplier: supplierName('copperline'), amountCents: 311840, po: 'PO-1032', poAmountCents: null, outcome: 'verified' },
+  { invoice: 'INV-48212', supplierId: 'northgate', supplier: supplierName('northgate'), amountCents: 190500, po: 'PO-1034', poAmountCents: null, outcome: 'verified' },
+  { invoice: 'INV-48213', supplierId: 'orchard-lane', supplier: supplierName('orchard-lane'), amountCents: 1248000, po: 'PO-1036', poAmountCents: null, outcome: 'verified' },
+  { invoice: 'INV-48214', supplierId: 'harlow', supplier: supplierName('harlow'), amountCents: 84725, po: 'PO-1037', poAmountCents: null, outcome: 'verified' },
   {
     invoice: 'INV-48215',
-    supplier: 'Ironbark Fasteners',
+    supplierId: 'ironbark',
+    supplier: supplierName('ironbark'),
     amountCents: 226000,
     po: null,
+    poAmountCents: null,
     outcome: 'escalated',
     qualifier: 'Missing Purchase Order',
   },
-  { invoice: 'INV-48216', supplier: 'Vantage Print', amountCents: 52990, po: 'PO-1039', outcome: 'verified' },
-  { invoice: 'INV-48217', supplier: 'Meadowbrook Office', amountCents: 137612, po: 'PO-1040', outcome: 'verified' },
+  { invoice: 'INV-48216', supplierId: 'vantage', supplier: supplierName('vantage'), amountCents: 52990, po: 'PO-1039', poAmountCents: null, outcome: 'verified' },
+  { invoice: 'INV-48217', supplierId: 'meadowbrook', supplier: supplierName('meadowbrook'), amountCents: 137612, po: 'PO-1040', poAmountCents: null, outcome: 'verified' },
   {
     invoice: 'INV-48218',
-    supplier: 'Sable & Co. Logistics',
+    supplierId: 'sable',
+    supplier: supplierName('sable'),
     amountCents: 441500,
     po: null,
+    poAmountCents: null,
     outcome: 'escalated',
     qualifier: 'Missing Purchase Order',
   },
   {
     invoice: 'INV-48219',
-    supplier: 'Brightwater Industrial',
+    supplierId: 'brightwater',
+    supplier: supplierName('brightwater'),
     amountCents: 1842000,
     po: 'PO-1042',
+    poAmountCents: 1798000,
     outcome: 'approval',
     qualifier: 'Tier 3',
   },
-  { invoice: 'INV-48220', supplier: 'Northgate Pallets', amountCents: 273250, po: 'PO-1044', outcome: 'unknown' },
+  { invoice: 'INV-48220', supplierId: 'northgate', supplier: supplierName('northgate'), amountCents: 273250, po: 'PO-1044', poAmountCents: null, outcome: 'unknown' },
 ]
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
