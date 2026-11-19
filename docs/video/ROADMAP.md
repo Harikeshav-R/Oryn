@@ -161,11 +161,11 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | BOB-01 | Primitives gate | BOB-00. |
 | [ ] | BOB-01a | Basic controls (H-055–H-132; L-035–L-160) | BOB-00. |
 | [ ] | BOB-01b | Overlay controls (H-055–H-132; L-035–L-160) | BOB-01a. |
-| [ ] | BOB-02 | Composite gate | BOB-01. |
-| [ ] | BOB-02a | Evidence and simulation (H-070–H-100; L-058–L-122) | BOB-01. |
-| [ ] | BOB-02b | Gates and agent blocks (H-070–H-110; L-058–L-135) | BOB-02a. |
-| [ ] | BOB-02c | Approval, release and HUD (H-092–H-127; L-108–L-158) | BOB-02b. |
-| [ ] | BOB-02d | Graph, masking and shell (H-055–H-132; L-035–L-160) | BOB-02c. |
+| [x] | BOB-02 | Composite gate, accepted as-is; IBM Bob evidence remains open | BOB-01. |
+| [x] | BOB-02a | Evidence and simulation, accepted as-is (H-070–H-100; L-058–L-122) | BOB-01. |
+| [x] | BOB-02b | Gates and agent blocks, accepted with documented gaps (H-070–H-110; L-058–L-135) | BOB-02a. |
+| [x] | BOB-02c | Approval, release and HUD, accepted as-is (H-092–H-127; L-108–L-158) | BOB-02b. |
+| [x] | BOB-02d | Graph, masking and shell, accepted as-is (H-055–H-132; L-035–L-160) | BOB-02c. |
 | [ ] | BOB-03 | Runtime gate | BOB-02. |
 | [ ] | BOB-03a | Fixtures (H-014–H-132; L-010–L-160) | BOB-02. |
 | [ ] | BOB-03b | State and permissions (H-057–H-132; L-035–L-160) | BOB-03a. |
@@ -469,7 +469,7 @@ ACCEPTANCE: Inspect each item's full Done when, both themes and keyboard at 1280
 ```
 
 ### BOB-02 · Composite gate
-- [ ] Complete BOB-02a–BOB-02d.
+- [x] Complete BOB-02a–BOB-02d as owner-accepted specimens. This gate excludes the unchecked IBM Bob execution and evidence requirements; it does not assert that all original acceptance conditions passed.
 
 ### BOB-02a · Evidence and simulation (H-070–H-100; L-058–L-122)
 **Why / depends on:** BOB-01.
@@ -478,6 +478,7 @@ ACCEPTANCE: Inspect each item's full Done when, both themes and keyboard at 1280
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. Skipped at the owner's direction; this implementation was not built or reviewed by Bob.
 - [x] Verify: 28-tile geometry and status text. Chromium at 1280×720 CSS pixels, DPR 2: host 472×416, grid 408×412, tiles 96×52, gaps 8px; 28 distinct accessible scenario names.
 - [x] Accept: owner accepted BOB-02a. Independent assistant review and browser checks were performed; exhaustive Done-when and accessibility checks were not established. No Bob review or contest evidence was produced.
+- Follow-up source inspection found that exhaustive CMP-15–CMP-22 accessibility, rendered interactions and independent readback verification remain unproven. The previously accepted specimen and recorded geometry check are unchanged.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
@@ -559,6 +560,7 @@ ACCEPTANCE: Inspect all inventory Done when, disabled states and focus at 1280x7
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
 - [x] Verify: unavailable capabilities, graph edges and protected fields.
 - [x] Accept: named Done-when conditions checked for the specimen; the owner accepted unknown individual quotation timestamps.
+- Follow-up source inspection found that a HUD reminder uses the fixed `Fri 12:00` fixture rather than an arbitrary edited commitment deadline. The filmed fixture uses the specified deadline; propagation of other deadlines is not verified.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
