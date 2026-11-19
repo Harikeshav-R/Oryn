@@ -3602,16 +3602,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "keyring"
-version = "3.6.3"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "eebcc3aff044e5944a8fbaf69eb277d11986064cba30c468730e8b9909fb551c"
-dependencies = [
- "log",
- "zeroize",
-]
-
-[[package]]
 name = "khronos-egl"
 version = "6.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6521,7 +6511,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.201"
+version = "0.3.202"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -6580,7 +6570,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.3.201"
+version = "0.3.202"
 dependencies = [
  "dirs 6.0.0",
  "serde",
@@ -6588,12 +6578,11 @@ dependencies = [
  "specta",
  "tempfile",
  "toml 0.8.23",
- "tracing",
 ]
 
 [[package]]
 name = "oryn-connect"
-version = "0.3.201"
+version = "0.3.202"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6619,7 +6608,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.201"
+version = "0.3.202"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -6662,12 +6651,11 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.201"
+version = "0.3.202"
 dependencies = [
  "anyhow",
  "chrono",
  "criterion",
- "dirs 5.0.1",
  "futures",
  "image",
  "libsqlite3-sys",
@@ -6687,7 +6675,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.3.201"
+version = "0.3.202"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6755,7 +6743,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.201"
+version = "0.3.202"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6773,7 +6761,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.3.201"
+version = "0.3.202"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -6813,11 +6801,10 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.3.201"
+version = "0.3.202"
 dependencies = [
  "argon2",
  "chacha20poly1305",
- "keyring",
  "rand 0.8.5",
  "serde",
  "serde_json",

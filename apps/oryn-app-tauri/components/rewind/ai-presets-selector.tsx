@@ -4,7 +4,6 @@
 
 import { useSettings } from "@/lib/hooks/use-settings";
 import { useMemo, useState, useEffect, useCallback } from "react";
-import { open as openUrl } from "@tauri-apps/plugin-shell";
 import {
   Command,
   CommandEmpty,
@@ -58,6 +57,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { AIPreset, commands } from "@/lib/utils/tauri";
+import { ensureChatGptPreset } from "@/lib/utils/chatgpt-preset";
 import { useIsEnterpriseBuild } from "@/lib/hooks/use-is-enterprise-build";
 
 // Helper to detect UUID-like strings and format preset names nicely
@@ -125,6 +125,7 @@ export const DEFAULT_PROMPT = `Rules:
 function ChatGptSignInButton() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [loading, setLoading] = useState(false);
+  const { settings, updateSettings } = useSettings();
 
   useEffect(() => {
     commands.chatgptOauthStatus().then((res) => {
@@ -148,7 +149,14 @@ function ChatGptSignInButton() {
           setLoading(true);
           try {
             const res = await commands.chatgptOauthLogin();
-            if (res.status === "ok" && res.data) setLoggedIn(true);
+            if (res.status === "ok" && res.data) {
+              setLoggedIn(true);
+              // auto-create a ChatGPT preset on first connection
+              await ensureChatGptPreset(
+                settings.aiPresets || [],
+                (presets) => updateSettings({ aiPresets: presets })
+              );
+            }
           } catch (e) {
             console.error("chatgpt oauth failed:", e);
           }
@@ -184,6 +192,33 @@ export function AIProviderConfig({
   const [showApiKey, setShowApiKey] = useState(false);
   const isEnterprise = useIsEnterpriseBuild();
   const [piAvailable, setPiAvailable] = useState(false);
+  const [piModels, setPiModels] = useState<{ id: string; name: string; free?: boolean; health?: { status: string; error_rate_5m: number } }[]>([]);
+
+  // Fetch PI models from gateway (single source of truth)
+  useEffect(() => {
+    if (selectedProvider !== "pi") return;
+    const fetchPiModels = async () => {
+      try {
+        const token = settings?.user?.token || "";
+        const resp = await fetch("https://api.oryn.app/v1/models", {
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
+        });
+        if (resp.ok) {
+          const data = await resp.json();
+          const models = (data.data || []).map((m: any) => ({
+            id: m.id,
+            name: m.name || m.id,
+            free: m.free,
+            health: m.health,
+          }));
+          setPiModels(models);
+        }
+      } catch {
+        // gateway down — model list stays empty, user sees empty dropdown
+      }
+    };
+    fetchPiModels();
+  }, [selectedProvider, settings?.user?.token]);
 
   // Check Pi availability (installed at app startup by Rust background thread)
   useEffect(() => {
@@ -712,24 +747,6 @@ export function AIProviderConfig({
             <Select
               value={formData.model}
               onValueChange={async (value) => {
-                if (value === "claude-opus-4-6" && !settings.user?.cloud_subscribed) {
-                  if (!settings.user?.token) {
-                    await commands.openLoginWindow();
-                  } else {
-                    try {
-                      const res = await fetch("https://oryn.app/api/cloud-sync/checkout", {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${settings.user.token}` },
-                        body: JSON.stringify({ tier: "pro", billingPeriod: "monthly", userId: settings.user.id, email: settings.user.email }),
-                      });
-                      const data = await res.json();
-                      if (data.url) await openUrl(data.url);
-                    } catch (e) {
-                      console.error("checkout failed:", e);
-                    }
-                  }
-                  return;
-                }
                 setFormData({ ...formData, model: value });
               }}
             >
@@ -737,11 +754,16 @@ export function AIProviderConfig({
                 <SelectValue placeholder="select model" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="claude-haiku-4-5">Haiku 4.5 (fast)</SelectItem>
-                <SelectItem value="claude-sonnet-4-5">Sonnet 4.5 (balanced)</SelectItem>
-                <SelectItem value="claude-opus-4-6">
-                  Opus 4.6 {settings.user?.cloud_subscribed ? "(powerful)" : "(pro)"}
-                </SelectItem>
+                {piModels.map((m) => (
+                  <SelectItem key={m.id} value={m.id}>
+                    <span className="flex items-center gap-1.5">
+                      {m.health?.status === 'down' && <span className="inline-block w-1.5 h-1.5 rounded-full bg-red-500" title="overloaded" />}
+                      {m.health?.status === 'degraded' && <span className="inline-block w-1.5 h-1.5 rounded-full bg-yellow-500" title="degraded" />}
+                      {m.name}{m.free ? " (free)" : ""}
+                      {m.health?.status === 'down' && <span className="text-[9px] text-red-400 ml-1">overloaded</span>}
+                    </span>
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
           </div>
