@@ -1,0 +1,56 @@
+# Oryn prototype
+
+Vite + React 18 + TypeScript + Tailwind 3.4 + shadcn/ui (Radix) + Lucide + class-variance-authority + `@xyflow/react`, managed with `bun`.
+No backend, no network calls. Film state is a pure function of fixtures and an integer frame at **30 fps**.
+
+```sh
+bun install
+bun run dev         # http://localhost:5173
+bun run typecheck   # tsc for src/ and for the config files
+bun run lint        # eslint; also bans timers, rAF, Math.random and Date.now
+bun run build       # typecheck, then a relative-base static build in dist/
+```
+
+Render state is selected by query string: `?theme=light|dark`, `?mode=app|film`, `?frame=<int>`, `?running=1`.
+`mode=film` is the 1280x720 authored canvas; `mode=app` is fluid. Unsupported values fall back to the default.
+
+## Anchors for timelines and capture
+
+- `#product-root` (also `[data-product-root]`): carries `data-theme`, `data-mode` and `data-fonts`.
+- `window.__ORYN_FONTS__` and `<html data-fonts>`: `loading` | `loaded` | `unavailable`. A capture must wait for `loaded`.
+  In `mode=film` the content stays `visibility: hidden` while loading, and an `unavailable` face replaces the content with a diagnostic (`[data-fonts-diagnostic]`, `role="alert"`).
+
+## Fonts (CMP-02)
+
+Ten self-hosted WOFF2 faces, one real upstream file per weight, no variable fonts, no `local()` sources, no remote font URLs.
+All three families are SIL OFL 1.1.
+
+| Family | Weight | File |
+|---|---:|---|
+| IBM Plex Mono | 400 | `public/fonts/IBMPlexMono-Regular.woff2` |
+| IBM Plex Mono | 500 | `public/fonts/IBMPlexMono-Medium.woff2` |
+| IBM Plex Mono | 600 | `public/fonts/IBMPlexMono-SemiBold.woff2` |
+| IBM Plex Mono | 700 | `public/fonts/IBMPlexMono-Bold.woff2` |
+| Space Grotesk | 400 | `public/fonts/SpaceGrotesk-Regular.woff2` |
+| Space Grotesk | 500 | `public/fonts/SpaceGrotesk-Medium.woff2` |
+| Space Grotesk | 700 | `public/fonts/SpaceGrotesk-Bold.woff2` |
+| Crimson Text | 400 | `public/fonts/CrimsonText-Regular.woff2` |
+| Crimson Text | 600 | `public/fonts/CrimsonText-SemiBold.woff2` |
+| Crimson Text | 700 | `public/fonts/CrimsonText-Bold.woff2` |
+
+- Licences and attribution: `public/fonts/licenses/` (`OFL-IBM-Plex.txt`, `OFL-Space-Grotesk.txt`, `AUTHORS-Space-Grotesk.txt`, `CONTRIBUTORS-Space-Grotesk.txt`, `OFL-Crimson-Text.txt`).
+- Provenance and sha256 checksums: `public/fonts/PROVENANCE.md`. The files are a verbatim copy of `demo/video/stage-kit/assets/fonts/` (PRE-02).
+- `@font-face` declarations: `src/styles/fonts.css`. Face manifest and loader: `src/fonts/faces.ts`. Keep the two identical; a drift shows up as an unavailable face.
+- `font-synthesis: none` is set globally, so a missing weight is never faked.
+- `U+2318` (command key) is missing from all ten faces. Draw it as inline SVG or write `Ctrl K`/`Cmd K`; never let the browser fall back to a system font.
+- Crimson Text has no `tnum` feature. Put numbers in IBM Plex Mono (monospaced) or Space Grotesk (`tnum`).
+
+## Tokens and type (CMP-01, CMP-02)
+
+- Colour tokens: `src/styles/tokens.css` (light and dark), mapped to Tailwind names in `tailwind.config.ts`. Arc cyan (`arc`) is execution-only.
+- Type scale: `src/lib/type-scale.ts` is the single source. Use the `type-title|section|card|body|prose|data|micro` classes. The smallest size is 11px.
+- Radii 0/4/6/8, 1px hairlines, floating shadows `sm|md|lg` only. There is no stage hard shadow in the product layer.
+- Neutral unknown hatch: `src/components/ui/hatch.tsx` (`theme`, `light`, `dark`, `neutral`). It has no children, so it can never sit behind text.
+- Execution orbit: `src/components/domain/orbit.tsx`. The node angle is a pure function of the frame (54 frames per orbit at 30 fps).
+
+The page at `/` is the Foundation specimen for these items.
