@@ -89,8 +89,12 @@ Oryn's MCP server supports [Streamable HTTP transport](https://modelcontextproto
 **Step 1:** On your computer (where oryn runs), start the HTTP MCP server:
 
 ```bash
-npx oryn-mcp-http --port 3031
+npx -y oryn-mcp-http --port 3031
 ```
+
+<Note>
+`oryn-mcp-http` is a binary inside the `oryn-mcp` npm package — it's not a separate package. The `-y` flag auto-installs it.
+</Note>
 
 This starts the MCP server on `http://localhost:3031/mcp`.
 
@@ -250,7 +254,7 @@ Then point your OpenClaw skill at the tunnel URL.
 
 ## available MCP tools
 
-When connected via MCP (stdio or HTTP), OpenClaw gets access to these tools:
+When connected via MCP stdio, OpenClaw gets access to these tools. The HTTP server currently only exposes **search-content** — we're working on full parity.
 
 | Tool | Description |
 |------|-------------|

@@ -520,6 +520,9 @@ impl PiExecutor {
                         "custom" => {
                             cmd.env("CUSTOM_API_KEY", key);
                         }
+                        "google" => {
+                            cmd.env("GOOGLE_API_KEY", key);
+                        }
                         // Ensure oryn API key is set as env var fallback
                         "oryn" if self.user_token.is_none() => {
                             cmd.env("ORYN_API_KEY", key);
@@ -629,6 +632,9 @@ impl PiExecutor {
                         }
                         "custom" => {
                             cmd.env("CUSTOM_API_KEY", key);
+                        }
+                        "google" => {
+                            cmd.env("GOOGLE_API_KEY", key);
                         }
                         // Ensure oryn API key is set as env var fallback
                         "oryn" if self.user_token.is_none() => {
