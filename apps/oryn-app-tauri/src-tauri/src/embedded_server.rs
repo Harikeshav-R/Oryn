@@ -123,7 +123,6 @@ pub async fn start_embedded_server(
     if config.audio_transcription_engine == AudioTranscriptionEngine::Deepgram {
         if let Some(ref user_id) = config.user_id {
             std::env::set_var("DEEPGRAM_API_URL", "https://api.oryn.app/v1/listen");
-            std::env::set_var("DEEPGRAM_WEBSOCKET_URL", "wss://api.oryn.app");
             std::env::set_var("CUSTOM_DEEPGRAM_API_TOKEN", user_id);
             info!("Using oryn cloud for audio transcription");
         }

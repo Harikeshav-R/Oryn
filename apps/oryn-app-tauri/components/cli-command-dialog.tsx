@@ -59,24 +59,15 @@ export function CliCommandDialog({ settings }: CliCommandDialogProps) {
         envVars.push(
           `SET DEEPGRAM_API_URL=https://api.oryn.app/v1/listen`
         );
-        envVars.push(
-          `SET DEEPGRAM_WEBSOCKET_URL=wss://api.oryn.app`
-        );
         envVars.push(`SET CUSTOM_DEEPGRAM_API_TOKEN=${settings.userId}`);
       } else if (shell === "powershell") {
         envVars.push(
           `$env:DEEPGRAM_API_URL="https://api.oryn.app/v1/listen"`
         );
-        envVars.push(
-          `$env:DEEPGRAM_WEBSOCKET_URL="wss://api.oryn.app"`
-        );
         envVars.push(`$env:CUSTOM_DEEPGRAM_API_TOKEN="${settings.userId}"`);
       } else {
         envVars.push(
           `DEEPGRAM_API_URL="https://api.oryn.app/v1/listen"`
-        );
-        envVars.push(
-          `DEEPGRAM_WEBSOCKET_URL="wss://api.oryn.app"`
         );
         envVars.push(`CUSTOM_DEEPGRAM_API_TOKEN="${settings.userId}"`);
       }

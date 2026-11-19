@@ -6,7 +6,7 @@ import { RateLimiter, checkRateLimit } from './utils/rate-limiter';
 import { trackUsage, getUsageStatus, isModelAllowed, getTierConfig } from './services/usage-tracker';
 import { handleChatCompletions } from './handlers/chat';
 import { handleModelListing } from './handlers/models';
-import { handleFileTranscription, handleWebSocketUpgrade } from './handlers/transcription';
+import { handleFileTranscription } from './handlers/transcription';
 import { handleVoiceTranscription, handleVoiceQuery, handleTextToSpeech, handleVoiceChat } from './handlers/voice';
 import { handleVertexProxy, handleVertexModels } from './handlers/vertex-proxy';
 import { handleWebSearch } from './handlers/web-search';
@@ -34,13 +34,6 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
 		}
 
 		console.log('path', path);
-
-		// Handle WebSocket upgrade for real-time transcription (no auth required)
-		const upgradeHeader = request.headers.get('upgrade')?.toLowerCase();
-		if (path === '/v1/listen' && upgradeHeader === 'websocket') {
-			console.log('websocket request to /v1/listen detected, bypassing auth');
-			return await handleWebSocketUpgrade(request, env);
-		}
 
 		// Authenticate and get tier info for all other endpoints
 		const authResult = await validateAuth(request, env);
@@ -92,14 +85,19 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
 				})));
 			}
 
-			// Per-user daily cost cap — skip for zero-cost models (they're free to us)
-			if (!isZeroCostModel(body.model)) {
+			// Per-user daily cost cap — only for expensive models (weight >= 3).
+			// Cheap models (weight 0-1) like qwen3.5-flash, haiku, deepseek-chat
+			// should not trigger cost caps — they're affordable and pipes need them.
+			// Subscribed users get 5x higher cap.
+			const modelWeight = getModelWeight(body.model);
+			if (!isZeroCostModel(body.model) && modelWeight >= 3) {
 				const dailyCost = await getDailyUserCost(env, authResult.deviceId);
-				const maxCost = getMaxDailyCostPerUser(env);
+				const baseCap = getMaxDailyCostPerUser(env);
+				const maxCost = authResult.tier === 'subscribed' ? baseCap * 5 : baseCap;
 				if (dailyCost >= maxCost) {
 					return addCorsHeaders(createErrorResponse(429, JSON.stringify({
 						error: 'daily_cost_limit_exceeded',
-						message: `You've reached your daily AI usage limit. Try a free model or come back tomorrow.`,
+						message: `You've reached your daily AI usage limit. Try a free model or wait until tomorrow.`,
 						free_models: ['qwen/qwen3-coder:free', 'stepfun/step-3.5-flash:free', 'gemini-3-flash'],
 					})));
 				}
@@ -223,7 +221,43 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
 		}
 
 		if (path === '/v1/listen' && request.method === 'POST') {
-			return await handleFileTranscription(request, env);
+			// Per-user daily cost cap for transcription
+			const dailyCost = await getDailyUserCost(env, authResult.deviceId);
+			const maxCost = getMaxDailyCostPerUser(env);
+			if (dailyCost >= maxCost) {
+				return addCorsHeaders(createErrorResponse(429, JSON.stringify({
+					error: 'daily_cost_limit_exceeded',
+					message: `You've reached your daily transcription limit ($${maxCost}/day). Audio will be transcribed locally until tomorrow.`,
+					daily_cost: dailyCost,
+					limit: maxCost,
+				})));
+			}
+
+			// Estimate cost from audio size: ~30s chunks at $0.26/hr = $0.0022/chunk
+			// More precise: estimate duration from Content-Length (MP3 at 64kbps = 8KB/s)
+			const contentLength = parseInt(request.headers.get('content-length') || '0');
+			const estimatedSeconds = contentLength > 0 ? contentLength / 8000 : 30;
+			const estimatedCost = (estimatedSeconds / 3600) * 0.26;
+
+			const response = await handleFileTranscription(request, env);
+
+			// Log cost after successful transcription
+			if (response.ok) {
+				ctx.waitUntil(logCost(env, {
+					device_id: authResult.deviceId,
+					user_id: authResult.userId,
+					tier: authResult.tier,
+					provider: 'deepgram',
+					model: 'nova-3',
+					input_tokens: Math.round(estimatedSeconds),
+					output_tokens: null,
+					estimated_cost_usd: estimatedCost,
+					endpoint: '/v1/listen',
+					stream: false,
+				}));
+			}
+
+			return response;
 		}
 
 		if (path === '/v1/models' && request.method === 'GET') {
@@ -288,14 +322,16 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
 				// If body parse fails, let the proxy handle the error downstream
 			}
 
-			// Per-user daily cost cap — all paid models
-			if (!isZeroCostModel(parsedModel)) {
+			// Per-user daily cost cap — only expensive models (weight >= 3)
+			const msgModelWeight = getModelWeight(parsedModel);
+			if (!isZeroCostModel(parsedModel) && msgModelWeight >= 3) {
 				const dailyCost = await getDailyUserCost(env, authResult.deviceId);
-				const maxCost = getMaxDailyCostPerUser(env);
+				const baseCap = getMaxDailyCostPerUser(env);
+				const maxCost = authResult.tier === 'subscribed' ? baseCap * 5 : baseCap;
 				if (dailyCost >= maxCost) {
 					return addCorsHeaders(createErrorResponse(429, JSON.stringify({
 						error: 'daily_cost_limit_exceeded',
-						message: `You've reached your daily AI usage limit. Try a free model or come back tomorrow.`,
+						message: `You've reached your daily AI usage limit. Try a free model or wait until tomorrow.`,
 						free_models: ['qwen/qwen3-coder:free', 'stepfun/step-3.5-flash:free', 'gemini-3-flash'],
 					})));
 				}
@@ -386,14 +422,16 @@ async function handleRequest(request: Request, env: Env, ctx: ExecutionContext):
 				// body parse failure — proceed with defaults
 			}
 
-			// Per-user daily cost cap — all paid models
-			if (!isZeroCostModel(ocModel)) {
+			// Per-user daily cost cap — only expensive models (weight >= 3)
+			const ocModelWeight = getModelWeight(ocModel);
+			if (!isZeroCostModel(ocModel) && ocModelWeight >= 3) {
 				const dailyCost = await getDailyUserCost(env, authResult.deviceId);
-				const maxCost = getMaxDailyCostPerUser(env);
+				const baseCap = getMaxDailyCostPerUser(env);
+				const maxCost = authResult.tier === 'subscribed' ? baseCap * 5 : baseCap;
 				if (dailyCost >= maxCost) {
 					return addCorsHeaders(createErrorResponse(429, JSON.stringify({
 						error: 'daily_cost_limit_exceeded',
-						message: `You've reached your daily AI usage limit. Try a free model or come back tomorrow.`,
+						message: `You've reached your daily AI usage limit. Try a free model or wait until tomorrow.`,
 						free_models: ['qwen/qwen3-coder:free', 'stepfun/step-3.5-flash:free', 'gemini-3-flash'],
 					})));
 				}
