@@ -495,6 +495,27 @@ pub async fn start_embedded_server(
     let pipe_manager_for_shutdown = shared_pipe_manager.clone();
     let server = server.with_pipe_manager(shared_pipe_manager);
 
+    // Start workflow event classifier if enabled (cloud feature)
+    if config.enable_workflow_events {
+        if let Some(ref token) = config.user_id {
+            if !token.is_empty() {
+                let token_for_classifier = token.clone();
+                let local_port = config.port;
+                tokio::spawn(async move {
+                    oryn_engine::workflow_classifier::start_workflow_classifier(
+                        oryn_engine::workflow_classifier::DEFAULT_CLASSIFIER_URL
+                            .to_string(),
+                        token_for_classifier,
+                        local_port,
+                        std::time::Duration::from_secs(30),
+                    )
+                    .await;
+                });
+                tracing::info!("workflow event classifier started (30s polling)");
+            }
+        }
+    }
+
     // Install pi agent in background
     tokio::spawn(async move {
         use oryn_core::agents::AgentExecutor;

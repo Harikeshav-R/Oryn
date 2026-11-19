@@ -34,6 +34,8 @@ const MODEL_PRICING: Record<string, ModelPricing> = {
   'qwen3-coder': { input: 0.22, output: 1.00 },
   'step-3.5-flash:free': { input: 0.00, output: 0.00 },
   'step-3.5-flash': { input: 0.00, output: 0.00 },
+  // Oryn internal models (self-hosted, zero cost)
+  'oryn-event-classifier': { input: 0.00, output: 0.00 },
   // Google Gemini
   'gemini-2.5-flash': { input: 0.15, output: 0.60 },
   'gemini-2.5-pro': { input: 1.25, output: 10.00 },
@@ -135,6 +137,7 @@ export function inferProvider(model: string): string {
   if (lower.includes('gemini')) return 'google';
   if (lower.includes('glm-') || lower.includes('kimi-k')) return 'vertex-maas';
   if (lower.includes('deepseek') || lower.includes('llama') || lower.includes('qwen') || lower.includes('mistral') || lower.includes('step-3.5') || lower.includes('stepfun')) return 'openrouter';
+  if (lower.includes('oryn-event')) return 'oryn-vllm';
   return 'unknown';
 }
 

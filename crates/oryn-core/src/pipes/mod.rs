@@ -34,6 +34,32 @@ use tracing::{debug, error, info, warn};
 // Config & log types
 // ---------------------------------------------------------------------------
 
+/// Event trigger configuration for a pipe.
+///
+/// Pipes with triggers run when a matching workflow event fires, in addition
+/// to (or instead of) their schedule. Set `schedule: manual` to run only on events.
+///
+/// Example frontmatter:
+/// ```yaml
+/// trigger:
+///   events:
+///     - crm_update_from_social
+///     - prospect_research
+///   custom:
+///     - "when I finish a meeting and open my notes"
+/// ```
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct TriggerConfig {
+    /// Built-in event type names (e.g., "crm_update_from_social", "debugging_session").
+    /// Matched exactly against WorkflowEvent.event_type.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub events: Vec<String>,
+    /// Plain-language custom triggers (future: matched via embedding similarity).
+    /// Reserved for v2 — currently parsed but not evaluated.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub custom: Vec<String>,
+}
+
 /// Parsed pipe configuration (from pipe.md front-matter).
 ///
 /// Only `schedule` and `enabled` are required in pipe.md.
@@ -102,6 +128,12 @@ pub struct PipeConfig {
     /// Set higher for long-running pipes (e.g. coding agents): `timeout: 2400`
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub timeout: Option<u64>,
+
+    /// Event triggers — pipe runs when a matching workflow event fires.
+    /// Works alongside schedule (both can trigger), or set `schedule: manual`
+    /// for event-only execution. Requires cloud subscription.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub trigger: Option<TriggerConfig>,
 
     /// Store slug this pipe was installed from (set during store install).
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -562,6 +594,7 @@ fn resolve_preset(pipes_dir: &Path, preset_id: &str) -> Option<ResolvedPreset> {
             "native-ollama" => Some("ollama"),
             "openai" => Some("openai"),
             "openai-chatgpt" => Some("openai-chatgpt"),
+            "anthropic" => Some("anthropic"),
             "custom" => Some("custom"), // custom uses openai-compatible API at a user-specified URL
             _ => None,
         })
@@ -2505,6 +2538,12 @@ impl PipeManager {
                 }
             }
 
+            // Subscribe to workflow events for event-triggered pipes
+            use futures::StreamExt;
+            let mut workflow_rx = oryn_events::subscribe_to_event::<
+                oryn_events::WorkflowEvent,
+            >("workflow_event");
+
             loop {
                 // Check for shutdown
                 if *rx.borrow() {
@@ -2531,13 +2570,57 @@ impl PipeManager {
                         .collect()
                 };
 
+                // Drain pending workflow events and mark matching pipes for immediate execution.
+                // We reset their last_run to epoch so the existing should_run() check
+                // passes on this tick, reusing the full execution path without duplication.
+                let mut event_triggered: std::collections::HashSet<String> =
+                    std::collections::HashSet::new();
+                {
+                    use futures::FutureExt;
+                    while let Some(event) =
+                        workflow_rx.next().now_or_never().flatten()
+                    {
+                        let event_type = &event.data.event_type;
+                        for (name, config, _body) in &pipe_snapshot {
+                            if !config.enabled {
+                                continue;
+                            }
+                            if let Some(ref trigger) = config.trigger {
+                                if trigger.events.iter().any(|e| e == event_type) {
+                                    let already_running = {
+                                        let r = running.lock().await;
+                                        r.contains_key(name)
+                                    };
+                                    if already_running {
+                                        debug!(
+                                            "scheduler: event '{}' skipped pipe '{}' (already running)",
+                                            event_type, name
+                                        );
+                                        continue;
+                                    }
+                                    info!(
+                                        "scheduler: event '{}' ({:.0}%) triggered pipe '{}'",
+                                        event_type,
+                                        event.data.confidence * 100.0,
+                                        name
+                                    );
+                                    // Reset last_run so should_run() passes for "manual" pipes too
+                                    last_run.remove(name);
+                                    event_triggered.insert(name.clone());
+                                }
+                            }
+                        }
+                    }
+                }
+
                 for (name, config, body) in &pipe_snapshot {
                     if !config.enabled {
                         continue;
                     }
 
+                    let triggered_by_event = event_triggered.contains(name);
                     let last = last_run.get(name).copied().unwrap_or(DateTime::UNIX_EPOCH);
-                    if !should_run(&config.schedule, last) {
+                    if !triggered_by_event && !should_run(&config.schedule, last) {
                         continue;
                     }
 
@@ -2650,6 +2733,7 @@ impl PipeManager {
                         extra_context.as_deref(),
                     );
                     let pipe_name = name.clone();
+                    let is_event_triggered = triggered_by_event;
                     let logs_ref = logs.clone();
                     let running_ref = running.clone();
                     let running_exec_ids_ref = running_execution_ids.clone();
@@ -2662,11 +2746,12 @@ impl PipeManager {
 
                     tokio::spawn(async move {
                         // Create DB execution row
+                        let trigger = if is_event_triggered { "event" } else { "scheduled" };
                         let exec_id = if let Some(ref store) = store_ref {
                             match store
                                 .create_execution(
                                     &pipe_name,
-                                    "scheduled",
+                                    trigger,
                                     &model,
                                     provider.as_deref(),
                                 )
