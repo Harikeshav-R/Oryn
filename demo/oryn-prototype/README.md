@@ -85,3 +85,10 @@ Approval and independent readback are distinct events. A role selection is not a
 The regression suite retains the original 28 scenarios and adds six cases; its completed result is 28 passed, six expected safe escalations, and zero failed.
 The three watched rollout outcomes form a separate cohort from JOB-0117. Expansion requires independent evidence and owner authority.
 Restoring an approved agent version applies to future jobs only; notification and HUD dismissal never resolve their underlying work.
+
+## Shell, graph and privacy (CMP-38 to CMP-44)
+
+The `/?view=composites` specimen includes a fixed shell, application capabilities, job metrics, an operations graph, meeting commitment, masked fields, and source attribution.
+Navigation, search, notifications, transcript access, and identity selection use explicit grants; capability labels do not grant authority.
+The meeting requires per-meeting opt-in. A deadline edit remains separate from confirmation, and unavailable quotation timestamps remain unknown.
+The three protected fields accept no raw values and remain masked in light, dark, and reduced-motion views.
