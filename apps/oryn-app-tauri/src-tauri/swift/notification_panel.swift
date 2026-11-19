@@ -143,7 +143,6 @@ struct BrandButton: View {
         )
         .contentShape(Rectangle())
         .onHover { hovering in
-            if hovering { NSCursor.pointingHand.push() } else { NSCursor.pop() }
             withAnimation(.linear(duration: Brand.animDuration)) {
                 isHovered = hovering
             }
@@ -168,7 +167,6 @@ struct BrandTextButton: View {
         .buttonStyle(.plain)
         .contentShape(Rectangle())
         .onHover { hovering in
-            if hovering { NSCursor.pointingHand.push() } else { NSCursor.pop() }
             withAnimation(.linear(duration: Brand.animDuration)) {
                 isHovered = hovering
             }
@@ -189,7 +187,13 @@ struct NotificationContentView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Header
-            HStack {
+            HStack(spacing: 6) {
+                // App icon
+                if let appIcon = NSApp.applicationIconImage {
+                    Image(nsImage: appIcon)
+                        .resizable()
+                        .frame(width: 14, height: 14)
+                }
                 Text("oryn")
                     .font(Brand.swiftUIMonoFont(size: 10, weight: .medium))
                     .foregroundColor(.primary.opacity(0.4))
@@ -198,11 +202,11 @@ struct NotificationContentView: View {
                     Text("✕")
                         .font(Brand.swiftUIMonoFont(size: 12))
                         .foregroundColor(closeHovered ? .primary.opacity(0.9) : .primary.opacity(0.35))
+                        .frame(width: 20, height: 20)
                 }
                 .buttonStyle(.plain)
                 .contentShape(Rectangle())
                 .onHover { h in
-                    if h { NSCursor.pointingHand.push() } else { NSCursor.pop() }
                     withAnimation(.linear(duration: Brand.animDuration)) { closeHovered = h }
                 }
             }
@@ -297,6 +301,12 @@ struct NotificationContentView: View {
         )
         .shadow(color: .black.opacity(0.15), radius: 20, x: 0, y: 4)
         .shadow(color: .black.opacity(0.05), radius: 4, x: 0, y: 1)
+        // Override link handling — SwiftUI's default openURL doesn't work
+        // in non-activating panels. Use NSWorkspace to open links directly.
+        .environment(\.openURL, OpenURLAction { url in
+            NSWorkspace.shared.open(url)
+            return .handled
+        })
     }
 
     private func sendActionJson(_ json: String) {
@@ -420,9 +430,15 @@ struct VisualEffectView: NSViewRepresentable {
 // MARK: - Panel controller (manages the NSPanel + SwiftUI hosting)
 
 /// Custom NSView that forwards mouse enter/exit to the controller.
+/// acceptsFirstMouse ensures clicks are delivered immediately in
+/// non-activating panels without needing to activate the window first.
 @available(macOS 13.0, *)
 private class HoverTrackingView: NSView {
     weak var controller: NotificationPanelController?
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        return true
+    }
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
@@ -555,10 +571,14 @@ class NotificationPanelController: NSObject {
         let mouseLocation = NSEvent.mouseLocation
         for screen in NSScreen.screens {
             if NSMouseInRect(mouseLocation, screen.frame, false) {
-                // Use visibleFrame to avoid overlapping the menu bar / notch area
+                let frame = screen.frame
                 let visible = screen.visibleFrame
-                let x = visible.origin.x + visible.size.width - 320 - 24
-                let y = visible.origin.y + visible.size.height - 180 - 8
+                let margin: CGFloat = 20
+                // Use screen.frame for X (right edge) — visibleFrame may be
+                // inset by the Dock and cause wrong positioning
+                let x = frame.origin.x + frame.size.width - 320 - margin
+                // Use visibleFrame for Y (top edge) — avoids menu bar / notch
+                let y = visible.origin.y + visible.size.height - 180 - margin
                 panel.setFrameOrigin(NSPoint(x: x, y: y))
                 break
             }
