@@ -22,6 +22,7 @@ import { ExpectedActual } from '@/components/domain/expected-actual'
 import type { RunEvent, SuiteVersion } from '@/data/simulation'
 import type { Theme } from './params'
 import { Section, Sub, buttonClass } from './specimen'
+import { ReleaseSpecimens } from './ReleaseSpecimens'
 import { cn } from '@/lib/utils'
 
 const RUN: readonly RunEvent[] = [
@@ -167,6 +168,7 @@ export function Composites({ theme, onThemeChange, initialFrame }: {
             <Sub title="Incident"><ExpectedActual variant="incident" onOpenSource={setSource} /></Sub>
           </div>
         </Section>
+        <ReleaseSpecimens onOpenSource={setSource} />
       </div>
       <ApprovalDrawer open={drawer === 'approval'} onOpenChange={(open) => { if (!open) setDrawer(null) }} authority="valid" decision={effectiveDecision} readbackVerified={frame >= 210} counts={counts} returnFocusRef={returnFocus} onOpenSource={setSource} onDecide={(next) => { setDecision(next); if (next === 'approved') setFrame(180) }} />
       <UnknownDrawer open={drawer === 'unknown'} onOpenChange={(open) => { if (!open) setDrawer(null) }} counts={counts} returnFocusRef={returnFocus} />

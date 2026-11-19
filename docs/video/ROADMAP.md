@@ -499,7 +499,8 @@ ACCEPTANCE: Inspect all inventory Done when, both themes and accessibility at 12
 **Why / depends on:** BOB-02a.
 **Checklist**
 - The owner authorized proceeding without the IBM Bob prerequisite gate. This assistant session is not IBM Bob; no Bob build or review evidence is implied.
-- Assistant-built CMP-23–CMP-30 specimens; independent assistant review replaced Bob review. No Bob transcript or contest evidence was produced. Typecheck and lint passed; Chromium was inspected at 1280×720 CSS pixels, DPR 2. Measured candidate 992×110, agent definition 880×492, scope 480×508 and incident 644×486 differ from inventory heights; acceptance remains open.
+- Assistant-built CMP-23–CMP-30 specimens; independent assistant review replaced Bob review. No Bob transcript or contest evidence was produced. Typecheck and lint passed; Chromium was inspected at 1280×720 CSS pixels, DPR 2. Measured candidate 992×110, agent definition 880×492, scope 480×508 and incident 644×486 differ from inventory heights.
+- The owner accepted BOB-02b as-is to proceed to BOB-02c, including the documented geometry differences and without claiming exhaustive checks or IBM Bob evidence.
 - [ ] Pre-flight: inventory CMP-23–CMP-30.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: unverified evidence and pending gate checks.
@@ -524,6 +525,8 @@ ACCEPTANCE: Check all inventory Done when, interactions, geometry and copy at 12
 ### BOB-02c · Approval, release and HUD (H-092–H-127; L-108–L-158)
 **Why / depends on:** BOB-02b.
 **Checklist**
+- CMP-31–CMP-37 specimens were built by an assistant, not IBM Bob. An independent assistant review replaced the requested Bob review; no Bob transcript or contest evidence was produced.
+- Typecheck and lint passed. Chromium inspection used 1280×720 CSS pixels at DPR 2; approval/readback, regression, cohort, role restrictions, notification and HUD interactions were exercised. Geometry differs from the inventory: authority 480×287 versus 432×128, regression 464×356 versus 464×330, and cohort 480×371 versus 480×360. Full acceptance remains open.
 - [ ] Pre-flight: inventory CMP-31–CMP-37.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: approval, readback and release remain separate.

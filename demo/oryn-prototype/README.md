@@ -11,7 +11,7 @@ bun run lint        # eslint; also bans timers, rAF, Math.random and Date.now
 bun run build       # typecheck, then a relative-base static build in dist/
 ```
 
-Render state is selected by query string: `?theme=light|dark`, `?mode=app|film`, `?frame=<int>`, `?running=1`, `?view=foundation|controls`, `?open=role` (controls view: role menu starts open).
+Render state is selected by query string: `?theme=light|dark`, `?mode=app|film`, `?frame=<int>`, `?running=1`, `?view=foundation|controls|overlays|composites`, `?open=role` (controls view: role menu starts open).
 `mode=film` is the 1280x720 authored canvas; `mode=app` is fluid. Unsupported values fall back to the default.
 
 ## Anchors for timelines and capture
@@ -77,3 +77,11 @@ Specimen: `/?view=controls` (one frame scrubber drives orbit, typing and the fil
 - Audit rows are `{id, order, actor, action, object, scope, outcome}`; fields the source does not state are `null` and render as an em dash. No timestamps.
 - Case table headers Invoice, Supplier, Amount and PO sort (none, ascending, descending) with `aria-sort`; default is fixture order so filmed rows stay pinned. The audit table is an ordered history and does not sort.
 - Row `Open` only selects the row until the drawer (CMP-09) exists; it grants nothing.
+
+## Approval, release and contextual cards (CMP-31 to CMP-37)
+
+The `/?view=composites` specimen includes approval authority, regression results, limited rollout, version comparison, notifications, contextual guidance, and role selection.
+Approval and independent readback are distinct events. A role selection is not a financial delegation.
+The regression suite retains the original 28 scenarios and adds six cases; its completed result is 28 passed, six expected safe escalations, and zero failed.
+The three watched rollout outcomes form a separate cohort from JOB-0117. Expansion requires independent evidence and owner authority.
+Restoring an approved agent version applies to future jobs only; notification and HUD dismissal never resolve their underlying work.
