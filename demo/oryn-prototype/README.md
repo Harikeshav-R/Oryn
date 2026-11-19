@@ -11,7 +11,7 @@ bun run lint        # eslint; also bans timers, rAF, Math.random and Date.now
 bun run build       # typecheck, then a relative-base static build in dist/
 ```
 
-Render state is selected by query string: `?theme=light|dark`, `?mode=app|film`, `?frame=<int>`, `?running=1`.
+Render state is selected by query string: `?theme=light|dark`, `?mode=app|film`, `?frame=<int>`, `?running=1`, `?view=foundation|controls`, `?open=role` (controls view: role menu starts open).
 `mode=film` is the 1280x720 authored canvas; `mode=app` is fluid. Unsupported values fall back to the default.
 
 ## Anchors for timelines and capture
@@ -54,3 +54,25 @@ All three families are SIL OFL 1.1.
 - Execution orbit: `src/components/domain/orbit.tsx`. The node angle is a pure function of the frame (54 frames per orbit at 30 fps).
 
 The page at `/` is the Foundation specimen for these items.
+
+## Basic controls (CMP-03 to CMP-08)
+
+Specimen: `/?view=controls` (one frame scrubber drives orbit, typing and the film press).
+
+| Item | Files | Film anchor (`data-anchor`) |
+|---|---|---|
+| CMP-03 Button | `src/components/ui/button.tsx` | `action-button` |
+| CMP-04 Input, textarea, Field | `src/components/ui/field.tsx`, `src/lib/typing.ts` | `intent-field`, `deadline-field` (set by the caller) |
+| CMP-05 Select, tabs | `src/components/ui/select.tsx`, `tabs.tsx` | `role-select` |
+| CMP-06 Badge, status badge | `src/components/ui/badge.tsx`, `src/components/domain/status-badge.tsx`, `status-glyphs.tsx`, `src/data/status.ts` | `status-badge` |
+| CMP-07 Dense table | `src/components/ui/table.tsx`, `table-row.ts`, `src/components/domain/case-table.tsx`, `audit-table.tsx`, `src/data/invoices.ts`, `audit.ts` | `case-table`, `audit-table` |
+| CMP-08 Lifecycle stepper | `src/components/domain/lifecycle-stepper.tsx`, `orbit.tsx` (`OrbitNode`) | `lifecycle-stepper` |
+
+- Anchors repeat when a component repeats; a timeline picks an instance by its own selector.
+- Film press: `Button pressFrame` (frames since the click began) scales to .97 over 90 ms and holds; `null` is not pressed. Reduced motion: no transform.
+- Disabled buttons use `aria-disabled`, so they stay focusable and `disabledReason` is read by assistive tech. `onClick` is not called while disabled or loading.
+- Cyan (`arc`) appears only where `running`/`executing` is true: `OrbitNode`, `Orbit`, `StatusBadge status="running"`, `LifecycleStepper running`. A stopped running badge reads `Stopped` in neutral.
+- `Orbit` (three rings) is for 32px and up. At 24px or less use `OrbitNode`, whose 1.5px ring stays visible.
+- Case table selection is presentation only (`selectedId`); it never reads or writes an outcome.
+- Audit rows are `{id, order, actor, action, object, scope, outcome}`; fields the source does not state are `null` and render as an em dash. No timestamps.
+- Not built here: table sort buttons (CMP-07 interactions); row open actions only select the row until the drawer (CMP-09) exists.
