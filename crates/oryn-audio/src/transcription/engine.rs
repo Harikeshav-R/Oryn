@@ -122,7 +122,23 @@ impl TranscriptionEngine {
             }
 
             AudioTranscriptionEngine::Parakeet => {
-                #[cfg(feature = "parakeet")]
+                // Auto-upgrade to MLX (GPU) when the feature is compiled in
+                #[cfg(feature = "parakeet-mlx")]
+                {
+                    info!("parakeet selected — auto-upgrading to parakeet-mlx (Metal GPU)");
+                    let model = tokio::task::spawn_blocking(|| {
+                        audiopipe::Model::from_pretrained("parakeet-tdt-0.6b-v3-mlx")
+                    })
+                    .await
+                    .map_err(|e| anyhow!("parakeet-mlx model loading task panicked: {}", e))?
+                    .map_err(|e| anyhow!("failed to load parakeet-mlx model: {}", e))?;
+                    info!("parakeet-tdt-0.6b-v3-mlx (GPU) model loaded successfully");
+                    Ok(Self::ParakeetMlx {
+                        model: Arc::new(StdMutex::new(model)),
+                        vocabulary,
+                    })
+                }
+                #[cfg(all(feature = "parakeet", not(feature = "parakeet-mlx")))]
                 {
                     let model = tokio::task::spawn_blocking(|| {
                         audiopipe::Model::from_pretrained("parakeet-tdt-0.6b-v3")
@@ -136,10 +152,10 @@ impl TranscriptionEngine {
                         vocabulary,
                     })
                 }
-                #[cfg(not(feature = "parakeet"))]
+                #[cfg(not(any(feature = "parakeet", feature = "parakeet-mlx")))]
                 {
                     Err(anyhow!(
-                        "parakeet engine selected but the 'parakeet' feature is not enabled"
+                        "parakeet engine selected but neither 'parakeet' nor 'parakeet-mlx' feature is enabled"
                     ))
                 }
             }
@@ -427,11 +443,31 @@ impl TranscriptionSession {
             #[cfg(feature = "parakeet")]
             Self::Parakeet { model, .. } => {
                 let mut engine = model.lock().map_err(|e| anyhow!("stt model lock: {}", e))?;
-                let opts = audiopipe::TranscribeOptions::default();
-                let result = engine
-                    .transcribe_with_sample_rate(audio, sample_rate, opts)
-                    .map_err(|e| anyhow!("{}", e))?;
-                Ok(result.text)
+                // parakeet's ONNX encoder supports up to ~50s but quality is best at <=30s.
+                // benchmarked: 30s hard chunks with no overlap gives 33.9% WER vs 34.5%
+                // with 1s overlap+LCS (the dedup algorithm eats correct words).
+                // this is a safety net — the reconciler already caps batches at 45s.
+                let chunk_samples = (sample_rate as usize) * 30;
+                if audio.len() <= chunk_samples {
+                    let opts = audiopipe::TranscribeOptions::default();
+                    let result = engine
+                        .transcribe_with_sample_rate(audio, sample_rate, opts)
+                        .map_err(|e| anyhow!("{}", e))?;
+                    Ok(result.text)
+                } else {
+                    let mut texts = Vec::new();
+                    for chunk in audio.chunks(chunk_samples) {
+                        let opts = audiopipe::TranscribeOptions::default();
+                        let result = engine
+                            .transcribe_with_sample_rate(chunk, sample_rate, opts)
+                            .map_err(|e| anyhow!("{}", e))?;
+                        let text = result.text.trim().to_string();
+                        if !text.is_empty() {
+                            texts.push(text);
+                        }
+                    }
+                    Ok(texts.join(" "))
+                }
             }
 
             #[cfg(feature = "parakeet-mlx")]

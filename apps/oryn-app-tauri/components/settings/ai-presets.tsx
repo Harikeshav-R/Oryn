@@ -487,7 +487,7 @@ const AISection = ({
         break;
       case "oryn-cloud":
         newUrl = ""; // Pi uses RPC mode, not HTTP
-        newModel = "claude-haiku-4-5";
+        newModel = "auto";
         break;
     }
 
@@ -1643,6 +1643,8 @@ const providerImageSrc: Record<string, string> = {
   "native-ollama": "/images/ollama.png",
   custom: "/images/custom.png",
   pi: "/images/oryn.png",
+  oryn: "/images/oryn.png",
+  "oryn-cloud": "/images/oryn.png",
 };
 
 // Sortable preset card for drag-and-drop reordering
