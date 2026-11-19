@@ -449,10 +449,10 @@ ACCEPTANCE: Open each Done when, verify each item at 1280x720 DPR 2, review diff
 ### BOB-01b · Overlay controls (H-055–H-132; L-035–L-160)
 **Why / depends on:** BOB-01a.
 **Checklist**
-- [ ] Pre-flight: inventory CMP-09–CMP-14 and BOB-01a.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: Escape, focus return, checkbox and progress.
-- [ ] Accept: each inventory Done when passes.
+- [x] Pre-flight: inventory CMP-09–CMP-14 and BOB-01a.
+- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. (Not done. The code was written by an Opus session, not Bob. Paste the prompt into Bob to review the existing code; do not claim Bob built it.)
+- [x] Verify: Escape, focus return, checkbox and progress. (Headless Chromium, 1280x720 DPR 2, light and dark, `/?view=overlays` and `&mode=film`: focus trapped in both drawers and returned to the opener on Escape, Enter-run and the ⌘K path; blocked approval cannot decide; approval leaves 7/2/1/1 and only the separate readback gives 8/2/0/1; unknown drawer has no retry; consent logic and capture guard; run seek repeatable with cyan only while running; no text under 11px. `bun run typecheck`, `bun run lint` and `bun run build` pass.)
+- [ ] Accept: each inventory Done when passes. (Pending the Bob review pass, SO-B5.)
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).

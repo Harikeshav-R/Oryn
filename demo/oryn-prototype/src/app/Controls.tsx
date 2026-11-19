@@ -1,5 +1,5 @@
 import { Download, Check, Pause, Play, Send, UserCheck, X, MessageSquareMore, Compass } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { useState } from 'react'
 import { AuditTable } from '@/components/domain/audit-table'
 import { CaseTable } from '@/components/domain/case-table'
 import { LifecycleStepper, type StepperOrientation } from '@/components/domain/lifecycle-stepper'
@@ -26,6 +26,7 @@ import { ORBIT_FRAMES, frameToSeconds } from '@/lib/frame'
 import { typedText } from '@/lib/typing'
 import { cn } from '@/lib/utils'
 import type { Theme } from './params'
+import { Section, Sub, buttonClass } from './specimen'
 
 /**
  * BOB-01a specimen: CMP-03 button, CMP-04 input/textarea, CMP-05 select/tabs,
@@ -37,29 +38,6 @@ const TYPE_SEED = 1
 /** Film click on the Approve specimen: press starts at this frame and is released 6 frames later. */
 const PRESS_START = 60
 const PRESS_END = 66
-
-const buttonClass =
-  'inline-flex h-8 items-center gap-2 rounded-md border bg-surface px-3 type-data text-foreground transition-colors hover:bg-surface-2'
-
-function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
-  return (
-    <section aria-labelledby={id} className="border-t pt-6">
-      <h2 id={id} className="type-section">
-        {title}
-      </h2>
-      <div className="mt-4 space-y-6">{children}</div>
-    </section>
-  )
-}
-
-function Sub({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <div>
-      <h3 className="mb-2 type-card">{title}</h3>
-      {children}
-    </div>
-  )
-}
 
 const VARIANTS: readonly ButtonVariant[] = ['primary', 'secondary', 'outline', 'ghost', 'danger', 'link']
 const SIZES: readonly ButtonSize[] = ['sm', 'default', 'lg']
