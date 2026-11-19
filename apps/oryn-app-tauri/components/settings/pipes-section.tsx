@@ -34,6 +34,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import {
   Select,
   SelectContent,
@@ -685,7 +686,9 @@ export function PipesSection() {
   const isManualPipe = (p: PipeStatus) =>
     !p.config.schedule || p.config.schedule === "manual";
   const isScheduledPipe = (p: PipeStatus) =>
-    !!p.config.schedule && p.config.schedule !== "manual";
+    (!!p.config.schedule && p.config.schedule !== "manual") ||
+    (!!p.config.trigger?.events?.length) ||
+    (!!p.config.trigger?.custom?.length);
 
   const filteredPipes = pipes
     .filter((p) => {
@@ -1226,7 +1229,8 @@ export function PipesSection() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" className="h-8 w-8" disabled={refreshing} onClick={async () => {
+          <Button variant="outline" size="icon" className={`h-8 w-8 ${refreshing ? "pointer-events-none opacity-70" : ""}`} onClick={async () => {
+            if (refreshing) return;
             setRefreshing(true);
             await Promise.all([
               fetchPipes(),
@@ -1256,6 +1260,8 @@ export function PipesSection() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-8 h-8 text-sm"
+            spellCheck={false}
+            autoCorrect="off"
           />
         </div>
       </div>
@@ -1400,10 +1406,14 @@ export function PipesSection() {
 
                 {/* Schedule */}
                 <span
-                  className="text-xs text-muted-foreground shrink-0 text-right font-mono truncate max-w-[120px]"
-                  title={pipe.config.schedule || "manual"}
+                  className="text-xs text-muted-foreground shrink-0 text-right font-mono truncate max-w-[140px]"
+                  title={pipe.config.trigger?.events?.length || pipe.config.trigger?.custom?.length
+                    ? `triggers: ${[...(pipe.config.trigger?.events || []), ...(pipe.config.trigger?.custom || [])].join(", ")}`
+                    : pipe.config.schedule || "manual"}
                 >
-                  {humanizeSchedule(pipe.config.schedule)}
+                  {(pipe.config.trigger?.events?.length || 0) + (pipe.config.trigger?.custom?.length || 0) > 0
+                    ? `⚡ ${(pipe.config.trigger?.events?.length || 0) + (pipe.config.trigger?.custom?.length || 0)} trigger${((pipe.config.trigger?.events?.length || 0) + (pipe.config.trigger?.custom?.length || 0)) > 1 ? "s" : ""}`
+                    : humanizeSchedule(pipe.config.schedule)}
                 </span>
 
                 {/* Last run time */}
@@ -1552,16 +1562,33 @@ export function PipesSection() {
 
               {/* Expanded detail */}
               {expanded === pipe.config.name && (
-                  <div className="mt-4 space-y-4 border-t pt-4 px-4">
-                    <PipePresetSelector
-                      pipe={pipe}
-                      setPipes={setPipes}
-                      fetchPipes={fetchPipes}
-                      pendingConfigSaves={pendingConfigSaves}
-                    />
+                  <div className="border-t px-6 pt-4 pb-6">
+                    <Tabs defaultValue="config" className="w-full">
+                      <TabsList className="w-full justify-start h-9 bg-transparent border-b rounded-none p-0 gap-4 mb-2">
+                        <TabsTrigger value="config" className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs uppercase tracking-wider px-3 h-8">
+                          config
+                        </TabsTrigger>
+                        <TabsTrigger value="runs" className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs uppercase tracking-wider px-3 h-8">
+                          runs{executions.length > 0 ? ` (${executions.length})` : ""}
+                        </TabsTrigger>
+                        <TabsTrigger value="advanced" className="rounded-none border-b-2 border-transparent data-[state=active]:border-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none text-xs uppercase tracking-wider px-3 h-8">
+                          advanced
+                        </TabsTrigger>
+                      </TabsList>
 
-                    <div>
-                      <Label className="text-xs">schedule</Label>
+                      {/* ═══ CONFIG TAB ═══ */}
+                      <TabsContent value="config" className="mt-4 space-y-6">
+
+                        {/* Model */}
+                        <PipePresetSelector
+                          pipe={pipe}
+                          setPipes={setPipes}
+                          fetchPipes={fetchPipes}
+                          pendingConfigSaves={pendingConfigSaves}
+                        />
+
+                        {/* Schedule */}
+                        <div>
                       <Select
                         value={pipe.config.schedule || "manual"}
                         onValueChange={(value) => {
@@ -1621,17 +1648,200 @@ export function PipesSection() {
                           })()}
                         </SelectContent>
                       </Select>
-                      <p className="text-[11px] text-muted-foreground mt-1">
-                        how often this pipe runs automatically
-                      </p>
-                    </div>
+                        </div>
 
-                    <div className="flex items-center gap-3">
-                      <div className="flex items-center gap-1.5">
-                        <Label className="text-xs">history</Label>
-                        <HelpTooltip text="when enabled, the pipe remembers previous conversations across runs. useful for pipes that need context from past executions." />
-                      </div>
-                      <Switch
+                        {/* Connections */}
+                        <div>
+                          <Label className="text-xs mb-2 block">connections</Label>
+                          <div className="flex flex-wrap items-center gap-2">
+                            {(pipe.config.connections || []).map((connId) => {
+                              const conn = availableConnections.find((c) => c.id === connId);
+                              const isConnected = conn?.connected ?? false;
+                              return (
+                                <div
+                                  key={connId}
+                                  className={cn(
+                                    "flex items-center gap-2 border px-3 py-1.5 text-xs font-mono transition-colors duration-150",
+                                    isConnected ? "border-foreground/20" : "border-destructive/50"
+                                  )}
+                                >
+                                  <span className={cn("w-1.5 h-1.5", isConnected ? "bg-foreground" : "bg-destructive")} />
+                                  {!isConnected ? (
+                                    <button
+                                      className="text-destructive hover:underline"
+                                      onClick={() => {
+                                        sessionStorage.setItem("openConnection", connId);
+                                        const url = new URL(window.location.href);
+                                        url.searchParams.set("section", "connections");
+                                        window.location.href = url.toString();
+                                      }}
+                                    >
+                                      {conn?.name || connId} — setup
+                                    </button>
+                                  ) : (
+                                    <span>{conn?.name || connId}</span>
+                                  )}
+                                  <button
+                                    className="text-muted-foreground hover:text-foreground transition-colors duration-150"
+                                    onClick={() => {
+                                      const updated = (pipe.config.connections || []).filter((c) => c !== connId);
+                                      setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, connections: updated } } : p));
+                                      fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ connections: updated }) }).then(() => fetchPipes());
+                                    }}
+                                  >
+                                    ×
+                                  </button>
+                                </div>
+                              );
+                            })}
+                            <DropdownMenu modal={false}>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="outline" size="sm" className="h-8 text-xs font-mono uppercase tracking-wider px-3 gap-1.5">
+                                  <Plus className="h-3 w-3" /> add
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="start">
+                                {availableConnections
+                                  .filter((c) => !(pipe.config.connections || []).includes(c.id))
+                                  .map((conn) => (
+                                    <DropdownMenuItem key={conn.id} onClick={() => {
+                                      const updated = [...(pipe.config.connections || []), conn.id];
+                                      setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, connections: updated } } : p));
+                                      fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ connections: updated }) }).then(() => fetchPipes());
+                                    }}>
+                                      <span className="text-xs font-mono">{conn.name}</span>
+                                      <span className={cn("ml-auto w-1.5 h-1.5", conn.connected ? "bg-foreground" : "bg-muted-foreground/30")} />
+                                    </DropdownMenuItem>
+                                  ))}
+                                {availableConnections.filter((c) => !(pipe.config.connections || []).includes(c.id)).length === 0 && (
+                                  <DropdownMenuItem disabled><span className="text-xs text-muted-foreground">all connections added</span></DropdownMenuItem>
+                                )}
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </div>
+                        </div>
+
+                        {/* Triggers — show existing events + custom triggers + input */}
+                        <div>
+                          <Label className="text-xs flex items-center gap-1.5 mb-2">
+                            triggers
+                            {settings.enableWorkflowEvents && (
+                              <span className="text-[10px] font-normal text-muted-foreground bg-muted px-1.5 py-0.5 rounded">cloud</span>
+                            )}
+                          </Label>
+                          <div className="space-y-1.5">
+                            {/* Show built-in event triggers (from pipe.md frontmatter) */}
+                            {(pipe.config.trigger?.events || []).map((event: string, i: number) => (
+                              <div key={`ev-${i}`} className="flex items-center gap-1.5 group/item">
+                                <span className="text-xs bg-muted/50 border px-3 py-1.5 flex-1 font-mono">⚡ {event.replace(/_/g, " ")}</span>
+                                <button className="text-xs text-muted-foreground/0 group-hover/item:text-muted-foreground hover:!text-destructive transition-all duration-150" onClick={() => {
+                                  const updated = (pipe.config.trigger?.events || []).filter((_: string, j: number) => j !== i);
+                                  const newTrigger = { ...pipe.config.trigger, events: updated };
+                                  setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, trigger: newTrigger } } : p));
+                                  fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: newTrigger }) }).then(() => fetchPipes());
+                                }}>×</button>
+                              </div>
+                            ))}
+                            {/* Show custom plain-language triggers */}
+                            {(pipe.config.trigger?.custom || []).map((trigger: string, i: number) => (
+                                <div key={i} className="flex items-center gap-1.5 group/item">
+                                  <span className="text-xs bg-muted/50 px-2 py-1 rounded flex-1 font-mono">⚡ {trigger}</span>
+                                  <button className="text-xs text-muted-foreground/0 group-hover/item:text-muted-foreground hover:!text-destructive transition-all duration-150" onClick={() => {
+                                    const updated = (pipe.config.trigger?.custom || []).filter((_: string, j: number) => j !== i);
+                                    const newTrigger = { ...pipe.config.trigger, custom: updated };
+                                    setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, trigger: newTrigger } } : p));
+                                    fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: newTrigger }) }).then(() => fetchPipes());
+                                  }}>×</button>
+                                </div>
+                              ))}
+                              <form className="flex gap-1.5" onSubmit={(e) => {
+                                e.preventDefault();
+                                const input = e.currentTarget.querySelector("input") as HTMLInputElement;
+                                const value = input?.value?.trim();
+                                if (!value) return;
+                                const existing = pipe.config.trigger?.custom || [];
+                                const newTrigger = { ...pipe.config.trigger, custom: [...existing, value] };
+                                setPipes((prev) => prev.map((p) => p.config.name === pipe.config.name ? { ...p, config: { ...p.config, trigger: newTrigger } } : p));
+                                fetch(`http://localhost:3030/pipes/${pipe.config.name}/config`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ trigger: newTrigger }) }).then(() => fetchPipes());
+                                input.value = "";
+                              }}>
+                                <Input placeholder="when should this pipe run?" className="h-7 text-xs flex-1 font-mono" spellCheck={false} autoCorrect="off" />
+                                <Button type="submit" variant="outline" size="sm" className="h-7 text-xs px-2 uppercase tracking-wider">+</Button>
+                              </form>
+                            </div>
+                          </div>
+
+                      </TabsContent>
+
+                      {/* ═══ RUNS TAB ═══ */}
+                      <TabsContent value="runs" className="mt-3">
+                        <div className="space-y-2 max-h-80 overflow-y-auto">
+                          {executions.length === 0 && logs.length === 0 ? (
+                            <p className="text-xs text-muted-foreground py-4 text-center">
+                              no runs yet — click ▶ to run manually
+                            </p>
+                          ) : executions.length > 0 ? (
+                            executions.map((exec) => (
+                              <div key={exec.id} className="border p-2 space-y-1">
+                                <div className="flex items-center gap-2 text-xs font-mono flex-wrap">
+                                  <span className="text-muted-foreground">
+                                    {exec.started_at ? new Date(exec.started_at).toLocaleString() : "queued"}
+                                  </span>
+                                  <Badge variant={statusBadgeVariant(exec.status)} className="text-[10px] h-5">{exec.status}</Badge>
+                                  {errorTypeBadge(exec.error_type)}
+                                  {exec.duration_ms != null && <span className="text-muted-foreground">{(exec.duration_ms / 1000).toFixed(1)}s</span>}
+                                  <span className="text-muted-foreground/60">{exec.trigger_type}</span>
+                                  {exec.model && <span className="text-muted-foreground/60 truncate max-w-[100px]">{exec.model}</span>}
+                                  {exec.status === "completed" && exec.stdout && cleanPipeStdout(exec.stdout) && (
+                                    <button className="ml-auto text-muted-foreground hover:text-foreground" title="open in chat" onClick={async () => {
+                                      const conv = pipeExecutionToConversation(exec.pipe_name, exec.id, exec.stdout, exec.started_at);
+                                      await saveConversationFile(conv);
+                                      localStorage.setItem("pending-chat-conversation", conv.id);
+                                      const url = new URL(window.location.href);
+                                      url.searchParams.set("section", "home");
+                                      window.location.href = url.toString();
+                                    }}>
+                                      <MessageSquare className="w-3.5 h-3.5" />
+                                    </button>
+                                  )}
+                                </div>
+                                {exec.error_message && <p className="text-xs text-muted-foreground">{exec.error_message}</p>}
+                                {exec.status === "completed" && exec.stdout && cleanPipeStdout(exec.stdout) && (
+                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">{cleanPipeStdout(exec.stdout)}</pre>
+                                )}
+                                {exec.status === "failed" && exec.stderr && !exec.error_message && (
+                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">{exec.stderr}</pre>
+                                )}
+                              </div>
+                            ))
+                          ) : (
+                            logs.slice().reverse().map((log, i) => (
+                              <div key={i} className="border p-2 space-y-1">
+                                <div className="flex items-center gap-2 text-xs font-mono">
+                                  <span className="text-muted-foreground">{new Date(log.started_at).toLocaleString()}</span>
+                                  <span>{log.success ? "✓" : "✗"}</span>
+                                  <span className="text-muted-foreground">{Math.round((new Date(log.finished_at).getTime() - new Date(log.started_at).getTime()) / 1000)}s</span>
+                                </div>
+                                {log.success && log.stdout && cleanPipeStdout(log.stdout) && (
+                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">{cleanPipeStdout(log.stdout)}</pre>
+                                )}
+                                {!log.success && log.stderr && (
+                                  <pre className="text-xs text-muted-foreground whitespace-pre-wrap break-words max-h-96 overflow-y-auto">{log.stderr}</pre>
+                                )}
+                              </div>
+                            ))
+                          )}
+                        </div>
+                      </TabsContent>
+
+                      {/* ═══ ADVANCED TAB ═══ */}
+                      <TabsContent value="advanced" className="mt-3 space-y-3">
+                      <div className="flex items-center gap-3">
+                        <div className="flex items-center gap-1.5">
+                          <Label className="text-xs">history</Label>
+                          <HelpTooltip text="remembers previous conversations across runs" />
+                        </div>
+                        <Switch
                         checked={!!pipe.config.history}
                         onCheckedChange={(checked) => {
                           const pipeName = pipe.config.name;
@@ -1657,113 +1867,6 @@ export function PipesSection() {
                       />
                     </div>
 
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <Label className="text-xs">connections</Label>
-                        <HelpTooltip text="connections this pipe can use. the ai will query the connections api at runtime to get credentials." />
-                      </div>
-                      <div className="flex flex-wrap gap-1.5 mt-1">
-                        {(pipe.config.connections || []).map((connId) => {
-                          const conn = availableConnections.find((c) => c.id === connId);
-                          const isConnected = conn?.connected ?? false;
-                          return (
-                            <Badge
-                              key={connId}
-                              variant={isConnected ? "default" : "outline"}
-                              className={cn("text-[10px] gap-1 pr-1", !isConnected && "border-destructive/50")}
-                            >
-                              {isConnected ? (
-                                <span>{conn?.name || connId}</span>
-                              ) : (
-                                <button
-                                  className="text-destructive hover:underline"
-                                  onClick={() => {
-                                    sessionStorage.setItem("openConnection", connId);
-                                    const url = new URL(window.location.href);
-                                    url.searchParams.set("section", "connections");
-                                    window.location.href = url.toString();
-                                  }}
-                                >
-                                  {conn?.name || connId} — setup →
-                                </button>
-                              )}
-                              <button
-                                className="ml-0.5 hover:text-destructive"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  const pipeName = pipe.config.name;
-                                  const updated = (pipe.config.connections || []).filter(
-                                    (c) => c !== connId
-                                  );
-                                  setPipes((prev) =>
-                                    prev.map((p) =>
-                                      p.config.name === pipeName
-                                        ? { ...p, config: { ...p.config, connections: updated } }
-                                        : p
-                                    )
-                                  );
-                                  fetch(`http://localhost:3030/pipes/${pipeName}/config`, {
-                                    method: "POST",
-                                    headers: { "Content-Type": "application/json" },
-                                    body: JSON.stringify({ connections: updated }),
-                                  }).then(() => fetchPipes());
-                                }}
-                              >
-                                ×
-                              </button>
-                            </Badge>
-                          );
-                        })}
-                        <DropdownMenu modal={false}>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="outline" size="sm" className="h-5 text-[10px] px-1.5 gap-0.5">
-                              <Plus className="h-3 w-3" /> add
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="start">
-                            {availableConnections
-                              .filter((c) => !(pipe.config.connections || []).includes(c.id))
-                              .map((conn) => (
-                                <DropdownMenuItem
-                                  key={conn.id}
-                                  onClick={() => {
-                                    const pipeName = pipe.config.name;
-                                    const updated = [...(pipe.config.connections || []), conn.id];
-                                    setPipes((prev) =>
-                                      prev.map((p) =>
-                                        p.config.name === pipeName
-                                          ? { ...p, config: { ...p.config, connections: updated } }
-                                          : p
-                                      )
-                                    );
-                                    fetch(`http://localhost:3030/pipes/${pipeName}/config`, {
-                                      method: "POST",
-                                      headers: { "Content-Type": "application/json" },
-                                      body: JSON.stringify({ connections: updated }),
-                                    }).then(() => fetchPipes());
-                                  }}
-                                >
-                                  <span className="text-xs">{conn.name}</span>
-                                  {conn.connected ? (
-                                    <span className="ml-auto text-[10px] text-green-500">●</span>
-                                  ) : (
-                                    <span className="ml-auto text-[10px] text-muted-foreground">○</span>
-                                  )}
-                                </DropdownMenuItem>
-                              ))}
-                            {availableConnections.filter(
-                              (c) => !(pipe.config.connections || []).includes(c.id)
-                            ).length === 0 && (
-                              <DropdownMenuItem disabled>
-                                <span className="text-xs text-muted-foreground">all connections added</span>
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </div>
-                    </div>
-
-                    <div>
                       <div className="flex items-center gap-2">
                         <Label className="text-xs">pipe.md</Label>
                         {saveStatus[pipe.config.name] === "saving" && (
@@ -1793,15 +1896,16 @@ export function PipesSection() {
                         autoCapitalize="off"
                         spellCheck={false}
                       />
-                    </div>
+                      </TabsContent>
 
-                    {/* Full Execution History (DB-backed) */}
-                    <div>
-                      <Label className="text-xs">full execution history</Label>
+                    </Tabs>
+
+                    {/* old runs kept for backward compat — hidden, data already in Runs tab */}
+                    <div className="hidden">
                       <div className="mt-1 space-y-2 max-h-64 overflow-y-auto">
                         {executions.length === 0 && logs.length === 0 ? (
                           <p className="text-xs text-muted-foreground">
-                            no runs yet — click ▶ to run manually
+                            no runs yet
                           </p>
                         ) : executions.length > 0 ? (
                           executions.map((exec) => (

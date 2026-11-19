@@ -144,6 +144,7 @@ pulseaudio = ["oryn-audio/pulseaudio"]
 apple-intelligence = ["dep:oryn-apple-intelligence"]
 qwen3-asr = ["oryn-audio/qwen3-asr"]
 parakeet = ["oryn-audio/parakeet"]
+parakeet-mlx = ["oryn-audio/parakeet-mlx"]
 jemalloc = ["tikv-jemallocator"]
 
 [[bin]]

@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.2.257"
+version = "2.2.259"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -201,6 +201,8 @@ apple-intelligence = ["oryn-engine/apple-intelligence"]
 
 qwen3-asr = ["oryn-engine/qwen3-asr"]
 parakeet = ["oryn-engine/parakeet"]
+# macOS only — requires Apple MLX (Metal)
+parakeet-mlx = ["oryn-engine/parakeet-mlx"]
 jemalloc = ["tikv-jemallocator"]
 
 
