@@ -43,7 +43,7 @@ hf-hub = { workspace = true }
 # https://github.com/pdeljanov/Symphonia/tree/master?tab=readme-ov-file#optimizations
 symphonia = { version = "0.5.4", features = ["aac", "isomp4", "opt-simd"] }
 rubato = "0.15.0"
-whisper-rs = { git = "https://github.com/divanshu-go/whisper-rs.git", rev = "43a3a2cd4db3609fa266a0d695b00acb737be1b3", features = ["tracing_backend"] }
+whisper-rs = { git = "https://codeberg.org/tazz4843/whisper-rs.git", rev = "129b9826dc8c385f6a28198bdc4f8a275385fe85", features = ["tracing_backend"] }
 
 # Log
 log = { workspace = true }
@@ -82,7 +82,7 @@ ort = { version = "=2.0.0-rc.6", default-features = false, features = ["ndarray"
 ort-sys = { version = "=2.0.0-rc.6", default-features = false }
 knf-rs = "0.3.2"
 futures = "0.3.31"
-audiopipe = { git = "https://github.com/Harikeshav-R/audiopipe.git", rev = "b199cf5b3d1e0e87604f02910240a2bc8851cf9a", default-features = false, features = ["qwen3-asr-antirez-blas"], optional = true }
+audiopipe = { git = "https://github.com/Harikeshav-R/audiopipe.git", rev = "2449595", default-features = false, features = ["qwen3-asr-antirez-blas", "parakeet"], optional = true }
 bytes = { version = "1.9.0", features = ["serde"] }
 rand = "0.9.0"
 
@@ -142,6 +142,7 @@ cuda = ["whisper-rs/cuda"]
 vulkan = ["audiopipe?/vulkan-ggml"]
 pulseaudio = ["dep:libpulse-binding", "dep:libpulse-simple-binding"]
 qwen3-asr = ["dep:audiopipe"]
+parakeet = ["dep:audiopipe"]
 
 [[example]]
 name = "oryn-audio"

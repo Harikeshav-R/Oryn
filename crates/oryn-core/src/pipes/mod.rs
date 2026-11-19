@@ -1313,13 +1313,23 @@ impl PipeManager {
                     ),
                 }
             } else {
-                (
-                    config.model.clone(),
-                    config.provider.clone(),
-                    None,
-                    None,
-                    None,
-                )
+                // No preset — use user's default preset
+                match resolve_preset(&self.pipes_dir, "default") {
+                    Some(resolved) => (
+                        resolved.model,
+                        resolved.provider,
+                        resolved.url,
+                        resolved.api_key,
+                        resolved.prompt,
+                    ),
+                    None => (
+                        config.model.clone(),
+                        config.provider.clone(),
+                        None,
+                        None,
+                        None,
+                    ),
+                }
             };
 
         // Create DB execution row
@@ -1729,14 +1739,36 @@ impl PipeManager {
                     }
                 }
             } else {
-                (
-                    config.model.clone(),
-                    config.provider.clone(),
-                    None,
-                    None,
-                    None,
-                    None,
-                )
+                // No preset in pipe config — use the user's default preset
+                // so pipes respect the user's AI settings instead of silently
+                // falling through to oryn cloud.
+                match resolve_preset(&self.pipes_dir, "default") {
+                    Some(resolved) => {
+                        info!(
+                            "pipe '{}': no preset configured, using user's default preset → model={}, provider={:?}",
+                            name, resolved.model, resolved.provider
+                        );
+                        (
+                            resolved.model,
+                            resolved.provider,
+                            resolved.url,
+                            resolved.api_key,
+                            resolved.prompt,
+                            None,
+                        )
+                    }
+                    None => {
+                        // No default preset found — fall back to pipe's own config
+                        (
+                            config.model.clone(),
+                            config.provider.clone(),
+                            None,
+                            None,
+                            None,
+                            None,
+                        )
+                    }
+                }
             };
 
             // Create DB execution row
@@ -1905,12 +1937,13 @@ impl PipeManager {
                         let _ = store.upsert_scheduler_state(name, output.success).await;
                     }
 
-                    // Update circuit breaker state
+                    // Update circuit breaker state — always record failures
+                    // even with a single preset, so the breaker is pre-tripped
+                    // when the user adds a fallback preset later.
                     if let Some(ref pid) = active_preset_id {
                         if output.success {
                             self.fallback_registry.record_success(pid);
-                        } else if config.preset.len() > 1 {
-                            // Only record failure for fallback if multiple presets configured
+                        } else {
                             self.fallback_registry.record_failure_from_output(
                                 pid,
                                 &output.stderr,
@@ -3169,7 +3202,7 @@ fn render_pipe_system_prompt(body: &str, api_port: u16, system_prompt: Option<&s
     }
 
     sys.push_str(&format!(
-        "OS: {os}\nOutput directory: ./output/\nOryn API: http://localhost:{api_port}\nPrefer bun/TypeScript for scripts. Python may not be installed.\nSend notifications via POST http://localhost:11435/notify with {{\"title\": \"...\", \"body\": \"...\"}}\n\n"
+        "OS: {os}\nOutput directory: ./output/\nOryn API: http://localhost:{api_port}\nPrefer bun/TypeScript for scripts. Python may not be installed.\nSend notifications via POST http://localhost:11435/notify with {{\"title\": \"...\", \"body\": \"...\"}}. Body supports markdown. File links MUST use absolute paths (e.g. [View log](/Users/me/file.md)), never relative paths like ./output/file.md — relative paths break the notification link handler.\n\n"
     ));
     sys.push_str(body);
     sys

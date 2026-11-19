@@ -242,7 +242,7 @@ dependencies = [
 [[package]]
 name = "antirez-asr-sys"
 version = "0.1.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=b199cf5b3d1e0e87604f02910240a2bc8851cf9a#b199cf5b3d1e0e87604f02910240a2bc8851cf9a"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=2449595#2449595c9b66295f407106f021884aaa51cfcced"
 dependencies = [
  "cc",
 ]
@@ -540,11 +540,16 @@ dependencies = [
 [[package]]
 name = "audiopipe"
 version = "0.2.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=b199cf5b3d1e0e87604f02910240a2bc8851cf9a#b199cf5b3d1e0e87604f02910240a2bc8851cf9a"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=2449595#2449595c9b66295f407106f021884aaa51cfcced"
 dependencies = [
  "antirez-asr-sys",
+ "half",
  "hf-hub 0.4.3",
+ "ndarray",
+ "ort",
+ "ort-sys",
  "qwen3-asr-sys",
+ "realfft",
  "serde",
  "serde_json",
  "thiserror 2.0.18",
@@ -786,7 +791,7 @@ dependencies = [
  "bitflags 2.11.0",
  "cexpr",
  "clang-sys",
- "itertools 0.13.0",
+ "itertools 0.10.5",
  "log",
  "prettyplease",
  "proc-macro2",
@@ -807,7 +812,7 @@ dependencies = [
  "bitflags 2.11.0",
  "cexpr",
  "clang-sys",
- "itertools 0.13.0",
+ "itertools 0.10.5",
  "proc-macro2",
  "quote",
  "regex",
@@ -1296,7 +1301,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "117725a109d387c937a1533ce01b450cbde6b88abceea8473c4d7a85853cda3c"
 dependencies = [
  "lazy_static",
- "windows-sys 0.59.0",
+ "windows-sys 0.48.0",
 ]
 
 [[package]]
@@ -1862,6 +1867,22 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 2.0.117",
+]
+
+[[package]]
+name = "dhat"
+version = "0.3.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "98cd11d84628e233de0ce467de10b8633f4ddaecafadefc86e13b84b8739b827"
+dependencies = [
+ "backtrace",
+ "lazy_static",
+ "mintex",
+ "parking_lot",
+ "rustc-hash 1.1.0",
+ "serde",
+ "serde_json",
+ "thousands",
 ]
 
 [[package]]
@@ -3176,7 +3197,7 @@ dependencies = [
  "hyper",
  "libc",
  "pin-project-lite",
- "socket2 0.6.3",
+ "socket2 0.5.10",
  "tokio",
  "tower-service",
  "tracing",
@@ -3532,15 +3553,6 @@ name = "itertools"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ba291022dbbd398a455acf126c1e341954079855bc60dfdda641363bd6922569"
-dependencies = [
- "either",
-]
-
-[[package]]
-name = "itertools"
-version = "0.13.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "413ee7dfc52ee1a4949ceeb7dbc8a33f2d6c088194d9f922fb8318faf1f01186"
 dependencies = [
  "either",
 ]
@@ -4129,6 +4141,12 @@ dependencies = [
  "adler2",
  "simd-adler32",
 ]
+
+[[package]]
+name = "mintex"
+version = "0.1.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c505b3e17ed6b70a7ed2e67fbb2c560ee327353556120d6e72f5232b6880d536"
 
 [[package]]
 name = "mio"
@@ -5720,7 +5738,7 @@ dependencies = [
  "once_cell",
  "socket2 0.5.10",
  "tracing",
- "windows-sys 0.52.0",
+ "windows-sys 0.60.2",
 ]
 
 [[package]]
@@ -5741,7 +5759,7 @@ checksum = "640c9bd8497b02465aeef5375144c26062e0dcd5939dfcbb0f5db76cb8c17c73"
 [[package]]
 name = "qwen3-asr-sys"
 version = "0.1.0"
-source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=b199cf5b3d1e0e87604f02910240a2bc8851cf9a#b199cf5b3d1e0e87604f02910240a2bc8851cf9a"
+source = "git+https://github.com/Harikeshav-R/audiopipe.git?rev=2449595#2449595c9b66295f407106f021884aaa51cfcced"
 dependencies = [
  "cc",
  "cmake",
@@ -6544,7 +6562,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.229"
+version = "0.3.231"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -6602,7 +6620,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.3.229"
+version = "0.3.231"
 dependencies = [
  "dirs 6.0.0",
  "serde",
@@ -6614,7 +6632,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.3.229"
+version = "0.3.231"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6640,7 +6658,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.229"
+version = "0.3.231"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -6683,7 +6701,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.229"
+version = "0.3.231"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6708,7 +6726,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.3.229"
+version = "0.3.231"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6723,6 +6741,7 @@ dependencies = [
  "criterion",
  "crossbeam",
  "dashmap",
+ "dhat",
  "dirs 5.0.1",
  "env_logger",
  "fastrand",
@@ -6760,6 +6779,7 @@ dependencies = [
  "sqlx",
  "sysinfo",
  "tempfile",
+ "tikv-jemallocator",
  "tokio",
  "tokio-stream",
  "tokio-tungstenite",
@@ -6776,7 +6796,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.229"
+version = "0.3.231"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6794,7 +6814,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.3.229"
+version = "0.3.231"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -6834,7 +6854,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.3.229"
+version = "0.3.231"
 dependencies = [
  "argon2",
  "chacha20poly1305",
@@ -8107,6 +8127,12 @@ dependencies = [
 ]
 
 [[package]]
+name = "thousands"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3bf63baf9f5039dadc247375c29eb13706706cfde997d0330d05aa63a77d8820"
+
+[[package]]
 name = "thread_local"
 version = "1.1.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -8127,6 +8153,26 @@ dependencies = [
  "quick-error",
  "weezl",
  "zune-jpeg",
+]
+
+[[package]]
+name = "tikv-jemalloc-sys"
+version = "0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "cd8aa5b2ab86a2cefa406d889139c162cbb230092f7d1d7cbc1716405d852a3b"
+dependencies = [
+ "cc",
+ "libc",
+]
+
+[[package]]
+name = "tikv-jemallocator"
+version = "0.6.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "0359b4327f954e0567e69fb191cf1436617748813819c94b8cd4a431422d053a"
+dependencies = [
+ "libc",
+ "tikv-jemalloc-sys",
 ]
 
 [[package]]
@@ -9310,7 +9356,7 @@ version = "0.1.11"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
 dependencies = [
- "windows-sys 0.61.2",
+ "windows-sys 0.48.0",
 ]
 
 [[package]]
