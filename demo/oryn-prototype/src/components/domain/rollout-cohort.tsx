@@ -14,6 +14,7 @@ export interface RolloutCohortProps {
   watches?: readonly CohortWatch[]
   ownerAuthorized?: boolean
   regressionPassed?: boolean
+  scopeValidated?: boolean
   onAuthorizeLimitedRelease?: () => void
   onExpand?: () => void
   onCloseIncident?: () => void
@@ -25,17 +26,17 @@ export interface RolloutCohortProps {
 const EMPTY_WATCH: CohortWatch = { outcome: 'pending' }
 
 /** The watch cohort is separate from JOB-0117 and never receives invented case IDs. */
-export function RolloutCohort({ phase = 'awaiting-owner', watches = [], ownerAuthorized = false, regressionPassed = false, onAuthorizeLimitedRelease, onExpand, onCloseIncident, onOpenEvidence, film = false, className }: RolloutCohortProps) {
+export function RolloutCohort({ phase = 'awaiting-owner', watches = [], ownerAuthorized = false, regressionPassed = false, scopeValidated = false, onAuthorizeLimitedRelease, onExpand, onCloseIncident, onOpenEvidence, film = false, className }: RolloutCohortProps) {
   const rows = [watches[0] ?? EMPTY_WATCH, watches[1] ?? EMPTY_WATCH, watches[2] ?? EMPTY_WATCH]
   const evidenceIds = rows.filter((row) => row.outcome === 'verified' && row.evidenceId?.trim()).map((row) => row.evidenceId!.trim())
   const verified = evidenceIds.filter((id) => evidenceIds.filter((other) => other === id).length === 1).length
-  const paused = rows.some((row) => row.outcome === 'unknown' || row.outcome === 'regression')
-  const canRelease = phase === 'awaiting-owner' && regressionPassed && ownerAuthorized && Boolean(onAuthorizeLimitedRelease)
+  const paused = watches.some((row) => row.outcome === 'unknown' || row.outcome === 'regression')
+  const canRelease = phase === 'awaiting-owner' && scopeValidated && regressionPassed && !paused && ownerAuthorized && Boolean(onAuthorizeLimitedRelease)
   const canExpand = phase === 'limited-release' && verified === 3 && !paused && ownerAuthorized && Boolean(onExpand)
-  const canClose = phase === 'expanded' && !paused && ownerAuthorized && Boolean(onCloseIncident)
-  const releaseReason = !regressionPassed ? 'Complete all 34 regression outcomes first.' : !ownerAuthorized ? 'Marcus Webb must authorize the release.' : 'Release action unavailable.'
+  const canClose = phase === 'expanded' && verified === 3 && !paused && ownerAuthorized && Boolean(onCloseIncident)
+  const releaseReason = paused ? 'Resolve the unknown outcome or regression before release.' : !scopeValidated ? 'Validate the repair scope first.' : !regressionPassed ? 'Complete all 34 regression outcomes first.' : !ownerAuthorized ? 'Marcus Webb must authorize the release.' : 'Release action unavailable.'
   const expandReason = paused ? 'Rollout paused on unknown outcome or regression.' : verified !== 3 ? 'Three independent verifications are required.' : !ownerAuthorized ? 'Marcus Webb must authorize expansion.' : 'Expansion action unavailable.'
-  const closeReason = paused ? 'Resolve the unknown outcome or regression before closure.' : !ownerAuthorized ? 'Marcus Webb must authorize closure.' : 'Closure action unavailable.'
+  const closeReason = paused ? 'Resolve the unknown outcome or regression before closure.' : verified !== 3 ? 'Three independent verifications are required.' : !ownerAuthorized ? 'Marcus Webb must authorize closure.' : 'Closure action unavailable.'
 
   return (
     <section data-anchor="rollout-cohort" data-phase={phase} aria-label="Repair rollout cohort" className={cn('w-full max-w-[480px] rounded border bg-surface text-foreground', className)}>

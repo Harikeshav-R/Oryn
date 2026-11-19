@@ -20,12 +20,12 @@ export const CONSENT_COPY = {
 } as const
 
 /** Exclusions are mandatory, not user-controlled consent choices. */
-export const MANDATORY_EXCLUSIONS = {
+export const MANDATORY_EXCLUSIONS = Object.freeze({
   label: CONSENT_COPY.mandatoryExclusions,
   scope: CONSENT_COPY.exclusions,
   enabled: true,
   canDisable: false,
-} as const
+} as const)
 
 export const PROTECTED_FIELD_LABELS = ['BANK ACCT', 'TAX ID', 'CARD'] as const
 

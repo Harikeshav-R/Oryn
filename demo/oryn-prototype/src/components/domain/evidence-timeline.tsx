@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { AUDIT_EVENTS } from '@/data/audit'
+import { DEMONSTRATIONS } from '@/data/demonstrations'
+import { PEOPLE, supplierName } from '@/data/people'
 import { cn } from '@/lib/utils'
 
 export interface TimelineEvent {
@@ -14,11 +16,14 @@ export interface TimelineEvent {
   source?: { id: string; accessible: boolean; reason?: string }
 }
 
-const DEMONSTRATIONS: readonly TimelineEvent[] = [
-  { id: 'D1', actor: 'Priya Nair', time: 'Mon 09:14', action: 'Observation', object: 'INV-48203 · Brightwater Industrial', source: { id: 'D1', accessible: true } },
-  { id: 'D2', actor: 'Priya Nair', time: 'Mon 10:02', action: 'Observation', object: 'INV-48204 · Copperline Cables', source: { id: 'D2', accessible: true } },
-  { id: 'D3', actor: 'Jamal Carter', time: 'Tue 13:40', action: 'Observation', object: 'INV-48207 · Harlow Tooling', source: { id: 'D3', accessible: true } },
-]
+const DEMONSTRATION_EVENTS: readonly TimelineEvent[] = DEMONSTRATIONS.map((example) => ({
+  id: example.id,
+  actor: PEOPLE.find((person) => person.id === example.contributorId)?.name ?? null,
+  time: example.time,
+  action: 'Observation',
+  object: `${example.invoice} · ${supplierName(example.supplierId)}`,
+  source: { id: example.id, accessible: false },
+}))
 
 export interface EvidenceTimelineProps {
   /** Audit is the default; demonstrations retain their three recorded times. */
@@ -30,6 +35,7 @@ export interface EvidenceTimelineProps {
   /** Controlled selection for deterministic film frames. */
   selectedId?: string | null
   onSelect?: (id: string) => void
+  /** Demonstration sources must open only permitted, sanitized evidence derivatives. */
   onOpenSource?: (id: string) => void
 }
 
@@ -38,7 +44,7 @@ export function EvidenceTimeline({ variant = 'audit', events, throughOrder = 0, 
   const selected = selectedId === undefined ? localSelection : selectedId
   const rows: readonly TimelineEvent[] = variant === 'audit'
     ? (events ?? AUDIT_EVENTS).filter((event) => event.order !== undefined && event.order <= throughOrder)
-    : events ?? DEMONSTRATIONS
+    : events ?? DEMONSTRATION_EVENTS
 
   return (
     <ol data-anchor="evidence-timeline" aria-label={variant === 'audit' ? 'Audit history' : 'Demonstrations'} className="space-y-4">

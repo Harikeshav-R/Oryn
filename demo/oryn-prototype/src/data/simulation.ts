@@ -100,7 +100,7 @@ export interface RunSample {
   running: boolean
 }
 
-/** Frames the runner takes to execute the suite once started (4 s at 30 fps in the specimen). */
+/** Frames the runner takes to execute the suite once started (3 s at 30 fps in the specimen). */
 export const RUN_FRAMES = 90
 
 /**

@@ -22,7 +22,7 @@ export interface IncidentCardProps {
 export function IncidentCard({ state = 'opened', sourceAccessible = true, sourceUnavailableReason = 'Source restricted for this viewpoint', onOpenSource, onOpenCase, manualCompletionEvidenceId, onTeach }: IncidentCardProps) {
   const contained = state !== 'opened'
   const closed = state === 'repaired-closed'
-  const manual = (state === 'manual-resolution' || closed) && Boolean(manualCompletionEvidenceId)
+  const manual = (state === 'manual-resolution' || closed) && Boolean(manualCompletionEvidenceId?.trim())
 
   return (
     <section data-anchor="incident-card" aria-label={`Incident ${INCIDENT.id}`} className="min-w-0 rounded border bg-surface text-foreground">
@@ -34,12 +34,12 @@ export function IncidentCard({ state = 'opened', sourceAccessible = true, source
         {closed ? <span className="inline-flex h-6 items-center gap-1 rounded-sm border px-2 type-data"><Square aria-hidden="true" className="size-3" />{REPAIR.release.disposition} · Closed</span> : contained ? <StatusBadge status="contained" /> : <span className="inline-flex h-6 items-center gap-1 rounded-sm border px-2 type-data"><Square aria-hidden="true" className="size-3" />Incident opened</span>}
       </header>
       <div className="p-4">
-        <p className="mb-2 text-sm font-medium">{closed ? '3 affected cases contained before repair' : contained ? '3 affected cases paused' : '3 affected cases'}</p>
+        <p className="mb-2 text-sm font-medium">{closed ? '3 affected cases contained before repair' : contained ? '3 affected cases held' : '3 affected cases'}</p>
         <ul className="divide-y rounded border">
           {INCIDENT.affectedCases.map(({ id }) => (
             <li key={id} className="flex items-center justify-between gap-3 px-3 py-1">
               {sourceAccessible && onOpenCase ? <button type="button" onClick={() => onOpenCase(id)} className="type-data underline underline-offset-2">{id}</button> : <span className="type-data">{id}</span>}
-              <span className="text-xs text-muted-foreground">{closed ? 'Affected case' : manual && id === INCIDENT.correction.caseId ? 'Manually completed' : contained ? 'Paused' : 'Affected'}</span>
+              <span className="text-xs text-muted-foreground">{manual && id === INCIDENT.correction.caseId ? 'Manually completed' : closed ? 'Affected case' : contained ? 'Held' : 'Affected'}</span>
             </li>
           ))}
         </ul>

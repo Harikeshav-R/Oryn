@@ -27,6 +27,7 @@ export function ReleaseSpecimens({ onOpenSource }: { onOpenSource: (source: stri
   const [readback, setReadback] = useState(false)
   const [regressionPhase, setRegressionPhase] = useState<RegressionPhase>('not-run')
   const [releaseRequested, setReleaseRequested] = useState(false)
+  const [scopeValidated, setScopeValidated] = useState(false)
   const [ownerAuthorized, setOwnerAuthorized] = useState(false)
   const [cohortPhase, setCohortPhase] = useState<CohortPhase>('awaiting-owner')
   const [watches, setWatches] = useState<CohortWatch[]>([])
@@ -82,8 +83,9 @@ export function ReleaseSpecimens({ onOpenSource }: { onOpenSource: (source: stri
       <p className="type-data" role="status">{releaseRequested ? 'Release requested; owner authorization remains separate.' : 'Release not requested.'}</p>
     </Section>
     <Section id="cohort-specimen" title="Controlled rollout (CMP-33)">
+      <label className="flex items-center gap-2 type-data"><input type="checkbox" checked={scopeValidated} onChange={(event) => setScopeValidated(event.target.checked)} /> Kestrel-only scope validated</label>
       <label className="flex items-center gap-2 type-data"><input type="checkbox" checked={ownerAuthorized} onChange={(event) => setOwnerAuthorized(event.target.checked)} /> Marcus Webb owner authorization</label>
-      <RolloutCohort phase={cohortPhase} watches={watches} ownerAuthorized={ownerAuthorized} regressionPassed={regressionPassed && releaseRequested} film onAuthorizeLimitedRelease={() => setCohortPhase('limited-release')} onExpand={() => setCohortPhase('expanded')} onCloseIncident={() => setCohortPhase('closed')} onOpenEvidence={setFixtureEvidence} />
+      <RolloutCohort phase={cohortPhase} watches={watches} ownerAuthorized={ownerAuthorized} scopeValidated={scopeValidated} regressionPassed={regressionPassed && releaseRequested} film onAuthorizeLimitedRelease={() => setCohortPhase('limited-release')} onExpand={() => setCohortPhase('expanded')} onCloseIncident={() => setCohortPhase('closed')} onOpenEvidence={setFixtureEvidence} />
       <div className="flex flex-wrap gap-2" role="group" aria-label="Independent watch events">
         {WATCH_EVENTS.map((id, index) => <button key={id} type="button" className={buttonClass} disabled={cohortPhase !== 'limited-release' || index !== watches.length} onClick={() => setWatches((current) => [...current, { outcome: 'verified', evidenceId: id }])}>Record watch {index + 1} readback</button>)}
       </div>
@@ -143,7 +145,7 @@ export function ReleaseSpecimens({ onOpenSource }: { onOpenSource: (source: stri
       {noticeTarget === INCIDENT.id && <IncidentCard state={cohortPhase === 'closed' ? 'repaired-closed' : 'contained'} onOpenSource={onOpenSource} />}
       {noticeTarget === 'kestrel-commitment' && <div className="space-y-2 type-data"><p>Confirm Kestrel handling-fee terms in writing.</p><p>Fri 12:00 · NetSuite vendor record</p><p>Commitment confirmed: {commitmentConfirmed ? 'Yes' : 'No'}</p></div>}
       {noticeTarget === REPAIR.id && <div className="space-y-2 type-data"><p>Repair for {REPAIR.incidentId}</p><p>Scope: {REPAIR.scope}.</p><p>Regression: {regressionPassed ? 'Complete' : 'Not complete'}</p></div>}
-      {noticeTarget === 'v1.1-limited-cohort' && <RolloutCohort phase={cohortPhase} watches={watches} ownerAuthorized={ownerAuthorized} regressionPassed={regressionPassed && releaseRequested} film onAuthorizeLimitedRelease={() => setCohortPhase('limited-release')} onExpand={() => setCohortPhase('expanded')} onCloseIncident={() => setCohortPhase('closed')} onOpenEvidence={setFixtureEvidence} />}
+      {noticeTarget === 'v1.1-limited-cohort' && <RolloutCohort phase={cohortPhase} watches={watches} ownerAuthorized={ownerAuthorized} scopeValidated={scopeValidated} regressionPassed={regressionPassed && releaseRequested} film onAuthorizeLimitedRelease={() => setCohortPhase('limited-release')} onExpand={() => setCohortPhase('expanded')} onCloseIncident={() => setCohortPhase('closed')} onOpenEvidence={setFixtureEvidence} />}
     </DialogContent></Dialog>}
   </>
 }

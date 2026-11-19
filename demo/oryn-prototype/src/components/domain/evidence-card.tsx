@@ -19,8 +19,8 @@ export interface EvidenceCardProps {
 }
 
 const SOURCES: Record<EvidenceSource, { id: string; title: string; detail: string }> = {
-  rule009: { id: PLAYBOOK_RULES[0].id, title: PLAYBOOK_RULES[0].title, detail: 'Above 2.00% requires Tier 3 approval; at or below 2.00% auto-accepts within match.' },
-  rule017: { id: PLAYBOOK_RULES[1].id, title: PLAYBOOK_RULES[1].title, detail: `${PLAYBOOK_RULES[1].description}.` },
+  rule009: { id: PLAYBOOK_RULES[0].id, title: PLAYBOOK_RULES[0].title, detail: PLAYBOOK_RULES[0].description },
+  rule017: { id: PLAYBOOK_RULES[1].id, title: PLAYBOOK_RULES[1].title, detail: PLAYBOOK_RULES[1].description },
   invoice: { id: INCIDENT.evidence[0].sourceId, title: 'Invoice', detail: INCIDENT.evidence[0].description },
   purchaseOrder: { id: INCIDENT.evidence[1].sourceId, title: 'Purchase order', detail: INCIDENT.evidence[1].description },
   handling: { id: INCIDENT.evidence[2].sourceId, title: 'Handling line', detail: INCIDENT.evidence[2].description },

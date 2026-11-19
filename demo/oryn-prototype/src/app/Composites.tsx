@@ -24,6 +24,7 @@ import { DEMONSTRATIONS } from '@/data/demonstrations'
 import { INCIDENT } from '@/data/incident'
 import { PEOPLE, supplierName } from '@/data/people'
 import { PLAYBOOK_RULES } from '@/data/playbook'
+import { ANALYTICS_SCOPES, POLICY_IMPACT } from '@/data/policy-impact'
 import type { Theme } from './params'
 import { Section, Sub, buttonClass } from './specimen'
 import { ReleaseSpecimens } from './ReleaseSpecimens'
@@ -103,7 +104,7 @@ export function Composites({ theme, onThemeChange, initialFrame }: {
       </div>
       <div className="mt-8 space-y-12">
         <Section id="timeline" title="Evidence timeline (CMP-15)">
-          <Sub title="Audit history"><EvidenceTimeline throughOrder={frame >= 210 ? Math.min(15, 7 + Math.floor((frame - 210) / 15)) : frame >= 180 ? 6 : 5} selectedId={selectedEvent} onSelect={setSelectedEvent} onOpenSource={setSource} /></Sub>
+          <Sub title="Audit history"><EvidenceTimeline throughOrder={frame >= 210 ? 7 : frame >= 180 ? 6 : 5} selectedId={selectedEvent} onSelect={setSelectedEvent} onOpenSource={setSource} /></Sub>
           <Sub title="Demonstrations"><EvidenceTimeline variant="demonstrations" onOpenSource={setSource} /></Sub>
         </Section>
         <Section id="comparison" title="Before and after (CMP-16)">
@@ -161,6 +162,19 @@ export function Composites({ theme, onThemeChange, initialFrame }: {
         </Section>
         <Section id="scope" title="Scope and permissions (CMP-28)">
           <ScopeList className="max-w-[480px]" state="unsupportedApp" />
+        </Section>
+        <Section id="policy-impact" title="Policy impact (DAT-09)">
+          <div className="space-y-3 type-data">
+            <p>{POLICY_IMPACT.ruleId} · {POLICY_IMPACT.title} {POLICY_IMPACT.previousThreshold} → {POLICY_IMPACT.newThreshold}, effective {POLICY_IMPACT.effective}</p>
+            <p>{POLICY_IMPACT.status}</p>
+            <ul className="list-inside list-disc">
+              {POLICY_IMPACT.dependencies.map((dependency) => (
+                <li key={dependency.id}>{dependency.count} {dependency.kind} · {dependency.id}</li>
+              ))}
+            </ul>
+            <p>Job population: {ANALYTICS_SCOPES.job.id} · {ANALYTICS_SCOPES.job.population}</p>
+            <p>Incident population: {ANALYTICS_SCOPES.incident.id} · {ANALYTICS_SCOPES.incident.population} · {ANALYTICS_SCOPES.incident.label}. This incident is not an outcome of {ANALYTICS_SCOPES.job.id}.</p>
+          </div>
         </Section>
         <Section id="incident" title="Contained incident (CMP-29)">
           <div className="max-w-[644px]"><IncidentCard state="contained" onOpenSource={setSource} onOpenCase={setSource} /></div>

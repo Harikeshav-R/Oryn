@@ -1,13 +1,9 @@
 import { FileText, LockKeyhole } from 'lucide-react'
+import { DEMONSTRATIONS } from '@/data/demonstrations'
+import { PEOPLE, supplierName } from '@/data/people'
 import { cn } from '@/lib/utils'
 
 export type DemonstrationId = 'D1' | 'D2' | 'D3'
-
-const DEMONSTRATIONS: Record<DemonstrationId, { contributor: string; time: string; invoice: string; supplier: string }> = {
-  D1: { contributor: 'Priya Nair', time: 'Mon 09:14', invoice: 'INV-48203', supplier: 'Brightwater Industrial' },
-  D2: { contributor: 'Priya Nair', time: 'Mon 10:02', invoice: 'INV-48204', supplier: 'Copperline Cables' },
-  D3: { contributor: 'Jamal Carter', time: 'Tue 13:40', invoice: 'INV-48207', supplier: 'Harlow Tooling' },
-}
 
 export interface DemonstrationCardProps {
   id: DemonstrationId
@@ -23,7 +19,10 @@ export interface DemonstrationCardProps {
 }
 
 export function DemonstrationCard({ id, reviewed = false, selected = false, accessible = true, onOpenEvidence, isContributionOwner = false, onReviewContribution, className }: DemonstrationCardProps) {
-  const item = DEMONSTRATIONS[id]
+  const item = DEMONSTRATIONS.find((example) => example.id === id)
+  if (!item) throw new Error(`Unknown demonstration fixture ${id}`)
+  const contributor = PEOPLE.find((person) => person.id === item.contributorId)
+  if (!contributor) throw new Error(`Unknown contributor fixture ${item.contributorId}`)
   const canOpen = accessible && Boolean(onOpenEvidence)
   const content = (
     <>
@@ -31,10 +30,10 @@ export function DemonstrationCard({ id, reviewed = false, selected = false, acce
         {accessible ? <FileText className="size-5" /> : <LockKeyhole className="size-5" />}
       </span>
       <span className="min-w-0">
-        <span className="block type-data">{id} · {item.contributor}</span>
+        <span className="block type-data">{id} · {contributor.name}</span>
         <span className="block type-data text-muted-foreground">{item.time}</span>
         <span className="block type-data">{item.invoice}</span>
-        <span className="block text-sm">{item.supplier}</span>
+        <span className="block text-sm">{supplierName(item.supplierId)}</span>
         <span className="block text-xs text-muted-foreground">{!accessible ? 'Source inaccessible' : reviewed ? 'Contribution reviewed' : 'Observed'}</span>
       </span>
     </>

@@ -1820,19 +1820,19 @@ type SampledMotion = { progress: number; active: boolean; complete: boolean };
 | CMP-42 | Commitment and transcript | P0 | M | CMP-03–04, CMP-06, CMP-18, CMP-36 | H-065–H-069; L-050–L-056 | [ ] |
 | CMP-43 | Redaction/masking field | P0 | S | CMP-01, CMP-13 | H-061; L-040–L-043 | [ ] |
 | CMP-44 | Source-line citation | P0 | S | CMP-02 | H-018–H-025; L-018 | [ ] |
-| DAT-01 | People and suppliers | P0 | S | RT-02 | H-056–H-127; L-035–L-158 | [ ] |
-| DAT-02 | Invoices and snapshots | P0 | M | DAT-01, CMP-19–20 | H-092–H-137; L-108–L-123 | [ ] |
-| DAT-03 | Demonstrations and gate examples | P0 | S | CMP-18, CMP-23–24 | H-064–H-083; L-047–L-073 | [ ] |
-| DAT-04 | Candidate and playbook | P0 | M | CMP-18, CMP-25–28 | H-071–H-083; L-073–L-089 | [ ] |
-| DAT-05 | Simulator and regression | P0 | L | CMP-17, CMP-30, CMP-32 | H-084–H-113; L-091–L-138 | [ ] |
+| DAT-01 | People and suppliers | P0 | S | RT-02 | H-056–H-127; L-035–L-158 | [x] |
+| DAT-02 | Invoices and snapshots | P0 | M | DAT-01, CMP-19–20 | H-092–H-137; L-108–L-123 | [x] |
+| DAT-03 | Demonstrations and gate examples | P0 | S | CMP-18, CMP-23–24 | H-064–H-083; L-047–L-073 | [x] |
+| DAT-04 | Candidate and playbook | P0 | M | CMP-18, CMP-25–28 | H-071–H-083; L-073–L-089 | [x] |
+| DAT-05 | Simulator and regression | P0 | L | CMP-17, CMP-30, CMP-32 | H-084–H-113; L-091–L-138 | [x] |
 | DAT-06 | Agent versions | P0 | S | CMP-27, CMP-34 | H-077–H-124; L-075–L-145 | [ ] |
-| DAT-07 | Incident, repair and rollout | P0 | M | CMP-18, CMP-29–33 | H-102–H-116; L-124–L-144 | [ ] |
+| DAT-07 | Incident, repair and rollout | P0 | M | CMP-18, CMP-29–33 | H-102–H-116; L-124–L-144 | [x] |
 | DAT-08 | Meeting commitment | P0 | S | CMP-18, CMP-36, CMP-42 | H-065–H-109; L-050–L-133 | [ ] |
-| DAT-09 | Versions, analytics, policy | P0 | S | CMP-16, CMP-34, CMP-40 | H-120–H-132; L-145–L-156 | [ ] |
-| DAT-10 | Notifications | P0 | S | CMP-11, CMP-35–36 | H-069–H-127; L-056–L-158 | [ ] |
+| DAT-09 | Versions, analytics, policy | P0 | S | CMP-16, CMP-34, CMP-40 | H-120–H-132; L-145–L-156 | [x] |
+| DAT-10 | Notifications | P0 | S | CMP-11, CMP-35–36 | H-069–H-127; L-056–L-158 | [x] |
 | DAT-11 | Audit history | P0 | M | CMP-07, CMP-09, CMP-15 | H-126; L-157 | [ ] |
-| DAT-12 | Adapter capability matrix | P0 | S | CMP-39 | H-129–H-139; L-159–L-161 | [ ] |
-| DAT-13 | Copy strings and sources | P0 | S | CMP-13, CMP-43–44 | H-018–H-123; L-035–L-153 | [ ] |
+| DAT-12 | Adapter capability matrix | P0 | S | CMP-39 | H-129–H-139; L-159–L-161 | [x] |
+| DAT-13 | Copy strings and sources | P0 | S | CMP-13, CMP-43–44 | H-018–H-123; L-035–L-153 | [x] |
 | RT-01 | ST01–ST24 reducer | P0 | XL | RT-02–03 | H-057–H-132; L-035–L-160 | [ ] |
 | RT-02 | Role and permissions | P0 | M | CMP-31, CMP-37, RT-01 | H-056–H-116; L-035–L-144 | [ ] |
 | RT-03 | Deterministic film scaffold | P0 | L | CMP-01–02, RT-01 | H-001–H-154; L-001–L-176 | [ ] |

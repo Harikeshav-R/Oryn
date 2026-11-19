@@ -583,10 +583,12 @@ ACCEPTANCE: Inspect all inventory Done when, source attribution, focus and both 
 ### BOB-03a · Fixtures (H-014–H-132; L-010–L-160)
 **Why / depends on:** BOB-02.
 **Checklist**
-- [ ] Pre-flight: inventory DAT-01–DAT-13, section 4.
+- [x] Pre-flight: inventory DAT-01–DAT-13, section 4.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: batch and simulator arithmetic.
+- [x] Verify: batch and simulator arithmetic.
 - [ ] Accept: each fixture Done when passes.
+
+The fixture data was built without IBM Bob at the owner's request. DAT-06, DAT-08 and DAT-11 retain runtime-dependent checks; BOB-03b/03c must supply and verify job authorization, meeting capture consent and event-timed audit history. The Bob review and evidence requirements remain unmet.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).

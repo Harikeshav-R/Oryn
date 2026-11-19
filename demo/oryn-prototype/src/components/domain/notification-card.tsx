@@ -33,7 +33,7 @@ export function NotificationCard({ id, recipient, approvalRequired, incidentCont
           {onDismiss && <button type="button" aria-label="Dismiss" onClick={() => onDismiss(id)} className="rounded p-1 text-muted-foreground hover:text-foreground focus-visible:outline focus-visible:outline-2"><X aria-hidden="true" className="size-4" /></button>}
         </div>
         <p className="type-data text-muted-foreground">{item.detail}</p>
-        {expanded && <Button variant="link" size="sm" className="h-auto p-0" disabled={!onOpen} disabledReason="Target unavailable" onClick={() => onOpen?.(item.target)}>{item.action}</Button>}
+        {expanded && <Button variant="link" size="sm" className="h-auto p-0" disabled={!onOpen} disabledReason="Target unavailable" onClick={() => { if (canAccess(item.target)) onOpen?.(item.target) }}>{item.action}</Button>}
         {onExpandedChange && <button type="button" aria-expanded={expanded} onClick={() => onExpandedChange(!expanded)} className="ml-2 text-xs underline underline-offset-2">{expanded ? 'Collapse' : 'Expand'}</button>}
       </div>
     </article>
