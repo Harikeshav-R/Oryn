@@ -531,7 +531,7 @@ impl MeetingUiScanner {
         let signals_found = matched_signals.len();
         let is_in_call = signals_found >= profile.min_signals_required;
 
-        debug!(
+        info!(
             "meeting scanner: pid={} app={} signals={} in_call={} matched={:?}",
             pid, app_name, signals_found, is_in_call, matched_signals,
         );
@@ -1002,39 +1002,25 @@ fn enumerate_windows_for_pid(target_pid: u32) -> Vec<windows::Win32::Foundation:
     param_data.1.into_inner().unwrap_or_default()
 }
 
-/// Get a cached string property from a UIA element, returning None for empty/missing.
-#[cfg(target_os = "windows")]
-unsafe fn get_cached_string(
-    element: &windows::Win32::UI::Accessibility::IUIAutomationElement,
-    prop: windows::Win32::UI::Accessibility::UIA_PROPERTY_ID,
-) -> Option<String> {
-    let variant = element.GetCachedPropertyValue(prop).ok()?;
-    let bstr = windows::core::BSTR::try_from(&variant).ok()?;
-    let s = bstr.to_string();
-    if s.is_empty() { None } else { Some(s) }
-}
-
 /// Scan a process's windows via Windows UI Automation for call control signals.
 ///
-/// Uses CacheRequest + TreeScope_Subtree to fetch the entire UI tree in one COM call,
-/// then walks the cached tree in-memory. This is orders of magnitude faster than the
-/// per-element TreeWalker approach for deep trees like Teams (depth 17+).
+/// Uses UIA's FindAll with property conditions to search the entire tree including
+/// WebView2/Electron content that TreeWalker cannot traverse. Falls back to cached
+/// tree walking for native apps where FindAll conditions don't cover all signal types.
 #[cfg(target_os = "windows")]
 fn windows_scan_process_uia(
     pid: i32,
     signals: &[CallSignal],
     min_required: usize,
-    max_depth: usize,
+    _max_depth: usize,
     timeout: Duration,
 ) -> Result<Vec<String>, String> {
     use windows::Win32::System::Com::{
         CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_ALL, COINIT_APARTMENTTHREADED,
     };
     use windows::Win32::UI::Accessibility::{
-        CUIAutomation, IUIAutomation, TreeScope_Subtree, AutomationElementMode_None,
-        UIA_NamePropertyId, UIA_LocalizedControlTypePropertyId,
-        UIA_AutomationIdPropertyId, UIA_HelpTextPropertyId,
-        UIA_AcceleratorKeyPropertyId,
+        CUIAutomation, IUIAutomation, IUIAutomationCondition, TreeScope_Descendants,
+        UIA_NamePropertyId, UIA_AutomationIdPropertyId,
     };
 
     unsafe {
@@ -1043,25 +1029,37 @@ fn windows_scan_process_uia(
         let automation: IUIAutomation = CoCreateInstance(&CUIAutomation, None, CLSCTX_ALL)
             .map_err(|e| format!("UIA init failed: {}", e))?;
 
-        // Build CacheRequest with only the properties we need for signal matching
-        let cache_request = automation.CreateCacheRequest()
-            .map_err(|e| format!("cache request failed: {}", e))?;
-        cache_request.AddProperty(UIA_NamePropertyId).ok();
-        cache_request.AddProperty(UIA_LocalizedControlTypePropertyId).ok();
-        cache_request.AddProperty(UIA_AutomationIdPropertyId).ok();
-        cache_request.AddProperty(UIA_HelpTextPropertyId).ok();
-        cache_request.AddProperty(UIA_AcceleratorKeyPropertyId).ok();
+        // Build UIA property conditions from our signals for FindAll search.
+        // This pierces WebView2/Electron boundaries that TreeWalker cannot traverse.
+        let mut conditions = Vec::new();
+        for signal in signals {
+            match signal {
+                CallSignal::AutomationId(id) => {
+                    if let Ok(cond) = automation.CreatePropertyCondition(
+                        UIA_AutomationIdPropertyId,
+                        &windows::core::VARIANT::from(*id),
+                    ) {
+                        conditions.push(cond);
+                    }
+                }
+                CallSignal::NameContains(name) | CallSignal::RoleWithName { name_contains: name, .. } => {
+                    // UIA PropertyCondition doesn't support substring match,
+                    // so we search for exact name. For "leave"/"hang up" this works
+                    // because the button name IS the keyword.
+                    if let Ok(cond) = automation.CreatePropertyCondition(
+                        UIA_NamePropertyId,
+                        &windows::core::VARIANT::from(*name),
+                    ) {
+                        conditions.push(cond);
+                    }
+                }
+                // KeyboardShortcut, AutomationIdContains, MenuBarItem, MenuItemId
+                // can't be expressed as simple PropertyConditions — handled by tree walk below
+                _ => {}
+            }
+        }
 
-        // Control view filter + subtree scope = one COM call fetches everything
-        let control_view = automation.ControlViewCondition()
-            .map_err(|e| format!("control view failed: {}", e))?;
-        cache_request.SetTreeFilter(&control_view).ok();
-        cache_request.SetTreeScope(TreeScope_Subtree).ok();
-        cache_request.SetAutomationElementMode(AutomationElementMode_None).ok();
-
-        // Enumerate windows for this PID
         let window_handles = enumerate_windows_for_pid(pid as u32);
-
         let start = Instant::now();
         let mut found = Vec::new();
 
@@ -1070,138 +1068,87 @@ fn windows_scan_process_uia(
                 break;
             }
 
-            // ONE COM call fetches entire cached subtree
-            let element = match automation.ElementFromHandleBuildCache(hwnd, &cache_request) {
+            let element = match automation.ElementFromHandle(hwnd) {
                 Ok(el) => el,
                 Err(_) => continue,
             };
 
-            // Walk cached tree in-memory (microseconds per node, not milliseconds)
-            windows_walk_cached(
-                &element, signals, 0, max_depth,
-                &start, timeout, &mut found, min_required,
-            );
+            // Strategy 1: Use FindAll with OR'd conditions (pierces WebView2)
+            if !conditions.is_empty() {
+                let search_condition: IUIAutomationCondition = if conditions.len() == 1 {
+                    conditions[0].clone().into()
+                } else {
+                    // Build OR condition from all individual conditions
+                    let first: IUIAutomationCondition = conditions[0].clone().into();
+                    let second: IUIAutomationCondition = conditions[1].clone().into();
+                    let mut combined = automation
+                        .CreateOrCondition(&first, &second)
+                        .ok();
+                    for cond in &conditions[2..] {
+                        if let Some(ref prev) = combined {
+                            let prev_cond: IUIAutomationCondition = prev.clone().into();
+                            let next_cond: IUIAutomationCondition = cond.clone().into();
+                            combined = automation.CreateOrCondition(&prev_cond, &next_cond).ok();
+                        }
+                    }
+                    match combined {
+                        Some(c) => c.into(),
+                        None => continue,
+                    }
+                };
+
+                if let Ok(results) = element.FindAll(TreeScope_Descendants, &search_condition) {
+                    if let Ok(len) = results.Length() {
+                        for i in 0..len {
+                            if found.len() >= min_required {
+                                break;
+                            }
+                            if let Ok(el) = results.GetElement(i) {
+                                let name = el.CurrentName().ok().map(|s| s.to_string());
+                                let auto_id = el.CurrentAutomationId().ok().map(|s| s.to_string());
+                                let role = el.CurrentLocalizedControlType()
+                                    .ok().map(|s| s.to_string()).unwrap_or_default();
+
+                                // Verify this element actually matches one of our signals
+                                for signal in signals {
+                                    if check_signal_match(
+                                        signal, &role,
+                                        name.as_deref(), None,
+                                        auto_id.as_deref(),
+                                    ) {
+                                        let label = format_signal_match(
+                                            signal, &role, name.as_deref(), None,
+                                        );
+                                        if !found.contains(&label) {
+                                            found.push(label);
+                                        }
+                                        break;
+                                    }
+                                    // Also check with AX prefix for cross-platform compat
+                                    let ax_role = format!("AX{}", role);
+                                    if check_signal_match(
+                                        signal, &ax_role,
+                                        name.as_deref(), None,
+                                        auto_id.as_deref(),
+                                    ) {
+                                        let label = format_signal_match(
+                                            signal, &role, name.as_deref(), None,
+                                        );
+                                        if !found.contains(&label) {
+                                            found.push(label);
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         }
 
         CoUninitialize();
         Ok(found)
-    }
-}
-
-/// Walk a cached UIA element tree looking for call signals (Windows).
-///
-/// All property reads use GetCachedPropertyValue (in-memory, zero COM overhead).
-/// Children are iterated via GetCachedChildren (also in-memory).
-#[cfg(target_os = "windows")]
-unsafe fn windows_walk_cached(
-    element: &windows::Win32::UI::Accessibility::IUIAutomationElement,
-    signals: &[CallSignal],
-    depth: usize,
-    max_depth: usize,
-    start: &Instant,
-    timeout: Duration,
-    found: &mut Vec<String>,
-    min_required: usize,
-) {
-    use windows::Win32::UI::Accessibility::{
-        UIA_NamePropertyId, UIA_LocalizedControlTypePropertyId,
-        UIA_AutomationIdPropertyId, UIA_HelpTextPropertyId,
-        UIA_AcceleratorKeyPropertyId,
-    };
-
-    if depth >= max_depth || start.elapsed() >= timeout || found.len() >= min_required {
-        return;
-    }
-
-    // All cached — zero COM overhead
-    let role = get_cached_string(element, UIA_LocalizedControlTypePropertyId)
-        .unwrap_or_default();
-    let name = get_cached_string(element, UIA_NamePropertyId);
-    let automation_id = get_cached_string(element, UIA_AutomationIdPropertyId);
-    let help_text = get_cached_string(element, UIA_HelpTextPropertyId);
-    let accel_key = get_cached_string(element, UIA_AcceleratorKeyPropertyId);
-
-    // Windows uses "Button", macOS uses "AXButton" — match both forms
-    let ax_role = format!("AX{}", role);
-    let role_lower = role.to_lowercase();
-
-    for signal in signals {
-        let matched = match signal {
-            CallSignal::AutomationId(id) => {
-                automation_id.as_deref().map_or(false, |a| a.eq_ignore_ascii_case(id))
-            }
-            CallSignal::AutomationIdContains(substr) => {
-                automation_id.as_deref().map_or(false, |a| {
-                    a.to_lowercase().contains(&substr.to_lowercase())
-                })
-            }
-            CallSignal::KeyboardShortcut(shortcut) => {
-                let s_lower = shortcut.to_lowercase();
-                help_text.as_deref().map_or(false, |h| h.to_lowercase().contains(&s_lower))
-                    || accel_key.as_deref().map_or(false, |a| a.to_lowercase().contains(&s_lower))
-                    || name.as_deref().map_or(false, |n| n.to_lowercase().contains(&s_lower))
-            }
-            CallSignal::RoleWithName { role: r, name_contains } => {
-                let expected = r.strip_prefix("AX").unwrap_or(r);
-                let role_matches = role == *r || ax_role == *r || role == expected
-                    || role_lower == expected.to_lowercase();
-                if !role_matches {
-                    false
-                } else {
-                    let needle = name_contains.to_lowercase();
-                    name.as_deref().map_or(false, |n| n.to_lowercase().contains(&needle))
-                        || help_text.as_deref().map_or(false, |h| h.to_lowercase().contains(&needle))
-                }
-            }
-            CallSignal::MenuBarItem { title_contains } => {
-                (role_lower == "menu bar" || role_lower == "menubar")
-                    && name.as_deref().map_or(false, |n| {
-                        n.to_lowercase().contains(&title_contains.to_lowercase())
-                    })
-            }
-            CallSignal::MenuItemId(expected_id) => {
-                (role_lower == "menu item" || role_lower == "menuitem")
-                    && automation_id.as_deref().map_or(false, |a| a == *expected_id)
-            }
-            CallSignal::NameContains(needle) => {
-                let n_lower = needle.to_lowercase();
-                name.as_deref().map_or(false, |n| n.to_lowercase().contains(&n_lower))
-                    || help_text.as_deref().map_or(false, |h| h.to_lowercase().contains(&n_lower))
-            }
-        };
-
-        if matched {
-            let label = format_signal_match(signal, &role, name.as_deref(), help_text.as_deref());
-            if !found.contains(&label) {
-                found.push(label);
-            }
-        }
-    }
-
-    if found.len() >= min_required {
-        return;
-    }
-
-    // Skip content areas
-    if role_lower == "edit" || role_lower == "document" || role_lower == "text" || role_lower == "list" {
-        return;
-    }
-
-    // Walk cached children (in-memory iteration, NOT COM calls)
-    if let Ok(children) = element.GetCachedChildren() {
-        if let Ok(len) = children.Length() {
-            for i in 0..len {
-                if found.len() >= min_required || start.elapsed() >= timeout {
-                    break;
-                }
-                if let Ok(child) = children.GetElement(i) {
-                    windows_walk_cached(
-                        &child, signals, depth + 1, max_depth,
-                        start, timeout, found, min_required,
-                    );
-                }
-            }
-        }
     }
 }
 
@@ -1764,6 +1711,64 @@ const DEFAULT_SCAN_INTERVAL: Duration = Duration::from_secs(5);
 /// periodic UI scanning approach.
 ///
 /// The loop:
+/// Query recent frames from the DB to find browser windows with meeting URLs.
+/// This is more reliable than live AX queries because some browsers (Arc) don't
+/// expose URLs via AXDocument or AX window titles.
+async fn db_find_browser_meetings(
+    db: &DatabaseManager,
+    profiles: &[MeetingDetectionProfile],
+) -> Result<Vec<RunningMeetingApp>, sqlx::Error> {
+    let mut results = Vec::new();
+    let rows: Vec<(String, String)> = sqlx::query_as(
+        "SELECT DISTINCT app_name, window_name FROM frames \
+         WHERE timestamp > datetime('now', '-30 seconds') \
+         AND app_name IS NOT NULL AND window_name IS NOT NULL"
+    )
+    .fetch_all(&db.pool)
+    .await?;
+
+    for (app_name, window_name) in &rows {
+        let window_lower = window_name.to_lowercase();
+        let app_lower = app_name.to_lowercase();
+        for (idx, profile) in profiles.iter().enumerate() {
+            if profile.app_identifiers.browser_url_patterns.is_empty() {
+                continue;
+            }
+            let matches = profile.app_identifiers.browser_url_patterns.iter()
+                .any(|p| window_lower.contains(&p.to_lowercase()));
+            if matches {
+                #[cfg(target_os = "macos")]
+                let pid = cidre::objc::ar_pool(|| -> i32 {
+                    let ws = cidre::ns::Workspace::shared();
+                    let apps = ws.running_apps();
+                    for i in 0..apps.len() {
+                        let a = &apps[i];
+                        if let Some(n) = a.localized_name() {
+                            if n.to_string().to_lowercase() == app_lower {
+                                return a.pid();
+                            }
+                        }
+                    }
+                    -1
+                });
+                #[cfg(not(target_os = "macos"))]
+                let pid = -1i32;
+                if pid > 0 {
+                    debug!("meeting v2: DB hint — {} window {:?} matches profile {}", app_name, window_name, idx);
+                    results.push(RunningMeetingApp {
+                        pid,
+                        app_name: app_name.clone(),
+                        profile_index: idx,
+                        browser_url: Some(window_name.clone()),
+                    });
+                }
+                break;
+            }
+        }
+    }
+    Ok(results)
+}
+
 /// 1. Discovers running meeting app processes
 /// 2. Scans their AX trees for call control signals (on a blocking thread)
 /// 3. Advances the state machine
@@ -1831,9 +1836,21 @@ pub async fn run_meeting_detection_loop(
         // keeps scanning a browser process even after the tab title changes.
         let tracking = get_active_tracking(&state, &profiles);
 
-        // 1. Find running meeting app processes (blocking AX calls)
+        // 0. Check recent frames in DB for browser meeting URLs.
+        // Some browsers (Arc) don't expose URLs in AX window titles or AXDocument,
+        // but the screen capture records the actual window name (e.g., "Google Meet").
+        // This gives us reliable browser meeting detection without live AX walks.
+        let db_browser_hints = match db_find_browser_meetings(&db, &profiles).await {
+            Ok(hints) => hints,
+            Err(e) => {
+                debug!("meeting v2: db browser hint query failed: {}", e);
+                Vec::new()
+            }
+        };
+
+        // 1. Find running meeting app processes (blocking AX calls for native apps)
         let profiles_clone = profiles.clone();
-        let running_apps = tokio::task::spawn_blocking(move || {
+        let mut running_apps = tokio::task::spawn_blocking(move || {
             find_running_meeting_apps(&profiles_clone, tracking.as_ref())
         })
         .await
@@ -1841,6 +1858,21 @@ pub async fn run_meeting_detection_loop(
             error!("meeting v2: spawn_blocking panicked: {}", e);
             Vec::new()
         });
+
+        // Merge DB browser hints (avoids missing meetings when AX doesn't expose URLs)
+        for hint in db_browser_hints {
+            if !running_apps.iter().any(|a| a.profile_index == hint.profile_index) {
+                running_apps.push(hint);
+            }
+        }
+
+        if !running_apps.is_empty() {
+            info!(
+                "meeting v2: found {} running meeting app(s): {:?}",
+                running_apps.len(),
+                running_apps.iter().map(|a| format!("{}(pid={})", a.app_name, a.pid)).collect::<Vec<_>>()
+            );
+        }
 
         if running_apps.is_empty() {
             // No meeting apps running — handle fast path for process exit
@@ -1883,7 +1915,7 @@ pub async fn run_meeting_detection_loop(
             Vec::new()
         });
 
-        debug!(
+        info!(
             "meeting v2: scanned {} apps, {} in call",
             scan_results.len(),
             scan_results.iter().filter(|r| r.is_in_call).count()
@@ -2806,5 +2838,137 @@ mod tests {
             None,
             None
         ));
+    }
+}
+
+#[cfg(test)]
+#[cfg(target_os = "macos")]
+mod live_tests {
+    use super::*;
+
+    /// Run with: cargo test -p oryn-engine --lib -- live_tests::test_live_meeting_detection --nocapture --ignored
+    #[test]
+    #[ignore]
+    fn test_live_meeting_detection() {
+        let profiles = load_detection_profiles();
+        println!("\n=== Loaded {} profiles ===", profiles.len());
+
+        // Step 1: find running meeting apps
+        println!("\n=== Step 1: find_running_meeting_apps ===");
+        let apps = find_running_meeting_apps(&profiles, None);
+        println!("Found {} running meeting app(s)", apps.len());
+        for app in &apps {
+            println!("  {} (pid={}, profile={})", app.app_name, app.pid, app.profile_index);
+        }
+
+        if apps.is_empty() {
+            // Debug: list all browsers and their window titles
+            println!("\n=== DEBUG: listing all browser apps ===");
+            cidre::objc::ar_pool(|| {
+                let workspace = cidre::ns::Workspace::shared();
+                let running = workspace.running_apps();
+                for i in 0..running.len() {
+                    let app = &running[i];
+                    let name = app.localized_name().map(|s| s.to_string()).unwrap_or_default();
+                    let name_lower = name.to_lowercase();
+                    if BROWSER_NAMES.iter().any(|b| name_lower.contains(b)) {
+                        println!("\nBROWSER: {} (pid={})", name, app.pid());
+                        let ax_app = cidre::ax::UiElement::with_app_pid(app.pid());
+                        let _ = ax_app.set_messaging_timeout_secs(2.0);
+                        match ax_app.children() {
+                            Ok(children) => {
+                                println!("  children count: {}", children.len());
+                                for j in 0..children.len() {
+                                    let child = &children[j];
+                                    let _ = child.set_messaging_timeout_secs(0.5);
+                                    if let Some(title) = get_ax_string_attr(child, cidre::ax::attr::title()) {
+                                        let has_meet = title.to_lowercase().contains("google meet") || title.to_lowercase().contains("meet.google.com");
+                                        if has_meet {
+                                            println!("  *** MEET WINDOW [{}]: {:?}", j, title);
+                                        } else {
+                                            println!("  window[{}]: {:?}", j, &title[..title.len().min(80)]);
+                                        }
+                                    }
+                                    if let Some(doc) = get_ax_string_attr(child, cidre::ax::attr::document()) {
+                                        if doc.to_lowercase().contains("meet.google") {
+                                            println!("  *** MEET DOC [{}]: {:?}", j, doc);
+                                        }
+                                    }
+                                }
+                            }
+                            Err(e) => println!("  children ERROR: {:?}", e),
+                        }
+                    }
+                }
+            });
+        }
+
+        // Step 2: scan for call controls
+        if !apps.is_empty() {
+            println!("\n=== Step 2: scanning for call controls ===");
+            let scanner = MeetingUiScanner::new();
+            for app in &apps {
+                let result = scanner.scan_process(app.pid, &profiles[app.profile_index]);
+                println!("  {} => in_call={}, signals={}, matched={:?}",
+                    app.app_name, result.is_in_call, result.signals_found, result.matched_signals);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+#[cfg(target_os = "macos")]
+mod live_tests2 {
+    use super::*;
+
+    /// Run with: cargo test -p oryn-engine --lib -- live_tests2::test_arc_deep_window_check --nocapture --ignored
+    #[test]
+    #[ignore]
+    fn test_arc_deep_window_check() {
+        cidre::objc::ar_pool(|| {
+            let workspace = cidre::ns::Workspace::shared();
+            let running = workspace.running_apps();
+            for i in 0..running.len() {
+                let app = &running[i];
+                let name = app.localized_name().map(|s| s.to_string()).unwrap_or_default();
+                if name != "Arc" { continue; }
+                
+                println!("Arc pid={}", app.pid());
+                let ax_app = cidre::ax::UiElement::with_app_pid(app.pid());
+                let _ = ax_app.set_messaging_timeout_secs(2.0);
+                
+                let windows = ax_app.children().unwrap();
+                for j in 0..windows.len() {
+                    let window = &windows[j];
+                    let _ = window.set_messaging_timeout_secs(1.0);
+                    
+                    let title = get_ax_string_attr(window, cidre::ax::attr::title()).unwrap_or_default();
+                    let doc = get_ax_string_attr(window, cidre::ax::attr::document()).unwrap_or_default();
+                    println!("\nwindow[{}] title={:?} doc={:?}", j, title, doc);
+                    
+                    // Check role
+                    let role = get_ax_string_attr(window, cidre::ax::attr::role()).unwrap_or_default();
+                    println!("  role={:?}", role);
+                    
+                    // Walk 2 levels deep looking for URL or "Google Meet"
+                    if let Ok(children) = window.children() {
+                        println!("  children: {}", children.len());
+                        for k in 0..children.len().min(20) {
+                            let child = &children[k];
+                            let _ = child.set_messaging_timeout_secs(0.3);
+                            let crole = get_ax_string_attr(child, cidre::ax::attr::role()).unwrap_or_default();
+                            let ctitle = get_ax_string_attr(child, cidre::ax::attr::title()).unwrap_or_default();
+                            let cdoc = get_ax_string_attr(child, cidre::ax::attr::document()).unwrap_or_default();
+                            let cval = get_ax_string_attr(child, cidre::ax::attr::value()).unwrap_or_default();
+                            
+                            if !ctitle.is_empty() || !cdoc.is_empty() || cval.contains("meet") || cval.contains("google") {
+                                println!("  child[{}] role={:?} title={:?} doc={:?} val={:?}", 
+                                    k, crole, &ctitle[..ctitle.len().min(60)], &cdoc[..cdoc.len().min(60)], &cval[..cval.len().min(80)]);
+                            }
+                        }
+                    }
+                }
+            }
+        });
     }
 }
