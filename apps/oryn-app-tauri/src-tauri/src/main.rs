@@ -41,6 +41,7 @@ mod icons;
 use crate::analytics::start_analytics;
 mod calendar;
 mod chatgpt_oauth;
+mod claude_oauth;
 #[allow(deprecated)]
 mod commands;
 mod disk_usage;
@@ -364,16 +365,27 @@ async fn main() {
         }
     }
 
-    // Check if telemetry is disabled via store setting (analyticsEnabled)
+    // Check if telemetry is disabled via store setting (analyticsEnabled) or offline mode
     let store_path = oryn_core::paths::default_oryn_data_dir().join("store.bin");
-    let telemetry_disabled = std::fs::read_to_string(&store_path)
+    let store_json = std::fs::read_to_string(&store_path)
         .ok()
-        .and_then(|contents| serde_json::from_str::<serde_json::Value>(&contents).ok())
-        .and_then(|data| data.get("analyticsEnabled").and_then(|v| v.as_bool()))
-        .map(|enabled| !enabled)
-        .unwrap_or(false);
+        .and_then(|contents| serde_json::from_str::<serde_json::Value>(&contents).ok());
+    // Helper: look up a bool key in the store JSON (check both top-level and nested "settings")
+    let store_bool = |key: &str| -> Option<bool> {
+        store_json.as_ref().and_then(|data| {
+            data.get(key)
+                .and_then(|v| v.as_bool())
+                .or_else(|| data.get("settings").and_then(|s| s.get(key)).and_then(|v| v.as_bool()))
+        })
+    };
+    let telemetry_disabled = store_bool("analyticsEnabled").map(|enabled| !enabled).unwrap_or(false);
+    let offline_mode = store_bool("offlineMode").unwrap_or(false);
+    // PostHog is disabled by either telemetry toggle or offline mode
+    // Sentry stays enabled in offline mode (crash reports still sent)
+    let posthog_disabled = telemetry_disabled || offline_mode;
 
     let app_version = env!("CARGO_PKG_VERSION");
+    // Sentry disabled only when telemetry is explicitly off, NOT for offline mode
     let sentry_guard = if !telemetry_disabled {
         Some(sentry::init((
             "https://da4edafe2c8e5e8682505945695ecad7@o4505591122886656.ingest.us.sentry.io/4510761355116544",
@@ -608,6 +620,11 @@ async fn main() {
                 chatgpt_oauth::chatgpt_oauth_get_token,
                 chatgpt_oauth::chatgpt_oauth_logout,
                 chatgpt_oauth::chatgpt_oauth_models,
+                // Claude OAuth commands
+                claude_oauth::claude_oauth_login,
+                claude_oauth::claude_oauth_status,
+                claude_oauth::claude_oauth_get_token,
+                claude_oauth::claude_oauth_logout,
                 // Pipe suggestions scheduler commands
                 pipe_suggestions_scheduler::pipe_suggestions_get_settings,
                 pipe_suggestions_scheduler::pipe_suggestions_update_settings,
@@ -642,7 +659,8 @@ async fn main() {
             .typ::<suggestions::CachedSuggestions>()
             .typ::<suggestions::Suggestion>()
             .typ::<hardware::HardwareCapability>()
-            .typ::<chatgpt_oauth::ChatGptOAuthStatus>();
+            .typ::<chatgpt_oauth::ChatGptOAuthStatus>()
+            .typ::<claude_oauth::ClaudeOAuthStatus>();
 
         // Export to a temp file first, then only overwrite if content changed.
         // This avoids triggering the Tauri dev watcher on every launch which
@@ -860,6 +878,11 @@ async fn main() {
             chatgpt_oauth::chatgpt_oauth_get_token,
             chatgpt_oauth::chatgpt_oauth_logout,
             chatgpt_oauth::chatgpt_oauth_models,
+            // Claude OAuth commands
+            claude_oauth::claude_oauth_login,
+            claude_oauth::claude_oauth_status,
+            claude_oauth::claude_oauth_get_token,
+            claude_oauth::claude_oauth_logout,
             // Pipe suggestions scheduler commands
             pipe_suggestions_scheduler::pipe_suggestions_get_settings,
             pipe_suggestions_scheduler::pipe_suggestions_update_settings,
@@ -1453,8 +1476,8 @@ async fn main() {
             }
 
             // Check analytics settings from store
-            let is_analytics_enabled = store
-                .recording.analytics_enabled;
+            // Offline mode disables PostHog analytics but keeps Sentry
+            let is_analytics_enabled = store.recording.analytics_enabled && !offline_mode;
 
             let is_autostart_enabled = store
                 .auto_start_enabled;

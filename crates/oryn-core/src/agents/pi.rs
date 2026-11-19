@@ -23,7 +23,11 @@ pub const ORYN_API_URL: &str = "https://api.oryn.app/v1";
 /// Must stay in sync with packages/ai-gateway/src/handlers/models.ts.
 pub fn oryn_cloud_models() -> serde_json::Value {
     json!([
-        // ── Free models ──
+        // ── Free models (Vertex AI MaaS — GCP credits, free for users) ──
+        {"id": "glm-4.7", "name": "GLM-4.7", "reasoning": true, "input": ["text"], "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}, "contextWindow": 200000, "maxTokens": 32000},
+        {"id": "glm-5", "name": "GLM-5", "reasoning": true, "input": ["text"], "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}, "contextWindow": 128000, "maxTokens": 32000},
+        {"id": "kimi-k2.5", "name": "Kimi K2.5", "reasoning": true, "input": ["text"], "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}, "contextWindow": 128000, "maxTokens": 32000},
+        // ── Free models (OpenRouter / Gemini) ──
         {"id": "qwen/qwen3-coder:free", "name": "Qwen3 Coder 480B", "reasoning": true, "input": ["text"], "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}, "contextWindow": 262000, "maxTokens": 32000},
         {"id": "stepfun/step-3.5-flash:free", "name": "Step 3.5 Flash", "reasoning": false, "input": ["text"], "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}, "contextWindow": 256000, "maxTokens": 32000},
         {"id": "gemini-3-flash", "name": "Gemini 3 Flash", "reasoning": false, "input": ["text", "image"], "cost": {"input": 0.10, "output": 0.40, "cacheRead": 0, "cacheWrite": 0}, "contextWindow": 1000000, "maxTokens": 65536},
@@ -212,18 +216,22 @@ impl PiExecutor {
         Ok(())
     }
 
-    /// Install or remove the web-search extension based on provider.
+    /// Install or remove the web-search extension based on provider and offline mode.
     /// Web search uses the oryn cloud backend, so we only enable it
     /// for oryn-cloud to avoid sending data to our backend when the
-    /// user chose a local/custom provider.
+    /// user chose a local/custom provider. Always removed in offline mode.
     pub fn ensure_web_search_extension(project_dir: &Path, provider: Option<&str>) -> Result<()> {
         let ext_dir = project_dir.join(".pi").join("extensions");
         let ext_path = ext_dir.join("web-search.ts");
 
-        let is_oryn_cloud = matches!(
-            provider,
-            None | Some("oryn") | Some("oryn-cloud") | Some("pi")
-        );
+        // Offline mode: never install web search (it calls api.oryn.app)
+        let offline = crate::offline::is_offline_mode();
+
+        let is_oryn_cloud = !offline
+            && matches!(
+                provider,
+                None | Some("oryn") | Some("oryn-cloud") | Some("pi")
+            );
 
         if is_oryn_cloud {
             std::fs::create_dir_all(&ext_dir)?;
@@ -273,10 +281,16 @@ impl PiExecutor {
         // Only add oryn cloud provider if it's the intended provider
         // (or no provider specified). If the user explicitly chose ollama/openai/custom,
         // do NOT write oryn into models.json to avoid silent credit drain via fallback.
-        let should_add_oryn = match provider {
-            None => true,
-            Some("oryn") | Some("oryn-cloud") | Some("pi") => true,
-            Some(_) => false,
+        // Offline mode: never add oryn cloud provider.
+        let offline = crate::offline::is_offline_mode();
+        let should_add_oryn = if offline {
+            false
+        } else {
+            match provider {
+                None => true,
+                Some("oryn") | Some("oryn-cloud") | Some("pi") => true,
+                Some(_) => false,
+            }
         };
 
         if should_add_oryn {
@@ -481,32 +495,37 @@ impl PiExecutor {
         }
         cmd.arg("-p").arg(prompt);
 
-        if let Some(ref token) = self.user_token {
-            cmd.env("ORYN_API_KEY", token);
-        }
+        // Offline mode: strip all cloud API keys to prevent external requests.
+        // Only localhost providers (ollama) work in offline mode.
+        let offline = crate::offline::is_offline_mode();
+        if !offline {
+            if let Some(ref token) = self.user_token {
+                cmd.env("ORYN_API_KEY", token);
+            }
 
-        // Pi resolves apiKey values in models.json as env var names.
-        // Set the actual key so the subprocess can find it.
-        if let Some(key) = provider_api_key {
-            if !key.is_empty() {
-                match resolved_provider {
-                    "openai" | "openai-byok" => {
-                        cmd.env("OPENAI_API_KEY", key);
+            // Pi resolves apiKey values in models.json as env var names.
+            // Set the actual key so the subprocess can find it.
+            if let Some(key) = provider_api_key {
+                if !key.is_empty() {
+                    match resolved_provider {
+                        "openai" | "openai-byok" => {
+                            cmd.env("OPENAI_API_KEY", key);
+                        }
+                        "openai-chatgpt" => {
+                            cmd.env("OPENAI_CHATGPT_TOKEN", key);
+                        }
+                        "anthropic" | "anthropic-byok" => {
+                            cmd.env("ANTHROPIC_API_KEY", key);
+                        }
+                        "custom" => {
+                            cmd.env("CUSTOM_API_KEY", key);
+                        }
+                        // Ensure oryn API key is set as env var fallback
+                        "oryn" if self.user_token.is_none() => {
+                            cmd.env("ORYN_API_KEY", key);
+                        }
+                        _ => {}
                     }
-                    "openai-chatgpt" => {
-                        cmd.env("OPENAI_CHATGPT_TOKEN", key);
-                    }
-                    "anthropic" | "anthropic-byok" => {
-                        cmd.env("ANTHROPIC_API_KEY", key);
-                    }
-                    "custom" => {
-                        cmd.env("CUSTOM_API_KEY", key);
-                    }
-                    // Ensure oryn API key is set as env var fallback
-                    "oryn" if self.user_token.is_none() => {
-                        cmd.env("ORYN_API_KEY", key);
-                    }
-                    _ => {}
                 }
             }
         }
@@ -589,30 +608,34 @@ impl PiExecutor {
         }
         cmd.arg("-p").arg(prompt);
 
-        if let Some(ref token) = self.user_token {
-            cmd.env("ORYN_API_KEY", token);
-        }
+        // Offline mode: strip all cloud API keys (same logic as spawn_pi)
+        let offline = crate::offline::is_offline_mode();
+        if !offline {
+            if let Some(ref token) = self.user_token {
+                cmd.env("ORYN_API_KEY", token);
+            }
 
-        if let Some(key) = provider_api_key {
-            if !key.is_empty() {
-                match resolved_provider {
-                    "openai" | "openai-byok" => {
-                        cmd.env("OPENAI_API_KEY", key);
+            if let Some(key) = provider_api_key {
+                if !key.is_empty() {
+                    match resolved_provider {
+                        "openai" | "openai-byok" => {
+                            cmd.env("OPENAI_API_KEY", key);
+                        }
+                        "openai-chatgpt" => {
+                            cmd.env("OPENAI_CHATGPT_TOKEN", key);
+                        }
+                        "anthropic" | "anthropic-byok" => {
+                            cmd.env("ANTHROPIC_API_KEY", key);
+                        }
+                        "custom" => {
+                            cmd.env("CUSTOM_API_KEY", key);
+                        }
+                        // Ensure oryn API key is set as env var fallback
+                        "oryn" if self.user_token.is_none() => {
+                            cmd.env("ORYN_API_KEY", key);
+                        }
+                        _ => {}
                     }
-                    "openai-chatgpt" => {
-                        cmd.env("OPENAI_CHATGPT_TOKEN", key);
-                    }
-                    "anthropic" | "anthropic-byok" => {
-                        cmd.env("ANTHROPIC_API_KEY", key);
-                    }
-                    "custom" => {
-                        cmd.env("CUSTOM_API_KEY", key);
-                    }
-                    // Ensure oryn API key is set as env var fallback
-                    "oryn" if self.user_token.is_none() => {
-                        cmd.env("ORYN_API_KEY", key);
-                    }
-                    _ => {}
                 }
             }
         }

@@ -24,6 +24,8 @@ import {
   RefreshCw,
   Settings2,
   Trash2,
+  Copy,
+  Star,
   XIcon,
   CheckCircle2,
   AlertCircle,
@@ -32,7 +34,25 @@ import {
   XCircle,
   ChevronDown,
   ChevronUp,
+  GripVertical,
 } from "lucide-react";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from "@dnd-kit/core";
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  useSortable,
+  rectSortingStrategy,
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { Textarea } from "../ui/textarea";
 import {
   Tooltip,
@@ -108,7 +128,7 @@ const INITIAL_DIAGNOSTICS: DiagnosticResults = {
 };
 
 export interface AIProviderCardProps {
-  type: "openai" | "openai-chatgpt" | "native-ollama" | "anthropic" | "custom" | "embedded" | "pi";
+  type: "openai" | "openai-chatgpt" | "claude-code" | "native-ollama" | "anthropic" | "custom" | "embedded" | "pi";
   title: string;
   description: string;
   imageSrc: string;
@@ -208,6 +228,8 @@ const AISection = ({
   const diagnosticsAbortRef = useRef<AbortController | null>(null);
   const [chatgptLoggedIn, setChatgptLoggedIn] = useState(false);
   const [chatgptLoading, setChatgptLoading] = useState(false);
+  const [claudeCodeLoggedIn, setClaudeCodeLoggedIn] = useState(false);
+  const [claudeCodeLoading, setClaudeCodeLoading] = useState(false);
 
   // Filter presets the same way the UI does so hidden presets don't block creation
   const visiblePresets = useMemo(
@@ -266,6 +288,17 @@ const AISection = ({
       commands.chatgptOauthStatus().then((res) => {
         if (res.status === "ok") {
           setChatgptLoggedIn(res.data.logged_in);
+        }
+      });
+    }
+  }, [settingsPreset?.provider]);
+
+  // Check Claude Code OAuth status when provider is selected
+  useEffect(() => {
+    if (settingsPreset?.provider === "claude-code") {
+      commands.claudeOauthStatus().then((res) => {
+        if (res.status === "ok") {
+          setClaudeCodeLoggedIn(res.data.logged_in);
         }
       });
     }
@@ -452,6 +485,10 @@ const AISection = ({
         newUrl = "https://api.openai.com/v1";
         newModel = "gpt-5.4";
         break;
+      case "claude-code":
+        newUrl = "";
+        newModel = "claude-sonnet-4-5-20250514";
+        break;
       case "anthropic":
         newUrl = "https://api.anthropic.com";
         newModel = "claude-sonnet-4-5-20250514";
@@ -474,6 +511,7 @@ const AISection = ({
 
   const runDiagnostics = useCallback(async () => {
     if (settingsPreset?.provider === "pi") return;
+    if (settingsPreset?.provider === "claude-code") return;
 
     // Abort any previous run
     diagnosticsAbortRef.current?.abort();
@@ -751,6 +789,7 @@ const AISection = ({
 
   const isApiKeyRequired =
     settingsPreset?.provider !== "openai-chatgpt" &&
+    settingsPreset?.provider !== "claude-code" &&
     settingsPreset?.url !== "https://api.oryn.app/v1" &&
     settingsPreset?.url !== "http://localhost:11434/v1" &&
     settingsPreset?.url !== "embedded";
@@ -862,6 +901,16 @@ const AISection = ({
               { id: "claude-haiku-4-5-20251001", name: "Claude Haiku 4.5", provider: "anthropic" },
             ]);
           }
+          break;
+        }
+
+        case "claude-code": {
+          // Hardcoded model list — Claude Pro/Max subscription models
+          setModels([
+            { id: "claude-opus-4-6-20250828", name: "Claude Opus 4.6", provider: "claude-code" },
+            { id: "claude-sonnet-4-5-20250514", name: "Claude Sonnet 4.5", provider: "claude-code" },
+            { id: "claude-haiku-4-5-20251001", name: "Claude Haiku 4.5", provider: "claude-code" },
+          ]);
           break;
         }
 
@@ -988,6 +1037,7 @@ const AISection = ({
   // Auto-trigger diagnostics when provider + url + apiKey are set (debounced)
   useEffect(() => {
     if (settingsPreset?.provider === "pi") return;
+    if (settingsPreset?.provider === "claude-code") return;
     if (!settingsPreset?.provider) return;
 
     const needsApiKey =
@@ -1042,11 +1092,16 @@ const AISection = ({
 
           <AIProviderCard
             type="anthropic"
-            title="Anthropic"
-            description="Use your Anthropic API key for Claude models"
-            imageSrc="/images/anthropic.png"
-            selected={settingsPreset?.provider === "anthropic"}
-            onClick={() => handleAiProviderChange("anthropic")}
+            title="Claude.ai"
+            description="Use your Claude Pro/Max subscription or Anthropic API key"
+            imageSrc="/images/claude-ai.svg"
+            selected={settingsPreset?.provider === "anthropic" || settingsPreset?.provider === "claude-code"}
+            onClick={() => {
+              // Default to claude-code (subscription) when first selecting Anthropic
+              if (settingsPreset?.provider !== "anthropic" && settingsPreset?.provider !== "claude-code") {
+                handleAiProviderChange("claude-code");
+              }
+            }}
           />
 
           <AIProviderCard
@@ -1106,6 +1161,88 @@ const AISection = ({
           required={true}
           helperText="Enter the base URL for your custom AI provider"
         />
+      )}
+
+      {(settingsPreset?.provider === "claude-code" || settingsPreset?.provider === "anthropic") && (
+        <div className="w-full">
+          <div className="flex flex-col gap-3 mb-4 w-full">
+            <Label className="flex items-center gap-1 text-xs text-muted-foreground">choose how to connect</Label>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={() => handleAiProviderChange("claude-code")}
+                className={cn(
+                  "flex flex-col items-start gap-1.5 rounded-lg border-2 p-3 text-left transition-colors hover:bg-accent",
+                  settingsPreset?.provider === "claude-code"
+                    ? "border-primary bg-accent"
+                    : "border-border"
+                )}
+              >
+                <span className="font-medium text-sm">sign in with claude</span>
+                <span className="text-xs text-muted-foreground leading-relaxed">use your existing claude pro/team subscription. no API key needed.</span>
+                {settingsPreset?.provider === "claude-code" && (
+                  <span className="text-[10px] text-muted-foreground/60 mt-0.5">recommended</span>
+                )}
+              </button>
+              <button
+                type="button"
+                onClick={() => handleAiProviderChange("anthropic")}
+                className={cn(
+                  "flex flex-col items-start gap-1.5 rounded-lg border-2 p-3 text-left transition-colors hover:bg-accent",
+                  settingsPreset?.provider === "anthropic"
+                    ? "border-primary bg-accent"
+                    : "border-border"
+                )}
+              >
+                <span className="font-medium text-sm">API key</span>
+                <span className="text-xs text-muted-foreground leading-relaxed">pay per usage with an API key from console.anthropic.com</span>
+                {settingsPreset?.provider === "anthropic" && (
+                  <span className="text-[10px] text-muted-foreground/60 mt-0.5">for developers</span>
+                )}
+              </button>
+            </div>
+
+            {settingsPreset?.provider === "claude-code" && (
+              <div className="flex items-center gap-3 mt-1">
+                <Button
+                  type="button"
+                  variant={claudeCodeLoggedIn ? "outline" : "default"}
+                  className="transition-none"
+                  disabled={claudeCodeLoading}
+                  onClick={async () => {
+                    if (claudeCodeLoggedIn) {
+                      setClaudeCodeLoading(true);
+                      await commands.claudeOauthLogout();
+                      setClaudeCodeLoggedIn(false);
+                      setClaudeCodeLoading(false);
+                    } else {
+                      setClaudeCodeLoading(true);
+                      try {
+                        const res = await commands.claudeOauthLogin();
+                        if (res.status === "ok" && res.data) {
+                          setClaudeCodeLoggedIn(true);
+                        }
+                      } catch (e) {
+                        console.error("claude oauth failed:", e);
+                      }
+                      setClaudeCodeLoading(false);
+                    }
+                  }}
+                >
+                  {claudeCodeLoading ? (
+                    <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  ) : claudeCodeLoggedIn ? (
+                    <CheckCircle2 className="h-4 w-4 mr-2" />
+                  ) : null}
+                  {claudeCodeLoggedIn ? "sign out" : "sign in with claude.ai"}
+                </Button>
+                {claudeCodeLoggedIn && (
+                  <span className="text-sm text-muted-foreground">connected — your subscription is active</span>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
       )}
 
       {(settingsPreset?.provider === "anthropic" || settingsPreset?.provider === "custom" || (isApiKeyRequired &&
@@ -1554,11 +1691,116 @@ const AISection = ({
 const providerImageSrc: Record<string, string> = {
   openai: "/images/openai.png",
   "openai-chatgpt": "/images/openai.png",
-  anthropic: "/images/anthropic.png",
+  anthropic: "/images/claude-ai.svg",
   "native-ollama": "/images/ollama.png",
   custom: "/images/custom.png",
   pi: "/images/oryn.png",
 };
+
+// Sortable preset card for drag-and-drop reordering
+function SortablePresetCard({
+  preset,
+  isDefault,
+  hasValidation,
+  onEdit,
+  onDuplicate,
+  onSetDefault,
+  onDelete,
+  isLoading,
+}: {
+  preset: AIPreset;
+  isDefault: boolean;
+  hasValidation: boolean;
+  onEdit: () => void;
+  onDuplicate: () => void;
+  onSetDefault: () => void;
+  onDelete: () => void;
+  isLoading: boolean;
+}) {
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: preset.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  return (
+    <Card
+      ref={setNodeRef}
+      style={style}
+      className={cn(
+        "p-3 relative group transition-all hover:shadow-md border-border bg-card cursor-pointer",
+        isDefault && "ring-2 ring-primary/20",
+        isDragging && "shadow-lg"
+      )}
+      onClick={onEdit}
+    >
+      <div className="space-y-2">
+        <div className="flex justify-between items-center">
+          <div className="flex items-center gap-2 flex-1 min-w-0">
+            <button
+              className="cursor-grab active:cursor-grabbing touch-none text-muted-foreground hover:text-foreground shrink-0"
+              {...attributes}
+              {...listeners}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <GripVertical className="w-4 h-4" />
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={providerImageSrc[preset.provider]}
+              alt={`${preset.provider} logo`}
+              className="w-6 h-6 opacity-80 rounded shrink-0"
+            />
+            <h3 className="text-sm font-semibold text-foreground truncate" title={preset.id}>
+              {formatPresetName(preset.id)}
+            </h3>
+            {isDefault && (
+              <Badge variant="default" className="text-[10px] px-1.5 py-0">
+                default
+              </Badge>
+            )}
+            {!hasValidation && (
+              <AlertCircle className="h-3.5 w-3.5 text-destructive shrink-0" />
+            )}
+          </div>
+          {hasValidation ? (
+            <CheckCircle2 className="h-4 w-4 text-foreground/50 shrink-0" />
+          ) : (
+            <AlertCircle className="h-4 w-4 text-destructive shrink-0" />
+          )}
+        </div>
+        <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <span className="font-mono bg-muted px-1.5 py-0.5 rounded truncate max-w-[180px]" title={preset.model || 'Not set'}>
+            {preset.model || 'Not set'}
+          </span>
+        </div>
+        <div className="flex items-center gap-0.5 pt-1.5 border-t border-border">
+          <Button variant="ghost" size="sm" className="text-[11px] h-6 px-2" onClick={(e) => { e.stopPropagation(); onDuplicate(); }} disabled={isLoading}>
+            <Copy className="w-3 h-3 mr-1" />duplicate
+          </Button>
+          <Button variant="ghost" size="sm" className="text-[11px] h-6 px-2" onClick={(e) => { e.stopPropagation(); onSetDefault(); }} disabled={isLoading || isDefault}>
+            <Star className="w-3 h-3 mr-1" />{isDefault ? "default" : "set default"}
+          </Button>
+          {!isDefault && (
+            <Button variant="ghost" size="sm" className="text-[11px] h-6 px-2 text-destructive hover:text-destructive ml-auto" onClick={(e) => { e.stopPropagation(); onDelete(); }} disabled={isLoading}>
+              <Trash2 className="w-3 h-3" />
+            </Button>
+          )}
+        </div>
+      </div>
+    </Card>
+  );
+}
 
 export const AIPresets = () => {
   const { settings, updateSettings } = useSettings();
@@ -1572,6 +1814,28 @@ export const AIPresets = () => {
   const [isDuplicating, setIsDuplicating] = useState(false);
   const isEnterprise = useIsEnterpriseBuild();
   const [piAvailable, setPiAvailable] = useState(false);
+
+  // Drag-and-drop sensors with activation distance to avoid conflicts with clicks
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+      if (!over || active.id === over.id) return;
+
+      const presets = settings.aiPresets;
+      const oldIndex = presets.findIndex((p) => p.id === active.id);
+      const newIndex = presets.findIndex((p) => p.id === over.id);
+      if (oldIndex === -1 || newIndex === -1) return;
+
+      const reordered = arrayMove(presets, oldIndex, newIndex);
+      updateSettings({ aiPresets: reordered });
+    },
+    [settings.aiPresets, updateSettings]
+  );
 
   // Check Pi availability (installed at app startup by Rust background thread)
   useEffect(() => {
@@ -1784,125 +2048,32 @@ export const AIPresets = () => {
         </Button>
       </div>
 
-      <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-6">
-        {settings.aiPresets.filter((preset) => !isEnterprise || preset.provider !== "pi").map((preset) => {
-          const isDefault = preset.defaultPreset;
-          const hasValidation = preset.provider && preset.model && preset.url;
-          
-          return (
-            <Card
-              key={preset.id}
-              className={cn(
-                "p-6 relative group transition-all hover:shadow-lg border-border bg-card cursor-pointer",
-                isDefault && "ring-2 ring-primary/20"
-              )}
-              onClick={() => {
-                setSelectedPreset(preset);
-                setIsDuplicating(false);
-                setCreatePresentDialog(true);
-              }}
-            >
-              <div className="space-y-4">
-                <div className="flex justify-between items-start">
-                  <div className="space-y-2 flex-1">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-lg font-semibold text-foreground truncate" title={preset.id}>
-                        {formatPresetName(preset.id)}
-                      </h3>
-                      {isDefault && (
-                        <Badge variant="default" className="text-xs">
-                          default
-                        </Badge>
-                      )}
-                      {!hasValidation && (
-                        <AlertCircle className="h-4 w-4 text-destructive" />
-                      )}
-                    </div>
-                    
-                    <div className="space-y-1 text-sm text-muted-foreground">
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">Provider:</span>
-                        <span className="capitalize">{preset.provider.replace('-', ' ')}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-medium">Model:</span>
-                        <span className="font-mono text-xs bg-muted px-2 py-1 rounded">
-                          {preset.model || 'Not set'}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="flex items-start gap-2">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={providerImageSrc[preset.provider]}
-                      alt={`${preset.provider} logo`}
-                      className="w-10 h-10 opacity-80 group-hover:opacity-100 transition-opacity rounded"
-                    />
-                    {hasValidation ? (
-                      <CheckCircle2 className="h-5 w-5 text-foreground/70" />
-                    ) : (
-                      <TooltipProvider>
-                        <Tooltip>
-                          <TooltipTrigger>
-                            <AlertCircle className="h-5 w-5 text-destructive" />
-                          </TooltipTrigger>
-                          <TooltipContent>
-                            <p>Configuration incomplete</p>
-                          </TooltipContent>
-                        </Tooltip>
-                      </TooltipProvider>
-                    )}
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap gap-1 items-center pt-2 border-t border-border">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        duplicatePreset(preset.id);
-                      }}
-                      disabled={isLoading}
-                      className="text-xs"
-                    >
-                      Duplicate
-                    </Button>
-
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setPresetToSetDefault(preset.id);
-                      }}
-                      disabled={isLoading || isDefault}
-                      className="text-xs"
-                    >
-                      {isDefault ? "Current default" : "Set as default"}
-                    </Button>
-
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setPresetToDelete(preset.id);
-                    }}
-                    disabled={isLoading || isDefault}
-                    className="text-xs text-destructive hover:text-destructive ml-auto"
-                  >
-                    <Trash2 className="w-3 h-3 mr-1" />
-                    Remove
-                  </Button>
-                </div>
-              </div>
-            </Card>
-          );
-        })}
-      </div>
+      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+        <SortableContext
+          items={settings.aiPresets.filter((preset) => !isEnterprise || preset.provider !== "pi").map((p) => p.id)}
+          strategy={rectSortingStrategy}
+        >
+          <div className="w-full grid grid-cols-1 md:grid-cols-2 gap-3">
+            {settings.aiPresets.filter((preset) => !isEnterprise || preset.provider !== "pi").map((preset) => (
+              <SortablePresetCard
+                key={preset.id}
+                preset={preset}
+                isDefault={preset.defaultPreset}
+                hasValidation={!!(preset.provider && preset.model && preset.url)}
+                onEdit={() => {
+                  setSelectedPreset(preset);
+                  setIsDuplicating(false);
+                  setCreatePresentDialog(true);
+                }}
+                onDuplicate={() => duplicatePreset(preset.id)}
+                onSetDefault={() => setPresetToSetDefault(preset.id)}
+                onDelete={() => setPresetToDelete(preset.id)}
+                isLoading={isLoading}
+              />
+            ))}
+          </div>
+        </SortableContext>
+      </DndContext>
 
       <AlertDialog
         open={!!presetToDelete}

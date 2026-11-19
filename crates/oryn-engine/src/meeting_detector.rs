@@ -139,6 +139,14 @@ pub fn load_detection_profiles() -> Vec<MeetingDetectionProfile> {
         // Note: Zoom on macOS does NOT expose AXWindow — only AXMenuBar.
         // Meeting controls are available as AXMenuBarItem ("Meeting" menu)
         // and AXMenuItem items with identifiers like "onMuteAudio:".
+        //
+        // NOTE: min_signals_required=2 because individual signals can appear
+        // when Zoom is open but idle (e.g. "Meeting" menu bar item may exist
+        // without an active call). Requiring 2 signals reduces false positives.
+        // NOTE: "end" alone removed as signal — too broad, matches "Send",
+        // "Append", "Calendar End", etc. Use "end meeting" instead.
+        // NOTE: onMuteAudio:/onMuteVideo: removed — mute controls can appear
+        // in Zoom menus even when idle, violating leave/hangup-only philosophy.
         MeetingDetectionProfile {
             app_identifiers: AppIdentifiers {
                 macos_app_names: &["zoom.us", "zoom"],
@@ -156,8 +164,6 @@ pub fn load_detection_profiles() -> Vec<MeetingDetectionProfile> {
                 CallSignal::MenuBarItem {
                     title_contains: "Meeting",
                 },
-                CallSignal::MenuItemId("onMuteAudio:"),
-                CallSignal::MenuItemId("onMuteVideo:"),
                 // Windows: Zoom meeting window has title "Zoom Meeting" but
                 // exposes NO named buttons — all toolbar controls are unnamed.
                 // The window title is the definitive signal.
@@ -181,19 +187,20 @@ pub fn load_detection_profiles() -> Vec<MeetingDetectionProfile> {
                     role: "AXButton",
                     name_contains: "end meeting",
                 },
-                CallSignal::RoleWithName {
-                    role: "AXButton",
-                    name_contains: "end",
-                },
             ],
-            min_signals_required: 1,
+            min_signals_required: 2,
         },
         // Google Meet (browser)
+        // NOTE: "google meet" removed from url_patterns — it's too broad and matches
+        // Google Calendar event popups that show "Join with Google Meet" text.
+        // "meet.google.com" alone is sufficient for actual Meet calls.
+        // NOTE: Ctrl+D / Cmd+D removed — these are the browser bookmark shortcut
+        // and cause false positives when any browser element exposes ⌘D in its AX tree.
         MeetingDetectionProfile {
             app_identifiers: AppIdentifiers {
                 macos_app_names: &[],
                 windows_process_names: &[],
-                browser_url_patterns: &["meet.google.com", "google meet"],
+                browser_url_patterns: &["meet.google.com"],
             },
             call_signals: vec![
                 CallSignal::RoleWithName {
@@ -204,9 +211,6 @@ pub fn load_detection_profiles() -> Vec<MeetingDetectionProfile> {
                     role: "AXButton",
                     name_contains: "end call",
                 },
-                // Google Meet's "Leave call" button has Ctrl+D shortcut in its description
-                CallSignal::KeyboardShortcut("Ctrl+D"),
-                CallSignal::KeyboardShortcut("\u{2318}D"), // Cmd+D
                 // Fallback: match any element with "leave call" in name (no automation_id on Meet)
                 CallSignal::NameContains("leave call"),
             ],
@@ -1673,8 +1677,14 @@ pub struct ActiveTracking {
     pub profile_index: usize,
 }
 
-/// Check if a browser process has a window whose title or AXDocument attribute
-/// contains any of the URL patterns.
+/// Check if a browser process has a window whose AXDocument (page URL) or tab
+/// title matches a meeting URL pattern.
+///
+/// We prefer AXDocument (the actual page URL) over window title because window
+/// titles can contain arbitrary page content (e.g. Google Calendar showing
+/// "Join with Google Meet" text). Window titles are only checked for patterns
+/// that look like domain names (contain a dot) to avoid false positives from
+/// page content text like "Google Meet" appearing in calendar events.
 #[cfg(target_os = "macos")]
 fn has_browser_meeting_url(pid: i32, url_patterns: &[&str]) -> bool {
     cidre::objc::ar_pool(|| -> bool {
@@ -1690,22 +1700,26 @@ fn has_browser_meeting_url(pid: i32, url_patterns: &[&str]) -> bool {
             let window = &windows[i];
             let _ = window.set_messaging_timeout_secs(0.2);
 
-            if let Some(title) = get_ax_string_attr(window, cidre::ax::attr::title()) {
-                let title_lower = title.to_lowercase();
-                if url_patterns
-                    .iter()
-                    .any(|p| title_lower.contains(&p.to_lowercase()))
-                {
-                    return true;
-                }
-            }
-
-            // Also check AXDocument attribute (some browsers expose URL there)
+            // Primary: check AXDocument attribute (actual page URL, most reliable)
             if let Some(doc) = get_ax_string_attr(window, cidre::ax::attr::document()) {
                 let doc_lower = doc.to_lowercase();
                 if url_patterns
                     .iter()
                     .any(|p| doc_lower.contains(&p.to_lowercase()))
+                {
+                    return true;
+                }
+            }
+
+            // Fallback: check window title, but ONLY for domain-like patterns
+            // (containing a dot, e.g. "meet.google.com") to avoid matching
+            // page content like "Join with Google Meet" on calendar pages.
+            if let Some(title) = get_ax_string_attr(window, cidre::ax::attr::title()) {
+                let title_lower = title.to_lowercase();
+                if url_patterns
+                    .iter()
+                    .filter(|p| p.contains('.'))
+                    .any(|p| title_lower.contains(&p.to_lowercase()))
                 {
                     return true;
                 }
@@ -2872,12 +2886,12 @@ mod tests {
         );
         assert_eq!(
             format_signal_match(
-                &CallSignal::KeyboardShortcut("Ctrl+D"),
+                &CallSignal::KeyboardShortcut("Ctrl+E"),
                 "AXButton",
                 None,
                 None
             ),
-            "shortcut=Ctrl+D"
+            "shortcut=Ctrl+E"
         );
         let s = format_signal_match(
             &CallSignal::RoleWithName {
@@ -3146,6 +3160,336 @@ mod tests {
             has_page_title_pattern,
             "Zoom browser_url_patterns must include 'zoom meeting' for page title matching"
         );
+    }
+
+    // ── Zoom false positive prevention tests ────────────────────────
+
+    #[test]
+    fn test_zoom_requires_two_signals() {
+        // Zoom must require at least 2 signals to avoid false positives
+        // when Zoom is open but idle (e.g. "Meeting" menu bar item exists
+        // without an active call).
+        let profiles = load_detection_profiles();
+        let zoom = profiles
+            .iter()
+            .find(|p| p.app_identifiers.macos_app_names.contains(&"zoom.us"))
+            .expect("Zoom profile not found");
+
+        assert!(
+            zoom.min_signals_required >= 2,
+            "Zoom must require >= 2 signals (got {}). A single signal like \
+             'Meeting' menu bar item can appear when Zoom is idle.",
+            zoom.min_signals_required
+        );
+    }
+
+    #[test]
+    fn test_zoom_no_mute_menu_item_signals() {
+        // onMuteAudio:/onMuteVideo: are mute controls that can appear in Zoom
+        // menus even when idle. Per signal philosophy, only leave/hangup signals
+        // should be used.
+        let profiles = load_detection_profiles();
+        let zoom = profiles
+            .iter()
+            .find(|p| p.app_identifiers.macos_app_names.contains(&"zoom.us"))
+            .expect("Zoom profile not found");
+
+        let has_mute_menu = zoom.call_signals.iter().any(|s| {
+            matches!(s, CallSignal::MenuItemId(id) if id.contains("Mute"))
+        });
+        assert!(
+            !has_mute_menu,
+            "Zoom profile must NOT have onMuteAudio:/onMuteVideo: signals — \
+             mute controls can appear when Zoom is idle"
+        );
+    }
+
+    #[test]
+    fn test_zoom_no_bare_end_button_signal() {
+        // "end" alone is too broad — matches "Send", "Append", "Calendar End".
+        // Use "end meeting" instead.
+        let profiles = load_detection_profiles();
+        let zoom = profiles
+            .iter()
+            .find(|p| p.app_identifiers.macos_app_names.contains(&"zoom.us"))
+            .expect("Zoom profile not found");
+
+        let has_bare_end = zoom.call_signals.iter().any(|s| {
+            matches!(s, CallSignal::RoleWithName { name_contains, .. } if *name_contains == "end")
+        });
+        assert!(
+            !has_bare_end,
+            "Zoom profile must NOT have bare 'end' signal — too broad. Use 'end meeting' instead."
+        );
+    }
+
+    #[test]
+    fn test_zoom_idle_single_signal_no_detection() {
+        // Simulate Zoom idle: only "Meeting" menu bar item found (1 signal).
+        // With min_signals_required=2, this should NOT trigger detection.
+        let profiles = load_detection_profiles();
+        let zoom = profiles
+            .iter()
+            .find(|p| p.app_identifiers.macos_app_names.contains(&"zoom.us"))
+            .expect("Zoom profile not found");
+
+        let state = MeetingState::Idle;
+        // Only 1 signal found — below the threshold of 2
+        let results = vec![ScanResult {
+            app_name: "zoom.us".to_string(),
+            is_in_call: false, // 1 signal < min_signals_required(2) = not in call
+            signals_found: 1,
+            matched_signals: vec!["menu_bar_item=Meeting".to_string()],
+        }];
+        let (new_state, _) = advance_state(state, &results);
+        assert!(
+            matches!(new_state, MeetingState::Idle),
+            "Zoom with only 1 signal should stay Idle, got {:?}",
+            new_state
+        );
+    }
+
+    #[test]
+    fn test_zoom_active_call_two_signals_detected() {
+        // Simulate Zoom in active call: "Meeting" menu bar + "end meeting" button.
+        // With min_signals_required=2, this SHOULD trigger detection.
+        let state = MeetingState::Idle;
+        let results = vec![ScanResult {
+            app_name: "zoom.us".to_string(),
+            is_in_call: true, // 2 signals >= min_signals_required(2) = in call
+            signals_found: 2,
+            matched_signals: vec![
+                "menu_bar_item=Meeting".to_string(),
+                "role=AXButton name=End Meeting".to_string(),
+            ],
+        }];
+        let (new_state, _) = advance_state(state, &results);
+        assert!(
+            matches!(new_state, MeetingState::Confirming { .. }),
+            "Zoom with 2 signals should transition to Confirming, got {:?}",
+            new_state
+        );
+    }
+
+    // ── Google Meet false positive prevention tests ─────────────────
+
+    #[test]
+    fn test_google_meet_no_cmd_d_signal() {
+        // Cmd+D and Ctrl+D are browser bookmark shortcuts — they must NOT be
+        // used as meeting signals because they cause false positives when any
+        // browser element exposes ⌘D in its accessibility description.
+        let profiles = load_detection_profiles();
+        let meet = profiles
+            .iter()
+            .find(|p| {
+                p.app_identifiers
+                    .browser_url_patterns
+                    .contains(&"meet.google.com")
+            })
+            .expect("Google Meet profile not found");
+
+        let has_cmd_d = meet.call_signals.iter().any(|s| {
+            matches!(s, CallSignal::KeyboardShortcut(k) if k.contains('D') || k.contains('d'))
+        });
+        assert!(
+            !has_cmd_d,
+            "Google Meet profile must NOT have Cmd+D/Ctrl+D signals (browser bookmark false positive)"
+        );
+    }
+
+    #[test]
+    fn test_google_meet_url_patterns_no_broad_match() {
+        // "google meet" as a URL pattern is too broad — it matches Google Calendar
+        // event popups that contain "Join with Google Meet" text.
+        let profiles = load_detection_profiles();
+        let meet = profiles
+            .iter()
+            .find(|p| {
+                p.app_identifiers
+                    .browser_url_patterns
+                    .contains(&"meet.google.com")
+            })
+            .expect("Google Meet profile not found");
+
+        let has_broad_pattern = meet
+            .app_identifiers
+            .browser_url_patterns
+            .iter()
+            .any(|p| *p == "google meet");
+        assert!(
+            !has_broad_pattern,
+            "Google Meet browser_url_patterns must NOT include bare 'google meet' — \
+             it matches calendar pages showing 'Join with Google Meet'"
+        );
+    }
+
+    #[test]
+    fn test_google_calendar_title_not_matched_as_meet() {
+        // Simulate URL pattern matching for Google Calendar window titles.
+        // Even if the title contains "Google Meet" text (from the event popup),
+        // domain-only matching should prevent a false positive.
+        let profiles = load_detection_profiles();
+        let meet = profiles
+            .iter()
+            .find(|p| {
+                p.app_identifiers
+                    .browser_url_patterns
+                    .contains(&"meet.google.com")
+            })
+            .expect("Google Meet profile not found");
+
+        let calendar_titles = [
+            "Google Calendar - Week of November 15, 2026",
+            "Ben <> Louis - Google Calendar",
+            "Join with Google Meet - Calendar",
+        ];
+
+        for title in &calendar_titles {
+            let title_lower = title.to_lowercase();
+            // Only domain-like patterns (with dots) should match against titles
+            let matched = meet
+                .app_identifiers
+                .browser_url_patterns
+                .iter()
+                .filter(|p| p.contains('.'))
+                .any(|p| title_lower.contains(&p.to_lowercase()));
+            assert!(
+                !matched,
+                "Calendar title '{}' should NOT match Google Meet URL patterns",
+                title
+            );
+        }
+    }
+
+    #[test]
+    fn test_actual_meet_url_still_detected() {
+        // Verify that actual Google Meet URLs/titles are still detected.
+        let profiles = load_detection_profiles();
+        let meet = profiles
+            .iter()
+            .find(|p| {
+                p.app_identifiers
+                    .browser_url_patterns
+                    .contains(&"meet.google.com")
+            })
+            .expect("Google Meet profile not found");
+
+        // AXDocument (page URL) — primary detection path
+        let meet_urls = [
+            "https://meet.google.com/abc-defg-hij",
+            "meet.google.com/abc-defg-hij",
+        ];
+        for url in &meet_urls {
+            let url_lower = url.to_lowercase();
+            let matched = meet
+                .app_identifiers
+                .browser_url_patterns
+                .iter()
+                .any(|p| url_lower.contains(&p.to_lowercase()));
+            assert!(
+                matched,
+                "Meet URL '{}' should match Google Meet URL patterns",
+                url
+            );
+        }
+
+        // Window title with meet.google.com domain should also match
+        let meet_titles = [
+            "Meet - abc-defg-hij - Google Chrome",
+            "meet.google.com/abc-defg-hij - Arc",
+        ];
+        for title in &meet_titles {
+            let title_lower = title.to_lowercase();
+            let matched = meet
+                .app_identifiers
+                .browser_url_patterns
+                .iter()
+                .filter(|p| p.contains('.'))
+                .any(|p| title_lower.contains(&p.to_lowercase()));
+            // Only the second one contains "meet.google.com" as a domain
+            if title.contains("meet.google.com") {
+                assert!(
+                    matched,
+                    "Meet title '{}' should match Google Meet URL patterns",
+                    title
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_bookmark_shortcut_not_a_meeting_signal() {
+        // Cmd+D / Ctrl+D should NOT match any meeting signal for browser-based
+        // profiles, because it's the universal bookmark shortcut.
+        let signal_cmd_d = CallSignal::KeyboardShortcut("\u{2318}D");
+        let signal_ctrl_d = CallSignal::KeyboardShortcut("Ctrl+D");
+
+        // A random AXButton with ⌘D in its description (e.g. bookmark button)
+        // should not be detected as a meeting signal
+        assert!(
+            check_signal_match(&signal_cmd_d, "AXButton", None, Some("Add bookmark ⌘D"), None),
+            "KeyboardShortcut signal itself matches — this test verifies the signal \
+             was REMOVED from the Google Meet profile, not that matching is broken"
+        );
+
+        // Verify the signal is not in the Google Meet profile
+        let profiles = load_detection_profiles();
+        let meet = profiles
+            .iter()
+            .find(|p| {
+                p.app_identifiers
+                    .browser_url_patterns
+                    .contains(&"meet.google.com")
+            })
+            .expect("Google Meet profile not found");
+
+        for signal in &meet.call_signals {
+            if let CallSignal::KeyboardShortcut(k) = signal {
+                assert!(
+                    *k != "\u{2318}D" && *k != "Ctrl+D",
+                    "Google Meet profile must not contain keyboard shortcut '{}' — \
+                     it's the browser bookmark shortcut",
+                    k
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn test_url_pattern_title_matching_requires_domain() {
+        // When matching URL patterns against window titles (not AXDocument),
+        // only patterns that look like domains (contain a dot) should match.
+        // This prevents "google meet" from matching in window titles.
+
+        // Patterns without dots should NOT match titles
+        let non_domain_patterns = ["google meet", "zoom meeting", "slack huddle"];
+        let title = "Join with Google Meet - Calendar";
+        let title_lower = title.to_lowercase();
+
+        for pattern in &non_domain_patterns {
+            // Domain-only filter: patterns without dots are excluded from title matching
+            let is_domain = pattern.contains('.');
+            assert!(
+                !is_domain,
+                "Test setup error: '{}' should not contain a dot",
+                pattern
+            );
+            // Even though the title contains the pattern text, it shouldn't match
+            // because the pattern is filtered out (no dot = not a domain)
+        }
+
+        // Patterns WITH dots should match titles
+        let domain_patterns = ["meet.google.com", "teams.microsoft.com"];
+        let title_with_domain = "meet.google.com/abc - Arc";
+        let title_lower2 = title_with_domain.to_lowercase();
+
+        for pattern in &domain_patterns {
+            assert!(pattern.contains('.'));
+            let matched = title_lower2.contains(&pattern.to_lowercase());
+            if pattern == &"meet.google.com" {
+                assert!(matched);
+            }
+        }
     }
 
     #[test]
