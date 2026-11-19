@@ -689,7 +689,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 - **Priority:** P0.
 - **Appears in:** H-055–H-141 (01:20–02:47); L-035–L-160 (00:32–02:38).
 - **Canvas & layout:** Global font metrics affect all `[0,0,1280,720]`; preserve 4/8/12/16/24/32/48/64 spacing rhythm.
-- **Visual spec:** Self-host WOFF2 IBM Plex Mono 400/500/600, Space Grotesk 400/500/700, Crimson Text 400/600/700; retain OFL notices. Product title 28/34, section 20/28, card 16/22, body 14/20, human prose 16/24, data 12/18, micro 11/16. Use tabular numbers for money and counters.
+- **Visual spec:** Self-host WOFF2 IBM Plex Mono 400/500/600/700, Space Grotesk 400/500/700, Crimson Text 400/600/700 (ten faces; 700 is a real face per decision 7); retain OFL notices. Product title 28/34, section 20/28, card 16/22, body 14/20, human prose 16/24, data 12/18, micro 11/16. Use tabular numbers for money and counters.
 - **Exact content:** `font-display: swap` interactively; preload each actual face, then await `document.fonts.ready` and check faces before capture. Native fallback remains legible.
 - **States & variants to build:** Loading, loaded, unavailable; unavailable font blocks capture with explicit diagnostic rather than shifting text mid-shot.
 - **Interactions & hotspots:** None.
@@ -697,7 +697,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 - **Data bound:** None.
 - **Depends on:** CMP-01.
 - **Build notes & pitfalls:** Avoid synthesized weights; capture must use exactly the bundled font bytes. Long labels wrap, or truncate with an accessible full value.
-- **Done when:** All nine faces load; no UI font is below 11px; decimal columns align; no text shifts during frame seeking.
+- **Done when:** All ten faces load; no UI font is below 11px; decimal columns align; no text shifts during frame seeking.
 - **Effort:** S.
 
 ## Accessible primitives

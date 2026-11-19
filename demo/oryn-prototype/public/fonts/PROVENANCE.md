@@ -55,7 +55,7 @@ Known gap: U+2318 `⌘` (command-palette keycap `⌘K`, inventory CMP-11/CMP-12)
 
 ## Rules for consumers
 
-- `@font-face` per file, explicit `font-weight`, `font-style: normal`, `font-display: block` for captured and rendered output, URLs relative to the project (`assets/fonts/...`).
+- `@font-face` per file, explicit `font-weight`, `font-style: normal`, `font-display: swap` for interactive use (inventory CMP-02, design doc 3.2); capture waits until every face is verified loaded, so a swap never appears in a captured frame. URLs relative to the project (`assets/fonts/...`).
 - Await `document.fonts.ready` and verify the faces are loaded before any capture.
 - Keep `licenses/` next to the font files wherever they are copied.
 - Bob receives the same files: copy this folder verbatim into the prototype's font directory (BOB-00). Do not re-download or substitute other builds.
