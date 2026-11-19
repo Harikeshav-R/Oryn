@@ -205,6 +205,8 @@ pub async fn start_embedded_server(
                     .clone()
                     .unwrap_or_else(|| DEFAULT_OPENAI_COMPATIBLE_MODEL.to_string()),
                 client: None, // Will be created in TranscriptionEngine::new() via get_or_create_client()
+                headers: config.openai_compatible_headers.clone(),
+                raw_audio: config.openai_compatible_raw_audio,
             })
         } else {
             None
@@ -287,9 +289,12 @@ pub async fn start_embedded_server(
     let initial_power_pref = config
         .power_mode
         .as_deref()
-        .and_then(|s| serde_json::from_value::<oryn_engine::power::PowerMode>(
-            serde_json::Value::String(s.to_string()),
-        ).ok())
+        .and_then(|s| {
+            serde_json::from_value::<oryn_engine::power::PowerMode>(
+                serde_json::Value::String(s.to_string()),
+            )
+            .ok()
+        })
         .unwrap_or_default();
     let power_manager = start_power_manager_with_pref(initial_power_pref);
 

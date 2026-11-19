@@ -161,7 +161,9 @@ pub(crate) unsafe fn attach_magnify_gesture_to_view(view: tauri_nspanel::cocoa::
         let handler_class = match Class::get("OrynMagnifyHandler") {
             Some(cls) => cls,
             None => {
-                tracing::warn!("OrynMagnifyHandler class not registered yet — skipping gesture attach");
+                tracing::warn!(
+                    "OrynMagnifyHandler class not registered yet — skipping gesture attach"
+                );
                 return;
             }
         };

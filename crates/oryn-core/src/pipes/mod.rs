@@ -522,7 +522,7 @@ fn resolve_preset(pipes_dir: &Path, preset_id: &str) -> Option<ResolvedPreset> {
                 "aiPresets": [{
                     "id": "default",
                     "model": "claude-haiku-4-5",
-                    "provider": "pi",
+                    "provider": "oryn-cloud",
                     "defaultPreset": true,
                     "maxContextChars": 200000
                 }]
@@ -558,7 +558,7 @@ fn resolve_preset(pipes_dir: &Path, preset_id: &str) -> Option<ResolvedPreset> {
         .get("provider")
         .and_then(|v| v.as_str())
         .and_then(|p| match p {
-            "pi" => Some("oryn"),
+            "oryn-cloud" | "pi" => Some("oryn"),
             "native-ollama" => Some("ollama"),
             "openai" => Some("openai"),
             "openai-chatgpt" => Some("openai-chatgpt"),
@@ -3868,11 +3868,7 @@ mod tests {
             installed_version: None,
             source_hash: None,
         };
-        let sys = render_pipe_system_prompt(
-            "body text",
-            3030,
-            Some("You are a helpful assistant"),
-        );
+        let sys = render_pipe_system_prompt("body text", 3030, Some("You are a helpful assistant"));
         assert!(sys.starts_with("You are a helpful assistant\n\n"));
         assert!(sys.contains("body text"));
         assert!(sys.contains("http://localhost:3030"));

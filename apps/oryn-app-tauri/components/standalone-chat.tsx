@@ -219,6 +219,8 @@ interface Message {
   images?: string[]; // base64 data URLs of attached images
   timestamp: number;
   contentBlocks?: ContentBlock[];
+  model?: string;
+  provider?: string;
 }
 
 // Tool icons by name
@@ -1483,7 +1485,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
   // All providers now route through Pi — isPi is always true when we have a preset
   const isPi = true;
   const hasValidModel = activePreset?.model && activePreset.model.trim() !== "";
-  const needsLogin = (activePreset?.provider === "oryn-cloud" || activePreset?.provider === "pi") && !settings.user?.token;
+  const needsLogin = activePreset?.provider === "oryn-cloud" && !settings.user?.token;
   // Pi auto-starts on first message, so don't block chat when Pi is not running
   const canChat = hasPresets && hasValidModel && !needsLogin && !piStarting;
 
@@ -2579,7 +2581,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
 
       setMessages((prev) => [
         ...prev,
-        { id: assistantMessageId, role: "assistant", content: "Processing...", timestamp: Date.now() },
+        { id: assistantMessageId, role: "assistant", content: "Processing...", timestamp: Date.now(), model: activePreset?.model, provider: activePreset?.provider },
       ]);
 
       // If Pi's session is out of sync (restart, conversation load), inject history

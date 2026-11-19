@@ -287,6 +287,45 @@ async fn main() -> anyhow::Result<()> {
             oryn_engine::cli::login::handle_whoami_command().await?;
             return Ok(());
         }
+        Command::Doctor => {
+            eprintln!("oryn doctor");
+            eprintln!("=================");
+            eprintln!();
+
+            // permissions
+            eprintln!("permissions:");
+            let perms_ok = oryn_core::permissions::preflight_check(true, true);
+            eprintln!();
+
+            // ffmpeg
+            eprintln!("dependencies:");
+            let ffmpeg_ok = find_ffmpeg_path().is_some();
+            if ffmpeg_ok {
+                eprintln!("  ffmpeg: ok");
+            } else {
+                eprintln!("  ffmpeg: missing");
+                eprintln!("    install with: brew install ffmpeg");
+            }
+            eprintln!();
+
+            // port
+            let port_ok = is_local_ipv4_port_free(3030);
+            eprintln!("services:");
+            if port_ok {
+                eprintln!("  port 3030: available");
+            } else {
+                eprintln!("  port 3030: in use (oryn may already be running)");
+            }
+            eprintln!();
+
+            if perms_ok && ffmpeg_ok {
+                eprintln!("all checks passed — ready to record");
+            } else {
+                eprintln!("some checks failed — fix the issues above before running oryn");
+                std::process::exit(1);
+            }
+            return Ok(());
+        }
         Command::Record(args) => args,
     };
 
@@ -428,6 +467,17 @@ async fn main() -> anyhow::Result<()> {
         let ffmpeg_path = find_ffmpeg_path();
         if ffmpeg_path.is_none() {
             eprintln!("ffmpeg not found and installation failed. please install ffmpeg manually.");
+            std::process::exit(1);
+        }
+    }
+
+    // Pre-flight permission check (macOS: screen recording, microphone, accessibility)
+    {
+        eprintln!("checking permissions...");
+        if !oryn_core::permissions::preflight_check(
+            !config.disable_vision,
+            !config.disable_audio,
+        ) {
             std::process::exit(1);
         }
     }
