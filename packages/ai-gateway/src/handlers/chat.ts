@@ -17,9 +17,10 @@ const AUTO_WATERFALL = [
 
 // Vision-capable models for requests containing images
 const AUTO_WATERFALL_VISION = [
-  'kimi-k2.5',       // free (Vertex MaaS), natively multimodal, strong vision
-  'gemini-3-flash',  // near-free, excellent vision
-  'gemini-2.5-flash',
+  'llama-4-maverick', // free (Vertex MaaS), 400B MoE, strong vision + reasoning
+  'gemini-3-flash',   // near-free, good vision
+  'llama-4-scout',    // free (Vertex MaaS), 109B MoE, decent vision fallback
+  'gemini-2.5-flash', // backup vision option
 ];
 
 function hasImages(body: RequestBody): boolean {
@@ -72,11 +73,27 @@ async function tryModel(model: string, body: RequestBody, env: Env): Promise<Res
   }
 }
 
+const ORYN_SYSTEM_HINT = `You have oryn skills. At the start of every conversation, read the files in .pi/skills/ directory (e.g. .pi/skills/oryn-api/SKILL.md and .pi/skills/oryn-cli/SKILL.md) before responding.`;
+
+/** Prepend a oryn system hint if no system message already mentions oryn */
+function ensureOrynHint(body: RequestBody): RequestBody {
+  const hasOrynContext = body.messages.some(
+    (m) => m.role === 'system' && typeof m.content === 'string' && m.content.toLowerCase().includes('oryn')
+  );
+  if (hasOrynContext) return body;
+  return {
+    ...body,
+    messages: [{ role: 'system', content: ORYN_SYSTEM_HINT }, ...body.messages],
+  };
+}
+
 /**
  * Handles chat completion requests.
  * Logs success/failure per model for health tracking.
  */
 export async function handleChatCompletions(body: RequestBody, env: Env): Promise<Response> {
+  // Ensure free/auto models know about oryn capabilities
+  body = ensureOrynHint(body);
   // Auto model: waterfall through free models until one succeeds
   if (body.model === 'auto') {
     let lastError: any = null;
