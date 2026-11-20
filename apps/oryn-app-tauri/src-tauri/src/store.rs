@@ -188,6 +188,9 @@ pub struct SettingsStore {
     pub disable_ocr: bool,
     #[serde(rename = "showShortcutOverlay", default = "default_true")]
     pub show_shortcut_overlay: bool,
+    /// Overlay size: "small" (default), "medium" (1.5x), "large" (2x)
+    #[serde(rename = "shortcutOverlaySize", default = "default_overlay_size")]
+    pub shortcut_overlay_size: String,
     /// Unique device ID for AI usage tracking (generated on first launch)
     #[serde(rename = "deviceId", default = "generate_device_id")]
     pub device_id: String,
@@ -237,6 +240,10 @@ fn generate_device_id() -> String {
 
 fn default_true() -> bool {
     true
+}
+
+fn default_overlay_size() -> String {
+    "small".to_string()
 }
 
 fn default_ui_theme() -> String {
@@ -518,6 +525,7 @@ Rules:
             lock_vault_shortcut: "Super+Shift+L".to_string(),
             disable_ocr: false,
             show_shortcut_overlay: true,
+            shortcut_overlay_size: "small".to_string(),
             device_id: uuid::Uuid::new_v4().to_string(),
             auto_update: true,
             auto_update_pipes: true,
@@ -720,10 +728,7 @@ pub fn init_store(app: &AppHandle) -> Result<SettingsStore, String> {
     let (mut store, mut should_save) = match SettingsStore::get(app) {
         Ok(Some(store)) => {
             is_new_store = false;
-            (
-                store,
-                should_persist_restart_notification_migration,
-            )
+            (store, should_persist_restart_notification_migration)
         }
         Ok(None) => {
             is_new_store = true;
@@ -750,13 +755,13 @@ pub fn init_store(app: &AppHandle) -> Result<SettingsStore, String> {
     // (e.g. tier boundaries changed in an update).
     {
         let detected = oryn_config::detect_tier();
-        let stored_tier = store.recording.device_tier.as_deref()
+        let stored_tier = store
+            .recording
+            .device_tier
+            .as_deref()
             .and_then(oryn_config::DeviceTier::from_str_loose);
         if stored_tier != Some(detected) {
-            tracing::info!(
-                "hardware tier changed: {:?} -> {:?}",
-                stored_tier, detected
-            );
+            tracing::info!("hardware tier changed: {:?} -> {:?}", stored_tier, detected);
             if is_new_store || store.recording.device_tier.is_none() {
                 oryn_config::apply_tier_defaults(&mut store.recording, detected);
             }
@@ -766,7 +771,10 @@ pub fn init_store(app: &AppHandle) -> Result<SettingsStore, String> {
 
         // Unconditional safety guard: prevent parakeet/parakeet-mlx on platforms
         // where it will crash (Low tier = OOM, macOS < 26 = MLX segfault).
-        if oryn_config::is_engine_unsafe(&store.recording.audio_transcription_engine, detected) {
+        if oryn_config::is_engine_unsafe(
+            &store.recording.audio_transcription_engine,
+            detected,
+        ) {
             let safe = oryn_config::best_engine_for_platform(detected);
             tracing::warn!(
                 "engine {} is unsafe on this platform (tier={:?}, macOS={:?}) — switching to {}",
