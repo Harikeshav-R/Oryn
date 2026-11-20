@@ -1,15 +1,15 @@
 /**
  * Query parameters selecting a render state. Unsupported values fall back to the
  * default rather than producing an undefined combination.
- *   ?theme=light|dark   ?mode=app|film   ?frame=<integer>   ?running=1
- *   ?view=foundation|controls|overlays|composites
+ *   ?theme=light|dark   ?mode=app|film   ?frame=<integer>   ?running=1   ?reduced=1
+ *   ?view=foundation|controls|overlays|composites|film-runtime
  *   ?open=role  (controls view: start with the role menu open)
  *   ?open=<overlay>  (overlays view: start with a surface open, see OVERLAY_STATES)
  */
 
 export type Theme = 'light' | 'dark'
 export type Mode = 'app' | 'film'
-export type View = 'foundation' | 'controls' | 'overlays' | 'composites'
+export type View = 'foundation' | 'controls' | 'overlays' | 'composites' | 'film-runtime'
 
 export const OVERLAY_STATES = [
   'approval',
@@ -25,13 +25,14 @@ export const OVERLAY_STATES = [
 ] as const
 export type OverlayState = (typeof OVERLAY_STATES)[number]
 
-const VIEWS: readonly View[] = ['controls', 'overlays', 'composites']
+const VIEWS: readonly View[] = ['controls', 'overlays', 'composites', 'film-runtime']
 
 export interface Params {
   theme: Theme
   mode: Mode
   frame: number
   running: boolean
+  reducedMotion: boolean
   view: View
   roleOpen: boolean
   overlay: OverlayState | null
@@ -47,6 +48,7 @@ export function parseParams(search: string): Params {
     mode: query.get('mode') === 'film' ? 'film' : 'app',
     frame: Number.isInteger(frame) && frame >= 0 ? frame : 0,
     running: query.get('running') === '1',
+    reducedMotion: query.get('reduced') === '1',
     view,
     roleOpen: open === 'role',
     overlay: OVERLAY_STATES.find((value) => value === open) ?? null,

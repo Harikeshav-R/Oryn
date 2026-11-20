@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { FontGate } from '@/fonts/FontGate'
 import { Controls } from './Controls'
 import { Composites } from './Composites'
+import { FilmRuntime } from './FilmRuntime'
 import { Foundation } from './Foundation'
 import { Overlays } from './Overlays'
 import { parseParams } from './params'
@@ -28,6 +29,14 @@ export function App() {
             onThemeChange={setTheme}
             initialFrame={initial.frame}
             initialOverlay={initial.overlay}
+          />
+        ) : initial.view === 'film-runtime' ? (
+          <FilmRuntime
+            theme={theme}
+            onThemeChange={setTheme}
+            initialFrame={initial.frame}
+            reducedMotion={initial.reducedMotion}
+            chrome={initial.mode !== 'film'}
           />
         ) : initial.view === 'composites' ? (
           <Composites theme={theme} onThemeChange={setTheme} initialFrame={initial.frame} />

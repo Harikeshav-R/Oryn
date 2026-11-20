@@ -11,7 +11,7 @@ bun run lint        # eslint; also bans timers, rAF, Math.random and Date.now
 bun run build       # typecheck, then a relative-base static build in dist/
 ```
 
-Render state is selected by query string: `?theme=light|dark`, `?mode=app|film`, `?frame=<int>`, `?running=1`, `?view=foundation|controls|overlays|composites`, `?open=role` (controls view: role menu starts open).
+Render state is selected by query string: `?theme=light|dark`, `?mode=app|film`, `?frame=<int>`, `?running=1`, `?reduced=1`, `?view=foundation|controls|overlays|composites|film-runtime`, `?open=role` (controls view: role menu starts open).
 `mode=film` is the 1280x720 authored canvas; `mode=app` is fluid. Unsupported values fall back to the default.
 
 ## Anchors for timelines and capture
@@ -99,3 +99,12 @@ Canonical local records live in `src/data/`. Money uses integer cents; unknown a
 Job approval and readback are separate, and incident rollout cases are not part of JOB-0117.
 Scenario verdicts belong to their evaluated version. Notification and audit visibility require explicit lifecycle evidence.
 These records describe fixture identities and a deterministic demonstration, not customers or live operation.
+
+## Film runtime (RT-03, FRT-01 to FRT-03)
+
+`src/film/` turns `film/<cut>/<clip-id>.timeline.json` into a frame view. `resolveFrame(timeline, frame, { reducedMotion })` sorts events by `(frame, seq)`, replays the reducer from the immutable initial state (`startAt` replays the canonical prerequisites of a phase), and derives camera, pointer, named anchors, outlines, typed text and the execution orbit from the frame alone. Nothing carries over between frames, so any seek order gives the same result.
+`validateTimeline` is the authoring gate: sorted unique `(frame, seq)`, pointer travel 350-900 ms (11-27 frames), tip inside its named target through landing and hover, a click either matches a reducer action at its landing frame or is `inert`, scripted rejections must be rejected, typing 28-34 chars/s, and no pointer or typing on `liveFootage`.
+`buildSidecar(timeline)` returns the `demo/video/clips/<cut>/<clip-id>.json` document: one pointer entry and one entry per anchor for every frame in 1280x720 authored CSS pixels after the camera; a hidden pointer or anchor is explicit with null coordinates.
+Camera is `[x, y, zoom]`: the world point at the viewport centre and the scale; identity is `[640, 360, 1]`.
+`useFilmClock()`, `FilmClockProvider`, `sampleMotion(start, frames, easing)(clock)` and `useSampledMotion` give components film time; `FilmOverlays` and `FilmTypedText` draw the pointer, click ring, outlines and caret in neutral ink, never the execution cyan.
+Specimen: `/?view=film-runtime` (frame scrubber, reduced-motion toggle) plays `film/sample/runtime-check.timeline.json`.

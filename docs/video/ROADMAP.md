@@ -640,10 +640,12 @@ ACCEPTANCE: Test every inventory Done when and invalid transition; run SO-B5–S
 ### BOB-03c · Film runtime (H-014–H-132; L-010–L-160)
 **Why / depends on:** BOB-03b.
 **Checklist**
-- [ ] Pre-flight: RT-03, FRT-01–FRT-03 and reducer.
+- [x] Pre-flight: RT-03, FRT-01–FRT-03 and reducer.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: arbitrary reverse and forward seeks agree.
-- [ ] Accept: deterministic cursor, typing and anchor interfaces exist.
+- [x] Verify: arbitrary reverse and forward seeks agree.
+- [x] Accept: deterministic cursor, typing and anchor interfaces exist.
+
+Built in `demo/oryn-prototype/src/film/` by a coding-agent session, not IBM Bob; the owner chose to build this step without Bob, so the Bob run and the Bob review (SO-B5, SO-B7) stay unmet and must not be claimed. `bun run test` covers resolveFrame/seek/order, cursor, typing, outlines, sidecar, reduced motion and the orbit; mutation checks on a temporary copy (no sort, moved overshoot peak, press scale, inset outline, no blink, idle cyan, unbounded jitter) each failed a test, and one surviving mutation (orbit under reduced motion) got its own test. Browser check at 1280x720 (page DPR 2, screenshots downscaled to 1280x720 by the harness) of `/?view=film-runtime&mode=film&frame=N` in light, dark and reduced motion. Camera is `[x, y, zoom]` (world point at the viewport centre). Sidecar schema is `buildSidecar` in `src/film/sidecar.ts`; BOB-03d writes the files. Timelines in `film/<cut>/` are authored by BOB-03d; `film/sample/runtime-check.timeline.json` is a runtime fixture only.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
