@@ -311,7 +311,7 @@ function parseRect(value: unknown, path: string): AnchorSpec['rect'] {
 
 function parseEvent(value: unknown, path: string): FilmEvent {
   if (!isRecord(value)) return fail(path, 'an event object')
-  const base = { frame: num(value.frame, `${path}.frame`), seq: num(value.seq, `${path}.seq`) }
+  const base = { frame: num(value.frame, `${path}.frame`), seq: num(value.seq, `${path}.seq`), ...(value.entry === undefined ? {} : { entry: str(value.entry, `${path}.entry`) }) }
   switch (value.type) {
     case 'action': {
       if (!isRecord(value.action) || typeof value.action.type !== 'string') return fail(`${path}.action`, 'an action with a string type')
@@ -388,6 +388,8 @@ export function parseTimeline(value: unknown): Timeline {
   }
   const startAt = value.startAt === undefined ? undefined : str(value.startAt, 'startAt')
   if (startAt !== undefined && !isStateId(startAt)) return fail('startAt', 'a state id')
+  if (value.assets !== undefined && !Array.isArray(value.assets)) return fail('assets', 'an array of paths')
+  const assets = value.assets === undefined ? undefined : (value.assets as unknown[]).map((item, i) => str(item, `assets[${i}]`))
   return {
     fps: 30,
     durationFrames: num(value.durationFrames, 'durationFrames'),
@@ -395,6 +397,9 @@ export function parseTimeline(value: unknown): Timeline {
     cut: str(value.cut, 'cut'),
     clipId: str(value.clipId, 'clipId'),
     ...(startAt === undefined ? {} : { startAt }),
+    ...(value.scene === undefined ? {} : { scene: str(value.scene, 'scene') }),
+    ...(value.filmStartFrame === undefined ? {} : { filmStartFrame: num(value.filmStartFrame, 'filmStartFrame') }),
+    ...(assets === undefined ? {} : { assets }),
     ...(value.liveFootage === undefined ? {} : value.liveFootage === true ? { liveFootage: true as const } : fail('liveFootage', 'true')),
     anchors,
     events: value.events.map((event, i) => parseEvent(event, `events[${i}]`)),

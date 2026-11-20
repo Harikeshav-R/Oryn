@@ -1,9 +1,8 @@
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useState } from 'react'
 import sampleJson from '../../film/sample/runtime-check.timeline.json'
-import { OrbitNode } from '@/components/domain/orbit'
-import { FilmClockProvider, FilmOverlays, FilmTypedText, parseTimeline, resolveFrame, validateTimeline } from '@/film'
-import type { Rect, ResolvedFrame, TypedView } from '@/film'
+import { FilmClockProvider, FilmOverlays, parseTimeline, resolveFrame, validateTimeline } from '@/film'
 import { frameToSeconds } from '@/lib/frame'
+import { RuntimeCheckSurface } from './FilmSurfaces'
 import type { Theme } from './params'
 import { buttonClass } from './specimen'
 
@@ -14,44 +13,6 @@ import { buttonClass } from './specimen'
  */
 const TIMELINE = parseTimeline(sampleJson)
 const PROBLEMS = validateTimeline(TIMELINE)
-
-const place = (rect: Rect | null | undefined): CSSProperties =>
-  rect ? { position: 'absolute', left: rect.x, top: rect.y, width: rect.width, height: rect.height } : { display: 'none' }
-
-const field: CSSProperties = { display: 'flex', alignItems: 'center', padding: '0 12px', border: '1px solid var(--border)', borderRadius: 4, background: 'var(--surface)', whiteSpace: 'nowrap', overflow: 'hidden' }
-
-function TypedField({ typed, fallback }: { typed: TypedView | undefined; fallback: ReactNode }) {
-  return typed ? <FilmTypedText typed={typed} /> : <>{fallback}</>
-}
-
-function Surface({ resolved }: { resolved: ResolvedFrame }) {
-  const { view, state } = resolved
-  const anchors = view.anchors
-  const text: CSSProperties = { fontSize: 14 * view.camera.zoom, lineHeight: 1.4, fontFamily: 'var(--font-mono)' }
-  const pressed = view.cursor.target === 'confirm-button' ? view.cursor.pressScale : 1
-  return (
-    <>
-      <div style={{ ...place(anchors['invoice-number']?.rect), ...text }}>INV-48219</div>
-      <div style={{ ...place(anchors['invoice-amount']?.rect), ...text }}>$18,420.00</div>
-      <div style={{ ...place(anchors['deadline-field']?.rect), ...field, ...text }}>
-        <TypedField typed={view.texts['deadline-field']} fallback={state.commitment.due} />
-      </div>
-      <button
-        type="button"
-        tabIndex={-1}
-        style={{ ...place(anchors['confirm-button']?.rect), ...text, border: '1px solid var(--foreground)', borderRadius: 4, background: 'var(--foreground)', color: 'var(--background)', transform: `scale(${pressed})` }}
-      >
-        Confirm
-      </button>
-      <div style={{ ...place(anchors['intent-field']?.rect), ...field, ...text }}>
-        <TypedField typed={view.texts['intent-field']} fallback={null} />
-      </div>
-      <div style={{ ...place(anchors['url-pill']?.rect), ...field, ...text, borderRadius: 20 }}>
-        <TypedField typed={view.texts['url-pill']} fallback={null} />
-      </div>
-    </>
-  )
-}
 
 export function FilmRuntime({ theme, onThemeChange, initialFrame, reducedMotion, chrome }: {
   theme: Theme
@@ -94,10 +55,7 @@ export function FilmRuntime({ theme, onThemeChange, initialFrame, reducedMotion,
       )}
       <FilmClockProvider frame={frame} reducedMotion={reduced}>
         <div data-film-canvas="" style={{ position: 'relative', width: 1280, height: 720, overflow: 'hidden', background: 'var(--background)', color: 'var(--foreground)' }}>
-          <Surface resolved={resolved} />
-          <div style={{ position: 'absolute', right: 24, top: 24 }} data-orbit-frame={resolved.view.orbit.frame}>
-            <OrbitNode frame={resolved.view.orbit.frame} running={resolved.view.orbit.running} size={24} decorative />
-          </div>
+          <RuntimeCheckSurface resolved={resolved} />
           <FilmOverlays view={resolved.view} />
         </div>
       </FilmClockProvider>

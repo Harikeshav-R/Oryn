@@ -32,8 +32,12 @@ export interface AnchorSpec {
 }
 
 interface EventBase {
+  /** Clip-local frame, an integer from 0 to `durationFrames - 1`. */
   readonly frame: number
+  /** Stable order among events on the same frame. */
   readonly seq: number
+  /** Storyboard or inventory entry the event realises (an `H-nnn` or `L-nnn` line). Required for capture. */
+  readonly entry?: string
 }
 
 export interface ActionEvent extends EventBase {
@@ -100,6 +104,12 @@ export interface Timeline {
   readonly seed: number
   readonly cut: string
   readonly clipId: string
+  /** Storyboard scene the clip realises (for example `H4a`). Required for capture. */
+  readonly scene?: string
+  /** Absolute film frame of clip-local frame 0 at 30 fps. Required for capture; the clip itself always starts at local frame 0. */
+  readonly filmStartFrame?: number
+  /** Image files under `public/` (relative paths) that must exist and decode before frame 0. */
+  readonly assets?: readonly string[]
   /** The clip begins at the state reached by replaying the canonical prerequisites of this phase. */
   readonly startAt?: StateId
   /** Real third-party footage (for example the Bob review): no overlay cursor and no synthetic typing. */

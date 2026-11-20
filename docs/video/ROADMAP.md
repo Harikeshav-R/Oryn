@@ -667,10 +667,12 @@ ACCEPTANCE: Check every inventory Done when, reverse and independent seeks, even
 ### BOB-03d · Capture script and sidecars (all product clips, 00:10–02:44)
 **Why / depends on:** BOB-03c.
 **Checklist**
-- [ ] Pre-flight: runtime and sidecar schema in ROADMAP.md section 0.3.
+- [x] Pre-flight: runtime and sidecar schema in ROADMAP.md section 0.3.
 - [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: silent 2560x1440, 30 fps MP4 and complete sidecar.
-- [ ] Accept: exact frame count and command work for a sample timeline.
+- [x] Verify: silent 2560x1440, 30 fps MP4 and complete sidecar.
+- [x] Accept: exact frame count and command work for a sample timeline.
+
+Built in `demo/oryn-prototype/scripts/` and `src/app/FilmCapture.tsx` by a coding-agent session, not IBM Bob; the owner chose to build this step without Bob, so the Bob run and the Bob review (SO-B5, SO-B7) stay unmet and must not be claimed. The concrete sidecar schema and the extra timeline fields (`scene`, `filmStartFrame`, per-event `entry`, optional `assets`) are documented in `demo/oryn-prototype/README.md` under "Capture (BOB-03d)". Verified on the fixture-backed `sample/runtime-check` timeline only (480 frames, `startAt: ST03`); no product clip timeline exists yet, so CAP-01–CAP-18 are untouched. Anchor rectangles are checked against each DOM `getBoundingClientRect` at every frame (BOB-03c owner decision 1). The `url-pill` seed choice for BOB-03c owner decision 2 belongs to the timeline that films it and is not made here.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).

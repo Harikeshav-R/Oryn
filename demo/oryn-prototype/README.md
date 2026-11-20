@@ -108,3 +108,29 @@ These records describe fixture identities and a deterministic demonstration, not
 Camera is `[x, y, zoom]`: the world point at the viewport centre and the scale; identity is `[640, 360, 1]`.
 `useFilmClock()`, `FilmClockProvider`, `sampleMotion(start, frames, easing)(clock)` and `useSampledMotion` give components film time; `FilmOverlays` and `FilmTypedText` draw the pointer, click ring, outlines and caret in neutral ink, never the execution cyan.
 Specimen: `/?view=film-runtime` (frame scrubber, reduced-motion toggle) plays `film/sample/runtime-check.timeline.json`.
+
+## Capture (BOB-03d)
+
+```text
+bun run scripts/capture.ts --cut <hackathon|launch> --clip <clip-id>
+bun run scripts/capture.ts --help
+```
+
+Reads `film/<cut>/<clip-id>.timeline.json`, builds the app, serves it on loopback and drives headless Chrome at 1280x720 CSS, DPR 2, locale `en-US`, timezone `America/New_York`, through `?view=film-capture&mode=film`. Frames 0 to `durationFrames - 1` each come from `resolveFrame(timeline, frame)` (fixture baseline plus every prior ordered event), so a reverse or out-of-order seek equals a linear capture. PNG frames pipe to ffmpeg and produce `demo/video/clips/<cut>/<clip-id>.mp4` (silent, 2560x1440, 30 fps, exactly `durationFrames` frames) and the same-name `.json` sidecar. Needs Chrome (`ORYN_CHROME`), ffmpeg (`ORYN_FFMPEG`) and ffprobe (`ORYN_FFPROBE`) on the machine. Output is written as `.partial` files and replaces accepted files only after every check passes; a failure prints `capture failed [code]: ...` and exits 1, usage errors exit 2.
+
+Timeline fields the capture requires in addition to `validateTimeline`: `scene`, `filmStartFrame` (absolute film frame of local frame 0; local frames always start at 0) and an `entry` (`H-nnn` for hackathon, `L-nnn` for launch; `RT-nn`/`FRT-nn` for the `sample` cut) on every event. `durationFrames` must equal the roadmap length for the clip (`scripts/clips.ts`; the launch run is 525 frames and heal 615). Optional `assets` lists images under `public/` that must exist and decode before frame 0. A clip captures only if its screen is registered in `src/app/film-surfaces.ts`; each anchored element carries `data-film-anchor="<name>"`.
+
+Sidecar (`coordinateSpace: "authored-css-1280x720"`, one sample per frame, final index `frameCount - 1`, `durationSeconds = frameCount / 30`):
+
+```json
+{
+  "cut": "launch", "clipId": "lk-l9-run", "fps": 30, "width": 2560, "height": 1440,
+  "coordinateSpace": "authored-css-1280x720", "frameCount": 525, "durationSeconds": 17.5,
+  "cursor": [{"frame": 0, "x": null, "y": null, "visible": false, "phase": "hidden"}],
+  "anchors": {"<anchor-name>": [{"frame": 0, "rect": {"x": 0, "y": 0, "width": 1, "height": 1}, "visible": true}]}
+}
+```
+
+`cursor.x/y` are null while hidden; `phase` is `hidden|travel|press|hover|rest`; an anchor's `rect` is null with `visible: false` when hidden. Rectangles are after the camera. During the run each anchor's DOM `getBoundingClientRect` is compared with the sidecar at every frame (limit 1 CSS px) and the pointer tip within 0.1 px; after the pass the start, first-click, middle and final frames are re-seeked in reverse and must match their linear DOM digest and PNG hash. The encode is probed with ffprobe (no audio, `r_frame_rate=30/1`, 2560x1440, `nb_read_frames` equal to both the timeline and the sidecar).
+
+`--cut sample --clip runtime-check` captures the fixture-backed runtime check (the `startAt: ST03` commitment with six anchors); it exists to prove the interface and is not a product frame. Its output stays out of git (`demo/video/clips/.gitignore`).
