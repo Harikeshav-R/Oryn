@@ -1483,28 +1483,6 @@ export function PipesSection() {
         </Card>
       ) : (
         <div className="border border-border rounded-md divide-y divide-border">
-          {/* Global daily limit / credits exhausted banner — shown once at top */}
-          {(() => {
-            const errors = filteredPipes
-              .filter((p) => p.last_success === false && p.last_error)
-              .map((p) => parsePipeError(p.last_error!));
-            const limitError = errors.find(
-              (e) => e.type === "credits_exhausted" || e.type === "daily_limit"
-            );
-            if (!limitError) return null;
-            return (
-              <div className="flex items-center gap-2 text-xs px-4 py-2">
-                <span className="text-muted-foreground">
-                  {limitError.type === "credits_exhausted"
-                    ? "daily ai usage limit reached — try a lighter model or wait until tomorrow"
-                    : limitError.message}
-                  {limitError.resets_at && (
-                    <> · resets {new Date(limitError.resets_at).toLocaleTimeString()}</>
-                  )}
-                </span>
-              </div>
-            );
-          })()}
           {filteredPipes.map((pipe) => {
             const recentExecs = pipeExecutions[pipe.config.name] || [];
             const isRunning = pipe.is_running || runningPipe === pipe.config.name;
@@ -2009,6 +1987,54 @@ export function PipesSection() {
                               </div>
                             );
                           })()}
+                        </div>
+
+                        {/* Timeout */}
+                        <div>
+                          <Label className="text-xs mb-2 block cursor-help" title="max execution time before the pipe is killed — increase for slow LLMs or complex pipes">timeout</Label>
+                          <Select
+                            value={String(pipe.config.timeout || 600)}
+                            onValueChange={(value) => {
+                              const pipeName = pipe.config.name;
+                              const timeout = Number(value);
+                              setPipes((prev) =>
+                                prev.map((p) =>
+                                  p.config.name === pipeName
+                                    ? { ...p, config: { ...p.config, timeout } }
+                                    : p
+                                )
+                              );
+                              const savePromise = fetch(`${apiBase}/pipes/${pipeName}/config`, {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify({ timeout }),
+                              }).then(() => {
+                                delete pendingConfigSaves.current[pipeName];
+                                fetchPipes();
+                              }).catch(() => {
+                                delete pendingConfigSaves.current[pipeName];
+                              });
+                              pendingConfigSaves.current[pipeName] = savePromise;
+                            }}
+                          >
+                            <SelectTrigger className="mt-1 h-8 text-xs">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {[
+                                { value: "120", label: "2 minutes" },
+                                { value: "300", label: "5 minutes" },
+                                { value: "600", label: "10 minutes" },
+                                { value: "900", label: "15 minutes" },
+                                { value: "1800", label: "30 minutes" },
+                                { value: "3600", label: "1 hour" },
+                              ].map((opt) => (
+                                <SelectItem key={opt.value} value={opt.value}>
+                                  {opt.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                         </div>
 
                         {/* Connections */}
