@@ -309,3 +309,94 @@ jobs:
         name: linux-oryn-data
         include-hidden-files: true
         path: ./apps/oryn-app-tauri/.e2e
+
+  macos-e2e-test:
+    name: macOS E2E Tests
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: 1.3.10
+
+    - name: Set up Rust
+      uses: actions-rust-lang/setup-rust-toolchain@v1
+      with:
+        toolchain: stable
+        override: true
+        rustflags: ""
+        target: aarch64-apple-darwin
+
+    - name: Setup sccache
+      uses: mozilla-actions/sccache-action@v0.0.9
+
+    - name: Configure sccache
+      shell: bash
+      run: |
+        echo "SCCACHE_GHA_ENABLED=true" >> $GITHUB_ENV
+        echo "RUSTC_WRAPPER=sccache" >> $GITHUB_ENV
+
+    - name: Rust cache
+      uses: Swatinem/rust-cache@v2
+      with:
+        workspaces: apps/oryn-app-tauri/src-tauri
+        shared-key: oryn-tauri-e2e
+
+    - name: Cache macOS build artifacts
+      uses: actions/cache@v4
+      with:
+        path: |
+          apps/oryn-app-tauri/src-tauri/ffmpeg-aarch64-apple-darwin
+          apps/oryn-app-tauri/src-tauri/ffprobe-aarch64-apple-darwin
+          apps/oryn-app-tauri/src-tauri/bun-aarch64-apple-darwin
+          apps/oryn-app-tauri/src-tauri/bun-x86_64-apple-darwin
+        key: macOS-e2e-artifacts-v2-${{ hashFiles('apps/oryn-app-tauri/scripts/pre_build.js') }}
+        restore-keys: |
+          macOS-e2e-artifacts-v2-
+
+    - name: Install frontend dependencies
+      working-directory: apps/oryn-app-tauri
+      shell: bash
+      run: bun install --frozen-lockfile
+
+    - name: Cache Next.js build
+      uses: actions/cache@v4
+      with:
+        path: ./apps/oryn-app-tauri/.next
+        key: ${{ runner.os }}-next-v2-${{ hashFiles('apps/oryn-app-tauri/package.json', 'apps/oryn-app-tauri/bun.lock', 'apps/oryn-app-tauri/next.config.mjs', 'apps/oryn-app-tauri/postcss.config.mjs', 'apps/oryn-app-tauri/app/**', 'apps/oryn-app-tauri/components/**', 'apps/oryn-app-tauri/lib/**', 'apps/oryn-app-tauri/styles/**') }}
+        restore-keys: |
+          ${{ runner.os }}-next-v2-
+
+    - name: Build
+      uses: tauri-apps/tauri-action@v0.5.17
+      with:
+        args: "--no-sign --debug --no-bundle -- --features e2e"
+        projectPath: "./apps/oryn-app-tauri"
+        tauriScript: bunx tauri -v
+
+    - name: Run E2E Tests
+      shell: bash
+      working-directory: ./apps/oryn-app-tauri
+      env:
+        RECORD_VIDEO: "true"
+      run: |
+        bun run test:e2e
+
+    - name: Upload E2E Test Artifacts
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: macos-e2e-test-artifacts
+        path: |
+          ./apps/oryn-app-tauri/e2e/videos
+          ./apps/oryn-app-tauri/e2e/screenshots
+
+    - name: Upload Oryn data
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: macos-oryn-data
+        include-hidden-files: true
+        path: ./apps/oryn-app-tauri/.e2e
