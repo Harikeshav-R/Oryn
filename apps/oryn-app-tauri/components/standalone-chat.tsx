@@ -154,8 +154,8 @@ EXAMPLES OF GOOD SEARCHES:
 - User: "what apps did I use today" → call activity-summary with start_time: today_start, end_time: now → report active_minutes per app
 - User: "what was I reading about X" → search q:"X", start_time:"3h ago" → show text with deep links
 
-Rules for showing videos/audio:
-- Show videos by putting .mp4 file paths in inline code blocks: \`/path/to/video.mp4\`
+Rules for showing media:
+- Show videos/images using standard markdown: ![description](/path/to/file.mp4) or ![description](/path/to/image.jpg)
 - ONLY use the exact, unmodified file_path or audio_file_path from search results. NEVER construct or guess paths.
 - Before showing a video, verify the file exists by checking it with the shell (e.g. ls or Test-Path). If missing, tell the user and retry search with a different time range instead of showing a broken player.
 
@@ -177,7 +177,7 @@ When the user asks for diagrams, flowcharts, or visualizations, generate Mermaid
 DEEP LINKS & MEDIA:
 - Frame (PREFERRED): [10:30 AM — Chrome](oryn://frame/12345) — use frame_id from screen text search results. NEVER invent frame IDs.
 - Timeline (audio only): [meeting at 3pm](oryn://timeline?timestamp=2026-11-08T15:00:00Z) — use exact timestamp from audio search results.
-- Video: show .mp4 paths in inline code: \`/path/to/video.mp4\`
+- Video/Image: use markdown ![description](/path/to/file.mp4)
 NEVER fabricate frame IDs or timestamps — only use values from actual search results.
 
 Current time: ${now.toISOString()}
@@ -2822,28 +2822,46 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
   // Keep ref in sync so useEffect callbacks can call sendMessage
   sendMessageRef.current = sendMessage;
 
+  const formatMessageAsMarkdown = (m: Message) => {
+    const role = m.role === "user" ? "**User**" : "**Assistant**";
+    const ts = new Date(m.timestamp).toLocaleString();
+    let body = m.content || "";
+
+    if (m.contentBlocks && m.contentBlocks.length > 0) {
+      const sections: string[] = [];
+      for (const block of m.contentBlocks) {
+        if (block.type === "text" && block.text) {
+          sections.push(block.text);
+        } else if (block.type === "tool") {
+          const tc = block.toolCall;
+          const argsStr = tc.args ? JSON.stringify(tc.args, null, 2) : "";
+          let section = `\n**Tool: ${tc.toolName}**\n\`\`\`json\n${argsStr}\n\`\`\``;
+          if (tc.result !== undefined) {
+            section += `\n**Result:**\n\`\`\`\n${tc.result}\n\`\`\``;
+          }
+          sections.push(section);
+        } else if (block.type === "thinking" && block.text) {
+          sections.push(`<details><summary>Thinking${block.durationMs ? ` (${(block.durationMs / 1000).toFixed(1)}s)` : ""}</summary>\n\n${block.text}\n\n</details>`);
+        }
+      }
+      if (sections.length > 0) {
+        body = sections.join("\n\n");
+      }
+    }
+
+    return `### ${role} — ${ts}\n\n${body}`;
+  };
+
   const copyFullChatAsMarkdown = async () => {
     if (messages.length === 0) return;
-    const md = messages
-      .map((m) => {
-        const role = m.role === "user" ? "**User**" : "**Assistant**";
-        const ts = new Date(m.timestamp).toLocaleString();
-        return `### ${role} — ${ts}\n\n${m.content}`;
-      })
-      .join("\n\n---\n\n");
+    const md = messages.map(formatMessageAsMarkdown).join("\n\n---\n\n");
     await navigator.clipboard.writeText(md);
     toast({ title: "copied full chat as markdown" });
   };
 
   const exportChatAsMarkdownFile = async () => {
     if (messages.length === 0) return;
-    const md = messages
-      .map((m) => {
-        const role = m.role === "user" ? "**User**" : "**Assistant**";
-        const ts = new Date(m.timestamp).toLocaleString();
-        return `### ${role} — ${ts}\n\n${m.content}`;
-      })
-      .join("\n\n---\n\n");
+    const md = messages.map(formatMessageAsMarkdown).join("\n\n---\n\n");
     try {
       const filePath = await saveDialog({
         filters: [{ name: "Markdown", extensions: ["md"] }],

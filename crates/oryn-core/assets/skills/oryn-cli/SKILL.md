@@ -118,3 +118,11 @@ bunx oryn@latest connection list
 Connection IDs: `telegram`, `slack`, `discord`, `email`, `todoist`, `teams`, `google-calendar`, `apple-intelligence`, `openclaw`
 
 Credentials are stored locally at `~/.oryn/connections.json`.
+
+## Publishing pipes to the store
+
+```bash
+oryn pipe publish <pipe-name>
+```
+
+Reads `~/.oryn/pipes/<pipe-name>/pipe.md`, extracts title/description/icon/category from YAML frontmatter, and publishes to the oryn pipe store. Requires auth (ORYN_API_KEY env var or `~/.oryn/auth.json`).
