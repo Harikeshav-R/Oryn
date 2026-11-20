@@ -12,7 +12,6 @@ import type { Action, ActionType, GuardId, Rejection, State, StateId, Transition
 
 /** Entry effects: view-state that follows a phase, set only when that phase is entered. */
 const ENTRY_EFFECTS: Partial<Record<StateId, (state: State) => State>> = {
-  ST12: (state) => ({ ...state, theme: 'dark' }),
   ST15: (state) => ({ ...state, theme: 'light' }),
   ST19: (state) => ({ ...state, policy: { ...state.policy, revalidationMarked: true } }),
 }

@@ -389,9 +389,19 @@ describe('ST12 and ST13 containment and correction', () => {
     const completed = act(elena, { type: 'COMPLETE_CASE_MANUALLY', caseId: 'INV-48231' })
     expectRejected(completed, { type: 'COMPLETE_CASE_MANUALLY', caseId: 'INV-48231' }, 'manualCorrection')
     expectRejected(act(completed, { type: 'SELECT_ACTOR', personId: 'marcus' }), { type: 'TEACH' }, 'authority')
-    const taught = act(completed, { type: 'TEACH' })
+    // The correction is saved only from a complete draft: Yes, and the linked source rule.
+    expectRejected(completed, { type: 'TEACH' }, 'correctionDraft')
+    expectRejected(completed, { type: 'LINK_TEACH_RULE', linked: true }, 'correctionDraft')
+    const answered = act(completed, { type: 'SET_TEACH_ANSWER', answer: 'yes' })
+    expectRejected(answered, { type: 'TEACH' }, 'correctionDraft')
+    expect(act(answered, { type: 'LINK_TEACH_RULE', linked: true }, { type: 'SET_TEACH_ANSWER', answer: 'none' }).ui.incident).toMatchObject({ answer: 'none', ruleLinked: false })
+    const linked = act(answered, { type: 'LINK_TEACH_RULE', linked: true })
+    expect(linked.phase).toBe('ST12')
+    expect(linked.incident.correctionRecorded).toBe(false)
+    const taught = act(linked, { type: 'TEACH' })
     expect(taught.phase).toBe('ST13')
     expect(taught.incident.correctionRecorded).toBe(true)
+    expectRejected(taught, { type: 'SET_TEACH_ANSWER', answer: 'none' }, 'phase')
   })
 
   test('a correction is evidence: policy, thresholds, grants and the agent do not change', () => {
@@ -484,7 +494,8 @@ describe('ST15 expansion and closure', () => {
 
   test('expansion needs 3/3 independently verified outcomes', () => {
     const one = act(limited, { type: 'VERIFY_COHORT_OUTCOME', index: 0, result: 'verified' })
-    expect(expectRejected(one, { type: 'EXPAND_AND_CLOSE' }, 'cohort').reason).toContain('1/3')
+    expect(expectRejected(one, { type: 'EXPAND_RELEASE' }, 'cohort').reason).toContain('1/3')
+    expectRejected(one, { type: 'CLOSE_INCIDENT' }, 'expansion')
     expectRejected(limited, { type: 'VERIFY_COHORT_OUTCOME', index: 3, result: 'verified' }, 'target')
     expectRejected(one, { type: 'VERIFY_COHORT_OUTCOME', index: 0, result: 'verified' }, 'cohort')
     expect(one.audit).not.toContain('A13')
@@ -494,20 +505,33 @@ describe('ST15 expansion and closure', () => {
     for (const result of ['unknown', 'regression'] as const) {
       const stopped = act(limited, { type: 'VERIFY_COHORT_OUTCOME', index: 0, result }, { type: 'VERIFY_COHORT_OUTCOME', index: 1, result: 'verified' }, { type: 'VERIFY_COHORT_OUTCOME', index: 2, result: 'verified' })
       expect(stopped.release.stoppedBy).toBe(result)
-      expect(expectRejected(stopped, { type: 'EXPAND_AND_CLOSE' }, 'cohort').reason).toContain(result)
+      expect(expectRejected(stopped, { type: 'EXPAND_RELEASE' }, 'cohort').reason).toContain(result)
     }
   })
 
-  test('with 3/3 verified only the owner expands; closure records Repaired - Validated', () => {
+  test('with 3/3 verified only the owner expands, and expansion does not close the incident', () => {
     const verified = act(limited, ...[0, 1, 2].map((index): Action => ({ type: 'VERIFY_COHORT_OUTCOME', index, result: 'verified' })))
     expect(verified.audit).toContain('A13')
     for (const personId of ['daniel', 'tomas', 'priya'] as const) {
-      expectRejected(act(verified, { type: 'SELECT_ACTOR', personId }), { type: 'EXPAND_AND_CLOSE' }, 'authority')
+      expectRejected(act(verified, { type: 'SELECT_ACTOR', personId }), { type: 'EXPAND_RELEASE' }, 'authority')
     }
-    const closed = act(verified, { type: 'EXPAND_AND_CLOSE' })
+    expectRejected(verified, { type: 'CLOSE_INCIDENT' }, 'expansion')
+    const expanded = act(verified, { type: 'EXPAND_RELEASE' })
+    expect(expanded.phase).toBe('ST15')
+    expect(expanded.release.stage).toBe('expanded')
+    expect(expanded.incident.status).toBe('contained')
+    expect(expanded.audit).not.toContain('A14')
+    expectRejected(expanded, { type: 'EXPAND_RELEASE' }, 'expansion')
+    for (const personId of ['daniel', 'tomas', 'priya'] as const) {
+      expectRejected(act(expanded, { type: 'SELECT_ACTOR', personId }), { type: 'CLOSE_INCIDENT' }, 'authority')
+    }
+  })
+
+  test('closure follows expansion and records Repaired - Validated; the case history stays', () => {
+    const closed = act(limited, ...[0, 1, 2].map((index): Action => ({ type: 'VERIFY_COHORT_OUTCOME', index, result: 'verified' })), { type: 'EXPAND_RELEASE' }, { type: 'CLOSE_INCIDENT' })
     expect(closed.phase).toBe('ST16')
     expect(closed.release.stage).toBe('expanded')
-    expect(closed.incident).toMatchObject({ status: 'closed', disposition: 'Repaired - Validated' })
+    expect(closed.incident).toMatchObject({ status: 'closed', disposition: 'Repaired - Validated', containedCaseIds: INCIDENT.affectedCases.map((row) => row.id), manualCompletions: ['INV-48231'] })
     expect(closed.audit[closed.audit.length - 1]).toBe('A14')
   })
 })

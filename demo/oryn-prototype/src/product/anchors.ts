@@ -8,11 +8,15 @@ import { DESTINATION_IDS } from './destinations'
 import { CANDIDATE_ANCHORS } from './candidate-layout'
 import { DISCOVERY_ANCHORS } from './discovery-layout'
 import { FACTORY_ANCHORS } from './factory-layout'
+import { INCIDENT_ANCHORS } from './incident-layout'
 import { JOBS_ANCHORS, JOB_ANCHORS, JOB_SUMMARY_ANCHORS } from './job-layout'
 import { MEETING_REVIEW_ANCHORS } from './meeting-review-layout'
 import { PLAYBOOK_ANCHORS } from './playbook-layout'
 import { SCOPE_ANCHORS } from './scope-layout'
+import { RELEASE_ANCHORS } from './release-layout'
+import { REPAIR_ANCHORS } from './repair-layout'
 import { RESULT_ANCHORS, SIMULATOR_ANCHORS } from './simulator-layout'
+import { TEACH_ANCHORS } from './teach-layout'
 
 /** People the role selector lists: every internal viewpoint with one of the four roles. */
 export const ROLE_OPTION_IDS = ['priya', 'jamal', 'marcus', 'daniel', 'tomas'] as const
@@ -70,7 +74,7 @@ export const DESKTOP_ANCHORS = [
 ] as const
 
 /** SC02 enrollment and the desktop (SC01, SC04-SC09) stand outside the organizational shell. */
-export type Scene = 'enrollment' | 'desktop' | 'privacy' | 'home' | 'meeting-review' | 'discovery' | 'candidate' | 'playbook' | 'factory' | 'scope' | 'simulator' | 'results' | 'jobs' | 'job' | 'job-summary' | 'pending'
+export type Scene = 'enrollment' | 'desktop' | 'privacy' | 'home' | 'meeting-review' | 'discovery' | 'candidate' | 'playbook' | 'factory' | 'scope' | 'simulator' | 'results' | 'jobs' | 'job' | 'job-summary' | 'incident' | 'teach' | 'repair' | 'release' | 'pending'
 
 const DESKTOP_ROUTES: readonly ScreenId[] = ['SC01', 'SC04', 'SC05', 'SC06', 'SC07', 'SC08', 'SC09']
 
@@ -89,6 +93,10 @@ export function sceneOf(route: ScreenId): Scene {
   if (route === 'SC21') return 'jobs'
   if (route === 'SC22' || route === 'SC23' || route === 'SC24') return 'job'
   if (route === 'SC25') return 'job-summary'
+  if (route === 'SC26') return 'incident'
+  if (route === 'SC27') return 'teach'
+  if (route === 'SC28') return 'repair'
+  if (route === 'SC29') return 'release'
   if (route === 'SC12') return 'home'
   return 'pending'
 }
@@ -136,6 +144,14 @@ export function sceneAnchors(state: State): readonly string[] {
       return [...SHELL_ANCHORS, ...JOB_ANCHORS]
     case 'job-summary':
       return [...SHELL_ANCHORS, ...JOB_SUMMARY_ANCHORS]
+    case 'incident':
+      return [...SHELL_ANCHORS, ...INCIDENT_ANCHORS]
+    case 'teach':
+      return [...SHELL_ANCHORS, ...TEACH_ANCHORS]
+    case 'repair':
+      return [...SHELL_ANCHORS, ...REPAIR_ANCHORS]
+    case 'release':
+      return [...SHELL_ANCHORS, ...RELEASE_ANCHORS]
     case 'pending':
       return SHELL_ANCHORS
   }

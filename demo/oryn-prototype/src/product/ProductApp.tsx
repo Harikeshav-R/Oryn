@@ -7,6 +7,8 @@ import { PEOPLE } from '@/data/people'
 import { INVOICE_CASES } from '@/data/invoices'
 import { roleOf } from './destinations'
 import { ProductScreen } from './ProductScreen'
+import { useCohortClock } from './use-cohort-clock'
+import { useRegressionClock } from './use-regression-clock'
 
 /**
  * The clickable product (`/?view=product`). It owns exactly one thing: the reducer. Every screen
@@ -50,6 +52,9 @@ function startFrom(search: string): Start {
 export function ProductApp({ search, mode }: { search: string; mode: Mode }) {
   const [start] = useState(() => startFrom(search))
   const [state, dispatch] = useReducer(reduce, start.state)
+  // The clickable app's own clocks for the regression run (SC28) and the independent cohort readbacks (SC29). A film replays the same actions from its timeline.
+  const regressionFrame = useRegressionClock(state, dispatch)
+  useCohortClock(state, dispatch)
   const previousOverlay = useRef(state.ui.overlay)
   const [clock, setClock] = useState({ run: '', frame: 0 })
   const latestRun = state.evaluations.at(-1)
@@ -133,7 +138,7 @@ export function ProductApp({ search, mode }: { search: string; mode: Mode }) {
         </p>
       )}
       <div style={{ width: 1280, height: 720 }}>
-        <ProductScreen state={state} dispatch={dispatch} runFrame={clock.run === runId ? clock.frame : 0} />
+        <ProductScreen state={state} dispatch={dispatch} runFrame={latestRun?.suiteId === 'SIM-AP-RECON-34' ? regressionFrame : clock.run === runId ? clock.frame : 0} />
       </div>
     </ProductRoot>
   )

@@ -130,9 +130,10 @@ describe('RT-01 invariants over every step of the run', () => {
     expect(replayStrict(CANONICAL_SCRIPT).audit).toHaveLength(15)
   })
 
-  test('theme is dark only from ST12 to ST14', () => {
+  test('theme is dark only from the containment (ST12) to ST14', () => {
     for (const state of states) {
-      expect(state.theme).toBe(['ST12', 'ST13', 'ST14'].includes(state.phase) ? 'dark' : 'light')
+      const incidentContext = ['ST12', 'ST13', 'ST14'].includes(state.phase) && state.incident.status === 'contained'
+      expect(state.theme).toBe(incidentContext ? 'dark' : 'light')
     }
   })
 

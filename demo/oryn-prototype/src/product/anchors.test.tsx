@@ -25,7 +25,7 @@ const STATES: Readonly<Record<string, State>> = {
   'home as employee': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC12' }),
   'home as approver, role menu open': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SELECT_ACTOR', personId: 'daniel' }, { type: 'SET_OVERLAY', overlay: 'role' }),
   'home, search open': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SET_OVERLAY', overlay: 'search' }),
-  'route not built yet': apply(reconstruct('ST12'), { type: 'OPEN_SCREEN', screen: 'SC26' }),
+  'route not built yet': apply(reconstruct('ST21'), { type: 'OPEN_SCREEN', screen: 'SC30' }),
   'discovery, candidate listed': reconstruct('ST04'),
   'discovery, empty filter': apply(reconstruct('ST04'), { type: 'SET_DISCOVERY_FILTER', filter: 'published' }),
   'discovery, no access': apply(reconstruct('ST04'), { type: 'SELECT_ACTOR', personId: 'daniel' }),
@@ -76,7 +76,11 @@ describe('film anchors: the scene lists and the rendered DOM agree', () => {
     expect(sceneOf('SC21')).toBe('jobs')
     for (const route of ['SC22', 'SC23', 'SC24'] as const) expect(sceneOf(route)).toBe('job')
     expect(sceneOf('SC25')).toBe('job-summary')
-    expect(sceneOf('SC26')).toBe('pending')
+    expect(sceneOf('SC26')).toBe('incident')
+    expect(sceneOf('SC27')).toBe('teach')
+    expect(sceneOf('SC28')).toBe('repair')
+    expect(sceneOf('SC29')).toBe('release')
+    expect(sceneOf('SC30')).toBe('pending')
     expect(sceneOf('SC13')).toBe('discovery')
     expect(sceneOf('SC14')).toBe('candidate')
     expect(sceneOf('SC15')).toBe('playbook')

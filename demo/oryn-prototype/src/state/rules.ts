@@ -57,6 +57,7 @@ import type {
   ScreenId,
   SimulatorUiState,
   JobUiState,
+  IncidentUiState,
 } from './types'
 import { APP_TAB_IDS, DISCOVERY_FILTERS, DRAWER_KINDS, JOB_FILTERS, RECORD_IDS, RUN_FRAMES_MAX, RUN_LABELS, SIMULATOR_VIEWS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
 
@@ -125,6 +126,10 @@ function patchSimulator(state: State, patch: Partial<SimulatorUiState>): State {
 
 function patchJob(state: State, patch: Partial<JobUiState>): State {
   return patchUi(state, { job: { ...state.ui.job, ...patch } })
+}
+
+function patchIncident(state: State, patch: Partial<IncidentUiState>): State {
+  return patchUi(state, { incident: { ...state.ui.incident, ...patch } })
 }
 
 /** Screens each drawer opens from. The rule drawer also opens from the Agent Factory draft, the examples drawer only from the release gate. */
@@ -348,6 +353,32 @@ export const RULES: RuleMap = {
         ...(evidence === undefined ? {} : { evidence }),
         ...(snapshot === undefined ? {} : { snapshot }),
       }),
+  },
+  SET_INCIDENT_VIEW: {
+    from: ANY,
+    guard: (_state, { evidence, outcome }) => {
+      if (evidence !== undefined && typeof evidence !== 'boolean') return fail('target', 'Case evidence is open or closed.')
+      return outcome === undefined || outcome === null || outcome === 0 || outcome === 1 || outcome === 2 ? null : fail('target', `Cohort outcome ${String(outcome)} does not exist: the watch has three outcomes.`)
+    },
+    apply: (state, { evidence, outcome }) => patchIncident(state, { ...(evidence === undefined ? {} : { evidence }), ...(outcome === undefined ? {} : { outcome }) }),
+  },
+  SET_TEACH_ANSWER: {
+    from: IN('ST12'),
+    guard: (state, { answer }) => {
+      if (answer !== 'none' && answer !== 'yes') return fail('target', `${String(answer)} is not an answer to the question.`)
+      return state.incident.correctionRecorded ? fail('correctionDraft', 'The correction is already saved; it is evidence and no longer a draft.') : null
+    },
+    // Withdrawing the answer also unlinks the rule: a rule is linked to an answer.
+    apply: (state, { answer }) => patchIncident(state, answer === 'yes' ? { answer } : { answer, ruleLinked: false }),
+  },
+  LINK_TEACH_RULE: {
+    from: IN('ST12'),
+    guard: (state, { linked }) => {
+      if (typeof linked !== 'boolean') return fail('target', 'A rule is linked or not linked.')
+      if (state.incident.correctionRecorded) return fail('correctionDraft', 'The correction is already saved; it is evidence and no longer a draft.')
+      return !linked || state.ui.incident.answer === 'yes' ? null : fail('correctionDraft', 'Answer the question first: the rule is linked to the answer.')
+    },
+    apply: (state, { linked }) => patchIncident(state, { ruleLinked: linked }),
   },
   DISMISS_NOTIFICATION: {
     from: ANY,
@@ -902,7 +933,7 @@ export const RULES: RuleMap = {
       if (state.incident.status !== 'open') return fail('containment', 'INC-0042 is not open for containment.')
       return requireAuth(state, 'contain-incident', 1, INCIDENT.id)
     },
-    apply: (state, { caseIds }) => appendAudit({ ...state, incident: { ...state.incident, status: 'contained', containedCaseIds: [...caseIds] } }, 'A08'),
+    apply: (state, { caseIds }) => appendAudit({ ...state, theme: 'dark', incident: { ...state.incident, status: 'contained', containedCaseIds: [...caseIds] } }, 'A08'),
   },
   COMPLETE_CASE_MANUALLY: {
     from: IN('ST12'),
@@ -921,7 +952,12 @@ export const RULES: RuleMap = {
       if (!state.incident.manualCompletions.includes(INCIDENT.correction.caseId)) {
         return fail('manualCorrection', `${INCIDENT.correction.caseId} must be completed manually before the correction is taught.`)
       }
-      return requireAuth(state, 'record-correction', 0, INCIDENT.correction.caseId)
+      return (
+        requireAuth(state, 'record-correction', 0, INCIDENT.correction.caseId) ??
+        (state.ui.incident.answer === 'yes' && state.ui.incident.ruleLinked
+          ? null
+          : fail('correctionDraft', 'Answer Yes and link AP-RULE-017 before saving: the correction is recorded only from a complete answer with its source.'))
+      )
     },
     // A correction is evidence: no policy, threshold or grant changes here.
     apply: (state) => appendAudit({ ...state, incident: { ...state.incident, correctionRecorded: true } }, 'A09'),
@@ -1007,9 +1043,10 @@ export const RULES: RuleMap = {
       return cohort.every((outcome) => outcome === 'verified') ? appendAudit(next, 'A13') : next
     },
   },
-  EXPAND_AND_CLOSE: {
+  EXPAND_RELEASE: {
     from: IN('ST15'),
     guard: (state) => {
+      if (state.release.stage === 'expanded') return fail('expansion', 'The release is already expanded.')
       if (state.release.stoppedBy !== null) return fail('cohort', `Expansion is blocked: a ${state.release.stoppedBy} outcome stopped the release.`)
       const verified = state.release.cohort.filter((outcome) => outcome === 'verified').length
       if (verified < state.release.cohort.length || state.release.cohort.length === 0) {
@@ -1017,15 +1054,17 @@ export const RULES: RuleMap = {
       }
       return requireAuth(state, 'expand-and-close', 2, INCIDENT.id)
     },
-    apply: (state) =>
-      appendAudit(
-        {
-          ...state,
-          release: { ...state.release, stage: 'expanded' },
-          incident: { ...state.incident, status: 'closed', disposition: REPAIR.release.disposition },
-        },
-        'A14',
-      ),
+    // Expansion is the owner's decision. It never closes the incident: closure is its own, later action.
+    apply: (state) => ({ ...state, release: { ...state.release, stage: 'expanded' } }),
+  },
+  CLOSE_INCIDENT: {
+    from: IN('ST15'),
+    guard: (state) => {
+      if (state.release.stage !== 'expanded') return fail('expansion', 'Closure follows the owner\u2019s expansion: expand the release first.')
+      if (state.release.stoppedBy !== null) return fail('cohort', `Closure is blocked: a ${state.release.stoppedBy} outcome stopped the release.`)
+      return requireAuth(state, 'expand-and-close', 2, INCIDENT.id)
+    },
+    apply: (state) => appendAudit({ ...state, incident: { ...state.incident, status: 'closed', disposition: REPAIR.release.disposition } }, 'A14'),
     to: () => 'ST16',
   },
 

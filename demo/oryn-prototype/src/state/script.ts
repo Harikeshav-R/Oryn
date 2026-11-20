@@ -62,6 +62,8 @@ export const CANONICAL_SCRIPT: readonly Action[] = Object.freeze([
   { type: 'CONTAIN_INCIDENT', caseIds: INCIDENT.affectedCases.map((row) => row.id) },
   as('elena'),
   { type: 'COMPLETE_CASE_MANUALLY', caseId: INCIDENT.correction.caseId },
+  { type: 'SET_TEACH_ANSWER', answer: 'yes' },
+  { type: 'LINK_TEACH_RULE', linked: true },
   { type: 'TEACH' },
   as('marcus'),
   { type: 'VALIDATE_SCOPE', scope: REPAIR.scope },
@@ -73,7 +75,8 @@ export const CANONICAL_SCRIPT: readonly Action[] = Object.freeze([
   { type: 'VERIFY_COHORT_OUTCOME', index: 0, result: 'verified' },
   { type: 'VERIFY_COHORT_OUTCOME', index: 1, result: 'verified' },
   { type: 'VERIFY_COHORT_OUTCOME', index: 2, result: 'verified' },
-  { type: 'EXPAND_AND_CLOSE' },
+  { type: 'EXPAND_RELEASE' },
+  { type: 'CLOSE_INCIDENT' },
   // ST16 to ST24 montage.
   { type: 'OPEN_MONTAGE' },
   { type: 'NEXT' },

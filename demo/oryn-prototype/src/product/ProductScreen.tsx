@@ -8,6 +8,7 @@ import { DiscoveryScreen } from './DiscoveryScreen'
 import { screenLabel } from './destinations'
 import { EnrollmentScreen } from './EnrollmentScreen'
 import { HomeScreen } from './HomeScreen'
+import { IncidentScreen } from './IncidentScreen'
 import { JobScreen } from './JobScreen'
 import { JobSummaryScreen } from './JobSummaryScreen'
 import { JobsScreen } from './JobsScreen'
@@ -18,7 +19,10 @@ import { PrivacyScreen } from './PrivacyScreen'
 import { ResultsScreen } from './ResultsScreen'
 import { ScopeScreen } from './ScopeScreen'
 import { SimulatorScreen } from './SimulatorScreen'
+import { ReleaseScreen } from './ReleaseScreen'
+import { RepairScreen } from './RepairScreen'
 import { Shell } from './Shell'
+import { TeachScreen } from './TeachScreen'
 
 /**
  * One product canvas, 1280x720. The route (`state.route`) picks the screen; everything drawn is a
@@ -103,6 +107,26 @@ export function ProductScreen(props: ProductProps) {
       {scene === 'job-summary' && (
         <Shell {...props}>
           <JobSummaryScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'incident' && (
+        <Shell {...props}>
+          <IncidentScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'teach' && (
+        <Shell {...props}>
+          <TeachScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'repair' && (
+        <Shell {...props}>
+          <RepairScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'release' && (
+        <Shell {...props}>
+          <ReleaseScreen {...props} />
         </Shell>
       )}
       {scene === 'pending' && (

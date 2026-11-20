@@ -239,6 +239,8 @@ export type GuardId =
   | 'intent'
   | 'selection'
   | 'jobScope'
+  | 'correctionDraft'
+  | 'expansion'
 
 export interface Rejection {
   readonly action: ActionType
@@ -386,6 +388,21 @@ export interface JobUiState {
   readonly snapshot: 'current' | 'before'
 }
 
+/**
+ * BOB-10 Incident Center (SC26), Teach Oryn What Changed (SC27), the repair proposal and regression (SC28) and the
+ * limited release (SC29). Presentation only: none of it carries authority or an outcome. `evidence` opens the
+ * single-case evidence of `selectedCase` on SC26; `outcome` is the watched cohort outcome (0 to 2) whose independent
+ * readback evidence is open on SC29; `answer` and `ruleLinked` are the unsaved correction draft on SC27. Saving it
+ * (`TEACH`) needs both: a correction is evidence, never policy, and only that explicit action records it.
+ */
+export type TeachAnswer = 'none' | 'yes'
+export interface IncidentUiState {
+  readonly evidence: boolean
+  readonly outcome: 0 | 1 | 2 | null
+  readonly answer: TeachAnswer
+  readonly ruleLinked: boolean
+}
+
 export interface UiState {
   readonly wizardStep: WizardStep
   /** SC02 `Review notice` disclosure. Expanding it is never consent. */
@@ -411,6 +428,8 @@ export interface UiState {
   readonly simulator: SimulatorUiState
   /** BOB-09 Jobs, job progress, approval and unknown drawers and the job summary (SC21-SC25). Presentation only. */
   readonly job: JobUiState
+  /** BOB-10 Incident Center, teaching, repair and release (SC26-SC29). Presentation only. */
+  readonly incident: IncidentUiState
 }
 
 export interface State {
@@ -530,6 +549,9 @@ export type Action =
   | { readonly type: 'CANCEL_JOB_START' }
   | { readonly type: 'SET_JOB_FILTER'; readonly filter: JobFilter }
   | { readonly type: 'SET_JOB_VIEW'; readonly investigating?: boolean; readonly tip?: boolean; readonly evidence?: boolean; readonly snapshot?: 'current' | 'before' }
+  | { readonly type: 'SET_INCIDENT_VIEW'; readonly evidence?: boolean; readonly outcome?: 0 | 1 | 2 | null }
+  | { readonly type: 'SET_TEACH_ANSWER'; readonly answer: TeachAnswer }
+  | { readonly type: 'LINK_TEACH_RULE'; readonly linked: boolean }
   | { readonly type: 'FIX_AND_RUN' }
   | { readonly type: 'APPROVE_RELEASE' }
   | { readonly type: 'CONFIRM_SCOPE' }
@@ -551,7 +573,8 @@ export type Action =
   | { readonly type: 'COMPLETE_REGRESSION'; readonly results: readonly RegressionResult[] }
   | { readonly type: 'LIMITED_RELEASE' }
   | { readonly type: 'VERIFY_COHORT_OUTCOME'; readonly index: number; readonly result: 'verified' | 'unknown' | 'regression' }
-  | { readonly type: 'EXPAND_AND_CLOSE' }
+  | { readonly type: 'EXPAND_RELEASE' }
+  | { readonly type: 'CLOSE_INCIDENT' }
   | { readonly type: 'OPEN_MONTAGE' }
   | { readonly type: 'NEXT' }
   | { readonly type: 'REQUEST_APPROVAL' }

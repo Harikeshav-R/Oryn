@@ -1,7 +1,7 @@
 import type { FilmSurface } from '@/app/FilmSurfaces'
 import { sceneAnchors } from './anchors'
 import { filmAnchor, filmContextOf } from './contract'
-import { ProductScreen } from './ProductScreen'
+import { ContainmentWipe } from './ContainmentWipe'
 
 /**
  * The product, filmed. Same `ProductScreen` the clickable app renders, with no `dispatch` (a film
@@ -16,8 +16,8 @@ export const ProductFilmSurface: FilmSurface = ({ resolved }) => {
   const identity = camera.x === 640 && camera.y === 360 && camera.zoom === 1
   return (
     <>
-      <div style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: identity ? undefined : `translate(${640 - camera.x * camera.zoom}px, ${360 - camera.y * camera.zoom}px) scale(${camera.zoom})` }}>
-        <ProductScreen state={resolved.state} film={filmContextOf(resolved)} />
+      <div data-theme={resolved.state.theme} style={{ position: 'absolute', left: 0, top: 0, transformOrigin: '0 0', transform: identity ? undefined : `translate(${640 - camera.x * camera.zoom}px, ${360 - camera.y * camera.zoom}px) scale(${camera.zoom})` }}>
+        <ContainmentWipe state={resolved.state} film={filmContextOf(resolved)} />
       </div>
       {absent.map((name) => (
         <div key={name} {...filmAnchor(name)} aria-hidden="true" style={{ display: 'none' }} />

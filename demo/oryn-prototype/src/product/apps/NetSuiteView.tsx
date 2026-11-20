@@ -1,15 +1,20 @@
 import { Building2, CircleAlert, Clock3, FileText, Link as LinkIcon, ShieldCheck, TriangleAlert } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { APPROVAL_AFTER, APPROVAL_BEFORE, APPROVAL_EXCEEDS_THRESHOLD, APPROVAL_INVOICE, APPROVAL_PENDING_VERIFICATION, APPROVAL_RULE, varianceDisplay } from '@/data/approval'
+import { Hatch } from '@/components/ui/hatch'
+import { UNKNOWN_INVOICE } from '@/data/approval'
+import { KESTREL_DOCUMENT } from '@/data/work-records'
 import { SUPPLIERS, supplierName } from '@/data/people'
 import { centsOrDash, recordsOfSupplier, workRecord } from '@/data/work-records'
 import type { Rect } from '@/film'
 import { cn } from '@/lib/utils'
 import { person } from '@/state'
 import type { State } from '@/state'
-import { act, filmAnchor, type ProductProps } from '../contract'
+import { act, filmAnchor, motionProgress, type ProductProps } from '../contract'
+import { refusal } from '../discovery'
 import { appTabMeta } from '../desktop-data'
 import {
+  APP05_RECTS,
   BILL_FIELDS,
   BILL_PANEL,
   ERP_ACTIONS,
@@ -261,10 +266,75 @@ function VendorRecord({ props, visible }: { readonly props: ProductProps; readon
   )
 }
 
+/** APP-05 uses separate contexts so a held submission is never mistaken for a correction. */
+function ExceptionViews({ props, manual, peer, timeout }: { readonly props: ProductProps; readonly manual: boolean; readonly peer: boolean; readonly timeout: boolean }) {
+  const { state, film } = props
+  const completed = state.incident.manualCompletions.includes('INV-48231')
+  const completeAction = { type: 'COMPLETE_CASE_MANUALLY', caseId: 'INV-48231' } as const
+  const completeReason = refusal(state, completeAction)
+  const teachReason = completed ? refusal(state, { type: 'OPEN_SCREEN', screen: 'SC27' }) : 'INV-48231 must be completed manually before the correction is taught.'
+  const progress = motionProgress(film, timeout ? 'SELECT_CASE' : 'OPEN_SCREEN')
+  const entrance: CSSProperties = { opacity: progress, transform: `translateY(${-12 * (1 - progress)}px)` }
+  return (
+    <>
+      <section {...appAnchored('manual-completion', APP05_RECTS.manual, manual)} className="box-border border bg-surface" aria-label="Manual case">
+        {manual && (
+          <div {...filmAnchor('manual-form')} style={rel(APP05_RECTS.manual, APP05_RECTS.form)} className="box-border border bg-background p-5">
+            <h2 className="type-section m-0">Vendor Bill · Manual completion</h2>
+            <p className="type-body mt-2 text-muted-foreground">Elena Ruiz · INV-48231</p>
+            <div className="mt-5 grid grid-cols-2 gap-4">
+              {[
+                ['Invoice', 'INV-48231'],
+                ['Supplier', KESTREL_DOCUMENT.supplier],
+                ['Purchase order', KESTREL_DOCUMENT.po],
+                ['Invoice total', centsOrDash(KESTREL_DOCUMENT.totalCents)],
+                ['PO total', centsOrDash(KESTREL_DOCUMENT.poTotalCents)],
+                ['Handling', centsOrDash(KESTREL_DOCUMENT.handlingFeeCents)],
+              ].map(([label, value]) => (
+                <label key={label} className="type-data flex flex-col gap-1 text-muted-foreground">
+                  {label}
+                  <input aria-label={label} defaultValue={value} className="h-9 border bg-surface px-2 text-foreground" />
+                </label>
+              ))}
+            </div>
+            <p className="type-micro mt-4 text-muted-foreground">{completed ? 'Manually completed by Elena Ruiz. ' : ''}Correction is evidence, not new policy.</p>
+          </div>
+        )}
+      </section>
+      {!manual && <HiddenAnchors names={['manual-form']} />}
+      <button type="button" {...appAnchored('complete-manually', APP05_RECTS.complete, manual)} aria-disabled={manual && completeReason !== null || undefined} title={manual ? completeReason ?? undefined : undefined} onClick={() => { if (completeReason === null) act(props, completeAction) }} className={cn(BUTTON, OUTLINE, 'aria-disabled:opacity-50')}>Complete manually</button>
+      <button type="button" {...appAnchored('teach-correction', APP05_RECTS.teach, manual)} aria-disabled={manual && teachReason !== null || undefined} title={manual ? teachReason ?? undefined : undefined} onClick={() => { if (teachReason === null) act(props, { type: 'OPEN_SCREEN', screen: 'SC27' }) }} className={cn(BUTTON, PRIMARY, 'aria-disabled:opacity-50')}>Teach Oryn What Changed</button>
+      <div {...appAnchored('tax-validation', APP05_RECTS.validation, peer)}>
+        {peer && <div style={entrance} className="box-border flex h-full w-[620px] items-center gap-3 border bg-surface px-4"><TriangleAlert aria-hidden="true" className="size-5 text-warning" /><span className="type-body font-medium">Vendor tax ID format</span></div>}
+      </div>
+      <label {...appAnchored('tax-id-field', APP05_RECTS.taxField, peer)} className="type-data flex flex-col gap-1 text-muted-foreground">
+        {peer && <>Vendor tax ID<input aria-label="Vendor tax ID" className="h-9 border bg-surface px-2 text-foreground" /></>}
+      </label>
+      {peer && <div className="grid w-[560px] grid-cols-2 gap-4" style={appAt({ x: 260, y: 340, width: 560, height: 160 })}>
+        {([['Invoice', workRecord(state.ui.app.record).id], ['Supplier', workRecord(state.ui.app.record).supplier], ['Invoice total', centsOrDash(workRecord(state.ui.app.record).totalCents)], ['Purchase order', workRecord(state.ui.app.record).po ?? DASH]] as const).map(([label, value]) => <label key={label} className="type-data flex flex-col gap-1 text-muted-foreground">{label}<input aria-label={label} defaultValue={value} className="h-9 border bg-surface px-2 text-foreground" /></label>)}
+      </div>}
+      <div {...appAnchored('timeout-banner', APP05_RECTS.timeout, timeout)} style={{ ...appAnchored('timeout-banner', APP05_RECTS.timeout, timeout).style, zIndex: 20 }}>
+        {timeout && <div style={entrance} className="box-border flex h-full gap-3 border bg-surface p-3 text-foreground shadow-lg"><Hatch className="mt-1 size-4 border" /><div><p className="type-body m-0 font-medium">Submission timed out</p><p className="type-data m-0">Outcome Unknown · Held</p><p className="type-micro m-0 text-muted-foreground">Do not resubmit until reconciled</p></div></div>}
+      </div>
+      {timeout && <section aria-label="Held vendor bill" className="box-border border bg-surface p-5" style={appAt(APP05_RECTS.manual)}>
+        <h2 className="type-section m-0">Vendor Bill</h2>
+        <div className="mt-5 grid w-[560px] grid-cols-2 gap-4">
+          {([['Invoice', UNKNOWN_INVOICE.invoice], ['Supplier', UNKNOWN_INVOICE.supplier], ['Invoice total', centsOrDash(UNKNOWN_INVOICE.amountCents)], ['Purchase order', UNKNOWN_INVOICE.po ?? DASH]] as const).map(([label, value]) => <label key={label} className="type-data flex flex-col gap-1 text-muted-foreground">{label}<input aria-label={label} defaultValue={value} className="h-9 border bg-background px-2 text-foreground" /></label>)}
+        </div>
+        <button type="button" onClick={() => act(props, { type: 'OPEN_SCREEN', screen: 'SC24' })} className={cn(BUTTON, OUTLINE, 'mt-6 h-10 px-4')}>Reconcile</button>
+      </section>}
+    </>
+  )
+}
+
 /** The whole 1280x644 content area of the NetSuite tab. */
 export function NetSuiteView(props: ProductProps) {
   const { erp } = props.state.ui.app
   const bill = erp === 'bill'
+  // Explicit case selection of the held unknown case shows its timeout, unless the viewer has since opened Elena's INV-48231 bill (the opened record wins); otherwise the bill record selects the context.
+  const timeout = bill && props.state.route === 'SC06' && props.state.ui.app.record !== 'INV-48231' && props.state.selectedCase === 'INV-48220' && props.state.job.outcomes['INV-48220'] === 'unknown'
+  const peer = bill && props.state.route === 'SC04' && props.state.actorId === 'jamal'
+  const manual = bill && !timeout && !peer && props.state.ui.app.record === 'INV-48231' && props.state.incident.status !== 'none'
   const vendorsShown = erp === 'vendors' || erp === 'vendor'
   const mark = appTabMeta('netsuite').mark
   const railItem = (active: boolean): string => cn('box-border flex items-center gap-2 border-l-2 px-3 text-left type-body', FOCUS, active ? 'border-foreground bg-surface-2 font-medium' : 'border-transparent hover:bg-surface-2')
@@ -299,9 +369,10 @@ export function NetSuiteView(props: ProductProps) {
           Vendors
         </button>
       </nav>
-      <BillView props={props} visible={bill} />
+      <BillView props={props} visible={bill && !manual && !peer && !timeout} />
       <VendorList props={props} visible={erp === 'vendors'} />
       <VendorRecord props={props} visible={erp === 'vendor'} />
+      <ExceptionViews props={props} manual={manual} peer={peer} timeout={timeout} />
       <Hud {...props} />
     </div>
   )

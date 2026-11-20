@@ -28,7 +28,7 @@ export const TRANSITIONS: readonly Edge[] = Object.freeze([
   { from: 'ST12', action: 'TEACH', to: ['ST13'] },
   { from: 'ST13', action: 'PROPOSE_REPAIR', to: ['ST14'] },
   { from: 'ST14', action: 'LIMITED_RELEASE', to: ['ST15'] },
-  { from: 'ST15', action: 'EXPAND_AND_CLOSE', to: ['ST16'] },
+  { from: 'ST15', action: 'CLOSE_INCIDENT', to: ['ST16'] },
   { from: 'ST16', action: 'OPEN_MONTAGE', to: ['ST17'] },
   { from: 'ST17', action: 'NEXT', to: ['ST18'] },
   { from: 'ST18', action: 'NEXT', to: ['ST19'] },
@@ -114,7 +114,7 @@ export function nextPhase(from: StateId): StateId {
  * employee's own work applications (Gmail, NetSuite, Sheets, Slack, Zoom): they exist before Oryn
  * and are shown in the problem montage, so they are free at ST01. Observation inside them is not.
  */
-const SCREEN_OVERRIDES: Partial<Record<ScreenId, StateId>> = { SC04: 'ST04', SC05: 'ST01', SC06: 'ST01', SC07: 'ST01', SC08: 'ST01', SC09: 'ST01', SC15: 'ST04', SC17: 'ST05', SC19: 'ST06', SC21: 'ST09', SC27: 'ST12', SC28: 'ST13' }
+const SCREEN_OVERRIDES: Partial<Record<ScreenId, StateId>> = { SC04: 'ST04', SC05: 'ST01', SC06: 'ST01', SC07: 'ST01', SC08: 'ST01', SC09: 'ST01', SC15: 'ST04', SC17: 'ST05', SC19: 'ST06', SC21: 'ST09', SC27: 'ST12', SC28: 'ST13', SC29: 'ST14' }
 
 export const SCREEN_MIN_PHASE: Readonly<Record<ScreenId, StateId>> = Object.freeze(
   Object.fromEntries(

@@ -25,6 +25,13 @@ export const ERP_ANCHORS = [
   'vendor-row-brightwater',
   'vendor-record',
   'vendor-name',
+  'manual-completion',
+  'manual-form',
+  'complete-manually',
+  'teach-correction',
+  'tax-validation',
+  'tax-id-field',
+  'timeout-banner',
   'hud-reminder',
   'hud-peer-fix',
   'guide-me',
@@ -103,6 +110,17 @@ export const VENDOR_RECORD = Object.freeze({
   note: r(272, 372, 560, 20),
 })
 
+/** APP-05: distinct case, validation, and uncertain submission surfaces. */
+export const APP05_RECTS = Object.freeze({
+  manual: r(240, 152, 920, 420),
+  form: r(260, 180, 850, 370),
+  complete: r(850, 580, 180, 40),
+  teach: r(1038, 580, 182, 40),
+  validation: r(260, 170, 850, 64),
+  taxField: r(260, 260, 560, 56),
+  timeout: r(850, 150, 360, 88),
+})
+
 /** SC04 card. Fixed 320x144 at one of two placements; children sit at fixed offsets inside it. */
 export const HUD_RECTS: Readonly<Record<HudPlacement, Rect>> = Object.freeze({
   upper: r(900, 148, 320, 144),
@@ -157,5 +175,12 @@ export const ERP_ANCHOR_RECTS: Readonly<Record<ERPAnchor, Rect>> = Object.freeze
   'vendor-row-brightwater': vendorRowRectOf('brightwater'),
   'vendor-record': VENDOR_CARD,
   'vendor-name': VENDOR_HEADING,
+  'manual-completion': APP05_RECTS.manual,
+  'manual-form': APP05_RECTS.form,
+  'complete-manually': APP05_RECTS.complete,
+  'teach-correction': APP05_RECTS.teach,
+  'tax-validation': APP05_RECTS.validation,
+  'tax-id-field': APP05_RECTS.taxField,
+  'timeout-banner': APP05_RECTS.timeout,
   ...hudAnchorRects('upper'),
 })
