@@ -20,8 +20,8 @@ export const SCOPE_PANEL: Rect = { x: 264, y: 112, width: 480, height: 292 }
 export const SCOPE_PARTS = Object.freeze({
   heading: { x: 264, y: 112, width: 480, height: 22 } satisfies Rect,
   team: { x: 264, y: 140, width: 480, height: 28 } satisfies Rect,
-  queue: { x: 264, y: 172, width: 480, height: 40 } satisfies Rect,
-  applications: { x: 264, y: 216, width: 480, height: 32 } satisfies Rect,
+  applications: { x: 264, y: 172, width: 480, height: 32 } satisfies Rect,
+  queue: { x: 264, y: 208, width: 480, height: 40 } satisfies Rect,
   agent: { x: 264, y: 252, width: 480, height: 28 } satisfies Rect,
   action: { x: 264, y: 284, width: 480, height: 40 } satisfies Rect,
   authority: { x: 264, y: 328, width: 480, height: 40 } satisfies Rect,

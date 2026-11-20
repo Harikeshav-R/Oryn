@@ -196,7 +196,9 @@ function ApprovalBody(props: ProductProps) {
 
 /** The facts the drawer states about the held case; the outcome comes from the case record, never from a button. */
 function UnknownBody(props: ProductProps) {
-  const { state } = props
+  const { state, film } = props
+  const openedAt = film?.lastApplied('OPEN_SCREEN')
+  const connector = !film || film.reducedMotion || openedAt == null ? 1 : Math.min(1, Math.max(0, (film.frame - openedAt) / 15))
   const { tip, investigating } = state.ui.job
   const unknown = state.job.outcomes[UNKNOWN_INVOICE.invoice] === 'unknown'
   const facts: readonly (readonly [string, string])[] = [
@@ -262,23 +264,25 @@ function UnknownBody(props: ProductProps) {
           A timeout proves neither failure nor submission. Do not resubmit until reconciled.
         </div>
       )}
-      <div {...anchored('unknown-evidence', UNKNOWN_PARTS.evidence)} className={`${card} px-3 py-2`}>
-        <div className="type-data">{UNKNOWN_FACTS.postcondition}</div>
-        <div className="type-data text-muted-foreground">{UNKNOWN_FACTS.missingReadback}</div>
-        {investigating && (
-          <>
-            <div className="type-data">Investigation opened</div>
-            <div className="type-micro text-muted-foreground" style={NO_TRACKING}>
-              ERP submit: timed out, no response recorded
-            </div>
-            <div className="type-micro text-muted-foreground" style={NO_TRACKING}>
-              Submission custody: unknown
-            </div>
-            <div className="type-micro text-muted-foreground" style={NO_TRACKING}>
-              Independent evidence: none available yet
-            </div>
-          </>
-        )}
+      <div {...anchored('unknown-evidence', UNKNOWN_PARTS.evidence)} className="relative flex gap-4">
+        <div className={`${card} flex-1 px-2 py-2`}>
+          <div className="type-data">Evidence</div>
+          <button type="button" aria-label="Open NetSuite ERP timeout record" className="type-micro text-left underline" onClick={() => {
+            act(props, { type: 'SELECT_CASE', caseId: UNKNOWN_INVOICE.invoice })
+            act(props, { type: 'SELECT_APP_TAB', tab: 'netsuite' })
+            act(props, { type: 'OPEN_SCREEN', screen: 'SC06' })
+          }}>
+            NetSuite ERP timeout record
+          </button>
+          <div className="type-micro">ERP submit timed out</div>
+        </div>
+        <div aria-hidden="true" className="absolute bg-foreground" style={{ left: 204, top: 48, width: 24 * connector, height: 1 }} />
+        <div className={`${card} flex-1 px-2 py-2`}>
+          <div className="type-data">Business postcondition</div>
+          <div className="type-micro">Reconciliation required</div>
+          <div className="type-micro">Independent readback unavailable</div>
+          {investigating && <div className="type-micro">Investigation opened</div>}
+        </div>
       </div>
     </>
   )

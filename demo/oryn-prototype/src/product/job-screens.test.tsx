@@ -106,6 +106,12 @@ const as = (state: State, personId: 'daniel' | 'priya'): State => run(state, { t
 const queued = reconstruct('ST10')
 const midRun = evaluate(queued, 3)
 const allEvaluated = evaluate(queued, 11)
+
+test('each missing purchase order opens its own selected case', () => {
+  for (const invoice of ['INV-48215', 'INV-48218']) {
+    expect(click(allEvaluated, (props) => props['aria-label'] === `Open case ${invoice}`)).toEqual([{ type: 'SELECT_CASE', caseId: invoice }])
+  }
+})
 const stopped = reconstruct('ST11')
 const approved = run(as(stopped, 'daniel'), { type: 'APPROVE', invoice: 'INV-48219' })
 const verified = run(approved, { type: 'VERIFY_READBACK', invoice: 'INV-48219', result: 'verified' })

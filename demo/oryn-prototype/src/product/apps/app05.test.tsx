@@ -36,7 +36,9 @@ describe('APP-05 distinct ERP contexts', () => {
     expect(hidden(html, 'manual-completion')).toBe(false)
     expect(anchor(html, 'teach-correction')).toContain('aria-disabled="true"')
     const completed = act(state, { type: 'COMPLETE_CASE_MANUALLY', caseId: 'INV-48231' })
-    expect(render(completed)).toContain('Manually completed by Elena Ruiz')
+    expect(render(completed)).toContain('Elena Ruiz · INV-48231 · manually completed')
+    expect(render(completed)).toContain('Completion evidence')
+    expect(hidden(render(completed), 'complete-manually')).toBe(true)
     expect(anchor(render(completed), 'teach-correction')).not.toContain('aria-disabled="true"')
   })
   test('manual action and teach button dispatch through the reducer', () => {

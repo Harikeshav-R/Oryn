@@ -204,7 +204,7 @@ export function EvidenceDrawer(props: ProductProps) {
 
   return (
     <div data-layer="evidence-drawer" aria-hidden={open ? undefined : true} style={{ ...at({ x: 0, y: 0, width: CANVAS.width, height: CANVAS.height }), zIndex: 40, display: open ? undefined : 'none', opacity: fade }}>
-      <div aria-hidden="true" className="bg-black/80" style={at({ x: 0, y: 0, width: DRAWER.x, height: CANVAS.height })} onClick={() => act(props, { type: 'CLOSE_DRAWER' })} />
+      <div aria-hidden="true" className={state.route === 'SC20' && kind === 'AP-RULE-009' ? 'bg-transparent' : state.route === 'SC17' ? 'bg-black/20' : 'bg-black/80'} style={at({ x: 0, y: 0, width: DRAWER.x, height: CANVAS.height })} onClick={() => act(props, { type: 'CLOSE_DRAWER' })} />
       <Frame
         as="section"
         anchor="rule-drawer"

@@ -79,7 +79,9 @@ export function TileGrid({ props, view, tile, failedAnchor = false, onSelect }: 
 export function RowStream({ props, view, rect, onSelect }: { readonly props: ProductProps; readonly view: SimView; readonly rect: Rect; readonly onSelect: (scenario: Scenario) => void }) {
   const selected = props.state.selectedScenario
   const frame = glyphFrame(props)
-  const offset = streamOffset(view, rect.height)
+  const offset = props.film && view.phase === 'running'
+    ? Math.min(120, (props.film.frame / 27) * 120)
+    : streamOffset(view, rect.height)
   return (
     <div className="overflow-hidden" style={at(rect)}>
       <ol aria-label="28 scenarios" className="m-0 list-none p-0" style={{ transform: `translateY(${-offset}px)` }}>

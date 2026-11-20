@@ -48,11 +48,14 @@ export function filmContextOf(resolved: ResolvedFrame, reducedMotion = false): F
 /** Run an action from a handler. Absent `dispatch` (film) does nothing. */
 export const act = (props: Pick<ProductProps, 'dispatch'>, action: Action): void => props.dispatch?.(action)
 
-/** 150 ms product transition progress (0 to 1) since the last accepted action of `type`; 1 outside a film. */
+/**
+ * 150 ms product transition progress (0 to 1) since the last accepted action of `type`; 1 outside a film.
+ * An action that lands on clip frame 0 is the replayed start state (the previous clip already showed it), so it has no entry motion.
+ */
 export function motionProgress(film: FilmContext | undefined, type: ActionType): number {
   if (!film) return 1
   const since = film.lastApplied(type)
-  if (since === null) return 1
+  if (since === null || since === 0) return 1
   return sampleMotion(since, 4.5, 'product')(film).progress
 }
 

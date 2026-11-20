@@ -167,8 +167,8 @@ describe('SC03 My Privacy: anchors, denial and film', () => {
 
   test('the dialog fades by opacity only, with no animation classes and no cyan', () => {
     const open = act(enrolled(), { type: 'OPEN_DELETE_DIALOG' })
-    const film = (frame: number): FilmContext => ({ frame, reducedMotion: false, lastApplied: (type: Action['type']) => (type === 'OPEN_DELETE_DIALOG' ? 0 : null) })
-    const mid = render(open, film(2))
+    const film = (frame: number): FilmContext => ({ frame, reducedMotion: false, lastApplied: (type: Action['type']) => (type === 'OPEN_DELETE_DIALOG' ? 1 : null) })
+    const mid = render(open, film(3))
     expect(mid).toMatch(/z-index:40;[^"]*opacity:0\.\d+/)
     expect(render(open, film(60))).not.toMatch(/opacity:0\.\d+/)
     for (const name of PRIVACY_ANCHORS) expect(styleOf(mid, name)).toBe(styleOf(render(open), name))

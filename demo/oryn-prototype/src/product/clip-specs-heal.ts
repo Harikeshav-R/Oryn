@@ -110,8 +110,9 @@ export const HK_H4G: ClipSpec = {
     cut(0, ...APPROVED, OPEN('SC05'), { type: 'OPEN_MESSAGE', record: 'INV-48231' }, { type: 'OPEN_ATTACHMENT' }),
     // H-104: the incident arrives and Marcus contains the three cases at the containment boundary; the wipe runs f30 to f41.
     cut(30, { type: 'NEXT_CYCLE_INCIDENT' }, CONTAIN),
-    // H-107: Elena's viewpoint on the original ERP bill; INV-48231 is completed manually.
-    cut(120, as('elena'), OPEN('SC06'), { type: 'OPEN_BILL', record: 'INV-48231' }, MANUAL),
+    // Completion predates the ERP shot; the cut reveals the already-completed case.
+    cut(119, as('elena'), MANUAL),
+    cut(120, OPEN('SC06'), { type: 'OPEN_BILL', record: 'INV-48231' }),
     // H-110: Marcus reviews the bounded repair.
     cut(210, as('marcus'), OPEN('SC28')),
     cut(240, runFrames(18)),
@@ -197,8 +198,9 @@ export const LK_L10: ClipSpec = {
     cut(0, ...APPROVED, { type: 'NEXT_CYCLE_INCIDENT' }),
     // L-126 end: Marcus contains the three cases at 02:03.80; the wipe runs f9 to f20.
     cut(9, CONTAIN),
-    // L-131: Elena's viewpoint on the original ERP bill; INV-48231 is completed manually.
-    cut(135, as('elena'), OPEN('SC06'), { type: 'OPEN_BILL', record: 'INV-48231' }, MANUAL),
+    // Completion predates the ERP shot; the cut reveals the already-completed case.
+    cut(134, as('elena'), MANUAL),
+    cut(135, OPEN('SC06'), { type: 'OPEN_BILL', record: 'INV-48231' }),
     // L-134: Marcus reviews the bounded repair.
     cut(225, as('marcus'), OPEN('SC28')),
     cut(300, runFrames(15)),

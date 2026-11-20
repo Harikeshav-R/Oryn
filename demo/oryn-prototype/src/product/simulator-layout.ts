@@ -48,8 +48,8 @@ export const simTile = (index: number): Rect => ({
   height: TILE.height,
 })
 
-/** The row stream: 28 stacked rows of 30 px clipped to the host (GAP-SC-L-07). */
-export const STREAM_ROW = 30
+/** Compact rows keep the executing scenario visible during the 120 px film stream. */
+export const STREAM_ROW = 19
 
 export const SIM_DETAIL_TITLE: Rect = { x: 788, y: 220, width: 468, height: 24 }
 export const SIM_DETAIL: Rect = { x: 788, y: 248, width: 468, height: 96 }

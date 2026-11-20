@@ -77,6 +77,15 @@ describe('heal timelines', () => {
         expect(actionFrames('SET_THEME').filter((frame) => frame >= c.landing && frame < c.landing + 12)).toEqual([])
       })
 
+      test('shows attributable completion and six distinct regression cases in the product panel', () => {
+        const manual = markup(timeline, c.manual + 5)
+        expect(manual).toContain('Elena Ruiz · INV-48231 · manually completed')
+        expect(manual).toContain('Completion evidence')
+        const repair = markup(timeline, c.spec.cut === 'launch' ? 300 : 260)
+        expect(repair).toContain('Original failure + 5 nearby variants')
+        for (const id of ['029', '030', '031', '032', '033', '034']) expect(repair).toContain(`SCN-${id}`)
+      })
+
       test('keeps authority decisions and correction draft in strict order', () => {
         const ordered: Action['type'][] = ['CONTAIN_INCIDENT', 'COMPLETE_CASE_MANUALLY', 'TEACH', 'VALIDATE_SCOPE', 'PROPOSE_REPAIR', 'RUN_REGRESSION', 'COMPLETE_REGRESSION', 'LIMITED_RELEASE']
         const frames = ordered.map(one)

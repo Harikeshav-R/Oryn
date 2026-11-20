@@ -104,8 +104,7 @@ export function Shell(props: ProductProps & { children?: ReactNode }) {
         <Avatar name={actor?.name ?? ORGANIZATION_SELECTOR} className="size-6" />
         <span className="min-w-0 flex-1">
           <span className="block truncate type-data">{ORGANIZATION_SELECTOR}</span>
-          <span className="block truncate type-body">{actor?.name ?? 'Identity unavailable'}</span>
-          <span className="block truncate type-micro text-muted-foreground">{actor?.role ?? 'No internal viewpoint'}</span>
+          <span className="block type-micro leading-[14px] text-muted-foreground">{`${actor?.name ?? 'Identity unavailable'} · ${actor?.role ?? 'No internal viewpoint'}`}</span>
         </span>
         <ChevronDown aria-hidden="true" className="size-4 shrink-0" strokeWidth={1.75} />
       </button>

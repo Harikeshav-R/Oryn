@@ -12,6 +12,8 @@ import type { RepairAnchor } from './repair-layout'
 import { HiddenAnchors } from './settings-frame'
 import { TileGlyph } from './SimTiles'
 import type { TileKind } from './simulator'
+const REGRESSION_LABELS = ['original Kestrel layout v2', 'spacing', 'handling before total', 'zero handling', 'capitalization', 'separating rule'] as const
+
 
 export function RepairScreen(props: ProductProps) {
   const { state } = props
@@ -35,15 +37,15 @@ export function RepairScreen(props: ProductProps) {
     </div>
     <Button {...anchored('validate-scope', R['validate-scope'], !proposed)} aria-disabled={!!validateBlock} title={validateBlock ?? undefined} className="transition-none" onClick={() => !validateBlock && act(props, { type: 'VALIDATE_SCOPE', scope: REPAIR.scope })}><span style={{ opacity: state.repair.scopeValidated ? 0.65 + 0.35 * motionProgress(props.film, 'VALIDATE_SCOPE') : 1 }}>{state.repair.scopeValidated ? 'Scope validated' : 'Validate scope'}</span></Button>
     <Button {...anchored('open-repair-diff', R['open-repair-diff'], !proposed)} aria-disabled={!!proposeBlock} title={proposeBlock ?? undefined} className="transition-none" onClick={() => !proposeBlock && act(props, { type: 'PROPOSE_REPAIR' })}>Open repair diff</Button>
-    {REGRESSION_CASES.map((item) => {
-      const name = `regression-case-${item.id.slice(-3)}` as RepairAnchor
-      return <button type="button" key={item.id} {...anchored(name, R[name], proposed)} className="box-border flex items-center overflow-hidden border-t bg-surface px-2 text-left font-mono text-[11px] leading-3" title={`${item.description} · Expects Passed`} onClick={() => act(props, { type: 'SELECT_SCENARIO', scenarioId: item.id })}>{item.id} · {item.description} · Expects Passed</button>
-    })}
     <div style={at({ x: 280, y: 574, width: 448, height: 48 })} className="type-micro">Correction is evidence, not new policy<br />Permissions unchanged · Policy unchanged</div>
     <section {...anchored('regression-results', R['regression-results'])} className="box-border rounded-lg border bg-surface p-4">
-      <h2 className="type-section m-0">34 scenarios</h2><p className="type-data mt-2">SIM-AP-RECON-34 · v1.1 candidate</p>
+      <h2 className="type-section m-0">34 scenarios</h2><p className="type-data mt-2">{proposed && !view.run ? 'Original failure + 5 nearby variants' : 'SIM-AP-RECON-34 · v1.1 candidate'}</p>
     </section>
-    <div {...anchored('regression-tiles', R['regression-tiles'], proposed)} className="grid grid-cols-7 gap-1">
+    {REGRESSION_CASES.map((item, index) => {
+      const name = `regression-case-${item.id.slice(-3)}` as RepairAnchor
+      return <button type="button" key={item.id} {...anchored(name, R[name], proposed && !view.run)} className="box-border flex items-center overflow-hidden border bg-surface px-2 text-left font-mono text-[11px] leading-3" title={`${item.description} · Expects Passed`} onClick={() => act(props, { type: 'SELECT_SCENARIO', scenarioId: item.id })}>{item.id} · {REGRESSION_LABELS[index]}</button>
+    })}
+    <div {...anchored('regression-tiles', R['regression-tiles'], proposed && !!view.run)} className="grid grid-cols-7 gap-1">
       {ids.map((id, index) => {
         const verdict = view.run?.status === 'complete' ? view.run.results.find((result) => result.id === id)?.verdict : undefined
         const kind: TileKind = verdict ?? (state.running.regression && index === view.executed ? 'running' : index < view.executed ? 'executed' : 'notRun')

@@ -74,7 +74,7 @@ const HK_H4E: ClipSpec = {
     go(30, 15, FAILED_TILE, 'failed-scenario'),
     // H-086 Boundary replay: a press on the failed scenario selects it and opens its replay.
     go(60, 11, nudge(R['failed-scenario']), 'failed-scenario', [SELECT_FAILED, REPLAY]),
-    // H-087 Rule: the pointer travels to the replay's rule link in 500 ms and presses it. No target: the replay is replaced by the rule.
+    // H-087 Rule: the pointer opens the source while the selected replay remains visible on the left.
     go(90, 15, centre(R['replay-rule-link']), undefined, [RULE]),
     // H-088 Fix version: the drawer has closed (a cut); the pointer presses `Compare versions`.
     go(120, 15, centre(R['compare-versions']), 'compare-versions', [COMPARE_ON]),
@@ -118,8 +118,7 @@ const HK_H4E: ClipSpec = {
  * `Confirm scope`; L-107 holds the approved gate; L-108 SC21 Choose batch: the queue opens (the `Deploy` press is not
  * storyboarded), the pointer travels 15 frames to `Confirm 11 invoices` and its press lands at f465 (+500 ms) as
  * `CONFIRM_SELECTION`, which confirms the eleven invoices and starts nothing; the fixed selection then holds to f479.
- * The 120 px / 900 ms stream translation of the storyboard is a stage timing: the stream here
- * follows the running scenario, which needs about 270 px in the same time.
+ * The row stream translates 120 px over the first 27 frames, while the run continues across the cut.
  */
 const LK_L8: ClipSpec = {
   cut: 'launch',

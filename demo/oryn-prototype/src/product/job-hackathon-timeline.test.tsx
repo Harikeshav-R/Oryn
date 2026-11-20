@@ -93,33 +93,33 @@ describe('H-092: queue, selection, scope and start are separate events', () => {
     for (const copy of ['JOB-0117', 'Supplier Invoice Reconciler v1.0', 'AP East', '11 invoices']) expect(page).toContain(copy)
   })
 
-  test('CONFIRM_SELECTION, OPEN_JOB_SCOPE and RELEASE_AND_START are three actions in that order, the start on f14, and no case is evaluated before it', () => {
+  test('CONFIRM_SELECTION, OPEN_JOB_SCOPE and RELEASE_AND_START are distinct actions, with start on f34', () => {
     const order = at(329).applied.map((entry) => entry.action.type)
     const [selection, scope, start] = ['CONFIRM_SELECTION', 'OPEN_JOB_SCOPE', 'RELEASE_AND_START'].map((type) => order.indexOf(type as Action['type']))
     expect(selection).toBeGreaterThanOrEqual(0)
     expect(selection).toBeLessThan(scope as number)
     expect(scope).toBeLessThan(start as number)
-    expect(firstFrame('RELEASE_AND_START')).toBe(14)
+    expect(firstFrame('RELEASE_AND_START')).toBe(34)
     expect(firstFrame('EVALUATE_CASE')).toBeGreaterThan(firstFrame('RELEASE_AND_START'))
     expect(firstFrame('CONFIRM_SELECTION')).toBeLessThanOrEqual(firstFrame('OPEN_JOB_SCOPE'))
     expect(firstFrame('OPEN_JOB_SCOPE')).toBeLessThan(firstFrame('RELEASE_AND_START'))
     expect(applied('RELEASE_AND_START')).toHaveLength(1)
   })
 
-  test('the start closes the dialog and begins the run on f14: ST10, cyan, eleven cases queued', () => {
-    const started = at(14)
+  test('the start closes the dialog and begins the run on f34', () => {
+    const started = at(34)
     expect(started.state.phase).toBe('ST10')
     expect(started.state.ui.job.dialog).toBe('closed')
     expect(started.state.running.job).toBe(true)
-    expect(counts(14)).toBe('0/0/0/0')
+    expect(counts(34)).toBe('0/0/0/0')
     expect(jobCounts(started.state).queued).toBe(11)
-    expect(hasCyan(html(14))).toBe(true)
-    expect(hasCyan(html(13))).toBe(false)
+    expect(hasCyan(html(34))).toBe(true)
+    expect(hasCyan(html(33))).toBe(false)
   })
 
-  test('the pointer travels from the Deploy anchor to Start job and presses it at f14', () => {
+  test('the pointer opens scope then travels to Start job', () => {
     const rect = JOBS_ANCHOR_RECTS['start-job']
-    const tip = at(13).view.cursor
+    const tip = at(34).view.cursor
     expect(tip.visible).toBe(true)
     expect(tip.x).toBeGreaterThanOrEqual(rect.x)
     expect(tip.x).toBeLessThanOrEqual(rect.x + rect.width)
@@ -130,28 +130,28 @@ describe('H-092: queue, selection, scope and start are separate events', () => {
 })
 
 describe('H-093 to H-095: eleven independent cases', () => {
-  test('SC22 shows the table with the first case running at f30 to f44 and every outcome resolves after the start', () => {
-    expect(at(30).state.route).toBe('SC22')
-    expect(counts(44)).toBe('0/0/0/0')
+  test('SC22 shows the first running case before its outcome resolves', () => {
+    expect(at(35).state.route).toBe('SC22')
+    expect(counts(49)).toBe('0/0/0/0')
     expect(text(40)).toContain('INV-48210 Brightwater Industrial $6,240.00 PO-1031 Running')
-    expect(counts(45)).toBe('1/0/0/0')
+    expect(counts(50)).toBe('1/0/0/0')
     const evaluated = applied('EVALUATE_CASE')
     expect(evaluated).toHaveLength(11)
     expect(evaluated.every((entry) => entry.frame > firstFrame('RELEASE_AND_START'))).toBe(true)
     expect(evaluated.map((entry) => entry.frame)).toEqual([...evaluated.map((entry) => entry.frame)].sort((a, b) => a - b))
   })
 
-  test('H-094: the seven verified cases land about 70 ms apart (two frames), the escalations 150 ms apart', () => {
+  test('verified cases and escalations settle independently', () => {
     const frames = Object.fromEntries(applied('EVALUATE_CASE').map((entry) => [(entry.action as Extract<Action, { type: 'EVALUATE_CASE' }>).invoice, entry.frame]))
     const verified = ['INV-48210', 'INV-48211', 'INV-48212', 'INV-48213', 'INV-48214', 'INV-48216', 'INV-48217'].map((invoice) => frames[invoice] as number)
     expect(verified.slice(1).every((frame, i) => frame - (verified[i] as number) === 2 || i === 0)).toBe(true)
     expect(Math.min(...verified.slice(1))).toBeGreaterThanOrEqual(60)
     expect(Math.max(...verified)).toBeLessThan(90)
     expect(counts(89)).toBe('7/0/0/0')
-    expect((frames['INV-48218'] as number) - (frames['INV-48215'] as number)).toBe(5)
+    expect((frames['INV-48218'] as number) - (frames['INV-48215'] as number)).toBe(2)
     expect(frames['INV-48215']).toBeGreaterThanOrEqual(90)
-    expect(counts(100)).toBe('7/1/0/0')
-    expect(text(100)).toContain('7 Verified Complete · 1 Escalated')
+    expect(counts(97)).toBe('7/1/0/0')
+    expect(text(97)).toContain('7 Verified Complete · 1 Escalated')
   })
 
   test('H-095: the two escalations, the approval case and the held unknown are all in by f112; the job is still running until f120', () => {
@@ -163,7 +163,7 @@ describe('H-093 to H-095: eleven independent cases', () => {
   })
 
   test('the hover follows the first row (H-093, H-094) and travels to the first exception row (H-095)', () => {
-    for (const frame of [44, 60, 75, 89]) expectTipIn(frame, 'case-row-inv-48210')
+    for (const frame of [50, 60, 75, 89]) expectTipIn(frame, 'case-row-inv-48210')
     expectTipIn(119, 'case-row-inv-48215')
   })
 })
@@ -292,8 +292,9 @@ describe('H-101 and H-102: no blind retry, then the next supplier', () => {
     expect(at(285).state.job.outcomes['INV-48220']).toBe('unknown')
   })
 
-  test('hover only: the pointer rests on Investigate and never presses it', () => {
-    expectTipIn(299, 'investigate')
+  test('the pointer hovers Investigate and then the independent evidence without clicking', () => {
+    expectTipIn(286, 'investigate')
+    expectTipIn(299, 'unknown-evidence')
     expect(at(299).state.ui.job.investigating).toBe(false)
     expect(hk.events.filter((event) => event.type === 'cursor' && event.click && event.frame >= 270)).toEqual([])
     expect(applied('SET_JOB_VIEW')).toEqual([])
@@ -314,11 +315,11 @@ describe('H-101 and H-102: no blind retry, then the next supplier', () => {
 })
 
 describe('cyan and the stopped job', () => {
-  test('execution cyan is on every sampled frame where the job runs (f14 to f119), and on no other', () => {
+  test('execution cyan exists only while the job runs', () => {
     for (const frame of sampled) {
       const resolved = at(frame)
       expect(hasCyan(html(frame))).toBe(resolved.state.running.job)
-      expect(resolved.state.running.job).toBe(frame >= 14 && frame < 120)
+      expect(resolved.state.running.job).toBe(frame >= 34 && frame < 120)
     }
   })
 
@@ -354,8 +355,8 @@ describe('the sidecar exposes the anchors on the frames the screens show them', 
     expect(hk.anchors['summary-approval']?.rect).toEqual(JOB_SUMMARY_ANCHOR_RECTS['summary-approval'])
   })
 
-  test('Start job is visible while the dialog is open (f0-f13) and nowhere else', () => {
-    contiguous('start-job', 0, 13)
+  test('Start job is visible while the dialog is open', () => {
+    contiguous('start-job', 11, 33)
   })
 
   test('Approve is visible while the approval drawer is open (f193-f239), covering the press at f210-f229', () => {
@@ -364,7 +365,7 @@ describe('the sidecar exposes the anchors on the frames the screens show them', 
   })
 
   test('the case rows are visible on SC22 to SC24 only; the summary cards on SC25 only; Investigate on the unknown drawer', () => {
-    const table = [...range(30, 119), ...range(161, 239), ...range(270, 299)]
+    const table = [...range(35, 119), ...range(161, 239), ...range(270, 299)]
     expect(visibleOn('case-row-inv-48210')).toEqual(table)
     expect(visibleOn('case-row-inv-48215')).toEqual(table)
     expect(visibleOn('job-table')).toEqual(table)

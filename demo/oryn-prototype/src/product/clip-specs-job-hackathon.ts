@@ -17,15 +17,13 @@ import { SCOPE_ANCHOR_RECTS } from './scope-layout'
  *
  * The clip starts at ST09 (SC18's gate): the canonical prerequisites replay up to the first entry of ST09 as
  * Marcus without the owner approval and the scope confirmation, so those two are film events on f0 (`cut(0)`).
- * The Deploy press, the confirmation of the 11 invoices and of the scope are not pressed in the hackathon cut:
- * 30 frames cannot hold three presses and the storyboard names only `Start job`. Each is still its own reducer
- * action, none is a shortcut: selection (`CONFIRM_SELECTION`), the open scope dialog (`OPEN_JOB_SCOPE`) and the
- * start authorization (`RELEASE_AND_START`, the click) are three events, and the dialog is open before the start.
+ * The fixed selection is reconstructed at f0. The operator opens scope at f11 and starts at f34,
+ * leaving the dialog visible into H-093 before execution begins.
  *
  * Authorization and verification are separate events on separate frames: the decision (`SELECT_ACTOR daniel`
  * at f180, `APPROVE` at f225) never moves the verified count; the `job:awaiting-verification` overlay is on
  * from the APPROVE landing to the independent `VERIFY_READBACK` (f250), and only that action moves the counts.
- * Cyan only while `running.job` (f14 to the `PAUSE_FOR_APPROVAL` at f120); the stopped job is neutral and no
+ * Cyan only while `running.job` (f34 to the `PAUSE_FOR_APPROVAL` at f120); the stopped job is neutral and no
  * control retries a case. INV-48220 is never decided: no `APPROVE`, `VERIFY_READBACK` or resubmission names it.
  */
 
@@ -68,10 +66,10 @@ export const HK_H4F: ClipSpec = {
   start: centre(SCOPE_ANCHOR_RECTS.deploy),
   anchors: RECTS,
   moves: [
-    // H-092 Queue: the pointer travels to `Start job` in 14 frames and presses it; the job starts on the landing frame. No target: the dialog closes on the click.
-    go(0, 14, START_JOB_POINT, undefined, [{ type: 'RELEASE_AND_START' }]),
-    // H-093 Running cases: the pointer follows the first row, no click.
-    go(30, 15, rowPoint('case-row-inv-48210'), 'case-row-inv-48210'),
+    // Scope opens first; the separate start click lands in H-093 after a readable preflight beat.
+    go(0, 11, [1110, 170], undefined, [{ type: 'OPEN_JOB_SCOPE' }]),
+    go(18, 16, START_JOB_POINT, undefined, [{ type: 'RELEASE_AND_START' }]),
+    go(35, 15, rowPoint('case-row-inv-48210'), 'case-row-inv-48210'),
     // H-094 Verified: the pointer holds on the first verified row (no pointer event: the previous target holds).
     // H-095 Exceptions: the pointer travels to the first escalated row.
     go(90, 15, rowPoint('case-row-inv-48215'), 'case-row-inv-48215'),
@@ -88,16 +86,17 @@ export const HK_H4F: ClipSpec = {
     // H-101 No blind retry: the pointer returns on the unknown drawer and hovers `Investigate`; no click.
     place(270, [900, 540]),
     go(271, 15, INVESTIGATE_POINT, 'investigate'),
+    // H-140 source still: move to the independent timeout evidence without asserting fulfillment.
+    go(287, 11, [900, 540], 'unknown-evidence'),
     // H-102 Next cycle: the cut to Gmail releases `investigate`; the pointer starts at the storyboard's point and travels to the handling fee.
     place(300, [750, 380]),
     go(301, 15, centre(GMAIL['handling-fee']), 'handling-fee'),
   ],
   actions: [
-    // H-092: the owner approval and the scope confirmation of the gate replay as film events; the invoices are confirmed and the scope dialog is open before the pointer presses `Start job`.
-    cut(0, { type: 'APPROVE_RELEASE' }, { type: 'CONFIRM_SCOPE' }, OPEN('SC21'), { type: 'CONFIRM_SELECTION' }, { type: 'OPEN_JOB_SCOPE' }),
-    // H-093: the eleven-case table; the first queued row is the active one.
-    cut(30, OPEN('SC22')),
-    cut(45, evaluate('INV-48210')),
+    // Gate and selection are prerequisites; opening the dialog is the first visible action.
+    cut(0, { type: 'APPROVE_RELEASE' }, { type: 'CONFIRM_SCOPE' }, OPEN('SC21'), { type: 'CONFIRM_SELECTION' }),
+    cut(35, OPEN('SC22')),
+    cut(50, evaluate('INV-48210')),
     // H-094: seven verified cases resolve about 70 ms apart (two frames).
     cut(62, evaluate('INV-48211')),
     cut(64, evaluate('INV-48212')),
@@ -105,9 +104,9 @@ export const HK_H4F: ClipSpec = {
     cut(68, evaluate('INV-48214')),
     cut(70, evaluate('INV-48216')),
     cut(72, evaluate('INV-48217')),
-    // H-095: the two escalations enter 150 ms apart, then the approval case and the held unknown case.
+    // The separate escalations settle two frames apart (approximately 60 ms).
     cut(96, evaluate('INV-48215')),
-    cut(101, evaluate('INV-48218')),
+    cut(98, evaluate('INV-48218')),
     cut(108, evaluate('INV-48219')),
     cut(112, evaluate('INV-48220')),
     // H-096: every case has an outcome; the job stops partially complete and the screen cuts to the summary of the stopped job.

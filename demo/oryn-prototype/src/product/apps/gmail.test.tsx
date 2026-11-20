@@ -341,12 +341,17 @@ describe('APP-01 privacy, ink and film markup', () => {
 
   test('the 150 ms reveal is derived from the frame inside a film and finishes', () => {
     const state = document_('INV-48219')
-    const during: FilmContext = { frame: 2, reducedMotion: false, lastApplied: () => 0 }
-    const after: FilmContext = { frame: 12, reducedMotion: false, lastApplied: () => 0 }
-    const reduced: FilmContext = { frame: 2, reducedMotion: true, lastApplied: () => 0 }
+    const during: FilmContext = { frame: 3, reducedMotion: false, lastApplied: () => 1 }
+    const after: FilmContext = { frame: 13, reducedMotion: false, lastApplied: () => 1 }
+    const reduced: FilmContext = { frame: 3, reducedMotion: true, lastApplied: () => 1 }
     expect(tag(render(state, during), 'document-viewer')).toMatch(/opacity:0\.\d+/)
     expect(tag(render(state, after), 'document-viewer')).not.toContain('opacity')
     expect(tag(render(state, reduced), 'document-viewer')).not.toContain('opacity')
+  })
+
+  test('a document opened on clip frame 0 is the start state and is fully visible on that frame', () => {
+    const first: FilmContext = { frame: 0, reducedMotion: false, lastApplied: () => 0 }
+    expect(tag(render(document_('INV-48231'), first), 'document-viewer')).not.toContain('opacity')
   })
 
   describe('the 600 ms cross-slide of the earlier layout', () => {

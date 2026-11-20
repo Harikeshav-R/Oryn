@@ -142,7 +142,7 @@ export const UNKNOWN_EVIDENCE: Rect = offset(UNKNOWN_BODY, UNKNOWN_PARTS.evidenc
 // -- SC25 job summary ---------------------------------------------------------------------------
 
 export const SUMMARY_STATUS: Rect = { x: 264, y: 112, width: 300, height: 36 }
-export const SUMMARY_SNAPSHOT: Rect = { x: 580, y: 116, width: 420, height: 28 }
+export const SUMMARY_SNAPSHOT: Rect = { x: 580, y: 116, width: 676, height: 28 }
 /** Four 232 x 160 cards at x 264/512/760/1008, y 160, 16 px gaps. */
 export const SUMMARY_CARD = Object.freeze({ width: 232, height: 160, y: 160, xs: [264, 512, 760, 1008] as const })
 export const summaryCard = (index: number): Rect => ({ x: SUMMARY_CARD.xs[index] ?? 264, y: SUMMARY_CARD.y, width: SUMMARY_CARD.width, height: SUMMARY_CARD.height })

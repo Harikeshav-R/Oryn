@@ -247,11 +247,11 @@ describe('AP Exceptions Tracker geometry and film', () => {
   })
 
   test('film markup has no transition or animation and is a pure function of state and frame', () => {
-    const film = (frame: number): FilmContext => ({ frame, reducedMotion: false, lastApplied: (type) => (type === 'FOCUS_TRACKER_CELL' ? 0 : null) })
+    const film = (frame: number): FilmContext => ({ frame, reducedMotion: false, lastApplied: (type) => (type === 'FOCUS_TRACKER_CELL' ? 1 : null) })
     const state = focused('INV-48215', 'invoice')
-    const markup = html(state, film(2))
+    const markup = html(state, film(3))
     expect(markup).not.toMatch(/transition|animate-/)
-    expect(markup).toBe(html(state, film(2)))
+    expect(markup).toBe(html(state, film(3)))
     expect(markup).toContain('color-mix')
     expect(html(state, film(9))).toContain('inset 0 0 0 2px var(--foreground)')
     expect(html(state)).toContain('motion-reduce:transition-none')

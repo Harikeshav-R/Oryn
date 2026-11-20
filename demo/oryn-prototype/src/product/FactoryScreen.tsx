@@ -81,7 +81,7 @@ export function FactoryScreen(props: ProductProps) {
   return (
     <>
       <h1 className="type-title m-0" style={at(FACTORY_HEADING)}>
-        Create Agent
+        {generated ? 'Create Agent · v0.1' : 'Create Agent'}
       </h1>
 
       {editable ? (

@@ -2,6 +2,7 @@ import { Building2, CircleAlert, Clock3, FileText, Link as LinkIcon, ShieldCheck
 import type { CSSProperties, ReactNode } from 'react'
 import { APPROVAL_AFTER, APPROVAL_BEFORE, APPROVAL_EXCEEDS_THRESHOLD, APPROVAL_INVOICE, APPROVAL_PENDING_VERIFICATION, APPROVAL_RULE, varianceDisplay } from '@/data/approval'
 import { UNKNOWN_INVOICE } from '@/data/approval'
+import { INCIDENT } from '@/data/incident'
 import { KESTREL_DOCUMENT } from '@/data/work-records'
 import { SUPPLIERS, supplierName } from '@/data/people'
 import { centsOrDash, recordsOfSupplier, workRecord } from '@/data/work-records'
@@ -279,10 +280,10 @@ function ExceptionViews({ props, manual, peer, timeout }: { readonly props: Prod
     <>
       <section {...appAnchored('manual-completion', APP05_RECTS.manual, manual)} className="box-border border bg-surface" aria-label="Manual case">
         {manual && (
-          <div {...filmAnchor('manual-form')} style={rel(APP05_RECTS.manual, APP05_RECTS.form)} className="box-border border bg-background p-5">
+          <div {...filmAnchor('manual-form')} style={rel(APP05_RECTS.manual, APP05_RECTS.form)} className="box-border overflow-hidden border bg-background p-4">
             <h2 className="type-section m-0">Vendor Bill · Manual completion</h2>
             <p className="type-body mt-2 text-muted-foreground">Elena Ruiz · INV-48231</p>
-            <div className="mt-5 grid grid-cols-2 gap-4">
+            <div className="mt-3 grid grid-cols-2 gap-3">
               {[
                 ['Invoice', 'INV-48231'],
                 ['Supplier', KESTREL_DOCUMENT.supplier],
@@ -293,16 +294,17 @@ function ExceptionViews({ props, manual, peer, timeout }: { readonly props: Prod
               ].map(([label, value]) => (
                 <label key={label} className="type-data flex flex-col gap-1 text-muted-foreground">
                   {label}
-                  <input aria-label={label} defaultValue={value} className="h-9 border bg-surface px-2 text-foreground" />
+                  <input aria-label={label} defaultValue={value} className="h-8 border bg-surface px-2 text-foreground" />
                 </label>
               ))}
             </div>
-            <p className="type-micro mt-4 text-muted-foreground">{completed ? 'Manually completed by Elena Ruiz. ' : ''}Correction is evidence, not new policy.</p>
+            {completed && <div className="type-micro mt-3"><p className="m-0">{`${person(INCIDENT.correction.actorId).name} · ${INCIDENT.correction.caseId} · ${INCIDENT.correction.action}`}</p><p className="m-0">{INCIDENT.correction.answer}</p><details><summary className="cursor-pointer underline">Completion evidence</summary><p className="m-0">{INCIDENT.correction.question}</p><p className="m-0">{INCIDENT.correction.evidenceIds.join(' · ')}</p></details></div>}
+            <p className="type-micro mt-2 text-muted-foreground">Correction is evidence, not new policy.</p>
           </div>
         )}
       </section>
       {!manual && <HiddenAnchors names={['manual-form']} />}
-      <button type="button" {...appAnchored('complete-manually', APP05_RECTS.complete, manual)} aria-disabled={manual && completeReason !== null || undefined} title={manual ? completeReason ?? undefined : undefined} onClick={() => { if (completeReason === null) act(props, completeAction) }} className={cn(BUTTON, OUTLINE, 'aria-disabled:opacity-50')}>Complete manually</button>
+      <button type="button" {...appAnchored('complete-manually', APP05_RECTS.complete, manual && !completed)} aria-disabled={manual && completeReason !== null || undefined} title={manual ? completeReason ?? undefined : undefined} onClick={() => { if (completeReason === null) act(props, completeAction) }} className={cn(BUTTON, OUTLINE, 'aria-disabled:opacity-50')}>Complete manually</button>
       <button type="button" {...appAnchored('teach-correction', APP05_RECTS.teach, manual)} aria-disabled={manual && teachReason !== null || undefined} title={manual ? teachReason ?? undefined : undefined} onClick={() => { if (teachReason === null) act(props, { type: 'OPEN_SCREEN', screen: 'SC27' }) }} className={cn(BUTTON, PRIMARY, 'aria-disabled:opacity-50')}>Teach Oryn What Changed</button>
       <div {...appAnchored('tax-validation', APP05_RECTS.validation, peer)}>
         {peer && <div style={entrance} className="box-border flex h-full w-[620px] items-center gap-3 border bg-surface px-4"><TriangleAlert aria-hidden="true" className="size-5 text-warning" /><span className="type-body font-medium">Vendor tax ID format</span></div>}

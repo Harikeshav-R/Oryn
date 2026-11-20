@@ -237,6 +237,16 @@ export function JobScreen(props: ProductProps) {
             </div>
           )
         })}
+        {rows.map((row, index) => row.kind === 'escalated' ? (
+          <button
+            key={`select-${row.invoice}`}
+            type="button"
+            aria-label={`Open case ${row.invoice}`}
+            style={at(within(CASE_TABLE, caseRow(index)))}
+            onClick={() => act(props, { type: 'SELECT_CASE', caseId: row.invoice })}
+            className={cn('box-border cursor-pointer border-0 bg-transparent p-0 hover:bg-foreground/5', flat, focusRing)}
+          />
+        ) : null)}
         {overlays.map((item) => {
           const invoice = INVOICE_CASES[item.index]?.invoice as string
           const place = anchored(item.anchor, within(CASE_TABLE, caseRow(item.index)), item.reason === null)

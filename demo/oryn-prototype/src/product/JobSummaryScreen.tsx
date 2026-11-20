@@ -64,9 +64,12 @@ function readbackLine(state: State): string {
   return `No approval decision recorded \u00b7 ${invoice} remains ${STATUS_META.approval.label}`
 }
 
-/** Opacity of the snapshot (label and cards): 0 to 1 over 150 ms from the later of the readback and the snapshot switch; 1 outside a film. */
-function swapOpacity(film: FilmContext | undefined): number {
-  if (!film) return 1
+/**
+ * Opacity of the snapshot (label and cards): 0 to 1 over 150 ms from the later of the readback and the snapshot switch; 1 outside a film.
+ * The stored preapproval snapshot is an entry, not a replacement, so it is fully visible on its first frame.
+ */
+function swapOpacity(film: FilmContext | undefined, historical: boolean): number {
+  if (!film || historical) return 1
   const landed = [film.lastApplied('VERIFY_READBACK'), film.lastApplied('SET_JOB_VIEW')].filter((frame): frame is number => frame !== null)
   if (landed.length === 0) return 1
   return sampleMotion(Math.max(...landed), 4.5, 'product')(film).progress
@@ -94,7 +97,7 @@ export function JobSummaryScreen(props: ProductProps) {
   }
 
   const cards = summaryCards(state)
-  const opacity = swapOpacity(props.film)
+  const opacity = swapOpacity(props.film, historicalSnapshot(state))
   const swap = opacity < 1 ? { opacity } : {}
   const verified = state.readback.status === 'verified'
 

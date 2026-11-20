@@ -139,6 +139,11 @@ describe('breadth timelines', () => {
     })
   }
 
+  test('audit displays the recorded completed v0.2 evaluation without inventing an actor', () => {
+    const html = markup(load(LK_L11), 305)
+    for (const value of ['Actor: not recorded', 'Evaluation', 'SIM-AP-RECON v0.2', '28 scenarios', '22 Passed · 6 Passed — Expected Safe Escalation · 0 Failed']) expect(html).toContain(value)
+  })
+
   test('H-123 and L-153 keep the blocked action blocked and the notification toast singular', () => {
     const hk = load(HK_H4H)
     const lk = load(LK_L11)

@@ -9,12 +9,12 @@ export const REPAIR_ANCHOR_RECTS = {
   'regression-tiles': { x: 784, y: 190, width: 432, height: 150 },
   'run-regression': { x: 1000, y: 550, width: 160, height: 40 },
   'request-release': { x: 1020, y: 604, width: 160, height: 40 },
-  'regression-case-029': { x: 280, y: 348, width: 448, height: 36 },
-  'regression-case-030': { x: 280, y: 384, width: 448, height: 36 },
-  'regression-case-031': { x: 280, y: 420, width: 448, height: 36 },
-  'regression-case-032': { x: 280, y: 456, width: 448, height: 36 },
-  'regression-case-033': { x: 280, y: 492, width: 448, height: 36 },
-  'regression-case-034': { x: 280, y: 528, width: 448, height: 36 },
+  'regression-case-029': { x: 784, y: 190, width: 432, height: 27 },
+  'regression-case-030': { x: 784, y: 217, width: 432, height: 27 },
+  'regression-case-031': { x: 784, y: 244, width: 432, height: 27 },
+  'regression-case-032': { x: 784, y: 271, width: 432, height: 27 },
+  'regression-case-033': { x: 784, y: 298, width: 432, height: 27 },
+  'regression-case-034': { x: 784, y: 325, width: 432, height: 27 },
 } as const satisfies Readonly<Record<string, Rect>>
 export type RepairAnchor = keyof typeof REPAIR_ANCHOR_RECTS
 export const REPAIR_ANCHORS = Object.keys(REPAIR_ANCHOR_RECTS) as RepairAnchor[]

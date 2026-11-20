@@ -2,7 +2,7 @@ import { describe, expect, test } from 'bun:test'
 import { isValidElement, type ReactElement, type ReactNode } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { formatCents } from '@/data/invoices'
-import { UNKNOWN_FACTS, varianceDisplay } from '@/data/approval'
+import { varianceDisplay } from '@/data/approval'
 import type { Rect } from '@/film'
 import { approvalBlock, jobCounts, reconstruct, transition } from '@/state'
 import type { Action, State } from '@/state'
@@ -102,6 +102,13 @@ const rejected = run(pending, { type: 'REJECT', invoice: INVOICE })
 const changes = run(pending, { type: 'REQUEST_CHANGES', invoice: INVOICE })
 const marcus = open(run(atJob, { type: 'SELECT_ACTOR', personId: 'marcus' }), 'SC23')
 const unknownOpen = open(daniel, 'SC24')
+
+test('unknown evidence separates the timeout record from the unverified business postcondition', () => {
+  const markup = text(html(unknownOpen))
+  expect(markup).toContain('NetSuite ERP timeout record')
+  expect(markup).toContain('Business postcondition')
+  expect(markup).toContain('Independent readback unavailable')
+})
 
 describe('SC23 pending approval', () => {
   const markup = html(pending)
@@ -329,7 +336,7 @@ describe('SC24 unknown outcome', () => {
   test('the missing independent readback is explicit and nothing says verified', () => {
     const evidence = text(elementOf(markup, 'unknown-evidence'))
     expect(evidence).toContain('Business postcondition')
-    expect(evidence).toContain(UNKNOWN_FACTS.missingReadback)
+    expect(evidence).toContain('Independent readback unavailable')
     expect(evidence).not.toContain('Investigation opened')
     expect(body).not.toContain('Verified Complete')
     expect(markup).not.toMatch(SUCCESS)
@@ -338,13 +345,21 @@ describe('SC24 unknown outcome', () => {
 
   test('there is no retry, resubmit or decision control: Resubmit unavailable is status text', () => {
     const buttons = [...markup.matchAll(/<button\b[^>]*>(.*?)<\/button>/g)].map((match) => text(match[1] as string))
-    expect(buttons).toEqual(['', 'Investigate', 'Close'])
+    expect(buttons).toEqual(['', 'NetSuite ERP timeout record', 'Investigate', 'Close'])
     expect(markup).toContain('aria-label="About resubmission"')
     expect(body).toContain('Resubmit unavailable')
     expect(body).not.toMatch(/Retry|Resubmit(?! unavailable)/)
     for (const label of ['Approve', 'Reject', 'Request Changes']) expect(body).not.toContain(label)
     expect(text(elementOf(markup, 'resubmit-unavailable'))).toBe('Resubmit unavailable')
     expect(openingTag(markup, 'resubmit-unavailable')).not.toContain('<button')
+  })
+
+  test('timeout evidence opens the selected case in NetSuite', () => {
+    expect(clickLabel(unknownOpen, 'Open NetSuite ERP timeout record')).toEqual([
+      { type: 'SELECT_CASE', caseId: 'INV-48220' },
+      { type: 'SELECT_APP_TAB', tab: 'netsuite' },
+      { type: 'OPEN_SCREEN', screen: 'SC06' },
+    ])
   })
 
   test('the resubmission note shows only after the info control is used', () => {
@@ -378,7 +393,7 @@ describe('SC24 unknown outcome', () => {
     const investigating = run(unknownOpen, { type: 'SET_JOB_VIEW', investigating: true })
     const opened = html(investigating)
     const evidence = text(elementOf(opened, 'unknown-evidence'))
-    for (const line of ['Investigation opened', 'ERP submit: timed out, no response recorded', 'Submission custody: unknown', 'Independent evidence: none available yet', UNKNOWN_FACTS.missingReadback]) expect(evidence).toContain(line)
+    for (const line of ['Investigation opened', 'ERP submit timed out', 'Independent readback unavailable']) expect(evidence).toContain(line)
     expect(text(opened)).toContain('Investigation open')
     expect(disabled(opened, 'investigate')).toBe(false)
     expect(text(opened)).not.toContain('Verified Complete')

@@ -127,6 +127,8 @@ describe('hk-h4e-simulate: run, failure, replay, correction and rerun', () => {
     for (const text of ['AP-RULE-009', 'variance above 2.00% requires Tier 3 approval; at or below 2.00% auto-accept', 'Expected: accept', 'Actual: escalate', '> 2.00% requires approval']) expect(page).toContain(text)
     expect(tagOf(html(hk, 110), 'rule-drawer')).not.toContain('display:none')
     expect(tagOf(html(hk, 110), 'replay')).toContain('display:none')
+    expect(html(hk, 110)).toContain('data-replay-overlay="true"')
+    expect(hasCyan(html(hk, 110))).toBe(false)
   })
 
   test('H-088: the drawer closes and the comparison shows v0.1 as recorded against a proposed v0.2 that has not run', () => {
@@ -216,6 +218,8 @@ describe('lk-l8-simulate: the run continues from lk-l7-create, fails at 2.00%, i
       expect(hasCyan(page)).toBe(true)
     }
     expect([...html(lk, 5).matchAll(/data-scenario="(SCN-\d{3})"/g)].map((match) => match[1])).toEqual(range(1, 28).map((n) => `SCN-${String(n).padStart(3, '0')}`))
+    expect(html(lk, 0)).toContain('translateY(0px)')
+    expect(html(lk, 27)).toContain('translateY(-120px)')
   })
 
   test('L-094: the run completes at f30, cyan goes out and v0.1 reads 21 / 6 / 1', () => {

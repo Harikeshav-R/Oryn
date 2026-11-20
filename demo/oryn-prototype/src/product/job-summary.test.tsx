@@ -218,10 +218,15 @@ describe('SC25 film', () => {
     for (const name of [...CARDS, 'summary-snapshot']) expect(opacityOf(done, name)).toBe(1)
   })
 
-  test('a switch between the current and the earlier snapshot fades from the later of the two landings', () => {
+  test('a switch to the current snapshot fades from the later of the two landings', () => {
     const applied = { VERIFY_READBACK: 20, SET_JOB_VIEW: 60 }
-    expect(opacityOf(html(earlier, filmAt(62, applied)), 'summary-verified')).toBeLessThan(1)
-    expect(opacityOf(html(earlier, filmAt(66, applied)), 'summary-verified')).toBe(1)
+    expect(opacityOf(html(verified, filmAt(62, applied)), 'summary-verified')).toBeLessThan(1)
+    expect(opacityOf(html(verified, filmAt(66, applied)), 'summary-verified')).toBe(1)
+  })
+
+  test('the stored preapproval snapshot is an entry, fully visible on its first frame', () => {
+    const applied = { VERIFY_READBACK: 20, SET_JOB_VIEW: 60 }
+    for (const name of [...CARDS, 'summary-snapshot']) expect(opacityOf(html(earlier, filmAt(60, applied)), name)).toBe(1)
   })
 
   test('outside a film, or before any landing, nothing fades', () => {

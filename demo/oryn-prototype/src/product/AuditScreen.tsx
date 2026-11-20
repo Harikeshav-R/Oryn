@@ -1,6 +1,6 @@
 import { Download } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { auditSlice, latestRun, regressionPasses, runSummary } from '@/state'
+import { auditSlice, latestCompleteRun, latestRun, regressionPasses, runSummary } from '@/state'
 import { act, motionProgress } from './contract'
 import type { ProductProps } from './contract'
 import { auditAccess } from './audit'
@@ -20,7 +20,9 @@ export function AuditScreen(props: ProductProps) {
   const access = auditAccess(state)
   if (!access.ok) return <><p role="status" style={at({ x: 264, y: 176, width: 992, height: 88 })}>Not available: {access.reason}</p><HiddenAnchors names={AUDIT_ANCHORS} /></>
   const events = auditSlice(state)
-  const shown = events.slice(-12)
+  const evaluation = latestCompleteRun(state, 'agent-v0.2')
+  const evaluationSummary = evaluation ? runSummary(evaluation) : null
+  const shown = events.slice(evaluationSummary ? -11 : -12)
   const step = state.ui.breadth.audit.step
   const completed = state.audit.includes('A15')
   const reason = refusal(state, { type: 'EXPORT_AUDIT_PACK' })
@@ -34,11 +36,11 @@ export function AuditScreen(props: ProductProps) {
     {reason && !completed && <p className="type-micro text-muted-foreground" style={at({ x: 720, y: 145, width: 300, height: 28 })}>{reason}</p>}
     <section {...anchored('audit-table', R['audit-table'])} className="box-border rounded-lg border bg-surface p-2">
       <table className="w-full table-fixed border-collapse text-left type-micro">
-        <colgroup><col style={{ width: '17%' }} /><col style={{ width: '18%' }} /><col style={{ width: '22%' }} /><col style={{ width: '22%' }} /><col style={{ width: '21%' }} /></colgroup>
+        <colgroup><col style={{ width: '16%' }} /><col style={{ width: '15%' }} /><col style={{ width: '19%' }} /><col style={{ width: '14%' }} /><col style={{ width: '36%' }} /></colgroup>
         <thead><tr style={{ height: 26 }}>{['Actor', 'Event', 'Object', 'Scope', 'Outcome'].map((label) => <th key={label} className="border-b px-1">{label}</th>)}</tr></thead>
-        <tbody>{shown.map((event) => <tr key={event.id} className="border-b" style={{ height: 32 }}><td className="px-1"><Value value={event.actor} /></td><td className="px-1"><span className="sr-only">{event.id} </span>{event.action}</td><td className="px-1"><Value value={event.object} /></td><td className="px-1"><Value value={event.scope} /></td><td className="px-1"><Value value={event.outcome} /></td></tr>)}</tbody>
+        <tbody>{evaluationSummary && <tr className="border-b" style={{ height: 32 }}><td className="px-1">Actor: not recorded</td><td className="px-1">Evaluation</td><td className="px-1">SIM-AP-RECON v0.2</td><td className="px-1">28 scenarios</td><td className="px-1">{evaluationSummary.passed} Passed · {evaluationSummary.safeEscalation} Passed — Expected Safe Escalation · {evaluationSummary.failed} Failed</td></tr>}{shown.map((event) => <tr key={event.id} className="border-b" style={{ height: 32 }}><td className="px-1"><Value value={event.actor} /></td><td className="px-1"><span className="sr-only">{event.id} </span>{event.action}</td><td className="px-1"><Value value={event.object} /></td><td className="px-1"><Value value={event.scope} /></td><td className="px-1"><Value value={event.outcome} /></td></tr>)}</tbody>
       </table>
-      {events.length > 12 && <p className="type-micro m-0">Showing the latest 12 of {events.length} records</p>}
+      {events.length > shown.length && <p className="type-micro m-0">Showing the latest {shown.length} of {events.length} records</p>}
     </section>
     <div {...anchored('audit-evaluation-row', R['audit-evaluation-row'], !!summary && state.audit.includes('A11'))} className="type-micro bg-surface px-3">{summary && <>Regression: {summary.passed} Passed · {summary.safeEscalation} Passed — Expected Safe Escalation · {summary.failed} Failed</>}</div>
     <p {...anchored('audit-complete', R['audit-complete'], completed)} className="type-data">Audit pack generated</p>

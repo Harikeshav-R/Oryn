@@ -60,7 +60,8 @@ const opened = (state: State): State => run(state, { type: 'SET_OVERLAY', overla
 const active = opened(enrolled)
 const paused = run(active, { type: 'PAUSE_OBSERVATION' })
 
-const filmAt = (frame: number): FilmContext => ({ frame, reducedMotion: false, lastApplied: (type) => (type === 'SET_OVERLAY' ? 0 : null) })
+/** Frames are counted from the landing of SET_OVERLAY, which is clip frame 1: a landing on frame 0 is the start state and has no motion. */
+const filmAt = (frame: number): FilmContext => ({ frame: frame + 1, reducedMotion: false, lastApplied: (type) => (type === 'SET_OVERLAY' ? 1 : null) })
 
 describe('desktop anchors', () => {
   test('exports the fourteen anchors in the authored order', () => {

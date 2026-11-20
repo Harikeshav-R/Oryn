@@ -238,15 +238,15 @@ describe('SC02 enrollment: film', () => {
 
   test('the step swap fades the body mid-motion and never moves an anchor', () => {
     const state = onCapture()
-    const mid = render(state, film(2, { WIZARD_NEXT: 0 }))
+    const mid = render(state, film(3, { WIZARD_NEXT: 1 }))
     expect(mid).toMatch(/opacity:0\.\d+/)
-    expect(render(state, film(40, { WIZARD_NEXT: 0 }))).not.toMatch(/opacity:0\.\d+/)
+    expect(render(state, film(40, { WIZARD_NEXT: 1 }))).not.toMatch(/opacity:0\.\d+/)
     for (const name of ENROLLMENT_ANCHORS) expect(styleOf(mid, name)).toBe(styleOf(render(state), name))
   })
 
   test('the notice reveal is an opacity change inside a fixed box', () => {
     const open = act(start(), { type: 'SET_NOTICE_EXPANDED', expanded: true })
-    const mid = render(open, film(2, { SET_NOTICE_EXPANDED: 0 }))
+    const mid = render(open, film(3, { SET_NOTICE_EXPANDED: 1 }))
     expect(mid).toMatch(/id="enrollment-notice-panel"[^>]*opacity:0\.\d+/)
     for (const name of ['notice', 'review-notice', 'understand']) expect(styleOf(mid, name)).toBe(styleOf(render(open), name))
   })

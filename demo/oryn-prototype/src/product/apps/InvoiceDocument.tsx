@@ -85,7 +85,7 @@ function slideOf(film: FilmContext | undefined): { readonly sheet: Motion; reado
     }
   }
   const since = film.lastApplied('SET_DOCUMENT_VIEW')
-  if (since === null) return { sheet: {}, caption: {} }
+  if (since === null || since === 0) return { sheet: {}, caption: {} }
   const { progress } = sampleMotion(since, SLIDE_FRAMES, 'reveal')(film)
   if (progress >= 1) return { sheet: {}, caption: {} }
   return { sheet: { style: { opacity: progress, transform: `translateX(${(1 - progress) * SLIDE_PX}px)` } }, caption: { style: { opacity: progress } } }

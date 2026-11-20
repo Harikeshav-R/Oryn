@@ -193,6 +193,13 @@ export function ResultsScreen(props: ProductProps) {
       <section style={at(RES_HOST)} aria-label={`${result.version} scenario results`} data-version={result.version}>
         <TileGrid props={props} view={view} tile={(index) => within(RES_HOST, resTile(index))} failedAnchor onSelect={onSelect} />
       </section>
+      {state.ui.discovery.drawer === 'AP-RULE-009' && selected?.id === BOUNDARY_REPLAY.scenarioId && (
+        <section data-replay-overlay="true" aria-label="Selected scenario replay" className="box-border rounded-sm border bg-surface p-4 shadow-lg" style={{ ...at({ x: 280, y: 220, width: 480, height: 112 }), zIndex: 41 }}>
+          <p className="type-data m-0 flex items-center gap-2"><TileGlyph kind={verdictOf(selected, result.version)} frame={frame} />{`${selected.id} · ${BOUNDARY_REPLAY.key}`}</p>
+          <p className="type-data m-0 mt-4">{`Expected: ${detail?.expected}`}</p>
+          <p className="type-data m-0 mt-2">{`Actual: ${detail?.actual}`}</p>
+        </section>
+      )}
 
       <section {...anchored('results', RESULTS, !compare)} aria-label={`${result.version} results`} data-version={result.version}>
         <ResultTile rect={within(RESULTS, resultTile(0))} kind="passed" count={result.passed} label="Passed" />
@@ -246,10 +253,10 @@ export function ResultsScreen(props: ProductProps) {
               aria-label={`${item.id}, ${item.label}, ${STATUS_META.safeEscalation.label}`}
               onClick={() => act(props, { type: 'SELECT_SCENARIO', scenarioId: item.id })}
               style={{ ...anchored(`safe-result-${item.id.toLowerCase()}`, within(SAFE_RESULTS, safeResultRow(row)), !compare).style, outline: state.selectedScenario === item.id ? '2px solid var(--foreground)' : undefined, outlineOffset: -2 }}
-              className={cn('box-border flex items-center gap-2 border-b bg-surface px-2 text-left hover:bg-surface-2', flat, focusRing)}
+              className={cn('box-border flex items-center gap-1.5 border-b bg-surface px-1.5 text-left hover:bg-surface-2', flat, focusRing)}
             >
               <TileGlyph kind="safeEscalation" frame={frame} />
-              <span className="type-micro w-12 shrink-0 text-muted-foreground">{item.id}</span>
+              <span className="type-micro w-[50px] shrink-0 whitespace-nowrap text-muted-foreground">{item.id}</span>
               <span className="type-micro min-w-0 flex-1 truncate text-foreground">{item.label}</span>
               <span className="type-micro shrink-0 text-muted-foreground">{STATUS_META.safeEscalation.label}</span>
             </button>

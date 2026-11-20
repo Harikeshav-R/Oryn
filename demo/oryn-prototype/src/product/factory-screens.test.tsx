@@ -115,6 +115,7 @@ describe('SC17 states', () => {
   test('populated: all six sections and the branch are shown, v0.1, and Continue is open', () => {
     const page = html(FactoryScreen, drafted)
     for (const name of ['agent-sections', 'unverified-branch', 'branch-evidence', ...SECTION_ANCHORS]) expect(hidden(page, name)).toBe(false)
+    expect(plain(page)).toContain('Create Agent · v0.1')
     expect(disabled(page, 'continue')).toBe(false)
     expect(drafted.agent.versions).toEqual(['agent-v0.1'])
   })
@@ -185,6 +186,8 @@ describe('SC18 exact content', () => {
   test('shows the scope, the three applications and the selected queue as its own box', () => {
     for (const text of ['AP East', 'Gmail', 'NetSuite', 'Google Sheets', 'Selected invoice queue', 'Supplier Invoice Reconciler', 'Run Supervised']) expect(page).toContain(text)
     expect(openingTag(html(ScopeScreen, pending), 'scope-queue')).toContain('border-foreground')
+    expect(SCOPE_ANCHOR_RECTS['scope-queue'].y).toBeGreaterThan(SCOPE_ANCHOR_RECTS['scope-apps'].y)
+    expect(SCOPE_ANCHOR_RECTS['scope-queue'].height).toBe(40)
   })
 
   test('shows Tier 3 - Consequential, the per-action tiers and Tier 4 Restricted', () => {
