@@ -7,8 +7,10 @@ import { ZOOM_ANCHORS } from './apps/zoom-layout'
 import { DESTINATION_IDS } from './destinations'
 import { CANDIDATE_ANCHORS } from './candidate-layout'
 import { DISCOVERY_ANCHORS } from './discovery-layout'
+import { FACTORY_ANCHORS } from './factory-layout'
 import { MEETING_REVIEW_ANCHORS } from './meeting-review-layout'
 import { PLAYBOOK_ANCHORS } from './playbook-layout'
+import { SCOPE_ANCHORS } from './scope-layout'
 
 /** People the role selector lists: every internal viewpoint with one of the four roles. */
 export const ROLE_OPTION_IDS = ['priya', 'jamal', 'marcus', 'daniel', 'tomas'] as const
@@ -66,7 +68,7 @@ export const DESKTOP_ANCHORS = [
 ] as const
 
 /** SC02 enrollment and the desktop (SC01, SC04-SC09) stand outside the organizational shell. */
-export type Scene = 'enrollment' | 'desktop' | 'privacy' | 'home' | 'meeting-review' | 'discovery' | 'candidate' | 'playbook' | 'pending'
+export type Scene = 'enrollment' | 'desktop' | 'privacy' | 'home' | 'meeting-review' | 'discovery' | 'candidate' | 'playbook' | 'factory' | 'scope' | 'pending'
 
 const DESKTOP_ROUTES: readonly ScreenId[] = ['SC01', 'SC04', 'SC05', 'SC06', 'SC07', 'SC08', 'SC09']
 
@@ -78,6 +80,8 @@ export function sceneOf(route: ScreenId): Scene {
   if (route === 'SC13') return 'discovery'
   if (route === 'SC14') return 'candidate'
   if (route === 'SC15') return 'playbook'
+  if (route === 'SC17') return 'factory'
+  if (route === 'SC18') return 'scope'
   if (route === 'SC12') return 'home'
   return 'pending'
 }
@@ -111,6 +115,10 @@ export function sceneAnchors(state: State): readonly string[] {
       return [...SHELL_ANCHORS, ...CANDIDATE_ANCHORS]
     case 'playbook':
       return [...SHELL_ANCHORS, ...PLAYBOOK_ANCHORS]
+    case 'factory':
+      return [...SHELL_ANCHORS, ...FACTORY_ANCHORS]
+    case 'scope':
+      return [...SHELL_ANCHORS, ...SCOPE_ANCHORS]
     case 'pending':
       return SHELL_ANCHORS
   }

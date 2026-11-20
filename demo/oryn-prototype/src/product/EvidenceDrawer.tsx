@@ -3,9 +3,11 @@ import { useEffect, useRef } from 'react'
 import type { KeyboardEvent } from 'react'
 import { Button } from '@/components/ui/button'
 import { DEMONSTRATIONS } from '@/data/demonstrations'
+import { GATE, GATE_PROVENANCE } from '@/data/gate'
 import { supplierName } from '@/data/people'
 import { PLAYBOOK_RULES } from '@/data/playbook'
-import { person } from '@/state'
+import { AGENT_DEFINITION } from '@/data/versions'
+import { exampleCount, person } from '@/state'
 import type { DrawerKind } from '@/state'
 import { CANVAS, act, motionProgress } from './contract'
 import type { ProductProps } from './contract'
@@ -60,10 +62,36 @@ function EvidenceBody(props: ProductProps) {
   )
 }
 
-function RuleBody({ id }: { readonly id: RuleId }) {
+function ExamplesBody({ state }: ProductProps) {
+  return (
+    <>
+      <p className="m-0 font-mono text-[14px] font-medium leading-5">{GATE_PROVENANCE}</p>
+      <dl className="m-0 mt-3">
+        {DEMONSTRATIONS.map((demo) => (
+          <Field key={demo.id} label={`${demo.id} · observed this week`}>
+            {`${contributorName(demo)} · ${demo.time} · ${demo.invoice} · ${supplierName(demo.supplierId)} · ${isApproved(state, demo.id) ? `approved by ${contributorName(demo)}` : 'awaiting approval'}`}
+          </Field>
+        ))}
+        <Field label="Archived">2 SME-verified archived cases. No archived case identities are shown.</Field>
+      </dl>
+      <p className="type-body mt-4 text-muted-foreground">
+        Three demonstrations are observations; the gate counts each only once its contributor approves, and adds the two archived cases. {READ_ONLY}
+      </p>
+    </>
+  )
+}
+
+function RuleBody({ id, draft }: { readonly id: RuleId; readonly draft: boolean }) {
   const item = rule(id)
   return (
     <>
+      {draft && (
+        <dl className="m-0 mb-4">
+          <Field label="Draft">{`v0.1 · ${AGENT_DEFINITION.name}`}</Field>
+          <Field label="Reviewer">{`${person('elena').name} · ${person('elena').title}`}</Field>
+          <Field label="Branch">Unverified branch</Field>
+        </dl>
+      )}
       <p className="m-0 font-mono text-[14px] font-medium leading-5">{id === 'AP-RULE-009' ? SENTENCE : item.description}</p>
       {id === 'AP-RULE-009' && (
         <>
@@ -74,7 +102,10 @@ function RuleBody({ id }: { readonly id: RuleId }) {
           </p>
         </>
       )}
-      <p className="type-body mt-4 text-muted-foreground">The candidate does not change this rule. Reading it grants no approval authority. {READ_ONLY}</p>
+      <p className="type-body mt-4 text-muted-foreground">
+        {draft ? 'Inspecting the source does not verify the branch, clear the simulator or grant authority. ' : 'The candidate does not change this rule. Reading it grants no approval authority. '}
+        {READ_ONLY}
+      </p>
     </>
   )
 }
@@ -102,8 +133,15 @@ export function EvidenceDrawer(props: ProductProps) {
 
   const demo = kind === 'evidence' ? DEMONSTRATIONS.find((item) => item.id === state.ui.discovery.demonstration) : undefined
   const ruleId: RuleId | null = kind === 'AP-RULE-009' || kind === 'AP-RULE-017' ? kind : null
-  const title = ruleId ?? (demo ? `${demo.id} evidence` : 'Evidence')
-  const subtitle = ruleId ? `${rule(ruleId).title} · Owner: ${person(rule(ruleId).ownerId).name}` : demo ? `Sanitized source · ${contributorName(demo)}` : ''
+  const title = kind === 'examples' ? 'Verified human examples' : (ruleId ?? (demo ? `${demo.id} evidence` : 'Evidence'))
+  const subtitle =
+    kind === 'examples'
+      ? `${exampleCount(state)}/${GATE.required} verified · release gate`
+      : ruleId
+        ? `${rule(ruleId).title} · Owner: ${person(rule(ruleId).ownerId).name}`
+        : demo
+          ? `Sanitized source · ${contributorName(demo)}`
+          : ''
   const fade = open ? motionProgress(film, 'OPEN_DRAWER') : 1
 
   return (
@@ -128,7 +166,7 @@ export function EvidenceDrawer(props: ProductProps) {
           {subtitle}
         </p>
         <div className="overflow-hidden" style={at(DRAWER_PARTS.body)}>
-          {kind === 'evidence' ? <EvidenceBody {...props} /> : ruleId ? <RuleBody id={ruleId} /> : null}
+          {kind === 'evidence' ? <EvidenceBody {...props} /> : kind === 'examples' ? <ExamplesBody {...props} /> : ruleId ? <RuleBody id={ruleId} draft={state.route === 'SC17'} /> : null}
         </div>
         <div className="border-t bg-surface" style={at(DRAWER_PARTS.footer)}>
           <Button ref={closeRef} variant="outline" {...anchored('drawer-close', DRAWER_PARTS.close, open)} onClick={() => act(props, { type: 'CLOSE_DRAWER' })}>

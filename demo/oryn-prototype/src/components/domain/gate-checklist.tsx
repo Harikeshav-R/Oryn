@@ -1,5 +1,5 @@
 import { Check, Circle } from 'lucide-react'
-import { GATE_PROVENANCE, GATE_SUMMARY } from '@/data/gate'
+import { GATE_EDGE_LABEL, GATE_OWNER_LABEL, GATE_PROVENANCE, GATE_SCENARIOS_LABEL, GATE_SUMMARY } from '@/data/gate'
 import { cn } from '@/lib/utils'
 
 export interface GateChecklistProps {
@@ -28,9 +28,9 @@ export function GateChecklist({
 }: GateChecklistProps) {
   const rows = [
     { label: GATE_SUMMARY, satisfied: examplesVerified, open: onOpenExamples },
-    { label: '28/25 representative scenarios', satisfied: scenarioEvaluationPassed, open: onOpenScenarios },
-    { label: '6/5 edge/negative', satisfied: edgeEvaluationPassed, open: onOpenEdges },
-    { label: 'Owner approval', satisfied: ownerApproved, open: undefined },
+    { label: GATE_SCENARIOS_LABEL, satisfied: scenarioEvaluationPassed, open: onOpenScenarios },
+    { label: GATE_EDGE_LABEL, satisfied: edgeEvaluationPassed, open: onOpenEdges },
+    { label: GATE_OWNER_LABEL, satisfied: ownerApproved, open: undefined },
   ]
 
   return (

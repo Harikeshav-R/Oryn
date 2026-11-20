@@ -9,6 +9,7 @@ import { NOTIFICATIONS } from '@/data/notifications'
 import { PEOPLE, SUPPLIERS, TEAM } from '@/data/people'
 import { REGRESSION_CASES, REGRESSION_SUITE_ID } from '@/data/regression'
 import { SCENARIOS, SUITE_ID, SUITE_SIZE, verdictOf } from '@/data/simulation'
+import { AGENT_DEFINITION } from '@/data/versions'
 import { COMMITMENT_SUPPLIER } from '@/data/work-records'
 import { createInitialState } from './initial'
 import {
@@ -42,6 +43,7 @@ import type {
   AuthAction,
   CaseOutcome,
   DiscoveryUiState,
+  DrawerKind,
   EmployeeId,
   EvaluationRun,
   EvaluationVersionId,
@@ -113,6 +115,30 @@ function patchApp(state: State, patch: Partial<AppUiState>): State {
 
 function patchDiscovery(state: State, patch: Partial<DiscoveryUiState>): State {
   return patchUi(state, { discovery: { ...state.ui.discovery, ...patch } })
+}
+
+/** Screens each drawer opens from. The rule drawer also opens from the Agent Factory draft, the examples drawer only from the release gate. */
+const DRAWER_ROUTES: Readonly<Record<DrawerKind, readonly ScreenId[]>> = {
+  evidence: ['SC14', 'SC15'],
+  'AP-RULE-009': ['SC14', 'SC15', 'SC17'],
+  'AP-RULE-017': ['SC14', 'SC15'],
+  examples: ['SC18'],
+}
+
+const DRAWER_WHERE: Readonly<Record<DrawerKind, string>> = {
+  evidence: 'The evidence drawer opens from the candidate review or the playbook.',
+  'AP-RULE-009': 'The rule drawer opens from the candidate review, the playbook or the agent draft.',
+  'AP-RULE-017': 'The rule drawer opens from the candidate review or the playbook.',
+  examples: 'The examples drawer opens from the release gate.',
+}
+
+const INTENT_LIMIT = 280
+
+/** An intent is accepted only when it is the demonstration intent (ignoring surrounding and repeated whitespace): the prototype drafts no other definition. */
+function intentFailure(state: State): GuardFailure | null {
+  const intent = state.ui.factory.intent.trim().replace(/\s+/g, ' ')
+  if (intent === '') return fail('intent', 'Enter an intent to create an agent.')
+  return intent === AGENT_DEFINITION.intent ? null : fail('intent', 'Only the demonstration intent drafts a definition in this prototype.')
 }
 
 /** SC13 to SC15 show the candidate, which exists once the commitment is confirmed. */
@@ -487,7 +513,7 @@ export const RULES: RuleMap = {
       const missing = candidateExists(state)
       if (missing) return missing
       if (!(DRAWER_KINDS as readonly string[]).includes(drawer)) return fail('target', `${String(drawer)} is not a drawer.`)
-      if (state.route !== 'SC14' && state.route !== 'SC15') return fail('target', 'The evidence drawer opens from the candidate review or the playbook.')
+      if (!DRAWER_ROUTES[drawer].includes(state.route)) return fail('target', DRAWER_WHERE[drawer])
       return drawer === 'evidence' && state.ui.discovery.demonstration === null ? fail('target', 'Select a Demonstration to open its evidence.') : null
     },
     apply: (state, { drawer }) => patchDiscovery(state, { drawer }),
@@ -646,9 +672,17 @@ export const RULES: RuleMap = {
   },
 
   // -- ST05 to ST09: agent, simulation, release ------------------------------------
+  SET_INTENT: {
+    from: IN('ST05'),
+    guard: (_state, { text }) => {
+      if (typeof text !== 'string') return fail('intent', 'The intent must be text.')
+      return text.length <= INTENT_LIMIT ? null : fail('intent', `The intent is limited to ${INTENT_LIMIT} characters.`)
+    },
+    apply: (state, { text }) => patchUi(state, { factory: { ...state.ui.factory, intent: text } }),
+  },
   CREATE_AGENT: {
     from: IN('ST05'),
-    guard: (state) => requireAuth(state, 'create-agent', 1, AGENT_NAME),
+    guard: (state) => intentFailure(state) ?? requireAuth(state, 'create-agent', 1, AGENT_NAME),
     apply: (state) => ({ ...state, agent: { ...state.agent, versions: [...state.agent.versions, 'agent-v0.1'] } }),
     to: () => 'ST06',
   },

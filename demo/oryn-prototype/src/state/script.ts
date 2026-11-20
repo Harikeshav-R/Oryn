@@ -1,5 +1,6 @@
 import { INVOICE_CASES } from '@/data/invoices'
 import { REGRESSION_PASS_RESULTS } from '@/data/regression'
+import { AGENT_DEFINITION } from '@/data/versions'
 import { INCIDENT, REPAIR } from '@/data/incident'
 import { createInitialState, type InitialOptions } from './initial'
 import { transition } from './reducer'
@@ -37,6 +38,7 @@ export const CANONICAL_SCRIPT: readonly Action[] = Object.freeze([
   as('marcus'),
   { type: 'PUBLISH' },
   // ST05 to ST09 agent, simulation, release.
+  { type: 'SET_INTENT', text: AGENT_DEFINITION.intent },
   { type: 'CREATE_AGENT' },
   { type: 'RUN_SIMULATION' },
   { type: 'COMPLETE_SIMULATION' },

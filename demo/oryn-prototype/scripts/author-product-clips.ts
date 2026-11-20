@@ -76,6 +76,7 @@ export function buildEvents(spec: ClipSpec): FilmEvent[] {
   ;(spec.outlines ?? []).forEach((outline, i) =>
     events.push({ frame: outline.frame, seq: 60 + i, entry: entryOf(spec, outline.frame), type: 'outline', target: outline.target, mode: outline.mode }),
   )
+  ;(spec.overlays ?? []).forEach((overlay, i) => events.push({ frame: overlay.frame, seq: 90 + i, entry: entryOf(spec, overlay.frame), type: 'overlay', id: overlay.id, visible: overlay.visible }))
   ;(spec.types ?? []).forEach((typed, i) =>
     events.push({
       frame: typed.frame,

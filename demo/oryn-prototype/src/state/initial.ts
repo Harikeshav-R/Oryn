@@ -69,6 +69,7 @@ export function createInitialState(options: InitialOptions = {}): State {
         hud: { placement: 'upper', motion: 'short', guide: 'closed', dismissed: [] },
       },
       discovery: { filter: 'all', candidateSelected: false, demonstration: null, drawer: null },
+      factory: { intent: '' },
     },
   }
 }

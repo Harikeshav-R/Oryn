@@ -1,16 +1,12 @@
 import { useState } from 'react'
 import { Shield, ShieldX } from 'lucide-react'
+import { RISK_TIERS } from '@/data/agent-draft'
+import type { RiskTierLevel as TierLevel } from '@/data/agent-draft'
 import { cn } from '@/lib/utils'
 
-export type RiskTierLevel = 0 | 1 | 2 | 3 | 4
+export type RiskTierLevel = TierLevel
 
-const TIERS: Record<RiskTierLevel, { label: string; explanation: string }> = {
-  0: { label: 'Informational', explanation: 'Read actions are Tier 0.' },
-  1: { label: 'Low-risk reversible', explanation: 'Tag and stage actions may be Tier 1 or Tier 2.' },
-  2: { label: 'Controlled reversible', explanation: 'Tag and stage actions may be Tier 1 or Tier 2.' },
-  3: { label: 'Consequential', explanation: 'Posting and approving variance are Tier 3 actions. Each consequential action requires its own authorization.' },
-  4: { label: 'Restricted', explanation: 'Tier 4 actions are prohibited from agent execution; approval does not make them eligible.' },
-}
+const TIERS = RISK_TIERS
 
 /** Risk classification is informational and never grants authority. */
 export function RiskTier({

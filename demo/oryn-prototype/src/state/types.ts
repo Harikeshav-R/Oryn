@@ -236,6 +236,7 @@ export type GuardId =
   | 'regression'
   | 'cohort'
   | 'route'
+  | 'intent'
 
 export interface Rejection {
   readonly action: ActionType
@@ -322,8 +323,8 @@ export interface AppUiState {
 export const DISCOVERY_FILTERS = ['all', 'needs-review', 'published'] as const
 export type DiscoveryFilter = (typeof DISCOVERY_FILTERS)[number]
 
-/** The drawer: a demonstration's sanitized source, or the detail of one governing rule. */
-export const DRAWER_KINDS = ['evidence', 'AP-RULE-009', 'AP-RULE-017'] as const
+/** The drawer: a demonstration's sanitized source, the detail of one governing rule, or the provenance of the release gate's verified examples. */
+export const DRAWER_KINDS = ['evidence', 'AP-RULE-009', 'AP-RULE-017', 'examples'] as const
 export type DrawerKind = (typeof DRAWER_KINDS)[number]
 
 export interface DiscoveryUiState {
@@ -332,8 +333,13 @@ export interface DiscoveryUiState {
   readonly candidateSelected: boolean
   /** The demonstration whose card and evidence are selected. */
   readonly demonstration: DemonstrationId | null
-  /** Open drawer, or null. It belongs to SC14 and SC15; leaving either closes it. */
+  /** Open drawer, or null. The rule drawer belongs to SC14, SC15 and SC17, the evidence drawer to SC14 and SC15, the examples drawer to SC18; leaving the screen closes it. */
   readonly drawer: DrawerKind | null
+}
+
+/** BOB-07 Agent Factory (SC17). The intent text is presentation until `CREATE_AGENT` turns it into a candidate; it grants no authority. */
+export interface FactoryUiState {
+  readonly intent: string
 }
 
 export interface UiState {
@@ -355,6 +361,8 @@ export interface UiState {
   readonly app: AppUiState
   /** BOB-06 Workflow Discovery, candidate review and playbook (SC13-SC15). Presentation only. */
   readonly discovery: DiscoveryUiState
+  /** BOB-07 Agent Factory intent (SC17). Presentation only. */
+  readonly factory: FactoryUiState
 }
 
 export interface State {
@@ -462,6 +470,7 @@ export type Action =
   | { readonly type: 'APPROVE_DEMONSTRATION'; readonly demoId: DemonstrationId }
   | { readonly type: 'REQUEST_OWNER_REVIEW' }
   | { readonly type: 'PUBLISH' }
+  | { readonly type: 'SET_INTENT'; readonly text: string }
   | { readonly type: 'CREATE_AGENT' }
   | { readonly type: 'RUN_SIMULATION' }
   | { readonly type: 'CANCEL_SIMULATION' }

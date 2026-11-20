@@ -1,19 +1,12 @@
 import { useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
+import { AUTONOMY_STAGES } from '@/data/agent-draft'
+import type { AutonomyStageId } from '@/data/agent-draft'
 import { cn } from '@/lib/utils'
 
-export type AutonomyStage = 0 | 1 | 2 | 3 | 4 | 5
+export type AutonomyStage = AutonomyStageId
 
-type Stage = { id: AutonomyStage; label: string; description: string }
-
-const STAGES: Stage[] = [
-  { id: 0, label: 'Observe', description: 'Observe the workflow.' },
-  { id: 1, label: 'Suggest', description: 'Suggest actions for a person.' },
-  { id: 2, label: 'Guide', description: 'Guide a person through the workflow.' },
-  { id: 3, label: 'Supervised Assist', description: 'Assist within scope with human supervision.' },
-  { id: 4, label: 'Scoped Autopilot', description: 'Autopilot within an approved scope.' },
-  { id: 5, label: 'Self-Maintaining Autopilot', description: 'Self-maintaining autopilot.' },
-]
+const STAGES = AUTONOMY_STAGES
 
 /** Selecting a stage is informational; it does not release or authorize a job. */
 export function AutonomyLadder({

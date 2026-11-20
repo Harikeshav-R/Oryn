@@ -71,7 +71,7 @@ export function destinationsFor(state: State): readonly Destination[] {
 }
 
 /** A screen opened from a navigation row keeps that row current: the candidate review belongs to Workflow Discovery. */
-const PARENT_DESTINATION: Readonly<Partial<Record<ScreenId, DestinationId>>> = { SC14: 'workflow-discovery' }
+const PARENT_DESTINATION: Readonly<Partial<Record<ScreenId, DestinationId>>> = { SC14: 'workflow-discovery', SC18: 'agent-factory' }
 
 /** The destination a route belongs to (for the active nav row and the breadcrumb), or null for a screen outside the shell. */
 export function destinationOf(route: ScreenId): Destination | null {
@@ -80,7 +80,7 @@ export function destinationOf(route: ScreenId): Destination | null {
 }
 
 /** Screens inside the shell that have no navigation row: reached from a work application, not from the sidebar. */
-const SCREEN_LABELS: Readonly<Partial<Record<ScreenId, string>>> = { SC11: 'Meeting review', SC14: 'Candidate review' }
+const SCREEN_LABELS: Readonly<Partial<Record<ScreenId, string>>> = { SC11: 'Meeting review', SC14: 'Candidate review', SC18: 'Scope and gates' }
 
 /** Breadcrumb and heading text for a route: its navigation label, else its own name, else the route id. */
 export const screenLabel = (route: ScreenId): string => SCREEN_LABELS[route] ?? destinationOf(route)?.label ?? route

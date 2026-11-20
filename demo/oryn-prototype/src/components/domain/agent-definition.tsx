@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { TriangleAlert } from 'lucide-react'
 import { EvidenceCard, type EvidenceCardState } from '@/components/domain/evidence-card'
+import { AGENT_SECTIONS } from '@/data/agent-draft'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/field'
 
@@ -17,14 +18,7 @@ export interface AgentDefinitionProps {
   className?: string
 }
 
-const SECTIONS = [
-  ['Purpose', 'Reconcile supplier invoices against purchase orders.'],
-  ['Inputs', 'Selected invoice queue and purchase orders.'],
-  ['Actions', 'Read, tag and stage within the approved scope.'],
-  ['Rules', 'Apply approved variance and supplier handling rules.'],
-  ['Outputs', 'Stage the result in the ERP.'],
-  ['Stopping points', 'Escalate for approval or an unknown outcome.'],
-] as const
+const SECTIONS = AGENT_SECTIONS.map((section) => [section.title, section.detail] as const)
 
 /** Candidate definition. Inspection and intent do not grant release or action authority. */
 export function AgentDefinition({ state = 'candidate', intent, onIntentChange, onContinue, evidenceState = 'available', onOpenSource, className }: AgentDefinitionProps) {

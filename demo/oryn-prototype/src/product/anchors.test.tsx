@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'bun:test'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { AGENT_DEFINITION } from '@/data/versions'
 import { createInitialState, reconstruct, reduce } from '@/state'
 import type { Action, State } from '@/state'
 import { sceneAnchors, sceneOf } from './anchors'
@@ -36,6 +37,15 @@ const STATES: Readonly<Record<string, State>> = {
   'playbook published': reconstruct('ST05'),
   'playbook, rule drawer open': apply(reconstruct('ST05'), { type: 'OPEN_DRAWER', drawer: 'AP-RULE-017' }),
   'playbook, no access': apply(reconstruct('ST05'), { type: 'SELECT_ACTOR', personId: 'priya' }),
+  'agent factory, empty': apply(reconstruct('ST05'), { type: 'OPEN_SCREEN', screen: 'SC17' }),
+  'agent factory, intent typed': apply(reconstruct('ST05'), { type: 'OPEN_SCREEN', screen: 'SC17' }, { type: 'SET_INTENT', text: AGENT_DEFINITION.intent }),
+  'agent factory, draft': apply(reconstruct('ST06'), { type: 'OPEN_SCREEN', screen: 'SC17' }),
+  'agent factory, source drawer open': apply(reconstruct('ST06'), { type: 'OPEN_SCREEN', screen: 'SC17' }, { type: 'OPEN_DRAWER', drawer: 'AP-RULE-009' }),
+  'agent factory, no access': apply(reconstruct('ST06'), { type: 'OPEN_SCREEN', screen: 'SC17' }, { type: 'SELECT_ACTOR', personId: 'priya' }),
+  'scope, gate pending': apply(reconstruct('ST06'), { type: 'OPEN_SCREEN', screen: 'SC18' }),
+  'scope, examples drawer open': apply(reconstruct('ST06'), { type: 'OPEN_SCREEN', screen: 'SC18' }, { type: 'OPEN_DRAWER', drawer: 'examples' }),
+  'scope, gate satisfied': apply(reconstruct('ST09'), { type: 'OPEN_SCREEN', screen: 'SC18' }, { type: 'APPROVE_RELEASE' }, { type: 'CONFIRM_SCOPE' }),
+  'scope, no access': apply(reconstruct('ST06'), { type: 'OPEN_SCREEN', screen: 'SC18' }, { type: 'SELECT_ACTOR', personId: 'daniel' }),
 }
 
 describe('film anchors: the scene lists and the rendered DOM agree', () => {
@@ -56,5 +66,7 @@ describe('film anchors: the scene lists and the rendered DOM agree', () => {
     expect(sceneOf('SC13')).toBe('discovery')
     expect(sceneOf('SC14')).toBe('candidate')
     expect(sceneOf('SC15')).toBe('playbook')
+    expect(sceneOf('SC17')).toBe('factory')
+    expect(sceneOf('SC18')).toBe('scope')
   })
 })

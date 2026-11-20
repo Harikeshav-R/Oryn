@@ -1,6 +1,7 @@
 import type { Rect, Vec2 } from '@/film'
 import type { Action, StateId } from '@/state'
 import { ENROLLMENT_ANCHOR_RECTS } from './enrollment-layout'
+import { AGENT_CLIP_SPECS } from './clip-specs-agent'
 import { DISCOVERY_CLIP_SPECS } from './clip-specs-discovery'
 import { WORK_CLIP_SPECS } from './clip-specs-work'
 import { PRIVACY_ANCHOR_RECTS } from './privacy-layout'
@@ -48,6 +49,13 @@ export interface OutlineSpec {
   readonly mode: 'focus' | 'selected'
 }
 
+/** A film overlay switch other than the pointer, such as `caret:<target>` (`visible: false` stops that field's caret). */
+export interface OverlaySpec {
+  readonly frame: number
+  readonly id: string
+  readonly visible: boolean
+}
+
 export interface ClipSpec {
   readonly cut: 'hackathon' | 'launch' | 'sample'
   readonly clipId: string
@@ -63,6 +71,7 @@ export interface ClipSpec {
   readonly actions: readonly Cut[]
   readonly types?: readonly TypeSpec[]
   readonly outlines?: readonly OutlineSpec[]
+  readonly overlays?: readonly OverlaySpec[]
   /** Overlay-pointer visibility: the pointer is shown from its first move until it is hidden. */
   readonly pointer: readonly { readonly frame: number; readonly visible: boolean }[]
   /** Storyboard entry covering a clip-local frame. */
@@ -264,4 +273,4 @@ const SHELL_TOUR: ClipSpec = {
   entryAt: () => 'RT-03',
 }
 
-export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR, ...WORK_CLIP_SPECS, ...DISCOVERY_CLIP_SPECS]
+export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR, ...WORK_CLIP_SPECS, ...DISCOVERY_CLIP_SPECS, ...AGENT_CLIP_SPECS]
