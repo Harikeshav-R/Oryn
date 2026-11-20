@@ -979,6 +979,7 @@ const AISection = ({
             // fallback to hardcoded
           }
           setModels([
+            { id: "auto", name: "Auto (recommended)", provider: "oryn" },
             { id: "claude-haiku-4-5", name: "Haiku 4.5 (fast)", provider: "oryn" },
             { id: "claude-sonnet-4-5", name: "Sonnet 4.5 (balanced)", provider: "oryn" },
             { id: "claude-opus-4-6", name: "Opus 4.6 (powerful, pro)", provider: "oryn" },

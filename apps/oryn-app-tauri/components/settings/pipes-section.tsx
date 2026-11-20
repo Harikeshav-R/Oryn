@@ -70,7 +70,7 @@ import { PublishDialog } from "@/components/pipe-store";
 import posthog from "posthog-js";
 import { MemoizedReactMarkdown } from "@/components/markdown";
 import { useDeviceMonitor } from "@/lib/hooks/use-device-monitor";
-import { Monitor, Wifi, WifiOff, ScanSearch } from "lucide-react";
+import { Monitor, ScanSearch } from "lucide-react";
 
 const PIPE_CREATION_PROMPT = `create a oryn pipe that does the following.
 
@@ -1201,10 +1201,11 @@ export function PipesSection() {
     };
   }, []);
 
-  if (loading) {
+  // Full-page skeleton only on very first load (no pipes ever fetched yet)
+  // Device switches use the inline skeleton in the pipe list instead
+  if (loading && pipes.length === 0 && !selectedDevice && devices.length === 0) {
     return (
       <div className="space-y-4">
-        {/* Header skeleton */}
         <div className="flex items-center justify-between">
           <div>
             <Skeleton className="h-5 w-16" />
@@ -1215,9 +1216,7 @@ export function PipesSection() {
             <Skeleton className="h-8 w-28 rounded-md" />
           </div>
         </div>
-        {/* Input skeleton */}
         <Skeleton className="h-9 w-full rounded-md" />
-        {/* Pipe card skeletons */}
         <div className="space-y-2">
           {[1, 2, 3].map((i) => (
             <Card key={i}>
@@ -1230,16 +1229,6 @@ export function PipesSection() {
                   <Skeleton className="h-8 w-8 rounded-md" />
                   <Skeleton className="h-5 w-9 rounded-full" />
                 </div>
-                <div className="mt-3 space-y-1.5">
-                  {[1, 2, 3].map((j) => (
-                    <div key={j} className="flex items-center gap-3">
-                      <Skeleton className="h-3 w-32" />
-                      <Skeleton className="h-3 w-10" />
-                      <Skeleton className="h-3 w-8" />
-                      <Skeleton className="h-3 w-24" />
-                    </div>
-                  ))}
-                </div>
               </CardContent>
             </Card>
           ))}
@@ -1250,92 +1239,114 @@ export function PipesSection() {
 
   return (
     <div className="space-y-4" data-testid="section-pipes">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div>
-            <h3 className="text-lg font-medium">My Pipes</h3>
-            <p className="text-sm text-muted-foreground">
-              {pipeTypeFilter === "scheduled"
-                ? "scheduled agents that run on your screen data"
-                : "pipes you trigger manually"}
-              {" · "}
-              <a
-                href="https://docs.oryn.app/pipes"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground transition-colors"
-              >
-                docs
-                <ExternalLink className="h-3 w-3" />
-              </a>
-            </p>
-          </div>
-          {/* Device selector dropdown */}
-          {devices.length > 0 && (
+      <div className="space-y-1">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-medium">My Pipes</h3>
+          <div className="flex items-center gap-2">
+            {/* Device selector dropdown — always visible */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="sm" className="gap-1.5 h-7 text-xs">
                   <Monitor className="h-3 w-3" />
                   {selectedDevice
                     ? devices.find((d) => d.address === selectedDevice)?.label || selectedDevice
-                    : "This Mac"}
+                    : "this device"}
                   <ChevronDown className="h-3 w-3 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start">
+              <DropdownMenuContent align="end">
                 <DropdownMenuItem
-                  onClick={() => { setSelectedDevice(null); setLoading(true); }}
-                  className={cn(!selectedDevice && "font-medium")}
+                  onClick={() => { setSelectedDevice(null); setPipes([]); setLoading(true); }}
+                  className={cn("gap-2", !selectedDevice && "font-medium")}
                 >
-                  <Monitor className="h-3.5 w-3.5 mr-2" />
-                  This Mac
-                  {!selectedDevice && <Check className="h-3.5 w-3.5 ml-auto" />}
+                  <Monitor className="h-3.5 w-3.5" />
+                  <span className="flex-1">this device</span>
+                  <span className="h-2 w-2 rounded-full bg-green-500 shrink-0" />
+                  {!selectedDevice && <Check className="h-3.5 w-3.5 ml-1" />}
                 </DropdownMenuItem>
                 {devices.map((d) => (
                   <DropdownMenuItem
                     key={d.address}
-                    onClick={() => { setSelectedDevice(d.address); setLoading(true); }}
-                    className={cn(selectedDevice === d.address && "font-medium")}
+                    onClick={() => {
+                      if (d.status === "offline") {
+                        const host = d.address.split(":")[0];
+                        navigateHomeAndPrefill({
+                          context: "",
+                          prompt: `deploy oryn to ${d.label} (${host}) via SSH.
+
+steps:
+1. SSH into ${host}
+2. install bun if not already installed: curl -fsSL https://bun.sh/install | bash
+3. install and start oryn: bunx --bun oryn@latest record
+4. set up oryn to start on boot (use systemd on Linux, launchd on macOS, or Task Scheduler on Windows)
+5. verify it's running by checking http://${d.address}/health
+6. if macOS permissions are needed (screen recording, microphone, accessibility), open Screen Sharing to the host so the user can click through the permission dialogs: open vnc://${host} (or use "open -a 'Screen Sharing' vnc://${host}")
+
+use the shell tool to do all of this.`,
+                          autoSend: true,
+                          source: "deploy-device",
+                        });
+                        return;
+                      }
+                      setSelectedDevice(d.address); setPipes([]); setLoading(true);
+                    }}
+                    className={cn("gap-2", selectedDevice === d.address && "font-medium")}
                   >
-                    {d.status === "online" ? (
-                      <Wifi className="h-3.5 w-3.5 mr-2 text-green-500" />
-                    ) : (
-                      <WifiOff className="h-3.5 w-3.5 mr-2 text-muted-foreground" />
-                    )}
-                    {d.label}
-                    {selectedDevice === d.address && <Check className="h-3.5 w-3.5 ml-auto" />}
+                    <Monitor className="h-3.5 w-3.5" />
+                    <span className="flex-1">{d.label}</span>
+                    {d.status === "offline" ? (
+                      <span className="text-[10px] text-muted-foreground">deploy</span>
+                    ) : null}
+                    <span className={cn(
+                      "h-2 w-2 rounded-full shrink-0",
+                      d.status === "online" ? "bg-green-500" : d.status === "loading" ? "bg-yellow-500 animate-pulse" : "bg-muted-foreground/40"
+                    )} />
+                    {selectedDevice === d.address && <Check className="h-3.5 w-3.5 ml-1" />}
                   </DropdownMenuItem>
                 ))}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => discoverDevices()} disabled={discovering}>
                   <ScanSearch className="h-3.5 w-3.5 mr-2" />
-                  {discovering ? "Scanning..." : "Discover devices"}
+                  {discovering ? "scanning..." : "discover devices"}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
-          )}
+            <Button variant="outline" size="icon" className={`h-7 w-7 ${refreshing ? "pointer-events-none opacity-70" : ""}`} onClick={async () => {
+              if (refreshing) return;
+              setRefreshing(true);
+              await Promise.all([
+                fetchPipes(),
+                new Promise((r) => setTimeout(r, 2000)),
+              ]);
+              setRefreshing(false);
+            }}>
+              {refreshing ? <Loader2 className="h-3.5 w-3.5 animate-spin text-muted-foreground" /> : <RefreshCw className="h-3.5 w-3.5" />}
+            </Button>
+            <Button variant="outline" size="sm" className="h-7 text-xs" onClick={() => {
+              const url = new URL(window.location.href);
+              url.searchParams.set("section", "connections");
+              window.location.href = url.toString();
+            }}>
+              <Link className="h-3.5 w-3.5 mr-1" />
+              connections
+            </Button>
+          </div>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="icon" className={`h-8 w-8 ${refreshing ? "pointer-events-none opacity-70" : ""}`} onClick={async () => {
-            if (refreshing) return;
-            setRefreshing(true);
-            await Promise.all([
-              fetchPipes(),
-              new Promise((r) => setTimeout(r, 2000)),
-            ]);
-            setRefreshing(false);
-          }}>
-            {refreshing ? <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" /> : <RefreshCw className="h-4 w-4" />}
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => {
-            const url = new URL(window.location.href);
-            url.searchParams.set("section", "connections");
-            window.location.href = url.toString();
-          }}>
-            <Link className="h-4 w-4 mr-1" />
-            connections
-          </Button>
-        </div>
+        <p className="text-sm text-muted-foreground">
+          {pipeTypeFilter === "scheduled"
+            ? "scheduled agents that run on your screen data"
+            : "pipes you trigger manually"}
+          {" · "}
+          <a
+            href="https://docs.oryn.app/pipes"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1 underline underline-offset-2 hover:text-foreground transition-colors"
+          >
+            docs
+            <ExternalLink className="h-3 w-3" />
+          </a>
+        </p>
       </div>
 
       {/* Scheduled / Manual sub-tabs */}
@@ -1461,6 +1472,18 @@ export function PipesSection() {
               </div>
             );
           })()}
+          {loading && pipes.length === 0 && (
+            Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-3 px-3 py-3 border-b border-border">
+                <Skeleton className="h-3 w-3 rounded-sm shrink-0" />
+                <Skeleton className="h-4 w-40" />
+                <div className="ml-auto flex gap-4">
+                  <Skeleton className="h-4 w-16" />
+                  <Skeleton className="h-4 w-16" />
+                </div>
+              </div>
+            ))
+          )}
           {filteredPipes.map((pipe) => {
             const recentExecs = pipeExecutions[pipe.config.name] || [];
             const isRunning = pipe.is_running || runningPipe === pipe.config.name;
