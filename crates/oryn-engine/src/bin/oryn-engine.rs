@@ -161,7 +161,8 @@ fn setup_logging(
             .add_directive("rusty_tesseract=error".parse().unwrap())
             .add_directive("symphonia=error".parse().unwrap())
             .add_directive("hf_hub=error".parse().unwrap())
-            .add_directive("whisper_rs=error".parse().unwrap());
+            .add_directive("whisper_rs=error".parse().unwrap())
+            .add_directive("audiopipe=warn".parse().unwrap());
 
         #[cfg(target_os = "windows")]
         let filter = filter
@@ -922,7 +923,7 @@ async fn main() -> anyhow::Result<()> {
     println!("\n\n{}", DISPLAY.truecolor(147, 112, 219).bold());
     println!(
         "\n{}",
-        "build ai apps that have the full context"
+        "power AI by everything you've seen, said or heard"
             .bright_yellow()
             .italic()
     );

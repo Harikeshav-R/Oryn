@@ -268,7 +268,9 @@ pub async fn event_driven_capture_loop(
     {
         // Small delay to let the monitor settle after startup
         tokio::time::sleep(Duration::from_millis(500)).await;
-        state.last_capture = Instant::now().checked_sub(Duration::from_millis(500)).unwrap_or(Instant::now()); // allow capture
+        state.last_capture = Instant::now()
+            .checked_sub(Duration::from_millis(500))
+            .unwrap_or(Instant::now()); // allow capture
         match do_capture(
             &db,
             &monitor,
@@ -332,6 +334,31 @@ pub async fn event_driven_capture_loop(
         if crate::sleep_monitor::screen_is_locked() {
             tokio::time::sleep(poll_interval).await;
             continue;
+        }
+
+        // After unlock or wake, invalidate persistent SCStream handles so
+        // the next capture picks up fresh frames instead of stale ones.
+        // Use spawn_blocking to avoid blocking the tokio thread — the
+        // underlying sck_rs::stop_all_streams() is a synchronous C call
+        // that can block on system I/O and previously caused deadlocks.
+        #[cfg(target_os = "macos")]
+        if oryn_screen::stream_invalidation::take() {
+            info!(
+                "invalidating persistent streams after unlock/wake for monitor {}",
+                monitor_id
+            );
+            let invalidate_result = tokio::time::timeout(
+                Duration::from_secs(5),
+                tokio::task::spawn_blocking(|| {
+                    oryn_screen::stream_invalidation::invalidate_streams();
+                }),
+            )
+            .await;
+            match invalidate_result {
+                Ok(Ok(())) => {}
+                Ok(Err(e)) => warn!("stream invalidation task failed: {}", e),
+                Err(_) => warn!("stream invalidation timed out after 5s, continuing"),
+            }
         }
 
         // Skip capture while DRM streaming content is focused
@@ -542,12 +569,13 @@ pub async fn event_driven_capture_loop(
                             }
 
                             debug!(
-                                "event capture: trigger={}, frame_id={}, text_source={:?}, dur={}ms, elements_deduped={}",
+                                "event capture: trigger={}, frame_id={}, text_source={:?}, dur={}ms, elements_deduped={}, monitor={}",
                                 trigger.as_str(),
                                 result.frame_id,
                                 result.text_source,
                                 result.duration_ms,
-                                output.elements_deduped
+                                output.elements_deduped,
+                                monitor_id
                             );
                         } else {
                             // Content dedup or window filter — capture skipped
@@ -979,7 +1007,9 @@ mod tests {
         assert!(!state.needs_idle_capture());
 
         // Simulate waiting
-        state.last_capture = Instant::now().checked_sub(Duration::from_millis(150)).unwrap_or(Instant::now());
+        state.last_capture = Instant::now()
+            .checked_sub(Duration::from_millis(150))
+            .unwrap_or(Instant::now());
         assert!(state.needs_idle_capture());
     }
 
@@ -991,7 +1021,9 @@ mod tests {
         };
         let mut state = EventDrivenCapture::new(config);
 
-        state.last_capture = Instant::now().checked_sub(Duration::from_millis(150)).unwrap_or(Instant::now());
+        state.last_capture = Instant::now()
+            .checked_sub(Duration::from_millis(150))
+            .unwrap_or(Instant::now());
         assert!(state.needs_idle_capture());
 
         state.mark_captured();

@@ -4,6 +4,7 @@
 "use client";
 
 import React, { useState, useCallback, useMemo } from "react";
+import { LockedSetting, ManagedSwitch } from "@/components/enterprise-locked-setting";
 import {
   Eye,
   EyeOff,
@@ -386,6 +387,7 @@ export function PrivacySection() {
       </div>
 
       {/* Offline Mode */}
+      <LockedSetting settingKey="offline_mode">
       <div className="space-y-2">
         <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">
           Network
@@ -405,7 +407,8 @@ export function PrivacySection() {
                   </p>
                 </div>
               </div>
-              <Switch
+              <ManagedSwitch
+                settingKey="offlineMode"
                 id="offlineMode"
                 checked={Boolean(settings.offlineMode)}
                 onCheckedChange={handleOfflineModeToggle}
@@ -419,8 +422,10 @@ export function PrivacySection() {
           </CardContent>
         </Card>
       </div>
+      </LockedSetting>
 
       {/* PII Removal */}
+      <LockedSetting settingKey="pii_removal">
       <div className="space-y-2">
         <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">
           Redaction
@@ -440,7 +445,8 @@ export function PrivacySection() {
                   </p>
                 </div>
               </div>
-              <Switch
+              <ManagedSwitch
+                settingKey="usePiiRemoval"
                 id="usePiiRemoval"
                 checked={settings.usePiiRemoval}
                 onCheckedChange={handlePiiRemovalChange}
@@ -449,6 +455,7 @@ export function PrivacySection() {
           </CardContent>
         </Card>
       </div>
+      </LockedSetting>
 
       {/* Incognito Detection */}
       <Card className="border-border bg-card">
@@ -1035,6 +1042,7 @@ export function PrivacySection() {
         <h2 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-1">
           Telemetry
         </h2>
+        <LockedSetting settingKey="telemetry">
         <Card className="border-border bg-card">
           <CardContent className="px-3 py-2.5">
             <div className="flex items-center justify-between">
@@ -1049,7 +1057,8 @@ export function PrivacySection() {
                   </p>
                 </div>
               </div>
-              <Switch
+              <ManagedSwitch
+                settingKey="analyticsEnabled"
                 id="analyticsEnabled"
                 checked={settings.offlineMode ? false : settings.analyticsEnabled}
                 onCheckedChange={handleAnalyticsToggle}
@@ -1058,6 +1067,7 @@ export function PrivacySection() {
             </div>
           </CardContent>
         </Card>
+        </LockedSetting>
       </div>
 
       {/* Floating apply & restart button */}

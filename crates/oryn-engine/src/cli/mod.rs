@@ -142,7 +142,7 @@ pub enum OutputFormat {
 #[command(
     author,
     version,
-    about = "oryn: build ai apps that have the full context",
+    about = "oryn: power AI by everything you've seen, said or heard",
     long_about = None,
     name = "oryn"
 )]
