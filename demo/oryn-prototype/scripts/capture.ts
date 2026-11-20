@@ -34,7 +34,8 @@ Output (replaced only after every check passes):
 
 Capture is 1280x720 CSS at device pixel ratio 2, headless Chrome on loopback, no network.
 Environment: ORYN_CHROME, ORYN_FFMPEG, ORYN_FFPROBE override tool lookup.
-Fixture cut: --cut sample --clip runtime-check captures the fixture-backed runtime check.
+Fixture cut: --cut sample --clip runtime-check captures the fixture-backed runtime check;
+--cut sample --clip shell-tour captures the SC12-FRAME/APP-11 tour (role change, search, browser tabs).
 
 Clips:
 ${table}

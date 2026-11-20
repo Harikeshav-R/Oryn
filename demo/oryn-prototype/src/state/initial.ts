@@ -45,5 +45,16 @@ export function createInitialState(options: InitialOptions = {}): State {
     audit: [],
     history: [{ phase: 'ST01', enteredBy: 'INIT', enteredAtStep: 0, exitedBy: null, exitedAtStep: null }],
     rejection: null,
+    ui: {
+      wizardStep: 'notice',
+      noticeExpanded: false,
+      overlay: null,
+      searchQuery: '',
+      deleteDialog: 'closed',
+      localHistoryDeleted: false,
+      activeTab: 'gmail',
+      tabHistory: [],
+      foreground: 'work',
+    },
   }
 }

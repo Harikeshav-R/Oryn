@@ -1,0 +1,46 @@
+import { describe, expect, test } from 'bun:test'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createInitialState, reconstruct, reduce } from '@/state'
+import type { Action, State } from '@/state'
+import { sceneAnchors, sceneOf } from './anchors'
+import { ProductScreen } from './ProductScreen'
+
+const apply = (state: State, ...actions: readonly Action[]): State => actions.reduce(reduce, state)
+const names = (state: State): string[] => [...renderToStaticMarkup(<ProductScreen state={state} />).matchAll(/data-film-anchor="([^"]+)"/g)].map((match) => match[1] as string)
+
+/** Every route state a film can reach, one per scene variant the anchors depend on. */
+const STATES: Readonly<Record<string, State>> = {
+  'enrollment notice': createInitialState(),
+  'enrollment capture': apply(createInitialState(), { type: 'ACKNOWLEDGE_NOTICE' }, { type: 'WIZARD_NEXT' }),
+  'enrollment scope': apply(createInitialState(), { type: 'ACKNOWLEDGE_NOTICE' }, { type: 'WIZARD_NEXT' }, { type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true }, { type: 'WIZARD_NEXT' }),
+  'enrollment complete': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC02' }),
+  'enrollment, not an employee': apply(createInitialState(), { type: 'SELECT_ACTOR', personId: 'marcus' }),
+  'desktop, menu closed': reconstruct('ST02'),
+  'desktop, menu open': apply(reconstruct('ST02'), { type: 'SET_OVERLAY', overlay: 'companion' }),
+  'desktop, excluded window': apply(reconstruct('ST02'), { type: 'SET_FOREGROUND', window: 'excluded' }),
+  'privacy': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC03' }),
+  'privacy, delete dialog': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC03' }, { type: 'OPEN_DELETE_DIALOG' }),
+  'privacy, not an employee': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC03' }, { type: 'SELECT_ACTOR', personId: 'daniel' }),
+  'home as employee': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC12' }),
+  'home as approver, role menu open': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SELECT_ACTOR', personId: 'daniel' }, { type: 'SET_OVERLAY', overlay: 'role' }),
+  'home, search open': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SET_OVERLAY', overlay: 'search' }),
+  'route not built yet': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC23' }),
+}
+
+describe('film anchors: the scene lists and the rendered DOM agree', () => {
+  for (const [label, state] of Object.entries(STATES)) {
+    test(`${label}: every listed anchor renders once and nothing else is anchored`, () => {
+      const rendered = names(state)
+      expect(new Set(rendered).size).toBe(rendered.length)
+      expect([...rendered].sort()).toEqual([...sceneAnchors(state.route)].sort())
+    })
+  }
+
+  test('routes map to the scene that draws them', () => {
+    expect(sceneOf('SC02')).toBe('enrollment')
+    expect(sceneOf('SC01')).toBe('desktop')
+    expect(sceneOf('SC03')).toBe('privacy')
+    expect(sceneOf('SC12')).toBe('home')
+    expect(sceneOf('SC23')).toBe('pending')
+  })
+})

@@ -28,6 +28,29 @@ function fnv1a(text: string): string {
   return hash.toString(16).padStart(8, '0')
 }
 
+/**
+ * Serialisation of the canvas that does not depend on how the DOM got here. `outerHTML` lists
+ * attributes, and a `style` attribute lists declarations, in the order React first set them, and
+ * React's `useId` values (`:r3:`) count mounts, so a frame reached by a jump can differ from the
+ * same frame reached linearly by order or by id counter alone. Sorting both and masking the id
+ * counter keeps the digest a statement about what is drawn.
+ */
+const REACT_ID = /:r[0-9a-z]+:/g
+
+function canonicalHtml(node: Node): string {
+  if (node.nodeType === Node.TEXT_NODE) return node.textContent ?? ''
+  if (!(node instanceof Element)) return ''
+  const style = node instanceof HTMLElement || node instanceof SVGElement ? node.style : null
+  const attributes = [...node.attributes]
+    .sort((a, b) => (a.name < b.name ? -1 : 1))
+    .map((attribute) => {
+      if (attribute.name !== 'style' || style === null) return ` ${attribute.name}="${attribute.value.replace(REACT_ID, ':id:')}"`
+      const declarations = [...style].sort().map((property) => `${property}:${style.getPropertyValue(property)}`)
+      return ` style="${declarations.join(';')}"`
+    })
+  return `<${node.localName}${attributes.join('')}>${[...node.childNodes].map(canonicalHtml).join('')}</${node.localName}>`
+}
+
 async function decodeImage(image: HTMLImageElement): Promise<string | null> {
   try {
     await image.decode()
@@ -99,7 +122,7 @@ export function FilmCapture() {
           canvas: toRect(canvas.getBoundingClientRect()),
           anchors: measureAnchors(timeline),
           cursor: cursor ? { x: cursor.left, y: cursor.top } : null,
-          digest: fnv1a(canvas.outerHTML),
+          digest: fnv1a(canonicalHtml(canvas)),
           imageFailures,
         }
       },
@@ -115,6 +138,7 @@ export function FilmCapture() {
 
   return (
     <main>
+      <style>{'[data-film-canvas], [data-film-canvas] *, [data-film-canvas] *::before, [data-film-canvas] *::after { transition: none !important; animation: none !important; }'}</style>
       <FilmClockProvider frame={loaded?.frame ?? 0} reducedMotion={false}>
         <div data-film-canvas="" style={{ position: 'relative', width: 1280, height: 720, overflow: 'hidden', background: 'var(--background)', color: 'var(--foreground)' }}>
           {resolved && Surface && (

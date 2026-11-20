@@ -222,6 +222,13 @@ export interface TimelineRejection {
   readonly rejection: Rejection
 }
 
+/** An accepted action with the clip-local frame it landed on, so a surface can time its own 150 ms motion. */
+export interface AppliedAction {
+  readonly frame: number
+  readonly seq: number
+  readonly action: Action
+}
+
 export interface ResolvedFrame {
   readonly frame: number
   readonly seconds: number
@@ -229,6 +236,8 @@ export interface ResolvedFrame {
   readonly state: State
   /** Scripted blocked actions (`expect: 'rejected'`) already applied by this frame. */
   readonly rejections: readonly TimelineRejection[]
+  /** Accepted actions up to `frame` in `(frame, seq)` order. */
+  readonly applied: readonly AppliedAction[]
   readonly view: FrameView
 }
 

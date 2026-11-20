@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { FontGate } from '@/fonts/FontGate'
+import { ProductApp } from '@/product/ProductApp'
 import { Controls } from './Controls'
 import { Composites } from './Composites'
 import { FilmCapture } from './FilmCapture'
@@ -12,6 +13,14 @@ import { ProductRoot } from './ProductRoot'
 export function App() {
   const [initial] = useState(() => parseParams(window.location.search))
   const [theme, setTheme] = useState(initial.theme)
+
+  if (initial.view === 'product') {
+    return (
+      <FontGate>
+        <ProductApp search={window.location.search} mode={initial.mode} />
+      </FontGate>
+    )
+  }
 
   return (
     <FontGate>

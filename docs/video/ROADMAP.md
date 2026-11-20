@@ -694,10 +694,12 @@ ACCEPTANCE: ffprobe verifies exact frames, dimensions, rate and no audio; compar
 ### BOB-04 · Shell, consent and desktop (H-055–H-062; L-035–L-044, 01:22–01:28 / 00:32–00:44)
 **Why / depends on:** BOB-03. First product captures need a real consent and privacy path.
 **Checklist**
-- [ ] Pre-flight: BOB-03 runtime, local brand marks and inventory SC12-FRAME, SC12, SC01–SC03, APP-11–APP-12.
+- [x] Pre-flight: BOB-03 runtime, local brand marks and inventory SC12-FRAME, SC12, SC01–SC03, APP-11–APP-12.
 - [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: independent consent, pause, exclusions, local retention, neutral observation and named anchors.
-- [ ] Accept: timelines `hk-h4a-enroll` and `lk-l4-privacy` exist and match entries.
+- [x] Verify: independent consent, pause, exclusions, local retention, neutral observation and named anchors.
+- [x] Accept: timelines `hk-h4a-enroll` and `lk-l4-privacy` exist and match entries.
+
+Built in `demo/oryn-prototype/src/product/` (plus the `state.ui` slice in `src/state/`) by a coding-agent session, not IBM Bob; the owner chose to build this step without Bob, so the Bob run and the Bob review (SO-B5, SO-B7) stay unmet and must not be claimed. Files, anchors and behaviour are in `demo/oryn-prototype/README.md` under "Shell, consent and desktop (BOB-04)". Verified: `bun run typecheck`, `bunx eslint src scripts` and `bun test` (321 tests) pass; `bun run scripts/capture.ts` captured `hk-h4a-enroll` (180 frames), `lk-l4-privacy` (360 frames) and the fixture-backed `sample/shell-tour` (210 frames), each ffprobe-checked at 2560x1440, 30 fps, no audio, with every anchor equal to its DOM rectangle on every frame and reverse seeks of the first, click, middle and final frames equal to the linear pass. The MP4s and sidecars were not kept: CAP-02 and CAP-11 stay unticked. Deviations: (1) the storyboard cursor coordinates were written for another layout, so each pointer path starts where the previous one ended and lands inside the real anchor; (2) H-061 and L-040 to L-042 hide the pointer, which keeps travelling unseen; (3) the sample `shell-tour` clip is not in the roadmap table; (4) the hackathon pointer clicks Continue at the last frame of H-059 (frame 90) because an enrollment click needs 11 frames of travel, so the notice, work-scope and finish clicks sit a few frames before their storyboard ticks. Open: the SC12-FRAME navigation resolves the 14 inventory labels to screens (SC15, SC16, SC17, ...) that later BOB steps build; until then their routes show a placeholder.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).

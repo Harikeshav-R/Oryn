@@ -240,6 +240,41 @@ export interface Rejection {
   readonly reason: string
 }
 
+// ---------------------------------------------------------------------------
+// Presentation slice (BOB-04). Menus, the enrollment step, the delete dialog and the
+// browser tab are state, not component-local, so the clickable app and the film replay
+// the same ordered actions. None of it carries business authority.
+// ---------------------------------------------------------------------------
+
+export const WIZARD_STEPS = ['notice', 'capture', 'scope'] as const
+/** SC02 steps: Notice, Capture and sharing, Work scope. */
+export type WizardStep = (typeof WIZARD_STEPS)[number]
+
+export const APP_TAB_IDS = ['gmail', 'netsuite', 'tracker', 'slack', 'zoom', 'hubspot'] as const
+/** APP-11 browser tabs. */
+export type AppTabId = (typeof APP_TAB_IDS)[number]
+
+/** One floating surface at a time: the role selector, the search palette or the companion menu. */
+export type OverlayId = 'role' | 'search' | 'companion'
+
+/** APP-12 foreground window. `excluded` is a window the mandatory exclusions keep out of evidence. */
+export type ForegroundWindow = 'work' | 'excluded'
+
+export interface UiState {
+  readonly wizardStep: WizardStep
+  /** SC02 `Review notice` disclosure. Expanding it is never consent. */
+  readonly noticeExpanded: boolean
+  readonly overlay: OverlayId | null
+  readonly searchQuery: string
+  readonly deleteDialog: 'closed' | 'confirm'
+  /** Set only by a confirmed local deletion. Shared contributions and published knowledge are not touched. */
+  readonly localHistoryDeleted: boolean
+  readonly activeTab: AppTabId
+  /** Tabs left behind by selection, newest last; Back pops it. */
+  readonly tabHistory: readonly AppTabId[]
+  readonly foreground: ForegroundWindow
+}
+
 export interface State {
   /** Domain phase ST01–ST24. Never derived from the route. */
   readonly phase: StateId
@@ -274,6 +309,8 @@ export interface State {
   readonly history: readonly PhaseRecord[]
   /** Set by a rejected action; cleared by the next accepted one. */
   readonly rejection: Rejection | null
+  /** Presentation only: menus, wizard step, dialogs, browser tab and desktop foreground. */
+  readonly ui: UiState
 }
 
 // ---------------------------------------------------------------------------
@@ -288,6 +325,18 @@ export type Action =
   | { readonly type: 'SELECT_CASE'; readonly caseId: string }
   | { readonly type: 'SELECT_SCENARIO'; readonly scenarioId: string }
   | { readonly type: 'DISMISS_NOTIFICATION'; readonly id: NotificationId }
+  // Presentation: menus, the SC02 step, SC03 delete dialog, APP-11 tabs and APP-12 foreground.
+  | { readonly type: 'WIZARD_NEXT' }
+  | { readonly type: 'WIZARD_BACK' }
+  | { readonly type: 'SET_NOTICE_EXPANDED'; readonly expanded: boolean }
+  | { readonly type: 'SET_OVERLAY'; readonly overlay: OverlayId | null }
+  | { readonly type: 'SET_SEARCH_QUERY'; readonly query: string }
+  | { readonly type: 'OPEN_DELETE_DIALOG' }
+  | { readonly type: 'CANCEL_DELETE' }
+  | { readonly type: 'CONFIRM_DELETE_LOCAL_HISTORY' }
+  | { readonly type: 'SELECT_APP_TAB'; readonly tab: AppTabId }
+  | { readonly type: 'BROWSER_BACK' }
+  | { readonly type: 'SET_FOREGROUND'; readonly window: ForegroundWindow }
   // Consent: each value is independent.
   | { readonly type: 'ACKNOWLEDGE_NOTICE' }
   | { readonly type: 'DECLINE_NOTICE' }

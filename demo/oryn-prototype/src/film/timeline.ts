@@ -162,11 +162,13 @@ export function resolveFrame(timeline: Timeline, frame: number, options: Resolve
 
   const { overlays, ...rest } = geometry
   const rejections: TimelineRejection[] = fold.outcomes.flatMap((outcome) => (outcome.rejection ? [{ frame: outcome.frame, seq: outcome.seq, rejection: outcome.rejection }] : []))
+  const applied = fold.outcomes.flatMap((outcome) => (outcome.rejection ? [] : [{ frame: outcome.frame, seq: outcome.seq, action: outcome.action }]))
   return {
     frame,
     seconds: frame / FPS,
     state: fold.state,
     rejections,
+    applied,
     view: {
       ...rest,
       outlines: resolveOutlines(candidates, rest.anchors, timeline.anchors),

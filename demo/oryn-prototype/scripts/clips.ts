@@ -45,6 +45,7 @@ export const CLIPS: readonly ClipSpec[] = [
   launch('lk-l10-heal', 123.5, 615),
   launch('lk-l11-breadth', 144, 600),
   { cut: 'sample', clipId: 'runtime-check', startSeconds: 0, frames: null, entry: /^(RT|FRT)-\d{2}$/ },
+  { cut: 'sample', clipId: 'shell-tour', startSeconds: 0, frames: null, entry: /^(RT|FRT)-\d{2}$/ },
 ]
 
 export const PRODUCT_CUTS = ['hackathon', 'launch'] as const

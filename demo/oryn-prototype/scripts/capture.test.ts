@@ -339,15 +339,15 @@ describe('browser capture of the fixture-backed sample (needs Chrome, ffmpeg)', 
       const root = path.join(work, 'no-surface')
       const raw = await sampleRaw()
       raw.cut = 'hackathon'
-      raw.clipId = 'hk-h4a-enroll'
-      raw.durationFrames = 180
-      raw.filmStartFrame = 2460
-      raw.events = (raw.events as { frame: number; entry: string }[]).filter((event) => event.frame < 180).map((event) => ({ ...event, entry: 'H-055' }))
+      raw.clipId = 'hk-h4h-breadth'
+      raw.durationFrames = 480
+      raw.filmStartFrame = 4260
+      raw.events = (raw.events as { frame: number; entry: string }[]).map((event) => ({ ...event, entry: 'H-117' }))
       await mkdir(path.join(root, 'film', 'hackathon'), { recursive: true })
-      await writeFile(path.join(root, 'film', 'hackathon', 'hk-h4a-enroll.timeline.json'), JSON.stringify(raw))
-      const error = await rejection(() => capture({ cut: 'hackathon', clip: 'hk-h4a-enroll', filmDir: path.join(root, 'film'), outDir: path.join(root, 'out'), log: () => undefined }))
+      await writeFile(path.join(root, 'film', 'hackathon', 'hk-h4h-breadth.timeline.json'), JSON.stringify(raw))
+      const error = await rejection(() => capture({ cut: 'hackathon', clip: 'hk-h4h-breadth', filmDir: path.join(root, 'film'), outDir: path.join(root, 'out'), log: () => undefined }))
       expect(error.code).toBe('surface-missing')
-      expect(error.message).toContain('hackathon/hk-h4a-enroll')
+      expect(error.message).toContain('hackathon/hk-h4h-breadth')
       await expect(readdir(path.join(root, 'out', 'hackathon'))).resolves.toEqual([])
     },
     180_000,

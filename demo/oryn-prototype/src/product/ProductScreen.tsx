@@ -1,0 +1,55 @@
+import type { ScreenId } from '@/state'
+import { sceneOf } from './anchors'
+import { CANVAS, SHELL } from './contract'
+import type { ProductProps } from './contract'
+import { DesktopScreen } from './DesktopScreen'
+import { destinationOf } from './destinations'
+import { EnrollmentScreen } from './EnrollmentScreen'
+import { HomeScreen } from './HomeScreen'
+import { PrivacyScreen } from './PrivacyScreen'
+import { Shell } from './Shell'
+
+/**
+ * One product canvas, 1280x720. The route (`state.route`) picks the screen; everything drawn is a
+ * function of the reducer state, so the clickable app and the film capture agree by construction.
+ */
+function ScreenPending({ route }: { route: ScreenId }) {
+  const destination = destinationOf(route)
+  return (
+    <div style={{ position: 'absolute', left: SHELL.content.x, top: SHELL.content.y, width: SHELL.content.width }}>
+      <h1 className="type-title">{destination?.label ?? route}</h1>
+      <p className="mt-3 type-prose text-muted-foreground">{route} is not part of this build yet. Its route opens, but no content is drawn for it.</p>
+    </div>
+  )
+}
+
+export function ProductScreen(props: ProductProps) {
+  const { state } = props
+  const scene = sceneOf(state.route)
+  return (
+    <div data-product-screen={state.route} style={{ position: 'relative', width: CANVAS.width, height: CANVAS.height, overflow: 'hidden' }} className="bg-background text-foreground">
+      {scene === 'enrollment' && <EnrollmentScreen {...props} />}
+      {scene === 'desktop' && <DesktopScreen {...props} />}
+      {scene === 'privacy' && (
+        <Shell {...props}>
+          <PrivacyScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'home' && (
+        <Shell {...props}>
+          <HomeScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'pending' && (
+        <Shell {...props}>
+          <ScreenPending route={state.route} />
+        </Shell>
+      )}
+      {state.rejection && (
+        <p role="status" style={{ position: 'absolute', left: SHELL.content.x, top: 668, width: SHELL.content.width, height: 32 }} className="overflow-hidden type-micro text-muted-foreground">
+          {state.rejection.reason}
+        </p>
+      )}
+    </div>
+  )
+}

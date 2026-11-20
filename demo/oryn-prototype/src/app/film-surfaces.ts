@@ -1,3 +1,4 @@
+import { ProductFilmSurface } from '@/product/FilmProduct'
 import { RuntimeCheckSurface, type FilmSurface } from './FilmSurfaces'
 
 /**
@@ -7,4 +8,7 @@ import { RuntimeCheckSurface, type FilmSurface } from './FilmSurfaces'
  */
 export const FILM_SURFACES: Readonly<Record<string, FilmSurface>> = {
   'sample/runtime-check': RuntimeCheckSurface,
+  'hackathon/hk-h4a-enroll': ProductFilmSurface,
+  'launch/lk-l4-privacy': ProductFilmSurface,
+  'sample/shell-tour': ProductFilmSurface,
 }

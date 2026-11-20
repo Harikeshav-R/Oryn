@@ -46,7 +46,7 @@ import type {
   State,
   Tier,
 } from './types'
-import { STATE_IDS } from './types'
+import { APP_TAB_IDS, STATE_IDS } from './types'
 
 /**
  * RT-01 rules: for each action, the phases it applies in, its guard, its effect and, for
@@ -93,6 +93,10 @@ function captureFailure(consent: PersonConsent, name: string): GuardFailure | nu
 
 function patchConsent(state: State, id: EmployeeId, patch: Partial<PersonConsent>): State {
   return { ...state, consent: { ...state.consent, [id]: { ...state.consent[id], ...patch } } }
+}
+
+function patchUi(state: State, patch: Partial<State['ui']>): State {
+  return { ...state, ui: { ...state.ui, ...patch } }
 }
 
 function actorConsent(state: State): { id: EmployeeId; consent: PersonConsent } {
@@ -219,6 +223,75 @@ export const RULES: RuleMap = {
       ...state,
       notificationsDismissed: state.notificationsDismissed.includes(id) ? state.notificationsDismissed : [...state.notificationsDismissed, id],
     }),
+  },
+
+  // -- presentation: wizard, overlays, dialogs, tabs (never business state) --------------
+  WIZARD_NEXT: {
+    from: ANY,
+    guard: (state) => {
+      const wrongActor = requireEmployee(state)
+      if (wrongActor) return wrongActor
+      const { id, consent } = actorConsent(state)
+      const name = person(id).name
+      if (state.ui.wizardStep === 'notice') {
+        return consent.noticeAccepted ? null : fail('notice', `${name} has not acknowledged the notice: Accept and continue stays unavailable.`)
+      }
+      if (state.ui.wizardStep === 'capture') {
+        return consent.workApplications || consent.visualObservation ? null : fail('category', `${name} has chosen no capture category: Continue stays unavailable.`)
+      }
+      return fail('target', 'Work scope is the last step: Continue there finishes enrollment.')
+    },
+    apply: (state) => patchUi(state, { wizardStep: state.ui.wizardStep === 'notice' ? 'capture' : 'scope' }),
+  },
+  WIZARD_BACK: {
+    from: ANY,
+    guard: (state) => (state.ui.wizardStep === 'notice' ? fail('target', 'Notice is the first step; there is nothing to go back to.') : null),
+    apply: (state) => patchUi(state, { wizardStep: state.ui.wizardStep === 'scope' ? 'capture' : 'notice' }),
+  },
+  SET_NOTICE_EXPANDED: {
+    from: ANY,
+    guard: () => null,
+    apply: (state, { expanded }) => patchUi(state, { noticeExpanded: expanded }),
+  },
+  SET_OVERLAY: {
+    from: ANY,
+    guard: (state, { overlay }) => (overlay === 'companion' ? requireEmployee(state) : null),
+    apply: (state, { overlay }) => patchUi(state, { overlay, searchQuery: overlay === 'search' ? state.ui.searchQuery : '' }),
+  },
+  SET_SEARCH_QUERY: {
+    from: ANY,
+    guard: (state) => (state.ui.overlay === 'search' ? null : fail('target', 'The search palette is not open.')),
+    apply: (state, { query }) => patchUi(state, { searchQuery: query }),
+  },
+  OPEN_DELETE_DIALOG: {
+    from: ANY,
+    guard: requireEmployee,
+    apply: (state) => patchUi(state, { deleteDialog: 'confirm' }),
+  },
+  CANCEL_DELETE: {
+    from: ANY,
+    guard: (state) => (state.ui.deleteDialog === 'confirm' ? null : fail('target', 'No deletion is waiting for confirmation.')),
+    apply: (state) => patchUi(state, { deleteDialog: 'closed' }),
+  },
+  CONFIRM_DELETE_LOCAL_HISTORY: {
+    from: ANY,
+    guard: (state) => requireEmployee(state) ?? (state.ui.deleteDialog === 'confirm' ? null : fail('target', 'No deletion is waiting for confirmation.')),
+    apply: (state) => patchUi(state, { deleteDialog: 'closed', localHistoryDeleted: true }),
+  },
+  SELECT_APP_TAB: {
+    from: ANY,
+    guard: (_state, { tab }) => ((APP_TAB_IDS as readonly string[]).includes(tab) ? null : fail('target', `${String(tab)} is not a browser tab.`)),
+    apply: (state, { tab }) => (tab === state.ui.activeTab ? state : patchUi(state, { activeTab: tab, tabHistory: [...state.ui.tabHistory, state.ui.activeTab] })),
+  },
+  BROWSER_BACK: {
+    from: ANY,
+    guard: (state) => (state.ui.tabHistory.length > 0 ? null : fail('target', 'There is no earlier view to go back to.')),
+    apply: (state) => patchUi(state, { activeTab: state.ui.tabHistory[state.ui.tabHistory.length - 1] as State['ui']['activeTab'], tabHistory: state.ui.tabHistory.slice(0, -1) }),
+  },
+  SET_FOREGROUND: {
+    from: ANY,
+    guard: () => null,
+    apply: (state, { window }) => patchUi(state, { foreground: window }),
   },
 
   // -- consent: independent values ----------------------------------------------------

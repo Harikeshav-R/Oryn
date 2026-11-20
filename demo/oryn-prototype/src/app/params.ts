@@ -2,14 +2,15 @@
  * Query parameters selecting a render state. Unsupported values fall back to the
  * default rather than producing an undefined combination.
  *   ?theme=light|dark   ?mode=app|film   ?frame=<integer>   ?running=1   ?reduced=1
- *   ?view=foundation|controls|overlays|composites|film-runtime|film-capture
+ *   ?view=foundation|controls|overlays|composites|film-runtime|film-capture|product
+ *   ?screen=SC12&state=ST02&actor=marcus  (product view: deep link; theme comes from ?theme)
  *   ?open=role  (controls view: start with the role menu open)
  *   ?open=<overlay>  (overlays view: start with a surface open, see OVERLAY_STATES)
  */
 
 export type Theme = 'light' | 'dark'
 export type Mode = 'app' | 'film'
-export type View = 'foundation' | 'controls' | 'overlays' | 'composites' | 'film-runtime' | 'film-capture'
+export type View = 'foundation' | 'controls' | 'overlays' | 'composites' | 'film-runtime' | 'film-capture' | 'product'
 
 export const OVERLAY_STATES = [
   'approval',
@@ -25,7 +26,7 @@ export const OVERLAY_STATES = [
 ] as const
 export type OverlayState = (typeof OVERLAY_STATES)[number]
 
-const VIEWS: readonly View[] = ['controls', 'overlays', 'composites', 'film-runtime', 'film-capture']
+const VIEWS: readonly View[] = ['controls', 'overlays', 'composites', 'film-runtime', 'film-capture', 'product']
 
 export interface Params {
   theme: Theme

@@ -135,3 +135,25 @@ Sidecar (`coordinateSpace: "authored-css-1280x720"`, one sample per frame, final
 `cursor.x/y` are null while hidden; `phase` is `hidden|travel|press|hover|rest`; an anchor's `rect` is null with `visible: false` when hidden. Rectangles are after the camera. During the run each anchor's DOM `getBoundingClientRect` is compared with the sidecar at every frame (limit 1 CSS px) and the pointer tip within 0.1 px; after the pass the start, first-click, middle and final frames are re-seeked in reverse and must match their linear DOM digest and PNG hash. The encode is probed with ffprobe (no audio, `r_frame_rate=30/1`, 2560x1440, `nb_read_frames` equal to both the timeline and the sidecar).
 
 `--cut sample --clip runtime-check` captures the fixture-backed runtime check (the `startAt: ST03` commitment with six anchors); it exists to prove the interface and is not a product frame. Its output stays out of git (`demo/video/clips/.gitignore`).
+
+The capture digest compares a canonical serialisation of the canvas (attributes and `style` declarations sorted, React `useId` counters masked), not `outerHTML`: React lists attributes in the order it first set them, so the same frame reached by a jump would otherwise differ from the linear pass by order alone.
+
+## Shell, consent and desktop (BOB-04)
+
+`/?view=product` is the clickable product (`ProductApp`): one reducer, every screen a pure function of `state`. `?screen=SC12&state=ST02&actor=marcus&theme=dark` deep-links through the reducer's own guards; add `&mode=film` for the fixed 1280x720 canvas. `FilmProduct` renders the same `ProductScreen` from a resolved film frame, with no `dispatch`.
+
+| Item | Files | Film anchors |
+|---|---|---|
+| SC12-FRAME shell | `src/product/Shell.tsx`, `destinations.ts` | `role-selector`, `role-option-<person>`, `search`, `command-palette`, `bell`, `navigation`, `nav-<destination>`, `breadcrumbs` |
+| SC12 Home | `HomeScreen.tsx`, `destinations.ts` | `home-cards`, `card-approvals`, `card-incidents`, `card-verified-outcomes`, `card-recent-changes` |
+| SC02 enrollment | `EnrollmentScreen.tsx`, `enrollment-layout.ts` | `notice`, `review-notice`, `understand`, `capture-consent`, `work-applications`, `visual-observation`, `sharing-consent`, `contribution`, `continue`, `back`, `decline` |
+| SC03 My Privacy | `PrivacyScreen.tsx`, `privacy-layout.ts` | `exclusions`, `retention`, `masked-fields`, `privacy-pause`, `delete-local-history`, `delete-dialog`, `delete-confirm`, `delete-cancel` |
+| SC01 + APP-12 desktop | `DesktopScreen.tsx`, `desktop-data.ts` | `tray-icon`, `companion-menu`, `pause-observation`, `my-privacy-link`, `excluded-window`, `excluded-cue`, `dock` |
+| APP-11 browser | `BrowserFrame.tsx`, `AppViews.tsx` | `browser-tabs`, `tab-gmail`, `tab-netsuite`, `tab-tracker`, `tab-slack`, `tab-zoom`, `tab-hubspot` |
+
+- Presentation state (`state.ui`: wizard step, notice disclosure, one open overlay, search query, delete dialog, browser tab and history, desktop foreground) lives in the reducer so the film replays it. It carries no business authority. `src/state/ui.test.ts` covers the guards: Accept and continue needs the acknowledged notice, Continue needs a capture category, sharing never substitutes for capture, declining never starts observation, deletion needs a confirm and removes local history only.
+- A role selection is a viewpoint change. Navigation rows and Home cards follow the viewpoint (`destinations.ts`); a card the viewpoint may not read shows its reason, never figures. A destination the lifecycle has not reached is refused by the reducer (`OPEN_SCREEN`), and the refusal is shown.
+- Anchors are rendered on every frame; one the current screen does not show is `display: none`, and the timeline mirrors that with an `anchor:<name>` overlay event. `scripts/author-product-clips.ts` derives those events from the rendered markup for every frame, so edit `src/product/clip-specs.ts` and run `bun run scripts/author-product-clips.ts` rather than the JSON; a test fails when the JSON drifts from its spec.
+- Film timelines: `film/hackathon/hk-h4a-enroll.timeline.json` (H-057 to H-062, 180 frames, film frame 2460) and `film/launch/lk-l4-privacy.timeline.json` (L-035 to L-046, 360 frames, film frame 960). The launch clip's frames 270-359 (L-044 to L-046) are stage montage in the storyboard, so the product holds the My Privacy view with the pointer on `Delete local history`, never clicked. `film/sample/shell-tour.timeline.json` is a fixture-backed tour (role change, search, a refused Home card, all six browser tabs); it is not a storyboard clip. No camera event, caption or stage typography is baked into any of them.
+- The pointer is hidden during H-061 and L-040 to L-042, as the storyboard says; it keeps travelling while hidden so the next clip frame starts where the previous one ended.
+- No idle cyan: passive observation uses neutral ink only. No network: the six app marks are bundled assets and every address is a fictional `.example` host.

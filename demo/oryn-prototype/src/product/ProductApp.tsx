@@ -1,0 +1,78 @@
+import { useEffect, useReducer, useRef, useState } from 'react'
+import { ProductRoot } from '@/app/ProductRoot'
+import type { Mode } from '@/app/params'
+import { isScreenId, isStateId, openDeepLink, reduce, createInitialState } from '@/state'
+import type { Action, State } from '@/state'
+import { PEOPLE } from '@/data/people'
+import { roleOf } from './destinations'
+import { ProductScreen } from './ProductScreen'
+
+/**
+ * The clickable product (`/?view=product`). It owns exactly one thing: the reducer. Every screen
+ * renders from that state and dispatches the same actions the film replays.
+ *
+ * Deep link: `?screen=SC12&state=ST02&actor=marcus&theme=dark`. A link reconstructs its
+ * prerequisites through the reducer's own guards; an unsupported combination is shown, not rendered.
+ */
+interface Start {
+  readonly state: State
+  readonly error: string | null
+}
+
+function startFrom(search: string): Start {
+  const query = new URLSearchParams(search)
+  const screen = query.get('screen')
+  const phase = query.get('state')
+  const link = openDeepLink({ screen: screen !== null && isScreenId(screen) ? screen : undefined, state: phase !== null && isStateId(phase) ? phase : undefined })
+  const error = (screen !== null && !isScreenId(screen) ? `${screen} is not a screen.` : null) ?? (phase !== null && !isStateId(phase) ? `${phase} is not a state.` : null) ?? (link.ok ? null : link.reason)
+  let state = link.ok ? link.state : createInitialState()
+  const actor = PEOPLE.find((person) => person.id === query.get('actor'))
+  if (actor) state = reduce(state, { type: 'SELECT_ACTOR', personId: actor.id as Extract<Action, { type: 'SELECT_ACTOR' }>['personId'] })
+  if (query.get('theme') === 'dark') state = reduce(state, { type: 'SET_THEME', theme: 'dark' })
+  return { state, error }
+}
+
+export function ProductApp({ search, mode }: { search: string; mode: Mode }) {
+  const [start] = useState(() => startFrom(search))
+  const [state, dispatch] = useReducer(reduce, start.state)
+  const previousOverlay = useRef(state.ui.overlay)
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      if ((event.metaKey || event.ctrlKey) && !event.altKey && event.key.toLowerCase() === 'k' && roleOf(state) !== null) {
+        event.preventDefault()
+        dispatch({ type: 'SET_OVERLAY', overlay: 'search' })
+      } else if (event.key === 'Escape') {
+        if (state.ui.deleteDialog === 'confirm') dispatch({ type: 'CANCEL_DELETE' })
+        else if (state.ui.overlay !== null) dispatch({ type: 'SET_OVERLAY', overlay: null })
+        else return
+        event.preventDefault()
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [state])
+
+  // Escape or a choice closes the palette or menu; focus goes back to the control that opened it.
+  useEffect(() => {
+    const closed = previousOverlay.current
+    previousOverlay.current = state.ui.overlay
+    if (closed !== null && state.ui.overlay === null) {
+      const target = closed === 'search' ? 'search' : closed === 'role' ? 'role-selector' : 'tray-icon'
+      document.querySelector<HTMLElement>(`[data-film-anchor="${target}"]`)?.focus()
+    }
+  }, [state.ui.overlay])
+
+  return (
+    <ProductRoot theme={state.theme} mode={mode}>
+      {start.error !== null && (
+        <p role="alert" className="p-4 type-data">
+          {start.error}
+        </p>
+      )}
+      <div style={{ width: 1280, height: 720 }}>
+        <ProductScreen state={state} dispatch={dispatch} />
+      </div>
+    </ProductRoot>
+  )
+}
