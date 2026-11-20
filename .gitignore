@@ -78,3 +78,4 @@ crates/oryn-audio/openblas-0.3.31-x64.zip
 crates/oryn-audio/openblas-0.3.31-woa64-dll.zip
 apps/oryn-app-tauri/src-tauri/openblas/
 apps/oryn-app-tauri/src-tauri/mlx.metallib
+.serena/
