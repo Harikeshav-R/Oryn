@@ -46,6 +46,8 @@ export const CANONICAL_SCRIPT: readonly Action[] = Object.freeze([
   { type: 'COMPLETE_SIMULATION' },
   { type: 'APPROVE_RELEASE' },
   { type: 'CONFIRM_SCOPE' },
+  { type: 'CONFIRM_SELECTION' },
+  { type: 'OPEN_JOB_SCOPE' },
   { type: 'RELEASE_AND_START' },
   // ST10 job: fixed case events.
   ...INVOICE_CASES.map((row): Action => ({ type: 'EVALUATE_CASE', invoice: row.invoice })),

@@ -56,8 +56,9 @@ import type {
   HudKind,
   ScreenId,
   SimulatorUiState,
+  JobUiState,
 } from './types'
-import { APP_TAB_IDS, DISCOVERY_FILTERS, DRAWER_KINDS, RECORD_IDS, RUN_FRAMES_MAX, RUN_LABELS, SIMULATOR_VIEWS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
+import { APP_TAB_IDS, DISCOVERY_FILTERS, DRAWER_KINDS, JOB_FILTERS, RECORD_IDS, RUN_FRAMES_MAX, RUN_LABELS, SIMULATOR_VIEWS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
 
 /**
  * RT-01 rules: for each action, the phases it applies in, its guard, its effect and, for
@@ -120,6 +121,10 @@ function patchDiscovery(state: State, patch: Partial<DiscoveryUiState>): State {
 
 function patchSimulator(state: State, patch: Partial<SimulatorUiState>): State {
   return patchUi(state, { simulator: { ...state.ui.simulator, ...patch } })
+}
+
+function patchJob(state: State, patch: Partial<JobUiState>): State {
+  return patchUi(state, { job: { ...state.ui.job, ...patch } })
 }
 
 /** Screens each drawer opens from. The rule drawer also opens from the Agent Factory draft, the examples drawer only from the release gate. */
@@ -303,6 +308,46 @@ export const RULES: RuleMap = {
     guard: (state, { open }) =>
       !open || state.evaluations.some((run) => run.suiteId === SUITE_ID && run.status === 'complete') ? null : fail('run', 'There is no completed evaluation to compare.'),
     apply: (state, { open }) => patchSimulator(state, { compare: open }),
+  },
+  CONFIRM_SELECTION: {
+    from: IN('ST09'),
+    guard: (state) => {
+      if (state.ui.job.selection === 'confirmed') return fail('selection', `The ${INVOICE_CASES.length} invoices of ${JOB_ID} are already confirmed.`)
+      return releaseBlock(state)
+    },
+    apply: (state) => patchJob(state, { selection: 'confirmed', startCancelled: false }),
+  },
+  OPEN_JOB_SCOPE: {
+    from: IN('ST09'),
+    guard: (state) => {
+      if (state.ui.job.selection !== 'confirmed') return fail('selection', `Confirm the ${INVOICE_CASES.length} invoices before the job scope.`)
+      return releaseBlock(state)
+    },
+    apply: (state) => patchJob(state, { dialog: 'open', startCancelled: false }),
+  },
+  CANCEL_JOB_START: {
+    from: IN('ST09'),
+    guard: (state) => (state.ui.job.dialog === 'open' ? null : fail('jobScope', 'No job start is open: there is nothing to cancel.')),
+    apply: (state) => patchJob(state, { dialog: 'closed', startCancelled: true }),
+  },
+  SET_JOB_FILTER: {
+    from: ANY,
+    guard: (_state, { filter }) => ((JOB_FILTERS as readonly string[]).includes(filter) ? null : fail('target', `${String(filter)} is not a job filter.`)),
+    apply: (state, { filter }) => patchJob(state, { filter }),
+  },
+  SET_JOB_VIEW: {
+    from: ANY,
+    guard: (_state, { investigating, tip, evidence, snapshot }) => {
+      if (![investigating, tip, evidence].every((value) => value === undefined || typeof value === 'boolean')) return fail('target', 'A job disclosure is open or closed.')
+      return snapshot === undefined || snapshot === 'current' || snapshot === 'before' ? null : fail('target', `${String(snapshot)} is not a job snapshot.`)
+    },
+    apply: (state, { investigating, tip, evidence, snapshot }) =>
+      patchJob(state, {
+        ...(investigating === undefined ? {} : { investigating }),
+        ...(tip === undefined ? {} : { tip }),
+        ...(evidence === undefined ? {} : { evidence }),
+        ...(snapshot === undefined ? {} : { snapshot }),
+      }),
   },
   DISMISS_NOTIFICATION: {
     from: ANY,
@@ -784,11 +829,11 @@ export const RULES: RuleMap = {
   },
   RELEASE_AND_START: {
     from: IN('ST09'),
-    guard: releaseBlock,
+    guard: (state) => releaseBlock(state) ?? (state.ui.job.dialog === 'open' ? null : fail('jobScope', `Confirm the job scope of ${JOB_ID} before it starts: the confirmation precedes the run.`)),
     apply: (state) =>
       appendAudit(
         {
-          ...state,
+          ...patchJob(state, { dialog: 'closed', startCancelled: false }),
           agent: { ...state.agent, versions: [...state.agent.versions, 'agent-v1.0'], pinned: 'agent-v1.0' },
           job: { status: 'running', outcomes: Object.fromEntries(INVOICE_CASES.map((row) => [row.invoice, 'queued' as const])) },
           running: { ...state.running, job: true },

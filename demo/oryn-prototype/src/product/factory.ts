@@ -46,10 +46,13 @@ export function confirmScopeBlock(state: State): string | null {
   return refusal(state, { type: 'CONFIRM_SCOPE' })
 }
 
-/** Why `Deploy` is unavailable, or null: the first unmet gate condition, else the reducer's own refusal. */
+/**
+ * Why `Deploy` is unavailable, or null: the first unmet gate condition. `Deploy` releases v1.0 to the job queue (SC21); it
+ * starts nothing. Starting needs the separate start-job authority, the confirmed 11 invoices and the confirmed job scope there.
+ */
 export function deployBlock(state: State): string | null {
   if (phaseIndex(state.phase) >= phaseIndex('ST10')) return 'v1.0 is already deployed.'
+  if (state.phase !== 'ST09') return 'v1.0 is deployed once the evaluation has passed.'
   const unmet = gateChecks(state).find((check) => !check.met && check.id !== 'authorization')
-  if (unmet) return unmet.detail
-  return refusal(state, { type: 'RELEASE_AND_START' })
+  return unmet ? unmet.detail : null
 }

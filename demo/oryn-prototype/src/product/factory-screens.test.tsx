@@ -264,7 +264,8 @@ describe('SC18 authority', () => {
     expectRejected(pending, { type: 'RELEASE_AND_START' }, 'phase')
     expectRejected(evaluated, { type: 'RELEASE_AND_START' }, 'ownerApproval')
     expectRejected(approved, { type: 'RELEASE_AND_START' }, 'scopeConfirmation')
-    expect(run(ready, { type: 'RELEASE_AND_START' }).phase).toBe('ST10')
+    expectRejected(ready, { type: 'RELEASE_AND_START' }, 'jobScope')
+    expect(run(ready, { type: 'CONFIRM_SELECTION' }, { type: 'OPEN_JOB_SCOPE' }, { type: 'RELEASE_AND_START' }).phase).toBe('ST10')
     expect(plain(html(ScopeScreen, pending))).toContain('Needs at least 25 correct scenarios from a completed v0.2 evaluation; 0 are verified.')
     expect(plain(html(ScopeScreen, approved))).toContain('Scope AP East is not confirmed.')
   })
@@ -293,12 +294,21 @@ describe('SC18 authority', () => {
   })
 
   test('the controls dispatch their own actions and nothing else', () => {
-    expect(fire(ScopeScreen, ready, 'deploy')).toEqual([{ type: 'RELEASE_AND_START' }])
+    expect(fire(ScopeScreen, ready, 'deploy')).toEqual([{ type: 'OPEN_SCREEN', screen: 'SC21' }])
     expect(fire(ScopeScreen, approved, 'confirm-scope')).toEqual([{ type: 'CONFIRM_SCOPE' }])
     expect(fire(ScopeScreen, evaluated, 'approve-release')).toEqual([{ type: 'APPROVE_RELEASE' }])
     expect(fire(ScopeScreen, pending, 'gate-examples')).toEqual([{ type: 'OPEN_DRAWER', drawer: 'examples' }])
     expect(fire(ScopeScreen, pending, 'open-simulator')).toEqual([{ type: 'OPEN_SCREEN', screen: 'SC19' }])
     expect(fire(ScopeScreen, pending, 'gate-owner')).toEqual([])
+  })
+
+  test('Deploy opens the job queue and starts nothing: the job stays not started until the scope is confirmed there', () => {
+    const opened = run(ready, ...fire(ScopeScreen, ready, 'deploy'))
+    expect(opened.route).toBe('SC21')
+    expect(opened.phase).toBe('ST09')
+    expect(opened.job).toEqual({ status: 'notStarted', outcomes: {} })
+    expect(opened.running.job).toBe(false)
+    expect(opened.ui.job).toMatchObject({ selection: 'proposed', dialog: 'closed' })
   })
 })
 

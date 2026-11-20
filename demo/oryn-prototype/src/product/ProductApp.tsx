@@ -4,6 +4,7 @@ import type { Mode } from '@/app/params'
 import { isScreenId, isStateId, openDeepLink, reduce, createInitialState } from '@/state'
 import type { Action, State } from '@/state'
 import { PEOPLE } from '@/data/people'
+import { INVOICE_CASES } from '@/data/invoices'
 import { roleOf } from './destinations'
 import { ProductScreen } from './ProductScreen'
 
@@ -70,6 +71,33 @@ export function ProductApp({ search, mode }: { search: string; mode: Mode }) {
     }, 33)
     return () => window.clearInterval(timer)
   }, [simulating, runId, runFrames])
+
+  // The clickable app's own job clock. A film replays the same EVALUATE_CASE and PAUSE_FOR_APPROVAL actions from its timeline.
+  // Cases are evaluated one at a time in table order, then the job stops for the approval it cannot decide itself; a viewer on the
+  // job queue or table stays on the table instead of being moved to the approval drawer the lifecycle opens.
+  const watching = state.route === 'SC21' || state.route === 'SC22'
+  const nextQueued = state.phase === 'ST10' && state.running.job ? INVOICE_CASES.find((row) => state.job.outcomes[row.invoice] === 'queued') : undefined
+  const jobRunning = state.phase === 'ST10' && state.running.job
+  useEffect(() => {
+    if (!jobRunning) return undefined
+    const timer = window.setTimeout(() => {
+      if (nextQueued) dispatch({ type: 'EVALUATE_CASE', invoice: nextQueued.invoice })
+      else {
+        // The table viewer stays on the table.
+        dispatch({ type: 'PAUSE_FOR_APPROVAL' })
+        if (watching) dispatch({ type: 'OPEN_SCREEN', screen: 'SC22' })
+      }
+    }, nextQueued ? 450 : 900)
+    return () => window.clearTimeout(timer)
+  }, [jobRunning, nextQueued, watching])
+
+  // The independent ERP readback that follows an approval is its own event: it lands later, and only then does the verified count move.
+  const readbackPending = state.phase === 'ST11' && state.approval.decision === 'approved' && state.readback.status === 'pending'
+  useEffect(() => {
+    if (!readbackPending) return undefined
+    const timer = window.setTimeout(() => dispatch({ type: 'VERIFY_READBACK', invoice: 'INV-48219', result: 'verified' }), 1500)
+    return () => window.clearTimeout(timer)
+  }, [readbackPending])
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {

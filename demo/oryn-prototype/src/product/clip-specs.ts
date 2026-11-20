@@ -6,6 +6,8 @@ import { DISCOVERY_CLIP_SPECS } from './clip-specs-discovery'
 import { WORK_CLIP_SPECS } from './clip-specs-work'
 import { PRIVACY_ANCHOR_RECTS } from './privacy-layout'
 import { SIMULATE_CLIP_SPECS } from './clip-specs-simulate'
+import { HK_H4F } from './clip-specs-job-hackathon'
+import { LK_L9 } from './clip-specs-job-launch'
 
 /**
  * BOB-04 clip specs: what each product clip does, declared once. `scripts/author-product-clips.ts`
@@ -274,4 +276,4 @@ const SHELL_TOUR: ClipSpec = {
   entryAt: () => 'RT-03',
 }
 
-export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR, ...WORK_CLIP_SPECS, ...DISCOVERY_CLIP_SPECS, ...AGENT_CLIP_SPECS, ...SIMULATE_CLIP_SPECS]
+export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR, ...WORK_CLIP_SPECS, ...DISCOVERY_CLIP_SPECS, ...AGENT_CLIP_SPECS, ...SIMULATE_CLIP_SPECS, HK_H4F, LK_L9]

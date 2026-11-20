@@ -14,11 +14,13 @@ export const FILM_SURFACES: Readonly<Record<string, FilmSurface>> = {
   'hackathon/hk-h4c-playbook': ProductFilmSurface,
   'hackathon/hk-h4d-agent': ProductFilmSurface,
   'hackathon/hk-h4e-simulate': ProductFilmSurface,
+  'hackathon/hk-h4f-job': ProductFilmSurface,
   'launch/lk-l2-chaos': ProductFilmSurface,
   'launch/lk-l4-privacy': ProductFilmSurface,
   'launch/lk-l5-observe': ProductFilmSurface,
   'launch/lk-l6-discover': ProductFilmSurface,
   'launch/lk-l7-create': ProductFilmSurface,
   'launch/lk-l8-simulate': ProductFilmSurface,
+  'launch/lk-l9-run': ProductFilmSurface,
   'sample/shell-tour': ProductFilmSurface,
 }

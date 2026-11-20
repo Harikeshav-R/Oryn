@@ -85,8 +85,8 @@ describe('the sidecar hides exactly what the screen hides, on every frame', () =
           expect(sample?.visible).toBe(!anchorHidden(html, name))
           expect(sample?.rect === null).toBe(!sample?.visible)
         }
-        // Passive observation is never the execution cyan; only a running evaluation (BOB-08) draws it.
-        if (frame % 5 === 0 && !resolved.state.running.simulation) expect(html.toLowerCase()).not.toMatch(/2fd8ff|--arc/)
+        // Passive observation is never the execution cyan; only a running evaluation (BOB-08) or a running job (BOB-09) draws it.
+        if (frame % 5 === 0 && !resolved.state.running.simulation && !resolved.state.running.job) expect(html.toLowerCase()).not.toMatch(/2fd8ff|--arc/)
       }
     }, 120_000)
   }

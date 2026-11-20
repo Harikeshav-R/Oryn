@@ -237,6 +237,8 @@ export type GuardId =
   | 'cohort'
   | 'route'
   | 'intent'
+  | 'selection'
+  | 'jobScope'
 
 export interface Rejection {
   readonly action: ActionType
@@ -363,6 +365,27 @@ export interface SimulatorUiState {
   readonly compare: boolean
 }
 
+/**
+ * BOB-09 Jobs (SC21), job progress (SC22), the approval and unknown drawers (SC23, SC24) and the job summary (SC25).
+ * Presentation only: none of it carries authority or an outcome. `selection` is the fixed population of 11 invoices
+ * (proposed until `CONFIRM_SELECTION`), `dialog` is the `Confirm job scope` dialog, `startCancelled` records that the
+ * operator cancelled it (nothing started), `filter` is the SC25 category filter applied to SC22, and `investigating`,
+ * `tip` and `evidence` are the open disclosures of SC24 (investigation, the resubmission note) and SC23 (evidence and authority).
+ */
+export const JOB_FILTERS = ['all', 'verified', 'escalated', 'approval', 'unknown'] as const
+export type JobFilter = (typeof JOB_FILTERS)[number]
+export interface JobUiState {
+  readonly selection: 'proposed' | 'confirmed'
+  readonly dialog: 'closed' | 'open'
+  readonly startCancelled: boolean
+  readonly filter: JobFilter
+  readonly investigating: boolean
+  readonly tip: boolean
+  readonly evidence: boolean
+  /** SC25: `current` is the live snapshot; `before` keeps the time-stamped preapproval snapshot on screen after the readback (a stored view of an earlier state, never a verdict). */
+  readonly snapshot: 'current' | 'before'
+}
+
 export interface UiState {
   readonly wizardStep: WizardStep
   /** SC02 `Review notice` disclosure. Expanding it is never consent. */
@@ -386,6 +409,8 @@ export interface UiState {
   readonly factory: FactoryUiState
   /** BOB-08 Flight Simulator and results (SC19, SC20). Presentation only. */
   readonly simulator: SimulatorUiState
+  /** BOB-09 Jobs, job progress, approval and unknown drawers and the job summary (SC21-SC25). Presentation only. */
+  readonly job: JobUiState
 }
 
 export interface State {
@@ -500,6 +525,11 @@ export type Action =
   | { readonly type: 'COMPLETE_SIMULATION' }
   | { readonly type: 'SET_SIMULATOR'; readonly view?: SimulatorView; readonly runLabel?: RunLabel; readonly runFrames?: number; readonly runLead?: number }
   | { readonly type: 'SET_COMPARE'; readonly open: boolean }
+  | { readonly type: 'CONFIRM_SELECTION' }
+  | { readonly type: 'OPEN_JOB_SCOPE' }
+  | { readonly type: 'CANCEL_JOB_START' }
+  | { readonly type: 'SET_JOB_FILTER'; readonly filter: JobFilter }
+  | { readonly type: 'SET_JOB_VIEW'; readonly investigating?: boolean; readonly tip?: boolean; readonly evidence?: boolean; readonly snapshot?: 'current' | 'before' }
   | { readonly type: 'FIX_AND_RUN' }
   | { readonly type: 'APPROVE_RELEASE' }
   | { readonly type: 'CONFIRM_SCOPE' }

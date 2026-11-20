@@ -25,7 +25,7 @@ const STATES: Readonly<Record<string, State>> = {
   'home as employee': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC12' }),
   'home as approver, role menu open': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SELECT_ACTOR', personId: 'daniel' }, { type: 'SET_OVERLAY', overlay: 'role' }),
   'home, search open': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SET_OVERLAY', overlay: 'search' }),
-  'route not built yet': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC23' }),
+  'route not built yet': apply(reconstruct('ST12'), { type: 'OPEN_SCREEN', screen: 'SC26' }),
   'discovery, candidate listed': reconstruct('ST04'),
   'discovery, empty filter': apply(reconstruct('ST04'), { type: 'SET_DISCOVERY_FILTER', filter: 'published' }),
   'discovery, no access': apply(reconstruct('ST04'), { type: 'SELECT_ACTOR', personId: 'daniel' }),
@@ -46,6 +46,17 @@ const STATES: Readonly<Record<string, State>> = {
   'scope, examples drawer open': apply(reconstruct('ST06'), { type: 'OPEN_SCREEN', screen: 'SC18' }, { type: 'OPEN_DRAWER', drawer: 'examples' }),
   'scope, gate satisfied': apply(reconstruct('ST09'), { type: 'OPEN_SCREEN', screen: 'SC18' }, { type: 'APPROVE_RELEASE' }, { type: 'CONFIRM_SCOPE' }),
   'scope, no access': apply(reconstruct('ST06'), { type: 'OPEN_SCREEN', screen: 'SC18' }, { type: 'SELECT_ACTOR', personId: 'daniel' }),
+  'jobs, queue proposed': apply(reconstruct('ST09'), { type: 'APPROVE_RELEASE' }, { type: 'CONFIRM_SCOPE' }, { type: 'OPEN_SCREEN', screen: 'SC21' }),
+  'jobs, selection confirmed': apply(reconstruct('ST09'), { type: 'APPROVE_RELEASE' }, { type: 'CONFIRM_SCOPE' }, { type: 'OPEN_SCREEN', screen: 'SC21' }, { type: 'CONFIRM_SELECTION' }),
+  'jobs, scope dialog open': apply(reconstruct('ST09'), { type: 'APPROVE_RELEASE' }, { type: 'CONFIRM_SCOPE' }, { type: 'OPEN_SCREEN', screen: 'SC21' }, { type: 'CONFIRM_SELECTION' }, { type: 'OPEN_JOB_SCOPE' }),
+  'jobs, no access': apply(reconstruct('ST10'), { type: 'OPEN_SCREEN', screen: 'SC21' }, { type: 'SELECT_ACTOR', personId: 'priya' }),
+  'job, running': apply(reconstruct('ST10'), { type: 'OPEN_SCREEN', screen: 'SC22' }),
+  'job, snapshot': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC22' }),
+  'job, approval drawer': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC23' }, { type: 'SELECT_ACTOR', personId: 'daniel' }),
+  'job, unknown drawer': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC24' }),
+  'job, no access': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC22' }, { type: 'SELECT_ACTOR', personId: 'priya' }),
+  'job summary': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC25' }),
+  'job summary, no access': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC25' }, { type: 'SELECT_ACTOR', personId: 'priya' }),
 }
 
 describe('film anchors: the scene lists and the rendered DOM agree', () => {
@@ -62,7 +73,10 @@ describe('film anchors: the scene lists and the rendered DOM agree', () => {
     expect(sceneOf('SC01')).toBe('desktop')
     expect(sceneOf('SC03')).toBe('privacy')
     expect(sceneOf('SC12')).toBe('home')
-    expect(sceneOf('SC23')).toBe('pending')
+    expect(sceneOf('SC21')).toBe('jobs')
+    for (const route of ['SC22', 'SC23', 'SC24'] as const) expect(sceneOf(route)).toBe('job')
+    expect(sceneOf('SC25')).toBe('job-summary')
+    expect(sceneOf('SC26')).toBe('pending')
     expect(sceneOf('SC13')).toBe('discovery')
     expect(sceneOf('SC14')).toBe('candidate')
     expect(sceneOf('SC15')).toBe('playbook')

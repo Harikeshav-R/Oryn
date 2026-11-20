@@ -286,7 +286,7 @@ export function ScopeScreen(props: ProductProps) {
         className={flat}
         disabled={deployReason !== null}
         disabledReason={deployReason ?? undefined}
-        onClick={() => act(props, { type: 'RELEASE_AND_START' })}
+        onClick={() => act(props, { type: 'OPEN_SCREEN', screen: 'SC21' })}
       >
         Deploy
       </Button>

@@ -2,6 +2,7 @@ import type { Rect } from '@/film'
 import type { Action } from '@/state'
 import { OPEN, centre, cut, entryEvery, go, place } from './clip-spec-kit'
 import type { ClipSpec } from './clip-specs'
+import { JOBS_ANCHOR_RECTS } from './job-layout'
 import { SCOPE_ANCHOR_RECTS } from './scope-layout'
 import { RESULT_ANCHOR_RECTS, SIMULATOR_ANCHOR_RECTS } from './simulator-layout'
 
@@ -114,7 +115,9 @@ const HK_H4E: ClipSpec = {
  * v0.1 against the proposed v0.2; L-102 SC19 runs v0.2 (16 frames) from the press at f284; L-103 v0.2
  * completes at 22 / 6 / 0, no pointer; L-104 the comparison again, with the equality row aligned;
  * L-105 SC18 with the evaluation's two rows checked, the owner's row pending; L-106 Marcus presses
- * `Approve release` and `Confirm scope`; L-107 holds the approved gate; L-108 (SC21, BOB-09's) holds SC18.
+ * `Confirm scope`; L-107 holds the approved gate; L-108 SC21 Choose batch: the queue opens (the `Deploy` press is not
+ * storyboarded), the pointer travels 15 frames to `Confirm 11 invoices` and its press lands at f465 (+500 ms) as
+ * `CONFIRM_SELECTION`, which confirms the eleven invoices and starts nothing; the fixed selection then holds to f479.
  * The 120 px / 900 ms stream translation of the storyboard is a stage timing: the stream here
  * follows the running scenario, which needs about 270 px in the same time.
  */
@@ -127,7 +130,7 @@ const LK_L8: ClipSpec = {
   seed: 20261211,
   startAt: 'ST07',
   start: RUN,
-  anchors: RECTS,
+  anchors: { ...RECTS, ...JOBS_ANCHOR_RECTS },
   moves: [
     // L-095 Failed case: the pointer travels to the failed scenario (900 ms) and presses it at f90, which opens the replay.
     go(63, 27, FAILED_TILE, 'failed-scenario', [SELECT_FAILED, REPLAY]),
@@ -153,8 +156,10 @@ const LK_L8: ClipSpec = {
     // L-106 Owner approval: Marcus presses `Approve release`, then `Confirm scope`.
     go(390, 15, centre(S['approve-release']), 'approve-release', [{ type: 'APPROVE_RELEASE' }]),
     go(406, 11, centre(S['confirm-scope']), 'confirm-scope', [{ type: 'CONFIRM_SCOPE' }]),
-    // L-107 Released and L-108 (SC21, BOB-09's): no pointer, SC18 held.
+    // L-107 Released: no pointer, SC18 held.
     place(420, centre(S['confirm-scope'])),
+    // L-108 Choose batch: SC21 opens and the pointer travels from where it rested to `Confirm 11 invoices`; the press lands at f465 and confirms the selection only.
+    go(450, 15, centre(JOBS_ANCHOR_RECTS['confirm-selection']), 'confirm-selection', [{ type: 'CONFIRM_SELECTION' }]),
   ],
   actions: [
     cut(0, OPEN('SC19'), { type: 'SET_SIMULATOR', view: 'stream', runLabel: 'Run Evaluation', runFrames: 48, runLead: 18 }),
@@ -164,6 +169,7 @@ const LK_L8: ClipSpec = {
     cut(270, OPEN('SC19'), { type: 'SET_SIMULATOR', view: 'grid', runFrames: 16 }),
     cut(300, COMPLETE),
     cut(360, OPEN('SC18')),
+    cut(450, OPEN('SC21')),
   ],
   pointer: [
     { frame: 0, visible: false },
@@ -175,8 +181,8 @@ const LK_L8: ClipSpec = {
     { frame: 360, visible: false },
     { frame: 390, visible: true },
     { frame: 420, visible: false },
-    // L-108 (SC21, BOB-09's) carries no product action: an explicit hidden pointer keeps its entry in the timeline.
-    { frame: 450, visible: false },
+    // L-108 the pointer returns at its rest point and travels to the selection button.
+    { frame: 450, visible: true },
   ],
   entryAt: entryEvery('L', 93, 30),
 }

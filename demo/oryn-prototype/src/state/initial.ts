@@ -72,6 +72,7 @@ export function createInitialState(options: InitialOptions = {}): State {
       discovery: { filter: 'all', candidateSelected: false, demonstration: null, drawer: null },
       factory: { intent: '' },
       simulator: { view: 'grid', runLabel: 'Run scenarios', runFrames: RUN_FRAMES, runLead: 0, compare: false },
+      job: { selection: 'proposed', dialog: 'closed', startCancelled: false, filter: 'all', investigating: false, tip: false, evidence: false, snapshot: 'current' },
     },
   }
 }

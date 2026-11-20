@@ -285,7 +285,7 @@ describe('lk-l8-simulate: the run continues from lk-l7-create, fails at 2.00%, i
     expect(at(lk, 359).view.cursor.target).toBe('equality-row')
   })
 
-  test('L-105 to L-108: the gate is checked by the evaluation, then by Marcus alone; the release is approved and the scope confirmed in two presses', () => {
+  test('L-105 to L-107: the gate is checked by the evaluation, then by Marcus alone; the release is approved and the scope confirmed in two presses', () => {
     const rows = (frame: number) => Object.fromEntries(gateChecks(at(lk, frame).state).map((check) => [check.id, check.met]))
     expect(at(lk, 360).state.route).toBe('SC18')
     expect(rows(360)).toMatchObject({ examples: true, scenarios: true, edgeCases: true, ownerApproval: false })
@@ -293,12 +293,36 @@ describe('lk-l8-simulate: the run continues from lk-l7-create, fails at 2.00%, i
     expect(rows(405)).toMatchObject({ ownerApproval: true })
     expect(at(lk, 416).state.agent.scopeConfirmed).toBe(false)
     expect(at(lk, 417).state.agent.scopeConfirmed).toBe(true)
-    for (const frame of [450, 479]) {
+    for (const frame of [420, 449]) {
       expect(at(lk, frame).state.route).toBe('SC18')
       expect(at(lk, frame).view.cursor.visible).toBe(false)
     }
     expect(plain(html(lk, 440))).toContain('Release target: v1.0 · Stage 3 Supervised Assist')
     expect(plain(html(lk, 440))).toContain('AP East')
+  })
+
+  test('L-108 Choose batch: SC21 opens at f450, the press on `Confirm 11 invoices` lands at f465 as CONFIRM_SELECTION and starts nothing', () => {
+    expect(at(lk, 449).state.route).toBe('SC18')
+    expect(at(lk, 449).state.ui.job.selection).toBe('proposed')
+    for (const frame of [450, 464, 465, 479]) expect(at(lk, frame).state.route).toBe('SC21')
+    const cursor = lk.events.find((event) => event.type === 'cursor' && event.frame === 450)
+    expect(cursor).toMatchObject({ duration: 15, click: true, target: 'confirm-selection' })
+    expect(at(lk, 450).view.cursor.visible).toBe(true)
+    const press = lk.events.filter((event) => event.type === 'action' && event.action.type === 'CONFIRM_SELECTION')
+    expect(press.map((event) => event.frame)).toEqual([465])
+    expect(at(lk, 464).state.ui.job.selection).toBe('proposed')
+    expect(at(lk, 465).state.ui.job.selection).toBe('confirmed')
+    expect(at(lk, 465).rejections).toEqual([])
+    for (const frame of [465, 479]) {
+      expect(at(lk, frame).state.phase).toBe('ST09')
+      expect(at(lk, frame).state.ui.job.dialog).toBe('closed')
+      expect(at(lk, frame).state.running.job).toBe(false)
+      expect(hasCyan(html(lk, frame))).toBe(false)
+    }
+    expect(at(lk, 479).view.cursor.target).toBe('confirm-selection')
+    expect(plain(html(lk, 470))).toContain('JOB-0117')
+    expect(buildSidecar(lk).anchors['confirm-selection']?.[470]?.visible).toBe(true)
+    expect(buildSidecar(lk).anchors['confirm-selection']?.[449]?.visible).toBe(false)
   })
 })
 

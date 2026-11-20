@@ -8,6 +8,9 @@ import { DiscoveryScreen } from './DiscoveryScreen'
 import { screenLabel } from './destinations'
 import { EnrollmentScreen } from './EnrollmentScreen'
 import { HomeScreen } from './HomeScreen'
+import { JobScreen } from './JobScreen'
+import { JobSummaryScreen } from './JobSummaryScreen'
+import { JobsScreen } from './JobsScreen'
 import { FactoryScreen } from './FactoryScreen'
 import { MeetingReviewScreen } from './MeetingReviewScreen'
 import { PlaybookScreen } from './PlaybookScreen'
@@ -85,6 +88,21 @@ export function ProductScreen(props: ProductProps) {
       {scene === 'results' && (
         <Shell {...props}>
           <ResultsScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'jobs' && (
+        <Shell {...props}>
+          <JobsScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'job' && (
+        <Shell {...props}>
+          <JobScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'job-summary' && (
+        <Shell {...props}>
+          <JobSummaryScreen {...props} />
         </Shell>
       )}
       {scene === 'pending' && (

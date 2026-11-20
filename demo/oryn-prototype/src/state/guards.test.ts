@@ -288,7 +288,7 @@ describe('ST09 release gate', () => {
       const rejection = expectRejected(act(ready, { type: 'SELECT_ACTOR', personId }), { type: 'RELEASE_AND_START' }, 'authority')
       expect(rejection.reason).toContain('Selecting a role does not grant authority')
     }
-    const started = act(ready, { type: 'RELEASE_AND_START' })
+    const started = act(ready, { type: 'CONFIRM_SELECTION' }, { type: 'OPEN_JOB_SCOPE' }, { type: 'RELEASE_AND_START' })
     expect(started.phase).toBe('ST10')
     expect(started.agent.pinned).toBe('agent-v1.0')
     expect(started.audit[started.audit.length - 1]).toBe('A05')
