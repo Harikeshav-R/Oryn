@@ -50,7 +50,7 @@ export function IncidentScreen(props: ProductProps) {
       <Button {...anchored('incident-contain', R['incident-contain'], !contained)} variant="outline" className="transition-none" aria-disabled={!!containReason} onClick={() => { if (!containReason) act(props, { type: 'CONTAIN_INCIDENT', caseIds: ids }) }}>Contain incident</Button>
       {!contained && containReason && <p className="type-micro text-muted-foreground" style={at({ x: 288, y: 555, width: 252, height: 44 })}>{containReason}</p>}
       <section {...anchored('incident', R.incident)} className="box-border rounded-lg border bg-surface p-6">
-        <div className="flex items-center justify-between"><h2 className="type-section m-0">INC-0042</h2><span className="type-data flex items-center gap-2">{contained && reveal && <StatusGlyph status="contained" />}{contained ? (reveal ? 'Contained' : 'Containing') : 'Open'}</span></div>
+        <div className="flex items-center justify-between"><h2 className="type-section m-0">INC-0042</h2><span className="type-data flex items-center gap-2">{contained && reveal && <StatusGlyph status="contained" />}{contained ? 'Contained' : 'Open'}</span></div>
         <p className="type-body mt-3">{INCIDENT.summary}</p>
         <p className="type-data mt-2 text-muted-foreground">Kestrel Components · {selected}</p>
       </section>
