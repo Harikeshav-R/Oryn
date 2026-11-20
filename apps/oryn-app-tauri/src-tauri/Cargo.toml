@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.3.51"
+version = "2.3.58"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
