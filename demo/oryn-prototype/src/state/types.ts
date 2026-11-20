@@ -1,7 +1,7 @@
 import type { DecisionState } from '@/data/approval'
 import type { ConsentState } from '@/data/consent'
 import type { NotificationId } from '@/data/notifications'
-import type { PersonId } from '@/data/people'
+import type { PersonId, SupplierId } from '@/data/people'
 import type { RegressionResult } from '@/data/regression'
 import type { StatusId } from '@/data/status'
 import type { VersionId } from '@/data/versions'
@@ -222,6 +222,9 @@ export type GuardId =
   | 'suiteSealed'
   | 'run'
   | 'casesEvaluated'
+  | 'record'
+  | 'meeting'
+  | 'guide'
   | 'decision'
   | 'threshold'
   | 'approval'
@@ -260,6 +263,54 @@ export type OverlayId = 'role' | 'search' | 'companion'
 /** APP-12 foreground window. `excluded` is a window the mandatory exclusions keep out of evidence. */
 export type ForegroundWindow = 'work' | 'excluded'
 
+// ---------------------------------------------------------------------------
+// Presentation slice (BOB-05): the original work applications. One current record drives the
+// Gmail message, its document, the NetSuite bill, and the tracker/Slack references together, so
+// an identity and its evidence can never be selected apart.
+// ---------------------------------------------------------------------------
+
+/** The four invoice contexts the work surfaces show: hero, problem montage, Demonstration D1, Kestrel layout change. */
+export const RECORD_IDS = ['INV-48219', 'INV-48210', 'INV-48203', 'INV-48231'] as const
+export type RecordId = (typeof RECORD_IDS)[number]
+
+export type MailView = 'inbox' | 'message'
+/** `compare` overlaps the earlier and the current Kestrel layouts; it applies to INV-48231 only. */
+export type DocumentView = 'single' | 'compare'
+/** NetSuite: the vendor bill and its purchase order, the vendor list, or one vendor record. */
+export type ErpView = 'bill' | 'vendors' | 'vendor'
+
+/** AP Exceptions Tracker rows (APP-06) and columns. A row is a handoff, never a readback. */
+export const TRACKER_INVOICES = ['INV-48203', 'INV-48210', 'INV-48215', 'INV-48218', 'INV-48219', 'INV-48220'] as const
+export type TrackerInvoice = (typeof TRACKER_INVOICES)[number]
+export const TRACKER_COLUMNS = ['invoice', 'supplier', 'issue', 'owner', 'state'] as const
+export type TrackerColumn = (typeof TRACKER_COLUMNS)[number]
+
+/** APP-08 transcript quotation revealed so far: Dana's statement first, then Priya's reply. */
+export type MeetingQuote = 'none' | 'dana' | 'priya'
+export type QuoteSpeaker = Exclude<MeetingQuote, 'none'>
+
+/** SC04: the card kinds. One card at a time. */
+export type HudKind = 'peerFix' | 'commitment'
+export type HudPlacement = 'upper' | 'lower'
+/** Entry of the card, set per cut: `short` is 150 ms and a 10 px vertical settle; `long` is 500 ms and a 20 px horizontal settle. */
+export type HudMotion = 'short' | 'long'
+/** Guide Me: closed, step 1 to 3, completed. Completing guidance never resolves the source case. */
+export type HudGuide = 'closed' | 1 | 2 | 3 | 'completed'
+
+export interface AppUiState {
+  readonly record: RecordId
+  readonly mail: MailView
+  /** APP-02 viewer beside the open message. */
+  readonly attachment: boolean
+  readonly documentView: DocumentView
+  readonly erp: ErpView
+  /** Vendor record open in NetSuite; null unless `erp` is `vendor`. */
+  readonly vendor: SupplierId | null
+  readonly trackerFocus: { readonly invoice: TrackerInvoice; readonly column: TrackerColumn } | null
+  readonly meeting: { readonly ended: boolean; readonly quote: MeetingQuote }
+  readonly hud: { readonly placement: HudPlacement; readonly motion: HudMotion; readonly guide: HudGuide; readonly dismissed: readonly HudKind[] }
+}
+
 export interface UiState {
   readonly wizardStep: WizardStep
   /** SC02 `Review notice` disclosure. Expanding it is never consent. */
@@ -273,6 +324,10 @@ export interface UiState {
   /** Tabs left behind by selection, newest last; Back pops it. */
   readonly tabHistory: readonly AppTabId[]
   readonly foreground: ForegroundWindow
+  /** SC11 deadline field text while it is being edited; null when no edit is in progress. Never the commitment itself. */
+  readonly deadlineDraft: string | null
+  /** BOB-05 work surfaces (APP-01 to APP-08, SC04). Presentation only: none of it carries business authority. */
+  readonly app: AppUiState
 }
 
 export interface State {
@@ -318,6 +373,25 @@ export interface State {
 // ---------------------------------------------------------------------------
 
 export type Action =
+  // Presentation: work applications (APP-01 to APP-08) and the SC04 card. Never change business state.
+  | { readonly type: 'OPEN_MESSAGE'; readonly record: RecordId }
+  | { readonly type: 'CLOSE_MESSAGE' }
+  | { readonly type: 'OPEN_ATTACHMENT' }
+  | { readonly type: 'CLOSE_ATTACHMENT' }
+  | { readonly type: 'SET_DOCUMENT_VIEW'; readonly view: DocumentView }
+  | { readonly type: 'OPEN_BILL'; readonly record: RecordId }
+  | { readonly type: 'OPEN_ERP_VIEW'; readonly view: Exclude<ErpView, 'vendor'> }
+  | { readonly type: 'OPEN_VENDOR'; readonly vendorId: SupplierId }
+  | { readonly type: 'FOCUS_TRACKER_CELL'; readonly invoice: TrackerInvoice; readonly column: TrackerColumn }
+  | { readonly type: 'SHOW_MEETING_QUOTE'; readonly speaker: QuoteSpeaker }
+  | { readonly type: 'END_MEETING' }
+  | { readonly type: 'OPEN_GUIDE' }
+  | { readonly type: 'GUIDE_NEXT' }
+  | { readonly type: 'GUIDE_BACK' }
+  | { readonly type: 'GUIDE_DONE' }
+  | { readonly type: 'DISMISS_HUD' }
+  | { readonly type: 'PLACE_HUD'; readonly placement: HudPlacement; readonly motion?: HudMotion }
+  | { readonly type: 'DRAFT_DEADLINE'; readonly text: string | null }
   // Presentation and selection: never change business state.
   | { readonly type: 'OPEN_SCREEN'; readonly screen: ScreenId }
   | { readonly type: 'SELECT_ACTOR'; readonly personId: PersonId }

@@ -13,7 +13,8 @@ import { REGRESSION_CASES, REGRESSION_SUITE_ID } from '@/data/regression'
 import { SCENARIOS } from '@/data/simulation'
 import { authorize } from './permissions'
 import { phaseIndex } from './states'
-import type { DemonstrationId, EmployeeId, EvaluationRun, EvaluationVersionId, ScenarioVerdict, State } from './types'
+import { COMMITMENT_SUPPLIER } from '@/data/work-records'
+import type { DemonstrationId, EmployeeId, EvaluationRun, EvaluationVersionId, HudKind, ScenarioVerdict, State } from './types'
 import { EMPLOYEE_IDS } from './types'
 
 /** RT-01 selectors. Pure functions of state; no counter is stored anywhere. */
@@ -353,4 +354,23 @@ export function policyImpact(state: State): PolicyImpactView | null {
 export function approvalBlock(state: State, actorId: PersonId = state.actorId): string | null {
   const decision = authorize(state, { actorId, action: 'approve-variance', tier: 3, object: 'INV-48219', scope: TEAM })
   return decision.allowed ? null : decision.reason
+}
+
+// -- SC04 contextual card ---------------------------------------------------------------
+
+/** Routes whose screen is the desktop with the work applications. */
+const WORK_ROUTES: readonly State['route'][] = ['SC04', 'SC05', 'SC06', 'SC07', 'SC08', 'SC09']
+
+/**
+ * The one SC04 card that shows now, or null. The peer fix belongs to route SC04 and the NetSuite
+ * context; the commitment reminder needs the confirmed commitment AND the Kestrel vendor record
+ * open in NetSuite. A dismissed kind stays hidden until its own context is opened again. The
+ * reminder reads `commitment.confirmedDue`, never the draft or the earlier proposal.
+ */
+export function hudKind(state: State): HudKind | null {
+  const { ui, route } = state
+  if (ui.activeTab !== 'netsuite' || !WORK_ROUTES.includes(route)) return null
+  if (route === 'SC04') return ui.app.hud.dismissed.includes('peerFix') ? null : 'peerFix'
+  const reminder = ui.app.erp === 'vendor' && ui.app.vendor === COMMITMENT_SUPPLIER && state.commitment.status === 'confirmed'
+  return reminder && !ui.app.hud.dismissed.includes('commitment') ? 'commitment' : null
 }

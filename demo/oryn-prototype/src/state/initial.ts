@@ -55,6 +55,18 @@ export function createInitialState(options: InitialOptions = {}): State {
       activeTab: 'gmail',
       tabHistory: [],
       foreground: 'work',
+      deadlineDraft: null,
+      app: {
+        record: 'INV-48219',
+        mail: 'inbox',
+        attachment: false,
+        documentView: 'single',
+        erp: 'bill',
+        vendor: null,
+        trackerFocus: null,
+        meeting: { ended: false, quote: 'none' },
+        hud: { placement: 'upper', motion: 'short', guide: 'closed', dismissed: [] },
+      },
     },
   }
 }

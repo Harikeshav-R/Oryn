@@ -6,9 +6,10 @@ import { DEMONSTRATIONS } from '@/data/demonstrations'
 import { INCIDENT, REPAIR } from '@/data/incident'
 import { INVOICE_CASES, JOB_ID } from '@/data/invoices'
 import { NOTIFICATIONS } from '@/data/notifications'
-import { PEOPLE, TEAM } from '@/data/people'
+import { PEOPLE, SUPPLIERS, TEAM } from '@/data/people'
 import { REGRESSION_CASES, REGRESSION_SUITE_ID } from '@/data/regression'
 import { SCENARIOS, SUITE_ID, SUITE_SIZE, verdictOf } from '@/data/simulation'
+import { COMMITMENT_SUPPLIER } from '@/data/work-records'
 import { createInitialState } from './initial'
 import {
   AGENT_NAME,
@@ -24,15 +25,19 @@ import {
 import {
   REGRESSION_SIZE,
   gateChecks,
+  hudKind,
   isEmployee,
   latestRun,
   person,
+  recordingActive,
   regressionPasses,
   runSummary,
 } from './selectors'
 import { SCREEN_MIN_PHASE, STATES, isScreenId, nextPhase, phaseIndex } from './states'
 import type {
   Action,
+  AppTabId,
+  AppUiState,
   ActionType,
   AuthAction,
   CaseOutcome,
@@ -45,8 +50,10 @@ import type {
   StateId,
   State,
   Tier,
+  HudKind,
+  ScreenId,
 } from './types'
-import { APP_TAB_IDS, STATE_IDS } from './types'
+import { APP_TAB_IDS, RECORD_IDS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
 
 /**
  * RT-01 rules: for each action, the phases it applies in, its guard, its effect and, for
@@ -97,6 +104,19 @@ function patchConsent(state: State, id: EmployeeId, patch: Partial<PersonConsent
 
 function patchUi(state: State, patch: Partial<State['ui']>): State {
   return { ...state, ui: { ...state.ui, ...patch } }
+}
+
+function patchApp(state: State, patch: Partial<AppUiState>): State {
+  return patchUi(state, { app: { ...state.ui.app, ...patch } })
+}
+
+/** Opening a work-application screen brings its browser tab forward, so a route and its tab never disagree. */
+const SCREEN_TAB: Partial<Record<ScreenId, AppTabId>> = { SC04: 'netsuite', SC05: 'gmail', SC06: 'netsuite', SC07: 'tracker', SC08: 'slack', SC09: 'zoom' }
+
+function withScreenTab(state: State, screen: ScreenId): State {
+  const tab = SCREEN_TAB[screen]
+  if (tab === undefined || tab === state.ui.activeTab) return state
+  return patchUi(state, { activeTab: tab, tabHistory: [...state.ui.tabHistory, state.ui.activeTab] })
 }
 
 function actorConsent(state: State): { id: EmployeeId; consent: PersonConsent } {
@@ -188,7 +208,7 @@ export const RULES: RuleMap = {
       if (phaseIndex(state.phase) >= phaseIndex(needed)) return null
       return fail('route', `${screen} is not reachable yet: it needs ${needed} ${STATES[needed].name}, and this run is at ${state.phase}. Reconstruct the prerequisites instead of opening it directly.`)
     },
-    apply: (state, { screen }) => ({ ...state, route: screen }),
+    apply: (state, { screen }) => withScreenTab({ ...state, route: screen }, screen),
   },
   SELECT_ACTOR: {
     from: ANY,
@@ -294,6 +314,143 @@ export const RULES: RuleMap = {
     apply: (state, { window }) => patchUi(state, { foreground: window }),
   },
 
+  // -- presentation: work applications and the SC04 card (never business state) ---------------
+  OPEN_MESSAGE: {
+    from: ANY,
+    guard: (_state, { record }) => ((RECORD_IDS as readonly string[]).includes(record) ? null : fail('record', `${String(record)} is not a known record.`)),
+    apply: (state, { record }) => patchApp(state, { record, mail: 'message', attachment: false, documentView: 'single' }),
+  },
+  CLOSE_MESSAGE: {
+    from: ANY,
+    guard: (state) => (state.ui.app.mail === 'message' ? null : fail('target', 'No message is open.')),
+    apply: (state) => patchApp(state, { mail: 'inbox', attachment: false, documentView: 'single' }),
+  },
+  OPEN_ATTACHMENT: {
+    from: ANY,
+    guard: (state) => (state.ui.app.mail === 'message' ? null : fail('target', 'No message is open: an attachment opens from its message.')),
+    apply: (state) => patchApp(state, { attachment: true }),
+  },
+  CLOSE_ATTACHMENT: {
+    from: ANY,
+    guard: (state) => (state.ui.app.attachment ? null : fail('target', 'No document is open.')),
+    apply: (state) => patchApp(state, { attachment: false, documentView: 'single' }),
+  },
+  SET_DOCUMENT_VIEW: {
+    from: ANY,
+    guard: (state, { view }) => {
+      if (!state.ui.app.attachment) return fail('target', 'No document is open.')
+      if (view === 'compare' && state.ui.app.record !== 'INV-48231') {
+        return fail('record', `${state.ui.app.record} has one layout; only INV-48231 compares an earlier and a current layout.`)
+      }
+      return null
+    },
+    apply: (state, { view }) => patchApp(state, { documentView: view }),
+  },
+  OPEN_BILL: {
+    from: ANY,
+    guard: (_state, { record }) => ((RECORD_IDS as readonly string[]).includes(record) ? null : fail('record', `${String(record)} is not a known record.`)),
+    apply: (state, { record }) => patchApp(state, { record, erp: 'bill', vendor: null, attachment: false, documentView: 'single' }),
+  },
+  OPEN_ERP_VIEW: {
+    from: ANY,
+    guard: (_state, { view }) => (view === 'bill' || view === 'vendors' ? null : fail('target', `${String(view)} is not a NetSuite view.`)),
+    apply: (state, { view }) => patchApp(state, { erp: view, vendor: null }),
+  },
+  OPEN_VENDOR: {
+    from: ANY,
+    guard: (_state, { vendorId }) => (SUPPLIERS.some((supplier) => supplier.id === vendorId) ? null : fail('target', `${String(vendorId)} is not a vendor.`)),
+    apply: (state, { vendorId }) => {
+      const { hud } = state.ui.app
+      // Opening the Kestrel record again is a fresh context: a dismissed reminder may show once more.
+      const reopened = vendorId === COMMITMENT_SUPPLIER ? { ...hud, dismissed: hud.dismissed.filter((kind) => kind !== 'commitment') } : hud
+      return patchApp(state, { erp: 'vendor', vendor: vendorId, hud: reopened })
+    },
+  },
+  FOCUS_TRACKER_CELL: {
+    from: ANY,
+    guard: (_state, { invoice, column }) =>
+      (TRACKER_INVOICES as readonly string[]).includes(invoice) && (TRACKER_COLUMNS as readonly string[]).includes(column)
+        ? null
+        : fail('target', `${String(invoice)} / ${String(column)} is not a tracker cell.`),
+    apply: (state, { invoice, column }) => patchApp(state, { trackerFocus: { invoice, column } }),
+  },
+  SHOW_MEETING_QUOTE: {
+    from: ANY,
+    guard: (state, { speaker }) => {
+      const { meeting } = state.ui.app
+      if (meeting.ended) return fail('meeting', 'The meeting has ended: nothing further is captured from it.')
+      if (!recordingActive(state, 'priya')) return fail('meetingConsent', "No quotation appears without this meeting's consent: capture is not on for this meeting.")
+      if (speaker === 'dana') return meeting.quote === 'none' ? null : fail('meeting', "Dana's statement is already shown.")
+      if (meeting.quote === 'priya') return fail('meeting', "Priya's reply is already shown.")
+      return meeting.quote === 'dana' ? null : fail('meeting', "Priya replies after Dana's statement.")
+    },
+    apply: (state, { speaker }) => patchApp(state, { meeting: { ...state.ui.app.meeting, quote: speaker } }),
+  },
+  END_MEETING: {
+    from: ANY,
+    guard: (state) => (state.ui.app.meeting.ended ? fail('meeting', 'The meeting has already ended.') : null),
+    apply: (state) => patchApp(state, { meeting: { ...state.ui.app.meeting, ended: true } }),
+  },
+  OPEN_GUIDE: {
+    from: ANY,
+    guard: (state) => {
+      if (hudKind(state) !== 'peerFix') return fail('guide', 'Guide Me belongs to the peer-fix card, which is not showing.')
+      return state.ui.app.hud.guide === 'closed' ? null : fail('guide', 'Guidance is already open.')
+    },
+    apply: (state) => patchApp(state, { hud: { ...state.ui.app.hud, guide: 1 } }),
+  },
+  GUIDE_NEXT: {
+    from: ANY,
+    guard: ({ ui }) => {
+      const { guide } = ui.app.hud
+      if (guide === 1 || guide === 2) return null
+      return fail('guide', guide === 3 ? 'This is the last step: Done closes the guide.' : 'Guidance is not open.')
+    },
+    apply: (state) => patchApp(state, { hud: { ...state.ui.app.hud, guide: state.ui.app.hud.guide === 1 ? 2 : 3 } }),
+  },
+  GUIDE_BACK: {
+    from: ANY,
+    guard: ({ ui }) => {
+      const { guide } = ui.app.hud
+      if (guide === 2 || guide === 3) return null
+      return fail('guide', guide === 1 ? 'Step 1 is the first step.' : 'Guidance is not open.')
+    },
+    apply: (state) => patchApp(state, { hud: { ...state.ui.app.hud, guide: state.ui.app.hud.guide === 3 ? 2 : 1 } }),
+  },
+  GUIDE_DONE: {
+    from: ANY,
+    guard: ({ ui }) => (ui.app.hud.guide === 3 ? null : fail('guide', 'Done is available on the last guide step.')),
+    // Completing guidance records nothing about the case it was about: no outcome, no readback.
+    apply: (state) => patchApp(state, { hud: { ...state.ui.app.hud, guide: 'completed' } }),
+  },
+  DISMISS_HUD: {
+    from: ANY,
+    guard: (state) => (hudKind(state) === null ? fail('guide', 'No card is showing.') : null),
+    apply: (state) => {
+      const kind = hudKind(state) as HudKind
+      const { hud } = state.ui.app
+      return patchApp(state, { hud: { ...hud, guide: 'closed', dismissed: [...hud.dismissed, kind] } })
+    },
+  },
+  PLACE_HUD: {
+    from: ANY,
+    guard: (_state, { placement, motion }) => {
+      if (placement !== 'upper' && placement !== 'lower') return fail('target', `${String(placement)} is not a card placement.`)
+      return motion === undefined || motion === 'short' || motion === 'long' ? null : fail('target', `${String(motion)} is not a card entry motion.`)
+    },
+    apply: (state, { placement, motion }) => patchApp(state, { hud: { ...state.ui.app.hud, placement, motion: motion ?? state.ui.app.hud.motion } }),
+  },
+  DRAFT_DEADLINE: {
+    from: ANY,
+    guard: (state, { text }) => {
+      if (text === null) return null
+      const wrongActor = requireActor(state, 'priya', 'Only the commitment owner, Priya Nair, edits the deadline.')
+      if (wrongActor) return wrongActor
+      return state.phase === 'ST03' ? null : fail('commitment', 'There is no proposed commitment to edit.')
+    },
+    apply: (state, { text }) => patchUi(state, { deadlineDraft: text }),
+  },
+
   // -- consent: independent values ----------------------------------------------------
   ACKNOWLEDGE_NOTICE: {
     from: ANY,
@@ -339,7 +496,7 @@ export const RULES: RuleMap = {
   },
   GRANT_MEETING_CONSENT: {
     from: ANY,
-    guard: requireEmployee,
+    guard: (state) => requireEmployee(state) ?? (state.ui.app.meeting.ended ? fail('meeting', 'The meeting has ended: consent can no longer start capture for it.') : null),
     apply: (state, { meetingId }) => {
       const { id, consent } = actorConsent(state)
       return patchConsent(state, id, { meetings: { ...consent.meetings, [meetingId]: 'granted' } })
@@ -381,7 +538,7 @@ export const RULES: RuleMap = {
     guard: (state, { due }) =>
       requireActor(state, 'priya', 'Only the commitment owner, Priya Nair, edits the deadline.') ??
       (due.trim().length === 0 ? fail('commitment', 'A deadline is required.') : null),
-    apply: (state, { due }) => ({ ...state, commitment: { ...state.commitment, status: 'edited', due: due.trim() } }),
+    apply: (state, { due }) => ({ ...state, commitment: { ...state.commitment, status: 'edited', due: due.trim() }, ui: { ...state.ui, deadlineDraft: null } }),
   },
   CONFIRM_COMMITMENT: {
     from: IN('ST03'),
@@ -392,7 +549,7 @@ export const RULES: RuleMap = {
         ? null
         : fail('commitment', 'There is no proposed commitment to confirm.')
     },
-    apply: (state) => ({ ...state, commitment: { ...state.commitment, status: 'confirmed', confirmedDue: state.commitment.due } }),
+    apply: (state) => ({ ...state, commitment: { ...state.commitment, status: 'confirmed', confirmedDue: state.commitment.due }, ui: { ...state.ui, deadlineDraft: null } }),
     to: () => 'ST04',
   },
   APPROVE_DEMONSTRATION: {
