@@ -59,6 +59,7 @@ export const DEFAULT_GRANTS: readonly Grant[] = Object.freeze([
   marcusGrant('authorize-limited-release', 2, AGENT_V11_OBJECT, KESTREL_SCOPE),
   marcusGrant('expand-and-close', 2, 'INC-0042'),
   marcusGrant('export-audit', 0, AUDIT_PACK_OBJECT),
+  marcusGrant('restore-version', 2, AGENT_NAME),
   { id: 'grant-elena-complete-case-manually', holderId: 'elena', action: 'complete-case-manually', maxTier: 1, object: '*', scope: TEAM, status: 'valid' },
   { id: 'grant-elena-record-correction', holderId: 'elena', action: 'record-correction', maxTier: 0, object: '*', scope: TEAM, status: 'valid' },
   { id: 'grant-tomas-export-audit', holderId: 'tomas', action: 'export-audit', maxTier: 0, object: AUDIT_PACK_OBJECT, scope: ORGANIZATION, status: 'valid' },
@@ -91,6 +92,7 @@ const ACTION_LABEL: Record<AuthAction, string> = {
   'expand-and-close': 'expand a release and close an incident',
   'export-audit': 'export an audit pack',
   'apply-discount': 'apply an invoice discount',
+  'restore-version': 'restore a prior approved version',
 }
 
 /** A grant covers its own scope; an organization-wide grant also covers its teams. */

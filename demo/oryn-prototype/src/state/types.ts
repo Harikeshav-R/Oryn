@@ -1,10 +1,12 @@
 import type { DecisionState } from '@/data/approval'
+import type { Capability, CapabilityApplication } from '@/data/capabilities'
 import type { ConsentState } from '@/data/consent'
 import type { NotificationId } from '@/data/notifications'
+import type { OperationsNodeId } from '@/data/operations-graph'
 import type { PersonId, SupplierId } from '@/data/people'
 import type { RegressionResult } from '@/data/regression'
 import type { StatusId } from '@/data/status'
-import type { VersionId } from '@/data/versions'
+import type { VersionComparison, VersionId } from '@/data/versions'
 
 /**
  * RT-01 / RT-02 types. Everything here is plain, serialisable data: the film replays an
@@ -62,6 +64,7 @@ export type AuthAction =
   | 'expand-and-close'
   | 'export-audit'
   | 'apply-discount'
+  | 'restore-version'
 
 /**
  * An explicit grant or delegation. A role label never appears here: authority is a fact
@@ -190,7 +193,7 @@ export interface PolicyState {
   readonly revalidationMarked: boolean
 }
 
-export type UnsafeRequestStatus = 'blocked' | 'requested'
+export type UnsafeRequestStatus = 'blocked' | 'requested' | 'denied'
 
 export interface PhaseRecord {
   readonly phase: StateId
@@ -241,6 +244,7 @@ export type GuardId =
   | 'jobScope'
   | 'correctionDraft'
   | 'expansion'
+  | 'version'
 
 export interface Rejection {
   readonly action: ActionType
@@ -430,6 +434,46 @@ export interface UiState {
   readonly job: JobUiState
   /** BOB-10 Incident Center, teaching, repair and release (SC26-SC29). Presentation only. */
   readonly incident: IncidentUiState
+  /** BOB-11 breadth screens (SC16, SC30 to SC36, APP-13). Presentation only. */
+  readonly breadth: BreadthUiState
+}
+
+/**
+ * BOB-11 breadth screens: Operations Map (SC16), version history (SC30), policy change (SC31), Command Center and
+ * 14-Day X-Ray (SC33), audit and export (SC34), notifications and the one-at-a-time toast (SC35), the application
+ * capability matrix (SC36, APP-10) and the OS timeout banner (APP-13). Presentation only: none of it carries
+ * authority or an outcome. A restore, an export and a request for approval are business actions with their own
+ * guards; everything here is selection, disclosure and view.
+ */
+export type MapView = 'graph' | 'table'
+export type CommandTab = 'command' | 'xray'
+export type CommandSnapshot = 'current' | 'before'
+export type CommandDetail = 'job' | 'incident'
+export type AuditExportStep = 'closed' | 'drawer' | 'confirm'
+export const NOTIFICATION_FILTERS = ['all', 'approvals', 'incidents', 'reminders'] as const
+export type NotificationFilter = (typeof NOTIFICATION_FILTERS)[number]
+export type CapabilityView = 'matrix' | 'tiles'
+export interface CapabilityCell {
+  readonly application: CapabilityApplication
+  readonly capability: Capability
+}
+export interface BreadthUiState {
+  /** SC16: the graph or its keyboard-equivalent table, and the selected node (null: none). */
+  readonly map: { readonly view: MapView; readonly selected: OperationsNodeId | null }
+  /** SC30: the comparison shown (null: the timeline only) and the restore confirmation. */
+  readonly versions: { readonly compare: VersionComparison | null; readonly restore: 'closed' | 'confirm'; readonly hint: boolean }
+  /** SC31: the proposed boundary tests panel. */
+  readonly policy: { readonly tests: boolean }
+  /** SC33: the Command Center or the 14-Day X-Ray, the Job snapshot shown and the detail opened. */
+  readonly command: { readonly tab: CommandTab; readonly snapshot: CommandSnapshot; readonly detail: CommandDetail | null }
+  /** SC34: the export drawer and its confirmation. Export complete is the audit event A15, never this field. */
+  readonly audit: { readonly step: AuditExportStep }
+  /** SC35: filter, the one expanded notice, the notices opened (read) and the one toast (null: none). */
+  readonly notifications: { readonly filter: NotificationFilter; readonly open: NotificationId | null; readonly read: readonly NotificationId[]; readonly toast: NotificationId | null }
+  /** SC36 / APP-10: the matrix or the thirteen-tile view and the selected cell (its detail popover). */
+  readonly capability: { readonly view: CapabilityView; readonly selected: CapabilityCell | null }
+  /** APP-13: the OS banner was closed. Closing it never releases the hold. */
+  readonly timeout: { readonly dismissed: boolean }
 }
 
 export interface State {
@@ -460,6 +504,8 @@ export interface State {
   readonly release: ReleaseState
   readonly policy: PolicyState
   readonly unsafeRequest: UnsafeRequestStatus
+  /** The approved prior version future jobs are restored to, or null. Prior business effects are never undone. */
+  readonly restoredVersion: VersionId | null
   readonly authority: { readonly grants: readonly Grant[] }
   readonly notificationsDismissed: readonly NotificationId[]
   /** Ordered ids of audit events that have happened. Definitions live in DAT-11. */
@@ -579,6 +625,19 @@ export type Action =
   | { readonly type: 'NEXT' }
   | { readonly type: 'REQUEST_APPROVAL' }
   | { readonly type: 'EXPORT_AUDIT_PACK' }
+  | { readonly type: 'DENY_UNSAFE_REQUEST' }
+  | { readonly type: 'SET_MAP_VIEW'; readonly view: MapView }
+  | { readonly type: 'SELECT_MAP_NODE'; readonly node: OperationsNodeId | null }
+  | { readonly type: 'SET_VERSION_VIEW'; readonly compare?: VersionComparison | null; readonly restore?: 'closed' | 'confirm'; readonly hint?: boolean }
+  | { readonly type: 'RESTORE_VERSION' }
+  | { readonly type: 'SET_POLICY_VIEW'; readonly tests: boolean }
+  | { readonly type: 'SET_COMMAND_VIEW'; readonly tab?: CommandTab; readonly snapshot?: CommandSnapshot; readonly detail?: CommandDetail | null }
+  | { readonly type: 'SET_AUDIT_EXPORT'; readonly step: AuditExportStep }
+  | { readonly type: 'SET_NOTIFICATION_VIEW'; readonly filter?: NotificationFilter; readonly open?: NotificationId | null }
+  | { readonly type: 'SURFACE_TOAST'; readonly id: NotificationId }
+  | { readonly type: 'DISMISS_TOAST' }
+  | { readonly type: 'SET_CAPABILITY_VIEW'; readonly view?: CapabilityView; readonly selected?: CapabilityCell | null }
+  | { readonly type: 'DISMISS_TIMEOUT_BANNER' }
   | { readonly type: 'RESET' }
 
 export type ActionType = Action['type']

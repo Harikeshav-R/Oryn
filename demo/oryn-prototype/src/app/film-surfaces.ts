@@ -16,6 +16,7 @@ export const FILM_SURFACES: Readonly<Record<string, FilmSurface>> = {
   'hackathon/hk-h4e-simulate': ProductFilmSurface,
   'hackathon/hk-h4f-job': ProductFilmSurface,
   'hackathon/hk-h4g-heal': ProductFilmSurface,
+  'hackathon/hk-h4h-breadth': ProductFilmSurface,
   'launch/lk-l2-chaos': ProductFilmSurface,
   'launch/lk-l4-privacy': ProductFilmSurface,
   'launch/lk-l5-observe': ProductFilmSurface,
@@ -24,5 +25,6 @@ export const FILM_SURFACES: Readonly<Record<string, FilmSurface>> = {
   'launch/lk-l8-simulate': ProductFilmSurface,
   'launch/lk-l9-run': ProductFilmSurface,
   'launch/lk-l10-heal': ProductFilmSurface,
+  'launch/lk-l11-breadth': ProductFilmSurface,
   'sample/shell-tour': ProductFilmSurface,
 }

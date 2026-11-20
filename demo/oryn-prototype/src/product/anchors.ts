@@ -17,6 +17,14 @@ import { RELEASE_ANCHORS } from './release-layout'
 import { REPAIR_ANCHORS } from './repair-layout'
 import { RESULT_ANCHORS, SIMULATOR_ANCHORS } from './simulator-layout'
 import { TEACH_ANCHORS } from './teach-layout'
+import { HUBSPOT_ANCHORS } from './apps/hubspot-layout'
+import { AUDIT_ANCHORS } from './audit-layout'
+import { CAPABILITY_ANCHORS } from './capabilities-layout'
+import { COMMAND_ANCHORS } from './command-layout'
+import { MAP_ANCHORS } from './map-layout'
+import { NOTIFICATIONS_ANCHORS, NOTIFICATION_TOAST_ANCHORS } from './notifications-layout'
+import { POLICY_ANCHORS } from './policy-layout'
+import { VERSIONS_ANCHORS } from './versions-layout'
 
 /** People the role selector lists: every internal viewpoint with one of the four roles. */
 export const ROLE_OPTION_IDS = ['priya', 'jamal', 'marcus', 'daniel', 'tomas'] as const
@@ -73,10 +81,10 @@ export const DESKTOP_ANCHORS = [
   'dock',
 ] as const
 
-/** SC02 enrollment and the desktop (SC01, SC04-SC09) stand outside the organizational shell. */
-export type Scene = 'enrollment' | 'desktop' | 'privacy' | 'home' | 'meeting-review' | 'discovery' | 'candidate' | 'playbook' | 'factory' | 'scope' | 'simulator' | 'results' | 'jobs' | 'job' | 'job-summary' | 'incident' | 'teach' | 'repair' | 'release' | 'pending'
+/** SC02 enrollment and the desktop (SC01, SC04-SC10, SC32) stand outside the organizational shell. SC10 and SC32 are the HubSpot tab with its blocked-action card. */
+export type Scene = 'enrollment' | 'desktop' | 'privacy' | 'home' | 'meeting-review' | 'discovery' | 'candidate' | 'playbook' | 'factory' | 'scope' | 'simulator' | 'results' | 'jobs' | 'job' | 'job-summary' | 'incident' | 'teach' | 'repair' | 'release' | 'map' | 'versions' | 'policy' | 'command' | 'audit' | 'notifications' | 'capabilities' | 'pending'
 
-const DESKTOP_ROUTES: readonly ScreenId[] = ['SC01', 'SC04', 'SC05', 'SC06', 'SC07', 'SC08', 'SC09']
+const DESKTOP_ROUTES: readonly ScreenId[] = ['SC01', 'SC04', 'SC05', 'SC06', 'SC07', 'SC08', 'SC09', 'SC10', 'SC32']
 
 export function sceneOf(route: ScreenId): Scene {
   if (route === 'SC02') return 'enrollment'
@@ -98,21 +106,28 @@ export function sceneOf(route: ScreenId): Scene {
   if (route === 'SC28') return 'repair'
   if (route === 'SC29') return 'release'
   if (route === 'SC12') return 'home'
+  if (route === 'SC16') return 'map'
+  if (route === 'SC30') return 'versions'
+  if (route === 'SC31') return 'policy'
+  if (route === 'SC33') return 'command'
+  if (route === 'SC34') return 'audit'
+  if (route === 'SC35') return 'notifications'
+  if (route === 'SC36') return 'capabilities'
   return 'pending'
 }
 
-/** Anchors each work-application view renders (every one is always rendered, hidden when not shown). HubSpot has none yet. */
+/** Anchors each work-application view renders (every one is always rendered, hidden when not shown). */
 const APP_TAB_ANCHORS: Readonly<Record<AppTabId, readonly string[]>> = {
   gmail: GMAIL_ANCHORS,
   netsuite: ERP_ANCHORS,
   tracker: TRACKER_ANCHORS,
   slack: SLACK_ANCHORS,
   zoom: ZOOM_ANCHORS,
-  hubspot: [],
+  hubspot: HUBSPOT_ANCHORS,
 }
 
-/** Anchor names the current screen renders: only the active browser tab's own anchors exist on the desktop. */
-export function sceneAnchors(state: State): readonly string[] {
+/** Anchor names the current screen renders, apart from the toast: only the active browser tab's own anchors exist on the desktop. */
+function sceneOwnAnchors(state: State): readonly string[] {
   switch (sceneOf(state.route)) {
     case 'enrollment':
       return ENROLLMENT_ANCHORS
@@ -152,7 +167,28 @@ export function sceneAnchors(state: State): readonly string[] {
       return [...SHELL_ANCHORS, ...REPAIR_ANCHORS]
     case 'release':
       return [...SHELL_ANCHORS, ...RELEASE_ANCHORS]
+    case 'map':
+      return [...SHELL_ANCHORS, ...MAP_ANCHORS]
+    case 'versions':
+      return [...SHELL_ANCHORS, ...VERSIONS_ANCHORS]
+    case 'policy':
+      return [...SHELL_ANCHORS, ...POLICY_ANCHORS]
+    case 'command':
+      return [...SHELL_ANCHORS, ...COMMAND_ANCHORS]
+    case 'audit':
+      return [...SHELL_ANCHORS, ...AUDIT_ANCHORS]
+    case 'notifications':
+      return [...SHELL_ANCHORS, ...NOTIFICATIONS_ANCHORS]
+    case 'capabilities':
+      return [...SHELL_ANCHORS, ...CAPABILITY_ANCHORS]
     case 'pending':
       return SHELL_ANCHORS
   }
+}
+
+/** The one notification toast floats over every organizational screen, so its anchors exist on each of them (hidden while no toast is showing). */
+export function sceneAnchors(state: State): readonly string[] {
+  const scene = sceneOf(state.route)
+  const own = sceneOwnAnchors(state)
+  return scene === 'enrollment' || scene === 'desktop' ? own : [...own, ...NOTIFICATION_TOAST_ANCHORS]
 }

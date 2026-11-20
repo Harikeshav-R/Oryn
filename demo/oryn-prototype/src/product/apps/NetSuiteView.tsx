@@ -1,7 +1,6 @@
-import { Building2, CircleAlert, Clock3, FileText, Link as LinkIcon, ShieldCheck, TriangleAlert } from 'lucide-react'
+import { Building2, CircleAlert, Clock3, FileText, Link as LinkIcon, ShieldCheck, TriangleAlert, X } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { APPROVAL_AFTER, APPROVAL_BEFORE, APPROVAL_EXCEEDS_THRESHOLD, APPROVAL_INVOICE, APPROVAL_PENDING_VERIFICATION, APPROVAL_RULE, varianceDisplay } from '@/data/approval'
-import { Hatch } from '@/components/ui/hatch'
 import { UNKNOWN_INVOICE } from '@/data/approval'
 import { KESTREL_DOCUMENT } from '@/data/work-records'
 import { SUPPLIERS, supplierName } from '@/data/people'
@@ -273,8 +272,9 @@ function ExceptionViews({ props, manual, peer, timeout }: { readonly props: Prod
   const completeAction = { type: 'COMPLETE_CASE_MANUALLY', caseId: 'INV-48231' } as const
   const completeReason = refusal(state, completeAction)
   const teachReason = completed ? refusal(state, { type: 'OPEN_SCREEN', screen: 'SC27' }) : 'INV-48231 must be completed manually before the correction is taught.'
-  const progress = motionProgress(film, timeout ? 'SELECT_CASE' : 'OPEN_SCREEN')
+  const progress = film?.reducedMotion ? 1 : motionProgress(film, timeout ? 'SELECT_CASE' : 'OPEN_SCREEN')
   const entrance: CSSProperties = { opacity: progress, transform: `translateY(${-12 * (1 - progress)}px)` }
+  const banner = timeout && !state.ui.breadth.timeout.dismissed
   return (
     <>
       <section {...appAnchored('manual-completion', APP05_RECTS.manual, manual)} className="box-border border bg-surface" aria-label="Manual case">
@@ -313,9 +313,11 @@ function ExceptionViews({ props, manual, peer, timeout }: { readonly props: Prod
       {peer && <div className="grid w-[560px] grid-cols-2 gap-4" style={appAt({ x: 260, y: 340, width: 560, height: 160 })}>
         {([['Invoice', workRecord(state.ui.app.record).id], ['Supplier', workRecord(state.ui.app.record).supplier], ['Invoice total', centsOrDash(workRecord(state.ui.app.record).totalCents)], ['Purchase order', workRecord(state.ui.app.record).po ?? DASH]] as const).map(([label, value]) => <label key={label} className="type-data flex flex-col gap-1 text-muted-foreground">{label}<input aria-label={label} defaultValue={value} className="h-9 border bg-surface px-2 text-foreground" /></label>)}
       </div>}
-      <div {...appAnchored('timeout-banner', APP05_RECTS.timeout, timeout)} style={{ ...appAnchored('timeout-banner', APP05_RECTS.timeout, timeout).style, zIndex: 20 }}>
-        {timeout && <div style={entrance} className="box-border flex h-full gap-3 border bg-surface p-3 text-foreground shadow-lg"><Hatch className="mt-1 size-4 border" /><div><p className="type-body m-0 font-medium">Submission timed out</p><p className="type-data m-0">Outcome Unknown · Held</p><p className="type-micro m-0 text-muted-foreground">Do not resubmit until reconciled</p></div></div>}
+      <div {...appAnchored('timeout-banner', APP05_RECTS.timeout, banner)} style={{ ...appAnchored('timeout-banner', APP05_RECTS.timeout, banner).style, zIndex: 20 }}>
+        {banner && <div style={entrance} className="box-border flex h-full gap-3 rounded-lg border bg-surface p-3 text-foreground shadow-md"><TriangleAlert aria-hidden="true" className="mt-1 size-5 shrink-0 text-warning" /><div><p className="m-0 text-[14px] font-medium leading-5">Submission timed out</p><p className="m-0 text-[14px] leading-5">Outcome Unknown · Held</p><p className="m-0 text-[12px] leading-[18px] text-muted-foreground">Do not resubmit until reconciled</p></div></div>}
       </div>
+      <button {...appAnchored('timeout-close', APP05_RECTS.timeoutClose, banner)} type="button" aria-label="Close notification" onClick={() => act(props, { type: 'DISMISS_TIMEOUT_BANNER' })} style={{ ...appAnchored('timeout-close', APP05_RECTS.timeoutClose, banner).style, zIndex: 21 }} className="flex items-center justify-center rounded-md focus-visible:outline focus-visible:outline-2"><X aria-hidden="true" className="size-4" /></button>
+      <button {...appAnchored('timeout-review', APP05_RECTS.timeoutReview, banner)} type="button" onClick={() => { act(props, { type: 'SELECT_CASE', caseId: 'INV-48220' }); act(props, { type: 'OPEN_SCREEN', screen: 'SC24' }) }} style={{ ...appAnchored('timeout-review', APP05_RECTS.timeoutReview, banner).style, zIndex: 21 }} className="rounded-md border bg-surface type-data focus-visible:outline focus-visible:outline-2">Review</button>
       {timeout && <section aria-label="Held vendor bill" className="box-border border bg-surface p-5" style={appAt(APP05_RECTS.manual)}>
         <h2 className="type-section m-0">Vendor Bill</h2>
         <div className="mt-5 grid w-[560px] grid-cols-2 gap-4">

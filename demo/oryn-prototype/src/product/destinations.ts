@@ -80,7 +80,7 @@ export function destinationOf(route: ScreenId): Destination | null {
 }
 
 /** Screens inside the shell that have no navigation row: reached from a work application, not from the sidebar. */
-const SCREEN_LABELS: Readonly<Partial<Record<ScreenId, string>>> = { SC11: 'Meeting review', SC14: 'Candidate review', SC18: 'Scope and gates', SC20: 'Evaluation results', SC22: 'Job progress', SC23: 'Approval', SC24: 'Outcome evidence', SC25: 'Job summary', SC27: 'Teach Oryn What Changed', SC28: 'Repair proposal', SC29: 'Limited release' }
+const SCREEN_LABELS: Readonly<Partial<Record<ScreenId, string>>> = { SC11: 'Meeting review', SC14: 'Candidate review', SC18: 'Scope and gates', SC20: 'Evaluation results', SC22: 'Job progress', SC23: 'Approval', SC24: 'Outcome evidence', SC25: 'Job summary', SC27: 'Teach Oryn What Changed', SC28: 'Repair proposal', SC29: 'Limited release', SC31: 'Policy change' }
 
 /** Breadcrumb and heading text for a route: its navigation label, else its own name, else the route id. */
 export const screenLabel = (route: ScreenId): string => SCREEN_LABELS[route] ?? destinationOf(route)?.label ?? route

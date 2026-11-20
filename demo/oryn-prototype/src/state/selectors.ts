@@ -283,6 +283,26 @@ export function activeNotification(state: State, viewerId: PersonId = state.acto
   return eligibility === null ? undefined : selectNotification(eligibility)
 }
 
+/**
+ * The lifecycle event behind a notice has happened. This is neither recipient access, nor reading, nor dismissal:
+ * N-04 exists only after the regression passed and N-05 only after the limited release was authorized (DAT-10).
+ * An approval notice stays occurred after the decision (it is resolved, not removed).
+ */
+export function noticeOccurred(state: State, id: NotificationId): boolean {
+  switch (id) {
+    case 'N-01':
+      return phaseIndex(state.phase) >= phaseIndex('ST11')
+    case 'N-02':
+      return state.incident.status === 'contained' || state.incident.status === 'closed'
+    case 'N-03':
+      return state.commitment.status === 'confirmed'
+    case 'N-04':
+      return regressionVerdict(state) === 'passed'
+    case 'N-05':
+      return state.release.stage !== 'none'
+  }
+}
+
 // -- evidence ----------------------------------------------------------------------------
 
 export interface EvidenceItem {

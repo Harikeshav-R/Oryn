@@ -10,10 +10,16 @@ import type { Action, ActionType, GuardId, Rejection, State, StateId, Transition
  * A failed guard keeps every business field and carries its reason in `rejection`.
  */
 
+/** Opening a work-application screen brings its browser tab forward, so entering a state whose screen is a work application does too. */
+const withTab = (state: State, tab: State['ui']['activeTab']): State =>
+  state.ui.activeTab === tab ? state : { ...state, ui: { ...state.ui, activeTab: tab, tabHistory: [...state.ui.tabHistory, state.ui.activeTab] } }
+
 /** Entry effects: view-state that follows a phase, set only when that phase is entered. */
 const ENTRY_EFFECTS: Partial<Record<StateId, (state: State) => State>> = {
   ST15: (state) => ({ ...state, theme: 'light' }),
+  ST18: (state) => withTab(state, 'netsuite'),
   ST19: (state) => ({ ...state, policy: { ...state.policy, revalidationMarked: true } }),
+  ST20: (state) => withTab(state, 'hubspot'),
 }
 
 function enter(state: State, via: ActionType, to: StateId): State {

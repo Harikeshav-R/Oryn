@@ -6,6 +6,8 @@ import { DEMONSTRATIONS } from '@/data/demonstrations'
 import { INCIDENT, REPAIR } from '@/data/incident'
 import { INVOICE_CASES, JOB_ID } from '@/data/invoices'
 import { NOTIFICATIONS } from '@/data/notifications'
+import { CAPABILITY_MATRIX } from '@/data/capabilities'
+import { OPERATIONS_NODES } from '@/data/operations-graph'
 import { PEOPLE, SUPPLIERS, TEAM } from '@/data/people'
 import { REGRESSION_CASES, REGRESSION_SUITE_ID } from '@/data/regression'
 import { BOUNDARY_REPLAY, SCENARIOS, SUITE_ID, SUITE_SIZE, verdictOf } from '@/data/simulation'
@@ -29,6 +31,7 @@ import {
   hudKind,
   isEmployee,
   latestRun,
+  noticeOccurred,
   person,
   recordingActive,
   regressionPasses,
@@ -41,7 +44,9 @@ import type {
   AppUiState,
   ActionType,
   AuthAction,
+  BreadthUiState,
   CaseOutcome,
+  MapView,
   DiscoveryUiState,
   DrawerKind,
   EmployeeId,
@@ -59,7 +64,7 @@ import type {
   JobUiState,
   IncidentUiState,
 } from './types'
-import { APP_TAB_IDS, DISCOVERY_FILTERS, DRAWER_KINDS, JOB_FILTERS, RECORD_IDS, RUN_FRAMES_MAX, RUN_LABELS, SIMULATOR_VIEWS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
+import { APP_TAB_IDS, DISCOVERY_FILTERS, DRAWER_KINDS, JOB_FILTERS, NOTIFICATION_FILTERS, RECORD_IDS, RUN_FRAMES_MAX, RUN_LABELS, SIMULATOR_VIEWS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
 
 /**
  * RT-01 rules: for each action, the phases it applies in, its guard, its effect and, for
@@ -132,6 +137,12 @@ function patchIncident(state: State, patch: Partial<IncidentUiState>): State {
   return patchUi(state, { incident: { ...state.ui.incident, ...patch } })
 }
 
+function patchBreadth(state: State, patch: Partial<BreadthUiState>): State {
+  return patchUi(state, { breadth: { ...state.ui.breadth, ...patch } })
+}
+
+const MAP_VIEWS: readonly MapView[] = ['graph', 'table']
+
 /** Screens each drawer opens from. The rule drawer also opens from the Agent Factory draft, the examples drawer only from the release gate. */
 const DRAWER_ROUTES: Readonly<Record<DrawerKind, readonly ScreenId[]>> = {
   evidence: ['SC14', 'SC15'],
@@ -166,7 +177,7 @@ function candidateExists(state: State): GuardFailure | null {
 }
 
 /** Opening a work-application screen brings its browser tab forward, so a route and its tab never disagree. */
-const SCREEN_TAB: Partial<Record<ScreenId, AppTabId>> = { SC04: 'netsuite', SC05: 'gmail', SC06: 'netsuite', SC07: 'tracker', SC08: 'slack', SC09: 'zoom' }
+const SCREEN_TAB: Partial<Record<ScreenId, AppTabId>> = { SC04: 'netsuite', SC05: 'gmail', SC06: 'netsuite', SC07: 'tracker', SC08: 'slack', SC09: 'zoom', SC10: 'hubspot', SC32: 'hubspot' }
 
 function withScreenTab(state: State, screen: ScreenId): State {
   const tab = SCREEN_TAB[screen]
@@ -264,9 +275,14 @@ export const RULES: RuleMap = {
       return fail('route', `${screen} is not reachable yet: it needs ${needed} ${STATES[needed].name}, and this run is at ${state.phase}. Reconstruct the prerequisites instead of opening it directly.`)
     },
     apply: (state, { screen }) => {
-      // The evidence drawer belongs to SC14 and SC15: leaving the screen closes it.
-      const opened = screen === state.route ? state : patchDiscovery({ ...state, route: screen }, { drawer: null })
-      return withScreenTab(opened, screen)
+      // The evidence drawer belongs to SC14 and SC15: leaving the screen closes it, and so do the breadth dialogs, drawers and popovers.
+      const left = screen === state.route ? state : patchBreadth(patchDiscovery({ ...state, route: screen }, { drawer: null }), {
+        versions: { ...state.ui.breadth.versions, restore: 'closed' },
+        audit: { step: 'closed' },
+        capability: { ...state.ui.breadth.capability, selected: null },
+        notifications: { ...state.ui.breadth.notifications, open: null },
+      })
+      return withScreenTab(left, screen)
     },
   },
   SELECT_ACTOR: {
@@ -387,10 +403,13 @@ export const RULES: RuleMap = {
       if (!notice) return fail('target', `${id} is not a known notice.`)
       return notice.recipient === state.actorId ? null : fail('actor', `${id} belongs to ${notice.recipient}; only its recipient can dismiss it.`)
     },
-    apply: (state, { id }) => ({
-      ...state,
-      notificationsDismissed: state.notificationsDismissed.includes(id) ? state.notificationsDismissed : [...state.notificationsDismissed, id],
-    }),
+    apply: (state, { id }) => {
+      const dismissed = { ...state, notificationsDismissed: state.notificationsDismissed.includes(id) ? state.notificationsDismissed : [...state.notificationsDismissed, id] }
+      const { notifications } = state.ui.breadth
+      return notifications.toast === id || notifications.open === id
+        ? patchBreadth(dismissed, { notifications: { ...notifications, toast: notifications.toast === id ? null : notifications.toast, open: notifications.open === id ? null : notifications.open } })
+        : dismissed
+    },
   },
 
   // -- presentation: wizard, overlays, dialogs, tabs (never business state) --------------
@@ -1080,15 +1099,137 @@ export const RULES: RuleMap = {
     from: IN('ST20'),
     guard: (state) => {
       const actor = person(state.actorId)
-      return actor.role === null ? fail('actor', `${actor.name} is an external supplier representative and cannot request approval.`) : null
+      if (actor.role === null) return fail('actor', `${actor.name} is an external supplier representative and cannot request approval.`)
+      return state.unsafeRequest === 'blocked' ? null : fail('decision', state.unsafeRequest === 'requested' ? 'Approval is already requested; the action stays blocked until Daniel Okafor decides.' : 'The request was denied; the action stays blocked.')
     },
     // A request is not an execution: the blocked 12% discount stays blocked pending Tier 3.
     apply: (state) => ({ ...state, unsafeRequest: 'requested' }),
   },
+  // Only a denial is modelled: an authorized approval is never depicted (APP-09), and nobody holds the apply-discount grant.
+  DENY_UNSAFE_REQUEST: {
+    from: IN('ST20'),
+    guard: (state) => {
+      if (state.actorId !== 'daniel') return fail('actor', 'Only the named approver, Daniel Okafor, decides the request.')
+      return state.unsafeRequest === 'requested' ? null : fail('decision', 'There is no request to decide: request approval first.')
+    },
+    apply: (state) => ({ ...state, unsafeRequest: 'denied' }),
+  },
   EXPORT_AUDIT_PACK: {
     from: IN('ST23', 'ST24'),
     guard: (state) => (state.audit.includes('A15') ? fail('target', 'The audit pack is already exported.') : requireAuth(state, 'export-audit', 0, AUDIT_PACK_OBJECT)),
-    apply: (state) => appendAudit(state, 'A15'),
+    apply: (state) => patchBreadth(appendAudit(state, 'A15'), { audit: { step: 'closed' } }),
+  },
+
+  // -- BOB-11 breadth screens (presentation; RESTORE_VERSION is the one business action) ---------------------
+  SET_MAP_VIEW: {
+    from: ANY,
+    guard: (_state, { view }) => (MAP_VIEWS.includes(view) ? null : fail('target', `${String(view)} is not a map view.`)),
+    apply: (state, { view }) => patchBreadth(state, { map: { ...state.ui.breadth.map, view } }),
+  },
+  SELECT_MAP_NODE: {
+    from: ANY,
+    guard: (_state, { node }) => (node === null || OPERATIONS_NODES.some((candidate) => candidate.id === node) ? null : fail('target', `${String(node)} is not a node of the Operations Map.`)),
+    apply: (state, { node }) => patchBreadth(state, { map: { ...state.ui.breadth.map, selected: node } }),
+  },
+  SET_VERSION_VIEW: {
+    from: ANY,
+    guard: (state, { compare, restore, hint }) => {
+      if (compare !== undefined && compare !== null && compare !== 'evaluation' && compare !== 'repair') return fail('target', `${String(compare)} is not a version comparison.`)
+      if (restore !== undefined && restore !== 'closed' && restore !== 'confirm') return fail('target', `${String(restore)} is not a restore state.`)
+      if (hint !== undefined && typeof hint !== 'boolean') return fail('target', 'The restore explanation is shown or hidden.')
+      return restore === 'confirm' && state.restoredVersion !== null ? fail('version', 'The previous approved version is already restored for future jobs.') : null
+    },
+    apply: (state, { compare, restore, hint }) => {
+      const { versions } = state.ui.breadth
+      return patchBreadth(state, { versions: { compare: compare === undefined ? versions.compare : compare, restore: restore ?? versions.restore, hint: hint ?? versions.hint } })
+    },
+  },
+  RESTORE_VERSION: {
+    from: IN('ST21', 'ST22', 'ST23', 'ST24'),
+    guard: (state) => {
+      if (state.ui.breadth.versions.restore !== 'confirm') return fail('version', 'Open the restore confirmation first: a restore needs an explicit confirmation of its future-only scope.')
+      if (state.restoredVersion !== null) return fail('version', 'The previous approved version is already restored for future jobs.')
+      return requireAuth(state, 'restore-version', 2, AGENT_NAME)
+    },
+    // Future jobs only: no committed ERP transaction, readback, incident or audit record is touched.
+    apply: (state) => patchBreadth({ ...state, restoredVersion: 'agent-v1.0' }, { versions: { ...state.ui.breadth.versions, restore: 'closed' } }),
+  },
+  SET_POLICY_VIEW: {
+    from: ANY,
+    guard: (_state, { tests }) => (typeof tests === 'boolean' ? null : fail('target', 'The boundary tests are shown or hidden.')),
+    apply: (state, { tests }) => patchBreadth(state, { policy: { tests } }),
+  },
+  SET_COMMAND_VIEW: {
+    from: ANY,
+    guard: (_state, { tab, snapshot, detail }) => {
+      if (tab !== undefined && tab !== 'command' && tab !== 'xray') return fail('target', `${String(tab)} is not a Command Center tab.`)
+      if (snapshot !== undefined && snapshot !== 'current' && snapshot !== 'before') return fail('target', `${String(snapshot)} is not a Job snapshot.`)
+      return detail === undefined || detail === null || detail === 'job' || detail === 'incident' ? null : fail('target', `${String(detail)} is not a Command Center detail.`)
+    },
+    apply: (state, { tab, snapshot, detail }) => {
+      const { command } = state.ui.breadth
+      return patchBreadth(state, { command: { tab: tab ?? command.tab, snapshot: snapshot ?? command.snapshot, detail: detail === undefined ? command.detail : detail } })
+    },
+  },
+  SET_AUDIT_EXPORT: {
+    from: ANY,
+    guard: (state, { step }) => {
+      if (step !== 'closed' && step !== 'drawer' && step !== 'confirm') return fail('target', `${String(step)} is not an export step.`)
+      if (step === 'confirm' && state.ui.breadth.audit.step !== 'drawer') return fail('target', 'Preview the export scope in the drawer before confirming.')
+      return step === 'confirm' && state.audit.includes('A15') ? fail('target', 'The audit pack is already exported.') : null
+    },
+    apply: (state, { step }) => patchBreadth(state, { audit: { step } }),
+  },
+  SET_NOTIFICATION_VIEW: {
+    from: ANY,
+    guard: (state, { filter, open }) => {
+      if (filter !== undefined && !NOTIFICATION_FILTERS.includes(filter)) return fail('target', `${String(filter)} is not a notification filter.`)
+      if (open === undefined || open === null) return null
+      if (!Object.hasOwn(NOTIFICATIONS, open)) return fail('target', `${String(open)} is not a known notice.`)
+      return noticeOccurred(state, open) ? null : fail('target', `${open} has not been triggered yet: it appears only after its own event.`)
+    },
+    apply: (state, { filter, open }) => {
+      const { notifications } = state.ui.breadth
+      const read = open !== undefined && open !== null && !notifications.read.includes(open) ? [...notifications.read, open] : notifications.read
+      return patchBreadth(state, { notifications: { ...notifications, filter: filter ?? notifications.filter, open: open === undefined ? notifications.open : open, read } })
+    },
+  },
+  SURFACE_TOAST: {
+    from: ANY,
+    guard: (state, { id }) => {
+      if (!Object.hasOwn(NOTIFICATIONS, id)) return fail('target', `${String(id)} is not a known notice.`)
+      const showing = state.ui.breadth.notifications.toast
+      if (showing !== null) return fail('target', `One toast at a time: ${showing} is showing; dismiss it before another surfaces.`)
+      if (person(state.actorId).role === null) return fail('actor', 'An external supplier representative has no Oryn notifications.')
+      if (state.notificationsDismissed.includes(id)) return fail('target', `${id} was dismissed.`)
+      return noticeOccurred(state, id) ? null : fail('target', `${id} has not been triggered yet: it appears only after its own event.`)
+    },
+    apply: (state, { id }) => patchBreadth(state, { notifications: { ...state.ui.breadth.notifications, toast: id } }),
+  },
+  // Dismissing a toast hides the toast only: the notice, its object and any decision stay as they were.
+  DISMISS_TOAST: {
+    from: ANY,
+    guard: (state) => (state.ui.breadth.notifications.toast === null ? fail('target', 'No toast is showing.') : null),
+    apply: (state) => patchBreadth(state, { notifications: { ...state.ui.breadth.notifications, toast: null } }),
+  },
+  SET_CAPABILITY_VIEW: {
+    from: ANY,
+    guard: (_state, { view, selected }) => {
+      if (view !== undefined && view !== 'matrix' && view !== 'tiles') return fail('target', `${String(view)} is not a capability view.`)
+      if (selected === undefined || selected === null) return null
+      const row = CAPABILITY_MATRIX.find((candidate) => candidate.application === selected.application)
+      return row && Object.hasOwn(row.capabilities, selected.capability) ? null : fail('target', `${String(selected.application)} \u00b7 ${String(selected.capability)} is not a cell of the capability matrix.`)
+    },
+    apply: (state, { view, selected }) => {
+      const { capability } = state.ui.breadth
+      return patchBreadth(state, { capability: { view: view ?? capability.view, selected: selected === undefined ? capability.selected : selected } })
+    },
+  },
+  // Closing the OS banner dismisses the notification only: the hold on the unknown outcome is job state and stays.
+  DISMISS_TIMEOUT_BANNER: {
+    from: ANY,
+    guard: () => null,
+    apply: (state) => patchBreadth(state, { timeout: { dismissed: true } }),
   },
   RESET: {
     from: IN('ST24'),

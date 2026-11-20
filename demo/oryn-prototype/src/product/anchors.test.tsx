@@ -25,7 +25,7 @@ const STATES: Readonly<Record<string, State>> = {
   'home as employee': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC12' }),
   'home as approver, role menu open': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SELECT_ACTOR', personId: 'daniel' }, { type: 'SET_OVERLAY', overlay: 'role' }),
   'home, search open': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SET_OVERLAY', overlay: 'search' }),
-  'route not built yet': apply(reconstruct('ST21'), { type: 'OPEN_SCREEN', screen: 'SC30' }),
+  'route not built yet': apply(reconstruct('ST21'), { type: 'OPEN_SCREEN', screen: 'SC37' }),
   'discovery, candidate listed': reconstruct('ST04'),
   'discovery, empty filter': apply(reconstruct('ST04'), { type: 'SET_DISCOVERY_FILTER', filter: 'published' }),
   'discovery, no access': apply(reconstruct('ST04'), { type: 'SELECT_ACTOR', personId: 'daniel' }),
@@ -57,6 +57,24 @@ const STATES: Readonly<Record<string, State>> = {
   'job, no access': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC22' }, { type: 'SELECT_ACTOR', personId: 'priya' }),
   'job summary': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC25' }),
   'job summary, no access': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC25' }, { type: 'SELECT_ACTOR', personId: 'priya' }),
+  'operations map': reconstruct('ST17'),
+  'operations map, table, agent selected': apply(reconstruct('ST17'), { type: 'SET_MAP_VIEW', view: 'table' }, { type: 'SELECT_MAP_NODE', node: 'agent' }),
+  'policy change': apply(reconstruct('ST19'), { type: 'OPEN_SCREEN', screen: 'SC31' }),
+  'policy change, boundary tests': apply(reconstruct('ST19'), { type: 'OPEN_SCREEN', screen: 'SC31' }, { type: 'SET_POLICY_VIEW', tests: true }),
+  'hubspot, blocked draft': reconstruct('ST20'),
+  'hubspot, approval requested': apply(reconstruct('ST20'), { type: 'REQUEST_APPROVAL' }),
+  'versions': reconstruct('ST21'),
+  'versions, comparison and restore dialog': apply(reconstruct('ST21'), { type: 'SET_VERSION_VIEW', compare: 'repair', restore: 'confirm' }),
+  'command center': reconstruct('ST22'),
+  'command center, x-ray': apply(reconstruct('ST22'), { type: 'SET_COMMAND_VIEW', tab: 'xray' }),
+  'audit': reconstruct('ST23'),
+  'audit, export drawer': apply(reconstruct('ST23'), { type: 'SET_AUDIT_EXPORT', step: 'drawer' }),
+  'audit, export confirmation': apply(reconstruct('ST23'), { type: 'SET_AUDIT_EXPORT', step: 'drawer' }, { type: 'SET_AUDIT_EXPORT', step: 'confirm' }),
+  'notifications': reconstruct('ST24'),
+  'notifications, one toast and one expanded notice': apply(reconstruct('ST24'), { type: 'SURFACE_TOAST', id: 'N-02' }, { type: 'SET_NOTIFICATION_VIEW', open: 'N-03' }),
+  'capability matrix': apply(reconstruct('ST22'), { type: 'OPEN_SCREEN', screen: 'SC36' }),
+  'capability matrix, selected cell': apply(reconstruct('ST22'), { type: 'OPEN_SCREEN', screen: 'SC36' }, { type: 'SET_CAPABILITY_VIEW', selected: { application: 'Gmail', capability: 'Observe' } }),
+  'capability tiles': apply(reconstruct('ST22'), { type: 'OPEN_SCREEN', screen: 'SC36' }, { type: 'SET_CAPABILITY_VIEW', view: 'tiles' }),
 }
 
 describe('film anchors: the scene lists and the rendered DOM agree', () => {
@@ -80,7 +98,7 @@ describe('film anchors: the scene lists and the rendered DOM agree', () => {
     expect(sceneOf('SC27')).toBe('teach')
     expect(sceneOf('SC28')).toBe('repair')
     expect(sceneOf('SC29')).toBe('release')
-    expect(sceneOf('SC30')).toBe('pending')
+    for (const [route, scene] of [['SC16', 'map'], ['SC30', 'versions'], ['SC31', 'policy'], ['SC33', 'command'], ['SC34', 'audit'], ['SC35', 'notifications'], ['SC36', 'capabilities'], ['SC10', 'desktop'], ['SC32', 'desktop'], ['SC37', 'pending']] as const) expect(sceneOf(route)).toBe(scene)
     expect(sceneOf('SC13')).toBe('discovery')
     expect(sceneOf('SC14')).toBe('candidate')
     expect(sceneOf('SC15')).toBe('playbook')

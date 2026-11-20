@@ -32,6 +32,8 @@ export const ERP_ANCHORS = [
   'tax-validation',
   'tax-id-field',
   'timeout-banner',
+  'timeout-close',
+  'timeout-review',
   'hud-reminder',
   'hud-peer-fix',
   'guide-me',
@@ -118,7 +120,9 @@ export const APP05_RECTS = Object.freeze({
   teach: r(1038, 580, 182, 40),
   validation: r(260, 170, 850, 64),
   taxField: r(260, 260, 560, 56),
-  timeout: r(850, 150, 360, 88),
+  timeout: r(872, 90, 360, 88),
+  timeoutClose: r(1190, 98, 32, 32),
+  timeoutReview: r(1144, 142, 72, 28),
 })
 
 /** SC04 card. Fixed 320x144 at one of two placements; children sit at fixed offsets inside it. */
@@ -182,5 +186,7 @@ export const ERP_ANCHOR_RECTS: Readonly<Record<ERPAnchor, Rect>> = Object.freeze
   'tax-validation': APP05_RECTS.validation,
   'tax-id-field': APP05_RECTS.taxField,
   'timeout-banner': APP05_RECTS.timeout,
+  'timeout-close': APP05_RECTS.timeoutClose,
+  'timeout-review': APP05_RECTS.timeoutReview,
   ...hudAnchorRects('upper'),
 })

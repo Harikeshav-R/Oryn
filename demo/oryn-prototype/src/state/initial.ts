@@ -42,6 +42,7 @@ export function createInitialState(options: InitialOptions = {}): State {
     release: { stage: 'none', cohort: [], stoppedBy: null },
     policy: { threshold: options.threshold ?? VARIANCE_THRESHOLD, revalidationMarked: false },
     unsafeRequest: 'blocked',
+    restoredVersion: null,
     authority: { grants: options.grants ?? DEFAULT_GRANTS },
     notificationsDismissed: [],
     audit: [],
@@ -74,6 +75,16 @@ export function createInitialState(options: InitialOptions = {}): State {
       simulator: { view: 'grid', runLabel: 'Run scenarios', runFrames: RUN_FRAMES, runLead: 0, compare: false },
       job: { selection: 'proposed', dialog: 'closed', startCancelled: false, filter: 'all', investigating: false, tip: false, evidence: false, snapshot: 'current' },
       incident: { evidence: false, outcome: null, answer: 'none', ruleLinked: false },
+      breadth: {
+        map: { view: 'graph', selected: null },
+        versions: { compare: null, restore: 'closed', hint: false },
+        policy: { tests: false },
+        command: { tab: 'command', snapshot: 'current', detail: null },
+        audit: { step: 'closed' },
+        notifications: { filter: 'all', open: null, read: [], toast: null },
+        capability: { view: 'matrix', selected: null },
+        timeout: { dismissed: false },
+      },
     },
   }
 }

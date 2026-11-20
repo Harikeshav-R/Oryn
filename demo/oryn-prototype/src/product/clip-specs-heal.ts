@@ -10,6 +10,7 @@ import { INCIDENT_ANCHOR_RECTS } from './incident-layout'
 import { RELEASE_ANCHOR_RECTS } from './release-layout'
 import { REPAIR_ANCHOR_RECTS } from './repair-layout'
 import { TEACH_ANCHOR_RECTS } from './teach-layout'
+import { VERSIONS_ANCHOR_RECTS } from './versions-layout'
 
 /**
  * BOB-10 clip specs: the self-heal act. `hk-h4g-heal` (H-103 to H-116, 02:08 to 02:22, 420 frames, film frame 3840) and
@@ -45,6 +46,7 @@ const ANCHORS: Readonly<Record<string, Rect>> = {
   ...T,
   ...R,
   ...L,
+  ...named(VERSIONS_ANCHOR_RECTS, ['version-row', 'restore-previous', 'version-restore-hint']),
 }
 
 const as = (personId: Extract<Action, { type: 'SELECT_ACTOR' }>['personId']): Action => ({ type: 'SELECT_ACTOR', personId })
@@ -135,7 +137,7 @@ export const HK_H4G: ClipSpec = {
   entryAt: entryEvery('H', 103, 30),
 }
 
-/** L-126 is the half second before the wipe; L-127 starts at f15 (02:04.00); the hold at f555 to f614 is L-145 and L-146 (SC30 belongs to BOB-11). */
+/** L-126 is the half second before the wipe; L-127 starts at f15 (02:04.00); f555 to f614 are L-145 and L-146, the SC30 version history of BOB-11. */
 const launchEntry = (frame: number): string => {
   if (frame < 15) return 'L-126'
   if (frame >= 555) return `L-${String(145 + Math.floor((frame - 555) / 30)).padStart(3, '0')}`
@@ -187,8 +189,8 @@ export const LK_L10: ClipSpec = {
     go(496, 14, centre(L['expand-release']), 'expand-release', [{ type: 'EXPAND_RELEASE' }]),
     // L-144 Close incident: `Close incident` (500 ms, f540), a separate owner decision.
     go(526, 14, centre(L['close-incident']), undefined, [{ type: 'CLOSE_INCIDENT' }]),
-    // L-145 and L-146 (02:22 to 02:24) are the version-history entries of BOB-11: the closed incident holds here without a pointer.
-    place(555, [640, 360]),
+    // L-145 Version history (02:22): the pointer hovers `Restore previous approved version`, no press. L-146 keeps it there.
+    go(556, 15, centre(VERSIONS_ANCHOR_RECTS['restore-previous']), 'restore-previous'),
   ],
   actions: [
     // L-126: prerequisites as cuts, then the incident is open and the screen shows its light pre-containment state.
@@ -206,6 +208,10 @@ export const LK_L10: ClipSpec = {
     cut(375, OPEN('SC29')),
     // L-142: the three independent readbacks land together at +200 ms (f471).
     cut(471, verify(0), verify(1), verify(2)),
+    // L-145 (02:22.00): the montage opens at the version history (ST21): ST17 to ST20 are passed in the same frame.
+    cut(555, { type: 'OPEN_MONTAGE' }, { type: 'NEXT' }, { type: 'NEXT' }, { type: 'NEXT' }, { type: 'NEXT' }),
+    // L-146 (02:23.00): the future-only explanation appears (150 ms) while the pointer stays on the restore control.
+    cut(585, { type: 'SET_VERSION_VIEW', hint: true }),
   ],
   pointer: [
     { frame: 0, visible: false },
@@ -218,9 +224,8 @@ export const LK_L10: ClipSpec = {
     // L-141 (02:18.00): watch, no pointer.
     { frame: 435, visible: false },
     { frame: 495, visible: true },
-    { frame: 555, visible: false },
-    // L-146 (02:23.00): hold, no pointer.
-    { frame: 585, visible: false },
+    // L-145 (02:22): the version history; the pointer hovers the restore control from f556.
+    { frame: 556, visible: true },
   ],
   entryAt: launchEntry,
 }

@@ -11,6 +11,7 @@ import type { CaptureResult } from './capture-core'
 import { CLIPS, startFrameOf } from './clips'
 import { checkContract } from './contract'
 import { CaptureError } from './errors'
+import { FILM_SURFACES } from '../src/app/film-surfaces'
 
 const SAMPLE = path.join(DEFAULT_FILM_DIR, 'sample', 'runtime-check.timeline.json')
 const sampleRaw = async (): Promise<Record<string, unknown>> => JSON.parse(await readFile(SAMPLE, 'utf8')) as Record<string, unknown>
@@ -333,23 +334,9 @@ describe('browser capture of the fixture-backed sample (needs Chrome, ffmpeg)', 
     180_000,
   )
 
-  test(
-    'a registered clip whose screen is not built has no surface and is not filmed',
-    async () => {
-      const root = path.join(work, 'no-surface')
-      const raw = await sampleRaw()
-      raw.cut = 'hackathon'
-      raw.clipId = 'hk-h4h-breadth'
-      raw.durationFrames = 480
-      raw.filmStartFrame = 4260
-      raw.events = (raw.events as { frame: number; entry: string }[]).map((event) => ({ ...event, entry: 'H-117' }))
-      await mkdir(path.join(root, 'film', 'hackathon'), { recursive: true })
-      await writeFile(path.join(root, 'film', 'hackathon', 'hk-h4h-breadth.timeline.json'), JSON.stringify(raw))
-      const error = await rejection(() => capture({ cut: 'hackathon', clip: 'hk-h4h-breadth', filmDir: path.join(root, 'film'), outDir: path.join(root, 'out'), log: () => undefined }))
-      expect(error.code).toBe('surface-missing')
-      expect(error.message).toContain('hackathon/hk-h4h-breadth')
-      await expect(readdir(path.join(root, 'out', 'hackathon'))).resolves.toEqual([])
-    },
-    180_000,
-  )
+  // Every registered product clip is built now (BOB-11 was the last): the `surface-missing` path has no registered clip left to film, so the contract is that none is unbuilt.
+  test('every registered clip has a film surface, so none is filmed from a stand-in', () => {
+    const missing = CLIPS.filter((clip) => !(`${clip.cut}/${clip.clipId}` in FILM_SURFACES)).map((clip) => `${clip.cut}/${clip.clipId}`)
+    expect(missing).toEqual([])
+  })
 })

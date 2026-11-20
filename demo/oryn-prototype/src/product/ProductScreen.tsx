@@ -23,6 +23,14 @@ import { ReleaseScreen } from './ReleaseScreen'
 import { RepairScreen } from './RepairScreen'
 import { Shell } from './Shell'
 import { TeachScreen } from './TeachScreen'
+import { AuditScreen } from './AuditScreen'
+import { CapabilitiesScreen } from './CapabilitiesScreen'
+import { CommandScreen } from './CommandScreen'
+import { MapScreen } from './MapScreen'
+import { NotificationToast } from './NotificationToast'
+import { NotificationsScreen } from './NotificationsScreen'
+import { PolicyScreen } from './PolicyScreen'
+import { VersionsScreen } from './VersionsScreen'
 
 /**
  * One product canvas, 1280x720. The route (`state.route`) picks the screen; everything drawn is a
@@ -129,11 +137,47 @@ export function ProductScreen(props: ProductProps) {
           <ReleaseScreen {...props} />
         </Shell>
       )}
+      {scene === 'map' && (
+        <Shell {...props}>
+          <MapScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'versions' && (
+        <Shell {...props}>
+          <VersionsScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'policy' && (
+        <Shell {...props}>
+          <PolicyScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'command' && (
+        <Shell {...props}>
+          <CommandScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'audit' && (
+        <Shell {...props}>
+          <AuditScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'notifications' && (
+        <Shell {...props}>
+          <NotificationsScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'capabilities' && (
+        <Shell {...props}>
+          <CapabilitiesScreen {...props} />
+        </Shell>
+      )}
       {scene === 'pending' && (
         <Shell {...props}>
           <ScreenPending route={state.route} />
         </Shell>
       )}
+      {scene !== 'enrollment' && scene !== 'desktop' && <NotificationToast {...props} />}
       {state.rejection && (
         <p role="status" style={{ position: 'absolute', left: SHELL.content.x, top: 668, width: SHELL.content.width, height: 32 }} className="overflow-hidden type-micro text-muted-foreground">
           {state.rejection.reason}
