@@ -6,8 +6,10 @@ import { GMAIL_ANCHOR_RECTS } from './apps/gmail-layout'
 import { SLACK_ANCHOR_RECTS } from './apps/slack-layout'
 import { TRACKER_ANCHOR_RECTS } from './apps/tracker-layout'
 import { ZOOM_ANCHOR_RECTS } from './apps/zoom-layout'
-import type { ClipSpec, Cut, Move, TypeSpec } from './clip-specs'
+import type { ClipSpec, TypeSpec } from './clip-specs'
 import { MEETING_REVIEW_ANCHOR_RECTS } from './meeting-review-layout'
+import { DISCOVERY_ANCHOR_RECTS } from './discovery-layout'
+import { OPEN, centre, cut, entryEvery, go, named, place } from './clip-spec-kit'
 
 /**
  * BOB-05 clip specs (hk-h2-problem, hk-h4b-observe, lk-l2-chaos, lk-l5-observe): what each work
@@ -30,36 +32,14 @@ import { MEETING_REVIEW_ANCHOR_RECTS } from './meeting-review-layout'
  *   apps) use frames of the same clip for each window; the frame map is in the README.
  */
 
-const centre = (rect: Rect): Vec2 => [Math.round(rect.x + rect.width / 2), Math.round(rect.y + rect.height / 2)]
-
-function named<K extends string>(rects: Readonly<Record<K, Rect>>, names: readonly K[]): Readonly<Record<string, Rect>> {
-  const picked: Record<string, Rect> = {}
-  for (const name of names) picked[name] = rects[name]
-  return picked
-}
-
 /** The macOS tray status icon (APP-12), identical to the BOB-04 clips; the capture indicator stays in the chrome. */
 const TRAY_ICON: Rect = { x: 1090, y: 4, width: 20, height: 20 }
 
-const place = (frame: number, to: Vec2): Move => ({ frame, duration: 0, to })
-const go = (frame: number, duration: number, to: Vec2, target?: string, click?: readonly Action[]): Move => ({
-  frame,
-  duration,
-  to,
-  ...(target === undefined ? {} : { target }),
-  ...(click === undefined ? {} : { click }),
-})
-const cut = (frame: number, ...actions: readonly Action[]): Cut => ({ frame, actions })
-
-const entryEvery = (prefix: 'H' | 'L', first: number, span: number) => (frame: number): string =>
-  `${prefix}-${String(first + Math.floor(frame / span)).padStart(3, '0')}`
-
-const OPEN = (screen: Extract<Action, { type: 'OPEN_SCREEN' }>['screen']): Action => ({ type: 'OPEN_SCREEN', screen })
 const MESSAGE = (record: Extract<Action, { type: 'OPEN_MESSAGE' }>['record']): Action => ({ type: 'OPEN_MESSAGE', record })
 
 const GMAIL = GMAIL_ANCHOR_RECTS
 const ERP = ERP_ANCHOR_RECTS
-/** The Confirm click: confirming enters ST04 (whose route is SC13, not built yet), so the screen stays on the review. */
+/** The Confirm click: it confirms and enters ST04. The film holds the review for the storyboard's confirmed beat (H-068, L-055) with an explicit cut back to SC11; the clickable app follows the lifecycle route to SC13. */
 const CONFIRM: readonly Action[] = [{ type: 'CONFIRM_COMMITMENT' }, OPEN('SC11')]
 /** Enrollment as the hackathon and launch privacy clips leave it: notice acknowledged, work applications only, sharing never touched. */
 const ENROLL: readonly Action[] = [{ type: 'ACKNOWLEDGE_NOTICE' }, { type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true }, { type: 'CONSENT' }]
@@ -306,8 +286,8 @@ const KESTREL_ROW: Rect = ERP['vendor-row-kestrel']
 /**
  * The launch cut's observed demonstration: D1 in Gmail, NetSuite and the tracker, the Kestrel call
  * (consent, then both quotations), the SC11 review with the deadline corrected before Confirm, and
- * the reminder at the lower edge of the Kestrel vendor record. L-057 is a stage composition and
- * L-058 is SC13 (built in BOB-06): the product holds the vendor record for both.
+ * the reminder at the lower edge of the Kestrel vendor record. L-057 is a stage composition; L-058
+ * is SC13 `Needs Review` (BOB-06): the pointer enters from (1100, 420) and travels to the candidate in 700 ms.
  */
 const LK_L5: ClipSpec = {
   cut: 'launch',
@@ -325,6 +305,7 @@ const LK_L5: ClipSpec = {
     ...named(TRACKER, ['tracker-grid', 'tracker-row-inv-48203', 'tracker-cell-inv-48203']),
     ...named(ZOOM, ['meeting-consent', 'consent-action', 'recording-indicator', 'tile-dana', 'tile-priya', 'meeting-quote', 'quote-dana', 'quote-priya']),
     ...named(REVIEW, ['transcript', 'commitment-card', 'deadline', 'confirm-commitment', 'meeting-source', 'commitment-status', 'commitment-caveat']),
+    ...named(DISCOVERY_ANCHOR_RECTS, ['candidate-row', 'demonstrations']),
     'tray-icon': TRAY_ICON,
   },
   moves: [
@@ -351,6 +332,9 @@ const LK_L5: ClipSpec = {
     // L-056 Contextual reminder: the pointer opens the Kestrel vendor record (no target: the list hides), then rests.
     place(270, [500, 300]),
     go(271, 11, centre(KESTREL_ROW), undefined, [{ type: 'OPEN_VENDOR', vendorId: 'kestrel' }]),
+    // L-058 Discovery inbox: the pointer enters from (1100, 420) and reaches the candidate row in 700 ms. No click.
+    place(330, [1100, 420]),
+    go(331, 21, centre(DISCOVERY_ANCHOR_RECTS['candidate-row']), 'candidate-row'),
   ],
   actions: [
     // The inbox opens with the D1 row current, so the click reads as choosing the message that is already highlighted.
@@ -364,6 +348,8 @@ const LK_L5: ClipSpec = {
     cut(L5_EDIT, { type: 'EDIT_COMMITMENT', due: 'Fri 12:00' }),
     // The reminder sits at the lower edge of the vendor record and enters slowly (500 ms, 20 px from the right).
     cut(270, OPEN('SC06'), { type: 'OPEN_ERP_VIEW', view: 'vendors' }, { type: 'PLACE_HUD', placement: 'lower', motion: 'long' }),
+    // L-058 the inbox opens on the candidate, Needs Review. Priya's own contribution is only observed (sharing is off in this cut), so the rows read Observed.
+    cut(330, OPEN('SC13')),
   ],
   types: [L5_TYPE],
   outlines: [
@@ -374,8 +360,7 @@ const LK_L5: ClipSpec = {
     { frame: 120, visible: false },
     { frame: 180, visible: true },
     { frame: 300, visible: false },
-    // L-058 (SC13, built in BOB-06) has no pointer here either.
-    { frame: 330, visible: false },
+    { frame: 330, visible: true },
   ],
   entryAt: entryEvery('L', 47, 30),
 }

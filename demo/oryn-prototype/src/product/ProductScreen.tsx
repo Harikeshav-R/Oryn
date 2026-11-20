@@ -2,11 +2,14 @@ import type { ScreenId } from '@/state'
 import { sceneOf } from './anchors'
 import { CANVAS, SHELL } from './contract'
 import type { ProductProps } from './contract'
+import { CandidateReviewScreen } from './CandidateReviewScreen'
 import { DesktopScreen } from './DesktopScreen'
+import { DiscoveryScreen } from './DiscoveryScreen'
 import { screenLabel } from './destinations'
 import { EnrollmentScreen } from './EnrollmentScreen'
 import { HomeScreen } from './HomeScreen'
 import { MeetingReviewScreen } from './MeetingReviewScreen'
+import { PlaybookScreen } from './PlaybookScreen'
 import { PrivacyScreen } from './PrivacyScreen'
 import { Shell } from './Shell'
 
@@ -43,6 +46,21 @@ export function ProductScreen(props: ProductProps) {
       {scene === 'meeting-review' && (
         <Shell {...props}>
           <MeetingReviewScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'discovery' && (
+        <Shell {...props}>
+          <DiscoveryScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'candidate' && (
+        <Shell {...props}>
+          <CandidateReviewScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'playbook' && (
+        <Shell {...props}>
+          <PlaybookScreen {...props} />
         </Shell>
       )}
       {scene === 'pending' && (

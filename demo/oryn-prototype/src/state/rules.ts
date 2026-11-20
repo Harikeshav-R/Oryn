@@ -41,6 +41,7 @@ import type {
   ActionType,
   AuthAction,
   CaseOutcome,
+  DiscoveryUiState,
   EmployeeId,
   EvaluationRun,
   EvaluationVersionId,
@@ -53,7 +54,7 @@ import type {
   HudKind,
   ScreenId,
 } from './types'
-import { APP_TAB_IDS, RECORD_IDS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
+import { APP_TAB_IDS, DISCOVERY_FILTERS, DRAWER_KINDS, RECORD_IDS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
 
 /**
  * RT-01 rules: for each action, the phases it applies in, its guard, its effect and, for
@@ -108,6 +109,17 @@ function patchUi(state: State, patch: Partial<State['ui']>): State {
 
 function patchApp(state: State, patch: Partial<AppUiState>): State {
   return patchUi(state, { app: { ...state.ui.app, ...patch } })
+}
+
+function patchDiscovery(state: State, patch: Partial<DiscoveryUiState>): State {
+  return patchUi(state, { discovery: { ...state.ui.discovery, ...patch } })
+}
+
+/** SC13 to SC15 show the candidate, which exists once the commitment is confirmed. */
+function candidateExists(state: State): GuardFailure | null {
+  return phaseIndex(state.phase) >= phaseIndex('ST04')
+    ? null
+    : fail('route', `There is no candidate yet: it appears once the commitment is confirmed (ST04), and this run is at ${state.phase}.`)
 }
 
 /** Opening a work-application screen brings its browser tab forward, so a route and its tab never disagree. */
@@ -208,7 +220,11 @@ export const RULES: RuleMap = {
       if (phaseIndex(state.phase) >= phaseIndex(needed)) return null
       return fail('route', `${screen} is not reachable yet: it needs ${needed} ${STATES[needed].name}, and this run is at ${state.phase}. Reconstruct the prerequisites instead of opening it directly.`)
     },
-    apply: (state, { screen }) => withScreenTab({ ...state, route: screen }, screen),
+    apply: (state, { screen }) => {
+      // The evidence drawer belongs to SC14 and SC15: leaving the screen closes it.
+      const opened = screen === state.route ? state : patchDiscovery({ ...state, route: screen }, { drawer: null })
+      return withScreenTab(opened, screen)
+    },
   },
   SELECT_ACTOR: {
     from: ANY,
@@ -450,6 +466,37 @@ export const RULES: RuleMap = {
     },
     apply: (state, { text }) => patchUi(state, { deadlineDraft: text }),
   },
+  SELECT_CANDIDATE: {
+    from: ANY,
+    guard: candidateExists,
+    apply: (state) => patchDiscovery(state, { candidateSelected: true }),
+  },
+  SET_DISCOVERY_FILTER: {
+    from: ANY,
+    guard: (_state, { filter }) => ((DISCOVERY_FILTERS as readonly string[]).includes(filter) ? null : fail('target', `${String(filter)} is not a Workflow Discovery filter.`)),
+    apply: (state, { filter }) => patchDiscovery(state, { filter }),
+  },
+  SELECT_DEMONSTRATION: {
+    from: ANY,
+    guard: (state, { demoId }) => candidateExists(state) ?? (DEMONSTRATIONS.some((demo) => demo.id === demoId) ? null : fail('target', `${String(demoId)} is not a known Demonstration.`)),
+    apply: (state, { demoId }) => patchDiscovery(state, { demonstration: demoId }),
+  },
+  OPEN_DRAWER: {
+    from: ANY,
+    guard: (state, { drawer }) => {
+      const missing = candidateExists(state)
+      if (missing) return missing
+      if (!(DRAWER_KINDS as readonly string[]).includes(drawer)) return fail('target', `${String(drawer)} is not a drawer.`)
+      if (state.route !== 'SC14' && state.route !== 'SC15') return fail('target', 'The evidence drawer opens from the candidate review or the playbook.')
+      return drawer === 'evidence' && state.ui.discovery.demonstration === null ? fail('target', 'Select a Demonstration to open its evidence.') : null
+    },
+    apply: (state, { drawer }) => patchDiscovery(state, { drawer }),
+  },
+  CLOSE_DRAWER: {
+    from: ANY,
+    guard: (state) => (state.ui.discovery.drawer === null ? fail('target', 'No drawer is open.') : null),
+    apply: (state) => patchDiscovery(state, { drawer: null }),
+  },
 
   // -- consent: independent values ----------------------------------------------------
   ACKNOWLEDGE_NOTICE: {
@@ -574,14 +621,27 @@ export const RULES: RuleMap = {
       return DEMONSTRATIONS.every((demo) => next.demonstrations[demo.id] === 'approved') ? appendAudit(next, 'A02') : next
     },
   },
+  REQUEST_OWNER_REVIEW: {
+    from: IN('ST04'),
+    guard: (state) => {
+      const contributor = DEMONSTRATIONS.some((demo) => demo.contributorId === state.actorId)
+      if (!contributor) return fail('actor', `Only a contributor to this candidate requests owner review. Current person is ${person(state.actorId).name}.`)
+      const pending = DEMONSTRATIONS.filter((demo) => state.demonstrations[demo.id] !== 'approved').map((demo) => demo.id)
+      if (pending.length > 0) return fail('contributorReview', `Contributor review is incomplete: ${pending.join(', ')} not approved by their contributors.`)
+      if (state.ownerReviewRequestedBy !== null) return fail('ownerReview', `Owner review is already requested by ${person(state.ownerReviewRequestedBy).name}.`)
+      return null
+    },
+    apply: (state) => ({ ...state, ownerReviewRequestedBy: isEmployee(state.actorId) ? state.actorId : null }),
+  },
   PUBLISH: {
     from: IN('ST04'),
     guard: (state) => {
       const pending = DEMONSTRATIONS.filter((demo) => state.demonstrations[demo.id] !== 'approved').map((demo) => demo.id)
       if (pending.length > 0) return fail('contributorReview', `Contributor review is incomplete: ${pending.join(', ')} not approved by their contributors.`)
+      if (state.ownerReviewRequestedBy === null) return fail('ownerReview', 'Owner review has not been requested.')
       return requireAuth(state, 'publish-playbook', 1, 'PB-AP-RECON')
     },
-    apply: (state) => appendAudit({ ...state, playbookPublished: true }, 'A03'),
+    apply: (state) => appendAudit(patchDiscovery({ ...state, playbookPublished: true }, { drawer: null }), 'A03'),
     to: () => 'ST05',
   },
 

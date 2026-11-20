@@ -28,6 +28,7 @@ export function createInitialState(options: InitialOptions = {}): State {
     commitment: { status: 'absent', due: null, confirmedDue: null },
     demonstrations,
     playbookPublished: false,
+    ownerReviewRequestedBy: null,
     agent: { versions: [], pinned: null, releaseApproved: false, scopeConfirmed: false },
     evaluations: [],
     job: { status: 'notStarted', outcomes: {} },
@@ -67,6 +68,7 @@ export function createInitialState(options: InitialOptions = {}): State {
         meeting: { ended: false, quote: 'none' },
         hud: { placement: 'upper', motion: 'short', guide: 'closed', dismissed: [] },
       },
+      discovery: { filter: 'all', candidateSelected: false, demonstration: null, drawer: null },
     },
   }
 }

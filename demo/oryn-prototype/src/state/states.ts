@@ -109,12 +109,12 @@ export function nextPhase(from: StateId): StateId {
  * that state's prerequisites. By default this is the earliest state whose view binding
  * includes the screen. Screens in no binding (shell, home) are free. A screen that carries
  * the control which causes the next state is reachable one state earlier than its binding:
- * SC19 (Run scenarios), SC21 (start the job), SC27 (Teach), SC28 (propose repair). SC04, the
+ * SC15 (Publish), SC17 (Create Agent), SC19 (Run scenarios), SC21 (start the job), SC27 (Teach), SC28 (propose repair). SC04, the
  * contextual reminder, is also used right after the commitment is confirmed. SC05 to SC09 are the
  * employee's own work applications (Gmail, NetSuite, Sheets, Slack, Zoom): they exist before Oryn
  * and are shown in the problem montage, so they are free at ST01. Observation inside them is not.
  */
-const SCREEN_OVERRIDES: Partial<Record<ScreenId, StateId>> = { SC04: 'ST04', SC05: 'ST01', SC06: 'ST01', SC07: 'ST01', SC08: 'ST01', SC09: 'ST01', SC19: 'ST06', SC21: 'ST09', SC27: 'ST12', SC28: 'ST13' }
+const SCREEN_OVERRIDES: Partial<Record<ScreenId, StateId>> = { SC04: 'ST04', SC05: 'ST01', SC06: 'ST01', SC07: 'ST01', SC08: 'ST01', SC09: 'ST01', SC15: 'ST04', SC17: 'ST05', SC19: 'ST06', SC21: 'ST09', SC27: 'ST12', SC28: 'ST13' }
 
 export const SCREEN_MIN_PHASE: Readonly<Record<ScreenId, StateId>> = Object.freeze(
   Object.fromEntries(

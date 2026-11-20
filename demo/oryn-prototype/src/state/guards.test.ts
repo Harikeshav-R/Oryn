@@ -139,16 +139,34 @@ describe('ST04 publication', () => {
     expect(exampleCount(approved)).toBe(4)
   })
 
-  test('with every review done, only an authorized owner publishes', () => {
+  test('with every review done, owner review is requested by a contributor before an authorized owner publishes', () => {
     const reviewed = act(approved, { type: 'SELECT_ACTOR', personId: 'jamal' }, { type: 'ACKNOWLEDGE_NOTICE' }, { type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true }, { type: 'SET_CONTRIBUTION', enabled: true }, { type: 'APPROVE_DEMONSTRATION', demoId: 'D3' })
+    // Every contribution is approved, yet nobody has asked the owner to review: publishing stays refused for everyone.
+    expectRejected(act(reviewed, { type: 'SELECT_ACTOR', personId: 'marcus' }), { type: 'PUBLISH' }, 'ownerReview')
+    const requested = act(reviewed, { type: 'REQUEST_OWNER_REVIEW' })
+    expect(requested.ownerReviewRequestedBy).toBe('jamal')
+    expect(requested.phase).toBe('ST04')
+    expect(requested.audit).toEqual(['A01', 'A02'])
     for (const personId of ['priya', 'daniel', 'tomas'] as const) {
-      expectRejected(act(reviewed, { type: 'SELECT_ACTOR', personId }), { type: 'PUBLISH' }, 'authority')
+      expectRejected(act(requested, { type: 'SELECT_ACTOR', personId }), { type: 'PUBLISH' }, 'authority')
     }
-    expect(reviewed.audit).toEqual(['A01', 'A02'])
-    const published = act(reviewed, { type: 'SELECT_ACTOR', personId: 'marcus' }, { type: 'PUBLISH' })
+    const published = act(requested, { type: 'SELECT_ACTOR', personId: 'marcus' }, { type: 'PUBLISH' })
     expect(published.phase).toBe('ST05')
     expect(published.playbookPublished).toBe(true)
     expect(published.audit).toEqual(['A01', 'A02', 'A03'])
+  })
+
+  test('a request for owner review is not an approval: it needs a contributor, every contribution approved, and happens once', () => {
+    const jamal = act(approved, { type: 'SELECT_ACTOR', personId: 'jamal' })
+    expectRejected(jamal, { type: 'REQUEST_OWNER_REVIEW' }, 'contributorReview')
+    const reviewed = act(jamal, { type: 'ACKNOWLEDGE_NOTICE' }, { type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true }, { type: 'SET_CONTRIBUTION', enabled: true }, { type: 'APPROVE_DEMONSTRATION', demoId: 'D3' })
+    for (const personId of ['marcus', 'daniel', 'tomas'] as const) {
+      expectRejected(act(reviewed, { type: 'SELECT_ACTOR', personId }), { type: 'REQUEST_OWNER_REVIEW' }, 'actor')
+    }
+    const requested = act(reviewed, { type: 'REQUEST_OWNER_REVIEW' })
+    expectRejected(requested, { type: 'REQUEST_OWNER_REVIEW' }, 'ownerReview')
+    expectRejected(act(requested, { type: 'SELECT_ACTOR', personId: 'priya' }), { type: 'REQUEST_OWNER_REVIEW' }, 'ownerReview')
+    expect(requested.playbookPublished).toBe(false)
   })
 })
 

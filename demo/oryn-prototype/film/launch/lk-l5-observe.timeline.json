@@ -39,6 +39,8 @@
     "meeting-source": {"rect":{"x":872,"y":408,"width":152,"height":24}},
     "commitment-status": {"rect":{"x":872,"y":136,"width":184,"height":24}},
     "commitment-caveat": {"rect":{"x":872,"y":458,"width":336,"height":22}},
+    "candidate-row": {"rect":{"x":264,"y":176,"width":992,"height":48}},
+    "demonstrations": {"rect":{"x":264,"y":240,"width":992,"height":120}},
     "tray-icon": {"rect":{"x":1090,"y":4,"width":20,"height":20}}
   },
   "events": [
@@ -81,6 +83,8 @@
     {"frame":0,"seq":129,"entry":"L-047","type":"overlay","id":"anchor:meeting-source","visible":false},
     {"frame":0,"seq":130,"entry":"L-047","type":"overlay","id":"anchor:commitment-status","visible":false},
     {"frame":0,"seq":131,"entry":"L-047","type":"overlay","id":"anchor:commitment-caveat","visible":false},
+    {"frame":0,"seq":132,"entry":"L-047","type":"overlay","id":"anchor:candidate-row","visible":false},
+    {"frame":0,"seq":133,"entry":"L-047","type":"overlay","id":"anchor:demonstrations","visible":false},
     {"frame":11,"seq":0,"entry":"L-047","type":"cursor","from":[450,328],"c1":[402.9,356.7],"c2":[320.9,365.2],"to":[280,384],"duration":15,"click":true,"target":"attachment"},
     {"frame":11,"seq":1,"entry":"L-047","type":"action","action":{"type":"OPEN_MESSAGE","record":"INV-48203"}},
     {"frame":11,"seq":100,"entry":"L-047","type":"overlay","id":"anchor:message-pane","visible":true},
@@ -180,6 +184,16 @@
     {"frame":282,"seq":102,"entry":"L-056","type":"overlay","id":"anchor:hud-reminder","visible":true},
     {"frame":282,"seq":103,"entry":"L-056","type":"overlay","id":"anchor:hud-dismiss","visible":true},
     {"frame":300,"seq":52,"entry":"L-057","type":"overlay","id":"cursor","visible":false},
-    {"frame":330,"seq":53,"entry":"L-058","type":"overlay","id":"cursor","visible":false}
+    {"frame":330,"seq":0,"entry":"L-058","type":"cursor","from":[1100,420],"c1":[1100,420],"c2":[1100,420],"to":[1100,420],"duration":0,"click":false},
+    {"frame":330,"seq":10,"entry":"L-058","type":"action","action":{"type":"OPEN_SCREEN","screen":"SC13"}},
+    {"frame":330,"seq":53,"entry":"L-058","type":"overlay","id":"cursor","visible":true},
+    {"frame":330,"seq":100,"entry":"L-058","type":"overlay","id":"anchor:vendor-record","visible":false},
+    {"frame":330,"seq":101,"entry":"L-058","type":"overlay","id":"anchor:vendor-name","visible":false},
+    {"frame":330,"seq":102,"entry":"L-058","type":"overlay","id":"anchor:hud-reminder","visible":false},
+    {"frame":330,"seq":103,"entry":"L-058","type":"overlay","id":"anchor:hud-dismiss","visible":false},
+    {"frame":330,"seq":104,"entry":"L-058","type":"overlay","id":"anchor:candidate-row","visible":true},
+    {"frame":330,"seq":105,"entry":"L-058","type":"overlay","id":"anchor:demonstrations","visible":true},
+    {"frame":330,"seq":106,"entry":"L-058","type":"overlay","id":"anchor:tray-icon","visible":false},
+    {"frame":331,"seq":0,"entry":"L-058","type":"cursor","from":[1100,420],"c1":[1013.4,330.2],"c2":[838.8,264.5],"to":[760,200],"duration":21,"click":false,"target":"candidate-row"}
   ]
 }

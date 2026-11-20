@@ -269,7 +269,8 @@ describe('observed work: consent precedes recording, and the deadline is correct
   })
 
   test('the reminder appears only on the Kestrel record after confirmation and reads the corrected time', () => {
-    for (const [timeline, last] of [[h4b, 209], [l5, 359]] as const) {
+    // lk-l5-observe shows the vendor record until frame 329; L-058 (frame 330 on) is SC13.
+    for (const [timeline, last] of [[h4b, 209], [l5, 329]] as const) {
       const end = at(timeline, last)
       expect(hudKind(end.state)).toBe('commitment')
       expect(end.state.ui.app).toMatchObject({ erp: 'vendor', vendor: 'kestrel' })
@@ -295,7 +296,7 @@ describe('observed work: consent precedes recording, and the deadline is correct
     expect(stateAt(l5, 150).ui.app.meeting.quote).toBe('priya')
     expect(stateAt(l5, 283).ui.app.hud).toMatchObject({ placement: 'lower', motion: 'long' })
     const entering = html(l5, 283)
-    const settled = html(l5, 330)
+    const settled = html(l5, 329)
     expect(entering).not.toBe(settled)
     expect(anchorTag(entering, 'hud-reminder')).toBe(anchorTag(settled, 'hud-reminder'))
   })

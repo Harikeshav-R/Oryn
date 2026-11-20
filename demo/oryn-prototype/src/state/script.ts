@@ -33,6 +33,7 @@ export const CANONICAL_SCRIPT: readonly Action[] = Object.freeze([
   { type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true },
   { type: 'SET_CONTRIBUTION', enabled: true },
   { type: 'APPROVE_DEMONSTRATION', demoId: 'D3' },
+  { type: 'REQUEST_OWNER_REVIEW' },
   as('marcus'),
   { type: 'PUBLISH' },
   // ST05 to ST09 agent, simulation, release.

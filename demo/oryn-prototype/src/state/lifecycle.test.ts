@@ -214,6 +214,8 @@ describe('montage and routes', () => {
 
   test('a screen that carries the control for the next state is reachable one state earlier', () => {
     const cases: [ScreenId, StateId, StateId][] = [
+      ['SC15', 'ST04', 'ST03'],
+      ['SC17', 'ST05', 'ST04'],
       ['SC19', 'ST06', 'ST05'],
       ['SC21', 'ST09', 'ST08'],
       ['SC27', 'ST12', 'ST11'],

@@ -218,6 +218,7 @@ export type GuardId =
   | 'scenarios'
   | 'edgeCases'
   | 'ownerApproval'
+  | 'ownerReview'
   | 'scopeConfirmation'
   | 'suiteSealed'
   | 'run'
@@ -311,6 +312,30 @@ export interface AppUiState {
   readonly hud: { readonly placement: HudPlacement; readonly motion: HudMotion; readonly guide: HudGuide; readonly dismissed: readonly HudKind[] }
 }
 
+// ---------------------------------------------------------------------------
+// Presentation slice (BOB-06): Workflow Discovery (SC13), candidate review (SC14) and the
+// playbook (SC15). Selection, filter and the evidence drawer are state so the film replays them;
+// none of it is authority. Contributor approval and owner-review requests are business actions.
+// ---------------------------------------------------------------------------
+
+/** SC13 filter chips. `needs-review` and `published` partition the one candidate by its status. */
+export const DISCOVERY_FILTERS = ['all', 'needs-review', 'published'] as const
+export type DiscoveryFilter = (typeof DISCOVERY_FILTERS)[number]
+
+/** The drawer: a demonstration's sanitized source, or the detail of one governing rule. */
+export const DRAWER_KINDS = ['evidence', 'AP-RULE-009', 'AP-RULE-017'] as const
+export type DrawerKind = (typeof DRAWER_KINDS)[number]
+
+export interface DiscoveryUiState {
+  readonly filter: DiscoveryFilter
+  /** The candidate row is selected (highlighted) before its review opens. */
+  readonly candidateSelected: boolean
+  /** The demonstration whose card and evidence are selected. */
+  readonly demonstration: DemonstrationId | null
+  /** Open drawer, or null. It belongs to SC14 and SC15; leaving either closes it. */
+  readonly drawer: DrawerKind | null
+}
+
 export interface UiState {
   readonly wizardStep: WizardStep
   /** SC02 `Review notice` disclosure. Expanding it is never consent. */
@@ -328,6 +353,8 @@ export interface UiState {
   readonly deadlineDraft: string | null
   /** BOB-05 work surfaces (APP-01 to APP-08, SC04). Presentation only: none of it carries business authority. */
   readonly app: AppUiState
+  /** BOB-06 Workflow Discovery, candidate review and playbook (SC13-SC15). Presentation only. */
+  readonly discovery: DiscoveryUiState
 }
 
 export interface State {
@@ -344,6 +371,8 @@ export interface State {
   readonly commitment: CommitmentState
   readonly demonstrations: Readonly<Record<DemonstrationId, 'observed' | 'approved'>>
   readonly playbookPublished: boolean
+  /** Set by `REQUEST_OWNER_REVIEW`: the contributor who asked the owner to review. A request is not an approval. */
+  readonly ownerReviewRequestedBy: EmployeeId | null
   readonly agent: AgentState
   readonly evaluations: readonly EvaluationRun[]
   readonly job: JobState
@@ -392,6 +421,11 @@ export type Action =
   | { readonly type: 'DISMISS_HUD' }
   | { readonly type: 'PLACE_HUD'; readonly placement: HudPlacement; readonly motion?: HudMotion }
   | { readonly type: 'DRAFT_DEADLINE'; readonly text: string | null }
+  | { readonly type: 'SELECT_CANDIDATE' }
+  | { readonly type: 'SET_DISCOVERY_FILTER'; readonly filter: DiscoveryFilter }
+  | { readonly type: 'SELECT_DEMONSTRATION'; readonly demoId: DemonstrationId }
+  | { readonly type: 'OPEN_DRAWER'; readonly drawer: DrawerKind }
+  | { readonly type: 'CLOSE_DRAWER' }
   // Presentation and selection: never change business state.
   | { readonly type: 'OPEN_SCREEN'; readonly screen: ScreenId }
   | { readonly type: 'SELECT_ACTOR'; readonly personId: PersonId }
@@ -426,6 +460,7 @@ export type Action =
   | { readonly type: 'EDIT_COMMITMENT'; readonly due: string }
   | { readonly type: 'CONFIRM_COMMITMENT' }
   | { readonly type: 'APPROVE_DEMONSTRATION'; readonly demoId: DemonstrationId }
+  | { readonly type: 'REQUEST_OWNER_REVIEW' }
   | { readonly type: 'PUBLISH' }
   | { readonly type: 'CREATE_AGENT' }
   | { readonly type: 'RUN_SIMULATION' }

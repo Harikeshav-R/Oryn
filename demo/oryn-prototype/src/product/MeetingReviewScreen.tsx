@@ -68,8 +68,6 @@ export function MeetingReviewScreen(props: ProductProps) {
     const text = draft === null ? null : draft.trim()
     if (text !== null && text !== due) act(props, { type: 'EDIT_COMMITMENT', due: text })
     act(props, { type: 'CONFIRM_COMMITMENT' })
-    // Confirming enters the candidate-review phase, whose route is SC13 (not built yet): stay on the review the user just confirmed.
-    act(props, { type: 'OPEN_SCREEN', screen: 'SC11' })
   }
   const openSource = () => {
     if (film === undefined) document.getElementById(TRANSCRIPT_ID)?.focus()

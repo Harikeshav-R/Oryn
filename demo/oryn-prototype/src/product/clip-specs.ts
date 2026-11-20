@@ -1,6 +1,7 @@
 import type { Rect, Vec2 } from '@/film'
 import type { Action, StateId } from '@/state'
 import { ENROLLMENT_ANCHOR_RECTS } from './enrollment-layout'
+import { DISCOVERY_CLIP_SPECS } from './clip-specs-discovery'
 import { WORK_CLIP_SPECS } from './clip-specs-work'
 import { PRIVACY_ANCHOR_RECTS } from './privacy-layout'
 
@@ -263,4 +264,4 @@ const SHELL_TOUR: ClipSpec = {
   entryAt: () => 'RT-03',
 }
 
-export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR, ...WORK_CLIP_SPECS]
+export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR, ...WORK_CLIP_SPECS, ...DISCOVERY_CLIP_SPECS]

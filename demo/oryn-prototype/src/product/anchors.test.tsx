@@ -25,6 +25,17 @@ const STATES: Readonly<Record<string, State>> = {
   'home as approver, role menu open': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SELECT_ACTOR', personId: 'daniel' }, { type: 'SET_OVERLAY', overlay: 'role' }),
   'home, search open': apply(reconstruct('ST02'), { type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SET_OVERLAY', overlay: 'search' }),
   'route not built yet': apply(reconstruct('ST11'), { type: 'OPEN_SCREEN', screen: 'SC23' }),
+  'discovery, candidate listed': reconstruct('ST04'),
+  'discovery, empty filter': apply(reconstruct('ST04'), { type: 'SET_DISCOVERY_FILTER', filter: 'published' }),
+  'discovery, no access': apply(reconstruct('ST04'), { type: 'SELECT_ACTOR', personId: 'daniel' }),
+  'candidate review': apply(reconstruct('ST04'), { type: 'OPEN_SCREEN', screen: 'SC14' }),
+  'candidate review, rule drawer open': apply(reconstruct('ST04'), { type: 'OPEN_SCREEN', screen: 'SC14' }, { type: 'OPEN_DRAWER', drawer: 'AP-RULE-009' }),
+  'candidate review, evidence drawer open': apply(reconstruct('ST04'), { type: 'OPEN_SCREEN', screen: 'SC14' }, { type: 'SELECT_DEMONSTRATION', demoId: 'D2' }, { type: 'OPEN_DRAWER', drawer: 'evidence' }),
+  'candidate review, no access': apply(reconstruct('ST04'), { type: 'OPEN_SCREEN', screen: 'SC14' }, { type: 'SELECT_ACTOR', personId: 'tomas' }),
+  'playbook draft': apply(reconstruct('ST04'), { type: 'SELECT_ACTOR', personId: 'marcus' }, { type: 'OPEN_SCREEN', screen: 'SC15' }),
+  'playbook published': reconstruct('ST05'),
+  'playbook, rule drawer open': apply(reconstruct('ST05'), { type: 'OPEN_DRAWER', drawer: 'AP-RULE-017' }),
+  'playbook, no access': apply(reconstruct('ST05'), { type: 'SELECT_ACTOR', personId: 'priya' }),
 }
 
 describe('film anchors: the scene lists and the rendered DOM agree', () => {
@@ -42,5 +53,8 @@ describe('film anchors: the scene lists and the rendered DOM agree', () => {
     expect(sceneOf('SC03')).toBe('privacy')
     expect(sceneOf('SC12')).toBe('home')
     expect(sceneOf('SC23')).toBe('pending')
+    expect(sceneOf('SC13')).toBe('discovery')
+    expect(sceneOf('SC14')).toBe('candidate')
+    expect(sceneOf('SC15')).toBe('playbook')
   })
 })

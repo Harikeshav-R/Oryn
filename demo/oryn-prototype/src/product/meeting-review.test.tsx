@@ -157,10 +157,10 @@ describe('SC11 deadline', () => {
 })
 
 describe('SC11 confirmation', () => {
-  test('Confirm dispatches the edit first when the draft differs, then the confirmation, and stays on SC11', () => {
+  test('Confirm dispatches the edit first when the draft differs, then the confirmation, and nothing else', () => {
     const drafting = run(proposed, { type: 'DRAFT_DEADLINE', text: 'Fri 12:00' })
-    expect(fire(drafting, 'confirm-commitment', 'onClick')).toEqual([{ type: 'EDIT_COMMITMENT', due: 'Fri 12:00' }, { type: 'CONFIRM_COMMITMENT' }, { type: 'OPEN_SCREEN', screen: 'SC11' }])
-    expect(fire(edited, 'confirm-commitment', 'onClick')).toEqual([{ type: 'CONFIRM_COMMITMENT' }, { type: 'OPEN_SCREEN', screen: 'SC11' }])
+    expect(fire(drafting, 'confirm-commitment', 'onClick')).toEqual([{ type: 'EDIT_COMMITMENT', due: 'Fri 12:00' }, { type: 'CONFIRM_COMMITMENT' }])
+    expect(fire(edited, 'confirm-commitment', 'onClick')).toEqual([{ type: 'CONFIRM_COMMITMENT' }])
   })
 
   test('confirmed: Confirmed Commitment with a check, the caveat and the struck original due remain, and the control reads Confirmed', () => {
