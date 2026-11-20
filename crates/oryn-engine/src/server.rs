@@ -164,6 +164,12 @@ pub struct AppState {
     pub browser_bridge: Arc<crate::routes::browser::BrowserBridge>,
 }
 
+async fn stats_handler(
+    axum::extract::State(state): axum::extract::State<Arc<AppState>>,
+) -> axum::Json<crate::stats::UserStats> {
+    axum::Json(crate::stats::get_stats(&state.db).await)
+}
+
 pub struct SCServer {
     db: Arc<DatabaseManager>,
     addr: SocketAddr,
@@ -525,6 +531,8 @@ impl SCServer {
         let router = Router::new()
             .merge(server.into_router())
             // Vault lock/unlock routes
+            // User activity stats (cached, runs once per day)
+            .route("/stats", get(stats_handler))
             .route("/vault/status", get(crate::routes::vault::vault_status))
             .route(
                 "/vault/lock",
