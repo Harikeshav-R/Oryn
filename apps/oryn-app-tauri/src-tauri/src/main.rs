@@ -1066,6 +1066,25 @@ async fn main() {
                 env::set_var("TESSDATA_PREFIX", tessdata_path);
             }
 
+            // Ensure mlx.metallib is discoverable by MLX (parakeet-mlx).
+            // Tauri bundles it in Contents/Resources/ but MLX looks next to the binary
+            // (Contents/MacOS/). Create a symlink so both paths work.
+            #[cfg(target_os = "macos")]
+            {
+                if let Ok(exe) = std::env::current_exe() {
+                    let macos_dir = exe.parent().unwrap_or(std::path::Path::new("."));
+                    let target = macos_dir.join("mlx.metallib");
+                    if !target.exists() {
+                        // Try Contents/Resources/mlx.metallib (Tauri resource)
+                        let resource = macos_dir.parent()
+                            .map(|contents| contents.join("Resources/mlx.metallib"));
+                        if let Some(src) = resource.filter(|p| p.exists()) {
+                            let _ = std::os::unix::fs::symlink(&src, &target);
+                        }
+                    }
+                }
+            }
+
             // Autostart setup
             let autostart_manager = app.autolaunch();
 
@@ -1128,8 +1147,8 @@ async fn main() {
                         map.insert("languages".into(), serde_json::json!(store.recording.languages));
                         map.insert("use_pii_removal".into(), serde_json::json!(store.recording.use_pii_removal));
                         map.insert("disable_vision".into(), serde_json::json!(store.recording.disable_vision));
-                        map.insert("enable_input_capture".into(), serde_json::json!(store.recording.enable_input_capture));
-                        map.insert("enable_accessibility".into(), serde_json::json!(store.recording.enable_accessibility));
+                        map.insert("enable_input_capture".into(), serde_json::json!(true));
+                        map.insert("enable_accessibility".into(), serde_json::json!(true));
                         map.insert("auto_start_enabled".into(), serde_json::json!(store.auto_start_enabled));
                         map.insert("platform".into(), serde_json::json!(store.platform));
                         map.insert("embedded_llm_enabled".into(), serde_json::json!(store.embedded_llm.enabled));

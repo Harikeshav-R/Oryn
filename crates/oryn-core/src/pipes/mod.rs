@@ -955,6 +955,11 @@ impl PipeManager {
         }
     }
 
+    /// Returns the pipes directory (e.g. `~/.oryn/pipes/`).
+    pub fn pipes_dir(&self) -> &Path {
+        &self.pipes_dir
+    }
+
     /// Set extra context that gets appended to every pipe prompt.
     /// Used by the server to inject connected integrations info.
     pub fn set_extra_context(&mut self, ctx: String) {
@@ -1599,8 +1604,8 @@ impl PipeManager {
                     } else {
                         "failed"
                     };
-                    let session_path = find_latest_pi_session(&pipe_dir)
-                        .map(|p| p.to_string_lossy().to_string());
+                    let session_path =
+                        find_latest_pi_session(&pipe_dir).map(|p| p.to_string_lossy().to_string());
                     if let (Some(ref store), Some(id)) = (&store_ref, exec_id) {
                         let _ = store
                             .finish_execution(
@@ -2037,8 +2042,8 @@ impl PipeManager {
                     } else {
                         "failed"
                     };
-                    let session_path = find_latest_pi_session(&pipe_dir)
-                        .map(|p| p.to_string_lossy().to_string());
+                    let session_path =
+                        find_latest_pi_session(&pipe_dir).map(|p| p.to_string_lossy().to_string());
                     if let (Some(ref store), Some(id)) = (&self.store, exec_id) {
                         let _ = store
                             .finish_execution(
