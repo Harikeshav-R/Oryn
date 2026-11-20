@@ -752,6 +752,7 @@ impl MeetingUiScanner {
 /// Uses `PrecomputedSignal` to avoid per-signal `.to_lowercase()` allocations.
 /// Lowercases node title/desc/identifier ONCE per node, not once per signal.
 #[cfg(target_os = "macos")]
+#[allow(clippy::too_many_arguments)]
 fn walk_for_signals(
     elem: &cidre::ax::UiElement,
     signals: &[PrecomputedSignal],
@@ -883,15 +884,15 @@ fn check_signal_match(
 ) -> bool {
     match signal {
         CallSignal::AutomationId(id) => {
-            identifier.map_or(false, |ident| ident.eq_ignore_ascii_case(id))
+            identifier.is_some_and(|ident| ident.eq_ignore_ascii_case(id))
         }
-        CallSignal::AutomationIdContains(substr) => identifier.map_or(false, |ident| {
-            ident.to_lowercase().contains(&substr.to_lowercase())
-        }),
+        CallSignal::AutomationIdContains(substr) => {
+            identifier.is_some_and(|ident| ident.to_lowercase().contains(&substr.to_lowercase()))
+        }
         CallSignal::KeyboardShortcut(shortcut) => {
             let shortcut_lower = shortcut.to_lowercase();
-            let in_desc = desc.map_or(false, |d| d.to_lowercase().contains(&shortcut_lower));
-            let in_title = title.map_or(false, |t| t.to_lowercase().contains(&shortcut_lower));
+            let in_desc = desc.is_some_and(|d| d.to_lowercase().contains(&shortcut_lower));
+            let in_title = title.is_some_and(|t| t.to_lowercase().contains(&shortcut_lower));
             in_desc || in_title
         }
         CallSignal::RoleWithName {
@@ -902,8 +903,8 @@ fn check_signal_match(
                 return false;
             }
             let name_lower = name_contains.to_lowercase();
-            let in_title = title.map_or(false, |t| t.to_lowercase().contains(&name_lower));
-            let in_desc = desc.map_or(false, |d| d.to_lowercase().contains(&name_lower));
+            let in_title = title.is_some_and(|t| t.to_lowercase().contains(&name_lower));
+            let in_desc = desc.is_some_and(|d| d.to_lowercase().contains(&name_lower));
             in_title || in_desc
         }
         CallSignal::MenuBarItem { title_contains } => {
@@ -912,26 +913,26 @@ fn check_signal_match(
                 return false;
             }
             let needle = title_contains.to_lowercase();
-            title.map_or(false, |t| t.to_lowercase().contains(&needle))
+            title.is_some_and(|t| t.to_lowercase().contains(&needle))
         }
         CallSignal::MenuItemId(expected_id) => {
             // Match AXMenuItem by automation ID (Zoom's "onMuteAudio:" etc.)
             if role != "AXMenuItem" {
                 return false;
             }
-            identifier.map_or(false, |ident| ident == *expected_id)
+            identifier == Some(*expected_id)
         }
         CallSignal::NameContains(needle) => {
             let needle_lower = needle.to_lowercase();
-            let in_title = title.map_or(false, |t| t.to_lowercase().contains(&needle_lower));
-            let in_desc = desc.map_or(false, |d| d.to_lowercase().contains(&needle_lower));
+            let in_title = title.is_some_and(|t| t.to_lowercase().contains(&needle_lower));
+            let in_desc = desc.is_some_and(|d| d.to_lowercase().contains(&needle_lower));
             in_title || in_desc
         }
         CallSignal::WindowTitle { title_contains } => {
             // WindowTitle is checked separately against the root window element,
             // not during descendant walking. But handle it here for completeness.
             let needle = title_contains.to_lowercase();
-            title.map_or(false, |t| t.to_lowercase().contains(&needle))
+            title.is_some_and(|t| t.to_lowercase().contains(&needle))
         }
     }
 }
@@ -947,46 +948,46 @@ fn check_signal_match_precomputed(
 ) -> bool {
     match &ps.signal {
         CallSignal::AutomationId(id) => {
-            identifier_lower.map_or(false, |ident| ident.eq_ignore_ascii_case(id))
+            identifier_lower.is_some_and(|ident| ident.eq_ignore_ascii_case(id))
         }
         CallSignal::AutomationIdContains(_) => {
-            identifier_lower.map_or(false, |ident| ident.contains(&ps.lower[..]))
+            identifier_lower.is_some_and(|ident| ident.contains(&ps.lower[..]))
         }
         CallSignal::KeyboardShortcut(_) => {
-            let in_desc = desc_lower.map_or(false, |d| d.contains(&ps.lower[..]));
-            let in_title = title_lower.map_or(false, |t| t.contains(&ps.lower[..]));
+            let in_desc = desc_lower.is_some_and(|d| d.contains(&ps.lower[..]));
+            let in_title = title_lower.is_some_and(|t| t.contains(&ps.lower[..]));
             in_desc || in_title
         }
         CallSignal::RoleWithName { role: r, .. } => {
             if role != *r {
                 return false;
             }
-            let in_title = title_lower.map_or(false, |t| t.contains(&ps.lower[..]));
-            let in_desc = desc_lower.map_or(false, |d| d.contains(&ps.lower[..]));
+            let in_title = title_lower.is_some_and(|t| t.contains(&ps.lower[..]));
+            let in_desc = desc_lower.is_some_and(|d| d.contains(&ps.lower[..]));
             in_title || in_desc
         }
         CallSignal::MenuBarItem { .. } => {
             if role != "AXMenuBarItem" {
                 return false;
             }
-            title_lower.map_or(false, |t| t.contains(&ps.lower[..]))
+            title_lower.is_some_and(|t| t.contains(&ps.lower[..]))
         }
         CallSignal::MenuItemId(_) => {
             if role != "AXMenuItem" {
                 return false;
             }
-            identifier_lower.map_or(false, |ident| ident == &ps.lower[..])
+            identifier_lower.is_some_and(|ident| ident == &ps.lower[..])
         }
         CallSignal::NameContains(_) => {
             // Role-agnostic: match any element whose title or description contains the text
-            let in_title = title_lower.map_or(false, |t| t.contains(&ps.lower[..]));
-            let in_desc = desc_lower.map_or(false, |d| d.contains(&ps.lower[..]));
+            let in_title = title_lower.is_some_and(|t| t.contains(&ps.lower[..]));
+            let in_desc = desc_lower.is_some_and(|d| d.contains(&ps.lower[..]));
             in_title || in_desc
         }
         CallSignal::WindowTitle { .. } => {
             // Checked separately against root window element, not during tree walk.
             // But support it here for completeness (matches on title).
-            title_lower.map_or(false, |t| t.contains(&ps.lower[..]))
+            title_lower.is_some_and(|t| t.contains(&ps.lower[..]))
         }
     }
 }
@@ -1044,7 +1045,7 @@ fn get_ax_identifier(elem: &cidre::ax::UiElement) -> Option<String> {
     // Try AXIdentifier (native apps)
     let ident_name = cidre::cf::String::from_str("AXIdentifier");
     let ident_attr = cidre::ax::Attr::with_string(&ident_name);
-    if let Some(val) = get_ax_string_attr(elem, &ident_attr) {
+    if let Some(val) = get_ax_string_attr(elem, ident_attr) {
         if !val.is_empty() {
             return Some(val);
         }
@@ -1053,7 +1054,7 @@ fn get_ax_identifier(elem: &cidre::ax::UiElement) -> Option<String> {
     // Try AXDOMIdentifier (web content in browsers/Electron)
     let dom_ident_name = cidre::cf::String::from_str("AXDOMIdentifier");
     let dom_ident_attr = cidre::ax::Attr::with_string(&dom_ident_name);
-    if let Some(val) = get_ax_string_attr(elem, &dom_ident_attr) {
+    if let Some(val) = get_ax_string_attr(elem, dom_ident_attr) {
         if !val.is_empty() {
             return Some(val);
         }
@@ -1811,16 +1812,15 @@ pub fn find_running_meeting_apps(
                 // Check browser URL patterns — only if this is a browser
                 if !profile.app_identifiers.browser_url_patterns.is_empty()
                     && BROWSER_NAMES.iter().any(|b| name_lower.contains(b))
+                    && has_browser_meeting_url(pid, profile.app_identifiers.browser_url_patterns)
                 {
-                    if has_browser_meeting_url(pid, &profile.app_identifiers.browser_url_patterns) {
-                        results.push(RunningMeetingApp {
-                            pid,
-                            app_name: name.clone(),
-                            profile_index: idx,
-                            browser_url: None,
-                        });
-                        break;
-                    }
+                    results.push(RunningMeetingApp {
+                        pid,
+                        app_name: name.clone(),
+                        profile_index: idx,
+                        browser_url: None,
+                    });
+                    break;
                 }
             }
         }
@@ -2311,7 +2311,7 @@ pub async fn run_meeting_detection_loop(
                 current_interval = IDLE_NO_APPS_SCAN_INTERVAL;
                 idle_scan_count += 1;
                 // Periodic summary every ~60s (2 cycles at 30s)
-                if idle_scan_count % 2 == 0 {
+                if idle_scan_count.is_multiple_of(2) {
                     debug!(
                         "meeting v2: idle, no meeting apps (scans={})",
                         idle_scan_count
@@ -2354,7 +2354,13 @@ pub async fn run_meeting_detection_loop(
         // 2b. Check output audio when in Ending state for browser meetings.
         // If the audio output device still has data, the meeting is likely
         // still going — the user just switched tabs/apps.
-        let has_output_audio = if matches!(state, MeetingState::Ending { is_browser: true, .. }) {
+        let has_output_audio = if matches!(
+            state,
+            MeetingState::Ending {
+                is_browser: true,
+                ..
+            }
+        ) {
             db.has_recent_output_audio(30).await.unwrap_or(false)
         } else {
             false
@@ -3109,7 +3115,14 @@ mod tests {
         let (new_state, action) = advance_state(state, &results, true);
 
         assert!(
-            matches!(new_state, MeetingState::Active { meeting_id: 42, is_browser: true, .. }),
+            matches!(
+                new_state,
+                MeetingState::Active {
+                    meeting_id: 42,
+                    is_browser: true,
+                    ..
+                }
+            ),
             "browser meeting should stay Active when output audio is flowing"
         );
         assert!(action.is_none());
@@ -3131,7 +3144,10 @@ mod tests {
         let (new_state, action) = advance_state(state, &results, true);
 
         assert!(matches!(new_state, MeetingState::Idle));
-        assert!(matches!(action, Some(StateAction::EndMeeting { meeting_id: 42 })));
+        assert!(matches!(
+            action,
+            Some(StateAction::EndMeeting { meeting_id: 42 })
+        ));
     }
 
     // ── Edge case tests ────────────────────────────────────────────────
@@ -3650,7 +3666,7 @@ mod tests {
         // Simulate Zoom idle: only "Meeting" menu bar item found (1 signal).
         // With min_signals_required=2, this should NOT trigger detection.
         let profiles = load_detection_profiles();
-        let zoom = profiles
+        let _zoom = profiles
             .iter()
             .find(|p| p.app_identifiers.macos_app_names.contains(&"zoom.us"))
             .expect("Zoom profile not found");
@@ -3738,8 +3754,7 @@ mod tests {
         let has_broad_pattern = meet
             .app_identifiers
             .browser_url_patterns
-            .iter()
-            .any(|p| *p == "google meet");
+            .contains(&"google meet");
         assert!(
             !has_broad_pattern,
             "Google Meet browser_url_patterns must NOT include bare 'google meet' — \
@@ -3846,7 +3861,7 @@ mod tests {
         // Cmd+D / Ctrl+D should NOT match any meeting signal for browser-based
         // profiles, because it's the universal bookmark shortcut.
         let signal_cmd_d = CallSignal::KeyboardShortcut("\u{2318}D");
-        let signal_ctrl_d = CallSignal::KeyboardShortcut("Ctrl+D");
+        let _signal_ctrl_d = CallSignal::KeyboardShortcut("Ctrl+D");
 
         // A random AXButton with ⌘D in its description (e.g. bookmark button)
         // should not be detected as a meeting signal
@@ -3894,7 +3909,7 @@ mod tests {
         // Patterns without dots should NOT match titles
         let non_domain_patterns = ["google meet", "zoom meeting", "slack huddle"];
         let title = "Join with Google Meet - Calendar";
-        let title_lower = title.to_lowercase();
+        let _title_lower = title.to_lowercase();
 
         for pattern in &non_domain_patterns {
             // Domain-only filter: patterns without dots are excluded from title matching
