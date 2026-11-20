@@ -62,7 +62,10 @@
     "release-scope": {"rect":{"x":288,"y":206,"width":432,"height":112}},
     "affected-case-history": {"rect":{"x":288,"y":390,"width":432,"height":136}},
     "release-owner": {"rect":{"x":288,"y":550,"width":196,"height":56}},
-    "cohort-evidence": {"rect":{"x":792,"y":436,"width":416,"height":48}}
+    "cohort-evidence": {"rect":{"x":792,"y":436,"width":416,"height":48}},
+    "version-row": {"rect":{"x":264,"y":160,"width":992,"height":178}},
+    "restore-previous": {"rect":{"x":1016,"y":480,"width":224,"height":48}},
+    "version-restore-hint": {"rect":{"x":904,"y":396,"width":336,"height":72}}
   },
   "events": [
     {"frame":0,"seq":10,"entry":"H-103","type":"action","action":{"type":"SELECT_ACTOR","personId":"daniel"}},
@@ -122,6 +125,9 @@
     {"frame":0,"seq":146,"entry":"H-103","type":"overlay","id":"anchor:affected-case-history","visible":false},
     {"frame":0,"seq":147,"entry":"H-103","type":"overlay","id":"anchor:release-owner","visible":false},
     {"frame":0,"seq":148,"entry":"H-103","type":"overlay","id":"anchor:cohort-evidence","visible":false},
+    {"frame":0,"seq":149,"entry":"H-103","type":"overlay","id":"anchor:version-row","visible":false},
+    {"frame":0,"seq":150,"entry":"H-103","type":"overlay","id":"anchor:restore-previous","visible":false},
+    {"frame":0,"seq":151,"entry":"H-103","type":"overlay","id":"anchor:version-restore-hint","visible":false},
     {"frame":1,"seq":0,"entry":"H-103","type":"cursor","from":[750,380],"c1":[819,423.3],"c2":[939.9,437.5],"to":[1000,466],"duration":15,"click":false,"target":"handling-fee"},
     {"frame":30,"seq":0,"entry":"H-104","type":"cursor","from":[640,360],"c1":[640,360],"c2":[640,360],"to":[640,360],"duration":0,"click":false},
     {"frame":30,"seq":10,"entry":"H-104","type":"action","action":{"type":"NEXT_CYCLE_INCIDENT"}},

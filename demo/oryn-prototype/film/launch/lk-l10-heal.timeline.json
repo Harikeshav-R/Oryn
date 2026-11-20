@@ -62,7 +62,10 @@
     "release-scope": {"rect":{"x":288,"y":206,"width":432,"height":112}},
     "affected-case-history": {"rect":{"x":288,"y":390,"width":432,"height":136}},
     "release-owner": {"rect":{"x":288,"y":550,"width":196,"height":56}},
-    "cohort-evidence": {"rect":{"x":792,"y":436,"width":416,"height":48}}
+    "cohort-evidence": {"rect":{"x":792,"y":436,"width":416,"height":48}},
+    "version-row": {"rect":{"x":264,"y":160,"width":992,"height":178}},
+    "restore-previous": {"rect":{"x":1016,"y":480,"width":224,"height":48}},
+    "version-restore-hint": {"rect":{"x":904,"y":396,"width":336,"height":72}}
   },
   "events": [
     {"frame":0,"seq":10,"entry":"L-126","type":"action","action":{"type":"SELECT_ACTOR","personId":"daniel"}},
@@ -116,6 +119,9 @@
     {"frame":0,"seq":142,"entry":"L-126","type":"overlay","id":"anchor:affected-case-history","visible":false},
     {"frame":0,"seq":143,"entry":"L-126","type":"overlay","id":"anchor:release-owner","visible":false},
     {"frame":0,"seq":144,"entry":"L-126","type":"overlay","id":"anchor:cohort-evidence","visible":false},
+    {"frame":0,"seq":145,"entry":"L-126","type":"overlay","id":"anchor:version-row","visible":false},
+    {"frame":0,"seq":146,"entry":"L-126","type":"overlay","id":"anchor:restore-previous","visible":false},
+    {"frame":0,"seq":147,"entry":"L-126","type":"overlay","id":"anchor:version-restore-hint","visible":false},
     {"frame":9,"seq":10,"entry":"L-126","type":"action","action":{"type":"CONTAIN_INCIDENT","caseIds":["INV-48231","INV-48233","INV-48236"]}},
     {"frame":9,"seq":100,"entry":"L-126","type":"overlay","id":"anchor:incident-contain","visible":false},
     {"frame":9,"seq":101,"entry":"L-126","type":"overlay","id":"anchor:incident-manual","visible":true},
@@ -244,8 +250,24 @@
     {"frame":540,"seq":100,"entry":"L-144","type":"overlay","id":"anchor:expand-release","visible":false},
     {"frame":540,"seq":101,"entry":"L-144","type":"overlay","id":"anchor:close-incident","visible":false},
     {"frame":540,"seq":102,"entry":"L-144","type":"overlay","id":"anchor:affected-case-history","visible":true},
-    {"frame":555,"seq":0,"entry":"L-145","type":"cursor","from":[640,360],"c1":[640,360],"c2":[640,360],"to":[640,360],"duration":0,"click":false},
-    {"frame":555,"seq":58,"entry":"L-145","type":"overlay","id":"cursor","visible":false},
-    {"frame":585,"seq":59,"entry":"L-146","type":"overlay","id":"cursor","visible":false}
+    {"frame":555,"seq":10,"entry":"L-145","type":"action","action":{"type":"OPEN_MONTAGE"}},
+    {"frame":555,"seq":11,"entry":"L-145","type":"action","action":{"type":"NEXT"}},
+    {"frame":555,"seq":12,"entry":"L-145","type":"action","action":{"type":"NEXT"}},
+    {"frame":555,"seq":13,"entry":"L-145","type":"action","action":{"type":"NEXT"}},
+    {"frame":555,"seq":14,"entry":"L-145","type":"action","action":{"type":"NEXT"}},
+    {"frame":555,"seq":100,"entry":"L-145","type":"overlay","id":"anchor:limited-release","visible":false},
+    {"frame":555,"seq":101,"entry":"L-145","type":"overlay","id":"anchor:verified-three","visible":false},
+    {"frame":555,"seq":102,"entry":"L-145","type":"overlay","id":"anchor:cohort-outcome-1","visible":false},
+    {"frame":555,"seq":103,"entry":"L-145","type":"overlay","id":"anchor:cohort-outcome-2","visible":false},
+    {"frame":555,"seq":104,"entry":"L-145","type":"overlay","id":"anchor:cohort-outcome-3","visible":false},
+    {"frame":555,"seq":105,"entry":"L-145","type":"overlay","id":"anchor:release-scope","visible":false},
+    {"frame":555,"seq":106,"entry":"L-145","type":"overlay","id":"anchor:affected-case-history","visible":false},
+    {"frame":555,"seq":107,"entry":"L-145","type":"overlay","id":"anchor:release-owner","visible":false},
+    {"frame":555,"seq":108,"entry":"L-145","type":"overlay","id":"anchor:version-row","visible":true},
+    {"frame":555,"seq":109,"entry":"L-145","type":"overlay","id":"anchor:restore-previous","visible":true},
+    {"frame":556,"seq":0,"entry":"L-145","type":"cursor","from":[1104,600],"c1":[1104.5,569.5],"c2":[1124.7,528.7],"to":[1128,504],"duration":15,"click":false,"target":"restore-previous"},
+    {"frame":556,"seq":58,"entry":"L-145","type":"overlay","id":"cursor","visible":true},
+    {"frame":585,"seq":10,"entry":"L-146","type":"action","action":{"type":"SET_VERSION_VIEW","hint":true}},
+    {"frame":585,"seq":100,"entry":"L-146","type":"overlay","id":"anchor:version-restore-hint","visible":true}
   ]
 }
