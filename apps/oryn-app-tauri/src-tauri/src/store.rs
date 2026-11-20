@@ -195,6 +195,9 @@ pub struct SettingsStore {
     /// When disabled, users must click "update now" in the tray menu.
     #[serde(rename = "autoUpdate", default = "default_true")]
     pub auto_update: bool,
+    /// Auto-update store-installed pipes that haven't been locally modified.
+    #[serde(rename = "autoUpdatePipes", default = "default_true")]
+    pub auto_update_pipes: bool,
     /// Timeline overlay mode: "fullscreen" (floating panel above everything) or
     /// "window" (normal resizable window with title bar).
     #[serde(rename = "overlayMode", default = "default_overlay_mode")]
@@ -517,6 +520,7 @@ Rules:
             show_shortcut_overlay: true,
             device_id: uuid::Uuid::new_v4().to_string(),
             auto_update: true,
+            auto_update_pipes: true,
             #[cfg(target_os = "macos")]
             overlay_mode: "fullscreen".to_string(),
             #[cfg(not(target_os = "macos"))]
@@ -625,12 +629,16 @@ impl SettingsStore {
     /// comes from the User auth object, user_name has a fallback chain).
     pub fn to_recording_settings(&self) -> oryn_config::RecordingSettings {
         let mut settings = self.recording.clone();
-        // Override user_id from auth user object (not the flat userId field)
+        // Override user_id with the Clerk JWT token from the auth user object.
+        // This token is used as the Bearer credential for oryn cloud
+        // (transcription proxy, Pi agent, etc.), not as a database ID.
+        // Fallback to user.id if token is unavailable.
         settings.user_id = self
             .user
-            .id
+            .token
             .as_ref()
-            .filter(|id| !id.is_empty())
+            .filter(|t| !t.is_empty())
+            .or(self.user.id.as_ref().filter(|id| !id.is_empty()))
             .cloned()
             .unwrap_or_default();
         // Fallback chain: userName setting → cloud name → cloud email
