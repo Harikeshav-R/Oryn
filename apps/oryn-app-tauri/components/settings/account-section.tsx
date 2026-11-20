@@ -127,10 +127,11 @@ export function AccountSection() {
                 if (isActive) {
                   updateSettings({
                     user: { ...settings.user!, cloud_subscribed: true },
+                    audioTranscriptionEngine: "oryn-cloud",
                   });
                   toast({
                     title: "subscription activated",
-                    description: "welcome to oryn pro!",
+                    description: "welcome to oryn pro! cloud transcription enabled.",
                   });
                   return; // stop polling
                 }
