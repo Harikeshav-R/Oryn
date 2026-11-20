@@ -5,9 +5,10 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Bell, ChevronRight, ChevronDown, MessageSquare } from "lucide-react";
+import { Bell, ChevronRight, ChevronDown, MessageSquare, X } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import posthog from "posthog-js";
 import {
   Popover,
   PopoverContent,
@@ -61,9 +62,23 @@ export function NotificationBell() {
   };
 
   const clearAll = async () => {
+    posthog.capture("notification_bell_clear_all", { count: history.length });
     setHistory([]);
     try {
       await fetch(`${API_BASE}/notifications`, { method: "DELETE" });
+    } catch {}
+  };
+
+  const dismissOne = async (id: string) => {
+    const entry = history.find((n) => n.id === id);
+    posthog.capture("notification_bell_dismiss", {
+      notification_type: entry?.type,
+      pipe_name: entry?.pipe_name,
+    });
+    setHistory((prev) => prev.filter((n) => n.id !== id));
+    if (expandedId === id) setExpandedId(null);
+    try {
+      await fetch(`${API_BASE}/notifications/${encodeURIComponent(id)}`, { method: "DELETE" });
     } catch {}
   };
 
@@ -82,7 +97,13 @@ export function NotificationBell() {
       open={open}
       onOpenChange={(o) => {
         setOpen(o);
-        if (o) markAllRead();
+        if (o) {
+          posthog.capture("notification_bell_opened", {
+            unread_count: unreadCount,
+            total_count: history.length,
+          });
+          markAllRead();
+        }
       }}
     >
       <PopoverTrigger asChild>
@@ -130,8 +151,18 @@ export function NotificationBell() {
                   className="border-b border-border/50 last:border-0"
                 >
                   <div
-                    className="px-3 py-2 hover:bg-muted/30 cursor-pointer"
-                    onClick={() => setExpandedId(isExpanded ? null : entry.id)}
+                    className="group/notif px-3 py-2 hover:bg-muted/30 cursor-pointer"
+                    onClick={() => {
+                      const willExpand = !isExpanded;
+                      setExpandedId(willExpand ? entry.id : null);
+                      if (willExpand) {
+                        posthog.capture("notification_bell_expand", {
+                          notification_type: entry.type,
+                          pipe_name: entry.pipe_name,
+                          title: entry.title,
+                        });
+                      }
+                    }}
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="flex-1 min-w-0">
@@ -154,9 +185,21 @@ export function NotificationBell() {
                           </div>
                         )}
                       </div>
-                      <span className="text-[9px] text-muted-foreground/50 shrink-0 mt-0.5">
-                        {formatTime(entry.timestamp)}
-                      </span>
+                      <div className="flex items-center gap-1 shrink-0 mt-0.5">
+                        <span className="text-[9px] text-muted-foreground/50">
+                          {formatTime(entry.timestamp)}
+                        </span>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            dismissOne(entry.id);
+                          }}
+                          className="p-0.5 rounded hover:bg-muted/60 opacity-0 group-hover/notif:opacity-100 transition-opacity"
+                          title="dismiss"
+                        >
+                          <X className="w-3 h-3 text-muted-foreground/50 hover:text-foreground" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                   {isExpanded && (
@@ -203,6 +246,11 @@ export function NotificationBell() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
+                          posthog.capture("notification_bell_ask_ai", {
+                            notification_type: entry.type,
+                            pipe_name: entry.pipe_name,
+                            title: entry.title,
+                          });
                           setOpen(false);
                           showChatWithPrefill({
                             context: `notification from ${entry.pipe_name || "oryn"}:\n\n**${entry.title}**\n${entry.body}`,
