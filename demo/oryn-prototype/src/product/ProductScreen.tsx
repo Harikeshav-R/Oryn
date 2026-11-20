@@ -12,7 +12,9 @@ import { FactoryScreen } from './FactoryScreen'
 import { MeetingReviewScreen } from './MeetingReviewScreen'
 import { PlaybookScreen } from './PlaybookScreen'
 import { PrivacyScreen } from './PrivacyScreen'
+import { ResultsScreen } from './ResultsScreen'
 import { ScopeScreen } from './ScopeScreen'
+import { SimulatorScreen } from './SimulatorScreen'
 import { Shell } from './Shell'
 
 /**
@@ -73,6 +75,16 @@ export function ProductScreen(props: ProductProps) {
       {scene === 'scope' && (
         <Shell {...props}>
           <ScopeScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'simulator' && (
+        <Shell {...props}>
+          <SimulatorScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'results' && (
+        <Shell {...props}>
+          <ResultsScreen {...props} />
         </Shell>
       )}
       {scene === 'pending' && (

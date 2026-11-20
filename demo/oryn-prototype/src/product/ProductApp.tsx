@@ -50,6 +50,26 @@ export function ProductApp({ search, mode }: { search: string; mode: Mode }) {
   const [start] = useState(() => startFrom(search))
   const [state, dispatch] = useReducer(reduce, start.state)
   const previousOverlay = useRef(state.ui.overlay)
+  const [clock, setClock] = useState({ run: '', frame: 0 })
+  const latestRun = state.evaluations.at(-1)
+  const runId = latestRun?.id ?? ''
+  const simulating = state.running.simulation && latestRun?.suiteId === 'SIM-AP-RECON'
+  const runFrames = state.ui.simulator.runFrames
+
+  // The clickable app's own clock for a running evaluation: 30 ticks a second from the run's start, then the run completes.
+  // It lives here, never in a screen or in a film: the film derives the same count from its frame. A cancelled run keeps its frozen frame.
+  useEffect(() => {
+    if (!simulating) return undefined
+    const started = performance.now()
+    const timer = window.setInterval(() => {
+      const frames = Math.floor(((performance.now() - started) / 1000) * 30)
+      if (frames >= runFrames) {
+        window.clearInterval(timer)
+        dispatch({ type: 'COMPLETE_SIMULATION' })
+      } else setClock({ run: runId, frame: frames })
+    }, 33)
+    return () => window.clearInterval(timer)
+  }, [simulating, runId, runFrames])
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent) {
@@ -85,7 +105,7 @@ export function ProductApp({ search, mode }: { search: string; mode: Mode }) {
         </p>
       )}
       <div style={{ width: 1280, height: 720 }}>
-        <ProductScreen state={state} dispatch={dispatch} />
+        <ProductScreen state={state} dispatch={dispatch} runFrame={clock.run === runId ? clock.frame : 0} />
       </div>
     </ProductRoot>
   )

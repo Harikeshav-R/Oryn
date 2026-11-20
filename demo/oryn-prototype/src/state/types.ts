@@ -323,8 +323,8 @@ export interface AppUiState {
 export const DISCOVERY_FILTERS = ['all', 'needs-review', 'published'] as const
 export type DiscoveryFilter = (typeof DISCOVERY_FILTERS)[number]
 
-/** The drawer: a demonstration's sanitized source, the detail of one governing rule, or the provenance of the release gate's verified examples. */
-export const DRAWER_KINDS = ['evidence', 'AP-RULE-009', 'AP-RULE-017', 'examples'] as const
+/** The drawer: a demonstration's sanitized source, the detail of one governing rule, the provenance of the release gate's verified examples, or the replay of the boundary scenario (SC20). */
+export const DRAWER_KINDS = ['evidence', 'AP-RULE-009', 'AP-RULE-017', 'examples', 'replay'] as const
 export type DrawerKind = (typeof DRAWER_KINDS)[number]
 
 export interface DiscoveryUiState {
@@ -340,6 +340,27 @@ export interface DiscoveryUiState {
 /** BOB-07 Agent Factory (SC17). The intent text is presentation until `CREATE_AGENT` turns it into a candidate; it grants no authority. */
 export interface FactoryUiState {
   readonly intent: string
+}
+
+/**
+ * BOB-08 Flight Simulator (SC19) and results (SC20). Presentation only: none of it carries authority or a verdict.
+ * `view` is the 4x7 tile grid or the film-only row stream of the same 28 scenarios; `runLabel` is the cut's
+ * wording of the one guarded run action; `runFrames` is the film frames a started run takes to execute the
+ * suite (the clickable app ticks the same count) and `runLead` the frames the run had already executed when its
+ * action landed (a film that continues a run begun in the clip before); `compare` shows the two versions side
+ * by side on SC20.
+ */
+export const SIMULATOR_VIEWS = ['grid', 'stream'] as const
+export type SimulatorView = (typeof SIMULATOR_VIEWS)[number]
+export const RUN_LABELS = ['Run scenarios', 'Run Evaluation'] as const
+export type RunLabel = (typeof RUN_LABELS)[number]
+export const RUN_FRAMES_MAX = 300
+export interface SimulatorUiState {
+  readonly view: SimulatorView
+  readonly runLabel: RunLabel
+  readonly runFrames: number
+  readonly runLead: number
+  readonly compare: boolean
 }
 
 export interface UiState {
@@ -363,6 +384,8 @@ export interface UiState {
   readonly discovery: DiscoveryUiState
   /** BOB-07 Agent Factory intent (SC17). Presentation only. */
   readonly factory: FactoryUiState
+  /** BOB-08 Flight Simulator and results (SC19, SC20). Presentation only. */
+  readonly simulator: SimulatorUiState
 }
 
 export interface State {
@@ -439,7 +462,7 @@ export type Action =
   | { readonly type: 'SELECT_ACTOR'; readonly personId: PersonId }
   | { readonly type: 'SET_THEME'; readonly theme: Theme }
   | { readonly type: 'SELECT_CASE'; readonly caseId: string }
-  | { readonly type: 'SELECT_SCENARIO'; readonly scenarioId: string }
+  | { readonly type: 'SELECT_SCENARIO'; readonly scenarioId: string | null }
   | { readonly type: 'DISMISS_NOTIFICATION'; readonly id: NotificationId }
   // Presentation: menus, the SC02 step, SC03 delete dialog, APP-11 tabs and APP-12 foreground.
   | { readonly type: 'WIZARD_NEXT' }
@@ -475,6 +498,8 @@ export type Action =
   | { readonly type: 'RUN_SIMULATION' }
   | { readonly type: 'CANCEL_SIMULATION' }
   | { readonly type: 'COMPLETE_SIMULATION' }
+  | { readonly type: 'SET_SIMULATOR'; readonly view?: SimulatorView; readonly runLabel?: RunLabel; readonly runFrames?: number; readonly runLead?: number }
+  | { readonly type: 'SET_COMPARE'; readonly open: boolean }
   | { readonly type: 'FIX_AND_RUN' }
   | { readonly type: 'APPROVE_RELEASE' }
   | { readonly type: 'CONFIRM_SCOPE' }

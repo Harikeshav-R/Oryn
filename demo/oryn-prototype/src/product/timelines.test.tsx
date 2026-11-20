@@ -78,14 +78,15 @@ describe('the sidecar hides exactly what the screen hides, on every frame', () =
       const timeline = load(spec)
       const sidecar = buildSidecar(timeline)
       for (let frame = 0; frame < timeline.durationFrames; frame += 1) {
-        const html = markup(at(timeline, frame))
+        const resolved = at(timeline, frame)
+        const html = markup(resolved)
         for (const name of Object.keys(timeline.anchors)) {
           const sample = sidecar.anchors[name]?.[frame]
           expect(sample?.visible).toBe(!anchorHidden(html, name))
           expect(sample?.rect === null).toBe(!sample?.visible)
         }
-        // Passive observation is never the execution cyan.
-        if (frame % 5 === 0) expect(html.toLowerCase()).not.toMatch(/2fd8ff|--arc/)
+        // Passive observation is never the execution cyan; only a running evaluation (BOB-08) draws it.
+        if (frame % 5 === 0 && !resolved.state.running.simulation) expect(html.toLowerCase()).not.toMatch(/2fd8ff|--arc/)
       }
     }, 120_000)
   }

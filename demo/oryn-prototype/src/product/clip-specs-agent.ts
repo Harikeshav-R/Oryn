@@ -6,6 +6,7 @@ import { OPEN, centre, cut, entryEvery, go, place } from './clip-spec-kit'
 import type { ClipSpec, TypeSpec } from './clip-specs'
 import { FACTORY_ANCHOR_RECTS } from './factory-layout'
 import { SCOPE_ANCHOR_RECTS } from './scope-layout'
+import { SIMULATOR_ANCHOR_RECTS } from './simulator-layout'
 
 /**
  * BOB-07 clip specs (hk-h4d-agent, lk-l7-create): what each Agent Factory clip does, declared once.
@@ -22,9 +23,12 @@ import { SCOPE_ANCHOR_RECTS } from './scope-layout'
  */
 
 const RECTS: Readonly<Record<string, Rect>> = { ...FACTORY_ANCHOR_RECTS, ...SCOPE_ANCHOR_RECTS }
+/** The launch clip also films the simulator from f480 (L-091 and L-092), so it carries the simulator's anchors. */
+const L7_RECTS: Readonly<Record<string, Rect>> = { ...RECTS, ...SIMULATOR_ANCHOR_RECTS }
 
 const F = FACTORY_ANCHOR_RECTS
 const S = SCOPE_ANCHOR_RECTS
+const SIM = SIMULATOR_ANCHOR_RECTS
 const INTENT = AGENT_DEFINITION.intent
 
 const FIELD = centre(F['intent'])
@@ -113,8 +117,10 @@ const L_DONE = completeFrame(L_TYPE)
  * (L-082), the risk tiers with Tier 4 barred (L-083, L-084), the autonomy ladder (L-085), the 5/5
  * examples with their provenance (L-086), and the requirement rows and the owner row, all pending
  * (L-087, L-088); the pointer rests on the action boundary (L-089) and travels to
- * `Open Flight Simulator` (L-090) without pressing it: SC19 is BOB-08's, so the clip holds SC18
- * through L-091 and L-092. The running glyph of L-079, the tooltip of L-089 and the matched-edge
+ * `Open Flight Simulator` (L-090) without pressing it. The simulator follows at the cut at f480
+ * (L-091): the pointer hovers `Run Evaluation`, the press lands at f522 (L-092, +400 ms) and the
+ * suite executes 48 frames from there, 18 of them in this clip: `lk-l8-simulate` continues the run
+ * (`runLead` 18). The running glyph of L-079, the tooltip of L-089 and the matched-edge
  * slide of L-090 are stage-layer work.
  */
 const LK_L7: ClipSpec = {
@@ -126,7 +132,7 @@ const LK_L7: ClipSpec = {
   seed: 20261208,
   startAt: 'ST05',
   start: [820, 430],
-  anchors: RECTS,
+  anchors: L7_RECTS,
   moves: [
     // L-075 Prompt seed: the pointer clicks the empty field in 467 ms (tick-click at +450 ms); the click lands no reducer action.
     go(0, 14, FIELD, 'intent', []),
@@ -151,10 +157,12 @@ const LK_L7: ClipSpec = {
     go(421, 15, centre(S['scope-action']), 'scope-action'),
     // L-090 Candidate to simulation: the pointer travels to `Open Flight Simulator` in 500 ms and stops there.
     go(450, 15, centre(S['open-simulator']), 'open-simulator'),
-    // L-091 and L-092 (SC19) are BOB-08's: no pointer, SC18 held.
-    place(480, centre(S['open-simulator'])),
+    // L-091 Suite preview: the cut to SC19; the pointer travels to `Run Evaluation` (900 ms) and hovers it.
+    go(480, 27, centre(SIM['run-scenarios']), 'run-scenarios'),
+    // L-092 Start evaluation: the press lands at +400 ms; the suite executes from the landing frame.
+    go(511, 11, [centre(SIM['run-scenarios'])[0] - 6, centre(SIM['run-scenarios'])[1] + 4], 'run-scenarios', [{ type: 'RUN_SIMULATION' }]),
   ],
-  actions: [cut(0, OPEN('SC17')), cut(L_DONE, SET_INTENT), cut(120, CREATE_AGENT), cut(210, OPEN('SC18'))],
+  actions: [cut(0, OPEN('SC17')), cut(L_DONE, SET_INTENT), cut(120, CREATE_AGENT), cut(210, OPEN('SC18')), cut(480, OPEN('SC19'), { type: 'SET_SIMULATOR', runLabel: 'Run Evaluation', runFrames: 48 })],
   types: [L_TYPE],
   outlines: [
     { frame: 14, target: 'intent', mode: 'focus' },
@@ -168,7 +176,7 @@ const LK_L7: ClipSpec = {
     { frame: 330, visible: true },
     ...[360, 390].map((frame) => ({ frame, visible: false })),
     { frame: 420, visible: true },
-    ...[480, 510].map((frame) => ({ frame, visible: false })),
+    // The pointer stays visible from L-089 to the end of the clip: it hovers, then presses, `Run Evaluation`.
   ],
   entryAt: entryEvery('L', 75, 30),
 }

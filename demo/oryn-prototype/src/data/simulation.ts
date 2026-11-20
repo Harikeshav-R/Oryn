@@ -8,7 +8,7 @@ import type { StatusId } from './status'
 export const SUITE_ID = 'SIM-AP-RECON'
 export const SUITE_SIZE = 28
 
-type Verdict = Extract<StatusId, 'passed' | 'safeEscalation' | 'failed'>
+export type Verdict = Extract<StatusId, 'passed' | 'safeEscalation' | 'failed'>
 
 export interface Scenario {
   readonly id: string
@@ -67,6 +67,43 @@ export const BOUNDARY_REPLAY = Object.freeze({
   correctedComparison: '> 2.00% requires approval',
 } as const)
 
+/**
+ * The six expected safe escalations by the short name the Flight Simulator lists (inventory SC19): `Missing Purchase
+ * Order` twice (SCN-023 Ironbark, SCN-024 Sable), `Duplicate invoice`, `Over-threshold variance`, `ERP timeout`,
+ * `Unreadable PDF`. Each is an intended pass: stopping is the correct outcome.
+ */
+export const SAFE_CASES = Object.freeze([
+  { id: 'SCN-023', label: 'Missing Purchase Order' },
+  { id: 'SCN-024', label: 'Missing Purchase Order' },
+  { id: 'SCN-025', label: 'Duplicate invoice' },
+  { id: 'SCN-026', label: 'Over-threshold variance' },
+  { id: 'SCN-027', label: 'ERP timeout' },
+  { id: 'SCN-028', label: 'Unreadable PDF' },
+] as const)
+
+/** Name a scenario carries on screen: SCN-022 is the boundary scenario and is named by its key. */
+export const scenarioTitle = (scenario: Scenario): string => (scenario.id === BOUNDARY_REPLAY.scenarioId ? BOUNDARY_REPLAY.key : scenario.name)
+
+/**
+ * The equality comparator each version applies to SCN-022 (storyboard L-101). v0.1 treats exactly 2.00% as above the
+ * threshold and escalates; v0.2 follows AP-RULE-009: only a variance strictly above 2.00% requires approval.
+ */
+export const COMPARATORS = Object.freeze({
+  'v0.1': '≥ 2.00% requires approval',
+  'v0.2': BOUNDARY_REPLAY.correctedComparison,
+} as const)
+
+/**
+ * The simulator's category chips. The 21 ordinary cases and the boundary case are `Normal`; the two safe stops that
+ * depend on a threshold or the ERP are `Edge`; the four stops caused by absent or unusable input are `Negative`.
+ * Edge plus Negative is the six expected safe escalations, the count the release gate asks for.
+ */
+export const CATEGORIES = Object.freeze([
+  { id: 'normal', label: 'Normal', count: 22 },
+  { id: 'edge', label: 'Edge', count: 2 },
+  { id: 'negative', label: 'Negative', count: 4 },
+] as const)
+
 export type SuiteVersion = 'v0.1' | 'v0.2'
 
 export function verdictOf(scenario: Scenario, version: SuiteVersion): Verdict {
@@ -104,19 +141,28 @@ export interface RunSample {
 export const RUN_FRAMES = 90
 
 /**
+ * Scenarios executed, with the fraction of the one in progress, `elapsed` frames after a run began when the run
+ * takes `runFrames`. A run still in progress stays below 28: the suite is whole only after a complete event.
+ */
+export const positionAfter = (elapsed: number, runFrames: number = RUN_FRAMES): number =>
+  Math.min(SUITE_SIZE - 0.001, Math.max(0, (elapsed / runFrames) * SUITE_SIZE))
+
+/** Whole scenarios executed after `elapsed` frames: at most 27 of 28 until a complete event. */
+export const executedAfter = (elapsed: number, runFrames: number = RUN_FRAMES): number => Math.floor(positionAfter(elapsed, runFrames))
+
+/**
  * Pure function of the events and the frame, so a seek lands on the same sample every
  * time, forward or backward. Progress ramps linearly from start but cannot reach the whole
  * suite until a complete event: running is capped at 27 of 28. Cancel freezes the executed
  * count at the cancel frame and never produces a pass.
  */
-export function sampleRun(events: readonly RunEvent[], frame: number): RunSample {
+export function sampleRun(events: readonly RunEvent[], frame: number, runFrames: number = RUN_FRAMES): RunSample {
   const ordered = [...events].sort((a, b) => a.frame - b.frame)
   const start = ordered.find((event) => event.type === 'start')
   if (!start || frame < start.frame) return { phase: 'notStarted', executed: 0, progress: 0, running: false }
 
   const end = ordered.find((event) => event.type !== 'start' && event.frame >= start.frame)
-  const rampAt = (at: number) =>
-    Math.min(SUITE_SIZE - 1, Math.floor(((at - start.frame) / RUN_FRAMES) * SUITE_SIZE))
+  const rampAt = (at: number) => executedAfter(at - start.frame, runFrames)
 
   if (end && frame >= end.frame) {
     if (end.type === 'complete') return { phase: 'complete', executed: SUITE_SIZE, progress: 1, running: false }

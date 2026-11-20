@@ -25,8 +25,8 @@ export const SCOPE_PARTS = Object.freeze({
   agent: { x: 264, y: 252, width: 480, height: 28 } satisfies Rect,
   action: { x: 264, y: 284, width: 480, height: 40 } satisfies Rect,
   authority: { x: 264, y: 328, width: 480, height: 40 } satisfies Rect,
-  confirm: { x: 264, y: 372, width: 128, height: 32 } satisfies Rect,
-  confirmNote: { x: 400, y: 372, width: 344, height: 32 } satisfies Rect,
+  confirm: { x: 264, y: 372, width: 160, height: 32 } satisfies Rect,
+  confirmNote: { x: 432, y: 372, width: 312, height: 32 } satisfies Rect,
 })
 
 export const LADDER_HEADING: Rect = { x: 264, y: 420, width: 480, height: 22 }

@@ -1,6 +1,7 @@
 import { CONSENT_INITIAL } from '@/data/consent'
 import { DEMONSTRATIONS } from '@/data/demonstrations'
 import { DEFAULT_GRANTS, VARIANCE_THRESHOLD } from './permissions'
+import { RUN_FRAMES } from '@/data/simulation'
 import type { DemonstrationId, EmployeeId, Grant, MeetingId, PersonConsent, State } from './types'
 
 const MEETING_NONE: Readonly<Record<MeetingId, 'absent'>> = { 'zoom-kestrel': 'absent' }
@@ -70,6 +71,7 @@ export function createInitialState(options: InitialOptions = {}): State {
       },
       discovery: { filter: 'all', candidateSelected: false, demonstration: null, drawer: null },
       factory: { intent: '' },
+      simulator: { view: 'grid', runLabel: 'Run scenarios', runFrames: RUN_FRAMES, runLead: 0, compare: false },
     },
   }
 }

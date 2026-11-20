@@ -8,7 +8,7 @@ import { INVOICE_CASES, JOB_ID } from '@/data/invoices'
 import { NOTIFICATIONS } from '@/data/notifications'
 import { PEOPLE, SUPPLIERS, TEAM } from '@/data/people'
 import { REGRESSION_CASES, REGRESSION_SUITE_ID } from '@/data/regression'
-import { SCENARIOS, SUITE_ID, SUITE_SIZE, verdictOf } from '@/data/simulation'
+import { BOUNDARY_REPLAY, SCENARIOS, SUITE_ID, SUITE_SIZE, verdictOf } from '@/data/simulation'
 import { AGENT_DEFINITION } from '@/data/versions'
 import { COMMITMENT_SUPPLIER } from '@/data/work-records'
 import { createInitialState } from './initial'
@@ -55,8 +55,9 @@ import type {
   Tier,
   HudKind,
   ScreenId,
+  SimulatorUiState,
 } from './types'
-import { APP_TAB_IDS, DISCOVERY_FILTERS, DRAWER_KINDS, RECORD_IDS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
+import { APP_TAB_IDS, DISCOVERY_FILTERS, DRAWER_KINDS, RECORD_IDS, RUN_FRAMES_MAX, RUN_LABELS, SIMULATOR_VIEWS, STATE_IDS, TRACKER_COLUMNS, TRACKER_INVOICES } from './types'
 
 /**
  * RT-01 rules: for each action, the phases it applies in, its guard, its effect and, for
@@ -117,19 +118,25 @@ function patchDiscovery(state: State, patch: Partial<DiscoveryUiState>): State {
   return patchUi(state, { discovery: { ...state.ui.discovery, ...patch } })
 }
 
+function patchSimulator(state: State, patch: Partial<SimulatorUiState>): State {
+  return patchUi(state, { simulator: { ...state.ui.simulator, ...patch } })
+}
+
 /** Screens each drawer opens from. The rule drawer also opens from the Agent Factory draft, the examples drawer only from the release gate. */
 const DRAWER_ROUTES: Readonly<Record<DrawerKind, readonly ScreenId[]>> = {
   evidence: ['SC14', 'SC15'],
-  'AP-RULE-009': ['SC14', 'SC15', 'SC17'],
+  'AP-RULE-009': ['SC14', 'SC15', 'SC17', 'SC20'],
   'AP-RULE-017': ['SC14', 'SC15'],
   examples: ['SC18'],
+  replay: ['SC20'],
 }
 
 const DRAWER_WHERE: Readonly<Record<DrawerKind, string>> = {
   evidence: 'The evidence drawer opens from the candidate review or the playbook.',
-  'AP-RULE-009': 'The rule drawer opens from the candidate review, the playbook or the agent draft.',
+  'AP-RULE-009': 'The rule drawer opens from the candidate review, the playbook, the agent draft or the evaluation results.',
   'AP-RULE-017': 'The rule drawer opens from the candidate review or the playbook.',
   examples: 'The examples drawer opens from the release gate.',
+  replay: 'The replay opens from the evaluation results.',
 }
 
 const INTENT_LIMIT = 280
@@ -271,8 +278,31 @@ export const RULES: RuleMap = {
   },
   SELECT_SCENARIO: {
     from: ANY,
-    guard: (_state, { scenarioId }) => (regressionIds.has(scenarioId) ? null : fail('target', `${scenarioId} is not a known scenario.`)),
+    guard: (_state, { scenarioId }) => (scenarioId === null || regressionIds.has(scenarioId) ? null : fail('target', `${scenarioId} is not a known scenario.`)),
     apply: (state, { scenarioId }) => ({ ...state, selectedScenario: scenarioId }),
+  },
+  SET_SIMULATOR: {
+    from: ANY,
+    guard: (_state, { view, runLabel, runFrames, runLead }) => {
+      if (view !== undefined && !(SIMULATOR_VIEWS as readonly string[]).includes(view)) return fail('target', `${String(view)} is not a simulator view.`)
+      if (runLabel !== undefined && !(RUN_LABELS as readonly string[]).includes(runLabel)) return fail('target', `${String(runLabel)} is not a run action label.`)
+      if (runFrames !== undefined && !(Number.isInteger(runFrames) && runFrames >= 1 && runFrames <= RUN_FRAMES_MAX)) return fail('target', `A run takes 1 to ${RUN_FRAMES_MAX} frames.`)
+      if (runLead !== undefined && !(Number.isInteger(runLead) && runLead >= 0 && runLead <= RUN_FRAMES_MAX)) return fail('target', `A run lead is 0 to ${RUN_FRAMES_MAX} frames.`)
+      return null
+    },
+    apply: (state, { view, runLabel, runFrames, runLead }) =>
+      patchSimulator(state, {
+        ...(view === undefined ? {} : { view }),
+        ...(runLabel === undefined ? {} : { runLabel }),
+        ...(runFrames === undefined ? {} : { runFrames }),
+        ...(runLead === undefined ? {} : { runLead }),
+      }),
+  },
+  SET_COMPARE: {
+    from: ANY,
+    guard: (state, { open }) =>
+      !open || state.evaluations.some((run) => run.suiteId === SUITE_ID && run.status === 'complete') ? null : fail('run', 'There is no completed evaluation to compare.'),
+    apply: (state, { open }) => patchSimulator(state, { compare: open }),
   },
   DISMISS_NOTIFICATION: {
     from: ANY,
@@ -514,6 +544,10 @@ export const RULES: RuleMap = {
       if (missing) return missing
       if (!(DRAWER_KINDS as readonly string[]).includes(drawer)) return fail('target', `${String(drawer)} is not a drawer.`)
       if (!DRAWER_ROUTES[drawer].includes(state.route)) return fail('target', DRAWER_WHERE[drawer])
+      if (drawer === 'replay') {
+        if (state.selectedScenario !== BOUNDARY_REPLAY.scenarioId) return fail('target', `Select ${BOUNDARY_REPLAY.scenarioId} (${BOUNDARY_REPLAY.key}) to open its replay; no other scenario has a replay.`)
+        return state.evaluations.some((run) => run.suiteId === SUITE_ID && run.status === 'complete') ? null : fail('run', 'A replay needs a completed evaluation.')
+      }
       return drawer === 'evidence' && state.ui.discovery.demonstration === null ? fail('target', 'Select a Demonstration to open its evidence.') : null
     },
     apply: (state, { drawer }) => patchDiscovery(state, { drawer }),
@@ -698,7 +732,8 @@ export const RULES: RuleMap = {
     },
     apply: (state) => {
       const candidate: EvaluationVersionId = state.agent.versions.includes('agent-v0.2') ? 'agent-v0.2' : 'agent-v0.1'
-      return { ...startRun(state, candidate, SUITE_ID), running: { ...state.running, simulation: true } }
+      // A run lead belongs to the run that was in progress when it was set: a new run starts from nothing.
+      return { ...startRun(patchSimulator(state, { runLead: 0 }), candidate, SUITE_ID), running: { ...state.running, simulation: true } }
     },
     to: () => 'ST07',
   },
@@ -726,7 +761,9 @@ export const RULES: RuleMap = {
     guard: (state) => requireAuth(state, 'run-simulation', 0, SUITE_ID),
     apply: (state) => {
       const fixed = { ...state, agent: { ...state.agent, versions: [...state.agent.versions, 'agent-v0.2' as const] } }
-      return { ...startRun(fixed, 'agent-v0.2', SUITE_ID), running: { ...state.running, simulation: true } }
+      // A new evaluation starts with no scenario selected and the versions no longer side by side; v0.1's run stays as it was.
+      const fresh = patchSimulator({ ...fixed, selectedScenario: null }, { compare: false, runLead: 0 })
+      return { ...startRun(fresh, 'agent-v0.2', SUITE_ID), running: { ...state.running, simulation: true } }
     },
     to: () => 'ST07',
   },

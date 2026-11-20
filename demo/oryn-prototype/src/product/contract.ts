@@ -25,6 +25,11 @@ export interface ProductProps {
   readonly state: State
   readonly dispatch?: (action: Action) => void
   readonly film?: FilmContext
+  /**
+   * The clickable app's own run clock: frames since the running (or cancelled) evaluation began. A film has none
+   * (it derives the same count from its frame and the landing frame of the run action); absent means 0.
+   */
+  readonly runFrame?: number
 }
 
 

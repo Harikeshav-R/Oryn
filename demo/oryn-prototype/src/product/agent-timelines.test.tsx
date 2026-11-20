@@ -42,6 +42,8 @@ const entryRange = (prefix: 'H' | 'L', first: number, last: number): Set<string>
 const typeEvent = (timeline: Timeline): TypeEvent => timeline.events.find((event): event is TypeEvent => event.type === 'type') as TypeEvent
 const frameOf = (timeline: Timeline, type: string): number => (timeline.events.find((event) => event.type === 'action' && event.action.type === type) as { frame: number }).frame
 const sampled = (timeline: Timeline): number[] => [...new Set([...range(0, Math.floor((timeline.durationFrames - 1) / 3)).map((i) => i * 3), ...range(0, Math.floor(timeline.durationFrames / 30)).map((i) => i * 30), timeline.durationFrames - 1])].filter((frame) => frame < timeline.durationFrames)
+/** Frames of the Agent Factory and the scope: `lk-l7-create` hands over to the simulator at f480 (BOB-08), where an evaluation runs. */
+const ownFrames = (timeline: Timeline): number[] => sampled(timeline).filter((frame) => timeline === hk || frame < 480)
 
 describe('BOB-07 timelines match the roadmap table and the storyboard entries', () => {
   for (const spec of [HK, LK]) {
@@ -187,7 +189,7 @@ describe('SC18 in the clips: the gate is pending until its own events', () => {
   for (const [label, timeline] of CLIP_LIST) {
     test(`${label}: on every sampled frame only the verified-examples row is checked; the evaluation and the owner are pending and nothing is released`, () => {
       let onScope = 0
-      for (const frame of sampled(timeline)) {
+      for (const frame of ownFrames(timeline)) {
         const resolved = at(timeline, frame)
         expect(resolved.state.evaluations).toEqual([])
         expect(resolved.state.agent.releaseApproved).toBe(false)
@@ -218,7 +220,7 @@ describe('SC18 in the clips: the gate is pending until its own events', () => {
     })
 
     test(`${label}: Stage 3 is selected in neutral ink and nothing runs, so no frame can show execution cyan`, () => {
-      for (const frame of sampled(timeline)) {
+      for (const frame of ownFrames(timeline)) {
         const resolved = at(timeline, frame)
         expect(resolved.view.orbit.running).toBe(false)
         expect(html(timeline, frame)).not.toMatch(/(?:text|bg|border|ring|stroke|fill)-arc\b/)
@@ -244,11 +246,14 @@ describe('SC18 in the clips: the gate is pending until its own events', () => {
     expect(html(hk, 209)).toContain('data-view="pending"')
   })
 
-  test('lk-l7-create: the pointer reaches Open Flight Simulator and never presses it: SC19 is BOB-08', () => {
+  test('lk-l7-create: the pointer reaches Open Flight Simulator and never presses it; the simulator follows at the cut and the run starts at the press on Run Evaluation', () => {
     expect(at(lk, 470).view.cursor.target).toBe('open-simulator')
-    expect(lk.events.some((event) => event.type === 'action' && event.action.type === 'OPEN_SCREEN' && event.action.screen === 'SC19')).toBe(false)
-    for (const frame of sampled(lk)) expect(at(lk, frame).state.route).not.toBe('SC19')
-    expect(at(lk, 539).state.route).toBe('SC18')
+    expect(lk.events.some((event) => event.type === 'action' && event.action.type === 'OPEN_SCREEN' && event.action.screen === 'SC19')).toBe(true)
+    expect(at(lk, 479).state.route).toBe('SC18')
+    expect(at(lk, 480).state.route).toBe('SC19')
+    expect(at(lk, 521).state.evaluations).toEqual([])
+    expect(at(lk, 522).state.evaluations.map((run) => [run.versionId, run.status])).toEqual([['agent-v0.1', 'running']])
+    expect(at(lk, 539).state.route).toBe('SC19')
   })
 })
 
