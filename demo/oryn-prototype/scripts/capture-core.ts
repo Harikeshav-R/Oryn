@@ -245,7 +245,7 @@ async function openPage(chrome: string, origin: string): Promise<Session> {
       executablePath: chrome,
       headless: true,
       defaultViewport: null,
-      args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--disable-lcd-text', '--hide-scrollbars', `--lang=${FILM_LOCALE}`, '--no-first-run', '--no-default-browser-check', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'],
+      args: ['--force-color-profile=srgb', '--font-render-hinting=none', '--disable-lcd-text', '--hide-scrollbars', '--disable-gpu', '--disable-gpu-rasterization', `--lang=${FILM_LOCALE}`, '--no-first-run', '--no-default-browser-check', '--disable-renderer-backgrounding', '--disable-background-timer-throttling'],
     })
     .catch((error: unknown) => {
       throw new CaptureError('browser', `Chrome did not start (${chrome}): ${error instanceof Error ? error.message : String(error)}. Set ORYN_CHROME to a Chrome or Chromium binary.`, { cause: error })
@@ -521,7 +521,7 @@ export async function capture(options: CaptureOptions): Promise<CaptureResult> {
   let encoder: Encoder | null = null
   try {
     session = await openPage(chrome, `http://127.0.0.1:${server.port}`)
-    await session.page.goto(`http://127.0.0.1:${server.port}/index.html?view=film-capture&mode=film&theme=light`, { waitUntil: 'load' })
+    await session.page.goto(`http://127.0.0.1:${server.port}/index.html?view=film-capture&mode=film&theme=${timeline.theme ?? 'light'}`, { waitUntil: 'load' })
     guard(session)
     await waitForFontsAndApi(session)
     await loadInPage(session, loaded)

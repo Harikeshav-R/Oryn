@@ -398,6 +398,7 @@ export function parseTimeline(value: unknown): Timeline {
     clipId: str(value.clipId, 'clipId'),
     ...(startAt === undefined ? {} : { startAt }),
     ...(value.scene === undefined ? {} : { scene: str(value.scene, 'scene') }),
+    ...(value.theme === undefined ? {} : value.theme === 'light' || value.theme === 'dark' ? { theme: value.theme } : fail('theme', "'light' or 'dark'")),
     ...(value.filmStartFrame === undefined ? {} : { filmStartFrame: num(value.filmStartFrame, 'filmStartFrame') }),
     ...(assets === undefined ? {} : { assets }),
     ...(value.liveFootage === undefined ? {} : value.liveFootage === true ? { liveFootage: true as const } : fail('liveFootage', 'true')),

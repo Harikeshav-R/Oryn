@@ -272,6 +272,37 @@ describe('browser capture of the fixture-backed sample (needs Chrome, ffmpeg)', 
   )
 
   test(
+    'theme "dark" reaches the page: the encoded frame is dark, and the default is light',
+    async () => {
+      const luma = async (file: string): Promise<number> => {
+        const proc = Bun.spawn(['ffmpeg', '-v', 'error', '-i', file, '-vf', 'select=eq(n\\,0),signalstats,metadata=print:file=-', '-an', '-f', 'null', '-'], { stdout: 'pipe', stderr: 'pipe' })
+        const out = await new Response(proc.stdout).text()
+        await proc.exited
+        return Number(/lavfi\.signalstats\.YAVG=([\d.]+)/.exec(out)?.[1])
+      }
+      const dark = await sandbox('dark', (timeline) => {
+        shorten(timeline)
+        timeline.theme = 'dark'
+      })
+      const light = await sandbox('light', shorten)
+      const darkResult = await capture({ cut: 'sample', clip: 'runtime-check', ...dark, log: () => undefined })
+      const lightResult = await capture({ cut: 'sample', clip: 'runtime-check', ...light, log: () => undefined })
+      expect(await luma(darkResult.mp4)).toBeLessThan(80)
+      expect(await luma(lightResult.mp4)).toBeGreaterThan(180)
+    },
+    240_000,
+  )
+
+  test('an unknown theme is a malformed timeline', async () => {
+    const bad = await sandbox('bad-theme', (timeline) => {
+      timeline.theme = 'sepia'
+    })
+    const error = await rejection(() => loadTimeline({ cut: 'sample', clip: 'runtime-check', filmDir: bad.filmDir }))
+    expect(error.code).toBe('timeline-malformed')
+    expect(error.message).toContain('theme')
+  })
+
+  test(
     'an undecodable font is reported by name and blocks the capture',
     async () => {
       const box = await sandbox('corrupt-font', shorten)

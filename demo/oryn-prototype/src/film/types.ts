@@ -106,6 +106,8 @@ export interface Timeline {
   readonly clipId: string
   /** Storyboard scene the clip realises (for example `H4a`). Required for capture. */
   readonly scene?: string
+  /** Product theme for the whole clip. Default `light`. A heal clip's in-clip light-to-dark wipe is not captured here. */
+  readonly theme?: 'light' | 'dark'
   /** Absolute film frame of clip-local frame 0 at 30 fps. Required for capture; the clip itself always starts at local frame 0. */
   readonly filmStartFrame?: number
   /** Image files under `public/` (relative paths) that must exist and decode before frame 0. */
