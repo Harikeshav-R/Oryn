@@ -127,6 +127,38 @@ ask Claude Code to use oryn naturally:
 
 ## troubleshooting
 
+**AI agent crashed with "Error: AI agent crashed — restarting automatically..."?**
+
+this happens when Claude Code can't communicate with oryn or oryn encounters an error. try these steps in order:
+
+1. **check oryn is running:**
+   ```bash
+   curl http://localhost:3030/health
+   ```
+   you should see `{"status":"healthy"}`. if this fails, start oryn first.
+
+2. **verify MCP is connected:**
+   ```bash
+   claude mcp list
+   ```
+   you should see `oryn` in the list with status "ready".
+
+3. **check oryn has recorded data:**
+   ```bash
+   curl "http://localhost:3030/search?limit=1"
+   ```
+   if empty, oryn hasn't recorded anything yet—let it run for a minute and try again.
+
+4. **restart the MCP connection:**
+   ```bash
+   claude mcp remove oryn
+   claude mcp add oryn --transport stdio -- npx -y oryn-mcp
+   ```
+
+5. **check oryn logs:**
+   - macOS/Linux: `~/.oryn/oryn.log`
+   - Windows: check event viewer or `%APPDATA%\oryn\logs`
+
 **MCP not connecting?**
 - verify oryn is running: `curl http://localhost:3030/health`
 - check MCP status in Claude Code: `/mcp`
