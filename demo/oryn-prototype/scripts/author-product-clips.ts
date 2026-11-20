@@ -44,18 +44,22 @@ export function buildEvents(spec: ClipSpec): FilmEvent[] {
   const events: FilmEvent[] = []
   let from: Vec2 = spec.start
   spec.moves.forEach((move, index) => {
-    const { c1, c2 } = curve(from, move.to, index)
+    // A placed pointer (duration 0) appears at `to`: it did not travel from the previous spot.
+    const origin: Vec2 = move.duration === 0 ? move.to : from
+    const { c1, c2 } = curve(origin, move.to, index)
+    const click = move.click !== undefined
     const cursor: CursorEvent = {
       frame: move.frame,
       seq: 0,
       entry: entryOf(spec, move.frame),
       type: 'cursor',
-      from,
+      from: origin,
       c1,
       c2,
       to: move.to,
       duration: move.duration,
-      click: move.click !== undefined,
+      click,
+      ...(click && move.click?.length === 0 ? { inert: true as const } : {}),
       ...(move.target ? { target: move.target } : {}),
     }
     events.push(cursor)
@@ -69,6 +73,23 @@ export function buildEvents(spec: ClipSpec): FilmEvent[] {
     cut.actions.forEach((action, i) => events.push({ frame: cut.frame, seq: 10 + i, entry: entryOf(spec, cut.frame), type: 'action', action }))
   }
   spec.pointer.forEach((change, i) => events.push({ frame: change.frame, seq: 50 + i, entry: entryOf(spec, change.frame), type: 'overlay', id: 'cursor', visible: change.visible }))
+  ;(spec.outlines ?? []).forEach((outline, i) =>
+    events.push({ frame: outline.frame, seq: 60 + i, entry: entryOf(spec, outline.frame), type: 'outline', target: outline.target, mode: outline.mode }),
+  )
+  ;(spec.types ?? []).forEach((typed, i) =>
+    events.push({
+      frame: typed.frame,
+      seq: 70 + i,
+      entry: entryOf(spec, typed.frame),
+      type: 'type',
+      target: typed.target,
+      text: typed.text,
+      charsPerSecond: typed.charsPerSecond,
+      seed: typed.seed,
+      ...(typed.before !== undefined ? { before: typed.before } : {}),
+      ...(typed.selectHoldFrames !== undefined ? { selectHoldFrames: typed.selectHoldFrames } : {}),
+    }),
+  )
   return events
 }
 

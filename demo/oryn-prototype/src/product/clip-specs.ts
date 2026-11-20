@@ -1,6 +1,7 @@
 import type { Rect, Vec2 } from '@/film'
 import type { Action } from '@/state'
 import { ENROLLMENT_ANCHOR_RECTS } from './enrollment-layout'
+import { WORK_CLIP_SPECS } from './clip-specs-work'
 import { PRIVACY_ANCHOR_RECTS } from './privacy-layout'
 
 /**
@@ -12,11 +13,12 @@ import { PRIVACY_ANCHOR_RECTS } from './privacy-layout'
  */
 export interface Move {
   readonly frame: number
+  /** 11-27 frames of travel, or 0 to place the pointer at `to` (a hard cut: the pointer is at a new spot with no travel). */
   readonly duration: number
   readonly to: Vec2
   /** Anchor the tip must land inside. */
   readonly target?: string
-  /** Present for a click: the reducer actions it lands. */
+  /** Present for a click: the reducer actions it lands. An empty list is an `inert` click on a third-party mock app. */
   readonly click?: readonly Action[]
   /** The click is a blocked action: the reducer must reject it (an unreachable screen, a missing grant). */
   readonly rejected?: true
@@ -25,6 +27,24 @@ export interface Move {
 export interface Cut {
   readonly frame: number
   readonly actions: readonly Action[]
+}
+
+/** FRT-03 synthetic typing: the field text replaces `before` (shown selected first) at 28-34 characters a second. */
+export interface TypeSpec {
+  readonly frame: number
+  readonly target: string
+  readonly text: string
+  readonly charsPerSecond: number
+  readonly seed: number
+  readonly before?: string
+  readonly selectHoldFrames?: number
+}
+
+/** FRT-02 film outline on an anchor; `target: null` clears it. */
+export interface OutlineSpec {
+  readonly frame: number
+  readonly target: string | null
+  readonly mode: 'focus' | 'selected'
 }
 
 export interface ClipSpec {
@@ -40,6 +60,8 @@ export interface ClipSpec {
   readonly anchors: Readonly<Record<string, Rect>>
   readonly moves: readonly Move[]
   readonly actions: readonly Cut[]
+  readonly types?: readonly TypeSpec[]
+  readonly outlines?: readonly OutlineSpec[]
   /** Overlay-pointer visibility: the pointer is shown from its first move until it is hidden. */
   readonly pointer: readonly { readonly frame: number; readonly visible: boolean }[]
   /** Storyboard entry covering a clip-local frame. */
@@ -241,4 +263,4 @@ const SHELL_TOUR: ClipSpec = {
   entryAt: () => 'RT-03',
 }
 
-export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR]
+export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR, ...WORK_CLIP_SPECS]

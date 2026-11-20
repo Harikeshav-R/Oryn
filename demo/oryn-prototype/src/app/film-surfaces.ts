@@ -8,7 +8,11 @@ import { RuntimeCheckSurface, type FilmSurface } from './FilmSurfaces'
  */
 export const FILM_SURFACES: Readonly<Record<string, FilmSurface>> = {
   'sample/runtime-check': RuntimeCheckSurface,
+  'hackathon/hk-h2-problem': ProductFilmSurface,
   'hackathon/hk-h4a-enroll': ProductFilmSurface,
+  'hackathon/hk-h4b-observe': ProductFilmSurface,
+  'launch/lk-l2-chaos': ProductFilmSurface,
   'launch/lk-l4-privacy': ProductFilmSurface,
+  'launch/lk-l5-observe': ProductFilmSurface,
   'sample/shell-tour': ProductFilmSurface,
 }

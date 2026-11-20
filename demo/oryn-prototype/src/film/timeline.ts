@@ -249,7 +249,8 @@ export function validateTimeline(timeline: Timeline): readonly string[] {
     if (landing > timeline.durationFrames - 1) add(`${label}: lands after the last frame.`)
     const next = cursorEvents[i + 1]
     if (next && next.frame < landing) add(`${label}: the next pointer move starts before this one lands.`)
-    if (next && (next.from[0] !== event.to[0] || next.from[1] !== event.to[1])) add(`${label}: the next pointer move must start where this one ended, at ${event.to[0]},${event.to[1]}.`)
+    // A placed pointer (duration 0) is a hard-cut jump to a new spot, so only travelling moves must continue from where the last one ended.
+    if (next && next.duration !== 0 && (next.from[0] !== event.to[0] || next.from[1] !== event.to[1])) add(`${label}: the next pointer move must start where this one ended, at ${event.to[0]},${event.to[1]}.`)
     if (event.click && event.inert !== true && !actionFrames.has(landing)) add(`${label}: a click needs a reducer action at its landing frame ${landing}, or inert: true.`)
     if (event.target !== undefined) {
       if (!(event.target in timeline.anchors)) {
