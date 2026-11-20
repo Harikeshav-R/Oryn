@@ -6,8 +6,8 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { Bell, ChevronRight, ChevronDown, MessageSquare } from "lucide-react";
-import localforage from "localforage";
 import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import {
   Popover,
   PopoverContent,
@@ -26,17 +26,23 @@ interface NotificationEntry {
   read: boolean;
 }
 
+const API_BASE = "http://localhost:11435";
+
 export function NotificationBell() {
   const [history, setHistory] = useState<NotificationEntry[]>([]);
   const [open, setOpen] = useState(false);
   const [expandedId, setExpandedId] = useState<string | null>(null);
 
   const loadHistory = useCallback(async () => {
-    const entries =
-      (await localforage.getItem<NotificationEntry[]>(
-        "notification-history"
-      )) || [];
-    setHistory(entries);
+    try {
+      const res = await fetch(`${API_BASE}/notifications`);
+      if (res.ok) {
+        const entries: NotificationEntry[] = await res.json();
+        setHistory(entries);
+      }
+    } catch {
+      // server not ready yet
+    }
   }, []);
 
   useEffect(() => {
@@ -48,14 +54,17 @@ export function NotificationBell() {
   const unreadCount = history.filter((n) => !n.read).length;
 
   const markAllRead = async () => {
-    const updated = history.map((n) => ({ ...n, read: true }));
-    setHistory(updated);
-    await localforage.setItem("notification-history", updated);
+    setHistory((prev) => prev.map((n) => ({ ...n, read: true })));
+    try {
+      await fetch(`${API_BASE}/notifications`, { method: "POST" });
+    } catch {}
   };
 
   const clearAll = async () => {
     setHistory([]);
-    await localforage.setItem("notification-history", []);
+    try {
+      await fetch(`${API_BASE}/notifications`, { method: "DELETE" });
+    } catch {}
   };
 
   const formatTime = (ts: string) => {
@@ -140,9 +149,9 @@ export function NotificationBell() {
                           </span>
                         </div>
                         {!isExpanded && entry.body && (
-                          <p className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2 pl-4">
-                            {entry.body}
-                          </p>
+                          <div className="text-[10px] text-muted-foreground mt-0.5 line-clamp-2 pl-4 [&_p]:inline [&_strong]:text-foreground [&_a]:underline">
+                            <ReactMarkdown remarkPlugins={[remarkGfm]}>{entry.body}</ReactMarkdown>
+                          </div>
                         )}
                       </div>
                       <span className="text-[9px] text-muted-foreground/50 shrink-0 mt-0.5">
@@ -154,7 +163,36 @@ export function NotificationBell() {
                     <div className="px-3 pb-2 pl-7">
                       {entry.body && (
                         <div className="text-[10px] text-muted-foreground leading-relaxed mb-2 [&_p]:mb-1 [&_p:last-child]:mb-0 [&_strong]:text-foreground [&_code]:bg-muted [&_code]:px-1 [&_code]:text-[9px] [&_ul]:pl-4 [&_ul]:my-0.5 [&_li]:my-0">
-                          <ReactMarkdown>{entry.body}</ReactMarkdown>
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              a: ({ href, children }) => (
+                                <a
+                                  onClick={async (e) => {
+                                    e.preventDefault();
+                                    if (!href) return;
+                                    try {
+                                      let url = href;
+                                      if (url.startsWith("~/")) {
+                                        const home = await import("@tauri-apps/api/path").then(m => m.homeDir());
+                                        url = "file://" + home + url.slice(2);
+                                      } else if (url.startsWith("/") && !url.startsWith("//")) {
+                                        url = "file://" + url;
+                                      }
+                                      const { open } = await import("@tauri-apps/plugin-shell");
+                                      await open(url);
+                                    } catch {
+                                      console.error("failed to open url:", href);
+                                    }
+                                  }}
+                                  style={{ cursor: "pointer", textDecoration: "underline" }}
+                                  className="text-foreground"
+                                >
+                                  {children}
+                                </a>
+                              ),
+                            }}
+                          >{entry.body}</ReactMarkdown>
                         </div>
                       )}
                       {entry.pipe_name && (
