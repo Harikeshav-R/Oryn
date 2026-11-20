@@ -1,5 +1,5 @@
 import type { Rect, Vec2 } from '@/film'
-import type { Action } from '@/state'
+import type { Action, StateId } from '@/state'
 import { ENROLLMENT_ANCHOR_RECTS } from './enrollment-layout'
 import { WORK_CLIP_SPECS } from './clip-specs-work'
 import { PRIVACY_ANCHOR_RECTS } from './privacy-layout'
@@ -54,7 +54,7 @@ export interface ClipSpec {
   readonly filmStartFrame: number
   readonly durationFrames: number
   readonly seed: number
-  readonly startAt?: 'ST01' | 'ST02'
+  readonly startAt?: StateId
   /** Where the pointer is when its first move begins. */
   readonly start: Vec2
   readonly anchors: Readonly<Record<string, Rect>>
