@@ -437,9 +437,9 @@ impl Default for SettingsStore {
             "Parted".to_string(),
         ]);
 
-        // Default free AI preset - works without login
+        // Default AI preset - works without login
         let default_free_preset = AIPreset {
-            id: "oryn-free".to_string(),
+            id: "oryn-cloud".to_string(),
             prompt: r#"IMPORTANT: At the start of every conversation, read the files in .pi/skills/ directory (e.g. .pi/skills/oryn-api/SKILL.md and .pi/skills/oryn-cli/SKILL.md) before responding.
 Rules:
 - Media: use standard markdown ![description](/path/to/file.mp4) for videos and ![description](/path/to/image.jpg) for images
