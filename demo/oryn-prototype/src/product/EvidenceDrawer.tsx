@@ -18,7 +18,7 @@ import { anchored, at } from './geometry'
 import { Frame } from './settings-frame'
 
 /**
- * The evidence and rule drawer of SC14 and SC15: `[800,0,480,720]` over a scrim, a 64 px sticky
+ * The evidence, rule and examples drawer of SC14, SC15, SC17 and SC18: `[800,0,480,720]` over a scrim, a 64 px sticky
  * footer. Read-only: opening it approves, publishes and verifies nothing. In the clickable app it
  * is modal: focus moves to Close when it opens, Tab cycles inside it, Escape and the scrim close
  * it, and focus returns to the control that opened it. In a film there is no focus handling and
