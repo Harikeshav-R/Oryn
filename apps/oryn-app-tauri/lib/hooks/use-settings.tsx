@@ -251,7 +251,7 @@ let DEFAULT_SETTINGS: Settings = {
 			userId: "",
 			analyticsId: "",
 			devMode: false,
-			audioTranscriptionEngine: "parakeet",
+			audioTranscriptionEngine: "whisper-large-v3-turbo-quantized",
 			ocrEngine: "default",
 			monitorIds: ["default"],
 			audioDevices: ["default"],
@@ -484,15 +484,20 @@ function createSettingsStore() {
 		// Migration: Auto-detect hardware and adjust engine for weak machines (one-time only)
 		// Migration: Switch to Parakeet as default engine (one-time)
 		// - Paid cloud subscribers → oryn-cloud (better accuracy)
-		// - Everyone else → parakeet (lightweight, multilingual, works on all hardware)
+		// - macOS users → whisper-large-v3-turbo-quantized (parakeet/MLX is experimental on macOS)
+		// - Windows/Linux users → parakeet (stable on these platforms)
 		if (!(settings as any)._parakeetDefaultMigrationDone) {
 			const engine = settings.audioTranscriptionEngine;
 			const isWhisperVariant = engine?.includes("whisper");
-			if (isWhisperVariant || engine === "oryn-cloud") {
+			if (isWhisperVariant || engine === "oryn-cloud" || engine === "parakeet") {
 				if (settings.user?.cloud_subscribed) {
 					settings.audioTranscriptionEngine = "oryn-cloud";
 				} else {
-					settings.audioTranscriptionEngine = "parakeet";
+					const { platform: getPlatform } = await import("@tauri-apps/plugin-os");
+					const os = getPlatform();
+					settings.audioTranscriptionEngine = os === "macos"
+						? "whisper-large-v3-turbo-quantized"
+						: "parakeet";
 				}
 				needsUpdate = true;
 			}

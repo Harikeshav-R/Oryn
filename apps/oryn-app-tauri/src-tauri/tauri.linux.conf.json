@@ -1,6 +1,9 @@
 {
     "bundle": {
         "publisher": "Oryn, Inc.",
+        "resources": [
+            "assets/*"
+        ],
         "externalBin": [
             "bun"
         ],

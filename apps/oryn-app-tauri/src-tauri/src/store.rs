@@ -262,7 +262,7 @@ pub enum AIProviderType {
     NativeOllama,
     #[serde(rename = "custom")]
     Custom,
-    #[serde(rename = "oryn-cloud")]
+    #[serde(rename = "oryn-cloud", alias = "claude-code")]
     OrynCloud,
     #[serde(rename = "pi", alias = "opencode")]
     Pi,
