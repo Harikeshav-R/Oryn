@@ -947,7 +947,9 @@ MOUNT: none. TRAPS: 34 is binding, not older 33; unavailable is never merely amb
 - [x] Verify: every GAP-SC and GAP-CMP is mapped to its original owner and its Done when checked; timelines updated. The ledger is `docs/video/bob-12-gap-ledger.md` (30 product gaps with entries, files, viewed frames; decisions 1-18; defects fixed; open questions).
 - [x] Accept: no unaddressed product gap; stage gaps remain assigned to KIT (the 35 `GAP-STG-*` owners are listed in the ledger; no stage graphic or screenshot is in a product clip).
 
-Built and audited by a coding-agent session with four parallel sub-agents (onboarding/discovery, simulator, job, breadth), not IBM Bob; the owner said to skip Bob, so the Bob run and the Bob review (SO-B5, SO-B7) stay unmet and must not be claimed. All 30 product gaps are MET; two are met with a recorded limit (GAP-SC-L-12: SC30 shows in `lk-l10-heal` f585-f614, not at the start of `lk-l11-breadth`; GAP-SC-L-16: the `Export authorized records only?` confirmation needs a press the 30-frame entry does not film). The audit found most gaps already satisfied by BOB-04 to BOB-11; it changed `Shell.tsx` (full Marcus identity), `FactoryScreen.tsx`, `EvidenceDrawer.tsx`, `scope-layout.ts` (selected-queue row), `ResultsScreen.tsx` and `SimTiles.tsx` (replay card, row stream, safe-escalation rows), `JobScreen.tsx`, `JobDrawers.tsx` (escalated-row selection, source/postcondition cards), `JobSummaryScreen.tsx`, `job-layout.ts`, `RepairScreen.tsx`, `VersionsScreen.tsx`, `CommandScreen.tsx`, `AuditScreen.tsx`, `NetSuiteView.tsx`, `contract.ts` and `InvoiceDocument.tsx` (an action on clip frame 0 is the start state and has no entry motion; this removed the blank first frame of `hk-h4g-heal`) and the matching specs and tests. All 16 kept clips and sidecars were recaptured; `hk-h4a-enroll` and `lk-l4-privacy` were captured to a scratch directory only (CAP-02, CAP-11 stay unticked). Verified: `bun run typecheck`, `bunx eslint .` and `bun test` (1242 tests) pass; every captured clip is 2560x1440, `r_frame_rate 30/1`, no audio, with frame counts equal to the roadmap table. Open: ledger questions 1-6, notably the tracker rows on the D1 day (`hk-h4b-observe` f48) for BOB-13.
+Built and audited by a coding-agent session with four parallel sub-agents (onboarding/discovery, simulator, job, breadth), not IBM Bob; the owner said to skip Bob, so the Bob run and the Bob review (SO-B5, SO-B7) stay unmet and must not be claimed. All 30 product gaps are MET; two are met with a recorded limit (GAP-SC-L-12: SC30 shows in `lk-l10-heal` f585-f614, not at the start of `lk-l11-breadth`; GAP-SC-L-16: the `Export authorized records only?` confirmation needs a press the 30-frame entry does not film). The audit found most gaps already satisfied by BOB-04 to BOB-11; it changed `Shell.tsx` (full Marcus identity), `FactoryScreen.tsx`, `EvidenceDrawer.tsx`, `scope-layout.ts` (selected-queue row), `ResultsScreen.tsx` and `SimTiles.tsx` (replay card, row stream, safe-escalation rows), `JobScreen.tsx`, `JobDrawers.tsx` (escalated-row selection, source/postcondition cards), `JobSummaryScreen.tsx`, `job-layout.ts`, `RepairScreen.tsx`, `VersionsScreen.tsx`, `CommandScreen.tsx`, `AuditScreen.tsx`, `NetSuiteView.tsx`, `contract.ts` and `InvoiceDocument.tsx` (an action on clip frame 0 is the start state and has no entry motion; this removed the blank first frame of `hk-h4g-heal`) and the matching specs and tests. All 16 kept clips and sidecars were recaptured; `hk-h4a-enroll` and `lk-l4-privacy` were captured to a scratch directory only (CAP-02, CAP-11 stay unticked). Verified: `bun run typecheck`, `bunx eslint .` and `bun test` (1242 tests) pass; every captured clip is 2560x1440, `r_frame_rate 30/1`, no audio, with frame counts equal to the roadmap table. No open question remains for BOB-12; the tracker rows on the D1 day (`hk-h4b-observe` f48) go to BOB-13.
+
+Owner decisions for BOB-12 (the owner said to go with the recommendation for every open question): (1) the tracker rows shown on the D1 day (`hk-h4b-observe` f48) are left as built and handed to BOB-13, the continuity audit; (2) SC30 stays in `lk-l10-heal` f585-f614, `lk-l11-breadth` keeps its ST17 start (GAP-SC-L-12); (3) the eight stage gaps no prompt named now have owners with a `Verify stage gap` line in the checklists of HK-07 (D1 overlay), HK-12 (Kestrel PO card), LK-02 (oversized cursor, camera only), LK-04 (neutral observation), LK-05 (mask reveal caption), LK-06 (lifecycle micro-compositions), LK-07 (matched edge) and LK-11 (four-column grid); (4) the SC34 export confirmation is not filmed, because a press cannot land inside the 30-frame L-157 entry before L-158 begins; (5) the product keeps landing the three cohort readbacks together at `lk-l10-heal` f471 and the stage staggers its own checks and closes the ring after the last; (6) no clip duration changed. The full deviation register (D1 to D19: wrapped role identity, Start job at f34, per-row escalation selection, the SC20 replay card covering tile rows, 19 px row-stream rows, the H-137 and H-140 source clip, SC33 counts split across two panels, the frame-0 start-state rule and the other changes with their reasons) is in `docs/video/bob-12-gap-ledger.md`.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
@@ -1608,6 +1610,7 @@ MOUNT: compositions/hk-h4a-enroll.html, scene id hk-h4a-enroll, host 82/6. TRAPS
 - [ ] Verify: `INV-48203`, demonstration D1 and meeting consent appear in sequence.
 - [ ] Verify: Priya changes `Fri 17:00` to `Fri 12:00` before `Confirmed Commitment`.
 - [ ] Verify: `00:14:32`, `subject to company approval` and the vendor-context reminder are legible.
+- [ ] Verify stage gap `GAP-STG-H-d1overlay` (owner assigned by BOB-12): read the full gap; `Demonstration D1 · Priya · Mon 09:14` is a stage overlay over the actual NetSuite and tracker anchors (`hk-h4b-observe` f30 and f48), with no invented fields.
 - [ ] Accept: `hk-h4b-observe` mounts 88/7 with no duplicate pointer.
 
 **Prompt (paste into Opus 5.5)**
@@ -1743,6 +1746,7 @@ MOUNT: compositions/hk-h4f-job.html, id hk-h4f-job, host 117/11. TRAPS: use mute
 - [ ] Verify: the sole light-to-dark wipe is inside the capture at 02:09, not at the clip seam.
 - [ ] Verify: three cases are contained before repair; the cause remains `unconfirmed`.
 - [ ] Verify: 34 regressions resolve 28/6/0, then limited release, 3/3 verification and owner expansion occur in order.
+- [ ] Verify stage gap `GAP-STG-H-kestrel-po` (owner assigned by BOB-12): read the full gap; a stage PO card beside the PDF (`hk-h4g-heal` f0-f29) shows `INV-48231`, `$4,213.50`, `PO-1051`, `$4,175.00`, `Handling fee $38.50` and no Brightwater PO detail.
 - [ ] Accept: `hk-h4g-heal` mounts 128/14 and ends 142.
 
 **Prompt (paste into Opus 5.5)**
@@ -1928,6 +1932,7 @@ MOUNT: lk-l1-hook at absolute 0, duration 10; scene local zero. All timed elemen
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: readable `INV-48219`, `PO-1042`, `$18,420.00`, `AP Exceptions Tracker` and `#ap-escalations` come from captured states.
 - [ ] Verify: `Click completed` is distinct from `Business outcome: unverified`; the last node is ink, not cyan.
+- [ ] Verify stage gap `GAP-STG-L-03` (owner assigned by BOB-12): read the full gap. The capture already carries its own pointer (`lk-l2-chaos` f120-f149); enlarge it only through the camera wrapper and never add a second cursor. If the gap needs a separate larger cursor, report the conflict with SO-O10.
 - [ ] Accept: `demo/video/launch/compositions/lk-l2-chaos.html` mounts at 10/12 with no reconstructed product actions.
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1971,6 +1976,7 @@ MOUNT: lk-l3-reveal start 22, duration 10, local clock zero. Use one paused GSAP
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: notice precedes observation, capture and contribution are separate, and pause/resume remain neutral.
 - [ ] Verify: `BANK ACCT`, `TAX ID` and `CARD` are masked before storage; screenshot contains no readable private data.
+- [ ] Verify stage gap `GAP-STG-L-07` (owner assigned by BOB-12): read the full gap; passive observation is neutral ink with text, no cyan and no arc-hum (product states: `lk-l4-privacy` f90-f149).
 - [ ] Accept: `demo/video/launch/compositions/lk-l4-privacy.html` mounts at 32/12.
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1993,6 +1999,7 @@ MOUNT: lk-l4-privacy at 32, duration 12; local start zero. Follow SO-O5 for temp
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: Priya's `INV-48203` is visible; meeting consent appears before recording.
 - [ ] Verify: deadline changes from `Fri 17:00` to `Fri 12:00` before `Confirmed Commitment`, with approval caveat.
+- [ ] Verify stage gap `GAP-STG-L-08` (owner assigned by BOB-12): read the full gap; Priya's reply is already revealed by a 27-frame mask inside the capture (`lk-l5-observe` f150-f179), so the stage adds only the caption `only after`, with no second reveal and no caret.
 - [ ] Accept: `demo/video/launch/compositions/lk-l5-observe.html` mounts at 44/12.
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -2015,6 +2022,7 @@ MOUNT: lk-l5-observe absolute start 44 duration 12. Honor scene-local timings an
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: all 14 labels appear in order, previous nodes return neutral, and cyan appears only during actual simulation or regression execution.
 - [ ] Verify: three named demonstrations, `Approved for Guidance`, and the exact `2.00%` threshold are readable.
+- [ ] Verify stage gap `GAP-STG-L-09` (owner assigned by BOB-12): read the full gap; ten micro-compositions L-063 to L-072 sit over the held SC15 product frames (`lk-l6-discover` f120-f419) using the KIT-04 STG-03 components.
 - [ ] Accept: `demo/video/launch/compositions/lk-l6-discover.html` mounts at 56/16.
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -2037,6 +2045,7 @@ MOUNT: lk-l6-discover absolute 56, duration 16, local zero. QA: SO-O8 with every
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: full intent and v0.1 unverified branch; Stage 3 gate remains pending before evaluation and owner approval.
 - [ ] Verify: six autonomy stages, risk tiers and `Run Supervised` are readable; cyan only during actual execution.
+- [ ] Verify stage gap `GAP-STG-L-10` (owner assigned by BOB-12): read the full gap; the matched edge joins `lk-l7-create` f450-f479 (SC18, `v0.1`) to the simulator frame, with no fabricated evaluation result.
 - [ ] Accept: `demo/video/launch/compositions/lk-l7-create.html` mounts at 72/18.
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -2125,6 +2134,7 @@ MOUNT: lk-l10-heal 124/20, media offset .5. QA: SO-O8 including wipe seam, conta
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: policy impact is `1 playbook · 1 agent · 34 tests`; the 12% discount remains blocked.
 - [ ] Verify: matrix marks unavailable capabilities explicitly and Zoom requires per-meeting opt-in.
+- [ ] Verify stage gap `GAP-STG-L-13` (owner assigned by BOB-12): read the full gap; exactly 13 tiles in four columns, stage-side and decorative, apart from the product's own 7 + 6 tiles (`lk-l11-breadth` f360-f389) and the capability matrix.
 - [ ] Accept: `demo/video/launch/compositions/lk-l11-breadth.html` mounts at 144/20.
 **Prompt (paste into Opus 5.5)**
 ```text

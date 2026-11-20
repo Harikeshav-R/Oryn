@@ -77,28 +77,63 @@ Step BOB-12 of `ROADMAP.md`: every product-side Part D gap (30: 12 `GAP-SC-H-*`,
 
 ## Stage-side GAP-STG owners (recorded only; no stage graphic or screenshot is in a product clip)
 
-KIT owner is the roadmap step whose prompt names the gap; "by STG item" means no prompt names the gap and the owner is the step that builds its STG/FX item (open question 3).
+"Named" means an existing roadmap prompt already names the gap. "Assigned" means BOB-12 assigned the owner (owner decision 3) and added a `Verify stage gap` line to that step's checklist in `ROADMAP.md`.
 
 | Gap | Owner | Product-side source the stage reads |
 |---|---|---|
 | H-lowerthird, H-closecopy, L-01, L-02 | KIT-03 (by STG item: STG-04, STG-16, FRT-06) | none |
-| H-orbit, H-close, H-chipdetail, H-threecards, H-lifecycle, L-04, L-05, L-06, L-09, L-12 | KIT-04 (by STG item: STG-02, STG-03, FX-05) | L-12: the three cohort readbacks land together at `lk-l10-heal` f471, `Expand release` f510 (BOB-10); the stage staggers its own three checks (open question 5) |
-| H-mismatch, H-sources, H-stat, L-03 | KIT-05a (H-mismatch, H-sources, H-stat named; L-03 by STG item STG-07) | none |
+| H-orbit, H-close, H-chipdetail, H-threecards, H-lifecycle, L-04, L-05, L-06, L-12 | KIT-04 (by STG item: STG-02, STG-03, FX-05) | L-12: the three cohort readbacks land together at `lk-l10-heal` f471, `Expand release` f510 (BOB-10); the stage staggers its own three checks (owner decision 5) |
+| H-mismatch, H-sources, H-stat | KIT-05a (named) | none |
 | H-ai-detail, H-future | KIT-05b (named) | none |
 | H-handoff | KIT-05c (named) | none |
 | H-memory | KIT-05d (named) | none |
 | H-intent, H-impact, H-url, H-credit, L-14 | KIT-05e (named) | H-intent: `hk-h4d-agent` f0-f87, fixed-height field, 84-character intent at 34 characters/s (BOB-07 deviation) |
 | H-paperwipe | KIT-05f (named) | `hk-h2-problem` f540-f599 (both Kestrel layouts overlapping, fee outlined from f558) |
-| H-d1overlay, H-kestrel-po, L-10, L-13 | by STG item: KIT-01 (STG-01, STG-12/13), KIT-05f for transitions | d1overlay: `hk-h4b-observe` f30 NetSuite D1, f48 tracker, anchors `erp-bill`, `erp-po`, `tracker-grid`; kestrel-po: `hk-h4g-heal` f0-f29 anchors `document-page`, `po-number`, `invoice-total`, `handling-fee` (`PO-1051`, `$4,175.00`, `$38.50`, `$4,213.50` seen) |
-| L-07 | product: BOB-04 SC01 neutral states (viewed `lk-l4-privacy` f95-f145); stage: no arc-hum, KIT-04/sound | `lk-l4-privacy` f90-f149 |
-| L-08 | product: BOB-05 mask reveal (viewed `lk-l5-observe` f150-f179); stage: caption `only after` KIT-03 | `lk-l5-observe` f150-f179 |
-| L-11 | product: BOB-10 FX-01, 12-frame wipe (unchanged) | `lk-l10-heal` f9-f20 |
+| H-d1overlay | HK-07 (assigned; KIT-02 camera pan) | `hk-h4b-observe` f30 NetSuite D1, f48 tracker; anchors `erp-bill`, `erp-po`, `tracker-grid` |
+| H-kestrel-po | HK-12 (assigned; KIT-01 stage card) | `hk-h4g-heal` f0-f29 anchors `document-page`, `po-number`, `invoice-total`, `handling-fee` (`PO-1051`, `$4,175.00`, `$38.50`, `$4,213.50` seen) |
+| L-03 | LK-02 (assigned; KIT-02 camera) | `lk-l2-chaos` f120-f149 (the capture's own pointer) |
+| L-07 | LK-04 (assigned) | product neutral states `lk-l4-privacy` f90-f149 (viewed) |
+| L-08 | LK-05 (assigned; caption `only after` KIT-03) | `lk-l5-observe` f150-f179 (mask reveal in the product, viewed) |
+| L-09 | LK-06 (assigned; KIT-04 STG-03 components) | `lk-l6-discover` f120-f419 held SC15 frames |
+| L-10 | LK-07 (assigned; KIT-05f FX-02) | `lk-l7-create` f450-f479 (SC18 `v0.1`) |
+| L-11 | KIT-04/KIT-05f (by STG item FX-01, already built in the product) | `lk-l10-heal` f9-f20 (12-frame wipe, unchanged) |
+| L-13 | LK-11 (assigned; KIT-01 STG-01) | `lk-l11-breadth` f360-f389 (product 7 + 6 tiles) |
 
-## Open questions
+## Owner decisions
 
-1. `hk-h4b-observe` f48 shows the tracker with later rows (INV-48215 and INV-48218 `Escalated`, INV-48219 `Approval Required`, INV-48220 `Outcome Unknown`) on the D1 demonstration day, before the job exists. BOB-13 continuity audit should decide whether the D1 view hides them; not changed here.
-2. `lk-l11-breadth` cannot start on SC30 (GAP-SC-L-12, above); confirm L-146 stays in `lk-l10-heal` f585-f614.
-3. Name an explicit KIT owner for H-d1overlay, H-kestrel-po, L-03, L-07, L-08, L-09, L-10, L-13 in the roadmap.
-4. GAP-SC-L-16: should the filmed 30 frames include the Continue press so `Export authorized records only?` is on screen?
-5. GAP-STG-L-12 asks for three checks staggered 120 ms; the product lands the three cohort readbacks in one frame (f471). If the ring must follow a staggered third readback, the three cohort readback events need three separate landing frames in `lk-l10-heal`.
-6. The approval beats of GAP-SC-H-approve and GAP-SC-L-10 fit the current clip lengths; no clip duration changed.
+The owner said to go with the recommendation for every open question. Nothing in the code changed for decisions 1, 2, 4, 5 and 6; decision 3 changed `ROADMAP.md` only.
+
+1. **D1 tracker rows** (`hk-h4b-observe` f48 shows later rows INV-48215, INV-48218, INV-48219 and INV-48220 on the D1 day): leave the product as built and give the question to BOB-13, the continuity audit, which owns the fix and any affected frames. It is a fixture-continuity question, not a Part D gap.
+2. **SC30 timing (GAP-SC-L-12):** L-146 stays in `lk-l10-heal` f585-f614. `lk-l11-breadth` keeps its ST17 start on SC16.
+3. **Stage-gap owners:** assigned as in the table above, by the composition step that mounts the entry, and a `Verify stage gap` line was added to each of those eight checklists (HK-07, HK-12, LK-02, LK-04, LK-05, LK-06, LK-07, LK-11). No prompt text changed.
+4. **Export confirmation (GAP-SC-L-16):** do not add a Continue press. L-157 is 30 frames: the drawer lands at f315 and a press needs at least 11 frames of travel, so the confirmation would be cut off by L-158 at f330. The scope preview that the gap requires before confirmation is the filmed state.
+5. **Cohort readbacks (GAP-STG-L-12):** the product keeps landing the three independent readbacks together at f471 (BOB-10 decision). The stage staggers its own three checks 120 ms apart and closes the ring after the last, 400 ms close plus 400 ms hold, which still follows all three readbacks.
+6. **Clip durations:** unchanged. The approval and snapshot beats fit the current lengths.
+
+## Deviation register
+
+Every deviation from the inventory, the roadmap or an earlier README statement that BOB-12 made or found, with the reason. Part D text wins over an older screen spec; where a gap's exact wording could not be met literally, the row says so.
+
+| # | Deviation | Where | Reason |
+|---|---|---|---|
+| D1 | The role selector wraps `Marcus Webb · Workflow Owner` onto two lines in the 240 px sidebar; the DOM text is one contiguous string. | `Shell.tsx`, GAP-SC-H-role | The canonical selector at P(135,54) is fixed width; moving it is forbidden by the gap. |
+| D2 | `Start job` is pressed at f34 (H-093), not inside H-092; scope opens at f11. | `clip-specs-job-hackathon.ts`, GAP-SC-H-preflight | The gap asks for both actions to be readable and allows resequencing; one second cannot hold both. No clip length changed. |
+| D3 | An escalated row selects its own case inside SC22; there is no dedicated case-detail route. | `JobScreen.tsx`, GAP-SC-H-escalation | The reducer has no route for it and no new screen is built. Agreed with the sub-agent before the change. |
+| D4 | SC20 replay is a 480 x 112 card over the top rows of the tile grid (SCN-001 to SCN-008 are covered) while the AP-RULE-009 drawer is open, not a static left view beside it. | `ResultsScreen.tsx`, GAP-SC-H-rule-replay | The 472 px host leaves no free area; the failed tile SCN-022 and its outline stay visible and the card shows both outcomes. |
+| D5 | SC19 row stream rows are 19 px, not 30 px (README BOB-08 said 30). | `simulator-layout.ts`, `SimTiles.tsx`, GAP-SC-L-07 | A 120 px translate over 27 frames with 30 px rows scrolled the executing row out of the 416 px host. The README BOB-08 line is corrected below. |
+| D6 | The H-137 and H-140 stills have no clip of their own; their source is `hk-h4f-job` f270-f299 (SC24). | GAP-SC-H-hatch, GAP-SC-H-postcondition | HK-14 reuses job stills (roadmap HK-14 step 1). The state is filmed in a real clip, not drawn. |
+| D7 | The SC24 evidence link opens the NetSuite tab at the existing held-timeout banner; no new app record was invented. | `JobDrawers.tsx`, GAP-SC-H-postcondition | The fixture has the timeout evidence in APP-05; a new record would be invented data. |
+| D8 | The six SC28 regression cases are buttons inside the results panel; the stage fan of six cards is not drawn. | `RepairScreen.tsx`, GAP-SC-L-11 | The fan is a stage composition (KIT), not product. |
+| D9 | SC33 shows the four job counts across two panels (`Verified outcomes`, `Exceptions`) and not as the one string `8 Verified Complete · 2 Escalated · 0 Approval Required · 1 Outcome Unknown`. Labels `JOB-0117`, `INC-0042 · Closed`, `v1.1 · Expanded` appear. | `CommandScreen.tsx`, GAP-SC-L-15 | BOB-11 built four panels with separated populations (the gap's own Done when). The exact one-line string is an editorial join; not changed. |
+| D10 | The SC34 export confirmation is not filmed (owner decision 4). | GAP-SC-L-16 | 30-frame entry. |
+| D11 | SC30 is not at the start of `lk-l11-breadth` (owner decision 2). | GAP-SC-L-12 | Phase guard ST21 and the ST17 clip start. |
+| D12 | `motionProgress` and the invoice document slide treat an action landed on clip frame 0 as the start state (no entry motion). This applies to every product clip. | `contract.ts`, `InvoiceDocument.tsx` | A clip replays its prerequisites at f0; the previous clip already showed that state, so a fade made f0 differ from it (blank first frame of `hk-h4g-heal`). Five tests that pinned a frame-0 landing now land on frame 1; no clip content changed otherwise. |
+| D13 | SC25's stored `Before approval` snapshot is fully visible on its first frame; only the switch to the current snapshot fades. | `JobSummaryScreen.tsx` | Same reason as D12. |
+| D14 | The SC25 snapshot label rectangle widened from 420 to 676 px. | `job-layout.ts` | The `Earlier snapshot` sentence was truncated. |
+| D15 | `hk-h4a-enroll` and `lk-l4-privacy` were captured to a scratch directory only and their MP4s are not kept. | CAP-02, CAP-11 | They were not kept at BOB-04 and the owner decision stands. |
+| D16 | One shared run of `author-product-clips.ts` regenerated every timeline (all clips share it); only timelines whose spec output changed differ in git. | process | The script writes every clip. |
+| D17 | Two throwaway capture scripts under `scripts/` were deleted after use; frame extracts live in `/tmp` and are not committed. | process | SO-B cleanup. |
+| D18 | A first instruction to a sub-agent read as removing `Request approval` from SC32. It was withdrawn before any change landed; the control, its hover and the blocked submit remain. | `HubSpotView.tsx` | The control is required by BOB-11 items 4 and 9 and never approves. |
+| D19 | Not run in IBM Bob (owner said to skip Bob). | all | SO-B5 and SO-B7 stay unmet and are not claimed. |
+
+README corrections made with this ledger: BOB-08 row stream rows are 19 px (D5), and the BOB-12 section.
