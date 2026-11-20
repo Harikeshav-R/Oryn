@@ -942,10 +942,12 @@ MOUNT: none. TRAPS: 34 is binding, not older 33; unavailable is never merely amb
 ### BOB-12 · Product gap pass (H-014–H-132; L-010–L-160, 00:10–02:38)
 **Why / depends on:** BOB-11. Close every product-side Part D gap without taking ownership of stage graphics.
 **Checklist**
-- [ ] Pre-flight: all Bob screens and `docs/video/mock-build-inventory.md` Part D.
+- [x] Pre-flight: all Bob screens and `docs/video/mock-build-inventory.md` Part D.
 - [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: every GAP-SC and GAP-CMP is mapped to its original owner and its Done when checked; timelines updated.
-- [ ] Accept: no unaddressed product gap; stage gaps remain assigned to KIT.
+- [x] Verify: every GAP-SC and GAP-CMP is mapped to its original owner and its Done when checked; timelines updated. The ledger is `docs/video/bob-12-gap-ledger.md` (30 product gaps with entries, files, viewed frames; decisions 1-18; defects fixed; open questions).
+- [x] Accept: no unaddressed product gap; stage gaps remain assigned to KIT (the 35 `GAP-STG-*` owners are listed in the ledger; no stage graphic or screenshot is in a product clip).
+
+Built and audited by a coding-agent session with four parallel sub-agents (onboarding/discovery, simulator, job, breadth), not IBM Bob; the owner said to skip Bob, so the Bob run and the Bob review (SO-B5, SO-B7) stay unmet and must not be claimed. All 30 product gaps are MET; two are met with a recorded limit (GAP-SC-L-12: SC30 shows in `lk-l10-heal` f585-f614, not at the start of `lk-l11-breadth`; GAP-SC-L-16: the `Export authorized records only?` confirmation needs a press the 30-frame entry does not film). The audit found most gaps already satisfied by BOB-04 to BOB-11; it changed `Shell.tsx` (full Marcus identity), `FactoryScreen.tsx`, `EvidenceDrawer.tsx`, `scope-layout.ts` (selected-queue row), `ResultsScreen.tsx` and `SimTiles.tsx` (replay card, row stream, safe-escalation rows), `JobScreen.tsx`, `JobDrawers.tsx` (escalated-row selection, source/postcondition cards), `JobSummaryScreen.tsx`, `job-layout.ts`, `RepairScreen.tsx`, `VersionsScreen.tsx`, `CommandScreen.tsx`, `AuditScreen.tsx`, `NetSuiteView.tsx`, `contract.ts` and `InvoiceDocument.tsx` (an action on clip frame 0 is the start state and has no entry motion; this removed the blank first frame of `hk-h4g-heal`) and the matching specs and tests. All 16 kept clips and sidecars were recaptured; `hk-h4a-enroll` and `lk-l4-privacy` were captured to a scratch directory only (CAP-02, CAP-11 stay unticked). Verified: `bun run typecheck`, `bunx eslint .` and `bun test` (1242 tests) pass; every captured clip is 2560x1440, `r_frame_rate 30/1`, no audio, with frame counts equal to the roadmap table. Open: ledger questions 1-6, notably the tracker rows on the D1 day (`hk-h4b-observe` f48) for BOB-13.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).

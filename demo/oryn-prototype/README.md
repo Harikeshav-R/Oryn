@@ -371,3 +371,12 @@ Specs live in `src/product/clip-specs-breadth.ts` (and the SC30 tail of `clip-sp
 | `lk-l11-breadth` (film frame 4320, 02:24.00) | 600 | f0 plate over SC16 (L-147); the Reconciler lands f45 (L-148); f60 SC31 (L-149); f90 boundary tests and the impacted agent (L-150); f120 Jamal's card, `Guide Me` pointer (L-151), the press lands f162 (L-152); f180 HubSpot, `Submit` pressed inert f195 (L-153); f210 `Request approval` hovered, not pressed (L-154); f240 SC33 (L-155); f270 `14-Day X-Ray` lands f283 (L-156); f300 SC34, export drawer f315 (L-157); f330 SC35, bell lands f343, `N-01` expanded f345 (L-158); f360 thirteen tiles (L-159); f390 matrix headers (L-160); f420 to f539 row outlines (L-161 to L-164); f540 to f599 hold, no pointer (L-165, L-166). |
 
 The launch clip also ends `lk-l10-heal` with SC30: f555 `OPEN_MONTAGE` and four `NEXT` (ST21, dark), f556 the restore control hovered (L-145), f585 the future-only explanation (L-146).
+
+## Product gap pass (BOB-12)
+
+Every product-side Part D gap (`GAP-SC-*`, `GAP-CMP-*`) was audited against its original owner and amended in place; there is no new screen or owner. The per-gap ledger (entries, files, viewed frames, Done when, deviations, open questions) is `docs/video/bob-12-gap-ledger.md`.
+
+- A film action that lands on clip frame 0 is the replayed start state: `motionProgress` (`src/product/contract.ts`) and the document slide in `apps/InvoiceDocument.tsx` give it no entry motion, so the first frame of a clip equals the last frame of the clip before it (for example `hk-h4g-heal` f0 shows the open Kestrel PDF).
+- SC25's stored `Before approval` snapshot is an entry, not a swap: it is fully visible on its first frame; only the readback and the switch to the current snapshot fade over 150 ms.
+- SC24 carries the timeout evidence card and the separate `Business postcondition` card with a connector (`hk-h4f-job` f270-f299); its source link selects INV-48220 and opens the NetSuite tab, which already shows the held timeout.
+- `src/fonts/faces.test.ts` pins the real IBM Plex Mono 700 face (declared in `fonts.css` and `faces.ts`, digest equal to `public/fonts/PROVENANCE.md`, no font synthesis).
