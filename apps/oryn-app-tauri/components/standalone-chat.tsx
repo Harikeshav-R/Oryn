@@ -2958,6 +2958,22 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         {!isMac && !className && (
           <div className="absolute top-0 left-0 w-8 h-8 border-l-2 border-t-2 border-foreground/10 rounded-tl-lg" />
         )}
+        <Button
+          variant={showHistory ? "secondary" : "ghost"}
+          size="icon"
+          onMouseDown={(e) => e.stopPropagation()}
+          onClick={async (e) => {
+            e.stopPropagation();
+            if (!showHistory) {
+              await reloadStore();
+            }
+            setShowHistory(!showHistory);
+          }}
+          className="relative z-10 h-7 w-7"
+          title="Chat history"
+        >
+          <History size={14} />
+        </Button>
         <div className="relative z-10 p-1.5 rounded-lg bg-foreground/5 border border-border/50">
           <PipeAIIcon size={18} animated={false} className="text-foreground" />
         </div>
@@ -2965,24 +2981,6 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
           <h2 className="font-semibold text-sm tracking-tight">Pipe AI</h2>
           <p className="text-[10px] text-muted-foreground font-mono uppercase tracking-wider">Screen Activity Assistant</p>
         </div>
-        <Button
-          variant={showHistory ? "secondary" : "ghost"}
-          size="sm"
-          onMouseDown={(e) => e.stopPropagation()}
-          onClick={async (e) => {
-            e.stopPropagation();
-            if (!showHistory) {
-              // Refresh settings from store to ensure we have latest conversations
-              await reloadStore();
-            }
-            setShowHistory(!showHistory);
-          }}
-          className="relative z-10 h-7 px-2 gap-1 text-xs"
-          title="Chat history"
-        >
-          <History size={14} />
-          <span className="hidden sm:inline">History</span>
-        </Button>
         <Button
           variant="default"
           size="sm"
