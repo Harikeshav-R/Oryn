@@ -1,5 +1,11 @@
-import type { ScreenId } from '@/state'
+import type { AppTabId, ScreenId, State } from '@/state'
+import { ERP_ANCHORS } from './apps/erp-layout'
+import { GMAIL_ANCHORS } from './apps/gmail-layout'
+import { SLACK_ANCHORS } from './apps/slack-layout'
+import { TRACKER_ANCHORS } from './apps/tracker-layout'
+import { ZOOM_ANCHORS } from './apps/zoom-layout'
 import { DESTINATION_IDS } from './destinations'
+import { MEETING_REVIEW_ANCHORS } from './meeting-review-layout'
 
 /** People the role selector lists: every internal viewpoint with one of the four roles. */
 export const ROLE_OPTION_IDS = ['priya', 'jamal', 'marcus', 'daniel', 'tomas'] as const
@@ -56,30 +62,43 @@ export const DESKTOP_ANCHORS = [
   'dock',
 ] as const
 
-/** SC02 enrollment and the desktop (SC01, SC05-SC09) stand outside the organizational shell. */
-export type Scene = 'enrollment' | 'desktop' | 'privacy' | 'home' | 'pending'
+/** SC02 enrollment and the desktop (SC01, SC04-SC09) stand outside the organizational shell. */
+export type Scene = 'enrollment' | 'desktop' | 'privacy' | 'home' | 'meeting-review' | 'pending'
 
-const DESKTOP_ROUTES: readonly ScreenId[] = ['SC01', 'SC05', 'SC06', 'SC07', 'SC08', 'SC09']
+const DESKTOP_ROUTES: readonly ScreenId[] = ['SC01', 'SC04', 'SC05', 'SC06', 'SC07', 'SC08', 'SC09']
 
 export function sceneOf(route: ScreenId): Scene {
   if (route === 'SC02') return 'enrollment'
   if (DESKTOP_ROUTES.includes(route)) return 'desktop'
   if (route === 'SC03') return 'privacy'
+  if (route === 'SC11') return 'meeting-review'
   if (route === 'SC12') return 'home'
   return 'pending'
 }
 
-/** Anchor names the current route renders. */
-export function sceneAnchors(route: ScreenId): readonly string[] {
-  switch (sceneOf(route)) {
+/** Anchors each work-application view renders (every one is always rendered, hidden when not shown). HubSpot has none yet. */
+const APP_TAB_ANCHORS: Readonly<Record<AppTabId, readonly string[]>> = {
+  gmail: GMAIL_ANCHORS,
+  netsuite: ERP_ANCHORS,
+  tracker: TRACKER_ANCHORS,
+  slack: SLACK_ANCHORS,
+  zoom: ZOOM_ANCHORS,
+  hubspot: [],
+}
+
+/** Anchor names the current screen renders: only the active browser tab's own anchors exist on the desktop. */
+export function sceneAnchors(state: State): readonly string[] {
+  switch (sceneOf(state.route)) {
     case 'enrollment':
       return ENROLLMENT_ANCHORS
     case 'desktop':
-      return DESKTOP_ANCHORS
+      return [...DESKTOP_ANCHORS, ...APP_TAB_ANCHORS[state.ui.activeTab]]
     case 'privacy':
       return [...SHELL_ANCHORS, ...PRIVACY_ANCHORS]
     case 'home':
       return [...SHELL_ANCHORS, ...HOME_ANCHORS]
+    case 'meeting-review':
+      return [...SHELL_ANCHORS, ...MEETING_REVIEW_ANCHORS]
     case 'pending':
       return SHELL_ANCHORS
   }

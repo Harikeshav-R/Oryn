@@ -11,7 +11,7 @@ import { ProductScreen } from './ProductScreen'
  * The clickable product (`/?view=product`). It owns exactly one thing: the reducer. Every screen
  * renders from that state and dispatches the same actions the film replays.
  *
- * Deep link: `?screen=SC12&state=ST02&actor=marcus&theme=dark`. A link reconstructs its
+ * Deep link: `?screen=SC12&state=ST02&actor=marcus&theme=dark&actions=[...]`. A link reconstructs its
  * prerequisites through the reducer's own guards; an unsupported combination is shown, not rendered.
  */
 interface Start {
@@ -19,16 +19,30 @@ interface Start {
   readonly error: string | null
 }
 
+/** `?actions=[{"type":"OPEN_MESSAGE","record":"INV-48231"}]`: ordered reducer actions applied after the link, guards included. */
+function parseActions(raw: string): { readonly actions: readonly Action[]; readonly error: string | null } {
+  try {
+    const data: unknown = JSON.parse(raw)
+    const valid = Array.isArray(data) && data.every((item: unknown) => typeof item === 'object' && item !== null && 'type' in item && typeof item.type === 'string')
+    return valid ? { actions: data as Action[], error: null } : { actions: [], error: 'actions must be a JSON array of {type, ...} objects.' }
+  } catch {
+    return { actions: [], error: 'actions is not valid JSON.' }
+  }
+}
+
 function startFrom(search: string): Start {
   const query = new URLSearchParams(search)
   const screen = query.get('screen')
   const phase = query.get('state')
   const link = openDeepLink({ screen: screen !== null && isScreenId(screen) ? screen : undefined, state: phase !== null && isStateId(phase) ? phase : undefined })
-  const error = (screen !== null && !isScreenId(screen) ? `${screen} is not a screen.` : null) ?? (phase !== null && !isStateId(phase) ? `${phase} is not a state.` : null) ?? (link.ok ? null : link.reason)
+  const rawActions = query.get('actions')
+  const scripted = rawActions === null ? { actions: [], error: null } : parseActions(rawActions)
+  const error = (screen !== null && !isScreenId(screen) ? `${screen} is not a screen.` : null) ?? (phase !== null && !isStateId(phase) ? `${phase} is not a state.` : null) ?? (link.ok ? null : link.reason) ?? scripted.error
   let state = link.ok ? link.state : createInitialState()
   const actor = PEOPLE.find((person) => person.id === query.get('actor'))
   if (actor) state = reduce(state, { type: 'SELECT_ACTOR', personId: actor.id as Extract<Action, { type: 'SELECT_ACTOR' }>['personId'] })
   if (query.get('theme') === 'dark') state = reduce(state, { type: 'SET_THEME', theme: 'dark' })
+  state = scripted.actions.reduce(reduce, state)
   return { state, error }
 }
 

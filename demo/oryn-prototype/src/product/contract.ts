@@ -1,5 +1,5 @@
 import { sampleMotion } from '@/film'
-import type { Rect, ResolvedFrame } from '@/film'
+import type { Rect, ResolvedFrame, TypedView } from '@/film'
 import type { Action, ActionType, State } from '@/state'
 
 /**
@@ -17,6 +17,8 @@ export interface FilmContext {
   readonly reducedMotion: boolean
   /** Clip-local frame of the last accepted action of `type`, or null when none has landed yet. */
   readonly lastApplied: (type: ActionType) => number | null
+  /** Typed-text views by target (FRT-03). A field shows its view while it is typing; absent in a test context. */
+  readonly texts?: Readonly<Record<string, TypedView>>
 }
 
 export interface ProductProps {
@@ -35,7 +37,7 @@ export function filmContextOf(resolved: ResolvedFrame, reducedMotion = false): F
     }
     return null
   }
-  return { frame: resolved.frame, reducedMotion, lastApplied }
+  return { frame: resolved.frame, reducedMotion, lastApplied, texts: resolved.view.texts }
 }
 
 /** Run an action from a handler. Absent `dispatch` (film) does nothing. */

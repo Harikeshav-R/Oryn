@@ -75,6 +75,12 @@ export function destinationOf(route: ScreenId): Destination | null {
   return DESTINATIONS.find((item) => item.screen === route) ?? null
 }
 
+/** Screens inside the shell that have no navigation row: reached from a work application, not from the sidebar. */
+const SCREEN_LABELS: Readonly<Partial<Record<ScreenId, string>>> = { SC11: 'Meeting review' }
+
+/** Breadcrumb and heading text for a route: its navigation label, else its own name, else the route id. */
+export const screenLabel = (route: ScreenId): string => destinationOf(route)?.label ?? SCREEN_LABELS[route] ?? route
+
 // -- SC12 Home --------------------------------------------------------------------------
 
 export type HomeCardId = 'approvals' | 'incidents' | 'verified-outcomes' | 'recent-changes'

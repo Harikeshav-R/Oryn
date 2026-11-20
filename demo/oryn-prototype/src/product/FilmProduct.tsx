@@ -11,7 +11,7 @@ import { ProductScreen } from './ProductScreen'
  */
 export const ProductFilmSurface: FilmSurface = ({ resolved }) => {
   const { camera } = resolved.view
-  const present = new Set(sceneAnchors(resolved.state.route))
+  const present = new Set(sceneAnchors(resolved.state))
   const absent = Object.keys(resolved.view.anchors).filter((name) => !present.has(name))
   const identity = camera.x === 640 && camera.y === 360 && camera.zoom === 1
   return (

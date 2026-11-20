@@ -115,7 +115,7 @@ export function BrowserFrame(props: ProductProps) {
           <img src={CHROME_MARK} alt="" aria-hidden width={16} height={16} className="absolute top-1 h-4 w-4" style={{ left: 1248 }} />
         </div>
       </div>
-      <AppView tab={active} />
+      <AppView {...props} />
     </div>
   )
 }

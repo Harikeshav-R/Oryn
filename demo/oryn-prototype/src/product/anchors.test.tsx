@@ -32,7 +32,7 @@ describe('film anchors: the scene lists and the rendered DOM agree', () => {
     test(`${label}: every listed anchor renders once and nothing else is anchored`, () => {
       const rendered = names(state)
       expect(new Set(rendered).size).toBe(rendered.length)
-      expect([...rendered].sort()).toEqual([...sceneAnchors(state.route)].sort())
+      expect([...rendered].sort()).toEqual([...sceneAnchors(state)].sort())
     })
   }
 

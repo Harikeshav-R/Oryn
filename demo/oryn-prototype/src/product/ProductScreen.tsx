@@ -3,9 +3,10 @@ import { sceneOf } from './anchors'
 import { CANVAS, SHELL } from './contract'
 import type { ProductProps } from './contract'
 import { DesktopScreen } from './DesktopScreen'
-import { destinationOf } from './destinations'
+import { screenLabel } from './destinations'
 import { EnrollmentScreen } from './EnrollmentScreen'
 import { HomeScreen } from './HomeScreen'
+import { MeetingReviewScreen } from './MeetingReviewScreen'
 import { PrivacyScreen } from './PrivacyScreen'
 import { Shell } from './Shell'
 
@@ -14,10 +15,9 @@ import { Shell } from './Shell'
  * function of the reducer state, so the clickable app and the film capture agree by construction.
  */
 function ScreenPending({ route }: { route: ScreenId }) {
-  const destination = destinationOf(route)
   return (
     <div style={{ position: 'absolute', left: SHELL.content.x, top: SHELL.content.y, width: SHELL.content.width }}>
-      <h1 className="type-title">{destination?.label ?? route}</h1>
+      <h1 className="type-title">{screenLabel(route)}</h1>
       <p className="mt-3 type-prose text-muted-foreground">{route} is not part of this build yet. Its route opens, but no content is drawn for it.</p>
     </div>
   )
@@ -38,6 +38,11 @@ export function ProductScreen(props: ProductProps) {
       {scene === 'home' && (
         <Shell {...props}>
           <HomeScreen {...props} />
+        </Shell>
+      )}
+      {scene === 'meeting-review' && (
+        <Shell {...props}>
+          <MeetingReviewScreen {...props} />
         </Shell>
       )}
       {scene === 'pending' && (

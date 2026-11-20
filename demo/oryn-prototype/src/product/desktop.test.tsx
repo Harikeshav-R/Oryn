@@ -350,13 +350,14 @@ describe('app view skins', () => {
     expect(new Set(views.map((view) => view.slice(view.indexOf('data-app-view')))).size).toBe(APP_TAB_IDS.length)
   })
 
-  test('a skin states no business facts: header name and host only, no hatch, no invoice data', () => {
-    for (const [index, tab] of APP_TABS.entries()) {
-      const view = flatten(<DesktopScreen state={run(initial, { type: 'SELECT_APP_TAB', tab: tab.id })} />).find((el) => el.props['data-app-view'] === tab.id)
-      expect(view).toBeDefined()
-      expect(textOf(view?.props.children as ReactNode)).toBe(`${tab.title}${tab.host}`)
-      expect(views[index]).not.toMatch(/INV-|\$\d|hatch/i)
-    }
+  test('the HubSpot skin (APP-09 is not built yet) states no business facts: header name and host only, no hatch, no invoice data', () => {
+    const index = APP_TAB_IDS.indexOf('hubspot')
+    const tab = APP_TABS[index]
+    expect(tab).toBeDefined()
+    const view = flatten(<DesktopScreen state={run(initial, { type: 'SELECT_APP_TAB', tab: 'hubspot' })} />).find((el) => el.props['data-app-view'] === 'hubspot')
+    expect(view).toBeDefined()
+    expect(textOf(view?.props.children as ReactNode)).toBe(`${tab?.title}${tab?.host}`)
+    expect(views[index]).not.toMatch(/INV-|\$\d|hatch/i)
   })
 })
 

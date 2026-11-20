@@ -14,7 +14,7 @@ import { cn } from '@/lib/utils'
 import type { Action, ScreenId } from '@/state'
 import { act, filmAnchor, motionProgress, SHELL } from './contract'
 import type { ProductProps } from './contract'
-import { DESTINATIONS, destinationOf, destinationsFor, roleOf } from './destinations'
+import { DESTINATIONS, destinationOf, destinationsFor, roleOf, screenLabel } from './destinations'
 import type { DestinationId } from './destinations'
 
 /**
@@ -83,7 +83,7 @@ export function Shell(props: ProductProps & { children?: ReactNode }) {
   const destination = destinationOf(state.route)
   const actor = PEOPLE.find((person) => person.id === state.actorId)
   const rows = destinationsFor(state)
-  const crumbs = [{ label: ORGANIZATION_SELECTOR }, { label: destination?.label ?? state.route }]
+  const crumbs = [{ label: ORGANIZATION_SELECTOR }, { label: screenLabel(state.route) }]
   const roleOpen = state.ui.overlay === 'role'
   const searchOpen = state.ui.overlay === 'search' && role !== null
 
