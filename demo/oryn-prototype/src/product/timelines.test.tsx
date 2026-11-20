@@ -222,3 +222,19 @@ describe('denied paths', () => {
     expect(markup(end)).toContain('Enrollment is completed by the employee being enrolled.')
   })
 })
+
+describe('shell-tour excluded-window moment (SC01)', () => {
+  const tour = load(specOf('shell-tour'))
+  test('the cue and a blank window show only between frames 210 and 254, outside the observation record', () => {
+    const sidecar = buildSidecar(tour)
+    for (const frame of [209, 210, 254, 255]) {
+      const shown = frame >= 210 && frame < 255
+      expect(sidecar.anchors['excluded-window']?.[frame]?.visible).toBe(shown)
+      expect(sidecar.anchors['excluded-cue']?.[frame]?.visible).toBe(shown)
+    }
+    const during = at(tour, 230)
+    expect(markup(during)).toContain('Excluded window')
+    expect(during.state.audit).toEqual(at(tour, 209).state.audit)
+    expect(during.state.consent.priya.paused).toBe(false)
+  })
+})

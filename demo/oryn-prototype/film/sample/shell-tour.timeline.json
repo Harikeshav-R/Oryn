@@ -1,6 +1,6 @@
 {
   "fps": 30,
-  "durationFrames": 210,
+  "durationFrames": 270,
   "seed": 20261122,
   "cut": "sample",
   "clipId": "shell-tour",
@@ -21,7 +21,9 @@
     "tab-tracker": {"rect":{"x":320,"y":28,"width":160,"height":24}},
     "tab-slack": {"rect":{"x":480,"y":28,"width":160,"height":24}},
     "tab-zoom": {"rect":{"x":640,"y":28,"width":160,"height":24}},
-    "tab-hubspot": {"rect":{"x":800,"y":28,"width":160,"height":24}}
+    "tab-hubspot": {"rect":{"x":800,"y":28,"width":160,"height":24}},
+    "excluded-window": {"rect":{"x":140,"y":150,"width":560,"height":340}},
+    "excluded-cue": {"rect":{"x":140,"y":498,"width":256,"height":24}}
   },
   "events": [
     {"frame":0,"seq":0,"entry":"RT-03","type":"cursor","from":[640,400],"c1":[508.1,260.4],"c2":[240.4,156.6],"to":[120,56],"duration":14,"click":true,"target":"role-selector"},
@@ -35,6 +37,8 @@
     {"frame":0,"seq":106,"entry":"RT-03","type":"overlay","id":"anchor:tab-slack","visible":false},
     {"frame":0,"seq":107,"entry":"RT-03","type":"overlay","id":"anchor:tab-zoom","visible":false},
     {"frame":0,"seq":108,"entry":"RT-03","type":"overlay","id":"anchor:tab-hubspot","visible":false},
+    {"frame":0,"seq":109,"entry":"RT-03","type":"overlay","id":"anchor:excluded-window","visible":false},
+    {"frame":0,"seq":110,"entry":"RT-03","type":"overlay","id":"anchor:excluded-cue","visible":false},
     {"frame":14,"seq":1,"entry":"RT-03","type":"action","action":{"type":"SET_OVERLAY","overlay":"role"}},
     {"frame":14,"seq":100,"entry":"RT-03","type":"overlay","id":"anchor:role-option-marcus","visible":true},
     {"frame":20,"seq":0,"entry":"RT-03","type":"cursor","from":[120,56],"c1":[141.7,108.2],"c2":[137.4,192.6],"to":[150,237],"duration":14,"click":true,"target":"role-option-marcus"},
@@ -73,6 +77,12 @@
     {"frame":167,"seq":1,"entry":"RT-03","type":"action","action":{"type":"SELECT_APP_TAB","tab":"zoom"}},
     {"frame":178,"seq":0,"entry":"RT-03","type":"cursor","from":[880,40],"c1":[640,96],"c2":[280,17.6],"to":[80,40],"duration":14,"click":true,"target":"tab-gmail"},
     {"frame":178,"seq":1,"entry":"RT-03","type":"action","action":{"type":"SELECT_APP_TAB","tab":"hubspot"}},
-    {"frame":192,"seq":1,"entry":"RT-03","type":"action","action":{"type":"SELECT_APP_TAB","tab":"gmail"}}
+    {"frame":192,"seq":1,"entry":"RT-03","type":"action","action":{"type":"SELECT_APP_TAB","tab":"gmail"}},
+    {"frame":210,"seq":10,"entry":"RT-03","type":"action","action":{"type":"SET_FOREGROUND","window":"excluded"}},
+    {"frame":210,"seq":100,"entry":"RT-03","type":"overlay","id":"anchor:excluded-window","visible":true},
+    {"frame":210,"seq":101,"entry":"RT-03","type":"overlay","id":"anchor:excluded-cue","visible":true},
+    {"frame":255,"seq":10,"entry":"RT-03","type":"action","action":{"type":"SET_FOREGROUND","window":"work"}},
+    {"frame":255,"seq":100,"entry":"RT-03","type":"overlay","id":"anchor:excluded-window","visible":false},
+    {"frame":255,"seq":101,"entry":"RT-03","type":"overlay","id":"anchor:excluded-cue","visible":false}
   ]
 }

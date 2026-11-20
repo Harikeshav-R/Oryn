@@ -45,6 +45,8 @@ function canonicalHtml(node: Node): string {
     .sort((a, b) => (a.name < b.name ? -1 : 1))
     .map((attribute) => {
       if (attribute.name !== 'style' || style === null) return ` ${attribute.name}="${attribute.value.replace(REACT_ID, ':id:')}"`
+      // An empty `style=""` is what React leaves after it clears the last declaration: nothing is drawn differently.
+      if (style.length === 0) return ''
       const declarations = [...style].sort().map((property) => `${property}:${style.getPropertyValue(property)}`)
       return ` style="${declarations.join(';')}"`
     })

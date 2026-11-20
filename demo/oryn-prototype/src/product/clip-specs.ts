@@ -199,7 +199,7 @@ const SHELL_TOUR: ClipSpec = {
   clipId: 'shell-tour',
   scene: 'shell-tour',
   filmStartFrame: 0,
-  durationFrames: 210,
+  durationFrames: 270,
   seed: 20261122,
   startAt: 'ST02',
   start: [640, 400],
@@ -212,6 +212,8 @@ const SHELL_TOUR: ClipSpec = {
     'home-cards': { x: 264, y: 128, width: 976, height: 376 },
     'card-approvals': { x: 264, y: 128, width: 480, height: 180 },
     ...BROWSER_TAB_ANCHORS,
+    'excluded-window': { x: 140, y: 150, width: 560, height: 340 },
+    'excluded-cue': { x: 140, y: 498, width: 256, height: 24 },
   },
   moves: [
     { frame: 0, duration: 14, to: [120, 56], target: 'role-selector', click: [{ type: 'SET_OVERLAY', overlay: 'role' }] },
@@ -231,6 +233,9 @@ const SHELL_TOUR: ClipSpec = {
     { frame: 60, actions: [{ type: 'SET_SEARCH_QUERY', query: 'pause' }] },
     { frame: 90, actions: [{ type: 'SET_OVERLAY', overlay: null }] },
     { frame: 120, actions: [{ type: 'OPEN_SCREEN', screen: 'SC01' }] },
+    // SC01 excluded-window moment: a blank window with its cue below it, then back to work. No pointer, no content.
+    { frame: 210, actions: [{ type: 'SET_FOREGROUND', window: 'excluded' }] },
+    { frame: 255, actions: [{ type: 'SET_FOREGROUND', window: 'work' }] },
   ],
   pointer: [],
   entryAt: () => 'RT-03',
