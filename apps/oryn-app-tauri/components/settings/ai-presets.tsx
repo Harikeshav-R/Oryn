@@ -1035,6 +1035,7 @@ const AISection = ({
             { id: "claude-sonnet-4-5", name: "Sonnet 4.5 (balanced)", provider: "oryn" },
             { id: "claude-opus-4-6", name: "Opus 4.6 (powerful, pro)", provider: "oryn" },
             { id: "gemini-3-flash", name: "Gemini 3 Flash (fast)", provider: "oryn" },
+            { id: "gemini-3.1-flash-lite", name: "Gemini 3.1 Flash-Lite (cheapest)", provider: "oryn" },
             { id: "gemini-3.1-pro", name: "Gemini 3.1 Pro (balanced)", provider: "oryn" },
             { id: "qwen/qwen3.5-flash-02-23", name: "Qwen3.5 Flash (cheapest, 1M ctx)", provider: "oryn" },
             { id: "deepseek/deepseek-chat", name: "DeepSeek V3.2 (fast)", provider: "oryn" },
