@@ -28,6 +28,58 @@ for (let i = 0; i < args.length; i++) {
 
 const ORYN_API = `http://localhost:${port}`;
 
+// Discover API key: env var > npx oryn auth token > bundled bun
+function discoverApiKey(): string {
+  const envKey = process.env.ORYN_LOCAL_API_KEY || process.env.ORYN_API_KEY;
+  if (envKey) return envKey;
+
+  const { execSync } = require("child_process");
+  const os = require("os");
+  const fs = require("fs");
+  const path = require("path");
+
+  // Try npx first (works if user has Node installed)
+  try {
+    const token = execSync("npx oryn@latest auth token", {
+      timeout: 15000,
+      encoding: "utf-8",
+      stdio: ["pipe", "pipe", "pipe"],
+    }).trim();
+    if (token) return token;
+  } catch {}
+
+  // Try bundled bun inside the oryn app
+  const bundledBunPaths: string[] = [];
+  const platform = os.platform();
+  if (platform === "darwin") {
+    bundledBunPaths.push("/Applications/oryn.app/Contents/MacOS/bun");
+  } else if (platform === "win32") {
+    bundledBunPaths.push(
+      path.join(process.env.LOCALAPPDATA || "", "oryn", "bun.exe"),
+      path.join(process.env.PROGRAMFILES || "", "oryn", "bun.exe"),
+    );
+  } else {
+    bundledBunPaths.push("/usr/lib/oryn/bun", "/opt/oryn/bun");
+  }
+
+  for (const bunPath of bundledBunPaths) {
+    try {
+      if (fs.existsSync(bunPath)) {
+        const token = execSync(`"${bunPath}" x oryn@latest auth token`, {
+          timeout: 15000,
+          encoding: "utf-8",
+          stdio: ["pipe", "pipe", "pipe"],
+        }).trim();
+        if (token) return token;
+      }
+    } catch {}
+  }
+
+  return "";
+}
+
+const API_KEY = discoverApiKey();
+
 // Read version from package.json (single source of truth)
 // eslint-disable-next-line @typescript-eslint/no-var-requires
 const PKG_VERSION: string = require("../package.json").version;
@@ -531,6 +583,7 @@ async function fetchAPI(
     ...options,
     headers: {
       "Content-Type": "application/json",
+      ...(API_KEY ? { Authorization: `Bearer ${API_KEY}` } : {}),
       ...options.headers,
     },
   });
