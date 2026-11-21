@@ -438,17 +438,28 @@ export function PrivacySection() {
                   size="sm"
                   className="h-8 px-2 shrink-0"
                   onClick={async () => {
-                    // Copy custom key if set, otherwise read auto-generated key
                     let key = settings.apiKey;
                     if (!key) {
                       try {
                         const { invoke } = await import("@tauri-apps/api/core");
                         const config = await invoke<{ key: string | null }>("get_local_api_config");
-                        key = config.key;
+                        key = config.key ?? undefined;
                       } catch {}
                     }
                     if (key) {
-                      navigator.clipboard.writeText(key);
+                      try {
+                        await navigator.clipboard.writeText(key);
+                      } catch {
+                        // Fallback: create a temporary input and use execCommand
+                        const el = document.createElement("textarea");
+                        el.value = key;
+                        el.style.position = "fixed";
+                        el.style.opacity = "0";
+                        document.body.appendChild(el);
+                        el.select();
+                        document.execCommand("copy");
+                        document.body.removeChild(el);
+                      }
                       toast({ title: "API key copied to clipboard" });
                     } else {
                       toast({ title: "No API key available", description: "Restart the app to auto-generate a key", variant: "destructive" });
