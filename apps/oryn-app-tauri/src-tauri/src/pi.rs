@@ -8,11 +8,11 @@
 
 use oryn_core::agents::pi::oryn_cloud_models;
 use serde::{Deserialize, Serialize};
-use tauri::Manager;
 use serde_json::{json, Value};
 use specta::Type;
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
+use tauri::Manager;
 use tokio::sync::oneshot;
 
 /// Read lines from a byte stream using lossy UTF-8 conversion.
@@ -690,7 +690,7 @@ fn default_max_tokens() -> i32 {
 /// Returns a map of provider entries to merge into the existing models.json.
 /// We merge instead of rebuilding from scratch to avoid a race condition where
 /// concurrent pipes overwrite each other's providers.
-fn build_models_json(
+async fn build_models_json(
     user_token: Option<&str>,
     provider_config: Option<&PiProviderConfig>,
 ) -> serde_json::Value {
@@ -698,12 +698,13 @@ fn build_models_json(
 
     // Always add oryn cloud provider
     let api_key_value = user_token.unwrap_or("ORYN_API_KEY");
+    let models = oryn_cloud_models(ORYN_API_URL, user_token).await;
     let oryn_provider = json!({
         "baseUrl": ORYN_API_URL,
         "api": "openai-completions",
         "apiKey": api_key_value,
         "authHeader": true,
-        "models": oryn_cloud_models(ORYN_API_URL, user_token)
+        "models": models
     });
     providers_map.insert("oryn".to_string(), oryn_provider);
 
@@ -798,7 +799,7 @@ fn build_models_json(
 }
 
 /// Write pi's provider config (models.json + auth.json).
-fn ensure_pi_config(
+async fn ensure_pi_config(
     user_token: Option<&str>,
     provider_config: Option<&PiProviderConfig>,
 ) -> Result<(), String> {
@@ -806,7 +807,7 @@ fn ensure_pi_config(
     std::fs::create_dir_all(&config_dir)
         .map_err(|e| format!("Failed to create pi config dir: {}", e))?;
 
-    let new_providers = build_models_json(user_token, provider_config);
+    let new_providers = build_models_json(user_token, provider_config).await;
 
     // Merge into existing models.json to avoid race conditions with concurrent pipes
     let models_path = config_dir.join("models.json");
@@ -1038,7 +1039,7 @@ pub async fn pi_start_inner(
     ensure_web_search_extension(&project_dir, provider_config.as_ref())?;
 
     // Ensure Pi is configured with the user's provider
-    ensure_pi_config(user_token.as_deref(), provider_config.as_ref())?;
+    ensure_pi_config(user_token.as_deref(), provider_config.as_ref()).await?;
 
     // Determine which Pi provider and model to use
     let (pi_provider, pi_model) = match &provider_config {
@@ -1272,17 +1273,14 @@ pub async fn pi_start_inner(
         cmd.env("ORYN_API_KEY", token);
     }
 
-    // Pass local API auth key so the Pi agent can authenticate to localhost:3030
+    // Pass local API config so the Pi agent can authenticate to the runtime local API.
     {
-        use crate::recording::RecordingState;
-        if let Some(state) = app.try_state::<RecordingState>() {
-            if let Ok(guard) = state.server.try_lock() {
-                if let Some(ref core) = *guard {
-                    if let Some(ref key) = core.local_api_key {
-                        cmd.env("ORYN_LOCAL_API_KEY", key);
-                    }
-                }
-            }
+        use crate::recording::local_api_context_from_app;
+        let api = local_api_context_from_app(&app);
+        cmd.env("ORYN_LOCAL_API_PORT", api.port.to_string());
+        cmd.env("ORYN_LOCAL_API_URL", api.url(""));
+        if let Some(ref key) = api.api_key {
+            cmd.env("ORYN_LOCAL_API_KEY", key);
         }
     }
 
@@ -2618,7 +2616,10 @@ mod tests {
         pc.url = "http://localhost:8080/v1".to_string();
         let config = build_models_json(None, Some(&pc));
         let model = &config["providers"]["custom"]["models"][0];
-        assert!(model.get("compat").is_none(), "generic custom should not have compat");
+        assert!(
+            model.get("compat").is_none(),
+            "generic custom should not have compat"
+        );
     }
 
     #[test]
