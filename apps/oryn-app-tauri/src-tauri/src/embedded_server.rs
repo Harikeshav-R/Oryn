@@ -374,7 +374,14 @@ pub async fn start_embedded_server(
     let ui_recorder_handle = {
         let ui_config = config.to_ui_recorder_config();
         let db_clone = db.clone();
-        match start_ui_recording(db_clone, ui_config, capture_trigger_tx, config.ignored_windows.clone()).await {
+        match start_ui_recording(
+            db_clone,
+            ui_config,
+            capture_trigger_tx,
+            config.ignored_windows.clone(),
+        )
+        .await
+        {
             Ok(handle) => {
                 info!("UI event recording started successfully");
                 // Register stop flag with DRM detector so it can stop the UI recorder
@@ -452,6 +459,8 @@ pub async fn start_embedded_server(
     server.hot_frame_cache = Some(hot_frame_cache);
     server.power_manager = Some(power_manager);
     server.manual_meeting = Some(manual_meeting);
+    server.api_auth = config.api_auth;
+    server.api_auth_key = config.api_auth_key.clone();
 
     // Initialize pipe manager
     let pipes_dir = config.data_dir.join("pipes");
