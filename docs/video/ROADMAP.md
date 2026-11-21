@@ -988,10 +988,12 @@ MOUNT: none. TRAPS: compare against section 4, not obsolete script 33 or 60 fps.
 ### BOB-14 · Record the real Bob review (H-048–H-056, 01:12–01:22, 10 s)
 **Why / depends on:** BOB-13. Produce genuine evidence for the Bob segment.
 **Checklist**
-- [ ] Pre-flight: reviewed prototype changes, real named pull request, Bob session and screen-recording setup from PRE-01.
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: recorder captures authentic Bob review, named PR, actual file and actual result; secrets and notifications are absent.
-- [ ] Accept: `demo/video/footage/bob-review.mov` and truthful slot notes exist; no finding is invented.
+- [x] Pre-flight: reviewed prototype changes, real named pull request (https://github.com/Harikeshav-R/Oryn/pull/2), Bob session and screen-recording setup from PRE-01.
+- [x] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo` (`bob chat`; recorded with `t-rec` by the owner).
+- [x] Verify: recorder captures authentic Bob review, named PR, actual file and actual result; secrets and notifications are absent (every sampled frame of the exports was OCR-checked; the account line is covered by a black box and the first seconds of both recordings are cut).
+- [x] Accept: `demo/video/footage/bob-review.mov` (plus `bob-enter.mov` and `bob-code.mov`) and truthful slot notes (`demo/video/footage/bob-review-notes.md`) exist; no finding is invented (Bob reported none).
+
+Done by the owner running Bob, with this session preparing the PR and editing the footage. The exports are excerpts: the middle of each is a time-lapse (10x and 16x), the first and last frames are real time or held stills, and the originals are kept privately in `~/bob-originals/`. The build clip (`bob-code.mov`) shows Bob running the BOB-09 prompt and verifying the existing implementation (no code change, no commit; the code was written by an earlier coding-agent session), so it supports "Bob reviewed" but not "Bob built the prototype". Bob's review said no findings but contained one factual error (it called `REGRESSION_PASS_RESULTS.length` 28; it is 34); see the notes file before any narration or caption uses the response.
 **Prompt (paste into IBM Bob)**
 ```text
 Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
