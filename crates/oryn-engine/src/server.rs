@@ -794,8 +794,18 @@ impl SCServer {
                 crate::routes::timezone::timestamp_middleware,
             ))
             .layer({
-                // Remote API auth middleware — when api_auth is enabled,
+                // API auth middleware — when api_auth is enabled,
                 // non-localhost requests must include a valid bearer token.
+                //
+                // Localhost is bypassed because the Tauri webview can't
+                // synchronously inject auth before React renders. Tauri's
+                // invoke() is async, so there's always a window where
+                // useEffect fires fetch calls before the key is available.
+                //
+                // TODO: Enforce localhost auth once Tauri supports synchronous
+                // IPC (e.g. via window.__TAURI_INTERNALS__ or preload script).
+                // The infrastructure is ready: localFetch, get_local_api_config
+                // command, ORYN_LOCAL_API_KEY env var for pipes.
                 let auth_enabled = self.api_auth;
                 let auth_key = self.api_auth_key.clone();
                 axum::middleware::from_fn(
@@ -812,13 +822,13 @@ impl SCServer {
                                 .extensions()
                                 .get::<axum::extract::ConnectInfo<std::net::SocketAddr>>()
                                 .map(|ci| ci.0.ip().is_loopback())
-                                .unwrap_or(true); // default to allow if no connect info
+                                .unwrap_or(true);
 
                             if is_localhost {
                                 return next.run(req).await;
                             }
 
-                            // Check bearer token
+                            // Check bearer token for remote requests
                             let authorized = req
                                 .headers()
                                 .get(axum::http::header::AUTHORIZATION)
@@ -836,7 +846,7 @@ impl SCServer {
                                     .status(403)
                                     .header("Content-Type", "application/json")
                                     .body(axum::body::Body::from(
-                                        r#"{"error":"unauthorized: remote API access requires authentication. Pass Authorization: Bearer <ORYN_API_KEY>"}"#,
+                                        r#"{"error":"unauthorized: remote API access requires authentication. Pass Authorization: Bearer <your-api-key> (find your key in Settings > Privacy)"}"#,
                                     ))
                                     .unwrap()
                             }

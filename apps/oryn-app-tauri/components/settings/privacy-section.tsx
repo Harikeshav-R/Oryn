@@ -18,6 +18,8 @@ import {
   AppWindowMac,
   WifiOff,
   Tv,
+  Lock,
+  Copy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -215,6 +217,10 @@ export function PrivacySection() {
     handleSettingsChange({ pauseOnDrmContent: checked }, true);
   };
 
+  const handleRecordWhileLockedToggle = (checked: boolean) => {
+    handleSettingsChange({ recordWhileLocked: checked }, true);
+  };
+
   const handleAnalyticsToggle = (checked: boolean) => {
     handleSettingsChange({ analyticsEnabled: checked }, true);
   };
@@ -404,7 +410,7 @@ export function PrivacySection() {
                     Require API Authentication
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    remote devices must use the same account to access this API. localhost is always allowed.
+                    Remote devices must use the same account to access this API. Localhost is always allowed.
                   </p>
                 </div>
               </div>
@@ -427,6 +433,30 @@ export function PrivacySection() {
                   }}
                   className="h-8 text-xs font-mono"
                 />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="h-8 px-2 shrink-0"
+                  onClick={async () => {
+                    // Copy custom key if set, otherwise read auto-generated key
+                    let key = settings.apiKey;
+                    if (!key) {
+                      try {
+                        const { invoke } = await import("@tauri-apps/api/core");
+                        const config = await invoke<{ key: string | null }>("get_local_api_config");
+                        key = config.key;
+                      } catch {}
+                    }
+                    if (key) {
+                      navigator.clipboard.writeText(key);
+                      toast({ title: "API key copied to clipboard" });
+                    } else {
+                      toast({ title: "No API key available", description: "Restart the app to auto-generate a key", variant: "destructive" });
+                    }
+                  }}
+                >
+                  <Copy className="h-3.5 w-3.5" />
+                </Button>
               </div>
             )}
             </LockedSetting>
@@ -443,7 +473,7 @@ export function PrivacySection() {
                     Encrypt Settings at Rest
                   </h3>
                   <p className="text-xs text-muted-foreground mt-0.5">
-                    encrypt store.bin with a key stored in your OS keychain. requires keychain access.
+                    Encrypt store.bin with a key stored in your OS keychain. Requires keychain access.
                   </p>
                 </div>
               </div>
@@ -541,7 +571,7 @@ export function PrivacySection() {
                   <HelpTooltip text="automatically detects and skips private/incognito browser windows in 20+ languages. on macos, uses native browser APIs for chromium browsers (chrome, edge, brave, arc)." />
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  skip all private browsing sessions
+                  Skip all private browsing sessions
                 </p>
               </div>
             </div>
@@ -567,7 +597,7 @@ export function PrivacySection() {
                   <HelpTooltip text="pauses all screen capture when netflix, disney+, hulu, prime video, and other DRM streaming apps are focused. this prevents black screens caused by DRM copy protection detecting screen recording. capture resumes automatically when you switch to a non-browser app." />
                 </h3>
                 <p className="text-xs text-muted-foreground">
-                  avoid DRM black screens on netflix, disney+, etc.
+                  Avoid DRM black screens on Netflix, Disney+, etc.
                 </p>
               </div>
             </div>
@@ -575,6 +605,31 @@ export function PrivacySection() {
               id="pauseOnDrmContent"
               checked={Boolean(settings.pauseOnDrmContent ?? false)}
               onCheckedChange={handleDrmPauseToggle}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Record While Locked */}
+      <Card>
+        <CardContent className="px-3 py-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2.5">
+              <Lock className="h-4 w-4 text-muted-foreground shrink-0" />
+              <div>
+                <h3 className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                  Record Audio While Locked
+                  <HelpTooltip text="when enabled, audio recording continues even when your screen is locked. by default, audio recording pauses when the screen is locked to save resources and protect privacy." />
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Continue audio capture when screen is locked
+                </p>
+              </div>
+            </div>
+            <Switch
+              id="recordWhileLocked"
+              checked={Boolean(settings.recordWhileLocked ?? false)}
+              onCheckedChange={handleRecordWhileLockedToggle}
             />
           </div>
         </CardContent>
