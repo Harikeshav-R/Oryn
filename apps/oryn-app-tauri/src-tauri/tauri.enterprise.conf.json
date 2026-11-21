@@ -128,8 +128,7 @@
         "enable": true,
         "scope": [
           "$APPDATA/**",
-          "$HOME/.oryn/**",
-          "**"
+          "$HOME/.oryn/**"
         ]
       },
       "csp": null

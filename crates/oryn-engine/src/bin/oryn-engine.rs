@@ -298,6 +298,10 @@ async fn main() -> anyhow::Result<()> {
             oryn_engine::cli::login::handle_whoami_command().await?;
             return Ok(());
         }
+        Command::Auth { ref subcommand } => {
+            oryn_engine::cli::auth::handle_auth_command(subcommand).await?;
+            return Ok(());
+        }
         Command::Backup {
             ref subcommand,
             ref data_dir,
@@ -475,7 +479,8 @@ async fn main() -> anyhow::Result<()> {
     // Build unified RecordingConfig from CLI args
     let config = record_args
         .clone()
-        .into_recording_config(local_data_dir.clone());
+        .into_recording_config(local_data_dir.clone())
+        .await;
 
     // Replace the current conditional check with:
     let ffmpeg_path = find_ffmpeg_path();
@@ -858,6 +863,21 @@ async fn main() -> anyhow::Result<()> {
     // so a manually-started meeting suppresses auto-detection transitions.
     let manual_meeting: std::sync::Arc<tokio::sync::RwLock<Option<i64>>> =
         std::sync::Arc::new(tokio::sync::RwLock::new(None));
+
+    if config.listen_address.is_loopback() {
+        info!(
+            "API server listening on 127.0.0.1:{} (localhost only)",
+            config.port
+        );
+    } else {
+        warn!(
+            "API server listening on {}:{} — accessible from the network",
+            config.listen_address, config.port
+        );
+    }
+    if config.api_auth {
+        info!("API auth enabled — run `oryn auth token` to view your key");
+    }
 
     let mut server = SCServer::new(
         db_server,

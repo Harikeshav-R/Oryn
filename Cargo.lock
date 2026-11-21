@@ -1170,7 +1170,7 @@ dependencies = [
 [[package]]
 name = "cidre"
 version = "0.15.0"
-source = "git+https://github.com/yury/cidre.git#61e5e77ed1b33ff9a8758626b6266b8509df5506"
+source = "git+https://github.com/yury/cidre.git#3bd68fa9d9809f43bc5e2b7172d358f41c50bd19"
 dependencies = [
  "cc",
  "cidre-macros 0.5.0",
@@ -1325,7 +1325,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "117725a109d387c937a1533ce01b450cbde6b88abceea8473c4d7a85853cda3c"
 dependencies = [
  "lazy_static",
- "windows-sys 0.59.0",
+ "windows-sys 0.48.0",
 ]
 
 [[package]]
@@ -6811,7 +6811,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.279"
+version = "0.3.280"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -6871,7 +6871,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.3.279"
+version = "0.3.280"
 dependencies = [
  "dirs 6.0.0",
  "serde",
@@ -6884,7 +6884,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.3.279"
+version = "0.3.280"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -6903,6 +6903,7 @@ dependencies = [
  "russh",
  "russh-sftp",
  "oryn-core",
+ "oryn-secrets",
  "serde",
  "serde_json",
  "tokio",
@@ -6912,7 +6913,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.279"
+version = "0.3.280"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -6958,7 +6959,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.279"
+version = "0.3.280"
 dependencies = [
  "anyhow",
  "chrono",
@@ -6984,7 +6985,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.3.279"
+version = "0.3.280"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -7055,7 +7056,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.279"
+version = "0.3.280"
 dependencies = [
  "anyhow",
  "chrono",
@@ -7073,7 +7074,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.3.279"
+version = "0.3.280"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -7130,7 +7131,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.3.279"
+version = "0.3.280"
 dependencies = [
  "argon2",
  "chacha20poly1305",

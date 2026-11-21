@@ -40,15 +40,58 @@ function ensureInitialized(): Promise<void> {
   _initPromise = (async () => {
     try {
       const { invoke } = await import("@tauri-apps/api/core");
-      const config = await invoke<{
-        key: string | null;
-        port: number;
-        auth_enabled: boolean;
-      }>("get_local_api_config");
 
-      _port = config.port;
-      _apiKey = config.key;
-      _authEnabled = config.auth_enabled;
+      // Retry up to 10 times (5 seconds total) if server hasn't started yet.
+      // The server generates the API key on startup, but the webview may load
+      // before it's ready — get_local_api_config returns key:null in that case.
+      const MAX_RETRIES = 10;
+      const RETRY_DELAY_MS = 500;
+
+      for (let attempt = 0; attempt < MAX_RETRIES; attempt++) {
+        const config = await invoke<{
+          key: string | null;
+          port: number;
+          auth_enabled: boolean;
+        }>("get_local_api_config");
+
+        _port = config.port;
+        _apiKey = config.key;
+        _authEnabled = config.auth_enabled;
+
+        // If auth is enabled but key is missing, server isn't ready yet — retry
+        if (_authEnabled && !_apiKey) {
+          await new Promise((r) => setTimeout(r, RETRY_DELAY_MS));
+          continue;
+        }
+
+        break;
+      }
+
+      // Set auth cookie so <img src>, WebSocket, and other browser-initiated
+      // requests that can't carry custom headers are authenticated.
+      if (_authEnabled && _apiKey) {
+        document.cookie = `oryn_auth=${_apiKey}; path=/; SameSite=Strict`;
+      }
+
+      // Patch global fetch to inject auth header for all local API requests.
+      // Many components use direct fetch() instead of localFetch(), so they
+      // miss the auth header entirely and get 403. This catches them all.
+      if (_authEnabled && _apiKey && typeof window !== "undefined") {
+        const originalFetch = window.fetch.bind(window);
+        const apiKey = _apiKey;
+        const apiPort = _port;
+        window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+          const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+          if (url.includes(`localhost:${apiPort}`) || url.includes(`127.0.0.1:${apiPort}`)) {
+            const headers = new Headers(init?.headers);
+            if (!headers.has("Authorization")) {
+              headers.set("Authorization", `Bearer ${apiKey}`);
+            }
+            return originalFetch(input, { ...init, headers });
+          }
+          return originalFetch(input, init);
+        };
+      }
     } catch {
       // Not in Tauri context (tests, SSR) — defaults are fine
     }
@@ -74,6 +117,13 @@ export function configureApi(opts: {
   if (opts.apiKey !== undefined) _apiKey = opts.apiKey || null;
   if (opts.authEnabled !== undefined) _authEnabled = opts.authEnabled;
   _initialized = true;
+
+  // Update auth cookie
+  if (_authEnabled && _apiKey) {
+    document.cookie = `oryn_auth=${_apiKey}; path=/; SameSite=Strict`;
+  } else {
+    document.cookie = "oryn_auth=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT";
+  }
 }
 
 /**
@@ -98,6 +148,17 @@ export function getAuthHeaders(): Record<string, string> {
     return { Authorization: `Bearer ${_apiKey}` };
   }
   return {};
+}
+
+/**
+ * Append auth token as query parameter to a URL.
+ * Used for WebSocket connections and <img src="..."> tags
+ * which can't set HTTP headers.
+ */
+export function appendAuthToken(url: string): string {
+  if (!_authEnabled || !_apiKey) return url;
+  const sep = url.includes("?") ? "&" : "?";
+  return `${url}${sep}token=${encodeURIComponent(_apiKey)}`;
 }
 
 // ---------------------------------------------------------------------------
