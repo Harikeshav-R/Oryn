@@ -277,7 +277,10 @@ impl ServerCore {
         std::fs::create_dir_all(&pipes_dir).ok();
 
         let user_token = config.user_id.clone();
-        let pi_executor = Arc::new(oryn_core::agents::pi::PiExecutor::new(user_token));
+        let pi_executor = Arc::new(
+            oryn_core::agents::pi::PiExecutor::new(user_token)
+                .with_api_auth_key(config.api_auth_key.clone()),
+        );
         let mut agent_executors: std::collections::HashMap<
             String,
             Arc<dyn oryn_core::agents::AgentExecutor>,
