@@ -366,6 +366,11 @@ pub struct RecordArgs {
     /// Localhost requests are always allowed.
     #[arg(long, default_value_t = true)]
     pub api_auth: bool,
+
+    /// Local data retention in days. Old screen/audio data is auto-deleted after this period.
+    /// Set to 0 to disable retention (keep data forever).
+    #[arg(long, default_value_t = 14)]
+    pub retention_days: u32,
 }
 
 impl RecordArgs {
@@ -470,6 +475,11 @@ impl RecordArgs {
                 let is_fresh = !config_path.exists();
                 if is_fresh {
                     oryn_config::apply_tier_defaults(&mut settings, tier);
+
+                    // Restore CLI audio engine — user's explicit -a/--audio-transcription-engine
+                    // must win over tier defaults
+                    settings.audio_transcription_engine =
+                        cli_engine_to_str(&self.audio_transcription_engine).to_string();
 
                     // Restore CLI monitor flags — user's explicit --use-all-monitors or -m
                     // must win over tier defaults (fixes #2897)

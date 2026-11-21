@@ -1,6 +1,6 @@
 {
   "name": "oryn-mcp",
-  "version": "0.14.1",
+  "version": "0.15.0",
   "description": "MCP server for oryn - search your screen recordings and audio transcriptions",
   "main": "dist/index.js",
   "bin": {
