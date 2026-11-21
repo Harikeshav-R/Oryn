@@ -439,6 +439,9 @@ async fn main() -> anyhow::Result<()> {
                         json!(record_args.sync_interval_secs),
                     );
                     map.insert("debug".into(), json!(record_args.debug));
+                    map.insert("api_auth".into(), json!(record_args.api_auth));
+                    map.insert("encrypt_secrets".into(), json!(record_args.encrypt_secrets));
+                    map.insert("retention_days".into(), json!(record_args.retention_days));
                     // Only send counts for privacy-sensitive lists (not actual values)
                     map.insert(
                         "audio_device_count".into(),
@@ -899,7 +902,29 @@ async fn main() -> anyhow::Result<()> {
 
     // Initialize secret store for unified credential management
     {
-        let secret_store_result = oryn_secrets::SecretStore::new(db.pool.clone(), None).await;
+        // Read-only keychain access: pick up existing key without triggering modals.
+        // Use --encrypt-secrets to create a key if one doesn't exist.
+        let secret_key = if config.encrypt_secrets {
+            match oryn_secrets::keychain::get_or_create_key() {
+                Some(k) => {
+                    info!("keychain: encryption key ready (--encrypt-secrets)");
+                    Some(k)
+                }
+                None => {
+                    warn!("keychain: failed to create encryption key — secrets will be stored unencrypted");
+                    None
+                }
+            }
+        } else {
+            match oryn_secrets::keychain::get_key() {
+                oryn_secrets::keychain::KeyResult::Found(k) => {
+                    info!("keychain: using existing encryption key");
+                    Some(k)
+                }
+                _ => None,
+            }
+        };
+        let secret_store_result = oryn_secrets::SecretStore::new(db.pool.clone(), secret_key).await;
         match secret_store_result {
             Ok(store) => {
                 // Run startup permission sweep
@@ -1095,6 +1120,29 @@ async fn main() -> anyhow::Result<()> {
             "set (masked)"
         } else {
             "not set"
+        }
+    );
+    println!(
+        "│ api auth               │ {:<34} │",
+        if record_args.api_auth { "enabled" } else { "disabled" }
+    );
+    println!(
+        "│ encrypt secrets        │ {:<34} │",
+        if record_args.encrypt_secrets {
+            "enabled (--encrypt-secrets)"
+        } else {
+            match oryn_secrets::keychain::get_key() {
+                oryn_secrets::keychain::KeyResult::Found(_) => "enabled (existing key)",
+                _ => "disabled",
+            }
+        }
+    );
+    println!(
+        "│ retention days         │ {:<34} │",
+        if record_args.retention_days == 0 {
+            "forever".to_string()
+        } else {
+            format!("{}", record_args.retention_days)
         }
     );
 

@@ -28,17 +28,36 @@ for (let i = 0; i < args.length; i++) {
 
 const ORYN_API = `http://localhost:${port}`;
 
-// Discover API key: env var > npx oryn auth token > bundled bun
+// Discover API key: env var > oryn JS lib > npx via process.execPath > npx on PATH
 function discoverApiKey(): string {
   const envKey = process.env.ORYN_LOCAL_API_KEY || process.env.ORYN_API_KEY;
   if (envKey) return envKey;
 
-  const { execSync } = require("child_process");
-  const os = require("os");
-  const fs = require("fs");
+  const { execFileSync, execSync } = require("child_process");
   const path = require("path");
 
-  // Try npx first (works if user has Node installed)
+  // Use the oryn npm package's JS API — resolves the bundled native
+  // binary directly, no PATH dependency, no subprocess spawning of npx.
+  try {
+    const { getApiKey } = require("oryn");
+    const token = getApiKey();
+    if (token) return token;
+  } catch {}
+
+  // Fallback: use the current Node binary to run npx (no PATH dependency).
+  // Claude Code and other MCP hosts may strip PATH, making bare `npx` unfindable.
+  // process.execPath is the absolute path to the Node binary running this MCP.
+  try {
+    const npxPath = path.join(path.dirname(process.execPath), "npx");
+    const token = execFileSync(npxPath, ["oryn@latest", "auth", "token"], {
+      timeout: 15000,
+      encoding: "utf-8",
+      stdio: ["pipe", "pipe", "pipe"],
+    }).trim();
+    if (token) return token;
+  } catch {}
+
+  // Last resort: npx on PATH
   try {
     const token = execSync("npx oryn@latest auth token", {
       timeout: 15000,
@@ -47,33 +66,6 @@ function discoverApiKey(): string {
     }).trim();
     if (token) return token;
   } catch {}
-
-  // Try bundled bun inside the oryn app
-  const bundledBunPaths: string[] = [];
-  const platform = os.platform();
-  if (platform === "darwin") {
-    bundledBunPaths.push("/Applications/oryn.app/Contents/MacOS/bun");
-  } else if (platform === "win32") {
-    bundledBunPaths.push(
-      path.join(process.env.LOCALAPPDATA || "", "oryn", "bun.exe"),
-      path.join(process.env.PROGRAMFILES || "", "oryn", "bun.exe"),
-    );
-  } else {
-    bundledBunPaths.push("/usr/lib/oryn/bun", "/opt/oryn/bun");
-  }
-
-  for (const bunPath of bundledBunPaths) {
-    try {
-      if (fs.existsSync(bunPath)) {
-        const token = execSync(`"${bunPath}" x oryn@latest auth token`, {
-          timeout: 15000,
-          encoding: "utf-8",
-          stdio: ["pipe", "pipe", "pipe"],
-        }).trim();
-        if (token) return token;
-      }
-    } catch {}
-  }
 
   return "";
 }

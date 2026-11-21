@@ -703,7 +703,7 @@ fn build_models_json(
         "api": "openai-completions",
         "apiKey": api_key_value,
         "authHeader": true,
-        "models": oryn_cloud_models()
+        "models": oryn_cloud_models(ORYN_API_URL, user_token)
     });
     providers_map.insert("oryn".to_string(), oryn_provider);
 

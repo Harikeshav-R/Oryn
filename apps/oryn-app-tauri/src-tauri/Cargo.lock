@@ -9727,7 +9727,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.3.92"
+version = "2.3.94"
 dependencies = [
  "anyhow",
  "arboard",
@@ -9832,7 +9832,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.280"
+version = "0.3.283"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -9887,7 +9887,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.3.280"
+version = "0.3.283"
 dependencies = [
  "dirs 6.0.0",
  "serde",
@@ -9899,7 +9899,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.3.280"
+version = "0.3.283"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -9928,7 +9928,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.280"
+version = "0.3.283"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -9974,7 +9974,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.280"
+version = "0.3.283"
 dependencies = [
  "anyhow",
  "chrono",
@@ -9999,7 +9999,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.3.280"
+version = "0.3.283"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -10063,7 +10063,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.280"
+version = "0.3.283"
 dependencies = [
  "anyhow",
  "chrono",
@@ -10079,7 +10079,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.3.280"
+version = "0.3.283"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -10121,6 +10121,7 @@ dependencies = [
  "base64 0.22.1",
  "chacha20poly1305",
  "chrono",
+ "keyring",
  "rand 0.8.5",
  "serde",
  "serde_json",
@@ -10131,7 +10132,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.3.280"
+version = "0.3.283"
 dependencies = [
  "argon2",
  "chacha20poly1305",
