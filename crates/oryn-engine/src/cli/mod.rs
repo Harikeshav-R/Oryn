@@ -498,6 +498,7 @@ impl RecordArgs {
                 json["token"].as_str().map(|s| s.to_string())
             });
         }
+
         config
     }
 }
