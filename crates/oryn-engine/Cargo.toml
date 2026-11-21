@@ -18,7 +18,7 @@ oasgen = { workspace = true }
 oryn-events = { path = "../oryn-events" }
 oryn-screen = { path = "../oryn-screen" }
 oryn-audio = { path = "../oryn-audio" }
-oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync"] }
+oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync", "secrets"] }
 oryn-db = { path = "../oryn-db" }
 oryn-a11y = { path = "../oryn-a11y", features = ["db"] }
 oryn-apple-intelligence = { path = "../oryn-apple-intelligence", optional = true }

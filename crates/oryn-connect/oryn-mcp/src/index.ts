@@ -28,25 +28,49 @@ for (let i = 0; i < args.length; i++) {
 
 const ORYN_API = `http://localhost:${port}`;
 
-// Discover API key: env var > oryn JS lib > npx via process.execPath > npx on PATH
+// Discover API key: env var > db.sqlite direct read > npx fallbacks
 function discoverApiKey(): string {
   const envKey = process.env.ORYN_LOCAL_API_KEY || process.env.ORYN_API_KEY;
   if (envKey) return envKey;
 
-  const { execFileSync, execSync } = require("child_process");
+  const os = require("os");
   const path = require("path");
+  const fs = require("fs");
+  const { execFileSync, execSync } = require("child_process");
 
-  // Use the oryn npm package's JS API — resolves the bundled native
-  // binary directly, no PATH dependency, no subprocess spawning of npx.
+  // Read api_auth_key directly from ~/.oryn/db.sqlite.
+  // The key may be stored as plaintext base64 (nonce=zeros, keychain unavailable)
+  // or encrypted (non-zero nonce, keychain was available at write time).
+  // If plaintext: decode and return. If encrypted: skip, fall through to CLI.
   try {
-    const { getApiKey } = require("oryn");
-    const token = getApiKey();
-    if (token) return token;
+    const dbPath = path.join(os.homedir(), ".oryn", "db.sqlite");
+    if (fs.existsSync(dbPath)) {
+      const sqliteBin = process.platform === "win32" ? "sqlite3.exe" : "sqlite3";
+      // Check nonce — all zeros means plaintext base64, non-zero means encrypted
+      const row = execFileSync(sqliteBin, [
+        dbPath,
+        "SELECT hex(nonce), value FROM secrets WHERE key = 'api_auth_key';",
+      ], {
+        timeout: 5000,
+        encoding: "utf-8",
+        stdio: ["pipe", "pipe", "pipe"],
+      }).trim();
+      if (row) {
+        const sepIdx = row.indexOf("|");
+        const nonceHex = sepIdx >= 0 ? row.substring(0, sepIdx) : "";
+        const value = sepIdx >= 0 ? row.substring(sepIdx + 1) : row;
+        const isPlaintext = !nonceHex || /^0+$/.test(nonceHex);
+        if (isPlaintext && value) {
+          const decoded = Buffer.from(value, "base64").toString("utf-8");
+          if (decoded && decoded.startsWith("sp-")) return decoded;
+          if (value.startsWith("sp-")) return value;
+        }
+        // Non-zero nonce = encrypted — fall through to CLI which can decrypt via keychain
+      }
+    }
   } catch {}
 
-  // Fallback: use the current Node binary to run npx (no PATH dependency).
-  // Claude Code and other MCP hosts may strip PATH, making bare `npx` unfindable.
-  // process.execPath is the absolute path to the Node binary running this MCP.
+  // Fallback: use the current Node binary to find npx (no PATH dependency)
   try {
     const npxPath = path.join(path.dirname(process.execPath), "npx");
     const token = execFileSync(npxPath, ["oryn@latest", "auth", "token"], {
