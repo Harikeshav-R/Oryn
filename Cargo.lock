@@ -6930,6 +6930,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "oryn-audio-eval"
+version = "0.3.304"
+dependencies = [
+ "anyhow",
+ "clap",
+ "hound",
+ "oryn-audio",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+ "toml 0.8.23",
+]
+
+[[package]]
 name = "oryn-config"
 version = "0.3.304"
 dependencies = [

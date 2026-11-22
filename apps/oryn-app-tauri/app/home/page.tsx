@@ -193,6 +193,26 @@ function HomeContent() {
     });
   }, []);
 
+  // Ephemeral collapse for focused workflows (e.g. taking notes during
+  // a meeting). Captures the user's prior sidebar state on enter and
+  // restores it on exit — never persisted to localStorage.
+  const sidebarPrevCollapsedRef = useRef<boolean | null>(null);
+  const handleMeetingFocusModeChange = useCallback(
+    (focused: boolean) => {
+      if (focused) {
+        if (sidebarPrevCollapsedRef.current === null) {
+          sidebarPrevCollapsedRef.current = sidebarCollapsed;
+        }
+        setSidebarCollapsed(true);
+      } else if (sidebarPrevCollapsedRef.current !== null) {
+        const prev = sidebarPrevCollapsedRef.current;
+        sidebarPrevCollapsedRef.current = null;
+        setSidebarCollapsed(prev);
+      }
+    },
+    [sidebarCollapsed],
+  );
+
   // Cmd+B / Ctrl+B to toggle sidebar
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -331,7 +351,7 @@ function HomeContent() {
     };
   }, []);
 
-  const toggleMeeting = useCallback(async () => {
+  const toggleMeeting = useCallback(async (seed?: { title?: string; attendees?: string }) => {
     setMeetingLoading(true);
     try {
       if (meetingState.active) {
@@ -354,11 +374,15 @@ function HomeContent() {
           });
         }
       } else {
-        // No meeting active — start a manual one
+        // No meeting active — start a manual one (optionally seeded from a
+        // calendar event when the caller has it).
+        const body: Record<string, string> = { app: "manual" };
+        if (seed?.title) body.title = seed.title;
+        if (seed?.attendees) body.attendees = seed.attendees;
         const res = await localFetch("/meetings/start", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ app: "manual" }),
+          body: JSON.stringify(body),
         });
         if (res.ok) {
           manualMeetingStartedAt.current = Date.now();
@@ -473,6 +497,7 @@ function HomeContent() {
             meetingState={meetingState}
             meetingLoading={meetingLoading}
             onToggleMeeting={toggleMeeting}
+            onFocusModeChange={handleMeetingFocusModeChange}
           />
         );
       case "help":
@@ -664,7 +689,7 @@ function HomeContent() {
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <button
-                          onClick={toggleMeeting}
+                          onClick={() => toggleMeeting()}
                           disabled={meetingLoading}
                           className={cn(
                             "relative flex items-center justify-center h-5 w-5 rounded transition-colors",
