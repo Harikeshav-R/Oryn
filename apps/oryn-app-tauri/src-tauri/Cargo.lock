@@ -9726,7 +9726,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.4.118"
+version = "2.4.121"
 dependencies = [
  "anyhow",
  "arboard",
@@ -9879,7 +9879,6 @@ dependencies = [
  "symphonia",
  "sysinfo",
  "tokio",
- "toml 0.8.2",
  "tracing",
  "vad-rs",
  "webrtc-vad",
@@ -10065,6 +10064,7 @@ dependencies = [
  "tracing-appender",
  "tracing-oslog",
  "tracing-subscriber",
+ "url",
  "uuid",
  "windows 0.58.0",
 ]

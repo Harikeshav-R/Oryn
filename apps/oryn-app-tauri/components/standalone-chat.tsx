@@ -18,7 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { useSettings, ChatMessage, ChatConversation } from "@/lib/hooks/use-settings";
 import { cn } from "@/lib/utils";
-import { Loader2, Send, Square, User, Settings, ExternalLink, X, ImageIcon, History, Search, Trash2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Plus, Copy, Check, Clock, Paperclip, Filter, RefreshCw, GitBranch, MoreHorizontal, Pencil, Pin, Shield, ShieldCheck } from "lucide-react";
+import { Loader2, Send, Square, User, Settings, ExternalLink, X, ImageIcon, History, Search, Trash2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Plus, Copy, Check, Clock, Paperclip, Filter, RefreshCw, GitBranch, MoreHorizontal, Pencil, Pin, Shield, ShieldCheck, Sparkles } from "lucide-react";
 import { SchedulePromptDialog } from "@/components/chat/schedule-prompt-dialog";
 import { PipeContextBanner } from "@/components/chat/pipe-context-banner";
 import { BrowserSidebar } from "@/components/browser-sidebar";
@@ -43,6 +43,7 @@ import { commands } from "@/lib/utils/tauri";
 import { emit } from "@tauri-apps/api/event";
 import { useChatConversations } from "@/components/hooks/use-chat-conversations";
 import { useChatStore } from "@/lib/stores/chat-store";
+import { statusForEvent } from "@/lib/stores/pi-event-router";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { usePlatform } from "@/lib/hooks/use-platform";
@@ -547,8 +548,8 @@ function ToolCallRailItem({ toolCall, isLast }: { toolCall: ToolCall; isLast: bo
   );
 }
 
-function ThinkingBlock({ text, isThinking, durationMs }: { text: string; isThinking: boolean; durationMs?: number }) {
-  const [expanded, setExpanded] = useState(false);
+function ThinkingBlock({ text, isThinking, durationMs, defaultExpanded = false }: { text: string; isThinking: boolean; durationMs?: number; defaultExpanded?: boolean }) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
   const [elapsed, setElapsed] = useState(0);
   const startRef = useRef(Date.now());
 
@@ -900,7 +901,7 @@ function buildToolSummary(toolCalls: ToolCall[]): string {
   return parts.join(", ");
 }
 
-function ToolCallGroup({ toolCalls }: { toolCalls: ToolCall[] }) {
+function ToolCallGroup({ toolCalls, defaultExpanded = false }: { toolCalls: ToolCall[]; defaultExpanded?: boolean }) {
   const [manualExpand, setManualExpand] = useState<boolean | null>(null);
 
   const hasRunning = toolCalls.some((tc) => tc.isRunning);
@@ -910,8 +911,11 @@ function ToolCallGroup({ toolCalls }: { toolCalls: ToolCall[] }) {
   const total = toolCalls.length;
   const summary = allDone ? buildToolSummary(toolCalls) : "";
 
-  // Auto-expand while running, auto-collapse when done (user can override)
-  const isExpanded = manualExpand !== null ? manualExpand : hasRunning;
+  // Auto-expand while running, auto-collapse when done (user can override).
+  // `defaultExpanded` keeps the group open even when done — used for
+  // messages whose entire output is tool calls (typical pipe-runs)
+  // where the tool result is the whole story.
+  const isExpanded = manualExpand !== null ? manualExpand : (hasRunning || defaultExpanded);
 
   return (
     <div className="w-full min-w-0">
@@ -1007,6 +1011,13 @@ function MessageContent({ message, onImageClick, onRetry }: { message: Message; 
   // Group consecutive tool blocks into collapsible containers
   if (message.contentBlocks && message.contentBlocks.length > 0) {
     const grouped = groupContentBlocks(message.contentBlocks);
+    // When the message has no rendered prose (no text block — common for
+    // pipe-run executions whose entire output is thinking + tool calls),
+    // expand thinking blocks by default. Otherwise the collapsed
+    // "thought for 0s" pill is the only visible thing on the message
+    // and the chat panel reads as empty even though there's real
+    // content to see.
+    const hasText = grouped.some((g) => g.type === "text");
     return (
       <div className="space-y-2 min-w-0 w-full overflow-hidden">
         {grouped.map((group) => {
@@ -1014,10 +1025,10 @@ function MessageContent({ message, onImageClick, onRetry }: { message: Message; 
             return <MarkdownBlock key={`text-${group.key}`} text={group.text} isUser={isUser} />;
           }
           if (group.type === "thinking") {
-            return <ThinkingBlock key={`thinking-${group.key}`} text={group.text} isThinking={group.isThinking} durationMs={group.durationMs} />;
+            return <ThinkingBlock key={`thinking-${group.key}`} text={group.text} isThinking={group.isThinking} durationMs={group.durationMs} defaultExpanded={!hasText} />;
           }
           if (group.type === "tool-group") {
-            return <ToolCallGroup key={`tools-${group.key}`} toolCalls={group.toolCalls} />;
+            return <ToolCallGroup key={`tools-${group.key}`} toolCalls={group.toolCalls} defaultExpanded={!hasText} />;
           }
           return null;
         })}
@@ -1276,6 +1287,18 @@ export function StandaloneChat({
   const [connections, setConnections] = useState<
     Array<{ id: string; name: string; category?: string }>
   >([]);
+  // Watch the input section's width so suggestion chips can collapse into
+  // a popover on narrow chat columns.
+  useEffect(() => {
+    const el = inputSectionRef.current;
+    if (!el) return;
+    const measure = () => setInputSectionWidth(el.getBoundingClientRect().width);
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -1408,6 +1431,12 @@ export function StandaloneChat({
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  // Tracks the input section's width so we can collapse the auto-suggestion
+  // chips into a popover when the chat column is narrow (e.g. when the
+  // BrowserSidebar opens and squeezes the chat). Updated by a ResizeObserver
+  // attached to the input wrapper.
+  const inputSectionRef = useRef<HTMLDivElement>(null);
+  const [inputSectionWidth, setInputSectionWidth] = useState(800);
   const [isUserScrolledUp, setIsUserScrolledUp] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -2065,6 +2094,35 @@ export function StandaloneChat({
     if (pipeWatchIsStreaming !== undefined) setIsStreaming(pipeWatchIsStreaming);
   }, [pipeWatchIsLoading, pipeWatchIsStreaming]);
 
+  // Self-heal a stuck "writing…" indicator on regular chat sessions.
+  // The router (background) and the panel's foreground listener both set
+  // store.isStreaming/isLoading to false on agent_end. Local React
+  // state is also cleared by the foreground listener — but if that
+  // listener missed the event for any reason (race during section
+  // change, mountedRef brief flicker, bus dispatch landing on default
+  // instead of foreground), local can drift `true` while the store
+  // says `false`. Returning to the panel from Settings then shows
+  // "writing…" forever even though the turn is over.
+  // One-way: only sync false→false. The forward direction (true) is
+  // owned by the panel itself when the user sends, so we never want to
+  // reach in and turn the indicator off mid-typing.
+  const storeChatIsStreaming = useChatStore((s) => {
+    if (!conversationId) return undefined;
+    const sess = s.sessions[conversationId];
+    if (!sess || sess.kind === "pipe-watch") return undefined;
+    return !!sess.isStreaming;
+  });
+  const storeChatIsLoading = useChatStore((s) => {
+    if (!conversationId) return undefined;
+    const sess = s.sessions[conversationId];
+    if (!sess || sess.kind === "pipe-watch") return undefined;
+    return !!sess.isLoading;
+  });
+  useEffect(() => {
+    if (storeChatIsStreaming === false) setIsStreaming(false);
+    if (storeChatIsLoading === false) setIsLoading(false);
+  }, [storeChatIsStreaming, storeChatIsLoading]);
+
   // Keep the pipe-context banner in sync with the current session.
   // When the panel switches AWAY from a pipe-watch session (user
   // clicks a chat), `activePipeExecution` would otherwise stay set
@@ -2653,6 +2711,29 @@ export function StandaloneChat({
 
     const handlePiEventData = (data: any) => {
 
+        // Mirror status into the chat-store so the sidebar dot reflects what
+        // Pi is actually doing. The bus routes foreground events exclusively
+        // to this listener, so the router (default subscriber) never sees
+        // them — without this mirror, session.status stays at whatever was
+        // set last time the chat was on the background path (usually
+        // "idle"), and the sidebar shows a hollow gray ring while the
+        // chat is mid-stream. Mirroring covers all of: streaming /
+        // thinking / tool / idle / error per `statusForEvent`.
+        try {
+          const sid = piSessionIdRef.current;
+          const next = sid ? statusForEvent(data) : null;
+          if (sid && next) {
+            const store = useChatStore.getState();
+            const cur = store.sessions[sid]?.status;
+            if (cur !== next) {
+              store.actions.patch(sid, { status: next });
+            }
+          }
+        } catch {
+          /* defensive — never let a status-mirror failure break the
+             foreground event handler */
+        }
+
         if (data.type === "message_update" && data.assistantMessageEvent) {
           const evt = data.assistantMessageEvent;
           if (evt.type === "text_delta" && evt.delta) {
@@ -2842,6 +2923,32 @@ export function StandaloneChat({
                 prev.map((m) => m.id === msgId ? { ...m, content: `Error: ${fullError || "Something went wrong"}` } : m)
               );
             }
+          }
+        } else if (data.type === "message_start" && data.message?.role === "user") {
+          // pi-mono fires `message_start` for a user message at the start of
+          // every turn that introduces one — i.e. (a) the original prompt
+          // and (b) each queued followUp processed inside the SAME agent run
+          // (only one `agent_end` fires for the whole run, after all
+          // followUps drain). If we relied on `agent_end` to close out the
+          // current assistant message, the followUp's text_delta would land
+          // on the previous turn's assistant bubble (the user saw responses
+          // mashed together: "...Which?Hey. What do you need?").
+          //
+          // Clear the streaming refs here so the next text_delta lazily
+          // creates a fresh assistant placeholder via `ensureAssistantPlaceholder`.
+          // Skip the very first `message_start (user)` of a run — at that
+          // point `sendPiMessage` has just created an empty placeholder and
+          // there's nothing streamed yet (clearing would orphan the
+          // placeholder and re-create a duplicate on the first delta).
+          const hasStreamedContent =
+            piStreamingTextRef.current.length > 0 ||
+            piContentBlocksRef.current.length > 0;
+          if (hasStreamedContent) {
+            piStreamingTextRef.current = "";
+            piMessageIdRef.current = null;
+            piContentBlocksRef.current = [];
+            // Don't touch isLoading/isStreaming — pi-mono is still busy
+            // processing the followUp turn.
           }
         } else if ((data.type === "message_start" || data.type === "message_end") &&
                    data.message?.role === "assistant" && data.message?.stopReason === "error") {
@@ -4247,6 +4354,15 @@ export function StandaloneChat({
           the floating overlay window. Home page hides this entirely
           (`hideInlineHistory`) and the same list is rendered in the
           main AppSidebar instead. */}
+
+      {/* Horizontal split: chat column on the left, BrowserSidebar on the
+          right. The browser panel is a sibling of the *whole* chat
+          column (messages + input), so when it opens it pushes both the
+          message scroller and the input bar — instead of the prior
+          structure where it sat next to messages only and the input bar
+          extended underneath it. */}
+      <div className="flex-1 flex min-h-0" data-browser-panel-host>
+      <div className="flex-1 flex flex-col min-w-0">
       <div className="flex-1 flex overflow-hidden">
         <AnimatePresence>
           {!hideInlineHistory && showHistory && (
@@ -4371,7 +4487,12 @@ export function StandaloneChat({
         <div
           ref={scrollContainerRef}
           onScroll={handleMessagesScroll}
-          className="relative flex-1 overflow-y-auto overflow-x-hidden"
+          // min-w-0 lets this flex child shrink when the BrowserSidebar
+          // opens. Without it, flex's default `min-width: auto` keeps the
+          // chat content at content-width and the sidebar overflows past
+          // the right edge of the window — the native webview faithfully
+          // follows the placeholder rect off-screen.
+          className="relative flex-1 min-w-0 overflow-y-auto overflow-x-hidden"
           onContextMenu={(e) => {
             if (messages.length === 0) return;
             e.preventDefault();
@@ -4798,15 +4919,10 @@ export function StandaloneChat({
       )}
       </div>
 
-      {/* Agent-controlled embedded browser. Slides in from the right when the
-          agent navigates (or when restoring a chat that has saved state).
-          The actual page is rendered by a Tauri child Webview positioned
-          on top of the placeholder div. */}
-      <BrowserSidebar conversationId={conversationId} />
       </div> {/* End of main content area with history sidebar */}
 
       {/* Input */}
-      <div className="relative border-t border-border/50 bg-gradient-to-t from-muted/20 to-transparent">
+      <div ref={inputSectionRef} className="relative border-t border-border/50 bg-gradient-to-t from-muted/20 to-transparent">
         <div className="max-w-4xl mx-auto w-full">
         {/* Prefill, filters, suggestions first; then attached images in gap; then agent bar; then form */}
         {/* Prefill context indicator from search */}
@@ -4934,29 +5050,79 @@ export function StandaloneChat({
           )}
         </AnimatePresence>
 
-        {/* Persistent auto-suggestions above input */}
+        {/* Persistent auto-suggestions above input. Inline chips when the
+            input is wide enough; collapses to a single trigger button that
+            opens a popover when narrow (e.g. BrowserSidebar squeezed the
+            chat column). 520px is the rough threshold below which 4 chips
+            wrap to multiple rows and eat too much vertical space. */}
         {messages.length > 0 && !isLoading && autoSuggestions.length > 0 && (
-          <div className="px-3 pt-2 flex flex-wrap gap-1.5 items-center">
-            {autoSuggestions.slice(0, 4).map((s, i) => (
+          inputSectionWidth >= 520 ? (
+            <div className="px-3 pt-2 flex flex-wrap gap-1.5 items-center">
+              {autoSuggestions.slice(0, 4).map((s, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => sendMessage(s.text)}
+                  className="px-2.5 py-1 text-[11px] font-mono bg-muted/20 hover:bg-foreground hover:text-background border border-border/20 hover:border-foreground text-muted-foreground transition-all duration-150 cursor-pointer max-w-[280px] truncate"
+                  title={s.preview ? `${s.text} — ${s.preview}` : s.text}
+                >
+                  {s.text}
+                </button>
+              ))}
               <button
-                key={i}
-                type="button"
-                onClick={() => sendMessage(s.text)}
-                className="px-2.5 py-1 text-[11px] font-mono bg-muted/20 hover:bg-foreground hover:text-background border border-border/20 hover:border-foreground text-muted-foreground transition-all duration-150 cursor-pointer max-w-[280px] truncate"
-                title={s.preview ? `${s.text} — ${s.preview}` : s.text}
+                onClick={refreshSuggestions}
+                disabled={suggestionsRefreshing}
+                className="p-0.5 text-muted-foreground/30 hover:text-foreground transition-colors duration-150 disabled:opacity-30 cursor-pointer"
+                title="refresh suggestions"
               >
-                {s.text}
+                <RefreshCw className={`w-3 h-3 ${suggestionsRefreshing ? 'animate-spin' : ''}`} strokeWidth={1.5} />
               </button>
-            ))}
-            <button
-              onClick={refreshSuggestions}
-              disabled={suggestionsRefreshing}
-              className="p-0.5 text-muted-foreground/30 hover:text-foreground transition-colors duration-150 disabled:opacity-30 cursor-pointer"
-              title="refresh suggestions"
-            >
-              <RefreshCw className={`w-3 h-3 ${suggestionsRefreshing ? 'animate-spin' : ''}`} strokeWidth={1.5} />
-            </button>
-          </div>
+            </div>
+          ) : (
+            <div className="px-3 pt-2 flex items-center gap-1.5">
+              <Popover>
+                <PopoverTrigger asChild>
+                  <button
+                    type="button"
+                    className="flex items-center gap-1.5 px-2.5 py-1 text-[11px] font-mono bg-muted/20 hover:bg-foreground hover:text-background border border-border/20 hover:border-foreground text-muted-foreground transition-all duration-150 cursor-pointer"
+                    title="Suggested prompts"
+                  >
+                    <Sparkles className="w-3 h-3" strokeWidth={1.5} />
+                    <span>suggestions</span>
+                    <ChevronDown className="w-3 h-3" strokeWidth={1.5} />
+                  </button>
+                </PopoverTrigger>
+                <PopoverContent
+                  className="w-72 p-1"
+                  align="start"
+                  side="top"
+                  sideOffset={6}
+                >
+                  <div className="flex flex-col gap-0.5">
+                    {autoSuggestions.slice(0, 4).map((s, i) => (
+                      <button
+                        key={i}
+                        type="button"
+                        onClick={() => sendMessage(s.text)}
+                        className="text-left px-2 py-1.5 text-[11px] font-mono rounded-sm hover:bg-muted text-muted-foreground hover:text-foreground transition-colors line-clamp-2"
+                        title={s.preview ? `${s.text} — ${s.preview}` : s.text}
+                      >
+                        {s.text}
+                      </button>
+                    ))}
+                  </div>
+                </PopoverContent>
+              </Popover>
+              <button
+                onClick={refreshSuggestions}
+                disabled={suggestionsRefreshing}
+                className="p-0.5 text-muted-foreground/30 hover:text-foreground transition-colors duration-150 disabled:opacity-30 cursor-pointer"
+                title="refresh suggestions"
+              >
+                <RefreshCw className={`w-3 h-3 ${suggestionsRefreshing ? 'animate-spin' : ''}`} strokeWidth={1.5} />
+              </button>
+            </div>
+          )
         )}
 
         {/* Attached images in the gap (above agent bar, like reference); click to open full-screen viewer */}
@@ -5427,6 +5593,14 @@ export function StandaloneChat({
         </form>
       </div> {/* End of max-w-4xl input wrapper */}
       </div>
+      </div> {/* End of chat column */}
+
+      {/* Agent-controlled embedded browser. Slides in from the right when
+          the agent navigates (or when restoring a chat that has saved
+          state). The actual page is rendered by a Tauri WebviewWindow
+          positioned over the placeholder div inside this component. */}
+      <BrowserSidebar conversationId={conversationId} />
+      </div> {/* End of horizontal chat+browser split */}
 
 
       {scheduleDialogMessage && (
