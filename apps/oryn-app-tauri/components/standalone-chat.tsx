@@ -33,6 +33,7 @@ import { writeTextFile, readFile } from "@tauri-apps/plugin-fs";
 import { commands } from "@/lib/utils/tauri";
 import { emit } from "@tauri-apps/api/event";
 import { useChatConversations } from "@/components/hooks/use-chat-conversations";
+import { useChatStore } from "@/lib/stores/chat-store";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { usePlatform } from "@/lib/hooks/use-platform";
@@ -1052,7 +1053,18 @@ function CollapsibleUserMessage({ label, fullContent }: { label: string; fullCon
   );
 }
 
-export function StandaloneChat({ className }: { className?: string } = {}) {
+export function StandaloneChat({
+  className,
+  hideInlineHistory,
+}: {
+  className?: string;
+  /** When true, the in-panel History button + slide-in panel are hidden.
+   *  Set this from the home page where the chat list lives in the main
+   *  app sidebar (avoids two history UIs side-by-side). The overlay
+   *  chat at `/chat` leaves it false so users still have a history
+   *  affordance in the floating window — that window has no AppSidebar. */
+  hideInlineHistory?: boolean;
+} = {}) {
   const { settings, updateSettings, isSettingsLoaded, reloadStore } = useSettings();
   const { isMac } = usePlatform();
   const { items: appItems } = useSqlAutocomplete("app");
@@ -1620,23 +1632,73 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
   // not, treat it as "start a new chat using THIS id" — the caller (e.g.
   // the sidebar's + new chat button) generated the id and wants the chat
   // panel to adopt it so both agree on the session id from message 1.
+  // CRITICAL: the listener registers ONCE (deps: []) but the functions
+  // it calls (loadConversation, startNewConversation) close over `messages`
+  // and other state from useChatConversations. If we called the functions
+  // directly here, the listener would forever invoke the FIRST render's
+  // versions — which captured `messages = []` at mount time. Every
+  // snapshot-on-switch would then write empty messages to the store, and
+  // the chat that "should be there when you click back" would actually be
+  // wiped. Route through refs that we update on every render so the
+  // listener always invokes the freshest closure.
+  const loadConversationRef = useRef(loadConversation);
+  const startNewConversationRef = useRef(startNewConversation);
+  loadConversationRef.current = loadConversation;
+  startNewConversationRef.current = startNewConversation;
+
   useEffect(() => {
     const unlisten = listen<{ conversationId: string }>("chat-load-conversation", async (event) => {
       const { conversationId: convId } = event.payload;
       const { loadConversationFile } = await import("@/lib/chat-storage");
+      const { useChatStore } = await import("@/lib/stores/chat-store");
+
+      // 0) Already on this conversation — skip the snapshot+swap. The
+      //    page-level listener handles navigation back to home; we
+      //    just make sure currentId reflects the panel so the sidebar
+      //    re-highlights the row. Without this short-circuit, clicking
+      //    the already-loaded chat from a non-home section would
+      //    snapshot+reset+rehydrate the same id and briefly blank the
+      //    panel.
+      if (convId === piSessionIdRef.current) {
+        useChatStore.getState().actions.setCurrent(convId);
+        emit("chat-current-session", { id: convId });
+        return;
+      }
+
+      // 1) Disk first — saved conversations are the canonical source.
       const conv = await loadConversationFile(convId);
       if (conv) {
-        loadConversation(conv);
-      } else {
-        // Unknown id → start a new chat that adopts the requested id so
-        // sidebar + chat agree. startNewConversation generates its own
-        // uuid; we override piSessionIdRef immediately after to honor the
-        // caller's id.
-        await startNewConversation();
-        piSessionIdRef.current = convId;
-        // Mirror the new id back to the sidebar so its currentId matches.
-        emit("chat-current-session", { id: convId });
+        loadConversationRef.current(conv);
+        return;
       }
+
+      // 2) Store fallback — the conversation may exist only in memory
+      //    because it was started in this session and hasn't completed
+      //    a turn yet (no agent_end → no save). Without this branch,
+      //    clicking back to a chat that's been streaming in the
+      //    background would fall through to startNewConversation and
+      //    silently WIPE the in-memory state.
+      const session = useChatStore.getState().sessions[convId];
+      if (session?.messages && session.messages.length > 0) {
+        // Stub conversation — loadConversation prefers store messages
+        // over the conv arg whenever the store has them, so the empty
+        // messages array here is just a satisfaction of the type.
+        loadConversationRef.current({
+          id: convId,
+          title: session.title || "untitled",
+          messages: [],
+          createdAt: Date.now(),
+          updatedAt: session.updatedAt,
+        });
+        return;
+      }
+
+      // 3) Truly new id (sidebar's "+ new chat" path) — adopt the
+      //    requested id so sidebar + chat (and the chat-store's
+      //    currentId) all agree from message 0.
+      await startNewConversationRef.current(convId);
+      // Mirror the new id back to the sidebar so its currentId matches.
+      emit("chat-current-session", { id: convId });
     });
     return () => { unlisten.then((fn) => fn()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1646,9 +1708,13 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
   // assigns or resumes a session id. Without this the sidebar wouldn't
   // know about session changes initiated inside the chat (in-panel "new",
   // chat-prefill auto-send, history pick from the in-panel history view).
+  // Also mirror to chat-store.panelSessionId so the home page can restore
+  // the sidebar highlight when the user navigates back from a non-chat
+  // section without us emitting an event.
   useEffect(() => {
     if (!conversationId) return;
     emit("chat-current-session", { id: conversationId });
+    useChatStore.getState().actions.setPanelSession(conversationId);
   }, [conversationId]);
 
   // If the Pi pool evicted the session we're currently viewing, swap the
@@ -1662,7 +1728,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
       const u = await listen<{ session: string }>("pi_session_evicted", async (event) => {
         if (cancelled) return;
         if (event.payload.session !== piSessionIdRef.current) return;
-        await startNewConversation();
+        await startNewConversationRef.current();
         emit("chat-current-session", { id: piSessionIdRef.current });
       });
       unlistenFn = u;
@@ -1684,7 +1750,7 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         const { loadConversationFile } = await import("@/lib/chat-storage");
         const conv = await loadConversationFile(pendingId);
         if (conv) {
-          loadConversation(conv);
+          loadConversationRef.current(conv);
         }
       })();
     }
@@ -3100,6 +3166,56 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
     setIsLoading(true);
     setIsStreaming(true);
 
+    // Mirror the user message + assistant placeholder DIRECTLY into the
+    // chat-store, synchronously. The snapshot-on-switch path reads
+    // `messages` from the React closure, which lags behind setMessages
+    // by one render cycle (React batches). If the user clicks "+ new
+    // chat" in that gap, the snapshot writes stale messages (without
+    // the freshly-sent user message) to the store. Then the router
+    // takes over for the now-backgrounded session and only knows about
+    // assistant deltas — the user comes back and sees the assistant
+    // reply with no preceding user message. By writing both messages
+    // here, the store is at least as fresh as the panel and survives
+    // any closure staleness.
+    const sidNow = piSessionIdRef.current;
+    if (sidNow) {
+      const storeState = useChatStore.getState();
+      if (!storeState.sessions[sidNow]) {
+        storeState.actions.upsert({
+          id: sidNow,
+          title: "new chat",
+          preview: "",
+          status: "streaming",
+          messageCount: 0,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          pinned: false,
+          unread: false,
+        });
+      }
+      storeState.actions.appendMessage(sidNow, newUserMessage as any);
+      storeState.actions.appendMessage(sidNow, {
+        id: assistantMessageId,
+        role: "assistant",
+        content: "Processing...",
+        timestamp: Date.now(),
+        model: activePreset?.model,
+        provider: activePreset?.provider,
+      } as any);
+      storeState.actions.setStreaming(sidNow, {
+        streamingMessageId: assistantMessageId,
+        streamingText: "",
+        contentBlocks: [],
+        isStreaming: true,
+        isLoading: true,
+      });
+      // Bump the sort key — sending a message is the one user action
+      // that should pull a chat to the top of the sidebar. Pi-driven
+      // activity (text_delta, agent_end) does NOT bump this; the
+      // sidebar order is otherwise stable.
+      storeState.actions.patch(sidNow, { lastUserMessageAt: Date.now() });
+    }
+
     posthog.capture("chat_message_sent", {
       provider: activePreset?.provider,
       model: activePreset?.model,
@@ -3474,10 +3590,27 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         {!isMac && !className && (
           <div className="absolute top-0 left-0 w-8 h-8 border-l-2 border-t-2 border-foreground/10 rounded-tl-lg" />
         )}
-        {/* Chat history is now rendered inside the main app sidebar
-            (see ChatSidebar embedded in app-sidebar). The inline history
-            toggle here is removed to avoid duplicating the same list in
-            two places. */}
+        {/* Inline history toggle. Shown in the floating overlay chat
+            (`/chat`) where there's no app sidebar. Hidden on the home
+            page where the same list is rendered in the AppSidebar. */}
+        {!hideInlineHistory && (
+          <Button
+            variant={showHistory ? "secondary" : "ghost"}
+            size="icon"
+            onMouseDown={(e) => e.stopPropagation()}
+            onClick={async (e) => {
+              e.stopPropagation();
+              if (!showHistory) {
+                await reloadStore();
+              }
+              setShowHistory(!showHistory);
+            }}
+            className="relative z-10 h-7 w-7"
+            title="Chat history"
+          >
+            <History size={14} />
+          </Button>
+        )}
         <div className="flex-1" />
         <Button
           variant="default"
@@ -3500,16 +3633,13 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
         </kbd>
       </div>
 
-      {/* Main content area. The history sidebar previously rendered here
-          has been removed in favor of the embedded ChatSidebar in the
-          main app sidebar — single source of truth for the chat list. */}
+      {/* Main content area with optional history sidebar — only used in
+          the floating overlay window. Home page hides this entirely
+          (`hideInlineHistory`) and the same list is rendered in the
+          main AppSidebar instead. */}
       <div className="flex-1 flex overflow-hidden">
-        {/* History Sidebar — DELETED. Kept conditional below as `false`
-            so the JSX block is dead but still parses; will be removed in
-            a follow-up cleanup once we're sure nothing else references
-            showHistory state. */}
         <AnimatePresence>
-          {false && showHistory && (
+          {!hideInlineHistory && showHistory && (
             <motion.div
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: 280, opacity: 1 }}
@@ -3745,6 +3875,8 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
                 "relative flex gap-3 min-w-0",
                 message.role === "user" ? "flex-row-reverse" : "flex-row"
               )}
+              data-testid={`chat-message-${message.role}`}
+              data-message-id={message.id}
             >
               <div
                 className={cn(

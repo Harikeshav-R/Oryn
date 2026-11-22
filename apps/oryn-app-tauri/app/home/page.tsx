@@ -7,7 +7,7 @@ import React, { useEffect, useState, useRef, Suspense, useCallback } from "react
 import {
   Settings as SettingsIcon,
   Workflow,
-  Home,
+  Plus,
   Clock,
   Gift,
   HelpCircle,
@@ -21,6 +21,8 @@ import {
   Phone,
   X,
 } from "lucide-react";
+import { emit } from "@tauri-apps/api/event";
+import { useChatStore } from "@/lib/stores/chat-store";
 import { useOverlayData } from "@/app/shortcut-reminder/use-overlay-data";
 import { cn } from "@/lib/utils";
 import { AppSidebar, SidebarProvider, useSidebarContext } from "@/components/app-sidebar";
@@ -108,6 +110,46 @@ function HomeContent() {
   useEffect(() => {
     void mountPiEventRouter();
   }, []);
+
+  // Selecting a chat from the sidebar (or any other source that emits
+  // chat-load-conversation) should also FLIP the active view to the chat
+  // panel. Without this, clicking a chat from the Pipes / Timeline /
+  // Memories views appears to "do nothing" — the standalone chat
+  // component receives the event and switches conversation just fine,
+  // but the user is still looking at a different view. They'd have to
+  // also click "New chat" or similar to see the result. Hooking the
+  // listener at the page level fixes the cross-view UX.
+  useEffect(() => {
+    let unlistenFn: (() => void) | undefined;
+    let cancelled = false;
+    (async () => {
+      const { listen } = await import("@tauri-apps/api/event");
+      const u = await listen("chat-load-conversation", () => {
+        if (cancelled) return;
+        setActiveSection("home");
+      });
+      unlistenFn = u;
+    })();
+    return () => {
+      cancelled = true;
+      unlistenFn?.();
+    };
+  }, [setActiveSection]);
+
+  // Clear the sidebar's "current" highlight when leaving the chat
+  // view; restore it from panelSessionId when coming back. The chat
+  // panel stays mounted (display:none) and keeps streaming, but
+  // visually the row shouldn't look "selected" while the user is
+  // looking at Pipes/Memories/etc.
+  useEffect(() => {
+    const { actions } = useChatStore.getState();
+    if (activeSection === "home") {
+      const panelId = useChatStore.getState().panelSessionId;
+      if (panelId) actions.setCurrent(panelId);
+    } else {
+      actions.setCurrent(null);
+    }
+  }, [activeSection]);
 
   // Sidebar collapse state (persisted in localStorage)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -322,10 +364,14 @@ function HomeContent() {
 
   // Top-level nav items (filtered by enterprise policy)
   const mainSections = [
-    { id: "home", label: "Home", icon: <Home className="h-4 w-4" /> },
-    { id: "pipes", label: "Pipes", icon: <Workflow className="h-4 w-4" /> },
-    { id: "timeline", label: "Timeline", icon: <Clock className="h-4 w-4" /> },
-    { id: "memories", label: "Memories", icon: <Sparkles className="h-4 w-4" /> },
+    // The first nav item doubles as "go to chat view + start a fresh
+    // conversation". Replaces the old "Home" + the "+" inside the chat
+    // sidebar (single, obvious entry point). The click handler below
+    // both switches the active section AND spins up a new chat session.
+    { id: "home", label: "New chat", icon: <Plus className="h-3.5 w-3.5" /> },
+    { id: "pipes", label: "Pipes", icon: <Workflow className="h-3.5 w-3.5" /> },
+    { id: "timeline", label: "Timeline", icon: <Clock className="h-3.5 w-3.5" /> },
+    { id: "memories", label: "Memories", icon: <Sparkles className="h-3.5 w-3.5" /> },
   ].filter((s) => !isSectionHidden(s.id));
 
   // Listen for navigation events from other windows (e.g. tray, Rust-side links)
@@ -483,9 +529,33 @@ function HomeContent() {
                       data-testid={`nav-${section.id}`}
                       onClick={() => {
                         setActiveSection(section.id);
+                        // The "home" slot is the New Chat affordance —
+                        // clicking it (from any view) spawns a fresh
+                        // chat session and switches to it. Mirrors the
+                        // sidebar's "+ new chat" behaviour exactly so
+                        // the two entry points stay in sync.
+                        if (section.id === "home") {
+                          const id = crypto.randomUUID();
+                          const store = useChatStore.getState();
+                          store.actions.upsert({
+                            id,
+                            title: "new chat",
+                            preview: "",
+                            status: "idle",
+                            messageCount: 0,
+                            createdAt: Date.now(),
+                            updatedAt: Date.now(),
+                            pinned: false,
+                            unread: false,
+                          });
+                          store.actions.setCurrent(id);
+                          void emit("chat-load-conversation", {
+                            conversationId: id,
+                          });
+                        }
                       }}
                       className={cn(
-                        "w-full flex items-center px-3 py-2 rounded-lg transition-all duration-150 text-left group",
+                        "w-full flex items-center px-2.5 py-1.5 rounded-lg transition-all duration-150 text-left group",
                         sidebarCollapsed ? "justify-center" : "space-x-2.5",
                         isActive
                           ? isTranslucent
@@ -504,7 +574,7 @@ function HomeContent() {
                       )}>
                         {section.icon}
                       </div>
-                      {!sidebarCollapsed && <span className={cn("text-sm truncate", isActive && isTranslucent ? "font-semibold vibrant-sidebar-fg" : "font-medium")}>{section.label}</span>}
+                      {!sidebarCollapsed && <span className={cn("text-xs truncate", isActive && isTranslucent ? "font-semibold vibrant-sidebar-fg" : "font-medium")}>{section.label}</span>}
                     </button>
                   );
                   if (sidebarCollapsed) {
@@ -527,7 +597,9 @@ function HomeContent() {
               {!sidebarCollapsed ? (
                 <div
                   className={cn(
-                    "flex-1 min-h-0 flex flex-col mt-2 -mx-2 border-t pt-2",
+                    // pb-3 adds breathing room between the bottom of the
+                    // chat list and the team / settings / help row below.
+                    "flex-1 min-h-0 flex flex-col mt-2 -mx-2 border-t pt-2 pb-3",
                     isTranslucent ? "vibrant-sidebar-border" : "border-border/50"
                   )}
                 >
@@ -548,13 +620,13 @@ function HomeContent() {
                     <button
                       onClick={() => openSettings("team")}
                       className={cn(
-                        "w-full flex items-center px-3 py-2 rounded-lg transition-all duration-150 text-left group",
+                        "w-full flex items-center px-2.5 py-1.5 rounded-lg transition-all duration-150 text-left group",
                         sidebarCollapsed ? "justify-center" : "space-x-2.5",
                         isTranslucent ? "vibrant-nav-item vibrant-nav-hover" : "hover:bg-card/50 text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      <UserPlus className={cn("h-4 w-4 transition-colors flex-shrink-0", isTranslucent ? "" : "text-muted-foreground group-hover:text-foreground")} />
-                      {!sidebarCollapsed && <span className="font-medium text-sm truncate">{teamLabel}</span>}
+                      <UserPlus className={cn("h-3.5 w-3.5 transition-colors flex-shrink-0", isTranslucent ? "" : "text-muted-foreground group-hover:text-foreground")} />
+                      {!sidebarCollapsed && <span className="font-medium text-xs truncate">{teamLabel}</span>}
                     </button>
                   );
                   if (sidebarCollapsed) {
@@ -574,13 +646,13 @@ function HomeContent() {
                     <button
                       onClick={() => openSettings("referral")}
                       className={cn(
-                        "w-full flex items-center px-3 py-2 rounded-lg transition-all duration-150 text-left group",
+                        "w-full flex items-center px-2.5 py-1.5 rounded-lg transition-all duration-150 text-left group",
                         sidebarCollapsed ? "justify-center" : "space-x-2.5",
                         isTranslucent ? "vibrant-nav-item vibrant-nav-hover" : "hover:bg-card/50 text-muted-foreground hover:text-foreground",
                       )}
                     >
-                      <Gift className={cn("h-4 w-4 transition-colors flex-shrink-0", isTranslucent ? "" : "text-muted-foreground group-hover:text-foreground")} />
-                      {!sidebarCollapsed && <span className="font-medium text-sm truncate">Get free month</span>}
+                      <Gift className={cn("h-3.5 w-3.5 transition-colors flex-shrink-0", isTranslucent ? "" : "text-muted-foreground group-hover:text-foreground")} />
+                      {!sidebarCollapsed && <span className="font-medium text-xs truncate">Get free month</span>}
                     </button>
                   );
                   if (sidebarCollapsed) {
@@ -601,7 +673,7 @@ function HomeContent() {
                       data-testid="nav-settings"
                       onClick={() => openSettings("general")}
                       className={cn(
-                        "w-full flex items-center px-3 py-2 rounded-lg transition-all duration-150 text-left group",
+                        "w-full flex items-center px-2.5 py-1.5 rounded-lg transition-all duration-150 text-left group",
                         sidebarCollapsed ? "justify-center" : "space-x-2.5",
                         isTranslucent
                           ? "vibrant-nav-item vibrant-nav-hover"
@@ -612,9 +684,9 @@ function HomeContent() {
                         "transition-colors flex-shrink-0",
                         isTranslucent ? "" : "text-muted-foreground group-hover:text-foreground"
                       )}>
-                        <SettingsIcon className="h-4 w-4" />
+                        <SettingsIcon className="h-3.5 w-3.5" />
                       </div>
-                      {!sidebarCollapsed && <span className="font-medium text-sm truncate">Settings</span>}
+                      {!sidebarCollapsed && <span className="font-medium text-xs truncate">Settings</span>}
                     </button>
                   );
                   if (sidebarCollapsed) {
@@ -638,7 +710,7 @@ function HomeContent() {
                         setActiveSection("help");
                       }}
                       className={cn(
-                        "w-full flex items-center px-3 py-2 rounded-lg transition-all duration-150 text-left group",
+                        "w-full flex items-center px-2.5 py-1.5 rounded-lg transition-all duration-150 text-left group",
                         sidebarCollapsed ? "justify-center" : "space-x-2.5",
                         isActive
                           ? isTranslucent
@@ -655,9 +727,9 @@ function HomeContent() {
                           ? isTranslucent ? "" : "text-primary"
                           : isTranslucent ? "" : "text-muted-foreground group-hover:text-foreground"
                       )}>
-                        <HelpCircle className="h-4 w-4" />
+                        <HelpCircle className="h-3.5 w-3.5" />
                       </div>
-                      {!sidebarCollapsed && <span className="font-medium text-sm truncate">Help</span>}
+                      {!sidebarCollapsed && <span className="font-medium text-xs truncate">Help</span>}
                     </button>
                   );
                   if (sidebarCollapsed) {
@@ -697,7 +769,7 @@ function HomeContent() {
                 activeSection !== "home" && "hidden"
               )}
             >
-              <StandaloneChat className="h-full" />
+              <StandaloneChat className="h-full" hideInlineHistory />
             </div>
 
             {/* Non-chat sections render on top when active. */}

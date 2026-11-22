@@ -31,8 +31,8 @@
  * a separate "delete forever" action would unlink the file.
  */
 
-import React, { useEffect, useMemo } from "react";
-import { Plus, Pin, X, AlertCircle } from "lucide-react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Pin, X, AlertCircle, ChevronDown, ChevronRight } from "lucide-react";
 import { emit, listen } from "@tauri-apps/api/event";
 import { cn } from "@/lib/utils";
 import {
@@ -104,6 +104,7 @@ export function ChatSidebar({ className }: ChatSidebarProps) {
       preview: "",
       status: "idle",
       messageCount: 0,
+      createdAt: Date.now(),
       updatedAt: Date.now(),
       pinned: false,
       unread: false,
@@ -116,7 +117,14 @@ export function ChatSidebar({ className }: ChatSidebarProps) {
   };
 
   const handleSelect = (id: string) => {
-    if (id === currentId) return; // already on it, no-op
+    // No early return for id === currentId. Two reasons:
+    //   1. The user may be on a non-home section (Pipes/Memories/...);
+    //      currentId is cleared in that case, but even if it weren't,
+    //      we want the click to navigate back to home.
+    //   2. The click is the user's "show me this chat" intent — let
+    //      the page-level chat-load-conversation listener flip the
+    //      view; standalone-chat skips the snapshot+swap when the id
+    //      already matches its piSessionIdRef so there's no flicker.
     actions.setCurrent(id);
     emit("chat-load-conversation", { conversationId: id });
   };
@@ -135,6 +143,7 @@ export function ChatSidebar({ className }: ChatSidebarProps) {
         preview: "",
         status: "idle",
         messageCount: 0,
+        createdAt: Date.now(),
         updatedAt: Date.now(),
         pinned: false,
         unread: false,
@@ -168,74 +177,122 @@ export function ChatSidebar({ className }: ChatSidebarProps) {
     }
   };
 
+  // Layout contract:
+  //   - Pinned section (header + rows) sits at the top, non-scrolling.
+  //     It's typically a handful of rows so it doesn't need its own
+  //     scroll viewport.
+  //   - Recents section header is FIXED (does not scroll with the
+  //     rows). Clicking it toggles a collapse/expand of the rows.
+  //   - Only the rows under the recents header scroll. With 200 chats
+  //     the header stays glued in place while the user scrubs the
+  //     list — matches every chat client (Claude, Slack, iMessage).
+  // Persist the collapse state in localStorage so it survives reload
+  // and matches the user's expectation of "I closed it, leave it
+  // closed".
   return (
-    // No `h-full`. The wrapper sizes to its CONTENT (sections + rows) but
-    // the inner scroll region caps at `max-h-full` so a 500-row history
-    // doesn't blow past the available sidebar height. Without this, an
-    // earlier `h-full + flex-1` made the scroll viewport always equal to
-    // the parent's flex-1 share — even with 8 rows of content, you could
-    // drag the scrollbar through hundreds of pixels of dead space.
     <div
       className={cn("flex flex-col min-h-0 text-sm", className)}
       data-testid="chat-sidebar"
     >
-      <div
-        className="overflow-y-auto overflow-x-hidden"
-        style={{ maxHeight: "100%" }}
-      >
-        {pinned.length > 0 && (
-          <Section title="pinned">
-            {pinned.map((s) => (
-              <ChatRow
-                key={s.id}
-                session={s}
-                isCurrent={s.id === currentId}
-                onSelect={handleSelect}
-                onClose={handleClose}
-                onTogglePin={handleTogglePin}
-              />
-            ))}
-          </Section>
-        )}
+      {pinned.length > 0 && (
+        <Section title="pinned">
+          {pinned.map((s) => (
+            <ChatRow
+              key={s.id}
+              session={s}
+              isCurrent={s.id === currentId}
+              onSelect={handleSelect}
+              onClose={handleClose}
+              onTogglePin={handleTogglePin}
+            />
+          ))}
+        </Section>
+      )}
 
-        <Section
-          title="recents"
-          action={
-            <button
-              onClick={handleNew}
-              className={cn(
-                "p-1 rounded hover:bg-muted/60 transition-colors",
-                "text-muted-foreground hover:text-foreground"
-              )}
-              title="new chat"
-              data-testid="chat-sidebar-new"
-            >
-              <Plus className="h-3.5 w-3.5" />
-            </button>
-          }
+      {/* Recents — fixed header + collapsible scrollable body. The
+          flex-1 + min-h-0 pair is what makes the inner overflow-y-auto
+          actually work without leaking past the sidebar bottom. */}
+      <CollapsibleRecents
+        empty={recents.length === 0}
+        emptyText={
+          pinned.length === 0
+            ? "no chats yet — click + to start"
+            : "no recent chats"
+        }
+      >
+        {recents.map((s) => (
+          <ChatRow
+            key={s.id}
+            session={s}
+            isCurrent={s.id === currentId}
+            onSelect={handleSelect}
+            onClose={handleClose}
+            onTogglePin={handleTogglePin}
+          />
+        ))}
+      </CollapsibleRecents>
+    </div>
+  );
+}
+
+/** Recents container with a fixed (non-scrolling) header and a
+ *  scrollable body underneath. Click the header to collapse. */
+function CollapsibleRecents({
+  empty,
+  emptyText,
+  children,
+}: {
+  empty: boolean;
+  emptyText: string;
+  children: React.ReactNode;
+}) {
+  const [collapsed, setCollapsedRaw] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("oryn:recents-collapsed") === "true";
+    } catch {
+      return false;
+    }
+  });
+  const setCollapsed = (v: boolean) => {
+    setCollapsedRaw(v);
+    try {
+      localStorage.setItem("oryn:recents-collapsed", String(v));
+    } catch {
+      // ignore — collapse state is best-effort
+    }
+  };
+  return (
+    <div className="flex flex-col flex-1 min-h-0 mb-2">
+      <button
+        type="button"
+        onClick={() => setCollapsed(!collapsed)}
+        className="shrink-0 px-3 py-1.5 flex items-center gap-1 hover:bg-muted/30 rounded-md mx-1 text-left"
+        aria-expanded={!collapsed}
+        aria-controls="chat-sidebar-recents"
+      >
+        {collapsed ? (
+          <ChevronRight className="h-3 w-3 text-muted-foreground/60 shrink-0" />
+        ) : (
+          <ChevronDown className="h-3 w-3 text-muted-foreground/60 shrink-0" />
+        )}
+        <span className="text-[10px] uppercase tracking-wider text-muted-foreground/60">
+          recents
+        </span>
+      </button>
+      {!collapsed && (
+        <div
+          id="chat-sidebar-recents"
+          className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden"
         >
-          {recents.length === 0 && pinned.length === 0 ? (
+          {empty ? (
             <div className="px-3 py-2 text-xs text-muted-foreground/70 italic">
-              no chats yet — click + to start
-            </div>
-          ) : recents.length === 0 ? (
-            <div className="px-3 py-2 text-xs text-muted-foreground/70 italic">
-              no recent chats
+              {emptyText}
             </div>
           ) : (
-            recents.map((s) => (
-              <ChatRow
-                key={s.id}
-                session={s}
-                isCurrent={s.id === currentId}
-                onSelect={handleSelect}
-                onClose={handleClose}
-                onTogglePin={handleTogglePin}
-              />
-            ))
+            <div className="flex flex-col">{children}</div>
           )}
-        </Section>
-      </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -270,6 +327,28 @@ interface ChatRowProps {
   onTogglePin: (e: React.MouseEvent, id: string) => Promise<void> | void;
 }
 
+/**
+ * One chat row.
+ *
+ * Outer element is a div role=button (NOT a real <button>) so the inline
+ * pin/close actions can be real <button>s without nesting — nested
+ * <button>s are invalid HTML and broke click handling on the inner ones.
+ * (That's why "delete chat doesn't work" — the X click was eaten by the
+ * outer button.)
+ *
+ * Left-side status indicator — minimalist, monochrome (no brand colors;
+ * oryn is black/white):
+ *   ●  filled foreground dot + slow pulse  → streaming/thinking/tool
+ *   ●  filled foreground dot               → unread (new content)
+ *   ⚠  alert icon, red (single exception)  → error
+ *   ○  hollow ring                         → idle (default)
+ *
+ * Animation is a custom ~1.6s pulse — slow + soft so it sits in the
+ * peripheral vision without pulling focus.
+ *
+ * No preview line below the title. The title alone is what the user
+ * picks chats by; partial Pi tokens leaking into the row read as noise.
+ */
 function ChatRow({
   session,
   isCurrent,
@@ -282,11 +361,20 @@ function ChatRow({
     session.status === "thinking" ||
     session.status === "tool";
   const isError = session.status === "error";
+  const isUnread = session.unread && !isCurrent;
   return (
-    <button
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect(session.id)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect(session.id);
+        }
+      }}
       className={cn(
-        "group relative flex flex-col items-stretch text-left px-3 py-1.5 mx-1 rounded-md",
+        "group relative flex flex-col items-stretch text-left px-2 py-1 mx-1 rounded-md cursor-pointer select-none",
         "transition-colors",
         isCurrent
           ? "bg-muted/70 text-foreground"
@@ -295,15 +383,19 @@ function ChatRow({
       data-testid={`chat-row-${session.id}`}
       title={isError && session.lastError ? session.lastError : undefined}
     >
-      <div className="flex items-center gap-1.5 min-w-0">
+      <div className="flex items-center gap-2 min-w-0">
+        {/* Left-side status indicator. One slot, four states, no jitter
+            between them (same outer dimensions). */}
+        <StatusDot
+          isLive={isLive}
+          isError={isError}
+          isUnread={isUnread}
+          status={session.status}
+        />
         <span
           className={cn(
-            "truncate flex-1 text-sm",
-            // Email-style: unread rows are bold + foreground; once
-            // viewed, fade back to normal weight + muted color. The
-            // store atomically clears unread when the user makes the
-            // session current (see chat-store setCurrent).
-            session.unread && !isCurrent
+            "truncate flex-1 text-xs",
+            isUnread
               ? "font-semibold text-foreground"
               : isCurrent
                 ? "text-foreground"
@@ -312,25 +404,19 @@ function ChatRow({
         >
           {session.title || "untitled"}
         </span>
-        {isLive && (
-          <span
-            className="h-1.5 w-1.5 rounded-full bg-orange-500 animate-pulse shrink-0"
-            title={session.status}
-          />
-        )}
-        {isError && (
-          <AlertCircle
-            className="h-3 w-3 text-red-500 shrink-0"
-            aria-label={session.lastError || "error"}
-          />
-        )}
-        {/* hover-only actions */}
-        <span className="hidden group-hover:inline-flex items-center gap-1 shrink-0">
-          <span
-            role="button"
-            onClick={(e) => onTogglePin(e, session.id)}
+        {/* hover-only actions — REAL <button>s now (was <span role=button>
+            inside the outer <button>, which is invalid nested-button HTML
+            and made the X click silently no-op on close). */}
+        <span className="hidden group-hover:inline-flex items-center gap-0.5 shrink-0">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              void onTogglePin(e, session.id);
+            }}
             className="p-0.5 rounded hover:bg-muted"
             title={session.pinned ? "unpin" : "pin"}
+            aria-label={session.pinned ? "unpin" : "pin"}
           >
             <Pin
               className={cn(
@@ -340,31 +426,72 @@ function ChatRow({
                   : "text-muted-foreground"
               )}
             />
-          </span>
-          <span
-            role="button"
-            onClick={(e) => onClose(e, session.id)}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              void onClose(e, session.id);
+            }}
             className="p-0.5 rounded hover:bg-muted text-muted-foreground"
             title="close"
+            aria-label="close"
           >
             <X className="h-3 w-3" />
-          </span>
+          </button>
         </span>
       </div>
-      {session.preview && (
-        <div
-          className={cn(
-            "text-[11px] truncate mt-0.5",
-            isError
-              ? "text-red-500/80"
-              : isLive
-                ? "text-orange-600/80 italic"
-                : "text-muted-foreground/70"
-          )}
-        >
-          {session.preview}
-        </div>
-      )}
-    </button>
+    </div>
+  );
+}
+
+/** Status indicator dot — 8px hit-target, 6px visual, single-slot so the
+ *  row layout doesn't shift between states. */
+function StatusDot({
+  isLive,
+  isError,
+  isUnread,
+  status,
+}: {
+  isLive: boolean;
+  isError: boolean;
+  isUnread: boolean;
+  status: string;
+}) {
+  if (isError) {
+    return (
+      <AlertCircle
+        className="h-3 w-3 text-red-500 shrink-0"
+        aria-label="error"
+      />
+    );
+  }
+  if (isLive) {
+    return (
+      <span
+        className="relative h-2 w-2 shrink-0 flex items-center justify-center"
+        aria-label={status}
+      >
+        {/* outer halo — slow gentle pulse, monochrome */}
+        <span className="absolute inset-0 rounded-full bg-foreground/30 animate-[sp-pulse_1.6s_ease-in-out_infinite]" />
+        {/* inner dot — solid foreground */}
+        <span className="relative h-1.5 w-1.5 rounded-full bg-foreground" />
+      </span>
+    );
+  }
+  if (isUnread) {
+    return (
+      <span
+        className="h-1.5 w-1.5 rounded-full bg-foreground shrink-0"
+        aria-label="unread"
+      />
+    );
+  }
+  // idle — hollow ring (matches Claude's pattern)
+  return (
+    <span
+      className="h-1.5 w-1.5 rounded-full border border-muted-foreground/40 shrink-0"
+      aria-hidden
+    />
   );
 }

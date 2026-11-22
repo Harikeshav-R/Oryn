@@ -26,7 +26,12 @@
  */
 
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
-import { listConversations } from "@/lib/chat-storage";
+import {
+  listConversations,
+  loadConversationFile,
+  saveConversationFile,
+} from "@/lib/chat-storage";
+import type { ChatConversation } from "@/lib/hooks/use-settings";
 import {
   useChatStore,
   type SessionStatus,
@@ -39,12 +44,26 @@ let mountPromise: Promise<UnlistenFn> | null = null;
 let unlisteners: UnlistenFn[] = [];
 
 /**
- * Pi RPC events delivered on the `pi_event` topic. The shape is whatever
- * the Pi agent writes to stdout, augmented by `pi.rs` with a `session`
- * field identifying which Pi process produced it.
+ * Wire shape on the `pi_event` topic. Rust emits
+ *   `{ sessionId: "<uuid>", event: { type, delta, ... } }`
+ * with the inner `event` being whatever the Pi agent wrote to stdout.
+ * Earlier versions of this router treated `event.payload` AS the inner
+ * event (reading `.session` / `.type` directly off the wrapper) which
+ * was always undefined — every callback short-circuited at the
+ * `if (!sid) return;` guard and the router silently did nothing. That
+ * was the root cause of "parallel chat doesn't work": no router writes
+ * = no background-session content accumulation, no background disk
+ * persistence, no live sidebar status for backgrounded chats. The
+ * standalone-chat handler reads the same wrapper but always destructured
+ * `sessionId` / `event` correctly, which is why foreground chat seemed
+ * fine in isolation.
  */
-interface PiEventPayload {
-  session?: string;
+interface PiEventEnvelope {
+  sessionId?: string;
+  event?: PiInnerEvent;
+}
+
+interface PiInnerEvent {
   type?: string;
   delta?: string;
   // message_update is the 0.70+ event shape (text_delta lives inside)
@@ -60,10 +79,17 @@ interface PiEventPayload {
     errorMessage?: string;
     error?: string;
   };
+  // tool execution payloads (used by applyEventToSessionContent)
+  toolCallId?: string;
+  toolName?: string;
+  args?: Record<string, unknown>;
+  result?: { content?: Array<{ text?: string }> };
+  isError?: boolean;
 }
 
 interface PiTerminatedPayload {
-  session: string;
+  sessionId: string;
+  pid?: number | null;
   exitCode?: number | null;
   reason?: string;
 }
@@ -77,7 +103,7 @@ interface PiSessionEvictedPayload {
  *  doesn't carry a status signal (e.g. `tool_execution_end` is ambiguous —
  *  could go back to streaming or end the turn entirely; we wait for the
  *  next definitive event). */
-function statusForEvent(evt: PiEventPayload): SessionStatus | null {
+function statusForEvent(evt: PiInnerEvent): SessionStatus | null {
   switch (evt.type) {
     case "agent_start":
     case "turn_start":
@@ -120,7 +146,7 @@ function statusForEvent(evt: PiEventPayload): SessionStatus | null {
 }
 
 /** Pull a tiny user-facing preview snippet out of a streaming event. */
-function previewSnippet(evt: PiEventPayload): string | null {
+function previewSnippet(evt: PiInnerEvent): string | null {
   const delta = evt.delta ?? evt.assistantMessageEvent?.delta;
   if (typeof delta === "string" && delta.trim()) {
     // Truncate and normalize whitespace for the sidebar row.
@@ -131,7 +157,7 @@ function previewSnippet(evt: PiEventPayload): string | null {
 }
 
 /** Pull a human-readable error message out of an error-shaped event. */
-function errorMessage(evt: PiEventPayload): string | null {
+function errorMessage(evt: PiInnerEvent): string | null {
   const m = evt.message;
   if (m?.stopReason === "error") {
     return m.errorMessage || m.error || "unknown error";
@@ -146,16 +172,26 @@ function errorMessage(evt: PiEventPayload): string | null {
 const PREVIEW_THROTTLE_MS = 250;
 const previewLastEmittedAt = new Map<string, number>();
 
-async function handlePiEvent(payload: PiEventPayload) {
-  const sid = payload.session;
-  if (!sid) return; // events without a session id can't be routed
+export async function handlePiEvent(envelope: PiEventEnvelope) {
+  const sid = envelope.sessionId;
+  const inner = envelope.event;
+  if (!sid || !inner) return; // events without a session id or body can't be routed
 
   const store = useChatStore.getState();
   const existing = store.sessions[sid];
 
-  const nextStatus = statusForEvent(payload);
-  const snippet = previewSnippet(payload);
-  const err = errorMessage(payload);
+  const nextStatus = statusForEvent(inner);
+  const snippet = previewSnippet(inner);
+  const err = errorMessage(inner);
+
+  // Phase 3: accumulate full message-content state in the store for
+  // EVERY session (current + background). This is what makes it possible
+  // for the chat panel to switch back to a previously-backgrounded
+  // session and see live tokens that arrived while it was away — the
+  // router has been writing them to the store the whole time. The chat
+  // panel either reads the store directly or syncs its local state from
+  // the store on session switch.
+  applyEventToSessionContent(sid, inner);
 
   // Lazy-create on first event from a previously-unknown session id.
   // Handles the case where Pi was started outside the chat-storage flow
@@ -168,6 +204,7 @@ async function handlePiEvent(payload: PiEventPayload) {
       status: nextStatus ?? "streaming",
       lastError: err ?? undefined,
       messageCount: 0,
+      createdAt: Date.now(),
       updatedAt: Date.now(),
       pinned: false,
       // First-touch session is unread unless the user is already viewing
@@ -230,7 +267,7 @@ function handleSessionEvicted(payload: PiSessionEvictedPayload) {
   useChatStore.getState().actions.drop(payload.session);
 }
 
-function handleTerminated(payload: PiTerminatedPayload) {
+export function handleTerminated(payload: PiTerminatedPayload) {
   // Pi subprocess exited (clean shutdown, crash, manual kill, or app quit).
   // Flip the session to idle so the sidebar dot stops pulsing. The
   // conversation history is still on disk; if the user sends another
@@ -238,17 +275,28 @@ function handleTerminated(payload: PiTerminatedPayload) {
   // Clean exits (exitCode 0) are silent; non-zero gets surfaced as an
   // error so users can see "something happened" instead of a frozen
   // streaming dot.
+  const sid = payload.sessionId;
+  if (!sid) return;
   const store = useChatStore.getState();
-  if (!store.sessions[payload.session]) return;
+  if (!store.sessions[sid]) return;
   const isCleanExit = payload.exitCode === 0 || payload.exitCode == null;
-  store.actions.patch(payload.session, {
+  store.actions.patch(sid, {
     status: isCleanExit ? "idle" : "error",
     lastError: isCleanExit
       ? undefined
       : `pi process exited (code ${payload.exitCode}${payload.reason ? `: ${payload.reason}` : ""})`,
     updatedAt: Date.now(),
   });
-  previewLastEmittedAt.delete(payload.session);
+  store.actions.endTurn(sid);
+  previewLastEmittedAt.delete(sid);
+
+  // Persist the partial transcript for backgrounded sessions whose Pi
+  // crashed mid-stream — without this the user loses everything that
+  // was generated after the moment they navigated away. Foreground
+  // session has its own pi_terminated handler in standalone-chat.
+  if (store.currentId !== sid) {
+    void persistBackgroundSession(sid);
+  }
 }
 
 /** Hydrate the store from on-disk chat history once at boot. The router
@@ -267,10 +315,12 @@ async function hydrate() {
         preview: "",
         status: "idle" as const,
         messageCount: m.messageCount,
+        createdAt: m.createdAt,
         updatedAt: m.updatedAt,
         pinned: m.pinned,
         // History reload doesn't count as new activity — start clean.
         unread: false,
+        lastUserMessageAt: m.lastUserMessageAt,
       }));
     useChatStore.getState().actions.hydrateFromDisk(records);
   } catch {
@@ -293,7 +343,7 @@ export async function mountPiEventRouter(): Promise<UnlistenFn> {
   mountPromise = (async () => {
     await hydrate();
 
-    const piEventUnlisten = await listen<PiEventPayload>(
+    const piEventUnlisten = await listen<PiEventEnvelope>(
       "pi_event",
       (event) => handlePiEvent(event.payload)
     );
@@ -325,4 +375,294 @@ function unmountPiEventRouter(): void {
   previewLastEmittedAt.clear();
   mounted = false;
   mountPromise = null;
+}
+
+// ---------------------------------------------------------------------------
+// Per-session content accumulation
+//
+// The router doesn't try to fully reconstruct the chat panel's state
+// machine — that lives in `standalone-chat.tsx` for the active session.
+// What it DOES do here is keep the store's `messages` / `streamingText` /
+// `contentBlocks` / `streamingMessageId` fields up-to-date for every
+// session whose Pi process emits events. When the user switches to a
+// previously-backgrounded session, the chat panel can rehydrate its
+// local state from the store and see all the tokens that arrived while
+// it was looking at a different chat.
+//
+// We only handle the small set of event types that materially change
+// message content: text_delta (and its 0.70 wrapper message_update),
+// thinking_delta, tool_execution_start/end, message_start/end for
+// assistant messages, and agent_end for completion. Other events are
+// status-only and already handled by the main `handlePiEvent` block.
+// ---------------------------------------------------------------------------
+
+interface MutableMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+  contentBlocks?: any[];
+  timestamp: number;
+  [k: string]: unknown;
+}
+
+function applyEventToSessionContent(sid: string, payload: PiInnerEvent) {
+  const store = useChatStore.getState();
+  const existing = store.sessions[sid];
+  if (!existing) return; // upsert will fire on the next call
+
+  // CRITICAL: skip content writes for the session the panel is actively
+  // rendering. The chat panel's own pi_event handler in standalone-chat
+  // owns the message lifecycle for the current session (it creates the
+  // assistant placeholder, appends deltas, handles agent_end, persists
+  // to disk). If both this router AND the local handler write messages
+  // for the same session, you get DOUBLE messages — one from each
+  // writer — and the panel renders the same assistant reply twice.
+  // The router's job is exclusively to keep BACKGROUND sessions in
+  // sync; the panel handles foreground. On switch, loadConversation
+  // snapshots the panel's state to the store before the router takes
+  // over for what's now a background session.
+  if (store.currentId === sid) return;
+
+  const t = payload.type;
+
+  // Assistant message starts — create a new in-flight message shell
+  // and remember its id as the streaming target.
+  if (t === "message_start" && payload.message?.role === "assistant") {
+    const newId = `pi-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    const newMsg: MutableMessage = {
+      id: newId,
+      role: "assistant",
+      content: "",
+      contentBlocks: [],
+      timestamp: Date.now(),
+    };
+    store.actions.appendMessage(sid, newMsg);
+    store.actions.setStreaming(sid, {
+      streamingMessageId: newId,
+      streamingText: "",
+      contentBlocks: [],
+      isStreaming: true,
+      isLoading: true,
+    });
+    return;
+  }
+
+  // Per-token text delta — append to streamingText and to the in-flight
+  // message's content + last text content-block.
+  const inner = payload.assistantMessageEvent;
+  const isTextDelta =
+    (t === "text_delta" || (t === "message_update" && inner?.type === "text_delta")) &&
+    typeof (payload.delta ?? inner?.delta) === "string";
+  if (isTextDelta) {
+    const delta = (payload.delta ?? inner?.delta) as string;
+    const cur = store.sessions[sid];
+    if (!cur?.streamingMessageId) return;
+    const msgId = cur.streamingMessageId;
+    const newText = (cur.streamingText ?? "") + delta;
+    const blocks = [...((cur.contentBlocks as any[]) ?? [])];
+    const last = blocks[blocks.length - 1];
+    if (last && last.type === "text") {
+      last.text = (last.text ?? "") + delta;
+    } else {
+      blocks.push({ type: "text", text: delta });
+    }
+    store.actions.setStreaming(sid, {
+      streamingText: newText,
+      contentBlocks: blocks,
+    });
+    store.actions.patchMessage(sid, msgId, (m: any) => ({
+      ...m,
+      content: newText,
+      contentBlocks: blocks,
+    }));
+    return;
+  }
+
+  // Tool execution lifecycle — append a tool block while running, mutate
+  // it in place when the result lands. Matches standalone-chat's local
+  // logic so the rendered shape is the same whether the panel reads from
+  // store (via rehydrate) or from local state.
+  if (t === "tool_execution_start") {
+    const cur = store.sessions[sid];
+    if (!cur?.streamingMessageId) return;
+    const msgId = cur.streamingMessageId;
+    const tool = {
+      id: (payload as any).toolCallId || `${Date.now()}`,
+      toolName: (payload as any).toolName || "unknown",
+      args: (payload as any).args || {},
+      isRunning: true,
+    };
+    const blocks = [...((cur.contentBlocks as any[]) ?? []), { type: "tool", toolCall: tool }];
+    store.actions.setStreaming(sid, { contentBlocks: blocks });
+    store.actions.patchMessage(sid, msgId, (m: any) => ({
+      ...m,
+      contentBlocks: blocks,
+    }));
+    return;
+  }
+
+  if (t === "tool_execution_end") {
+    const cur = store.sessions[sid];
+    if (!cur?.streamingMessageId) return;
+    const msgId = cur.streamingMessageId;
+    const toolCallId = (payload as any).toolCallId;
+    const resultText: string =
+      (payload as any).result?.content
+        ?.map((c: any) => c.text || "")
+        .join("\n") || "";
+    const truncated =
+      resultText.length > 2000
+        ? `${resultText.slice(0, 2000)}\n... (truncated)`
+        : resultText;
+    const blocks = ((cur.contentBlocks as any[]) ?? []).map((b: any) =>
+      b.type === "tool" && b.toolCall?.id === toolCallId
+        ? {
+            ...b,
+            toolCall: {
+              ...b.toolCall,
+              isRunning: false,
+              result: truncated,
+              isError: (payload as any).isError,
+            },
+          }
+        : b
+    );
+    store.actions.setStreaming(sid, { contentBlocks: blocks });
+    store.actions.patchMessage(sid, msgId, (m: any) => ({
+      ...m,
+      contentBlocks: blocks,
+    }));
+    return;
+  }
+
+  // End of turn — flush streaming state to "settled" message + clear
+  // in-flight markers. We're in the BACKGROUND-only branch (the early
+  // `currentId === sid` return above gates this), so the panel won't
+  // run its own save useEffect for this session. Persist directly so
+  // a chat that completes while the user is looking elsewhere still
+  // ends up on disk and survives a restart.
+  if (t === "agent_end" || t === "turn_end") {
+    store.actions.endTurn(sid);
+    void persistBackgroundSession(sid);
+    return;
+  }
+}
+
+// Per-session save serialization. agent_end can race with subsequent
+// background activity (rare but possible — chained turns from a tool
+// follow-up). A second save kicked off before the first finishes would
+// race on the same file; we chain them through a per-id promise queue.
+const saveQueue = new Map<string, Promise<void>>();
+
+/**
+ * Persist a backgrounded session's accumulated state to disk. Called from
+ * the router when agent_end fires for a session that isn't currently
+ * foregrounded — the panel's normal `useEffect[isLoading, messages]` save
+ * only runs for the foregrounded chat, so without this function a chat
+ * that completes while you're looking at a different tab silently loses
+ * everything generated after the moment you switched away.
+ *
+ * Mirrors the shape and edge-case handling of `saveConversation` in
+ * `use-chat-conversations.ts` so foreground/background saves produce
+ * byte-identical files. Diverging would mean the panel sees different
+ * data depending on where the save came from — confusing and a vector
+ * for hard-to-reproduce bugs.
+ */
+async function persistBackgroundSession(sid: string): Promise<void> {
+  const prev = saveQueue.get(sid) ?? Promise.resolve();
+  const next = prev
+    .catch(() => undefined)
+    .then(async () => {
+      const session = useChatStore.getState().sessions[sid];
+      if (!session) return;
+      const messages = (session.messages as MutableMessage[] | undefined) ?? [];
+      if (messages.length === 0) return;
+
+      // Skip pure pipe-watch sessions (transient, rendered live from
+      // pipe_event — never the user's "real" chat history).
+      const allPipe = messages.every((m: any) => m?.id?.startsWith("pipe-"));
+      if (allPipe) return;
+
+      // Respect the user's "history disabled" toggle.
+      try {
+        const { getStore } = await import("@/lib/hooks/use-settings");
+        const store = await getStore();
+        const settings = await store.get<any>("settings");
+        if (settings?.chatHistory?.historyEnabled === false) return;
+      } catch {
+        // settings store not ready — fall through and save anyway
+      }
+
+      const existing = await loadConversationFile(sid);
+      const firstUserMsg = messages.find((m: any) => m.role === "user") as any;
+      const derivedTitle: string =
+        firstUserMsg?.content?.slice(0, 50) || "New Chat";
+      // Prefer a previously-persisted title (user may have renamed it),
+      // but only if that title isn't itself a stale derivation.
+      const title = existing?.title || derivedTitle;
+
+      const lastUserMessageAt =
+        useChatStore.getState().sessions[sid]?.lastUserMessageAt ??
+        existing?.lastUserMessageAt;
+
+      const conv: ChatConversation = {
+        id: sid,
+        title,
+        ...(lastUserMessageAt ? { lastUserMessageAt } : {}),
+        messages: messages.slice(-100).map((m: any) => {
+          let content: string = m.content || "";
+          if (!content && m.contentBlocks?.length) {
+            content =
+              m.contentBlocks
+                .filter((b: any) => b.type === "text")
+                .map((b: any) => b.text)
+                .join("\n") || "(tool result)";
+          }
+          const blocks = m.contentBlocks?.map((b: any) => {
+            if (b.type === "tool") {
+              const { isRunning: _isRunning, ...rest } = b.toolCall ?? {};
+              return {
+                type: "tool",
+                toolCall: {
+                  ...rest,
+                  isRunning: false,
+                  result: rest.result?.slice?.(0, 4000),
+                },
+              };
+            }
+            if (b.type === "thinking") {
+              return { ...b, isThinking: false };
+            }
+            return b;
+          });
+          return {
+            id: m.id,
+            role: m.role,
+            content,
+            timestamp: m.timestamp,
+            ...(blocks?.length ? { contentBlocks: blocks } : {}),
+            ...(m.images?.length ? { images: m.images } : {}),
+            ...(m.model ? { model: m.model } : {}),
+            ...(m.provider ? { provider: m.provider } : {}),
+          };
+        }),
+        createdAt: existing?.createdAt ?? Date.now(),
+        updatedAt: Date.now(),
+        pinned: existing?.pinned ?? session.pinned,
+        hidden: existing?.hidden ?? false,
+      };
+
+      try {
+        await saveConversationFile(conv);
+      } catch (e) {
+        console.warn("[router] background save failed for", sid, e);
+      }
+    })
+    .finally(() => {
+      // Drop the entry once we're the tail — keeps the map from growing
+      // unbounded over a long session lifetime.
+      if (saveQueue.get(sid) === next) saveQueue.delete(sid);
+    });
+  saveQueue.set(sid, next);
+  return next;
 }
