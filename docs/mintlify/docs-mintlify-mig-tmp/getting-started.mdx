@@ -68,6 +68,20 @@ netstat -ano | findstr :3030  # Windows
 
 still stuck? [ask in Discord](https://discord.gg/oryn).
 
+### suppress CLI reminders (optional)
+
+when running `npx oryn record`, the CLI prints a friendly reminder every 5 minutes to download the desktop app. if you prefer to run the CLI silently, disable the reminders:
+
+```bash
+ORYN_NO_REMINDERS=1 npx oryn@latest record
+```
+
+or set it once in your shell:
+```bash
+export ORYN_NO_REMINDERS=1
+npx oryn@latest record
+```
+
 ### access your recorded timeline
 
 after starting the CLI, you have three ways to access your screen history:

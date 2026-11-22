@@ -420,7 +420,8 @@ async fn main() {
     let store_json = std::fs::read(&store_path).ok().and_then(|data| {
         if data.len() >= 8 && &data[..8] == b"SPSTORE1" {
             // Encrypted store — try to decrypt with keychain key
-            let key = match secrets::get_key() {
+            // Only attempt if encryption is enabled (file being encrypted is the signal)
+            let key = match secrets::get_key_if_encryption_enabled() {
                 secrets::KeyResult::Found(k) => k,
                 _ => return None,
             };
@@ -726,6 +727,7 @@ async fn main() {
                 commands::show_onboarding_window,
                 commands::get_keychain_status,
                 commands::enable_keychain_encryption,
+                commands::disable_keychain_encryption,
                 commands::open_search_window,
                 // Shortcut reminder commands
                 commands::show_shortcut_reminder,
@@ -1002,6 +1004,7 @@ async fn main() {
             commands::show_onboarding_window,
             commands::get_keychain_status,
             commands::enable_keychain_encryption,
+            commands::disable_keychain_encryption,
             commands::open_search_window,
             // Shortcut reminder commands
             commands::show_shortcut_reminder,
