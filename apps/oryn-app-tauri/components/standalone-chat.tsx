@@ -6,6 +6,13 @@
 import * as React from "react";
 import { useState, useRef, useEffect, useCallback } from "react";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import {
+  mountAgentEventBus,
+  registerForeground,
+  onTerminated as onAgentTerminated,
+  onEvicted as onAgentEvicted,
+} from "@/lib/events/bus";
+import { pipeSessionId } from "@/lib/events/types";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
@@ -13,6 +20,7 @@ import { useSettings, ChatMessage, ChatConversation } from "@/lib/hooks/use-sett
 import { cn } from "@/lib/utils";
 import { Loader2, Send, Square, User, Settings, ExternalLink, X, ImageIcon, History, Search, Trash2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Plus, Copy, Check, Clock, Paperclip, Filter, RefreshCw, GitBranch, MoreHorizontal, Pencil, Pin, Shield, ShieldCheck } from "lucide-react";
 import { SchedulePromptDialog } from "@/components/chat/schedule-prompt-dialog";
+import { PipeContextBanner } from "@/components/chat/pipe-context-banner";
 import { toast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
 import { PipeAIIcon, PipeAIIconLarge } from "@/components/pipe-ai-icon";
@@ -1434,6 +1442,18 @@ export function StandaloneChat({
   // Bypass guard for auto-send from chat-prefill (Pi confirmed running but React state stale)
   const autoSendBypassRef = useRef(false);
 
+  // Forwarding ref for the per-event handler. Updated whenever the
+  // listener-setup useEffect runs so foreground bus registrations can
+  // dispatch through the latest closure without a re-registration on
+  // every render. The function itself is created inside that effect
+  // (it closes over local state setters and refs); routing through a
+  // ref avoids an expensive re-extraction.
+  const handleAgentEventDataRef = useRef<((data: any) => void) | null>(null);
+  // True until the component unmounts. Used by bus handlers to avoid
+  // touching React state after unmount; equivalent to the per-effect
+  // `mounted` flag but visible across all useEffect boundaries.
+  const mountedRef = useRef(true);
+
   // Chat history state
   const [conversationId, setConversationId] = useState<string | null>(null);
 
@@ -1885,25 +1905,139 @@ export function StandaloneChat({
     useChatStore.getState().actions.setPanelSession(conversationId);
   }, [conversationId]);
 
+  // Component-lifetime guard for bus handlers that fire across the
+  // longer-lived useEffects (terminated, foreground registrations).
+  // Useful because the panel's per-effect `mounted` flags are scoped
+  // to their own effects.
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  // Foreground registration on the agent-event bus. Switches with
+  // `conversationId` so the bus always knows exactly one panel owns
+  // events for the current chat. The router's exclusive routing means
+  // we don't have to filter by sessionId in the handler — the bus
+  // delivers only events whose envelope sessionId matches the
+  // registration key.
+  //
+  // This is also where pipe-watch sessions register: initWatch swaps
+  // conversationId to a `pipe:<name>:<execId>` id, so this effect
+  // re-runs and registers the panel as the foreground owner of pipe
+  // stdout. Switching to a chat unregisters the pipe foreground (via
+  // the cleanup) and registers the chat — pipe events naturally stop
+  // reaching the panel and start hitting the pipe-run-recorder
+  // instead, which is what we want.
+  // Pipe-watch sessions don't register foreground — pipe-watch-writer
+  // is the sole writer for them, panel mirrors store messages below.
+  // We grab `kind` synchronously here (not via the Zustand selector) so
+  // the effect re-runs on conversationId change without an extra render
+  // cycle that could miss the foreground registration window for chats.
+  useEffect(() => {
+    if (!conversationId) return;
+    const kind = useChatStore.getState().sessions[conversationId]?.kind;
+    if (kind === "pipe-watch") return;
+    let cancelled = false;
+    let off: (() => void) | null = null;
+    (async () => {
+      await mountAgentEventBus();
+      if (cancelled) return;
+      off = registerForeground(conversationId, (envelope) => {
+        if (!mountedRef.current) return;
+        handleAgentEventDataRef.current?.(envelope.event);
+      });
+    })();
+    return () => {
+      cancelled = true;
+      try { off?.(); } catch { /* ignore */ }
+    };
+  }, [conversationId]);
+
+  // Mirror chat-store messages into local React state when the panel is
+  // showing a pipe-watch session. The writer is the source of truth;
+  // this hook makes the existing render path (which reads `messages`)
+  // pick up writer updates without forking the rendering code.
+  const pipeWatchMessages = useChatStore((s) =>
+    conversationId && s.sessions[conversationId]?.kind === "pipe-watch"
+      ? s.sessions[conversationId]?.messages
+      : undefined,
+  );
+  useEffect(() => {
+    if (!pipeWatchMessages) return;
+    setMessages(pipeWatchMessages as any);
+  }, [pipeWatchMessages, setMessages]);
+
+  // Mirror isLoading / isStreaming from the store for pipe-watch
+  // sessions. Without this the panel's "writing…" indicator strands
+  // forever once the pipe finishes — the writer flips the flags in the
+  // store on agent_end, but the panel's local React state was set to
+  // true at initWatch and never gets cleared (no foreground bus
+  // registration → no panel-side terminal handler runs).
+  // Two scalar selectors instead of one returning {isLoading,isStreaming}
+  // — Zustand's shallow-equal would re-render every store mutation if
+  // the selector built a fresh object each call.
+  const pipeWatchIsLoading = useChatStore((s) => {
+    if (!conversationId) return undefined;
+    const sess = s.sessions[conversationId];
+    if (sess?.kind !== "pipe-watch") return undefined;
+    return !!sess.isLoading;
+  });
+  const pipeWatchIsStreaming = useChatStore((s) => {
+    if (!conversationId) return undefined;
+    const sess = s.sessions[conversationId];
+    if (sess?.kind !== "pipe-watch") return undefined;
+    return !!sess.isStreaming;
+  });
+  useEffect(() => {
+    if (pipeWatchIsLoading !== undefined) setIsLoading(pipeWatchIsLoading);
+    if (pipeWatchIsStreaming !== undefined) setIsStreaming(pipeWatchIsStreaming);
+  }, [pipeWatchIsLoading, pipeWatchIsStreaming]);
+
+  // Keep the pipe-context banner in sync with the current session.
+  // When the panel switches AWAY from a pipe-watch session (user
+  // clicks a chat), `activePipeExecution` would otherwise stay set
+  // and the banner would render on top of the chat. Reading the
+  // current session record's kind / pipeContext gives us a single
+  // source of truth tied to conversationId.
+  const currentSessionKind = useChatStore((s) =>
+    s.currentId ? s.sessions[s.currentId]?.kind : undefined,
+  );
+  const currentSessionPipeContext = useChatStore((s) =>
+    s.currentId ? s.sessions[s.currentId]?.pipeContext : undefined,
+  );
+  useEffect(() => {
+    if (currentSessionKind === "pipe-watch" && currentSessionPipeContext) {
+      setActivePipeExecution({
+        name: currentSessionPipeContext.pipeName,
+        executionId: currentSessionPipeContext.executionId,
+      });
+    } else {
+      setActivePipeExecution(null);
+    }
+  }, [currentSessionKind, currentSessionPipeContext?.pipeName, currentSessionPipeContext?.executionId]);
+
   // If the Pi pool evicted the session we're currently viewing, swap the
   // panel to a fresh one. The pool only evicts idle sessions (see
   // pi.rs::pi_start_inner), so this is rare — but when it does happen the
   // user shouldn't be left with a panel pointing at a dead pid.
   useEffect(() => {
-    let unlistenFn: (() => void) | undefined;
     let cancelled = false;
+    let off: (() => void) | null = null;
     (async () => {
-      const u = await listen<{ session: string }>("pi_session_evicted", async (event) => {
+      await mountAgentEventBus();
+      if (cancelled) return;
+      off = onAgentEvicted(async (payload) => {
         if (cancelled) return;
-        if (event.payload.session !== piSessionIdRef.current) return;
+        if (payload.sessionId !== piSessionIdRef.current) return;
         await startNewConversationRef.current();
         emit("chat-current-session", { id: piSessionIdRef.current });
       });
-      unlistenFn = u;
     })();
     return () => {
       cancelled = true;
-      unlistenFn?.();
+      try { off?.(); } catch { /* ignore */ }
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -2359,14 +2493,32 @@ export function StandaloneChat({
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.user?.token]);
 
-  // Listen for Pi events (all providers route through Pi) and pipe events
+  // Listen for Pi / pipe events.
+  //
+  // Stage 3 of the events refactor: the panel registers with the
+  // agent-event bus instead of subscribing to legacy Tauri topics
+  // directly. Foreground registration is exclusive — the bus routes
+  // events for the registered sessionId to this handler and skips the
+  // background router. See `lib/events/bus.ts`.
+  //
+  // The panel may hold up to two foreground registrations at once:
+  //   - one for the chat session (`conversationId`), bound below in a
+  //     dedicated useEffect that re-registers on every session switch
+  //   - one for a synthetic pipe id (`pipe:<name>:<execId>`) when the
+  //     user is actively watching a pipe — bound inside `initWatch`
+  //     and released on watch end
+  //
+  // The shared `handleAgentEventDataRef` lets both registrations
+  // dispatch through the same event-handling switch without forcing a
+  // costly re-extraction every time the closure changes.
   useEffect(() => {
-    let unlistenEvent: UnlistenFn | null = null;
-    let unlistenPipeEvent: UnlistenFn | null = null;
-    let unlistenTerminated: UnlistenFn | null = null;
     let unlistenLog: UnlistenFn | null = null;
     let unlistenReauth: UnlistenFn | null = null;
     let mounted = true;
+    // Bus registrations to release on cleanup. Mixed with the legacy
+    // unlisten handles below so the cleanup section drains them
+    // uniformly.
+    const busUnregistrations: Array<() => void> = [];
 
     // Shared handler for Pi event data — used by both pi_event and pipe_event
     const handlePiEventData = (data: any) => {
@@ -2794,7 +2946,9 @@ export function StandaloneChat({
             error_type: errorCategory,
           });
           piStreamingTextRef.current = "";
-          if (piMessageIdRef.current?.startsWith("pipe-")) setActivePipeExecution(null);
+          if (piMessageIdRef.current?.startsWith("pipe-")) {
+            setActivePipeExecution(null);
+          }
           piMessageIdRef.current = null;
           piContentBlocksRef.current = [];
           setIsLoading(false);
@@ -2820,30 +2974,24 @@ export function StandaloneChat({
         }
       };
 
+    // Publish the current handler to the forwarding ref so foreground
+    // registrations (chat + pipe-watch) dispatch through the same
+    // closure without re-binding.
+    handleAgentEventDataRef.current = handlePiEventData;
+
     const setup = async () => {
-      unlistenEvent = await listen<any>("pi_event", (event) => {
-        if (!mounted) return;
-        const { sessionId, event: piEvent } = event.payload;
-        if (sessionId !== piSessionIdRef.current) return;
-        handlePiEventData(piEvent);
-      });
+      // Ensure the bus's Tauri listener is up before any consumer
+      // (router, panel, pipes hook) starts registering. Idempotent.
+      await mountAgentEventBus();
 
-      // Listen for pipe execution events (only when actively watching a pipe)
-      unlistenPipeEvent = await listen<any>("pipe_event", (event) => {
+      // Termination — broadcast event, filter by current session id.
+      // Replaces the prior `listen("pi_terminated", ...)`. The bus
+      // mirrors `agent_terminated`; legacy `pi_terminated` is a Stage 5
+      // cleanup target.
+      busUnregistrations.push(onAgentTerminated((payload) => {
         if (!mounted) return;
-        // Only process events for the pipe we're actively watching
-        if (!piMessageIdRef.current?.startsWith("pipe-")) return;
-        const payload = event.payload;
-        const piEvent = payload?.event;
-        if (!piEvent) return;
-
-        handlePiEventData(piEvent);
-      });
-
-      unlistenTerminated = await listen<any>("pi_terminated", (event) => {
-        if (!mounted) return;
-        const { sessionId, pid: terminatedPid } = event.payload;
-        if (sessionId !== piSessionIdRef.current) return;
+        if (payload.sessionId !== piSessionIdRef.current) return;
+        const terminatedPid = payload.pid;
         if (piStoppedIntentionallyRef.current) {
           piStoppedIntentionallyRef.current = false;
           return;
@@ -2935,7 +3083,7 @@ export function StandaloneChat({
             }
           }
         }, delay);
-      });
+      }));
       // Listen for Pi stderr — only surface errors when user is actively waiting for a response
       unlistenLog = await listen<string>("pi_log", (event) => {
         if (!mounted) return;
@@ -2995,9 +3143,9 @@ export function StandaloneChat({
 
     return () => {
       mounted = false;
-      unlistenEvent?.();
-      unlistenPipeEvent?.();
-      unlistenTerminated?.();
+      for (const off of busUnregistrations) {
+        try { off(); } catch { /* ignore — tearing down */ }
+      }
       unlistenLog?.();
       unlistenReauth?.();
       // Abort any in-flight Pi request when navigating away from chat.
@@ -3013,7 +3161,7 @@ export function StandaloneChat({
     let watchPollTimer: ReturnType<typeof setTimeout> | null = null;
 
     // Poll execution API to check if pipe already finished (race condition fix)
-    const pollExecutionStatus = async (pipeName: string, executionId: number, msgId: string) => {
+    const pollExecutionStatus = async (pipeName: string, executionId: number, pipeSid: string) => {
       try {
         const res = await localFetch(`/pipes/${pipeName}/executions?limit=20`);
         if (!res.ok) return;
@@ -3021,52 +3169,38 @@ export function StandaloneChat({
         const exec = (data.data || []).find((e: any) => e.id === executionId);
         if (!exec) return;
 
-        // If execution is already done (completed/failed/timed_out), show the result
+        // Pipe already finished before live events could reach the writer
+        // (race between pipe completion and bus mount). Reconstruct the
+        // conversation from stdout and write it directly to chat-store —
+        // the panel mirrors store messages for pipe-watch sessions, so
+        // this surfaces the result without a separate render path.
         if (exec.status !== "running") {
-          // Parse stdout to extract assistant text (same logic as cleanPipeStdout)
-          let output = "";
-          if (exec.stdout) {
-            const parts: string[] = [];
-            for (const line of exec.stdout.split("\n")) {
-              if (!line.trim()) continue;
-              try {
-                const evt = JSON.parse(line);
-                if (evt.type === "content_block_delta" && evt.delta?.type === "text_delta") {
-                  parts.push(evt.delta.text);
-                } else if ((evt.type === "message_start" || evt.type === "message_end") &&
-                           evt.message?.role === "assistant") {
-                  for (const c of evt.message?.content || []) {
-                    if (c.type === "text" && c.text) parts.push(c.text);
-                  }
-                }
-              } catch {}
-            }
-            output = parts.join("").trim();
+          const { parsePipeNdjsonToMessages } = await import(
+            "@/lib/pipe-ndjson-to-chat"
+          );
+          let messagesFromStdout = exec.stdout
+            ? parsePipeNdjsonToMessages(exec.stdout)
+            : [];
+          if (messagesFromStdout.length === 0) {
+            const fallback =
+              exec.status === "failed"
+                ? `Pipe failed: ${exec.error_message || exec.stderr || "unknown error"}`
+                : "Pipe completed with no output.";
+            messagesFromStdout = [
+              {
+                id: `pipe-poll-${executionId}`,
+                role: "assistant",
+                content: fallback,
+                timestamp: Date.now(),
+              } as any,
+            ];
           }
-
-          if (!output && exec.status === "failed") {
-            output = `Pipe failed: ${exec.error_message || exec.stderr || "unknown error"}`;
-          } else if (!output) {
-            output = "Pipe completed with no output.";
+          const store = useChatStore.getState();
+          if (store.sessions[pipeSid]) {
+            store.actions.setMessages(pipeSid, messagesFromStdout as any);
+            store.actions.endTurn(pipeSid);
           }
-
-          // Only update if we're still watching this pipe
-          if (piMessageIdRef.current === msgId) {
-            piStreamingTextRef.current = output;
-            setMessages((prev) =>
-              prev.map((m) => m.id === msgId ? { ...m, content: output } : m)
-            );
-            // Clean up watch state
-            piStreamingTextRef.current = "";
-            piMessageIdRef.current = null;
-            piContentBlocksRef.current = [];
-            piLastErrorRef.current = null;
-            piThinkingStartRef.current = null;
-            setActivePipeExecution(null);
-            setIsLoading(false);
-            setIsStreaming(false);
-          }
-          return true; // done
+          return true;
         }
         return false; // still running
       } catch {
@@ -3074,7 +3208,7 @@ export function StandaloneChat({
       }
     };
 
-    const initWatch = (pipeName: string, executionId: number, presetId?: string | null) => {
+    const initWatch = async (pipeName: string, executionId: number, presetId?: string | null) => {
       setActivePipeExecution({ name: pipeName, executionId });
 
       // Apply the pipe's AI preset so the chat header reflects it
@@ -3083,60 +3217,92 @@ export function StandaloneChat({
         if (match) setActivePreset(match);
       }
 
-      const msgId = `pipe-${pipeName}-${executionId}`;
-      piStreamingTextRef.current = "";
-      piContentBlocksRef.current = [];
-      piThinkingStartRef.current = null;
-      piMessageIdRef.current = msgId;
-      setMessages((prev) => {
-        if (prev.some((m) => m.id === msgId)) return prev;
-        return [
-          ...prev,
-          {
-            id: `pipe-user-${executionId}`,
-            role: "user" as const,
-            content: `Watching pipe: ${pipeName}`,
-            timestamp: Date.now(),
-          },
-          {
-            id: msgId,
-            role: "assistant" as const,
-            content: "",
-            timestamp: Date.now(),
-            contentBlocks: [],
-          },
-        ];
-      });
-      setIsStreaming(true);
+      const pipeSid = pipeSessionId(pipeName, executionId);
 
-      // Poll immediately in case execution already finished before we started listening
-      // Then poll every 3s as a fallback if streaming events are missed
+      // Pipe-watch is a real session (kind: "pipe-watch"). The writer
+      // (`pipe-watch-writer`) is the sole authority for its message
+      // content — it implicit-creates messages on first content event
+      // and prefers `agent_end`'s authoritative messages array on
+      // terminal events. We upsert the session record synchronously
+      // here so the writer can identify the sid as kind=pipe-watch
+      // for any events that arrive between this call and
+      // loadConversation finishing its async setup.
+      const startedAt = new Date().toISOString();
+      const storeNow = useChatStore.getState();
+      if (!storeNow.sessions[pipeSid]) {
+        storeNow.actions.upsert({
+          id: pipeSid,
+          title: pipeName,
+          preview: "",
+          status: "streaming",
+          messageCount: 0,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          pinned: false,
+          unread: false,
+          kind: "pipe-watch",
+          pipeContext: { pipeName, executionId, startedAt },
+          isLoading: true,
+          isStreaming: true,
+        });
+      }
+
+      const pipeConv: ChatConversation = {
+        id: pipeSid,
+        title: pipeName,
+        // No placeholder — the writer creates the first message on the
+        // first real content event. Until then the panel shows a
+        // loading indicator (isLoading=true) which matches the visual
+        // we want during pipe startup.
+        messages: [],
+        createdAt: Date.now(),
+        updatedAt: Date.now(),
+        kind: "pipe-watch",
+        pipeContext: { pipeName, executionId, startedAt },
+      };
+      await loadConversationRef.current(pipeConv);
+
+      // No piMessageIdRef setup — the writer owns message lifecycle
+      // for pipe-watch. The local refs stay null/empty so the chat
+      // panel's chat-shaped event handlers (which only fire if
+      // foreground is registered, which it isn't for pipe-watch)
+      // can't accidentally write to a stale placeholder id.
+      setIsStreaming(true);
+      setIsLoading(true);
+
+      // Poll the executions API as a safety net — catches the case
+      // where the pipe finished BEFORE we mounted the foreground bus
+      // registration (the events fired and went to the recorder, not
+      // here). Once the live agent_event stream has had a chance to
+      // arrive, this poll has done its job; the live stream is the
+      // authoritative source for in-progress runs.
+      //
+      // Bug fix (2026-11-16): the previous version tore down the watch
+      // after 30s "timeout" — clearing activePipeExecution, unregistering
+      // the foreground, and nulling piMessageIdRef. For pipes that take
+      // longer than 30s this would silently (a) hide the banner, (b)
+      // strand the thinking indicator at isThinking:true, and (c) drop
+      // every subsequent live event on the floor because piMessageIdRef
+      // was null. Now we just stop polling — the watch stays alive and
+      // is driven by live events to completion.
       let pollCount = 0;
-      const maxPolls = 10; // 30s max (10 * 3s)
+      const maxPolls = 10; // 30s of safety-net polling
       const doPoll = async () => {
-        if (piMessageIdRef.current !== msgId) return; // no longer watching
-        const done = await pollExecutionStatus(pipeName, executionId, msgId);
+        // Stop polling if the user navigated to a different chat. The
+        // writer still accumulates events for this sid in the
+        // background — we just don't need the poll fallback once we're
+        // not actively viewing.
+        if (piSessionIdRef.current !== pipeSid) return;
+        const done = await pollExecutionStatus(pipeName, executionId, pipeSid);
         if (done) {
           watchPollTimer = null;
           return;
         }
         pollCount++;
         if (pollCount >= maxPolls) {
-          // Timeout — give up watching, show what we have
-          if (piMessageIdRef.current === msgId) {
-            const content = piStreamingTextRef.current || "Pipe is still running — check execution history for results.";
-            setMessages((prev) =>
-              prev.map((m) => m.id === msgId ? { ...m, content } : m)
-            );
-            piStreamingTextRef.current = "";
-            piMessageIdRef.current = null;
-            piContentBlocksRef.current = [];
-            piLastErrorRef.current = null;
-            piThinkingStartRef.current = null;
-            setActivePipeExecution(null);
-            setIsLoading(false);
-            setIsStreaming(false);
-          }
+          // Safety-net budget exhausted. The pipe is running and live
+          // events are doing their job — no teardown here. The watch
+          // ends when agent_end / pipe_done arrives via the bus.
           watchPollTimer = null;
           return;
         }
@@ -3979,6 +4145,15 @@ export function StandaloneChat({
           }}
         >
         <div className="max-w-4xl mx-auto w-full p-4 space-y-4">
+        {/* Pipe-watch banner — shown when the user clicked through from
+            a running pipe execution. Replaces the prior synthetic
+            "Watching pipe: X" user-bubble sentinel. */}
+        {activePipeExecution && (
+          <PipeContextBanner
+            pipeName={activePipeExecution.name}
+            executionId={activePipeExecution.executionId}
+          />
+        )}
         {messages.length === 0 && !isPreparingPrefill && disabledReason && (!hasPresets || !hasValidModel || needsLogin) && (
           <div className="relative flex flex-col items-center justify-center py-12 space-y-4">
             <div className="relative p-6 rounded-2xl border bg-muted/50 border-border/50">
