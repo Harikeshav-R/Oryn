@@ -41,14 +41,27 @@ const TAKING_LONGER_MS = 8000;
 const STUCK_TIMEOUT_MS = 15000;
 // Fallback timer — if the streaming summary never completes (no token, network
 // fails, model errors), we still let the user continue after this delay.
-const LIVE_FEED_FALLBACK_MS = 12000;
-const LIVE_FEED_POLL_MS = 3000;
-// Once we have at least this many distinct signals, we have enough to write a
-// summary worth showing. More items = richer prose, but waiting forever on a
-// quiet machine just blocks the user.
-const SUMMARY_MIN_ITEMS = 2;
+const LIVE_FEED_FALLBACK_MS = 7000;
+const LIVE_FEED_POLL_MS = 2000;
+// One real signal is enough to summarize. Holding out for two means a quiet
+// machine (or one whose accessibility text just hasn't flushed yet) blocks the
+// summary from ever starting and the user stares at "settling in" forever.
+const SUMMARY_MIN_ITEMS = 1;
 const SUMMARY_MAX_ITEMS = 8;
 const MAX_THUMBNAILS = 3;
+// If we have zero captured signals after this long the engine just isn't
+// producing data fast enough to summarize warmly — switch the copy to honest
+// "i'm running, activity will appear here" instead of the cryptic spinner.
+const NO_ACTIVITY_GRACE_MS = 9000;
+// Stop hammering the search route for frames after this long with zero
+// returns. The mp4 file may not have any extractable keyframes yet (the
+// backend logs "failed to extract frame: no data received"); pretending
+// otherwise just spams the engine.
+const HIDE_THUMBS_AFTER_MS = 10000;
+// Minimum size for a frame to be plausibly real. Smaller than this and it's
+// almost certainly a corrupted/empty payload — render nothing rather than a
+// broken-image icon.
+const MIN_FRAME_B64_LEN = 1000;
 
 // Words that smell like plumbing. The system prompt forbids them, but models
 // leak. If any show up in the stream we drop the chunk on the floor and let
@@ -313,7 +326,11 @@ export default function EngineStartup({
           const frames: string[] = [];
           for (const result of ocrData.data || []) {
             const frame = result.content?.frame;
-            if (typeof frame === "string" && frame.length > 0) {
+            // Defensive: backend logs "failed to extract frame: no data
+            // received" when ffmpeg can't seek to the requested offset
+            // (file still being written). It then returns null/empty/short
+            // payload — render nothing rather than a broken image.
+            if (typeof frame === "string" && frame.length >= MIN_FRAME_B64_LEN) {
               frames.push(frame);
             }
             if (frames.length >= MAX_THUMBNAILS) break;
@@ -360,13 +377,61 @@ export default function EngineStartup({
     []
   );
 
+  // Deterministic local prose summary. Runs offline, no auth, no model.
+  // This is the fallback that ALWAYS works as long as we have any signal —
+  // the LLM stream upgrades it once it arrives, but we never gate the user
+  // on a network round-trip. Prior implementation only had the LLM path,
+  // so any auth/network/format glitch left the user staring at "settling
+  // in…" forever.
+  const buildLocalProse = useCallback((items: ActivityItem[]): string => {
+    if (items.length === 0) return "";
+    const apps: string[] = [];
+    const seen = new Set<string>();
+    let voiceSnippet = "";
+    for (const item of items) {
+      if (item.app_name === "voice") {
+        if (!voiceSnippet) voiceSnippet = item.text_snippet;
+        continue;
+      }
+      const name = item.app_name?.trim().toLowerCase();
+      if (!name || seen.has(name)) continue;
+      seen.add(name);
+      apps.push(item.app_name);
+      if (apps.length >= 4) break;
+    }
+    const parts: string[] = [];
+    if (apps.length === 1) {
+      parts.push(`i caught a bit of your work in ${apps[0]}`);
+    } else if (apps.length === 2) {
+      parts.push(`i caught you moving between ${apps[0]} and ${apps[1]}`);
+    } else if (apps.length >= 3) {
+      const last = apps[apps.length - 1];
+      const head = apps.slice(0, -1).join(", ");
+      parts.push(`i caught you across ${head}, and ${last}`);
+    }
+    if (voiceSnippet) {
+      const trimmed = voiceSnippet.replace(/\s+/g, " ").slice(0, 80).trim();
+      parts.push(`heard a bit of you talking — "${trimmed}${voiceSnippet.length > 80 ? "…" : ""}"`);
+    }
+    if (parts.length === 0) return "";
+    parts.push("i'll keep watching quietly so we can pick up where you left off");
+    return parts.join(". ") + ".";
+  }, []);
+
   // Stream a warm summary using the user's default preset, falling back to
   // their cloud token. If neither is available, leave summary empty and let
   // the fallback timer release the continue button.
+  // Track attempts so a transient failure (no token at first poll, network
+  // blip) gets retried instead of permanently breaking the slide.
+  const summaryAttemptsRef = useRef(0);
+  const MAX_SUMMARY_ATTEMPTS = 3;
+
   const startSummaryStream = useCallback(
     async (digest: string) => {
       if (summaryStartedRef.current) return;
+      if (summaryAttemptsRef.current >= MAX_SUMMARY_ATTEMPTS) return;
       summaryStartedRef.current = true;
+      summaryAttemptsRef.current += 1;
 
       const presets = settings.aiPresets ?? [];
       const preset =
@@ -395,7 +460,10 @@ export default function EngineStartup({
         endpoint = "https://api.oryn.app/v1/chat/completions";
         auth = { Authorization: `Bearer ${userToken}` };
       } else {
-        // No way to call any model. Bail — the fallback timer will unlock continue.
+        // No way to call any model. Bail and reset the gate so a later poll
+        // can retry — settings.user.token can land asynchronously after the
+        // login slide completes.
+        summaryStartedRef.current = false;
         return;
       }
 
@@ -485,9 +553,14 @@ if the input is sparse, just describe what little you have warmly. don't apologi
         setSummaryComplete(true);
       } catch (err) {
         // Network / model error — leave whatever streamed so far visible.
-        // The fallback timer releases the continue button.
+        // The fallback timer releases the continue button. Reset the started
+        // flag so the next poll cycle gets one more shot up to
+        // MAX_SUMMARY_ATTEMPTS — a stale settings.user.token at the very
+        // first poll (login slide just finished, token not yet propagated)
+        // would otherwise permanently kill the summary.
         if ((err as any)?.name !== "AbortError") {
           console.warn("summary stream failed:", err);
+          summaryStartedRef.current = false;
         }
       } finally {
         setSummaryStreaming(false);
@@ -728,7 +801,32 @@ if the input is sparse, just describe what little you have warmly. don't apologi
   // ── Live feed phase ──
   if (state === "live-feed") {
     const placeholderTiles = MAX_THUMBNAILS - thumbnails.length;
-    const showWaiting = !summaryStreaming && summaryText.length === 0;
+    // Always have something to render the moment we have any captured
+    // signal — built locally, no network, no auth, no model. The LLM
+    // stream overrides this if/when its text actually arrives.
+    const localProse = buildLocalProse(activityItems);
+    const displayedProse = summaryText.length > 0 ? summaryText : localProse;
+    const isLocalProse = displayedProse === localProse && localProse.length > 0;
+    // After the grace window, if we still have nothing displayable
+    // (no LLM text AND no captured signals), show the honest "i'm up
+    // and watching" copy. Triggers on `displayedProse` being empty so
+    // any failure path — silent LLM error, no auth token yet, search
+    // returning zero items — converges to the same friendly state.
+    const noActivityYet =
+      feedSeconds >= NO_ACTIVITY_GRACE_MS / 1000 &&
+      !summaryStreaming &&
+      displayedProse.length === 0;
+    const showWaiting =
+      !summaryStreaming && displayedProse.length === 0 && !noActivityYet;
+    // Hide the dashed-tile row if we haven't gotten any real frames after
+    // the cutoff — placeholder dashes that never fill in look broken.
+    const hideThumbnailRow =
+      thumbnails.length === 0 && feedSeconds >= HIDE_THUMBS_AFTER_MS / 1000;
+    // Unlock Continue once we have anything to show — local prose, LLM
+    // prose, or the honest "no activity yet" copy. Don't make the user
+    // wait on the LLM call when local prose is already rendered.
+    const allowContinueNow =
+      canContinue || noActivityYet || displayedProse.length > 0;
 
     return (
       <div className="w-full flex flex-col items-center justify-center min-h-[400px]">
@@ -760,7 +858,16 @@ if the input is sparse, just describe what little you have warmly. don't apologi
 
           {/* Streaming prose — sans-serif body, soft and readable */}
           <div className="w-full min-h-[140px] flex items-start">
-            {showWaiting ? (
+            {noActivityYet ? (
+              <motion.p
+                className="font-sans text-sm text-muted-foreground/70 leading-relaxed text-center w-full"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+              >
+                oryn is up and watching. as you work, what you see and
+                say will start appearing here. you can continue now.
+              </motion.p>
+            ) : showWaiting ? (
               <motion.p
                 className="font-sans text-sm text-muted-foreground/50 leading-relaxed text-center w-full"
                 initial={{ opacity: 0 }}
@@ -772,13 +879,14 @@ if the input is sparse, just describe what little you have warmly. don't apologi
               </motion.p>
             ) : (
               <motion.p
+                key={isLocalProse ? "local" : "llm"}
                 className="font-sans text-[15px] leading-relaxed text-foreground/90"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.3 }}
               >
-                {summaryText}
-                {summaryStreaming && (
+                {displayedProse}
+                {summaryStreaming && !isLocalProse && (
                   <motion.span
                     className="inline-block w-[6px] h-[14px] bg-foreground/60 ml-0.5 align-middle"
                     animate={{ opacity: [1, 0, 1] }}
@@ -789,35 +897,39 @@ if the input is sparse, just describe what little you have warmly. don't apologi
             )}
           </div>
 
-          {/* Thumbnail tiles — small, blurred, decorative proof of capture */}
-          <div className="flex gap-2 w-full justify-center">
-            {thumbnails.map((b64, i) => (
-              <motion.div
-                key={`thumb-${i}`}
-                className="relative w-20 h-14 overflow-hidden border border-border/60 bg-muted/30"
-                initial={{ opacity: 0, scale: 0.9 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.12, duration: 0.4 }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`data:image/jpeg;base64,${b64}`}
-                  alt=""
-                  className="w-full h-full object-cover blur-[6px] scale-110 opacity-70"
+          {/* Thumbnail tiles — small, blurred, decorative proof of capture.
+              Only render the row if we have real frames or are still within
+              the grace window — empty dashed boxes look broken. */}
+          {!hideThumbnailRow && (
+            <div className="flex gap-2 w-full justify-center">
+              {thumbnails.map((b64, i) => (
+                <motion.div
+                  key={`thumb-${i}`}
+                  className="relative w-20 h-14 overflow-hidden border border-border/60 bg-muted/30"
+                  initial={{ opacity: 0, scale: 0.9 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: i * 0.12, duration: 0.4 }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={`data:image/jpeg;base64,${b64}`}
+                    alt=""
+                    className="w-full h-full object-cover blur-[6px] scale-110 opacity-70"
+                  />
+                  <div className="absolute inset-0 bg-foreground/5" />
+                </motion.div>
+              ))}
+              {Array.from({ length: Math.max(0, placeholderTiles) }).map((_, i) => (
+                <motion.div
+                  key={`ph-${i}`}
+                  className="w-20 h-14 border border-dashed border-border/40 bg-muted/10"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.2 + i * 0.1 }}
                 />
-                <div className="absolute inset-0 bg-foreground/5" />
-              </motion.div>
-            ))}
-            {Array.from({ length: Math.max(0, placeholderTiles) }).map((_, i) => (
-              <motion.div
-                key={`ph-${i}`}
-                className="w-20 h-14 border border-dashed border-border/40 bg-muted/10"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ delay: 0.2 + i * 0.1 }}
-              />
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
 
           <p className="font-mono text-[10px] text-muted-foreground/50 text-center lowercase tracking-wide">
             stays on your machine ·{" "}
@@ -832,14 +944,14 @@ if the input is sparse, just describe what little you have warmly. don't apologi
 
           <button
             onClick={handleContinue}
-            disabled={!canContinue}
+            disabled={!allowContinueNow}
             className={`w-full border py-3 font-mono text-sm uppercase tracking-widest transition-colors duration-150 ${
-              canContinue
+              allowContinueNow
                 ? "border-foreground bg-foreground text-background hover:bg-background hover:text-foreground"
                 : "border-border text-muted-foreground/30 cursor-not-allowed"
             }`}
           >
-            {canContinue ? "continue" : "writing…"}
+            {allowContinueNow ? "continue" : "writing…"}
           </button>
         </motion.div>
 
