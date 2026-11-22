@@ -17,15 +17,17 @@ import {
   Volume2,
   PanelLeftClose,
   PanelLeftOpen,
+  Search,
   Sparkles,
   Phone,
   X,
 } from "lucide-react";
 import { emit } from "@tauri-apps/api/event";
-import { useChatStore } from "@/lib/stores/chat-store";
+import { useChatStore, getOrCreateEmptyChatId } from "@/lib/stores/chat-store";
 import { useOverlayData } from "@/app/shortcut-reminder/use-overlay-data";
 import { cn } from "@/lib/utils";
 import { AppSidebar, SidebarProvider, useSidebarContext } from "@/components/app-sidebar";
+import { usePlatform } from "@/lib/hooks/use-platform";
 import { FeedbackSection } from "@/components/settings/feedback-section";
 import { PipeStoreView } from "@/components/pipe-store";
 import { MemoriesSection } from "@/components/settings/memories-section";
@@ -37,6 +39,8 @@ import Timeline from "@/components/rewind/timeline";
 import { useQueryState } from "nuqs";
 import { listen } from "@tauri-apps/api/event";
 import { useSettings } from "@/lib/hooks/use-settings";
+import { commands } from "@/lib/utils/tauri";
+import { formatShortcutDisplay } from "@/lib/chat-utils";
 import { useTeam } from "@/lib/hooks/use-team";
 import { useEnterprisePolicy } from "@/lib/hooks/use-enterprise-policy";
 import { EnterpriseLicensePrompt } from "@/components/enterprise-license-prompt";
@@ -68,6 +72,7 @@ const SETTINGS_SECTIONS = new Set<string>([
 
 function HomeContent() {
   const router = useRouter();
+  const { isMac } = usePlatform();
   const [activeSection, setActiveSection] = useQueryState("section", {
     defaultValue: "home",
     parse: (value) => {
@@ -404,28 +409,78 @@ function HomeContent() {
       <div className="h-screen flex min-h-0">
           {/* Sidebar */}
           <TooltipProvider delayDuration={0}>
+          {/* Top-left action buttons — pinned next to the macOS traffic
+              lights. Rendered as siblings of <AppSidebar> (not children)
+              so the collapse icon stays visible when the sidebar shrinks
+              to 4.5rem: AppSidebar uses overflow-x-hidden, which would
+              clip anything positioned past its right edge. Anchored to
+              the viewport via fixed positioning. */}
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <button
+                onClick={toggleSidebar}
+                aria-label={sidebarCollapsed ? "expand sidebar" : "collapse sidebar"}
+                className={cn(
+                  // top-1 + p-1 puts the 14px icon's center at y≈15px, matching the
+                  // vertical center of the macOS traffic lights (which sit at y≈14).
+                  "fixed top-1 z-20 p-1 rounded-md transition-colors",
+                  isMac ? "left-[78px]" : "left-2",
+                  isTranslucent ? "vibrant-nav-item" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                )}
+              >
+                {sidebarCollapsed ? (
+                  <PanelLeftOpen className="h-3.5 w-3.5" />
+                ) : (
+                  <PanelLeftClose className="h-3.5 w-3.5" />
+                )}
+              </button>
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="text-xs">
+              {sidebarCollapsed ? "expand sidebar" : "collapse sidebar"} <kbd className="ml-1 px-1 py-0.5 bg-muted rounded text-[10px]">⌘B</kbd>
+            </TooltipContent>
+          </Tooltip>
+
+          {/* Search — only shown alongside the collapse icon when the
+              sidebar is expanded. When collapsed we render search as a
+              row inside the icon column instead, so the top-left has a
+              single icon (matching the rest of the column's one-per-line
+              layout). */}
+          {!sidebarCollapsed && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <button
+                  onClick={() => {
+                    void commands.showWindow({ Search: { query: null } });
+                  }}
+                  aria-label="search"
+                  className={cn(
+                    "fixed top-1 z-20 p-1 rounded-md transition-colors",
+                    // 28px right of the collapse icon (icon 16 + gap 8 + small breathing).
+                    isMac ? "left-[110px]" : "left-9",
+                    isTranslucent ? "vibrant-nav-item" : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                  )}
+                >
+                  <Search className="h-3.5 w-3.5" />
+                </button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="text-xs">
+                search
+                <kbd className="ml-1 px-1 py-0.5 bg-muted rounded text-[10px]">
+                  {formatShortcutDisplay(
+                    settings.searchShortcut || (isMac ? "Control+Super+K" : "Alt+K"),
+                    isMac,
+                  )}
+                </kbd>
+              </TooltipContent>
+            </Tooltip>
+          )}
+
           <AppSidebar collapsed={sidebarCollapsed} className="pl-4">
             <div className={cn(isTranslucent ? "vibrant-sidebar-border" : "", "border-b", sidebarCollapsed ? "px-2 py-3" : "px-4 py-3")}>
-              {/* Row 1: name + phone + collapse */}
+              {/* Row 1: name (collapse moved out — pinned top-left next
+                  to the traffic lights, see above). */}
               <div className={cn("flex items-center", sidebarCollapsed ? "justify-center" : "justify-between")}>
                 {!sidebarCollapsed && <h1 className={cn("text-lg font-bold", isTranslucent ? "vibrant-heading" : "text-foreground")}>oryn</h1>}
-                <Tooltip>
-                  <TooltipTrigger asChild>
-                    <button
-                      onClick={toggleSidebar}
-                      className={cn("transition-colors", isTranslucent ? "vibrant-nav-item" : "text-muted-foreground hover:text-foreground")}
-                    >
-                      {sidebarCollapsed ? (
-                        <PanelLeftOpen className="h-4 w-4" />
-                      ) : (
-                        <PanelLeftClose className="h-4 w-4" />
-                      )}
-                    </button>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="text-xs">
-                    {sidebarCollapsed ? "expand sidebar" : "collapse sidebar"} <kbd className="ml-1 px-1 py-0.5 bg-muted rounded text-[10px]">⌘B</kbd>
-                  </TooltipContent>
-                </Tooltip>
               </div>
               {/* Row 2: device status + action buttons */}
               {!sidebarCollapsed && (() => {
@@ -535,19 +590,25 @@ function HomeContent() {
                         // sidebar's "+ new chat" behaviour exactly so
                         // the two entry points stay in sync.
                         if (section.id === "home") {
-                          const id = crypto.randomUUID();
+                          // Reuse an existing empty chat if there is one;
+                          // otherwise create. Mirrors the sidebar's
+                          // "+ new chat" handler so spamming the nav
+                          // doesn't pile up empty rows.
+                          const { id, isNew } = getOrCreateEmptyChatId();
                           const store = useChatStore.getState();
-                          store.actions.upsert({
-                            id,
-                            title: "new chat",
-                            preview: "",
-                            status: "idle",
-                            messageCount: 0,
-                            createdAt: Date.now(),
-                            updatedAt: Date.now(),
-                            pinned: false,
-                            unread: false,
-                          });
+                          if (isNew) {
+                            store.actions.upsert({
+                              id,
+                              title: "new chat",
+                              preview: "",
+                              status: "idle",
+                              messageCount: 0,
+                              createdAt: Date.now(),
+                              updatedAt: Date.now(),
+                              pinned: false,
+                              unread: false,
+                            });
+                          }
                           store.actions.setCurrent(id);
                           void emit("chat-load-conversation", {
                             conversationId: id,
@@ -587,6 +648,44 @@ function HomeContent() {
                   }
                   return btn;
                 })}
+                {/* Search — only rendered in the icon column when the
+                    sidebar is collapsed. When expanded the search icon
+                    lives in the top-left next to the traffic lights
+                    (see <AppSidebar> siblings above). */}
+                {sidebarCollapsed && (
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <button
+                        onClick={() => {
+                          void commands.showWindow({ Search: { query: null } });
+                        }}
+                        aria-label="search"
+                        className={cn(
+                          "w-full flex items-center justify-center px-2.5 py-1.5 rounded-lg transition-all duration-150 text-left group",
+                          isTranslucent
+                            ? "vibrant-nav-item vibrant-nav-hover"
+                            : "hover:bg-card/50 text-muted-foreground hover:text-foreground",
+                        )}
+                      >
+                        <div className={cn(
+                          "transition-colors flex-shrink-0",
+                          isTranslucent ? "vibrant-sidebar-fg-muted" : "text-muted-foreground group-hover:text-foreground"
+                        )}>
+                          <Search className="h-3.5 w-3.5" />
+                        </div>
+                      </button>
+                    </TooltipTrigger>
+                    <TooltipContent side="right" className="text-xs">
+                      search
+                      <kbd className="ml-1 px-1 py-0.5 bg-muted rounded text-[10px]">
+                        {formatShortcutDisplay(
+                          settings.searchShortcut || (isMac ? "Control+Super+K" : "Alt+K"),
+                          isMac,
+                        )}
+                      </kbd>
+                    </TooltipContent>
+                  </Tooltip>
+                )}
               </div>
 
 
@@ -597,9 +696,11 @@ function HomeContent() {
               {!sidebarCollapsed ? (
                 <div
                   className={cn(
-                    // pb-3 adds breathing room between the bottom of the
-                    // chat list and the team / settings / help row below.
-                    "flex-1 min-h-0 flex flex-col mt-2 -mx-2 border-t pt-2 pb-3",
+                    // pb-6 keeps a clear gap between the recents list
+                    // and the team / settings / help row — pb-3 was
+                    // too tight; the list ran almost flush against the
+                    // bottom nav.
+                    "flex-1 min-h-0 flex flex-col mt-2 -mx-2 border-t pt-2 pb-6",
                     isTranslucent ? "vibrant-sidebar-border" : "border-border/50"
                   )}
                 >
