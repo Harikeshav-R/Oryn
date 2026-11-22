@@ -296,6 +296,13 @@ async fn main() -> anyhow::Result<()> {
             oryn_engine::cli::vault::handle_vault_command(subcommand).await?;
             return Ok(());
         }
+        Command::Install {
+            ref url,
+            allow_untrusted,
+        } => {
+            oryn_engine::cli::install::handle_install(url, allow_untrusted).await?;
+            return Ok(());
+        }
         Command::Login => {
             oryn_engine::cli::login::handle_login_command().await?;
             return Ok(());

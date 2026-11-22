@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.4.92"
+version = "2.4.96"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -103,6 +103,8 @@ chrono-tz = "0.10"
 tauri-plugin-opener = "2.5.3"
 uuid = { version = "1.0", features = ["v4"] }
 urlencoding = "2"
+url = "2"
+async-trait = "0.1"
 
 # Cloud sync utilities
 hostname = "0.4"

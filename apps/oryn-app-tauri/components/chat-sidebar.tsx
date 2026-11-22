@@ -45,6 +45,7 @@ import {
 } from "@/lib/stores/chat-store";
 import { updateConversationFlags } from "@/lib/chat-storage";
 import { pipeSessionId } from "@/lib/events/types";
+import { commands } from "@/lib/utils/tauri";
 
 interface ChatSidebarProps {
   className?: string;
@@ -152,6 +153,10 @@ export function ChatSidebar({ className }: ChatSidebarProps) {
 
   const handleClose = async (e: React.MouseEvent, id: string) => {
     e.stopPropagation();
+    // Abort the Pi process first. Otherwise a still-streaming Pi keeps
+    // emitting events for `id`, and pi-event-router's lazy-create branch
+    // resurrects the row in the sidebar a beat after the user closed it.
+    commands.piAbort(id).catch(() => {});
     actions.drop(id);
     // If the user closed the chat they were viewing, tell standalone-chat
     // to clear the panel. Otherwise the panel would keep showing a
@@ -451,7 +456,7 @@ function ScheduledRow({
           : undefined
       }
       className={cn(
-        "flex items-center gap-2 px-2.5 py-1 mx-0 rounded-md text-foreground/80 select-none",
+        "flex items-center gap-2 px-2.5 py-1 mx-0 rounded-md text-foreground select-none",
         interactive
           ? "cursor-pointer hover:bg-muted/40"
           : "cursor-default"
@@ -560,7 +565,7 @@ function ChatRow({
         "transition-colors",
         isCurrent
           ? "bg-muted/70 text-foreground"
-          : "text-foreground/80 hover:bg-muted/40"
+          : "text-foreground hover:bg-muted/40"
       )}
       data-testid={`chat-row-${session.id}`}
       title={isError && session.lastError ? session.lastError : undefined}
@@ -579,9 +584,7 @@ function ChatRow({
             "truncate flex-1 text-xs",
             isUnread
               ? "font-semibold text-foreground"
-              : isCurrent
-                ? "text-foreground"
-                : "text-foreground/80"
+              : "text-foreground"
           )}
         >
           {session.title || "untitled"}
