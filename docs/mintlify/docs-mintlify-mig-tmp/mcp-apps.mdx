@@ -39,7 +39,7 @@ your UI works in:
 create a single HTML file with embedded CSS and JavaScript:
 
 ```html
-<!-- crates/oryn-integrations/oryn-mcp/ui/my-app.html -->
+<!-- packages/oryn-mcp/ui/my-app.html -->
 <!DOCTYPE html>
 <html>
 <head>
@@ -197,7 +197,7 @@ want to add your UI to oryn? here's how:
 ### file structure
 
 ```
-crates/oryn-integrations/oryn-mcp/
+packages/oryn-mcp/
 ├── src/
 │   └── index.ts          # MCP server
 ├── ui/
@@ -242,7 +242,7 @@ crates/oryn-integrations/oryn-mcp/
 use MCP Inspector to test:
 
 ```bash
-cd crates/oryn-integrations/oryn-mcp
+cd packages/oryn-mcp
 npm run build
 npx @modelcontextprotocol/inspector node dist/index.js
 ```
@@ -305,6 +305,6 @@ MCP Apps run in sandboxed iframes with:
 
 - [MCP Apps specification](https://blog.modelcontextprotocol.io/posts/2026-11-12-mcp-apps/)
 - [ext-apps SDK](https://github.com/modelcontextprotocol/ext-apps)
-- [oryn MCP source](https://github.com/Harikeshav-R/Oryn/tree/main/crates/oryn-integrations/oryn-mcp)
+- [oryn MCP source](https://github.com/Harikeshav-R/Oryn/tree/main/packages/oryn-mcp)
 
 need help? [join our discord](https://discord.gg/oryn).

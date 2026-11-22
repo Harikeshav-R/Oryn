@@ -28,7 +28,7 @@
     <a href="https://oryn.app" target="_blank">
         <img src="https://img.shields.io/badge/ダウンロード-デスクトップアプリ-black?style=for-the-badge" alt="ダウンロード">
     </a>
-    <a href="https://github.com/Harikeshav-R/Oryn/raw/main/crates/oryn-integrations/oryn-mcp/oryn-mcp.mcpb" target="_blank">
+    <a href="https://github.com/Harikeshav-R/Oryn/releases?q=mcp-v&expanded=true" target="_blank">
         <img src="https://img.shields.io/badge/インストール-Claude%20拡張機能-D97706?style=for-the-badge&logo=anthropic&logoColor=white" alt="claude拡張機能をインストール">
     </a>
 </p>

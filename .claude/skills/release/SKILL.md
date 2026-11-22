@@ -14,7 +14,7 @@ Automate releasing all components of the oryn monorepo.
 |-----------|--------------|-----------------|----------|
 | Desktop App | `oryn-app-tauri/src-tauri/Cargo.toml` | `version = "X.Y.Z"` | `release-app.yml` |
 | CLI/Server | `Cargo.toml` (workspace.package) | `version = "0.2.X"` | `release-cli.yml` |
-| MCP | `oryn-integrations/oryn-mcp/package.json` | `"version": "X.Y.Z"` | `release-mcp.yml` |
+| MCP | `packages/oryn-mcp/package.json` | `"version": "X.Y.Z"` | `release-mcp.yml` |
 
 ## When to Release What
 
@@ -45,7 +45,7 @@ git diff <COMMIT>..HEAD --stat -- oryn-core oryn-vision oryn-audio oryn-server o
 ```bash
 echo "=== App ===" && grep '^version' oryn-app-tauri/src-tauri/Cargo.toml | head -1
 echo "=== CLI ===" && grep '^version' Cargo.toml | head -1
-echo "=== MCP ===" && grep '"version"' oryn-integrations/oryn-mcp/package.json | head -1
+echo "=== MCP ===" && grep '"version"' packages/oryn-mcp/package.json | head -1
 ```
 
 ### 2. Bump Version

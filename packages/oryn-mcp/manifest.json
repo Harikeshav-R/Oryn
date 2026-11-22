@@ -14,7 +14,7 @@
     "url": "https://github.com/Harikeshav-R/Oryn"
   },
   "homepage": "https://oryn.app",
-  "documentation": "https://github.com/Harikeshav-R/Oryn/tree/main/crates/oryn-integrations/oryn-mcp",
+  "documentation": "https://github.com/Harikeshav-R/Oryn/tree/main/packages/oryn-mcp",
   "support": "https://github.com/Harikeshav-R/Oryn/issues",
   "license": "MIT",
   "server": {
@@ -59,7 +59,7 @@
   },
   "keywords": ["screen-recording", "ocr", "audio-transcription", "automation", "memory", "search"],
   "privacy_policies": [
-    "https://github.com/Harikeshav-R/Oryn/tree/main/crates/oryn-connect/oryn-mcp#privacy-policy",
+    "https://github.com/Harikeshav-R/Oryn/tree/main/packages/oryn-mcp#privacy-policy",
     "https://oryn.app/privacy"
   ]
 }

@@ -971,9 +971,9 @@ async fn main() {
             permissions::check_microphone_permission,
             permissions::check_screen_recording_permission,
             permissions::check_accessibility_permission_cmd,
-            owned_browser::owned_browser_show,
-            owned_browser::owned_browser_hide,
+            owned_browser::owned_browser_set_bounds,
             owned_browser::owned_browser_navigate,
+            owned_browser::owned_browser_hide,
             permissions::reset_and_request_permission,
             permissions::get_missing_permissions,
             permissions::check_arc_installed,
@@ -1675,7 +1675,7 @@ async fn main() {
                                 let app_for_install = app_for_owned.clone();
                                 let data_dir_for_install = config.data_dir.clone();
                                 tauri::async_runtime::spawn(async move {
-                                    match crate::owned_browser::install(&app_for_install, data_dir_for_install).await {
+                                    match crate::owned_browser::install_with_retry(&app_for_install, data_dir_for_install).await {
                                         Ok(handle) => {
                                             owned_for_install.attach(handle).await;
                                             info!("owned-browser ready");

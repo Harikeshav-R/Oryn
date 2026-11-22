@@ -74,9 +74,9 @@ Clone and build from source:
 
 ```bash
 git clone https://github.com/Harikeshav-R/Oryn
-cd oryn/crates/oryn-integrations/oryn-mcp
-npm install
-npm run build
+cd oryn/packages/oryn-mcp
+bun install
+bun run build
 ```
 
 Then configure Claude Desktop:
@@ -206,7 +206,7 @@ and is deletable at any time (`rm -rf ~/.oryn` removes everything).
 
 ### Source code
 The Oryn MCP server is MIT-licensed and the entire source is
-public at <https://github.com/Harikeshav-R/Oryn/tree/main/crates/oryn-connect/oryn-mcp>.
+public at <https://github.com/Harikeshav-R/Oryn/tree/main/packages/oryn-mcp>.
 Every line is auditable.
 
 ### Contact
