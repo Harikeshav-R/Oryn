@@ -476,11 +476,19 @@ pub fn show_main_window(app_handle: &tauri::AppHandle, _overlay: bool) {
 
             // NOTE: On macOS, Escape is registered only from the focus-gain handler
             // in window/show.rs (duplicate RegisterEventHotKey fails there).
-            // On Windows/Linux, set_focus can succeed without delivering a new
-            // Focused(true) event when Home already had focus — then Escape never
-            // re-registers until another focus cycle. Sync once after show.
+            // On Windows/Linux, bypass the is_visible() guard — window.show() posts
+            // an async Win32 message so IsWindowVisible returns false in the same
+            // synchronous frame, causing register_if_main_visible to skip silently.
+            // IMPORTANT: spawn a new thread — show_main_window is invoked from within
+            // the global-shortcut callback which holds the plugin's handler-map lock.
+            // Calling on_shortcut() from inside that callback deadlocks.
             #[cfg(not(target_os = "macos"))]
-            register_window_shortcuts_if_main_visible(app_handle.clone());
+            {
+                let app = app_handle.clone();
+                std::thread::spawn(move || {
+                    let _ = register_window_shortcuts_with_generation(app);
+                });
+            }
         }
         Err(e) => {
             error!("ShowRewindWindow::Main.show failed: {}", e);
@@ -655,7 +663,8 @@ pub async fn open_pipe_window(
     }
 
     let url = format!("http://localhost:{}", port);
-    let window = match tauri::WebviewWindowBuilder::new(
+    #[allow(unused_mut)]
+    let mut builder = tauri::WebviewWindowBuilder::new(
         &app_handle,
         &title,
         tauri::WebviewUrl::External(url.parse().unwrap()),
@@ -664,9 +673,16 @@ pub async fn open_pipe_window(
     .inner_size(1200.0, 850.0)
     .min_inner_size(600.0, 400.0)
     .focused(true)
-    .fullscreen(false)
-    .build()
-    .map(crate::window::finalize_webview_window)
+    .fullscreen(false);
+
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder.hidden_title(true);
+    }
+
+    let window = match builder
+        .build()
+        .map(crate::window::finalize_webview_window)
     {
         Ok(window) => window,
         Err(e) => {
@@ -777,15 +793,24 @@ pub async fn open_login_window(app_handle: tauri::AppHandle) -> Result<(), Strin
         let app_for_nav = app_handle.clone();
 
         const LOGIN_URL: &str = "https://oryn.app/login";
-        WebviewWindowBuilder::new(
+        let mut builder = WebviewWindowBuilder::new(
             &app_handle,
             label,
             WebviewUrl::External(LOGIN_URL.parse().unwrap()),
         )
         .title("sign in to oryn")
         .inner_size(460.0, 700.0)
-        .focused(true)
-        .on_navigation(move |url| {
+        .focused(true);
+
+        // Hide the title text on macOS — traffic lights stay, title bar
+        // stays opaque (no Overlay style), so the remote login page isn't
+        // covered by the bar. Same pattern used elsewhere in window/show.rs.
+        #[cfg(target_os = "macos")]
+        {
+            builder = builder.hidden_title(true);
+        }
+
+        builder = builder.on_navigation(move |url| {
             if url.scheme() == "oryn" {
                 info!("login window intercepted deep link: {}", url);
                 let _ = app_for_nav.emit("deep-link-received", url.to_string());
@@ -798,13 +823,14 @@ pub async fn open_login_window(app_handle: tauri::AppHandle) -> Result<(), Strin
             } else {
                 true // allow all https navigations (Clerk, OAuth providers, etc.)
             }
-        })
-        .build()
-        .map(crate::window::finalize_webview_window)
-        .map_err(|e| {
-            log_webview_build_failure(label, LOGIN_URL, &e);
-            e.to_string()
-        })?;
+        });
+        builder
+            .build()
+            .map(crate::window::finalize_webview_window)
+            .map_err(|e| {
+                log_webview_build_failure(label, LOGIN_URL, &e);
+                e.to_string()
+            })?;
 
         Ok(())
     }
@@ -836,15 +862,21 @@ pub async fn open_google_calendar_auth_window(
     let parsed_url = auth_url
         .parse()
         .map_err(|e| format!("invalid url: {e}"))?;
-    WebviewWindowBuilder::new(
+    let mut builder = WebviewWindowBuilder::new(
         &app_handle,
         label,
         WebviewUrl::External(parsed_url),
     )
     .title("connect google calendar")
     .inner_size(500.0, 700.0)
-    .focused(true)
-    .on_navigation(move |url| {
+    .focused(true);
+
+    #[cfg(target_os = "macos")]
+    {
+        builder = builder.hidden_title(true);
+    }
+
+    builder = builder.on_navigation(move |url| {
         if url.scheme() == "oryn" {
             info!("google calendar auth window intercepted deep link: {}", url);
             let _ = app_for_nav.emit("deep-link-received", url.to_string());
@@ -855,9 +887,10 @@ pub async fn open_google_calendar_auth_window(
         } else {
             true // allow all https navigations (Google OAuth, etc.)
         }
-    })
-    .build()
-    .map(crate::window::finalize_webview_window)
+    });
+    builder
+        .build()
+        .map(crate::window::finalize_webview_window)
     .map_err(|e| {
         log_webview_build_failure(label, &auth_url, &e);
         e.to_string()
@@ -976,6 +1009,18 @@ pub async fn search_navigate_to_timeline(
     ShowRewindWindow::Main
         .show(&app_handle)
         .map_err(|e| e.to_string())?;
+
+    // Register Escape shortcut so it works even when the overlay doesn't gain keyboard
+    // focus (e.g. Home window keeps focus when a search result opens the overlay).
+    // Bypass register_if_main_visible: window.show() is async on Windows so
+    // IsWindowVisible returns false in the same frame, causing silent skip.
+    #[cfg(not(target_os = "macos"))]
+    {
+        let app = app_handle.clone();
+        std::thread::spawn(move || {
+            let _ = register_window_shortcuts_with_generation(app);
+        });
+    }
 
     // Emit the navigation event multiple times — the Main webview may take
     // varying time to restore from order_out and mount the event listener.
@@ -2277,17 +2322,16 @@ pub async fn open_note_path(path: String) -> Result<(), String> {
     }
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
         use std::process::Command;
         let obsidian_uri = format!("obsidian://open?path={}", urlencoding::encode(&path));
-        if Command::new("cmd")
-            .args(["/C", "start", "", &obsidian_uri])
-            .spawn()
-            .is_ok()
-            || Command::new("cmd")
-                .args(["/C", "start", "", &path])
-                .spawn()
-                .is_ok()
-        {
+        let mut a = Command::new("cmd");
+        a.args(["/C", "start", "", &obsidian_uri]);
+        a.creation_flags(0x08000000); // CREATE_NO_WINDOW
+        let mut b = Command::new("cmd");
+        b.args(["/C", "start", "", &path]);
+        b.creation_flags(0x08000000); // CREATE_NO_WINDOW
+        if a.spawn().is_ok() || b.spawn().is_ok() {
             Ok(())
         } else {
             Err(format!("failed to open note path: {}", path))
