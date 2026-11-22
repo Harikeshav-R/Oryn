@@ -221,6 +221,9 @@ pub enum Command {
     /// Authenticate with oryn cloud
     Login,
 
+    /// Sign out of oryn cloud (clears the auth token from store.bin)
+    Logout,
+
     /// Show current auth status
     Whoami,
 

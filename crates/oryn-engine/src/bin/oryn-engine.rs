@@ -294,6 +294,10 @@ async fn main() -> anyhow::Result<()> {
             oryn_engine::cli::login::handle_login_command().await?;
             return Ok(());
         }
+        Command::Logout => {
+            oryn_engine::cli::login::handle_logout_command().await?;
+            return Ok(());
+        }
         Command::Whoami => {
             oryn_engine::cli::login::handle_whoami_command().await?;
             return Ok(());

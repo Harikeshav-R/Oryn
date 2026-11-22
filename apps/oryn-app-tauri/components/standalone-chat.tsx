@@ -8,9 +8,10 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger, TooltipProvider } from "@/components/ui/tooltip";
 import { useSettings, ChatMessage, ChatConversation } from "@/lib/hooks/use-settings";
 import { cn } from "@/lib/utils";
-import { Loader2, Send, Square, User, Settings, ExternalLink, X, ImageIcon, History, Search, Trash2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Plus, Copy, Check, Clock, Paperclip, Filter, RefreshCw, GitBranch, MoreHorizontal, Pencil } from "lucide-react";
+import { Loader2, Send, Square, User, Settings, ExternalLink, X, ImageIcon, History, Search, Trash2, ChevronLeft, ChevronRight, ChevronDown, ChevronUp, Plus, Copy, Check, Clock, Paperclip, Filter, RefreshCw, GitBranch, MoreHorizontal, Pencil, Shield, ShieldCheck } from "lucide-react";
 import { SchedulePromptDialog } from "@/components/chat/schedule-prompt-dialog";
 import { toast } from "@/components/ui/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
@@ -94,7 +95,10 @@ function buildDailyLimitMessage(errorStr: string): string {
     }
 
     if (isCostLimit) {
-      return "Daily usage limit reached for this model. Try a lighter model or wait until tomorrow.";
+      // Don't leak the raw dollar cap — that's our internal margin. Frame it
+      // as an account-wide budget so the user understands why it fired even
+      // when they "didn't use much" (background pipes consume it too).
+      return "You've hit today's AI usage limit. This is an account-wide budget — background pipes count too. Switch to a free model (gemini-3-flash, haiku) or check Settings → Pipes for chatty schedules.";
     }
 
     const tierMatch = errorStr.match(/"tier":\s*"([^"]+)"/);
@@ -4433,6 +4437,82 @@ export function StandaloneChat({ className }: { className?: string } = {}) {
             </div>
             {/* Buttons row below textarea so scrollbar is above and full width is typeable */}
             <div className="flex items-center justify-end gap-0.5 shrink-0 px-2 pb-2 pt-1">
+              {(() => {
+                // Privacy filter: removes personal info (names, emails, phones,
+                // addresses, account numbers) from oryn API responses
+                // before the AI sees them. Pro-only; non-pro click opens upsell.
+                const isPro = settings.user?.cloud_subscribed === true;
+                const privacyOn = isPro && settings.piPrivacyFilter === true;
+                return (
+                  <TooltipProvider delayDuration={150}>
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Button
+                          type="button"
+                          size="icon"
+                          variant="ghost"
+                          onClick={() => {
+                            if (!isPro) {
+                              openUrl("https://oryn.app/onboarding");
+                              return;
+                            }
+                            updateSettings({ piPrivacyFilter: !privacyOn });
+                          }}
+                          disabled={isLoading}
+                          className={cn(
+                            "h-8 w-8 hover:bg-muted/50",
+                            privacyOn
+                              ? "text-foreground hover:text-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          )}
+                          aria-label={
+                            privacyOn
+                              ? "Disable privacy filter"
+                              : "Enable privacy filter"
+                          }
+                        >
+                          {privacyOn ? (
+                            <ShieldCheck className="h-4 w-4" />
+                          ) : (
+                            <Shield className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </TooltipTrigger>
+                      <TooltipContent
+                        side="top"
+                        align="center"
+                        className="max-w-[320px] p-3 space-y-2 text-xs leading-relaxed"
+                      >
+                        <div className="font-medium text-sm">
+                          {!isPro
+                            ? "Privacy filter — Pro"
+                            : privacyOn
+                              ? "Privacy filter: ON"
+                              : "Privacy filter: OFF"}
+                        </div>
+                        <div className="text-muted-foreground">
+                          {!isPro
+                            ? "Remove names, emails, phone numbers and other personal info from your screen data before the AI sees it. Click the shield to upgrade."
+                            : privacyOn
+                              ? "Names, emails, phone numbers and other personal info are removed from your screen data before it reaches the AI. Click the shield to turn off."
+                              : "Turn this on to strip personal info (names, emails, phones, addresses, account numbers) from your screen data before the AI sees it."}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            openUrl("https://docs.oryn.app/privacy-filter");
+                          }}
+                          className="text-[11px] underline text-muted-foreground hover:text-foreground transition-colors"
+                        >
+                          How it works →
+                        </button>
+                      </TooltipContent>
+                    </Tooltip>
+                  </TooltipProvider>
+                );
+              })()}
               <Button
                 type="button"
                 size="icon"
