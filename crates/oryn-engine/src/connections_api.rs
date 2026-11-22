@@ -1127,8 +1127,15 @@ async fn connection_proxy(
     let creds = mgr.get_credentials(&id).await.ok().flatten();
     let oauth_json =
         oryn_connect::oauth::load_oauth_json(state.secret_store.as_deref(), &id, None).await;
-    let oauth_token = oryn_connect::oauth::read_oauth_token_instance(
+    // Use get_valid_token_instance (not read_oauth_token_instance) so expired
+    // access tokens are transparently refreshed via the stored refresh_token.
+    // Before this fix the proxy would surface "no credentials found" and 401
+    // for any connection with an expired token, even though the refresh was
+    // a single round-trip away.
+    let http_client = reqwest::Client::new();
+    let oauth_token = oryn_connect::oauth::get_valid_token_instance(
         state.secret_store.as_deref(),
+        &http_client,
         &id,
         None,
     );
@@ -1174,12 +1181,9 @@ async fn connection_proxy(
     // forwarded verbatim — without this, callers silently hit defaults and
     // bad requests like 400s on `values:append`.
     let target_url = match raw_query.as_deref() {
-        Some(q) if !q.is_empty() => format!(
-            "{}/{}?{}",
-            base_url,
-            api_path.trim_start_matches('/'),
-            q
-        ),
+        Some(q) if !q.is_empty() => {
+            format!("{}/{}?{}", base_url, api_path.trim_start_matches('/'), q)
+        }
         _ => format!("{}/{}", base_url, api_path.trim_start_matches('/')),
     };
 
