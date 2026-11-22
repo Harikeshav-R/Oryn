@@ -135,15 +135,18 @@ Replace `ORYN_IP` with the IP of the machine running oryn. If the machines aren'
 
 Use oryn's built-in **remote sync** to push your `~/.oryn/` directory to the OpenClaw machine over SFTP. No oryn-cloud account needed — just SSH access to your server.
 
+> **⚠️ clipboard sensitivity:** Remote sync includes clipboard events and content by default. If you're syncing to a less-trusted machine (VPS, shared server), disable clipboard capture first with `--disable-clipboard-capture` to avoid syncing passwords, API keys, or other sensitive data that flows through your clipboard.
+
 On the laptop (or any machine recording):
 
 ```bash
-# one-shot push
+# one-shot push (excludes clipboard)
 oryn sync remote now \
   --host openclaw.example.com \
   --user ubuntu \
   --key-path ~/.ssh/id_ed25519 \
-  --remote-path /home/ubuntu/.oryn
+  --remote-path /home/ubuntu/.oryn \
+  --disable-clipboard-capture
 
 # verify SSH first if you want
 oryn sync remote test --host ... --user ... --key-path ... --remote-path ...
@@ -155,10 +158,11 @@ oryn sync remote discover
 Run that on a cron / launchd / systemd timer for continuous sync:
 
 ```bash
-# crontab -e — every 15 minutes
+# crontab -e — every 15 minutes (without clipboard)
 */15 * * * * /usr/local/bin/oryn sync remote now \
   --host openclaw.example.com --user ubuntu \
-  --key-path /home/me/.ssh/id_ed25519 --remote-path /home/ubuntu/.oryn
+  --key-path /home/me/.ssh/id_ed25519 --remote-path /home/ubuntu/.oryn \
+  --disable-clipboard-capture
 ```
 
 Or set env vars instead of flags: `ORYN_REMOTE_HOST`, `ORYN_REMOTE_USER`, `ORYN_REMOTE_KEY`, `ORYN_REMOTE_PATH`.
