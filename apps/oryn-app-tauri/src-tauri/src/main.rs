@@ -112,6 +112,7 @@ mod notifications;
 mod safe_icon;
 mod shortcuts;
 mod vault;
+mod viewer;
 use base64::Engine;
 use health::start_health_check;
 use log_files::{get_log_files, get_oryn_data_dir};
@@ -736,6 +737,10 @@ async fn main() {
                 // Notification panel commands
                 commands::show_notification_panel,
                 commands::hide_notification_panel,
+                // In-app file viewer
+                viewer::open_viewer_window,
+                viewer::read_viewer_file,
+                viewer::reveal_in_default_browser,
                 // Window-specific shortcut commands (dynamic registration)
                 commands::register_window_shortcuts,
                 commands::unregister_window_shortcuts,
@@ -1026,6 +1031,10 @@ async fn main() {
             commands::copy_deeplink_to_clipboard,
             commands::copy_text_to_clipboard,
             commands::open_note_path,
+            // In-app file viewer
+            viewer::open_viewer_window,
+            viewer::read_viewer_file,
+            viewer::reveal_in_default_browser,
             // Overlay commands (Windows)
             commands::enable_overlay_click_through,
             commands::disable_overlay_click_through,
@@ -1227,12 +1236,12 @@ async fn main() {
             let file_layer = tracing_subscriber::fmt::layer()
                 .with_writer(file_appender)
                 .with_ansi(false)
-                .with_filter(EnvFilter::new("info,hyper=error,tower_http=error,whisper_rs=warn,audiopipe=warn"));
+                .with_filter(EnvFilter::new("info,hyper=error,tower_http=error,whisper_rs=warn,audiopipe=warn,ort=warn"));
 
             // Create a custom layer for console logging
             let console_layer = tracing_subscriber::fmt::layer()
                 .with_writer(std::io::stdout)
-                .with_filter(EnvFilter::new("info,hyper=error,tower_http=error,whisper_rs=warn,audiopipe=warn"));
+                .with_filter(EnvFilter::new("info,hyper=error,tower_http=error,whisper_rs=warn,audiopipe=warn,ort=warn"));
 
             // Initialize the tracing subscriber with both layers + optional Sentry layer
             // The Sentry layer captures error!() and warn!() events (not just panics)
