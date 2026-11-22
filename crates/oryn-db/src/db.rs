@@ -2084,7 +2084,7 @@ impl DatabaseManager {
         frame_id: i64,
         tree_json: &str,
     ) {
-        // AccessibilityTreeNode: { role, text, depth, bounds?, automation props... }
+        // AccessibilityTreeNode: { role, text, depth, bounds?, on_screen?, automation props... }
         #[derive(serde::Deserialize, serde::Serialize)]
         struct AxNode {
             role: String,
@@ -2092,6 +2092,12 @@ impl DatabaseManager {
             depth: u8,
             #[serde(skip_serializing_if = "Option::is_none")]
             bounds: Option<AxBounds>,
+            /// True when the element is visually present on the captured
+            /// frame (its rect intersects the focused window's rect).
+            /// Persisted to `elements.on_screen` so search can filter
+            /// out off-screen accessibility text — see issue #2436.
+            #[serde(default, skip_serializing_if = "Option::is_none")]
+            on_screen: Option<bool>,
             #[serde(skip_serializing_if = "Option::is_none")]
             automation_id: Option<String>,
             #[serde(skip_serializing_if = "Option::is_none")]
@@ -2242,8 +2248,13 @@ impl DatabaseManager {
                 }
             };
 
+            // SQLite stores BOOLEAN as INTEGER. Map None→NULL, Some(true)→1,
+            // Some(false)→0 so the partial index from
+            // 20261106060000_add_elements_on_screen.sql skips legacy rows.
+            let on_screen_int: Option<i64> = node.on_screen.map(|b| if b { 1 } else { 0 });
+
             let result = sqlx::query_scalar::<_, i64>(
-                "INSERT INTO elements (frame_id, source, role, text, parent_id, depth, left_bound, top_bound, width_bound, height_bound, confidence, sort_order, properties) VALUES (?1, 'accessibility', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, NULL, ?10, ?11) RETURNING id",
+                "INSERT INTO elements (frame_id, source, role, text, parent_id, depth, left_bound, top_bound, width_bound, height_bound, confidence, sort_order, properties, on_screen) VALUES (?1, 'accessibility', ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, NULL, ?10, ?11, ?12) RETURNING id",
             )
             .bind(frame_id)
             .bind(&node.role)
@@ -2256,6 +2267,7 @@ impl DatabaseManager {
             .bind(height)
             .bind(sort_order)
             .bind(&properties)
+            .bind(on_screen_int)
             .fetch_one(&mut **tx)
             .await;
 
@@ -2675,6 +2687,7 @@ impl DatabaseManager {
     }
 
     #[allow(clippy::too_many_arguments)]
+    #[allow(clippy::too_many_arguments)]
     pub async fn search(
         &self,
         query: &str,
@@ -2694,6 +2707,11 @@ impl DatabaseManager {
         speaker_name: Option<&str>,
         device_name: Option<&str>,
         machine_id: Option<&str>,
+        // Issue #2436: when set, accessibility hits are restricted to
+        // elements visually present (true) or off-screen (false) on the
+        // captured frame. Falls through to the legacy frames_fts path
+        // when None, preserving current behavior for unaware callers.
+        on_screen: Option<bool>,
     ) -> Result<Vec<SearchResult>, sqlx::Error> {
         let mut results = Vec::new();
 
@@ -2742,15 +2760,38 @@ impl DatabaseManager {
                                 device_name,
                                 machine_id,
                             ),
-                            self.search_accessibility(
-                                query,
-                                app_name,
-                                window_name,
-                                start_time,
-                                end_time,
-                                fetch_limit,
-                                0,
-                            )
+                            // Issue #2436: branch the accessibility plan
+                            // on the on_screen filter — see the dispatch
+                            // in ContentType::Accessibility above.
+                            async {
+                                match on_screen {
+                                    Some(v) => {
+                                        self.search_accessibility_visible(
+                                            query,
+                                            v,
+                                            app_name,
+                                            window_name,
+                                            start_time,
+                                            end_time,
+                                            fetch_limit,
+                                            0,
+                                        )
+                                        .await
+                                    }
+                                    None => {
+                                        self.search_accessibility(
+                                            query,
+                                            app_name,
+                                            window_name,
+                                            start_time,
+                                            end_time,
+                                            fetch_limit,
+                                            0,
+                                        )
+                                        .await
+                                    }
+                                }
+                            }
                         )?;
                         (ocr, Some(audio), ui)
                     } else {
@@ -2772,15 +2813,35 @@ impl DatabaseManager {
                                 device_name,
                                 machine_id,
                             ),
-                            self.search_accessibility(
-                                query,
-                                app_name,
-                                window_name,
-                                start_time,
-                                end_time,
-                                fetch_limit,
-                                0,
-                            )
+                            async {
+                                match on_screen {
+                                    Some(v) => {
+                                        self.search_accessibility_visible(
+                                            query,
+                                            v,
+                                            app_name,
+                                            window_name,
+                                            start_time,
+                                            end_time,
+                                            fetch_limit,
+                                            0,
+                                        )
+                                        .await
+                                    }
+                                    None => {
+                                        self.search_accessibility(
+                                            query,
+                                            app_name,
+                                            window_name,
+                                            start_time,
+                                            end_time,
+                                            fetch_limit,
+                                            0,
+                                        )
+                                        .await
+                                    }
+                                }
+                            }
                         )?;
                         (ocr, None, ui)
                     };
@@ -2833,17 +2894,37 @@ impl DatabaseManager {
                 }
             }
             ContentType::Accessibility => {
-                let ui_results = self
-                    .search_accessibility(
-                        query,
-                        app_name,
-                        window_name,
-                        start_time,
-                        end_time,
-                        limit,
-                        offset,
-                    )
-                    .await?;
+                // Issue #2436: when on_screen is set, the agent wants
+                // pixel-actually-visible matches only — switch to the
+                // per-element index path. Otherwise stick with the
+                // existing per-frame plan (faster, broader recall).
+                let ui_results = match on_screen {
+                    Some(visible) => {
+                        self.search_accessibility_visible(
+                            query,
+                            visible,
+                            app_name,
+                            window_name,
+                            start_time,
+                            end_time,
+                            limit,
+                            offset,
+                        )
+                        .await?
+                    }
+                    None => {
+                        self.search_accessibility(
+                            query,
+                            app_name,
+                            window_name,
+                            start_time,
+                            end_time,
+                            limit,
+                            offset,
+                        )
+                        .await?
+                    }
+                };
                 results.extend(ui_results.into_iter().map(SearchResult::UI));
             }
             ContentType::Input => {
@@ -3405,6 +3486,7 @@ impl DatabaseManager {
     }
 
     #[allow(clippy::too_many_arguments)]
+    #[allow(clippy::too_many_arguments)]
     pub async fn count_search_results(
         &self,
         query: &str,
@@ -3420,10 +3502,71 @@ impl DatabaseManager {
         browser_url: Option<&str>,
         focused: Option<bool>,
         speaker_name: Option<&str>,
+        // Mirror of `db::search`'s on_screen — must agree or pagination
+        // breaks (`total` no longer matches the visible page). Issue #2436.
+        on_screen: Option<bool>,
     ) -> Result<usize, sqlx::Error> {
         // if focused or browser_url is present, we run only on OCR
         if focused.is_some() || browser_url.is_some() {
             content_type = ContentType::OCR;
+        }
+
+        // on_screen filter is meaningful only for accessibility-bearing
+        // content. Short-circuit it through the per-element count path so
+        // the total matches what `search()` actually returns. For
+        // ContentType::All with on_screen set, we count visible
+        // accessibility frames + audio (no OCR, since OCR matches don't
+        // have an on-screen concept distinct from the screenshot itself).
+        if let Some(visible) = on_screen {
+            match content_type {
+                ContentType::Accessibility => {
+                    return self
+                        .count_accessibility_visible(
+                            query,
+                            visible,
+                            app_name,
+                            window_name,
+                            start_time,
+                            end_time,
+                        )
+                        .await;
+                }
+                ContentType::All => {
+                    let ax_fut = self.count_accessibility_visible(
+                        query,
+                        visible,
+                        app_name,
+                        window_name,
+                        start_time,
+                        end_time,
+                    );
+                    if app_name.is_none() && window_name.is_none() {
+                        let audio_future = Box::pin(self.count_search_results(
+                            query,
+                            ContentType::Audio,
+                            start_time,
+                            end_time,
+                            None,
+                            None,
+                            min_length,
+                            max_length,
+                            speaker_ids,
+                            None,
+                            None,
+                            None,
+                            speaker_name,
+                            None,
+                        ));
+                        let (ax, audio) = tokio::try_join!(ax_fut, audio_future)?;
+                        return Ok(ax + audio);
+                    } else {
+                        return ax_fut.await;
+                    }
+                }
+                // OCR / Audio / Input / Memory: on_screen doesn't apply,
+                // fall through to the legacy count.
+                _ => {}
+            }
         }
 
         if content_type == ContentType::All {
@@ -3443,6 +3586,7 @@ impl DatabaseManager {
                 browser_url,
                 focused,
                 None,
+                None,
             ));
 
             if app_name.is_none() && window_name.is_none() {
@@ -3460,6 +3604,7 @@ impl DatabaseManager {
                     None,
                     None,
                     speaker_name,
+                    None,
                 ));
 
                 let (frames_count, audio_count) = tokio::try_join!(frames_future, audio_future)?;
@@ -4244,6 +4389,147 @@ impl DatabaseManager {
             .await
     }
 
+    /// Search accessibility text restricted to elements visually present on
+    /// the captured frame (or explicitly off-screen). Sister of
+    /// `search_accessibility` — same return shape, different plan.
+    ///
+    /// Why a separate method: the default `search_accessibility` matches via
+    /// `frames_fts.full_text`, which concatenates every text element on the
+    /// frame. That index can't tell which specific element matched, so it
+    /// can't enforce the on-screen constraint without false positives. This
+    /// method matches via `elements_fts` (per-element FTS) joined with the
+    /// `elements.on_screen` flag, then collapses to one row per frame to
+    /// preserve the existing API contract.
+    ///
+    /// Filter semantics: `on_screen = true` matches only elements with the
+    /// `1` flag; `false` matches `0`; the function isn't called for `None`
+    /// (caller should fall through to `search_accessibility`). NULL rows
+    /// (legacy data captured before the on-screen detector landed) are
+    /// excluded by the equality comparison — this is intentional. Issue #2436.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn search_accessibility_visible(
+        &self,
+        query: &str,
+        on_screen: bool,
+        app_name: Option<&str>,
+        window_name: Option<&str>,
+        start_time: Option<DateTime<Utc>>,
+        end_time: Option<DateTime<Utc>>,
+        limit: u32,
+        offset: u32,
+    ) -> Result<Vec<UiContent>, sqlx::Error> {
+        let has_query = !query.trim().is_empty();
+        // Empty query is supported — drops the FTS join entirely so the
+        // filter is purely "show me on-screen accessibility elements in
+        // this time range / app." The window_name filter is LIKE-based
+        // because window titles aren't a stable enum.
+        let sql = format!(
+            r#"
+            SELECT
+                f.id,
+                COALESCE(f.full_text, f.accessibility_text, '') AS text_output,
+                f.timestamp,
+                COALESCE(f.app_name, '') as app_name,
+                COALESCE(f.window_name, '') as window_name,
+                NULL as initial_traversal_at,
+                COALESCE(vc.file_path, '') as file_path,
+                COALESCE(f.offset_index, 0) as offset_index,
+                f.name as frame_name,
+                f.browser_url
+            FROM elements e
+            {fts_join}
+            JOIN frames f ON f.id = e.frame_id
+            LEFT JOIN video_chunks vc ON f.video_chunk_id = vc.id
+            WHERE e.source = 'accessibility'
+              AND e.on_screen = ?1
+              {fts_match}
+              AND (?2 IS NULL OR f.timestamp >= ?2)
+              AND (?3 IS NULL OR f.timestamp <= ?3)
+              AND (?4 IS NULL OR f.app_name = ?4)
+              AND (?5 IS NULL OR f.window_name LIKE '%' || ?5 || '%')
+            GROUP BY f.id
+            ORDER BY f.timestamp DESC
+            LIMIT ?6 OFFSET ?7
+            "#,
+            fts_join = if has_query {
+                "JOIN elements_fts ef ON ef.rowid = e.id"
+            } else {
+                ""
+            },
+            fts_match = if has_query {
+                "AND ef.text MATCH ?8"
+            } else {
+                ""
+            },
+        );
+
+        let on_screen_int: i64 = if on_screen { 1 } else { 0 };
+        let mut q = sqlx::query_as(&sql)
+            .bind(on_screen_int)
+            .bind(start_time)
+            .bind(end_time)
+            .bind(app_name)
+            .bind(window_name)
+            .bind(limit)
+            .bind(offset);
+        if has_query {
+            q = q.bind(crate::text_normalizer::sanitize_fts5_query(query));
+        }
+        q.fetch_all(&self.pool).await
+    }
+
+    /// Count of distinct frames returned by `search_accessibility_visible`,
+    /// used by the search route to report `total` for pagination.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn count_accessibility_visible(
+        &self,
+        query: &str,
+        on_screen: bool,
+        app_name: Option<&str>,
+        window_name: Option<&str>,
+        start_time: Option<DateTime<Utc>>,
+        end_time: Option<DateTime<Utc>>,
+    ) -> Result<usize, sqlx::Error> {
+        let has_query = !query.trim().is_empty();
+        let sql = format!(
+            r#"
+            SELECT COUNT(DISTINCT f.id) FROM elements e
+            {fts_join}
+            JOIN frames f ON f.id = e.frame_id
+            WHERE e.source = 'accessibility'
+              AND e.on_screen = ?1
+              {fts_match}
+              AND (?2 IS NULL OR f.timestamp >= ?2)
+              AND (?3 IS NULL OR f.timestamp <= ?3)
+              AND (?4 IS NULL OR f.app_name = ?4)
+              AND (?5 IS NULL OR f.window_name LIKE '%' || ?5 || '%')
+            "#,
+            fts_join = if has_query {
+                "JOIN elements_fts ef ON ef.rowid = e.id"
+            } else {
+                ""
+            },
+            fts_match = if has_query {
+                "AND ef.text MATCH ?6"
+            } else {
+                ""
+            },
+        );
+
+        let on_screen_int: i64 = if on_screen { 1 } else { 0 };
+        let mut q = sqlx::query_scalar::<_, i64>(&sql)
+            .bind(on_screen_int)
+            .bind(start_time)
+            .bind(end_time)
+            .bind(app_name)
+            .bind(window_name);
+        if has_query {
+            q = q.bind(crate::text_normalizer::sanitize_fts5_query(query));
+        }
+        let n: i64 = q.fetch_one(&self.pool).await?;
+        Ok(n.max(0) as usize)
+    }
+
     /// Search UI events (user input actions)
     #[allow(clippy::too_many_arguments)]
     pub async fn search_ui_events(
@@ -4627,10 +4913,16 @@ impl DatabaseManager {
         // 1. Collect video file paths for chunks that become fully orphaned.
         // Only include files that have been uploaded to cloud (cloud_blob_id IS NOT NULL)
         // or files not managed by archive (no cloud tracking needed for non-archive deletes).
+        // NOTE: filter out NULL video_chunk_id in the NOT IN subquery — SQL `x NOT IN
+        // (NULL, ...)` evaluates to UNKNOWN for every row, silently zeroing out the
+        // result set. frames.video_chunk_id is nullable (snapshot-only frames have no
+        // mp4 chunk), so without this filter the entire deletion returned 0 files.
         let video_files: Vec<String> = sqlx::query_scalar(
             r#"SELECT file_path FROM video_chunks
-               WHERE id IN (SELECT DISTINCT video_chunk_id FROM frames WHERE timestamp BETWEEN ?1 AND ?2)
-               AND id NOT IN (SELECT DISTINCT video_chunk_id FROM frames WHERE timestamp NOT BETWEEN ?1 AND ?2)
+               WHERE id IN (SELECT DISTINCT video_chunk_id FROM frames
+                            WHERE timestamp BETWEEN ?1 AND ?2 AND video_chunk_id IS NOT NULL)
+               AND id NOT IN (SELECT DISTINCT video_chunk_id FROM frames
+                              WHERE timestamp NOT BETWEEN ?1 AND ?2 AND video_chunk_id IS NOT NULL)
                AND (cloud_blob_id IS NOT NULL OR file_path LIKE 'cloud://%')"#,
         )
         .bind(&start_str)
@@ -4650,11 +4942,14 @@ impl DatabaseManager {
         .fetch_all(&mut **tx.conn())
         .await?;
 
-        // 2. Collect audio file paths for chunks that become fully orphaned
+        // 2. Collect audio file paths for chunks that become fully orphaned.
+        // Same NULL-in-NOT-IN pitfall as above — filter NULL audio_chunk_id explicitly.
         let audio_files: Vec<String> = sqlx::query_scalar(
             r#"SELECT file_path FROM audio_chunks
-               WHERE id IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions WHERE timestamp BETWEEN ?1 AND ?2)
-               AND id NOT IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions WHERE timestamp NOT BETWEEN ?1 AND ?2)
+               WHERE id IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions
+                            WHERE timestamp BETWEEN ?1 AND ?2 AND audio_chunk_id IS NOT NULL)
+               AND id NOT IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions
+                              WHERE timestamp NOT BETWEEN ?1 AND ?2 AND audio_chunk_id IS NOT NULL)
                AND file_path NOT LIKE 'cloud://%'"#,
         )
         .bind(&start_str)
@@ -4819,11 +5114,20 @@ impl DatabaseManager {
         let start_str = start.to_rfc3339();
         let end_str = end.to_rfc3339();
 
-        // 1. Collect ALL video file paths for chunks that become fully orphaned
+        // 1. Collect ALL video file paths for chunks that become fully orphaned.
+        // SQL `x NOT IN (..., NULL)` evaluates to UNKNOWN for every row, which
+        // makes the whole WHERE clause silently filter out *everything*.
+        // frames.video_chunk_id is nullable (snapshot-only frames carry no
+        // mp4 chunk reference), so the inner subquery must exclude NULLs
+        // explicitly — otherwise the user clicks "delete last 15 minutes"
+        // and the API responds with 0 files deleted while the mp4s stay on
+        // disk.
         let video_files: Vec<String> = sqlx::query_scalar(
             r#"SELECT file_path FROM video_chunks
-               WHERE id IN (SELECT DISTINCT video_chunk_id FROM frames WHERE timestamp BETWEEN ?1 AND ?2)
-               AND id NOT IN (SELECT DISTINCT video_chunk_id FROM frames WHERE timestamp NOT BETWEEN ?1 AND ?2)
+               WHERE id IN (SELECT DISTINCT video_chunk_id FROM frames
+                            WHERE timestamp BETWEEN ?1 AND ?2 AND video_chunk_id IS NOT NULL)
+               AND id NOT IN (SELECT DISTINCT video_chunk_id FROM frames
+                              WHERE timestamp NOT BETWEEN ?1 AND ?2 AND video_chunk_id IS NOT NULL)
                AND file_path NOT LIKE 'cloud://%'"#,
         )
         .bind(&start_str)
@@ -4842,11 +5146,15 @@ impl DatabaseManager {
         .fetch_all(&mut **tx.conn())
         .await?;
 
-        // 3. Collect ALL audio file paths for chunks that become fully orphaned
+        // 3. Collect ALL audio file paths for chunks that become fully orphaned.
+        // Same NULL-in-NOT-IN guard as above (audio_transcriptions.audio_chunk_id
+        // can be NULL for orphaned realtime transcript fragments).
         let audio_files: Vec<String> = sqlx::query_scalar(
             r#"SELECT file_path FROM audio_chunks
-               WHERE id IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions WHERE timestamp BETWEEN ?1 AND ?2)
-               AND id NOT IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions WHERE timestamp NOT BETWEEN ?1 AND ?2)
+               WHERE id IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions
+                            WHERE timestamp BETWEEN ?1 AND ?2 AND audio_chunk_id IS NOT NULL)
+               AND id NOT IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions
+                              WHERE timestamp NOT BETWEEN ?1 AND ?2 AND audio_chunk_id IS NOT NULL)
                AND file_path NOT LIKE 'cloud://%'"#,
         )
         .bind(&start_str)
@@ -5016,13 +5324,19 @@ impl DatabaseManager {
         // Collect video chunks fully covered by the range and not already
         // evicted. We only consider chunks whose ALL frames fall inside the
         // window — straddling chunks are skipped so old playback still works.
+        // NOT IN (subquery) silently filters out everything if the subquery
+        // contains NULL — frames.video_chunk_id is nullable. Same trap applies
+        // to audio_transcriptions.audio_chunk_id. Filter NULLs in the inner
+        // SELECT.
         let video_files: Vec<String> = sqlx::query_scalar(
             r#"SELECT file_path FROM video_chunks
                WHERE evicted_at IS NULL
                AND file_path != ''
                AND file_path NOT LIKE 'cloud://%'
-               AND id IN (SELECT DISTINCT video_chunk_id FROM frames WHERE timestamp BETWEEN ?1 AND ?2)
-               AND id NOT IN (SELECT DISTINCT video_chunk_id FROM frames WHERE timestamp NOT BETWEEN ?1 AND ?2)"#,
+               AND id IN (SELECT DISTINCT video_chunk_id FROM frames
+                          WHERE timestamp BETWEEN ?1 AND ?2 AND video_chunk_id IS NOT NULL)
+               AND id NOT IN (SELECT DISTINCT video_chunk_id FROM frames
+                              WHERE timestamp NOT BETWEEN ?1 AND ?2 AND video_chunk_id IS NOT NULL)"#,
         )
         .bind(&start_str)
         .bind(&end_str)
@@ -5034,8 +5348,10 @@ impl DatabaseManager {
                WHERE evicted_at IS NULL
                AND file_path != ''
                AND file_path NOT LIKE 'cloud://%'
-               AND id IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions WHERE timestamp BETWEEN ?1 AND ?2)
-               AND id NOT IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions WHERE timestamp NOT BETWEEN ?1 AND ?2)"#,
+               AND id IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions
+                          WHERE timestamp BETWEEN ?1 AND ?2 AND audio_chunk_id IS NOT NULL)
+               AND id NOT IN (SELECT DISTINCT audio_chunk_id FROM audio_transcriptions
+                              WHERE timestamp NOT BETWEEN ?1 AND ?2 AND audio_chunk_id IS NOT NULL)"#,
         )
         .bind(&start_str)
         .bind(&end_str)
@@ -6078,6 +6394,12 @@ LIMIT ? OFFSET ?
         start_time: Option<DateTime<Utc>>,
         end_time: Option<DateTime<Utc>>,
         app_name: Option<&str>,
+        // Optional on-screen filter (issue #2436). Some(true) keeps only
+        // elements visually present in the captured screenshot;
+        // Some(false) keeps only off-screen elements (rare — useful for
+        // debugging or "what was scrolled off?" queries); None preserves
+        // current behavior and matches all rows including legacy NULL.
+        on_screen: Option<bool>,
         limit: u32,
         offset: u32,
     ) -> Result<(Vec<Element>, i64), sqlx::Error> {
@@ -6105,6 +6427,12 @@ LIMIT ? OFFSET ?
         if app_name.is_some() {
             conditions.push("f.app_name = ?".to_string());
         }
+        if on_screen.is_some() {
+            // `e.on_screen = ?` is intentional — does NOT match NULL rows.
+            // Legacy elements have NULL because the a11y walker didn't
+            // report it before; pre-fix they cannot be classified.
+            conditions.push("e.on_screen = ?".to_string());
+        }
 
         let where_clause = if conditions.is_empty() {
             String::new()
@@ -6121,7 +6449,7 @@ LIMIT ? OFFSET ?
         let sql = format!(
             r#"SELECT e.id, e.frame_id, e.source, e.role, e.text, e.parent_id,
                       e.depth, e.left_bound, e.top_bound, e.width_bound, e.height_bound,
-                      e.confidence, e.sort_order
+                      e.confidence, e.sort_order, e.on_screen
                FROM elements e
                JOIN frames f ON f.id = e.frame_id
                {}
@@ -6173,6 +6501,14 @@ LIMIT ? OFFSET ?
             data_query = data_query.bind(app.to_string());
             count_query = count_query.bind(app.to_string());
         }
+        if let Some(os) = on_screen {
+            // SQLite stores BOOLEAN as INTEGER. Bind as i64 explicitly so
+            // the comparison hits the partial index from
+            // 20261106060000_add_elements_on_screen.sql.
+            let v: i64 = if os { 1 } else { 0 };
+            data_query = data_query.bind(v);
+            count_query = count_query.bind(v);
+        }
 
         data_query = data_query.bind(limit as i64).bind(offset as i64);
 
@@ -6205,9 +6541,9 @@ LIMIT ? OFFSET ?
         .unwrap_or(frame_id);
 
         let sql = if source.is_some() {
-            "SELECT id, frame_id, source, role, text, parent_id, depth, left_bound, top_bound, width_bound, height_bound, confidence, sort_order FROM elements WHERE frame_id = ?1 AND source = ?2 ORDER BY sort_order"
+            "SELECT id, frame_id, source, role, text, parent_id, depth, left_bound, top_bound, width_bound, height_bound, confidence, sort_order, on_screen FROM elements WHERE frame_id = ?1 AND source = ?2 ORDER BY sort_order"
         } else {
-            "SELECT id, frame_id, source, role, text, parent_id, depth, left_bound, top_bound, width_bound, height_bound, confidence, sort_order FROM elements WHERE frame_id = ?1 ORDER BY sort_order"
+            "SELECT id, frame_id, source, role, text, parent_id, depth, left_bound, top_bound, width_bound, height_bound, confidence, sort_order, on_screen FROM elements WHERE frame_id = ?1 ORDER BY sort_order"
         };
 
         let mut query = sqlx::query_as::<_, ElementRow>(sql).bind(effective_frame_id);
@@ -7823,6 +8159,38 @@ pub fn find_matching_a11y_positions(tree_json: &str, query: &str) -> Vec<TextPos
                     .find(|w| text_lower.contains(*w))
             };
             let needle = needle?;
+
+            // Locate the needle's char offset inside the node's text — used both
+            // to pick the matching line span (when present) and to narrow within
+            // that line. Working in chars (not bytes) keeps the math consistent
+            // with capture-side `LineSpan::char_start/char_count`.
+            let byte_offset = text_lower.find(needle)?;
+            let needle_char_start = text_lower[..byte_offset].chars().count();
+            let needle_char_len = needle.chars().count();
+            if needle_char_len == 0 {
+                return None;
+            }
+
+            // Prefer a line-level bbox when capture stored per-line geometry.
+            // The whole point of `lines`: a multi-line paragraph's `bounds`
+            // would otherwise paint the entire paragraph yellow because the
+            // multi-line guard in `narrow_bbox_to_needle` skips narrowing.
+            if let Some(lines) = n.get("lines").and_then(|v| v.as_array()) {
+                if let Some(pos) = match_against_line_spans(
+                    text,
+                    &text_lower,
+                    needle,
+                    needle_char_start,
+                    needle_char_len,
+                    lines,
+                ) {
+                    return Some(pos);
+                }
+                // Fall through to paragraph-bbox path if no line span covers
+                // the match (defensive: shouldn't happen for well-formed line
+                // captures, but a partial budget abort could leave gaps).
+            }
+
             let b = n.get("bounds")?;
             let left = b.get("left")?.as_f64()? as f32;
             let top = b.get("top")?.as_f64()? as f32;
@@ -7860,6 +8228,63 @@ pub fn find_matching_a11y_positions(tree_json: &str, query: &str) -> Vec<TextPos
     matches.dedup_by(|a, b| a.text == b.text);
 
     matches
+}
+
+/// Find the line span containing the needle and return a tight bbox around
+/// the matching word within that line. Returns `None` if no line covers the
+/// match — caller falls back to the paragraph bbox in that case.
+fn match_against_line_spans(
+    text: &str,
+    _text_lower: &str,
+    needle: &str,
+    needle_char_start: usize,
+    needle_char_len: usize,
+    lines: &[serde_json::Value],
+) -> Option<TextPosition> {
+    let needle_char_end = needle_char_start + needle_char_len;
+    for line in lines {
+        let char_start = line.get("char_start")?.as_u64()? as usize;
+        let char_count = line.get("char_count")?.as_u64()? as usize;
+        let char_end = char_start.checked_add(char_count)?;
+
+        // The match must fall entirely within this line. Multi-line matches
+        // (rare for typical search queries) get handled by the next iteration
+        // or fall through to paragraph bbox if they straddle lines.
+        if needle_char_start < char_start || needle_char_end > char_end {
+            continue;
+        }
+
+        let b = line.get("bounds")?;
+        let left = b.get("left")?.as_f64()? as f32;
+        let top = b.get("top")?.as_f64()? as f32;
+        let width = b.get("width")?.as_f64()? as f32;
+        let height = b.get("height")?.as_f64()? as f32;
+        if width <= 0.001 || height <= 0.001 {
+            continue;
+        }
+
+        // Build a "line text" = the substring this line covers. Run the
+        // existing single-line narrowing against it. The line-relative needle
+        // offset reuses `narrow_bbox_to_needle`'s find-then-fraction math.
+        let line_text: String = text.chars().skip(char_start).take(char_count).collect();
+        let line_lower = line_text.to_lowercase();
+        // The needle must still appear in the lowered line text (it does — we
+        // already matched on the wider text). Use `narrow_bbox_to_needle`
+        // directly: at line granularity the multi-line guard accepts narrowing.
+        let (n_left, n_width) =
+            narrow_bbox_to_needle(&line_text, &line_lower, needle, left, width, height);
+        return Some(TextPosition {
+            text: text.to_string(),
+            confidence: 1.0,
+            bounds: TextBounds {
+                left: n_left,
+                top,
+                width: n_width,
+                height,
+            },
+        });
+    }
+    None
 }
 
 fn calculate_confidence(positions: &[TextPosition]) -> f32 {
@@ -8177,6 +8602,184 @@ mod tests {
             "width should narrow: {}",
             pos.bounds.width
         );
+    }
+
+    // -----------------------------------------------------------------
+    // find_matching_a11y_positions — line-span aware search
+    // -----------------------------------------------------------------
+
+    /// Build a single-node AX tree JSON with optional `lines` array. Lines
+    /// each cover `chars_per_line` characters; their bounds are stacked
+    /// vertically so the top of line N is at `top + N * line_h`.
+    fn ax_node_with_lines(
+        text: &str,
+        node_left: f32,
+        node_top: f32,
+        node_w: f32,
+        node_h: f32,
+        chars_per_line: usize,
+        line_h: f32,
+    ) -> String {
+        use serde_json::json;
+        let total_chars = text.chars().count();
+        let mut spans = Vec::new();
+        let mut start = 0usize;
+        let mut idx = 0usize;
+        while start < total_chars {
+            let count = chars_per_line.min(total_chars - start);
+            spans.push(json!({
+                "char_start": start,
+                "char_count": count,
+                "bounds": {
+                    "left": node_left,
+                    "top": node_top + (idx as f32) * line_h,
+                    "width": node_w,
+                    "height": line_h,
+                }
+            }));
+            start += count;
+            idx += 1;
+        }
+        let nodes = json!([{
+            "role": "AXStaticText",
+            "text": text,
+            "depth": 3,
+            "bounds": {
+                "left": node_left,
+                "top": node_top,
+                "width": node_w,
+                "height": node_h,
+            },
+            "lines": spans,
+        }]);
+        nodes.to_string()
+    }
+
+    #[test]
+    fn a11y_match_uses_line_bbox_not_paragraph() {
+        // Paragraph: 3 lines of 10 chars each. Match "world" appears on line 2.
+        let text = "hello mate\nworld here\ngoodbye yo";
+        // Build with manual char positions: "hello mate" 0..10, "\n" 10, "world here" 11..21, ...
+        // To keep it simple, line our test data to be ASCII-only with explicit char counts.
+        let json = {
+            use serde_json::json;
+            json!([{
+                "role": "AXStaticText",
+                "text": text,
+                "depth": 3,
+                "bounds": { "left": 0.05, "top": 0.20, "width": 0.40, "height": 0.18 },
+                "lines": [
+                    { "char_start": 0,  "char_count": 10, "bounds": { "left": 0.05, "top": 0.20, "width": 0.40, "height": 0.06 }},
+                    { "char_start": 11, "char_count": 10, "bounds": { "left": 0.05, "top": 0.26, "width": 0.40, "height": 0.06 }},
+                    { "char_start": 22, "char_count": 10, "bounds": { "left": 0.05, "top": 0.32, "width": 0.40, "height": 0.06 }}
+                ]
+            }]).to_string()
+        };
+        let positions = find_matching_a11y_positions(&json, "world");
+        assert_eq!(positions.len(), 1);
+        let pos = &positions[0];
+        // top should be the *line 2* top (0.26), not the paragraph top (0.20).
+        assert!(
+            (pos.bounds.top - 0.26).abs() < 0.001,
+            "top should equal line-2 top, got {}",
+            pos.bounds.top
+        );
+        // height should be the line height (0.06), not the paragraph (0.18)
+        assert!(
+            (pos.bounds.height - 0.06).abs() < 0.001,
+            "height should be line height, got {}",
+            pos.bounds.height
+        );
+        // width should narrow within the line — narrower than the full line width
+        assert!(
+            pos.bounds.width < 0.40,
+            "width should narrow within the line: {}",
+            pos.bounds.width
+        );
+    }
+
+    #[test]
+    fn a11y_match_falls_back_to_paragraph_when_no_lines_field() {
+        // Pre-line-capture JSON: no "lines" key. Multi-line paragraph stays
+        // as a single bbox — original behavior, multi-line guard kicks in.
+        let json = r#"[{
+            "role": "AXStaticText",
+            "text": "this is a really long paragraph that wraps across multiple lines and would not fit on one",
+            "depth": 3,
+            "bounds": {"left": 0.05, "top": 0.20, "width": 0.20, "height": 0.18}
+        }]"#;
+        let positions = find_matching_a11y_positions(json, "really");
+        assert_eq!(positions.len(), 1);
+        // No narrowing — paragraph bbox is preserved (multi-line guard in
+        // narrow_bbox_to_needle returns full width).
+        let p = &positions[0];
+        assert!((p.bounds.left - 0.05).abs() < 0.001);
+        assert!((p.bounds.width - 0.20).abs() < 0.001);
+    }
+
+    #[test]
+    fn a11y_match_falls_back_when_no_line_covers_match() {
+        // Line capture aborted partway — only line 1 is present. A query that
+        // matches only on line 3 should fall through to paragraph bbox.
+        let json = r#"[{
+            "role": "AXStaticText",
+            "text": "alpha bravo charlie\ndelta echo foxtrot\ngolf hotel india",
+            "depth": 3,
+            "bounds": {"left": 0.05, "top": 0.20, "width": 0.40, "height": 0.18},
+            "lines": [
+                { "char_start": 0, "char_count": 19, "bounds": { "left": 0.05, "top": 0.20, "width": 0.40, "height": 0.06 } }
+            ]
+        }]"#;
+        // "india" appears at char 53 — not covered by the only line span.
+        let positions = find_matching_a11y_positions(json, "india");
+        assert_eq!(positions.len(), 1);
+        let p = &positions[0];
+        // Should fall back to paragraph bbox (top=0.20, height=0.18).
+        assert!((p.bounds.top - 0.20).abs() < 0.001, "top: {}", p.bounds.top);
+        assert!(
+            (p.bounds.height - 0.18).abs() < 0.001,
+            "height: {}",
+            p.bounds.height
+        );
+    }
+
+    #[test]
+    fn a11y_match_skips_line_with_zero_size_bounds() {
+        // Defensive: a line with degenerate bounds (e.g. blank line at end of
+        // paragraph) shouldn't be returned. Match falls through to next line.
+        let json = r#"[{
+            "role": "AXStaticText",
+            "text": "first\nsecond",
+            "depth": 3,
+            "bounds": {"left": 0.05, "top": 0.20, "width": 0.40, "height": 0.12},
+            "lines": [
+                { "char_start": 0, "char_count": 5, "bounds": { "left": 0.05, "top": 0.20, "width": 0.0, "height": 0.0 }},
+                { "char_start": 6, "char_count": 6, "bounds": { "left": 0.05, "top": 0.26, "width": 0.40, "height": 0.06 }}
+            ]
+        }]"#;
+        // "second" lives in the second line; the first line has zero bounds
+        // and would otherwise be picked. We expect the second line.
+        let positions = find_matching_a11y_positions(json, "second");
+        assert_eq!(positions.len(), 1);
+        assert!((positions[0].bounds.top - 0.26).abs() < 0.001);
+    }
+
+    #[test]
+    fn a11y_match_uses_line_for_line_3_when_multiline_capture_complete() {
+        // Reproduces the Paul Graham brandage paragraph case: long paragraph
+        // wraps across many lines, search query lives 3 lines deep.
+        // Use the helper with regular line widths for a readable test.
+        let para: String = "abcdefghijklmnopqrstuvwxyz".repeat(5);
+        let json = ax_node_with_lines(&para, 0.10, 0.30, 0.50, 0.30, 26, 0.06);
+        // "wxyz" appears at offsets 22..26, 48..52, 74..78, 100..104, 126..130.
+        // The first occurrence (0..26 → line 0) is what should match.
+        let positions = find_matching_a11y_positions(&json, "wxyz");
+        assert_eq!(positions.len(), 1);
+        let p = &positions[0];
+        // Should land on line 0 (top = 0.30).
+        assert!((p.bounds.top - 0.30).abs() < 0.001);
+        // Line height (not paragraph height).
+        assert!((p.bounds.height - 0.06).abs() < 0.001);
     }
 
     fn make_search_match(

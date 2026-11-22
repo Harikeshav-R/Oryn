@@ -255,6 +255,50 @@ impl OwnedWebviewHandle for TauriOwnedHandle {
             error: parsed.error,
         })
     }
+
+    /// Native fire-and-forget navigate. Bypasses the eval round-trip so
+    /// the HTTP caller doesn't sit in a 30s polling loop waiting for a
+    /// `document.title` marker that real-world pages clobber with their
+    /// own titles. The frontend sidebar listens for `NAVIGATE_EVENT` and
+    /// reveals/positions the webview itself.
+    async fn navigate(&self, url: &str) -> Result<(), String> {
+        let webview_window = self
+            .app
+            .get_webview_window(WEBVIEW_LABEL)
+            .ok_or_else(|| "owned-browser webview window not found".to_string())?;
+
+        let parsed: url::Url = url
+            .parse()
+            .map_err(|e: url::ParseError| format!("invalid url: {e}"))?;
+
+        // Make the webview live before navigating — a hidden WebView2
+        // window can silently drop the navigate call. We do NOT hold the
+        // eval_lock here; navigate is independent of in-flight evals so
+        // a long-running snapshot can't queue behind it.
+        if !webview_window.is_visible().unwrap_or(false) {
+            let _ = webview_window.show();
+        }
+
+        let _ = self.app.emit(NAVIGATE_EVENT, parsed.as_str());
+        webview_window
+            .navigate(parsed)
+            .map_err(|e| format!("webview.navigate failed: {e}"))?;
+
+        // Brief wait so the navigation has time to *commit* before we
+        // return — `webview.navigate()` only schedules the load. If we
+        // return immediately and the agent calls `/snapshot` right after,
+        // the eval can run while the webview is still on the previous
+        // document (often `about:blank`), which has `readyState=complete`
+        // and so the snapshot script's wait-for-ready short-circuits and
+        // captures an empty page. 150ms covers commit on WebView2 and
+        // WKWebView in the common case without feeling slow. The proper
+        // fix is to subscribe to a "navigation started" event from the
+        // platform webview — that belongs in the bidirectional-bridge
+        // work, not here.
+        tokio::time::sleep(Duration::from_millis(150)).await;
+
+        Ok(())
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -339,6 +383,15 @@ pub async fn install(
                 .shadow(false)
                 .inner_size(1.0, 1.0)
                 .position(0.0, 0.0)
+                // Spoof a real Safari UA so anti-WebView gates (notably
+                // x.com, which hangs forever on the splash with the default
+                // WKWebView UA) serve us the normal site. No measured impact
+                // on other domains we render here.
+                .user_agent(
+                    "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) \
+                     AppleWebKit/605.1.15 (KHTML, like Gecko) \
+                     Version/17.5 Safari/605.1.15",
+                )
                 .initialization_script(BRIDGE_INIT_SCRIPT);
 
         #[cfg(target_os = "windows")]
