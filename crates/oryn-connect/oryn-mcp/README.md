@@ -164,3 +164,52 @@ Get accessibility text, parsed tree nodes, and extracted URLs for a specific fra
 - All timestamps are handled in UTC
 - Results are formatted for readability in Claude's interface
 - macOS automation features require accessibility permissions
+
+## Privacy Policy
+
+The Oryn MCP server is a local-only bridge between Claude and your
+local Oryn instance. It does not collect, transmit, or store any
+data on its own.
+
+### What this MCP server does
+When Claude invokes a tool (`search-content`, `activity-summary`, etc.)
+the MCP server forwards the request to `http://localhost:3030` — the
+Oryn daemon running on your machine — and returns the response.
+That's the entire data path.
+
+### Data collection
+**None by this MCP server.** No analytics, no telemetry, no usage tracking.
+
+### Data usage
+Tool calls are passed straight through to your local Oryn daemon
+and the results stream back to Claude. The MCP server doesn't keep
+anything.
+
+### Data storage
+Nothing is stored by the MCP server itself. Recordings, OCR text,
+audio transcripts, and UI events are stored by the Oryn app in a
+SQLite database under `~/.oryn/` on your device. Retention is
+whatever you configure inside the Oryn app — typically you
+control it via the storage settings panel.
+
+### Third-party sharing
+None. The MCP server only talks to `localhost:3030`. It does not
+contact Anthropic, Oryn's servers, or any other external service.
+If you choose to enable optional cloud features inside the Oryn
+app itself (e.g. cloud sync, cloud AI), those are governed by the
+Oryn app's privacy policy, not this MCP server's data flow.
+
+### Retention
+The MCP server has no persistent state. The data your Oryn app
+captures is retained according to your Oryn storage configuration
+and is deletable at any time (`rm -rf ~/.oryn` removes everything).
+
+### Source code
+The Oryn MCP server is MIT-licensed and the entire source is
+public at <https://github.com/Harikeshav-R/Oryn/tree/main/crates/oryn-connect/oryn-mcp>.
+Every line is auditable.
+
+### Contact
+Questions or concerns: open an issue at
+<https://github.com/Harikeshav-R/Oryn/issues> or reach out via
+<https://oryn.app>.

@@ -28,6 +28,8 @@ import { FeedbackSection } from "@/components/settings/feedback-section";
 import { PipeStoreView } from "@/components/pipe-store";
 import { MemoriesSection } from "@/components/settings/memories-section";
 import { StandaloneChat } from "@/components/standalone-chat";
+import { ChatSidebar } from "@/components/chat-sidebar";
+import { mountPiEventRouter } from "@/lib/stores/pi-event-router";
 import { NotificationBell } from "@/components/notification-bell";
 import Timeline from "@/components/rewind/timeline";
 import { useQueryState } from "nuqs";
@@ -96,6 +98,16 @@ function HomeContent() {
     const fallback = ["home", "timeline", "pipes"].find((s) => !isSectionHidden(s));
     setActiveSection(fallback ?? "home");
   }, [activeSection, isSectionHidden, setActiveSection]);
+
+  // Mount the Pi event router once, app-wide. Listens for `pi_event` /
+  // `pi_session_evicted` outside any chat-component lifecycle and mirrors
+  // per-session liveness into the chat store. This is what lets the chat
+  // sidebar show a live ● dot for sessions running in the background while
+  // the user is on Timeline / Pipes / Settings — without it, status would
+  // freeze the moment the chat unmounts. Idempotent.
+  useEffect(() => {
+    void mountPiEventRouter();
+  }, []);
 
   // Sidebar collapse state (persisted in localStorage)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
@@ -286,7 +298,10 @@ function HomeContent() {
     }
     switch (activeSection) {
       case "home":
-        return <StandaloneChat className="h-full" />;
+        // Chat is rendered separately below — always-mounted so streaming
+        // and Pi event listeners survive navigation. Returning null here
+        // means the case branch falls through to the always-mounted chat.
+        return null;
       case "timeline":
         return <Timeline embedded />;
       case "memories":
@@ -452,10 +467,14 @@ function HomeContent() {
               })()}
             </div>
 
-            {/* Navigation */}
-            <div className="p-2 flex-1 overflow-y-auto flex flex-col">
+            {/* Navigation.
+                Outer flex column has no overflow — the chat-list section
+                inside owns its own scroll, otherwise the team promo +
+                bottom items would be pushed below the fold by long
+                conversation lists. */}
+            <div className="p-2 flex-1 flex flex-col min-h-0">
               {/* Main sections */}
-              <div className="space-y-0.5">
+              <div className="space-y-0.5 shrink-0">
                 {mainSections.map((section) => {
                   const isActive = activeSection === section.id;
                   const btn = (
@@ -501,34 +520,21 @@ function HomeContent() {
               </div>
 
 
-              {/* Spacer */}
-              <div className="flex-1" />
-
-              {/* Team promo card — hidden when user already has a team, sidebar collapsed, or enterprise */}
-              {!teamState.team && !sidebarCollapsed && !isSectionHidden("team") && !teamPromoDismissed && (
-                <div className={cn("mx-1 mb-3 p-3 border relative group", isTranslucent ? "vibrant-card-border" : "border-border bg-card")}>
-                  <button
-                    onClick={() => {
-                      setTeamPromoDismissed(true);
-                      localStorage.setItem("team-promo-dismissed", "true");
-                    }}
-                    className={cn("absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity", isTranslucent ? "vibrant-nav-item" : "text-muted-foreground hover:text-foreground")}
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </button>
-                  <h3 className={cn("text-sm font-medium", isTranslucent ? "vibrant-heading" : "text-foreground")}>
-                    Add your team to oryn
-                  </h3>
-                  <p className={cn("text-xs mt-1", isTranslucent ? "vibrant-sidebar-fg-muted" : "text-muted-foreground")}>
-                    Push pipe configs and content filters to all members.
-                  </p>
-                  <button
-                    onClick={() => openSettings("team")}
-                    className={cn("mt-2.5 px-3 py-1.5 text-xs font-medium border transition-colors duration-150", isTranslucent ? "vibrant-btn-border" : "border-border bg-background hover:bg-foreground hover:text-background")}
-                  >
-                    ADD YOUR TEAM
-                  </button>
+              {/* Embedded chat list — sits below the nav, scrolls within
+                  its own viewport so the team promo + bottom items stay
+                  pinned. Hidden when the sidebar is collapsed (no room for
+                  the conversation titles). */}
+              {!sidebarCollapsed ? (
+                <div
+                  className={cn(
+                    "flex-1 min-h-0 flex flex-col mt-2 -mx-2 border-t pt-2",
+                    isTranslucent ? "vibrant-sidebar-border" : "border-border/50"
+                  )}
+                >
+                  <ChatSidebar />
                 </div>
+              ) : (
+                <div className="flex-1" />
               )}
 
               {/* Bottom items */}
@@ -671,16 +677,42 @@ function HomeContent() {
 
           {/* Content */}
           <div className={cn("flex-1 flex flex-col h-full bg-background min-h-0 relative", isTranslucent ? "rounded-none" : "rounded-tr-lg")}>
-            {isFullHeight ? (
-              <div className="flex-1 min-h-0 overflow-hidden">
-                {renderMainSection()}
-              </div>
-            ) : (
-              <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
-                <div className="p-6 pb-12 max-w-4xl mx-auto">
+            {/* ALWAYS-MOUNTED chat layer.
+                Hidden via CSS (display:none) when the user is on a non-chat
+                section, so the StandaloneChat component never unmounts. This
+                is what gives us "background streaming" — the chat's own
+                pi_event listener stays subscribed and its in-memory message
+                state survives navigation to Timeline / Pipes / Settings.
+                Without this trick, switching tabs killed any in-flight
+                Pi response and lost the partial token stream.
+                The ChatSidebar (recents + live status) is part of the same
+                layer so it's mounted with the chat. The pi-event-router (see
+                the useEffect above) updates the sidebar dots independently
+                of the chat panel, so background sessions keep pulsing in the
+                sidebar even on non-chat views — though the sidebar itself is
+                only visible when the user navigates back to the chat. */}
+            <div
+              className={cn(
+                "flex-1 min-h-0 overflow-hidden",
+                activeSection !== "home" && "hidden"
+              )}
+            >
+              <StandaloneChat className="h-full" />
+            </div>
+
+            {/* Non-chat sections render on top when active. */}
+            {activeSection !== "home" && (
+              isFullHeight ? (
+                <div className="flex-1 min-h-0 overflow-hidden">
                   {renderMainSection()}
                 </div>
-              </div>
+              ) : (
+                <div className="flex-1 overflow-y-auto overflow-x-hidden min-h-0">
+                  <div className="p-6 pb-12 max-w-4xl mx-auto">
+                    {renderMainSection()}
+                  </div>
+                </div>
+              )
             )}
 
           </div>
