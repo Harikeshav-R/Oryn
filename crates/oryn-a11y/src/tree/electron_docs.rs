@@ -313,11 +313,7 @@ pub(super) mod vscode_fork {
         ) {
             Ok(c) => c,
             Err(e) => {
-                debug!(
-                    "vscode_fork: open {} failed: {}",
-                    db_path.display(),
-                    e
-                );
+                debug!("vscode_fork: open {} failed: {}", db_path.display(), e);
                 return None;
             }
         };
@@ -330,11 +326,7 @@ pub(super) mod vscode_fork {
             Ok(s) => s,
             Err(rusqlite::Error::QueryReturnedNoRows) => return None,
             Err(e) => {
-                debug!(
-                    "vscode_fork: query on {} failed: {}",
-                    db_path.display(),
-                    e
-                );
+                debug!("vscode_fork: query on {} failed: {}", db_path.display(), e);
                 return None;
             }
         };
@@ -498,7 +490,14 @@ mod tests {
     /// This is the regression test for the v2.4.139 ship-bug: the
     /// previous shellout returned None on Cursor's real DB, so this
     /// path silently dropped every editor frame's document_path.
+    ///
+    /// macOS-only: hardcodes `Library/Application Support/...` to
+    /// match what `dirs::config_dir()` returns on macOS. On Linux it
+    /// returns `~/.config` and on Windows `%APPDATA%`, so the test
+    /// scaffolding wouldn't line up. The resolver itself is
+    /// cross-platform — only the fixture layout is OS-specific.
     #[test]
+    #[cfg(target_os = "macos")]
     fn vscode_fork_active_path_against_real_sqlite() {
         let tmp = tempfile::tempdir().unwrap();
         let ws_dir = tmp
