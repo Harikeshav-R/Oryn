@@ -1,4 +1,4 @@
-# Oryn stage kit (KIT-01, KIT-02)
+# Oryn stage kit (KIT-01, KIT-02, KIT-03)
 
 Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
 style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
@@ -97,3 +97,26 @@ Evaluate `harness/qa-camera.js` in each composition preview. The editor (`Hackat
 composition: `http://localhost:<port>/api/projects/<id>/preview/editor.html?hackathon=<api url>&launch=<api url>`. Guides exist only in
 the editor; `Capture frame` opens the server's own clean frame render. Evaluate `harness/qa-editor.js` there at frame 0.
 Delete `work/harness-camera-*` after QA. Deviations: `work/KIT-02-deviations.md`; rebuild and QA steps: `work/KIT-02-notes.md`.
+
+## type.html (KIT-03: STG-04, STG-05, STG-16, FRT-06)
+
+`snippets/type.html` is a source snippet like stage.html: copy fonts.css, the stage.html `style` block and its own `style` block,
+the groups you need, and its `script` block (after the stage `script` block) into the scene template; replace `SCENE-`; append the
+helper calls to the scene's one paused timeline. All type is a sibling of `#SCENE-world` inside `.kit-stage` (kinetic z 60,
+lower-third z 70, captions z 80), so the camera and the footage crop never move it.
+
+| Group | Owns | Variables (`data-var-text`) | Helpers (scene-local s) |
+|---|---|---|---|
+| `presenter` | timed presenter `<video>` (take `TAKE`), full frame inside the world, subject `[700,80,400,500]` | - | crop: `kitCameraToAnchor(..., KIT_CAMERA_FULL, { scale: 1.06 })` |
+| `kinetic-footage`, `kinetic-stage`, `kinetic-scramble` | hook / statement lines (Plex Mono 44-48/52, -0.025em; white on ink .6 over footage, ink on bone) | `kinetic-text`(`-N`) | `kitTypeTypewriter`, `kitTypeLines`, `kitTypeWeight`, `kitTypePulse`, `kitTypeScramble`, `kitTypeShift`, `kitTypeOut` |
+| `lower-third-hackathon`, `lower-third-launch` | stage card `[64,506,506,84]` / `[84,516,506,84]`, shadow ends y596 / y606 | `presenter-name`, `presenter-school`, `presenter-credit` (hackathon, `data-credit="on"`) | `kitTypeLowerThirdIn` (slide 20 px / 500 ms, school 300 ms), `kitTypeLowerThirdOut` |
+| `subtitle` | FRT-06 host `[128,630,1024,58]`, one cue per voiced entry, white Plex Mono 600 15 px on ink, one line | `subtitle-text`(`-N`) | `kitSubtitleFit` (once, at build) |
+
+Timing positions, exact copy and the variable declaration are in the file header. Every helper takes `{ at, reduced }`; footage lines
+must fit the clear area `[80,110,520,360]` (helpers throw). Silence: no cue, nothing drawn (KIT-02 D10). Captions are approved
+narration only; cue windows follow the transcription (VO-03 / VO-04).
+
+QA harness: `harness/build-type-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-type-{hackathon,launch}/` (180 s roots,
+scenes at storyboard times, empty labelled presenter slots because no footage exists yet); evaluate `harness/qa-type.js` in each
+composition preview. STG-16 shoot graphics (framing overlay, take check, slate): `harness/shoot-guide.html`, never a composition.
+Delete `work/harness-type-*` after QA. Deviations: `work/KIT-03-deviations.md`; rebuild, QA and PENDING clauses: `work/KIT-03-notes.md`.

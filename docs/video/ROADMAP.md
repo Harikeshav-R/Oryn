@@ -1079,10 +1079,11 @@ MOUNT: kit-owned QA harness only, not a film scene. TRAPS: do not animate left/t
 ### KIT-03 · Captions, lower-thirds and type (H-001–H-013; L-001–L-009, 00:00–00:26 / 00:00–00:10)
 **Why / depends on:** KIT-01. Text must stay editable and legible.
 **Checklist**
-- [ ] Pre-flight: fonts and kit tokens; inventory STG-04–05, STG-16, FRT-06.
-- [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: both presenter lower-thirds, subtitle dimensions and type variants; no text covers the face.
-- [ ] Accept: reusable components and their harness pass.
+- [x] Pre-flight: fonts and kit tokens; inventory STG-04–05, STG-16, FRT-06.
+- [x] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: both presenter lower-thirds, subtitle dimensions and type variants; no text covers the face.
+- [x] Accept: reusable components and their harness pass.
+- Accepted 2026-11-22 with owner-approved deviations: no presenter footage or narration exists yet, so the harness shows empty labelled presenter slots and storyboard VO captions; the footage, voice, lighting and caption-alignment Done when clauses stay PENDING on SHOOT-02/SHOOT-04 and VO-01–VO-04. Storyboard type-on windows stand even below 28 chars/s; the hackathon lower-third shows name and school only (credit line is an off-by-default variant); short storyboard reading windows (L-004, L-099, L-121, H-147) stand; one fixed white subtitle line, silence draws nothing. Full register: `demo/video/stage-kit/work/KIT-03-deviations.md`. Usage: `demo/video/stage-kit/README.md`; snippet `demo/video/stage-kit/snippets/type.html`; shoot guide and slate `demo/video/stage-kit/harness/shoot-guide.html`.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
