@@ -1,4 +1,4 @@
-# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a, KIT-05b, KIT-05c)
+# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a, KIT-05b, KIT-05c, KIT-05d)
 
 Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
 style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
@@ -225,3 +225,28 @@ QA harness: `harness/build-evidence-harness.mjs --gsap <local gsap.min.js>` buil
 H-048-H-055 at 73 s, H-056 at 81 s, QA-only reduced and guards scenes); evaluate `harness/qa-evidence.js` in its composition
 preview. Delete `work/harness-evidence-*` after QA. Deviations: `work/KIT-05c-deviations.md`; rebuild, QA and PENDING:
 `work/KIT-05c-notes.md`.
+
+## evidence.html collage and privacy sweep (KIT-05d: STG-10, STG-11, FX-04, GAP-STG-H-memory)
+
+Same mount as the Bob groups: copy fonts.css and the stage, type (captions), montage (memory-collage only) and evidence
+`style` blocks; groups INSIDE `#SCENE-world`; scripts: stage, camera.js (if used), evidence, then the calls. A dark scene sets
+`data-kit-tone="dark"` on `.kit-stage`. Never mount these groups inside `.kit-bob-card`.
+
+| Group | Owns | Variables | Helpers (scene-local s) |
+|---|---|---|---|
+| `knowledge-ribbons` | L-057: `Evidence`, three abstract source cards [160,180/310/440,230,115], empty `Candidate workflow` outline [560,250,300,180], separate commitment card [880,460,250,100], three 1 px ribbons; D1-D3 captions via `data-kit-captions` off / short / full | `knowledge-label`, `-2`, `-3`, `knowledge-demo`(`-2`,`-3`), `knowledge-demo-full`(`-2`,`-3`) | `kitKcRibbons` (0.7 s), `kitKcCardsIn` (0.5 s, 0.1 s stagger) |
+| `knowledge-collage` | L-147: four cards at the inventory boxes on the dark stage, depth by scale, 2-D drift; `data-kit-form` short / full | `knowledge-label-3`..`-8` | `kitKcDrift` (0.7 s, 0.1 s apart) |
+| `memory-collage` | H-128: two stage frames [150,100,500,260] / [630,330,500,260] holding montage.html's `memory-1` / `memory-2` `.kit-texture` (dimmed .2), two `Reviewed evidence` cards beside them | `memory-label` (texture keys stay montage.html's) | `kitMemDrift` (20 px, 0.6 s) |
+| `privacy-mask` | STG-11: panel [260,160,760,340], `BANK ACCT` / `TAX ID` / `CARD` beside opaque 380x38 fields, `Masked on device`, boundary x970 + lock, optional `REMOVED` (`data-kit-removed`) | `masked-field`(`-2`,`-3`), `masked-note`, `masked-removed` | `kitMaskSweep` (0.3-0.5 s, 70-120 ms), `kitMaskBoundary` (after the sweep) |
+| `unknown-hatch` | FX-04 unknown: region [760,340,200,40], `Unverified` or `Outcome Unknown` + `Held` outside it; `data-kit-tone` light / dark | `unknown-status`(`-2`,`-3`) | `kitHatchSweep` (L-022 0.5 s) |
+
+Truth rules live in the API (`kitMaskBuild`, `kitHatchBuild`, `kitKcBuild`, `kitMemBuild` and the helpers throw): masks and hatch
+regions are empty and opaque from frame 0 (only the stroke layer is revealed), never behind a label, never faded; privacy is
+paired with `Masked on device`, unknown with its own wording, never swapped; the boundary follows the sweep; demonstrations keep
+person · time · ID verbatim and in order; the commitment is never connected; textures are dimmed context in their own frames,
+never evidence, never in a card. No cyan, no triangle, no verification wording. The pause control is product (BOB-04 / SC03).
+
+QA harness: `harness/build-collage-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-collage-{hackathon,launch}/`
+(180 s roots, scenes at storyboard times, QA-only hatch / reduced / variants / guards scenes); evaluate `harness/qa-collage.js`
+in each composition preview, and re-run `qa-evidence.js` (shared snippet). Delete `work/harness-collage-*` after QA.
+Deviations: `work/KIT-05d-deviations.md`; rebuild, QA and PENDING: `work/KIT-05d-notes.md`.
