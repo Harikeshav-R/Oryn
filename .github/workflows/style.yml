@@ -34,6 +34,7 @@ jobs:
         run: |
           # Skip packages with macOS-specific Objective-C code that won't compile on Linux
           cargo clippy --workspace \
+            --exclude oryn-rfdetr-mlx \
             --exclude oryn-screen \
             --exclude oryn-audio \
             --all-targets -- -W clippy::all
