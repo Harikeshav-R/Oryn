@@ -20,6 +20,7 @@ oryn-screen = { path = "../oryn-screen" }
 oryn-audio = { path = "../oryn-audio" }
 oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync", "secrets"] }
 oryn-db = { path = "../oryn-db" }
+oryn-redact = { path = "../oryn-redact" }
 oryn-a11y = { path = "../oryn-a11y", features = ["db"] }
 oryn-apple-intelligence = { path = "../oryn-apple-intelligence", optional = true }
 oryn-config = { path = "../oryn-config" }
@@ -82,6 +83,12 @@ rpassword = "5"
 
 # Client http
 reqwest = { workspace = true }
+
+# Tinfoil enclave attestation: AMD SEV-SNP attestation + Sigstore code-provenance
+# verification + TLS cert pinning for the privacy-filter PII redaction service
+# (see src/privacy_filter.rs). Without this, a MITM or compromised CA could
+# observe unredacted text on its way to the enclave.
+tinfoil = { git = "https://github.com/tinfoilsh/tinfoil-rs" }
 
 # Concurrency
 crossbeam = { workspace = true }

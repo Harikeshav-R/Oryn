@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.4.145"
+version = "2.4.151"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -126,6 +126,11 @@ oryn-vault = { path = "../../../crates/oryn-vault" }
 oryn-connect = { path = "../../../crates/oryn-connect" }
 oryn-secrets = { path = "../../../crates/oryn-secrets" }
 oryn-events = { path = "../../../crates/oryn-events" }
+# Async PII reconciliation (issue #3185 / PR #3188). `onnx-coreml` is
+# the right execution-provider for Apple Silicon; Windows builds
+# should switch to `onnx-directml` via a build-target override.
+# No CUDA / Vulkan / GPU-vendor SDKs bundled.
+oryn-redact = { path = "../../../crates/oryn-redact", features = ["onnx-coreml"] }
 sqlx = { version = "0.7", features = ["sqlite", "runtime-tokio-rustls"] }
 image = "0.25.5"
 icalendar = "0.17"

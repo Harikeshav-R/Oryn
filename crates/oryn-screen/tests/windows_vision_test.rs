@@ -3,16 +3,20 @@
 mod tests {
     use chrono::Utc;
     use oryn_screen::capture_screenshot_by_window::{CapturedWindow, WindowFilters};
-    use oryn_screen::core::RawCaptureResult;
+    // `process_ocr_task` and `continuous_capture` are not re-exported at
+    // the crate root — import them via the `core` module to match how the
+    // crate actually exposes them (see oryn-screen/src/lib.rs which
+    // re-exports `RealtimeVisionEvent` from `core` but not the helpers).
+    use oryn_screen::core::{
+        continuous_capture, process_ocr_task, RawCaptureResult,
+    };
     use oryn_screen::monitor::get_default_monitor;
     use oryn_screen::ocr_cache::WindowOcrCache;
-    use oryn_screen::{process_ocr_task, OcrEngine};
+    use oryn_screen::{OcrEngine, PipelineMetrics};
     use std::sync::Arc;
+    use std::time::Duration;
     use std::{path::PathBuf, time::Duration as StdDuration, time::Instant};
     use tokio::sync::{mpsc, Mutex};
-
-    use oryn_screen::{continuous_capture, PipelineMetrics};
-    use std::time::Duration;
     use tokio::time::timeout;
 
     #[cfg(target_os = "windows")]
