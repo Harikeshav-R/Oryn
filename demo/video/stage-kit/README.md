@@ -1,0 +1,72 @@
+# Oryn stage kit (KIT-01)
+
+Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
+style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
+the helper calls to the scene's single paused GSAP timeline. Authored space is 1280x720, scaled by `--kit-scale` (1.5) to 1920x1080.
+
+| File | Owns | Component ids (after the `SCENE-` prefix) |
+|---|---|---|
+| `snippets/stage.html` | STG-01 stage canvas, stage card, registration marks | `stage`, `world`, `card`, `c1`-`c3`, `marks` |
+| `snippets/montage.html` | STG-12 crops, STG-13 textures | `cal`, `cal-event`, `tb`, `dlg`, `tkt`, `memory-1`/`-2`/`-3`, `memory-N-img`, `memory-fg` |
+| `snippets/fonts.css` | ten `@font-face` faces (paths `assets/kit/fonts/...`) | - |
+| `assets/fonts/` | ten WOFF2 faces, `PROVENANCE.md`, `licenses/` (OFL notices) | - |
+| `assets/textures/` | three texture files and `slots.json` (slot ledger) | - |
+
+Each snippet is split by `<!-- kit:begin NAME --> ... <!-- kit:end NAME -->` blocks (`style`, one block per state or crop, `script`).
+The header comment of each file lists the exact copy, `data-var-text` / `data-var-src` keys, the scene variable declaration and
+the example finite tween positions.
+
+## stage.html
+
+CSS variables on `.kit-stage`: `--kit-bone` `#F6F6F3`, `--kit-ink` `#0A0A0A`, `--kit-grid-step` 24px, `--kit-card-offset` 6px
+(also `--kit-dot-alpha` .12, `--kit-card-border` 2px, `--kit-mark-arm` 12px, `--kit-mark-gap` 8px, `--kit-world-bleed` 1296px).
+
+| State block | Example finite tweens (scene-local s) |
+|---|---|
+| `empty` | none |
+| `card` | `kitStageEnter(tl, ["#SCENE-card"], { at: 0.5 })` -> 0.5..1.2 |
+| `collage` | `kitStageEnter(tl, ["#SCENE-c1","#SCENE-c2","#SCENE-c3","#SCENE-marks"], { at: 0.5 })` -> starts 0.5/0.56/0.62/0.68, 0.7 each |
+
+Rules: the dot grid is a child of `.kit-world`, so camera moves carry it (world space, never viewport-attached);
+it extends 1296px (54 steps) past the frame, so pans up to that distance expose no edge (`kitStageAssertPan(dx, dy)`).
+Only `.kit-card` carries the 6px hard shadow; product interiors in `.kit-card-body` stay flat. Crop-mark arms are 12px, 1px, 8px outside the card's outer border edge.
+
+## montage.html
+
+| Crop | Complete copy | Example finite tween |
+|---|---|---|
+| calendar `[220,120,840,440]`, event `[500,250,320,70]` | `Kestrel review` (no dates) | `kitMontageCalendarPush(tl, "#SCENE-cal", { at })` 0.5s, scale 1 -> 1.1 |
+| toolbar `[300,450,680,56]` | `#ap-escalations`, `Message #ap-escalations` | `kitMontageEdgeIn(tl, "#SCENE-tb", { at })` 0.3s, 40px from right |
+| dialog `[780,140,360,150]` | `Submission timed out`, `Outcome Unknown`, `Held` | `kitMontageToastIn(tl, "#SCENE-dlg", { at })` 0.15s, y -12 -> 0 |
+| ticket (optional) `[180,170,420,270]` | `Exception`, `Missing Purchase Order`, `INV-48215`, `AP East` | `kitMontageSlipIn(tl, "#SCENE-tkt", { at })` 0.5s |
+| texture slot N (STG-13) background `[48,40,1184,570]`, foreground `[310,130,650,390]` `Permitted work` | none (slot labels are attributes, never rendered) | `kitTextureDrift(tl, "#SCENE-memory-1-img", { at })` 0.9s, 40px left |
+
+All helpers accept `{ reduced: true }` for a fixed end pose. Crops are flat (no stage shadow).
+
+## STG-13 status: owner-accepted stand-ins (final)
+
+`assets/textures/slots.json` is the slot ledger. All three files are online blurred stand-ins, not user-supplied screenshots, with no per-image
+authorization. The owner accepted them as the final textures on 2026-11-22 (`status: "accepted-standin-final"`), so no shot waits on a replacement.
+Never present them as source evidence, keep them dimmed to 15-25%, never render the slot labels. To swap in real screenshots later, replace the
+file in place (original aspect), update `slots.json` and re-run sync.
+
+All deviations from the inventory and prompt are in `work/KIT-01-deviations.md`; read it before building on the kit.
+
+## Sync
+
+```
+node demo/video/stage-kit/sync.mjs [--project hackathon|launch|all] [--target <dir>] [--source <dir>] [--dry-run]
+node --test demo/video/stage-kit/sync.test.mjs
+```
+
+For each project that exists (`demo/video/<name>/index.html`): `snippets/**` -> `assets/kit/snippets/**` and `compositions/kit/**`,
+`assets/fonts/**` -> `assets/kit/fonts/**` (OFL notices included), `assets/textures/**` -> `assets/kit/textures/**`.
+Nothing else is written, no directory is created for a missing project. Any conflict (existing differing file the kit did not write,
+symlink, directory in the way) aborts the whole run with exit 1 and writes nothing. `assets/kit/.kit-sync.json` records the hashes of
+copied files, so a later kit update may refresh only files the user has not edited. Unmounted files in `compositions/` are ignored by `hyperframes lint`/`check`.
+
+## QA harness
+
+`harness/build-harness.mjs --gsap <local gsap.min.js>` builds a disposable one-scene project under `work/harness-project/` (local time 0, 18s),
+syncs the kit into it with the real `sync.mjs`, and `harness/qa-dom.js` is evaluated in its preview page for the DOM assertions.
+Delete `work/harness-project/` after QA; it is never synced to a film project.

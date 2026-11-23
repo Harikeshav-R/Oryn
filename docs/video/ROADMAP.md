@@ -182,7 +182,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | BOB-12 | Product gap pass (H-014–H-132; L-010–L-160, 00:10–02:38) | BOB-11. Close every product-side Part D gap without taking ownership of stage graphics. |
 | [ ] | BOB-13 | Numeric and continuity audit (H-063–H-132; L-045–L-160, 00:44–02:38) | BOB-12. Resolve fixture contradictions before recording. |
 | [ ] | BOB-14 | Record the real Bob review (H-048–H-056, 01:12–01:22, 10 s) | BOB-13. Produce genuine evidence for the Bob segment. |
-| [ ] | KIT-01 | Stage foundations and sync (H-001–H-154; L-001–L-176, 00:00–03:00) | PRE-02. Provide STG-01, STG-12–13 and a safe sync. |
+| [x] | KIT-01 | Stage foundations and sync (H-001–H-154; L-001–L-176, 00:00–03:00) | PRE-02. Provide STG-01, STG-12–13 and a safe sync. |
 | [ ] | KIT-02 | Camera and scrubber (H-014–H-132; L-010–L-160, 00:10–02:38) | KIT-01 and BOB-03. Frame product captures from their sidecars. |
 | [ ] | KIT-03 | Captions, lower-thirds and type (H-001–H-013; L-001–L-009, 00:00–00:26 / 00:00–00:10) | KIT-01. Text must stay editable and legible. |
 | [ ] | KIT-04 | Identity and lifecycle (H-006–H-013, H-027–H-036; L-023–L-034, 00:12–01:12) | KIT-01. Build a reusable open mark and the 14-node ring. |
@@ -1030,10 +1030,11 @@ All source snippets contain only deterministic, finite operations. The kit's exa
 ### KIT-01 · Stage foundations and sync (H-001–H-154; L-001–L-176, 00:00–03:00)
 **Why / depends on:** PRE-02. Provide STG-01, STG-12–13 and a safe sync.
 **Checklist**
-- [ ] Pre-flight: licensed fonts and marks from PRE-02; both scripts and inventory.
-- [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: dot grid, stage card, crop marks, montage crops, redacted screenshot slots and sync target paths.
-- [ ] Accept: kit source and tested non-destructive sync exist.
+- [x] Pre-flight: licensed fonts and marks from PRE-02; both scripts and inventory.
+- [x] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: dot grid, stage card, crop marks, montage crops, redacted screenshot slots and sync target paths.
+- [x] Accept: kit source and tested non-destructive sync exist.
+- Accepted 2026-11-22 with owner-approved deviations: STG-13 textures are the blurred online stand-ins, accepted as final (no user-supplied screenshots); fonts sync to `assets/kit/fonts/`; STG-10 near-black collage left to KIT-05d. Full register: `demo/video/stage-kit/work/KIT-01-deviations.md`. Usage: `demo/video/stage-kit/README.md`; sync `node demo/video/stage-kit/sync.mjs`.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
