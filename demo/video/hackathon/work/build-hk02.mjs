@@ -183,8 +183,11 @@ const CALLS = `
     kitDgFade(tl, ["#SCENE-inv-group"], { at: 24, from: 0, to: 1, duration: 0 });
     kitDgFade(tl, ["#SCENE-crop-1", "#SCENE-crop-2", "#SCENE-crop-3"], { at: 24, from: 1, to: 0.15, duration: 0.6 });
 
-    /* Incoming H-027 first frame (KIT-05f D8): lifecycle undrawn + orbit, exactly HK-03's frame 0. */
+    /* Incoming H-027 first frame (KIT-05f D8): lifecycle undrawn + orbit, exactly HK-03's frame 0. The orbit node is held
+       at 324 deg from scene time 0 (a zero-duration kit hold, no motion), the start of KIT-04 D10's lifecycle path, so HK-03
+       can advance it 324 -> 614 deg without crossing the open gap (owner decision, work/HK-03-deviations.md D1). */
     kitLifecycleSetup(tl, "#SCENE-lc", { labels: "pairs", drawn: false, revealed: [], link: false });
+    kitOrbitNodeTravel(tl, "#SCENE-orbit", { at: 0, duration: 0, from: 324, to: 324 });
 
     /* Kit transitions after the helpers that animate the same scene (KIT-05f notes). */
     var glitch22 = kitTransition(tl, "glitch", { el: "#SCENE-fm-result" }, { at: 16.1, seed: 22 });

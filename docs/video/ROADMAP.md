@@ -218,7 +218,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | HK-00 | Scaffold the hackathon project (H-001–H-154, 00:00–03:00, 180 s) | Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05. |
 | [ ] | HK-01 | Introduction (H-001–H-013, 00:00–00:26, 26 s) | Establish presenter, identity and the central standard. Tick HK-00, SHOOT-02 and SHOOT-04. |
 | [ ] | HK-02 | Problem and source context (H-014–H-026, 00:26–00:52, 26 s) | Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01. |
-| [ ] | HK-03 | Lifecycle ring (H-027–H-036, 00:52–01:02, 10 s) | Explain the complete governed loop before showing the AI boundary. Tick HK-00 and the reusable lifecycle kit. |
+| [x] | HK-03 | Lifecycle ring (H-027–H-036, 00:52–01:02, 10 s) | Explain the complete governed loop before showing the AI boundary. Tick HK-00 and the reusable lifecycle kit. |
 | [ ] | HK-04 | Local and cloud AI boundary (H-037–H-047, 01:02–01:13, 11 s) | Distinguish private local evidence from authorized cloud inference. Tick HK-03 and the architecture kit. |
 | [ ] | HK-05 | IBM Bob build and review (H-048–H-056, 01:13–01:22, 9 s) | Show actual primary development and review evidence. Tick HK-00, CAP-02, SHOOT-03 and SHOOT-04. |
 | [ ] | HK-06 | Enrollment and privacy (H-057–H-062, 01:22–01:28, 6 s) | Establish independent consent and visible privacy controls before observation. Tick HK-05 and CAP-02. |
@@ -1512,12 +1512,14 @@ MOUNT: compositions/hk-h2-problem.html, host start 26 duration 26, local start 0
 **Why / depends on:** Explain the complete governed loop before showing the AI boundary. Tick HK-00 and the reusable lifecycle kit.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/stage-kit/`, `demo/video/hackathon/assets/kit/` and `compositions/hk-h3a-lifecycle.html` exist.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: all fourteen labels appear in the source order and release returns to observation.
-- [ ] Verify: mark is open and the node remains dark; diagram and future caption area do not overlap.
-- [ ] Verify: the pullback at 01:01 reveals the full ring without clipped text.
-- [ ] Accept: `hk-h3a-lifecycle` mounts at 52 for 10 s.
+- [x] Pre-flight: `demo/video/stage-kit/`, `demo/video/hackathon/assets/kit/` and `compositions/hk-h3a-lifecycle.html` exist.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: all fourteen labels appear in the source order and release returns to observation.
+- [x] Verify: mark is open and the node remains dark; diagram and future caption area do not overlap (only the ring stroke passes behind y630–688 while the camera is at 1.2).
+- [x] Verify: the pullback at 01:01 reveals the full ring without clipped text.
+- [x] Accept: `hk-h3a-lifecycle` mounts at 52 for 10 s.
+
+Accepted 2026-11-23 with owner-approved deviations: no zoom-through in HK-03 (HK-02 owns it, KIT-05f D8); KIT-04 D10 node path 324 → 614° with HK-02's incoming node held at 324°; `Authorize · Execute` label 30 px lower; bottom microcards outside the ring joined at y624; storyboard ms quantized to frames; incident triangle drawn as the question circle; H-036 single labels on screen 0.63 s (storyboard-limited). Register: `demo/video/hackathon/work/HK-03-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text
