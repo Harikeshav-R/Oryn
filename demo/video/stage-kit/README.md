@@ -1,4 +1,4 @@
-# Oryn stage kit (KIT-01, KIT-02, KIT-03)
+# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04)
 
 Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
 style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
@@ -120,3 +120,31 @@ QA harness: `harness/build-type-harness.mjs --gsap <local gsap.min.js>` builds `
 scenes at storyboard times, empty labelled presenter slots because no footage exists yet); evaluate `harness/qa-type.js` in each
 composition preview. STG-16 shoot graphics (framing overlay, take check, slate): `harness/shoot-guide.html`, never a composition.
 Delete `work/harness-type-*` after QA. Deviations: `work/KIT-03-deviations.md`; rebuild, QA and PENDING clauses: `work/KIT-03-notes.md`.
+
+## identity.html (KIT-04: STG-02, STG-03, FX-05 ring-close)
+
+`snippets/identity.html` is a source snippet like stage.html: copy fonts.css, the stage.html `style` block and its own `style` block,
+the groups you need INSIDE `#SCENE-world` (identity is world content, so camera.js moves it), the stage `script` block, camera.js if
+used and its own `script` block; replace `SCENE-`; append the helper calls to the scene's one paused timeline. KIT-05f owns the
+morphs (orbit -> O, chips -> `Governed agent`) and the glitch; KIT-05e the end card; HK/LK scenes the lifecycle micro-artifacts.
+
+| Group | Owns | Variables (`data-var-text`) | Helpers (scene-local s) |
+|---|---|---|---|
+| `orbit` | three open rings r 18/31/44 units (2 px at the 133.333 px default), 32 deg gap at one o'clock, node on the middle ring, hidden centre node | - | `kitOrbitAssemble` (H-006), `kitOrbitTrace` (L-024/L-025), `kitOrbitNodeTravel` (L-030), `kitIdFade` |
+| `wordmark` | `Oryn`, Space Grotesk 700 80 px, drawn open-ring O | `wordmark` | `kitWordmarkBuild`, `kitWordmarkIn` (H-007 inward 12 px, L-031 per letter) |
+| `credit` | H-007 / H-008 credit lines | `identity-credit`, `identity-track` | `kitIdFade` |
+| `chips` | five stage chips around the mark | `agent-chip-1`..`agent-chip-5` | `kitChipsIn`, `kitChipsConverge` |
+| `lifecycle` | r 230 ring, 14 nodes at 360/14 (Publish at twelve), single and pair labels, `CLOSED LIFECYCLE`, release -> observe chevron | `lifecycle-heading` | `kitLifecycleSetup` (once, first), `kitLifecycleDraw`, `kitLifecycleReveal`, `kitLifecycleLabels`, `kitLifecycleLinkIn`, `kitLifecycleProgress` |
+| `lifecycle-overlay` | [930,100,260,260] stage card, small ring, current label | `lifecycle-label` | `kitLifecycleSetup`, `kitLifecycleProgress` |
+| `microcards` | six label-only stage cards outside the ring | - | `kitLifecycleCardsIn` |
+
+FX-05: `kitVerifiedRingClose(tl, rings, at, { event: "independent-readback" | "cohort-3-of-3", visibleAt, readbacks, verified }, { reopen, reduced })`
+closes 0.4 s, holds 0.4 s, reopens 0.3 s on the caller's timeline, only at a visible readback (H-094) or the 3/3 cohort readback
+(L-142); it throws for a submission, an approval or a missing event. `{ reopen: false }` + `kitVerifiedRingReopen` split it across
+a cut. `data-kit-closed="verified-release"` is the static closed end-card variant (launch end card only). Cyan: `kitLifecycleProgress`
+steps `{ at, current, executing, until }`; only a simulator, job or regression run is `executing`; at most one node is cyan.
+
+QA harness: `harness/build-identity-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-identity-{hackathon,launch}/`
+(180 s roots, scenes at storyboard times, labelled harness-only verification markers); evaluate `harness/qa-identity.js` in each
+composition preview. Delete `work/harness-identity-*` after QA. Deviations: `work/KIT-04-deviations.md`; rebuild, QA and PENDING:
+`work/KIT-04-notes.md`.

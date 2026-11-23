@@ -1019,7 +1019,7 @@ KIT steps build these exact reusable **source snippets**, not independently runn
 | Stage canvas / card / crop marks | `snippets/stage.html` | Copy needed elements inside the scene root; use `.kit-stage` and `.kit-card` on untimed wrappers. | CSS `--kit-bone`, `--kit-ink`, `--kit-grid-step`, `--kit-card-offset`; no text default. |
 | Camera to sidecar anchor | `snippets/camera.js` | Copy helper into the scene script; call it with the scene's existing timeline. | `kitCameraToAnchor(tl, wrapper, rect, {at, duration, scale, viewportWidth, viewportHeight})` appends its tween; `rect={x,y,width,height}` comes from the sidecar at the intended frame; throw on missing rectangle. |
 | Lower-third / kinetic line / subtitle | `snippets/type.html` | Copy desired timed markup and corresponding tween statements into the scene; one caption host for the whole film. | `data-var-text="presenter-name"`, `presenter-school`, `presenter-credit`, `kinetic-text`, `subtitle-text`. |
-| Orbit / wordmark / chips / lifecycle | `snippets/identity.html` | Copy relevant markup and timeline statements; instantiate only in the scene containing the beat. | `data-var-text="wordmark"`, `agent-chip-1` through `agent-chip-5`, `lifecycle-label`; `kitVerifiedRingClose(tl, ringPath, at)` adds a 0.4s close and 0.4s hold only after verified readback. |
+| Orbit / wordmark / chips / lifecycle | `snippets/identity.html` | Copy relevant markup (inside the scene's world wrapper) and timeline statements; instantiate only in the scene containing the beat. | `data-var-text="wordmark"`, `agent-chip-1` through `agent-chip-5`, `lifecycle-label`; `kitVerifiedRingClose(tl, ringPath, at, verification)` adds a 0.4s close, 0.4s hold and 0.3s reopen only after verified readback (`verification` = the visible `independent-readback` or `cohort-3-of-3` event; KIT-04 D4/D24). |
 | Statistics / failure / AI boundary | `snippets/diagrams.html` | Copy one named group into its scene and add finite reveal statements. | `data-var-text="stat-cost"`, `stat-duration`, `stat-source`, `failure-label`, `ai-boundary-label`. |
 | Bob frame / collage / privacy | `snippets/evidence.html` | Copy frame or graphic markup; put timed video directly in scene, never inside another timed element. | `data-var-src="bob-footage"`, `memory-1`, `memory-2`; `data-var-text="bob-review-result"`, `bob-outcome`, `masked-field`. |
 | Intent / URL / end card | `snippets/end-card.html` | Copy needed pill or end-card markup and finite typing statements into the scene. | `data-var-text="agent-intent"`, `project-url`, `end-credit`; fixed-height pill prevents reflow. |
@@ -1104,10 +1104,11 @@ MOUNT: kit-owned temporary harness at local zero, explicit duration and register
 ### KIT-04 · Identity and lifecycle (H-006–H-013, H-027–H-036; L-023–L-034, 00:12–01:12)
 **Why / depends on:** KIT-01. Build a reusable open mark and the 14-node ring.
 **Checklist**
-- [ ] Pre-flight: inventory STG-02–03, FX-05 and kit fonts.
-- [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: 14 correct labels, five named chips, open identity, closed mark only at verified readback.
-- [ ] Accept: orbit, wordmark, verified close and lifecycle kit assets exist.
+- [x] Pre-flight: inventory STG-02–03, FX-05 and kit fonts.
+- [x] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: 14 correct labels, five named chips, open identity, closed mark only at verified readback.
+- [x] Accept: orbit, wordmark, verified close and lifecycle kit assets exist.
+- Accepted 2026-11-22 with owner-approved deviations: `kitVerifiedRingClose(tl, ringPath, at, verification, opts)` takes a required visible-verification event (`independent-readback` at H-094, `cohort-3-of-3` at L-142) and throws on a submission or approval; close 0.4 s + hold 0.4 s + reopen 0.3 s (L-142's reopen falls in L-143); the identity node rides the middle ring and is 4 units across (8 px delivered); strokes 1.5 units = 2 px authored at the 133.333 px mark; hackathon H-028–H-035 uses pair labels, H-036 and launch use the fourteen single labels; in L-059–L-072 only Simulate, Execute and Re-evaluate are cyan (decision 3 overrides the other launch cyan lines); launch wordmark assembles right of the centred mark. Full register: `demo/video/stage-kit/work/KIT-04-deviations.md`. Usage: `demo/video/stage-kit/README.md`; snippet `demo/video/stage-kit/snippets/identity.html`.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
