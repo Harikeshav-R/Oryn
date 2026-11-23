@@ -220,7 +220,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | HK-02 | Problem and source context (H-014–H-026, 00:26–00:52, 26 s) | Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01. |
 | [x] | HK-03 | Lifecycle ring (H-027–H-036, 00:52–01:02, 10 s) | Explain the complete governed loop before showing the AI boundary. Tick HK-00 and the reusable lifecycle kit. |
 | [x] | HK-04 | Local and cloud AI boundary (H-037–H-047, 01:02–01:13, 11 s) | Distinguish private local evidence from authorized cloud inference. Tick HK-03 and the architecture kit. |
-| [ ] | HK-05 | IBM Bob build and review (H-048–H-056, 01:13–01:22, 9 s) | Show actual primary development and review evidence. Tick HK-00, CAP-02, SHOOT-03 and SHOOT-04. |
+| [x] | HK-05 | IBM Bob build and review (H-048–H-056, 01:13–01:22, 9 s) | Show actual primary development and review evidence. Tick HK-00, CAP-02, SHOOT-03 and SHOOT-04. |
 | [ ] | HK-06 | Enrollment and privacy (H-057–H-062, 01:22–01:28, 6 s) | Establish independent consent and visible privacy controls before observation. Tick HK-05 and CAP-02. |
 | [ ] | HK-07 | Observation and commitment (H-063–H-069, 01:28–01:35, 7 s) | Follow authorized work into a separately consented meeting and human-confirmed commitment. Tick HK-06 and CAP-03. |
 | [ ] | HK-08 | Candidate and playbook (H-070–H-076, 01:35–01:42, 7 s) | Separate proposed workflow knowledge from approved guidance. Tick HK-07 and CAP-04. |
@@ -1570,12 +1570,14 @@ MOUNT: compositions/hk-h3b-ai.html, id hk-h3b-ai, start 62 duration 11. TRAPS: f
 **Why / depends on:** Show actual primary development and review evidence. Tick HK-00, CAP-02, SHOOT-03 and SHOOT-04.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/footage/bob-review.mov`, `demo/video/clips/hackathon/hk-h4a-enroll.mp4` and its `.json`, and Bob frame kit exist.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: actual build, request, response and outcome can each be read; editor and recorded pointer are authentic.
-- [ ] Verify: editable `[BOB_*]` slots correspond to known source offsets; no invented finding, result or simulated cursor appears.
-- [ ] Verify: 01:20–01:22 hands off to the actual enrollment visual without duplicating a cursor.
-- [ ] Accept: `hk-h3c-bob` mounts at 73 for 9 s; missing evidence is reported.
+- [x] Pre-flight: `demo/video/footage/bob-review.mov`, `demo/video/clips/hackathon/hk-h4a-enroll.mp4` and its `.json`, and Bob frame kit exist.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: actual build, request, response and outcome can each be read; editor and recorded pointer are authentic.
+- [x] Verify: editable `[BOB_*]` slots correspond to known source offsets; no invented finding, result or simulated cursor appears.
+- [x] Verify: 01:20–01:22 hands off to the actual enrollment visual without duplicating a cursor.
+- [x] Accept: `hk-h3c-bob` mounts at 73 for 9 s; missing evidence is reported.
+
+Accepted 2026-11-23 with owner-approved deviations: BOB_BUILD is bob-code.mov's verification session and nothing on screen says "build" (VO uses review wording, KIT-05c D3); SC02 window still held 80.0-81.6 through the zoom; `Oryn` fades 81.0-81.2; no drawn H-056 cursor (the recorded frame-0 pointer is the only one); root `enroll-frame` default moved to `assets/clips/hackathon/hk-h4a-enroll-f0.png`; no sidecar framing (H-056 full frame, zoom settle 1.05 -> 1). BOB_TASK and BOB_SESSION_DATE unresolved. Register: `demo/video/hackathon/work/HK-05-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text
