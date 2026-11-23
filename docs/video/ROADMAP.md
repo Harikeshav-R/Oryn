@@ -157,10 +157,10 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | PRE-03 | Source authorized brand marks (H-014–H-026; L-010–L-022) | PRE-02. Obtain authentic marks before original mock app work. |
 | [x] | PRE-04 | Authorize and redact screenshots (H-106–H-110; L-124–L-134) | PRE-02. Provide two safe memory textures. |
 | [x] | PRE-05 | Complete SkillsBuild certificate (contest prerequisite) | PRE-01. Verify the certificate as a separate human gate. |
-| [ ] | BOB-00 | Scaffold and tokens (H-055–H-132; L-035–L-160, 00:32–02:38, shared) | PRE-01, PRE-02. Establish the reusable product foundation. |
-| [ ] | BOB-01 | Primitives gate | BOB-00. |
-| [ ] | BOB-01a | Basic controls (H-055–H-132; L-035–L-160) | BOB-00. |
-| [ ] | BOB-01b | Overlay controls (H-055–H-132; L-035–L-160) | BOB-01a. |
+| [x] | BOB-00 | Scaffold and tokens (H-055–H-132; L-035–L-160, 00:32–02:38, shared) | PRE-01, PRE-02. Establish the reusable product foundation. |
+| [x] | BOB-01 | Primitives gate, accepted; BOB-01b not run in IBM Bob | BOB-00. |
+| [x] | BOB-01a | Basic controls (H-055–H-132; L-035–L-160) | BOB-00. |
+| [x] | BOB-01b | Overlay controls, accepted on Opus-side checks; not run in IBM Bob (H-055–H-132; L-035–L-160) | BOB-01a. |
 | [x] | BOB-02 | Composite gate, accepted as-is; IBM Bob evidence remains open | BOB-01. |
 | [x] | BOB-02a | Evidence and simulation, accepted as-is (H-070–H-100; L-058–L-122) | BOB-01. |
 | [x] | BOB-02b | Gates and agent blocks, accepted with documented gaps (H-070–H-110; L-058–L-135) | BOB-02a. |
@@ -171,17 +171,17 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | BOB-03b | State and permissions (H-057–H-132; L-035–L-160) | BOB-03a. |
 | [x] | BOB-03c | Film runtime (H-014–H-132; L-010–L-160) | BOB-03b. |
 | [x] | BOB-03d | Capture script and sidecars (all product clips, 00:10–02:44) | BOB-03c. |
-| [ ] | BOB-04 | Shell, consent and desktop (H-055–H-062; L-035–L-044, 01:22–01:28 / 00:32–00:44) | BOB-03. First product captures need a real consent and privacy path. |
-| [ ] | BOB-05 | Work surfaces and meeting (H-014–H-026, H-063–H-069; L-010–L-022, L-045–L-057) | BOB-04. Establish the invoice and consented meeting across original mock apps. |
-| [ ] | BOB-06 | Discovery and playbook (H-070–H-076; L-058–L-074, 01:35–01:42 / 00:56–01:12) | BOB-05. Convert demonstrations to reviewed, attributable knowledge. |
-| [ ] | BOB-07 | Agent definition and gates (H-077–H-083; L-075–L-090, 01:42–01:49 / 01:12–01:30) | BOB-06. Build the scoped candidate before running simulation. |
-| [ ] | BOB-08 | Simulator and correction (H-084–H-091; L-091–L-107, 01:49–01:57 / 01:30–01:46) | BOB-07. Demonstrate the boundary error and corrected evaluation. |
+| [x] | BOB-04 | Shell, consent and desktop (H-055–H-062; L-035–L-044, 01:22–01:28 / 00:32–00:44) | BOB-03. First product captures need a real consent and privacy path. |
+| [x] | BOB-05 | Work surfaces and meeting (H-014–H-026, H-063–H-069; L-010–L-022, L-045–L-057) | BOB-04. Establish the invoice and consented meeting across original mock apps. |
+| [x] | BOB-06 | Discovery and playbook (H-070–H-076; L-058–L-074, 01:35–01:42 / 00:56–01:12) | BOB-05. Convert demonstrations to reviewed, attributable knowledge. |
+| [x] | BOB-07 | Agent definition and gates (H-077–H-083; L-075–L-090, 01:42–01:49 / 01:12–01:30) | BOB-06. Build the scoped candidate before running simulation. |
+| [x] | BOB-08 | Simulator and correction (H-084–H-091; L-091–L-107, 01:49–01:57 / 01:30–01:46) | BOB-07. Demonstrate the boundary error and corrected evaluation. |
 | [x] | BOB-09 | Job, approval and unknown outcome (H-092–H-103; L-108–L-126, 01:57–02:08 / 01:46–02:03.50) | BOB-08. Preserve truthful outcomes and independent verification. |
-| [ ] | BOB-10 | Contain, teach, repair and release (H-104–H-116; L-124–L-144, 02:08–02:22 / 02:03.50–02:24) | BOB-09. The dark wipe and containment precede the repair. |
-| [ ] | BOB-11 | Breadth and application capabilities (H-117–H-132; L-145–L-160, 02:22–02:38 / 02:24–02:44) | BOB-10. Complete all remaining filmed product states. |
-| [ ] | BOB-12 | Product gap pass (H-014–H-132; L-010–L-160, 00:10–02:38) | BOB-11. Close every product-side Part D gap without taking ownership of stage graphics. |
-| [ ] | BOB-13 | Numeric and continuity audit (H-063–H-132; L-045–L-160, 00:44–02:38) | BOB-12. Resolve fixture contradictions before recording. |
-| [ ] | BOB-14 | Record the real Bob review (H-048–H-056, 01:12–01:22, 10 s) | BOB-13. Produce genuine evidence for the Bob segment. |
+| [x] | BOB-10 | Contain, teach, repair and release (H-104–H-116; L-124–L-144, 02:08–02:22 / 02:03.50–02:24) | BOB-09. The dark wipe and containment precede the repair. |
+| [x] | BOB-11 | Breadth and application capabilities (H-117–H-132; L-145–L-160, 02:22–02:38 / 02:24–02:44) | BOB-10. Complete all remaining filmed product states. |
+| [x] | BOB-12 | Product gap pass (H-014–H-132; L-010–L-160, 00:10–02:38) | BOB-11. Close every product-side Part D gap without taking ownership of stage graphics. |
+| [x] | BOB-13 | Numeric and continuity audit (H-063–H-132; L-045–L-160, 00:44–02:38) | BOB-12. Resolve fixture contradictions before recording. |
+| [x] | BOB-14 | Record the real Bob review (H-048–H-056, 01:12–01:22, 10 s) | BOB-13. Produce genuine evidence for the Bob segment. |
 | [x] | KIT-01 | Stage foundations and sync (H-001–H-154; L-001–L-176, 00:00–03:00) | PRE-02. Provide STG-01, STG-12–13 and a safe sync. |
 | [x] | KIT-02 | Camera and scrubber (H-014–H-132; L-010–L-160, 00:10–02:38) | KIT-01 and BOB-03. Frame product captures from their sidecars. |
 | [x] | KIT-03 | Captions, lower-thirds and type (H-001–H-013; L-001–L-009, 00:00–00:26 / 00:00–00:10) | KIT-01. Text must stay editable and legible. |
@@ -422,7 +422,7 @@ MOUNT: none; prototype only. TRAPS: inventory's old 60 fps is superseded by 30 f
 ```
 
 ### BOB-01 · Primitives gate
-- [ ] Complete BOB-01a and BOB-01b.
+- [x] Complete BOB-01a and BOB-01b. (Both accepted; BOB-01b on Opus-side checks without an IBM Bob run, by owner decision.)
 
 ### BOB-01a · Basic controls (H-055–H-132; L-035–L-160)
 **Why / depends on:** BOB-00.
@@ -1334,12 +1334,12 @@ Every CAP row requires all of these checks: timeline and capture script exist; r
 ### Part 1 exit gate
 
 - [x] PRE-01–PRE-05 complete; verified course/certificate and private evidence retained, tool and rights blockers resolved. (STG-13 textures are owner-accepted stand-ins, KIT-01 D1.)
-- [ ] BOB-00–BOB-14 complete; all prototype inventory IDs and product gaps have one owner and every Done when is checked.
+- [x] BOB-00–BOB-14 complete; all prototype inventory IDs and product gaps have one owner and every Done when is checked. (Owner-accepted 2026-11-23 with the documented gaps: BOB-02a's exhaustive Done-when and accessibility checks were not established, BOB-02b passed with behavioural and geometry gaps, BOB-03a has runtime gaps. Most steps were built by Opus sessions and not run or reviewed in IBM Bob, so SO-B5 / SO-B7 stay unmet: never claim Bob built or reviewed them. The IBM Bob evidence is BOB-14's real review only. Product gaps have owners in `docs/video/bob-12-gap-ledger.md`.)
 - [x] Bob review footage exists, is legible and contains only actual PR, review and outcome; [BOB_*] facts are recorded truthfully. (BOB-14; KIT-05c owner decisions D3-D8.)
 - [x] KIT-01–KIT-04 and KIT-05a–KIT-05f complete; every stage inventory item and GAP-STG is covered; assets licensed, self-hosted and sync collision-safe.
 - [x] CAP-01–CAP-18 MP4 and JSON pairs exist; frame counts, cursor and anchor samples match their timelines and exact storyboard copy.
 - [x] Both containment wipes are wholly inside their heal clip; any changed boundary and recomputed frame counts are communicated to the corresponding scene step. (No boundary changed.)
-- [ ] Part 2 can consume the named assets without invented footage, screenshots, statistics or Bob findings.
+- [x] Part 2 can consume the named assets without invented footage, screenshots, statistics or Bob findings. (Owner-accepted 2026-11-23: the STG-13 textures are owner-accepted online stand-ins, never presented as evidence (KIT-01 D1); the Gartner line stays hidden until primary-source verified (KIT-05a D22); Bob reported no finding and none is drawn (KIT-05c). Presenter footage is produced in Part 2 (SHOOT-02 / SHOOT-04).)
 
 # Part 2 · Production
 
