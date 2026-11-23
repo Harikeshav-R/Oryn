@@ -26,7 +26,7 @@ caret 174.4; empty at 175.0, prefixes 175.6 / 176.467 / 177.133 exact; credit fa
 credit legible at zoom. L-075 pill 72.0-72.7, caret 72.467; `R` at 73.0; `...invoices aga` 74.0; `...and stage` 75.0; two lines 75.767;
 send filled 75.8; candidate 76.0-76.35; seven rows with question circle 76.83; launch final 179.967 open mark, credit, URL with stopped caret.
 
-PENDING (other steps): SC17 / PB-AP-RECON capture behind the pill (LK-07); H-077-H-079 product field (HK-09); SFX (HK / LK);
+PENDING (other steps): LK-07 checks `clips/launch/lk-l7-create.mp4` (exists, anchor `intent`) against L-075-L-079 before mounting the pill (D1); H-077-H-079 product field from `hk-h4d-agent.mp4` (HK-09); SFX (HK / LK);
 approved word timings (VO-03 / VO-04). The end-card mark stays open on both cuts (owner D11), so no L-142 records are needed here.
 Owner-accepted risks (2026-11-23): H-133 headline 0.7 s of 1.5 s; H-153 credit 1.6 s of 3.0 s; L-079 last two rows 0.2-0.27 s (D18);
 launch lockup 44 px left of the centred stack (D12).
