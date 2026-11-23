@@ -1493,6 +1493,13 @@ async fn main() -> anyhow::Result<()> {
     // Spawn the async PII reconciliation worker (issue #3185).
     // Off by default — only runs when `--async-pii-redaction` is set.
     // The capture path is unaffected either way.
+    if !record_args.async_pii_redaction {
+        info!(
+            "text-PII worker skipped at startup — async_pii_redaction=false. \
+             OPF model (~2.8 GB) will NOT be downloaded or loaded. \
+             Toggle via Settings → Privacy → AI PII removal."
+        );
+    }
     if record_args.async_pii_redaction {
         use oryn_redact::{
             adapters::{
@@ -1513,7 +1520,7 @@ async fn main() -> anyhow::Result<()> {
         //   1. local opf-rs (candle, ~74 ms p50 on Mac CPU, 41 ms on
         //      Metal). First run downloads ~2.8 GB from
         //      huggingface.co/oryn/pii-text-redactor and verifies
-        //      SHA-256 before landing at ~/.oryn/models/opf-v3/.
+        //      SHA-256 before landing at ~/.oryn/models/opf-v6/.
         //      Spawned off the boot path so a slow first-run pull
         //      doesn't block the engine.
         //   2. Tinfoil confidential-compute enclave when TINFOIL_*
@@ -1523,13 +1530,21 @@ async fn main() -> anyhow::Result<()> {
         let pool = db.pool.clone();
         tokio::spawn(async move {
             info!(
-                "fetching local OPF v3 checkpoint (~2.8 GB on first run, cached at \
-                 ~/.oryn/models/opf-v3/)"
+                "fetching local OPF v6 checkpoint (~2.8 GB on first run, cached at \
+                 ~/.oryn/models/opf-v6/)"
             );
             let pipeline = match OpfAdapter::load_or_download(OpfConfig::default()).await {
                 Ok(adapter) => {
-                    info!("text-PII AI step: local opf-rs (candle)");
-                    let ai: Arc<dyn Redactor> = Arc::new(adapter);
+                    info!(
+                        "text-PII AI step: local opf-rs (candle) — lazy load on first \
+                         batch, idle-unload after 60s of no work"
+                    );
+                    // Wrap in Arc first so we can spawn the idle
+                    // unloader (which needs `Arc<Self>`) and still
+                    // hand the same Arc to the Pipeline.
+                    let adapter = Arc::new(adapter);
+                    let _unloader = Arc::clone(&adapter).spawn_idle_unloader();
+                    let ai: Arc<dyn Redactor> = adapter;
                     Pipeline::regex_then_ai(ai, PipelineConfig::default())
                 }
                 Err(e) => {
@@ -1565,39 +1580,79 @@ async fn main() -> anyhow::Result<()> {
 
     // Image-PII reconciliation worker (issue #3185 follow-up).
     // Independent of the text worker — users can toggle either one
-    // without the other. Requires the rfdetr_v8.onnx model present
-    // and at least one of the `onnx-*` cargo features built.
+    // without the other. Requires the rfdetr_v9 model present and at
+    // least one of the `onnx-*` or `mlx-mac` cargo features built.
+    if !record_args.async_image_pii_redaction {
+        info!(
+            "image-PII worker skipped at startup — async_image_pii_redaction=false. \
+             rfdetr_v9 model (~108 MB) will NOT be downloaded or loaded. \
+             Toggle via Settings → Privacy → AI PII removal."
+        );
+    }
     if record_args.async_image_pii_redaction {
         use oryn_redact::adapters::rfdetr::{RfdetrConfig, RfdetrRedactor};
         use oryn_redact::image::worker::{ImageWorker, ImageWorkerConfig};
         use oryn_redact::ImageRedactor;
         use std::sync::Arc;
 
-        // load_or_download fetches the ONNX from
+        // Prefer the MLX runtime on Mac when the safetensors weights
+        // are present (~6× faster than the CoreML EP path). Falls
+        // through to the ONNX adapter otherwise — load_or_download
+        // fetches rfdetr_v9.onnx from
         // huggingface.co/oryn/pii-image-redactor on first run
         // (~108 MB), verifies SHA-256, caches at
-        // ~/.oryn/models/rfdetr_v8.onnx. Subsequent starts are
-        // instant.
-        match RfdetrRedactor::load_or_download(RfdetrConfig::default()).await {
-            Ok(detector) => {
-                info!(
-                    "starting async image-PII reconciliation worker (destructive overwrite of source JPGs)"
+        // ~/.oryn/models/. Subsequent starts are instant.
+        #[allow(unused_mut)]
+        let mut detector_arc: Option<Arc<dyn ImageRedactor>> = None;
+        #[cfg(all(feature = "rfdetr-mlx", target_os = "macos", target_arch = "aarch64"))]
+        {
+            use oryn_redact::adapters::rfdetr_mlx::{RfdetrMlxConfig, RfdetrMlxRedactor};
+            let mlx_cfg = RfdetrMlxConfig::default();
+            // Mirrors the ONNX adapter: download once, verify SHA-256,
+            // cache at ~/.oryn/models/rfdetr_v9.safetensors.
+            if let Err(e) = mlx_cfg.ensure_model_present().await {
+                tracing::info!(
+                    "rfdetr-mlx safetensors download failed ({e}); falling back to ONNX adapter"
                 );
-                let cfg = ImageWorkerConfig::default();
-                let detector_arc = Arc::new(detector) as Arc<dyn ImageRedactor>;
-                let _img_handle = ImageWorker::new(db.pool.clone(), detector_arc, cfg).spawn();
+            } else {
+                match RfdetrMlxRedactor::load(mlx_cfg) {
+                    Ok(d) => {
+                        info!("image-PII detector: rfdetr-mlx (Apple Silicon GPU)");
+                        detector_arc = Some(Arc::new(d) as Arc<dyn ImageRedactor>);
+                    }
+                    Err(e) => {
+                        tracing::info!(
+                            "rfdetr-mlx load failed ({e}); falling back to ONNX adapter"
+                        );
+                    }
+                }
             }
-            Err(e) => {
-                // Loud-but-non-fatal: capture continues; user gets an
-                // explicit "model missing or download failed" message
-                // in the log, and the regular text redactor (if
-                // enabled) keeps running.
-                tracing::warn!(
-                    "image-PII redaction enabled but couldn't load model; skipping: {e}. \
-                     check network reachability to huggingface.co or pre-stage \
-                     rfdetr_v8.onnx at ~/.oryn/models/."
-                );
+        }
+        if detector_arc.is_none() {
+            match RfdetrRedactor::load_or_download(RfdetrConfig::default()).await {
+                Ok(d) => {
+                    info!("image-PII detector: rfdetr (ONNX Runtime)");
+                    detector_arc = Some(Arc::new(d) as Arc<dyn ImageRedactor>);
+                }
+                Err(e) => {
+                    // Loud-but-non-fatal: capture continues; user gets
+                    // an explicit "model missing or download failed"
+                    // message in the log, and the regular text
+                    // redactor (if enabled) keeps running.
+                    tracing::warn!(
+                        "image-PII redaction enabled but couldn't load model; skipping: {e}. \
+                         check network reachability to huggingface.co or pre-stage \
+                         rfdetr_v9.onnx at ~/.oryn/models/."
+                    );
+                }
             }
+        }
+        if let Some(detector) = detector_arc {
+            info!(
+                "starting async image-PII reconciliation worker (destructive overwrite of source JPGs)"
+            );
+            let cfg = ImageWorkerConfig::default();
+            let _img_handle = ImageWorker::new(db.pool.clone(), detector, cfg).spawn();
         }
     }
 

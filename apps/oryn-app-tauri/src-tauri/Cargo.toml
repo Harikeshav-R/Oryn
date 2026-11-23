@@ -1,6 +1,6 @@
 [package]
 name = "oryn-app"
-version = "2.4.184"
+version = "2.4.191"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -251,6 +251,10 @@ qwen3-asr = ["oryn-engine/qwen3-asr"]
 parakeet = ["oryn-engine/parakeet"]
 # macOS only — requires Apple MLX (Metal)
 parakeet-mlx = ["oryn-engine/parakeet-mlx"]
+# Apple Silicon only — image-PII detector via mlx-rs (~6× faster than
+# ONNX CoreML EP). Forwards to oryn-engine which forwards to
+# oryn-redact/mlx-mac.
+rfdetr-mlx = ["oryn-engine/rfdetr-mlx"]
 jemalloc = ["tikv-jemallocator"]
 
 
