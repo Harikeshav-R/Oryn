@@ -1,4 +1,4 @@
-# Oryn stage kit (KIT-01)
+# Oryn stage kit (KIT-01, KIT-02)
 
 Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
 style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
@@ -70,3 +70,30 @@ copied files, so a later kit update may refresh only files the user has not edit
 `harness/build-harness.mjs --gsap <local gsap.min.js>` builds a disposable one-scene project under `work/harness-project/` (local time 0, 18s),
 syncs the kit into it with the real `sync.mjs`, and `harness/qa-dom.js` is evaluated in its preview page for the DOM assertions.
 Delete `work/harness-project/` after QA; it is never synced to a film project.
+
+## camera.js (KIT-02, FRT-04)
+
+`snippets/camera.js` is a script snippet: copy the whole file into the scene's `<script>` (inside `<template>`) next to the stage
+`script` block. It moves only the untimed `#SCENE-world` (`.kit-world`) with GSAP `x`/`y`/`scale`, origin 0 0, `power2.inOut`.
+
+| Helper | Inputs | Notes |
+|---|---|---|
+| `kitCameraFrameAt(sidecar, sceneTime, clipStart)` | scene-local s, the `<video>`'s scene-local `data-start` | clip frame shown at that time |
+| `kitCameraAnchorRect(sidecar, name, frame, placement?)` | sidecar (`authored-css-1280x720`), anchor name, integer frame, clip box in the world (16:9, default full frame) | throws on a missing name, out-of-range frame or null rect |
+| `kitCameraToAnchor(tl, wrapper, rect, {at, duration, scale, viewportWidth, viewportHeight, reduced})` | scene-local `at`, 0.6-1.1 s, scale 1.0-1.8, viewport default 1280x720 | rect centre lands at viewport centre; first call sets the wide pose at 0; moves must not overlap |
+| `kitCameraPose(rect, {scale, viewportWidth, viewportHeight})` | same | pure pose; throws if the view passes the 1296 px grid bleed |
+
+Read the rectangle at the landing frame: `kitCameraFrameAt(SIDECAR, at + duration, clipStart)`. Inline only the anchors a scene uses
+(sidecar-shaped, full per-frame arrays); a composition may not fetch. Keep captions outside the world (sibling inside `.kit-stage`, z 80)
+so they stay viewport-fixed. The camera never clamps to the clip: framing near a clip edge shows the dot grid (owner decision).
+Tests: `KIT_GSAP=<local gsap.min.js> node --test demo/video/stage-kit/camera.test.mjs`.
+
+## Camera harness and preview editor (KIT-02, FRT-05)
+
+`harness/build-camera-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-camera-{hackathon,launch}/`: 180 s roots with one
+QA scene framing a real clip (`hk-h4a-enroll` at 82 s, `lk-l4-privacy` at 32 s) from its sidecar, plus a copy of `harness/editor.html`.
+Evaluate `harness/qa-camera.js` in each composition preview. The editor (`Hackathon`, `Launch`, `Play`, `Pause`, `Frame`, readout,
+`Safe areas`, `Capture frame`; frames 0-5399; arrows ±1, Shift+arrows ±30, Home/End) must be served by the same preview server as its
+composition: `http://localhost:<port>/api/projects/<id>/preview/editor.html?hackathon=<api url>&launch=<api url>`. Guides exist only in
+the editor; `Capture frame` opens the server's own clean frame render. Evaluate `harness/qa-editor.js` there at frame 0.
+Delete `work/harness-camera-*` after QA. Deviations: `work/KIT-02-deviations.md`; rebuild and QA steps: `work/KIT-02-notes.md`.
