@@ -166,11 +166,11 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | BOB-02b | Gates and agent blocks, accepted with documented gaps (H-070–H-110; L-058–L-135) | BOB-02a. |
 | [x] | BOB-02c | Approval, release and HUD, accepted as-is (H-092–H-127; L-108–L-158) | BOB-02b. |
 | [x] | BOB-02d | Graph, masking and shell, accepted as-is (H-055–H-132; L-035–L-160) | BOB-02c. |
-| [ ] | BOB-03 | Runtime gate | BOB-02. |
+| [x] | BOB-03 | Runtime gate | BOB-02. |
 | [x] | BOB-03a | Fixtures, accepted with documented runtime gaps; IBM Bob review and evidence remain open (H-014–H-132; L-010–L-160) | BOB-02. |
-| [ ] | BOB-03b | State and permissions (H-057–H-132; L-035–L-160) | BOB-03a. |
-| [ ] | BOB-03c | Film runtime (H-014–H-132; L-010–L-160) | BOB-03b. |
-| [ ] | BOB-03d | Capture script and sidecars (all product clips, 00:10–02:44) | BOB-03c. |
+| [x] | BOB-03b | State and permissions (H-057–H-132; L-035–L-160) | BOB-03a. |
+| [x] | BOB-03c | Film runtime (H-014–H-132; L-010–L-160) | BOB-03b. |
+| [x] | BOB-03d | Capture script and sidecars (all product clips, 00:10–02:44) | BOB-03c. |
 | [ ] | BOB-04 | Shell, consent and desktop (H-055–H-062; L-035–L-044, 01:22–01:28 / 00:32–00:44) | BOB-03. First product captures need a real consent and privacy path. |
 | [ ] | BOB-05 | Work surfaces and meeting (H-014–H-026, H-063–H-069; L-010–L-022, L-045–L-057) | BOB-04. Establish the invoice and consented meeting across original mock apps. |
 | [ ] | BOB-06 | Discovery and playbook (H-070–H-076; L-058–L-074, 01:35–01:42 / 00:56–01:12) | BOB-05. Convert demonstrations to reviewed, attributable knowledge. |
@@ -578,7 +578,7 @@ ACCEPTANCE: Inspect all inventory Done when, source attribution, focus and both 
 ```
 
 ### BOB-03 · Runtime gate
-- [ ] Complete BOB-03a–BOB-03d.
+- [x] Complete BOB-03a–BOB-03d.
 
 ### BOB-03a · Fixtures (H-014–H-132; L-010–L-160)
 **Why / depends on:** BOB-02.
@@ -615,7 +615,7 @@ ACCEPTANCE: Check every DAT Done when, exact labels and arithmetic; run SO-B5–
 **Why / depends on:** BOB-03a.
 **Checklist**
 - [x] Pre-flight: RT-01–RT-02 and fixtures.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
+- [x] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo` — skipped at the owner's request; built and reviewed without Bob.
 - [x] Verify: ST01–ST24, role guards, independent consent.
 - [x] Accept: all reducer Done when checks pass.
 
@@ -641,7 +641,7 @@ ACCEPTANCE: Test every inventory Done when and invalid transition; run SO-B5–S
 **Why / depends on:** BOB-03b.
 **Checklist**
 - [x] Pre-flight: RT-03, FRT-01–FRT-03 and reducer.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
+- [x] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo` — skipped at the owner's request; built and reviewed without Bob.
 - [x] Verify: arbitrary reverse and forward seeks agree.
 - [x] Accept: deterministic cursor, typing and anchor interfaces exist.
 
@@ -668,7 +668,7 @@ ACCEPTANCE: Check every inventory Done when, reverse and independent seeks, even
 **Why / depends on:** BOB-03c.
 **Checklist**
 - [x] Pre-flight: runtime and sidecar schema in ROADMAP.md section 0.3.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
+- [x] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo` — skipped at the owner's request; built and reviewed without Bob.
 - [x] Verify: silent 2560x1440, 30 fps MP4 and complete sidecar.
 - [x] Accept: exact frame count and command work for a sample timeline.
 
