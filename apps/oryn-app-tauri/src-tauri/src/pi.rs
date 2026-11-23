@@ -641,31 +641,10 @@ fn ensure_web_search_extension(
         .join("extensions");
     let ext_path = ext_dir.join("web-search.ts");
 
-    // Offline mode: never install web search (it calls api.oryn.app)
-    // Re-read from store.bin each time (not cached) so runtime toggles take effect
-    let offline = {
-        let store_path = oryn_core::paths::default_oryn_data_dir().join("store.bin");
-        std::fs::read_to_string(&store_path)
-            .ok()
-            .and_then(|c| serde_json::from_str::<serde_json::Value>(&c).ok())
-            .map(|data| {
-                data.get("offlineMode")
-                    .and_then(|v| v.as_bool())
-                    .or_else(|| {
-                        data.get("settings")
-                            .and_then(|s| s.get("offlineMode"))
-                            .and_then(|v| v.as_bool())
-                    })
-                    .unwrap_or(false)
-            })
-            .unwrap_or(false)
+    let is_oryn_cloud = match provider_config {
+        Some(config) => matches!(config.provider.as_str(), "oryn-cloud" | "pi"),
+        None => true, // default preset = oryn cloud
     };
-
-    let is_oryn_cloud = !offline
-        && match provider_config {
-            Some(config) => matches!(config.provider.as_str(), "oryn-cloud" | "pi"),
-            None => true, // default preset = oryn cloud
-        };
 
     if is_oryn_cloud {
         std::fs::create_dir_all(&ext_dir)
