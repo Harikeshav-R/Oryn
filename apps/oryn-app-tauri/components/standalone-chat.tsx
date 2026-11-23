@@ -1013,6 +1013,8 @@ function ToolCallGroup({ toolCalls, defaultExpanded = false }: { toolCalls: Tool
 // Renders message content with interleaved text and tool call blocks
 function MessageContent({ message, onImageClick, onRetry }: { message: Message; onImageClick?: (images: string[], index: number) => void; onRetry?: (prompt: string) => void }) {
   const isUser = message.role === "user";
+  const { settings } = useSettings();
+  const hideThinkingBlocks = settings?.hideThinkingBlocks ?? true;
 
   // Retry CTA — shown at the bottom of error messages that have a retryPrompt
   const retryCta = !isUser && message.retryPrompt ? (
@@ -1047,11 +1049,12 @@ function MessageContent({ message, onImageClick, onRetry }: { message: Message; 
             return <MarkdownBlock key={`text-${group.key}`} text={group.text} isUser={isUser} />;
           }
           if (group.type === "thinking") {
-            // Always start collapsed. The "thought for Xs" pill is enough
-            // signal that the assistant did chain-of-thought work — auto-
-            // expanding it (the c092166e0 behavior) drew the eye to the
-            // raw reasoning text instead of the actual response and felt
-            // noisy on every message. Click to expand if you want detail.
+            // Settings → Display → Hide Thinking Blocks (default true). Even
+            // when shown the block starts collapsed: the "thought for Xs"
+            // pill is enough signal that the assistant did chain-of-thought
+            // work — auto-expanding (the c092166e0 behavior) drew the eye
+            // to raw reasoning instead of the response.
+            if (hideThinkingBlocks) return null;
             return <ThinkingBlock key={`thinking-${group.key}`} text={group.text} isThinking={group.isThinking} durationMs={group.durationMs} />;
           }
           if (group.type === "tool-group") {
@@ -1562,7 +1565,7 @@ export function StandaloneChat({
   const lastUserMessageRef = useRef<string>("");
 
   // Ref to sendMessage so useEffect callbacks can call it without stale closures
-  const sendMessageRef = useRef<(msg: string) => Promise<void>>();
+  const sendMessageRef = useRef<(msg: string, displayLabel?: string) => Promise<void>>();
   // Bypass guard for auto-send from chat-prefill (Pi confirmed running but React state stale)
   const autoSendBypassRef = useRef(false);
 
@@ -4886,7 +4889,7 @@ export function StandaloneChat({
                       const idx = messages.findIndex((m) => m.id === message.id);
                       if (idx === -1) return;
                       setMessages((prev) => prev.slice(0, idx));
-                      sendMessage(trimmed);
+                      sendMessage(trimmed, message.displayContent);
                     }}
                     onKeyDown={(e) => {
                       if (e.key === "Escape") { e.preventDefault(); setEditingMessageId(null); }
