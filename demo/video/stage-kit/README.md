@@ -1,4 +1,4 @@
-# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04)
+# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a)
 
 Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
 style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
@@ -148,3 +148,32 @@ QA harness: `harness/build-identity-harness.mjs --gsap <local gsap.min.js>` buil
 (180 s roots, scenes at storyboard times, labelled harness-only verification markers); evaluate `harness/qa-identity.js` in each
 composition preview. Delete `work/harness-identity-*` after QA. Deviations: `work/KIT-04-deviations.md`; rebuild, QA and PENDING:
 `work/KIT-04-notes.md`.
+
+## diagrams.html (KIT-05a: STG-06, STG-07, GAP-STG-H-mismatch / -stat / -sources)
+
+`snippets/diagrams.html` is a source snippet like stage.html: copy fonts.css, the stage.html `style` block and its own `style`
+block, the groups you need INSIDE `#SCENE-world` (world content: camera.js moves them, H-022 1 -> 1.1), the stage `script` block,
+camera.js if used and its own `script` block; replace `SCENE-`; append the helper calls to the scene's one paused timeline.
+Every group root is an untimed full-frame `.kit-dg`. KIT-05f owns the paper wipe and zoom-throughs, KIT-05d the hatch sweep,
+type.html the H-012/H-013 kinetic lines, HK/LK scenes the product crops and the APP-02 Kestrel values.
+
+| Group | Owns | Variables (`data-var-text`) | Helpers (scene-local s) |
+|---|---|---|---|
+| `roles` | role cards [180,220,300,160] / [810,220,300,160], three abstract exception slips | `role-1-name`, `role-1-title`, `role-2-name`, `role-2-title` | `kitDgRise` (H-017) |
+| `stat` | cost/time card [280,180,720,330], two columns, source inset 24 | `stat-cost`, `stat-duration`, `stat-caption`, `stat-source` | `kitStatIn` (H-018), `kitStatBroaden` (H-019) |
+| `stat-exception` | 32 px headline card (H-138) | `stat-exception`, `stat-source-2` | `kitStatXIn` |
+| `why` | `Why?` card, McKinsey line; Gartner line hidden until primary-source verified | `why`, `why-source-1`, `why-source-2` | `kitWhySources` (once), `kitDgDrift` for the scene's crops |
+| `investigation` | Priya card + `Investigation required` (H-026) | `role-1-*`, `investigation` | `kitDgFade` |
+| `failure-click` | click panel (checks) vs business-result panel; variants `data-kit-click`, `-label`, `-result` | `failure-tag`, `failure-label`, `-2`, `-3`, `-6` | `kitFailChecks`, `kitDgRise` (L-018) |
+| `failure-mismatch` | abstract differing fields, broken neutral connector [570,300,140,4]; `data-kit-labels` | `failure-tag`, `failure-label`, `-4`, `-5` | `kitFailConnector` |
+| `failure-path` | idle dashed path, `Result not verified` (H-024) | `failure-label` | `kitFailPath`, `kitDgRecede` (document) |
+| `failure-doc` | abstract Kestrel v1/v2 sheets, fee row after the subtotal | `failure-label-8`, `-9` | `kitDocFee` |
+| `failure-status` | `Unverified` with the hatch beside it (L-022) | `failure-label-7` | - |
+
+Glyphs: check only beside the click; question circle = not verified / unverified / investigation; not-equal square = mismatch;
+hatch swatch = unknown. No warning triangle (decision 9), no cyan, no amounts (decision 14); the helpers throw on untruthful input.
+Timing positions, exact copy and the variable declaration are in the file header.
+
+QA harness: `harness/build-diagrams-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-diagrams-hackathon/` (180 s root,
+scenes at storyboard times, harness-only crop slots and wipe slot); evaluate `harness/qa-diagrams.js` in its composition preview.
+Delete `work/harness-diagrams-*` after QA. Deviations: `work/KIT-05a-deviations.md`; rebuild, QA and PENDING: `work/KIT-05a-notes.md`.

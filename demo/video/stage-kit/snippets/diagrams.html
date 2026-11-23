@@ -1,0 +1,816 @@
+<!--
+KIT-05a · diagrams.html  (STG-06 problem statistics and affected roles, GAP-STG-H-stat / -sources; STG-07 failure-mode and
+supplier-format diagrams, GAP-STG-H-mismatch, static GAP-STG-H-paperwipe states)
+
+SOURCE SNIPPET, not a composition. It owns no timeline and registers nothing. Mount like stage.html: copy snippets/fonts.css,
+the stage.html "style" block and this file's "style" block into the scene <style>; copy the groups you need INSIDE
+#SCENE-world (they are world content, so camera.js moves them: H-022 pushes 1 -> 1.1); copy the stage.html "script" block,
+camera.js (if the scene moves the camera) and this file's "script" block into the scene <script> before your tween
+statements. Replace every `SCENE-` id prefix with the scene id. Append the helper calls to the scene's ONE paused GSAP
+timeline. Never register a second timeline. Captions and kinetic type stay siblings of #SCENE-world (type.html, z 80 / z 60).
+Every group root is an untimed full-frame `.kit-dg` box [0,0,1280,720]; never give it class="clip". Only `.kit-card` stage
+cards carry the 6 px hard shadow; fields, sheets, slips, path boxes and evidence frames are flat with 1 px lines.
+KIT-03 type.html owns `Clicks complete ≠ verified outcome` and `Business result?` (H-012/H-013 kinetic lines); KIT-05f owns
+the paper wipe and zoom-throughs (FX-02); KIT-05d owns the hatch sweep (FX-04); HK/LK scenes own the product crops.
+
+Geometry (authored px [x, y, w, h], 1280x720 inside .kit-stage, delivered x1.5):
+  roles        role cards [180,220,300,160] and [810,220,300,160]: name Space Grotesk 700 24/30, role Plex Mono 500 13/18,
+               inset 24; three flat outlined exception slips (112x40, no text) stacked between them at x589-717, y236-348.
+  stat         stage card [280,180,720,330], two equal columns (358 px of the 716 px padding box), warm hairline at x640,
+               values Space Grotesk 700 56/62 at y226 (cost 64 px while alone: scale 64/56), cost unit Space Grotesk 500
+               24/30 at y306, caption Plex Mono 500 14/20 at [304,438], source Plex Mono 500 12/16 at [304,470] = 24 px inset
+               from the card's left and bottom edges. Cost alone: column 1 is shifted +179 px (centred in the card).
+  stat-exception  stage card [280,180,720,330], headline Space Grotesk 700 32/38 (two balanced lines) at y274, source as stat.
+  why          stage card [480,190,320,220], `Why?` Space Grotesk 700 72/88 centred; source lines Plex Mono 500 12/16 centred
+               on x640 at y566 (McKinsey) and y544 (Gartner, off unless primary-source verified), above the subtitle band.
+  investigation  role card [320,240,300,160] (Priya) + exception card [660,240,300,160]: outlined question glyph 20 px,
+               `Investigation required` Space Grotesk 700 22/28.
+  failure-click  panels [130,180,430,320] (click side) and [720,180,430,320] (business-result side), 20 px checks ONLY in
+               the click panel; `Illustrative comparison` Plex Mono 500 12/16 at [130,150]. Variants on the group root:
+               data-kit-click rows (three 20 px checks) | single (one 96 px check); data-kit-label clicks | click;
+               data-kit-result bars (two differing unlabeled bars + `Result not verified`) | empty (1 px evidence frame, no
+               shadow) | outcome (2 px outlined panel `Business outcome: unverified` + hatched divider [632,180,16,320]).
+  failure-mismatch  same panels, one abstract compared field each (row 2 bars 300 px vs 160 px, centre y302), neutral broken
+               connector [570,300,140,4] = two trace-gray 2 px segments x570-628 and x652-710; result line centred on x640
+               at y524-548. data-kit-labels result (`Result not verified` + question glyph, storyboard H-022) | field
+               (`Amount mismatch` field label + `Business result: mismatch`, both with the not-equal glyph).
+  failure-path  three flat boxes 112x56 at x196/388/580, y302; dashed trace-gray connector y330 broken at x730-770, ending
+               x800; result `Result not verified` + question glyph at [812,318].
+  failure-doc  abstract Kestrel sheets (APP-02 overlap): v1 [300,155,330,440] behind v2 [600,130,360,460]; v2 fee row
+               [624,455,312,32] directly after the subtotal mark, 1 px ink rectangle, Plex Mono 500 14/20. No other text.
+  failure-status  `Unverified` Plex Mono 600 14/20 beside a separate 44x20 neutral 45 deg hatch swatch (decision 11: the
+               hatch never sits behind text); place it with left/top on .kit-fs-row.
+Glyphs (status = text + distinct glyph, SO-O4; decision 9 reserves the warning triangle for Needs Revalidation, so this
+file has no triangle): check = completed click only; outlined question circle = not verified / unverified / investigation;
+outlined not-equal square = mismatch; hatch swatch = unknown status. All ink. No cyan anywhere in this file, no success mark
+on the business-result side, no CSS filters.
+
+Exact copy (data-var-text keys; every other mark is abstract and textless):
+  role-1-name / role-1-title   "Priya Nair" / "AP Specialist"     -> the line's text is exactly "Priya Nair · AP Specialist"
+  role-2-name / role-2-title   "Marcus Webb" / "AP Manager"       -> "Marcus Webb · AP Manager" (the dot is in the DOM, the
+                                                                     line break replaces it visually)
+  stat-cost        "$9.90 / invoice"   (visually hidden source; kitStatBuild renders "$9.90" and "/ invoice" from it)
+  stat-duration    "11.6 days"
+  stat-caption     "Average processing cost and time per invoice"
+  stat-source      "Ardent Partners · Payables Place · 2026"   card attribute data-kit-source-url =
+                   https://payablesplace.ardentpartners.com/2026/10/this-webinar-reveals-the-numbers-behind-smarter-faster-ap/
+  stat-exception   "19.9% of invoices require manual exception handling"      stat-source-2  "Ardent Partners · Payables Place · 2026"
+  why              "Why?"
+  why-source-1     "McKinsey Global Institute, 2012: about 19% of interaction workers' workweek spent searching for and gathering information"
+  why-source-2     "Gartner, 2025: over 40% of agentic AI projects forecast canceled by end of 2027"   PENDING: hidden unless
+                   data-kit-gartner="verified" with data-kit-gartner-source=<primary source URL> (GAP-STG-H-sources)
+  investigation    "Investigation required"
+  failure-tag      "Illustrative comparison"
+  failure-label    "Result not verified"            (central business-result label: failure-click bars, failure-mismatch, failure-path)
+  failure-label-2  "Clicks complete"                failure-label-3  "Click completed"
+  failure-label-4  "Amount mismatch"                failure-label-5  "Business result: mismatch"
+  failure-label-6  "Business outcome: unverified"   failure-label-7  "Unverified"
+  failure-label-8  "Kestrel Components"             failure-label-9  "Handling fee $38.50"
+Scene variable declaration (on the scene root element; keep only the keys the scene uses):
+  data-composition-variables='[
+    {"id":"role-1-name","type":"string","label":"Role 1 name","default":"Priya Nair"},
+    {"id":"role-1-title","type":"string","label":"Role 1 title","default":"AP Specialist"},
+    {"id":"role-2-name","type":"string","label":"Role 2 name","default":"Marcus Webb"},
+    {"id":"role-2-title","type":"string","label":"Role 2 title","default":"AP Manager"},
+    {"id":"stat-cost","type":"string","label":"Cost statistic","default":"$9.90 / invoice"},
+    {"id":"stat-duration","type":"string","label":"Duration statistic","default":"11.6 days"},
+    {"id":"stat-caption","type":"string","label":"Statistic caption","default":"Average processing cost and time per invoice"},
+    {"id":"stat-source","type":"string","label":"Statistic source","default":"Ardent Partners · Payables Place · 2026"},
+    {"id":"stat-exception","type":"string","label":"Exception statistic","default":"19.9% of invoices require manual exception handling"},
+    {"id":"stat-source-2","type":"string","label":"Exception statistic source","default":"Ardent Partners · Payables Place · 2026"},
+    {"id":"why","type":"string","label":"Why card","default":"Why?"},
+    {"id":"why-source-1","type":"string","label":"Why source 1","default":"McKinsey Global Institute, 2012: about 19% of interaction workers&#39; workweek spent searching for and gathering information"},
+    {"id":"investigation","type":"string","label":"Investigation","default":"Investigation required"},
+    {"id":"failure-tag","type":"string","label":"Failure tag","default":"Illustrative comparison"},
+    {"id":"failure-label","type":"string","label":"Failure label","default":"Result not verified"},
+    {"id":"failure-label-2","type":"string","label":"Failure label 2","default":"Clicks complete"},
+    ... failure-label-3 .. failure-label-9 with the defaults above]'
+
+Timing positions (scene-local seconds, 30 fps; every helper takes { at } and { reduced: true } = final state at `at`, no
+motion). Each helper writes the starting value of every property it is first to animate as a hold at scene time 0; later
+helpers on the same element and property must start where the previous one ended (they throw otherwise), in time order.
+  roles      kitDgRise(tl, ["#SCENE-role-1", "#SCENE-role-2"], { at: 0, dy: 10, duration: 0.5, stagger: 0.08 })   H-017
+             kitDgRise(tl, ["#SCENE-slip-1", "#SCENE-slip-2", "#SCENE-slip-3"], { at: 0.16, dy: 10, duration: 0.5, stagger: 0.08 })
+  stat       kitStatIn(tl, "#SCENE-stat", { at: 0 })            H-018 cost alone: number .95 -> 1 (at 64 px) 0.0 .. 0.5
+             kitStatBroaden(tl, "#SCENE-stat", { at: 2 })       H-019 column 1 slides to its half, number 64 -> 56 px and the
+                                                                caption fades in 2.0 .. 2.5; column 2 + hairline fade 2.2 .. 2.7
+             H-020 (local 4..6): no tween, the two-column card holds. kitStatIn(..., { state: "both" }) = static two columns.
+  stat-exception  kitStatXIn(tl, "#SCENE-statx", { at: 0 })      H-138 card scale .96 -> 1, 0.0 .. 0.5
+  why        kitWhySources("#SCENE-why-group") once at build (throws on an unverified Gartner line or a mis-scoped McKinsey line);
+             kitDgDrift(tl, CROPS, { at: 0, distance: 30, duration: 0.7 })   H-025 app crops drift outward (the crops are the
+             scene's product material; the kit has none)
+  investigation  static from the H-026 cut; kitDgFade(tl, CROPS, { at: 0, from: 1, to: 0.15, duration: 0.6 })   H-026
+  failure-click  kitFailChecks(tl, "#SCENE-fc", { at: 0.1, gap: 0.1, duration: 0.2 })   H-021: three checks 100 ms apart;
+             bars and `Result not verified` are static from the cut (nothing on the result side moves with the checks)
+             kitFailChecks(tl, "#SCENE-fc", { at: 0, duration: 0.45 }); kitDgFade(tl, ["#SCENE-fc-right"], { at: 0.75 })
+             H-012 single check draws 450 ms, the empty evidence frame appears 300 ms later (data-kit-result="empty")
+             kitFailChecks(..., { at: 0.36, duration: 0.26 })   L-017 (data-kit-click="single" data-kit-label="click")
+             kitDgRise(tl, ["#SCENE-fc-right"], { at: 0, dx: 80, dy: 0, duration: 0.5 })   L-018 outcome panel slides 80 px in
+  failure-mismatch  kitFailConnector(tl, "#SCENE-fm", { at: 0, duration: 0.5 })   H-022: segment 1 0.00 .. 0.25, segment 2
+             0.25 .. 0.50; camera kitCameraToAnchor(tl, "#SCENE-world", { x: 639, y: 339, width: 2, height: 2 },
+             { at: 0, duration: 1.1, scale: 1.1 })
+  failure-doc  kitDocFee(tl, "#SCENE-doc", { at: 0.6, duration: 0.3 })   H-023: fee rectangle draws after the 600 ms
+             FX-02 paper wipe (KIT-05f), then holds; the static states are v1 alone (#SCENE-doc-v2 opacity 0) and settled v2
+  failure-path  kitDgFade(tl, ["#SCENE-fp"], { at: 0, duration: 0.15 })   H-024 opaque white boxes in front of the receding
+             document (a short fade: a slow one double-exposes them over the still-opaque sheet)
+             kitDgRecede(tl, "#SCENE-doc", { at: 0, duration: 0.6 })   document scale 1 -> .9, opacity 1 -> .2
+             kitFailPath(tl, "#SCENE-fp", { at: 0, duration: 0.6 })   path draws 600 ms, then stops (no running light)
+             kitDgFade(tl, ["#SCENE-fp-result"], { at: 0.6, duration: 0.2 })
+  any        kitDgFade(tl, targets, { at, from, to, duration })   duration 0 = hard cut on the frame grid (group swaps)
+-->
+
+<!-- kit:begin style -->
+<style data-kit="diagrams">
+  /* Needs fonts.css (Space Grotesk 500/700, IBM Plex Mono 500/600) and the stage.html style block (.kit-card, tokens). */
+  .kit-dg {
+    --kit-dg-ink2: #3A3A36;
+    --kit-dg-mark: #D5D5CE;
+    --kit-dg-trace: #6E6E68;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+    pointer-events: none;
+  }
+  .kit-dg p { margin: 0; }
+  .kit-dg p, .kit-dg span { font-synthesis-weight: none; font-synthesis-style: none; }
+  /* Bound source text that a build helper renders elsewhere: real DOM, visually hidden, no filter. */
+  .kit-dg-src { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-dg-mark { position: absolute; display: block; height: 10px; border-radius: 2px; background: var(--kit-dg-mark); }
+  .kit-dg-mark--s { height: 8px; }
+  .kit-dg-source {
+    position: absolute;
+    font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 12px; line-height: 16px;
+    color: var(--kit-ink); white-space: nowrap; letter-spacing: 0;
+  }
+  /* Glyphs: 20 px, ink outlines. Strokes that draw use pathLength 360 + .kit-dg-draw. */
+  .kit-dg-glyph { display: block; flex: none; width: 20px; height: 20px; overflow: visible; }
+  .kit-dg-glyph * { fill: none; stroke: var(--kit-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .kit-dg-glyph .kit-dg-dot { fill: var(--kit-ink); stroke: none; }
+  .kit-dg-glyph .kit-dg-check { stroke-width: 2.25; }
+  .kit-dg-glyph--16 { width: 16px; height: 16px; }
+  .kit-dg-draw { stroke-dasharray: 360 360; stroke-dashoffset: 0; }
+  .kit-dg-hatch {
+    display: block; flex: none; width: 44px; height: 20px; box-sizing: border-box;
+    border: 1px solid var(--kit-ink); border-radius: 2px;
+    background: repeating-linear-gradient(45deg, transparent 0 5px, var(--kit-dg-trace) 5px 6px) #FFFFFF;
+  }
+
+  /* STG-06 role cards and exception slips. */
+  .kit-role-id { position: absolute; left: 22px; top: 22px; right: 22px; }
+  .kit-role-name {
+    display: block; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 24px; line-height: 30px;
+    letter-spacing: -0.01em; color: var(--kit-ink); white-space: nowrap;
+  }
+  .kit-role-sep { display: none; }
+  .kit-role-title {
+    display: block; margin-top: 6px; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 13px;
+    line-height: 18px; color: var(--kit-dg-ink2); white-space: nowrap;
+  }
+  .kit-slip-tilt { position: absolute; width: 112px; height: 40px; transform: rotate(var(--kit-tilt, 0deg)); }
+  .kit-slip {
+    position: absolute; inset: 0; box-sizing: border-box; background: #FFFFFF;
+    border: 1px solid var(--kit-ink); border-radius: 4px;
+  }
+  .kit-slip .kit-dg-mark { left: 12px; }
+
+  /* STG-06 cost / time card: two equal columns of the 716 px padding box. */
+  .kit-stat-col { position: absolute; top: 0; width: 358px; height: 200px; text-align: center; }
+  .kit-stat-col--1 { left: 0; }
+  .kit-stat-col--2 { left: 358px; }
+  .kit-stat-num {
+    position: absolute; left: 0; right: 0; top: 44px;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 56px; line-height: 62px;
+    letter-spacing: -0.02em; color: var(--kit-ink); white-space: nowrap;
+  }
+  .kit-stat-unit {
+    position: absolute; left: 0; right: 0; top: 124px;
+    font-family: "Space Grotesk", sans-serif; font-weight: 500; font-size: 24px; line-height: 30px;
+    color: var(--kit-dg-ink2); white-space: nowrap;
+  }
+  .kit-stat-rule { position: absolute; left: 357px; top: 32px; width: 1px; height: 184px; background: var(--kit-hairline); }
+  .kit-stat-caption {
+    position: absolute; left: 22px; top: 256px;
+    font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 14px; line-height: 20px;
+    color: var(--kit-dg-ink2); white-space: nowrap;
+  }
+  .kit-stat .kit-dg-source, .kit-statx .kit-dg-source { left: 22px; top: 288px; }
+  .kit-statx-head {
+    position: absolute; left: 38px; right: 38px; top: 92px;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 32px; line-height: 38px;
+    letter-spacing: -0.01em; color: var(--kit-ink); text-wrap: balance;
+  }
+
+  /* GAP-STG-H-sources: `Why?` card and attributed source lines on bone (never over a crop). */
+  .kit-why-text {
+    position: absolute; left: 0; right: 0; top: 64px; text-align: center;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 72px; line-height: 88px;
+    letter-spacing: -0.02em; color: var(--kit-ink); white-space: nowrap;
+  }
+  .kit-why-src { left: 0; width: 1280px; text-align: center; top: 566px; }
+  .kit-why-src--gartner { top: 544px; }
+  .kit-why[data-kit-gartner="off"] .kit-why-src--gartner { display: none; }
+  .kit-inv-glyph { position: absolute; left: 22px; top: 22px; }
+  .kit-inv-text {
+    position: absolute; left: 22px; top: 54px;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 22px; line-height: 28px;
+    color: var(--kit-ink); white-space: nowrap;
+  }
+  .kit-inv .kit-dg-mark { left: 22px; }
+
+  /* STG-07 failure panels: click side and business-result side are separate stage cards; interiors are flat. */
+  .kit-fail-tag {
+    position: absolute; left: 130px; top: 150px;
+    font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 12px; line-height: 16px;
+    color: var(--kit-dg-ink2); white-space: nowrap;
+  }
+  .kit-fail-label, .kit-fail-status {
+    position: absolute; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 18px; line-height: 24px;
+    color: var(--kit-ink); white-space: nowrap;
+  }
+  .kit-fail-label { left: 22px; top: 22px; }
+  .kit-fail-status { display: flex; align-items: center; gap: 10px; }
+  .kit-fail-field {
+    position: absolute; left: 22px; width: 382px; height: 40px; box-sizing: border-box;
+    border: 1px solid var(--kit-hairline); border-radius: 4px;
+  }
+  .kit-fail-field .kit-dg-mark, .kit-fail-field .kit-fail-bar { left: 12px; top: 14px; }
+  .kit-fail-bar { position: absolute; display: block; height: 12px; border-radius: 2px; background: var(--kit-ink); }
+  .kit-fc-row { position: absolute; left: 22px; width: 382px; height: 40px; }
+  .kit-fc-row .kit-dg-glyph { position: absolute; left: 0; top: 10px; }
+  .kit-fc-row .kit-fail-field { left: 36px; width: 346px; top: 0; }
+  .kit-fc-single { position: absolute; left: 0; right: 0; top: 96px; display: flex; justify-content: center; }
+  .kit-fc-single .kit-dg-glyph { width: 96px; height: 96px; }
+  .kit-fc-single .kit-dg-check { stroke-width: 6; }
+  .kit-fc-result { left: 22px; top: 236px; }
+  .kit-fc-outcome { left: 0; right: 0; top: 146px; justify-content: center; }
+  .kit-fc-divider {
+    position: absolute; left: 632px; top: 180px; width: 16px; height: 320px; box-sizing: border-box;
+    border-left: 1px solid var(--kit-hairline); border-right: 1px solid var(--kit-hairline);
+    background: repeating-linear-gradient(45deg, transparent 0 5px, var(--kit-dg-trace) 5px 6px);
+  }
+  .kit-fc[data-kit-click="rows"] .kit-fc-single, .kit-fc[data-kit-click="single"] .kit-fc-rows { display: none; }
+  .kit-fc[data-kit-label="clicks"] .kit-fc-click--one, .kit-fc[data-kit-label="click"] .kit-fc-click--many { display: none; }
+  .kit-fc[data-kit-result="bars"] .kit-fc-outcome, .kit-fc[data-kit-result="bars"] .kit-fc-divider,
+  .kit-fc[data-kit-result="empty"] .kit-fc-bars, .kit-fc[data-kit-result="empty"] .kit-fc-result,
+  .kit-fc[data-kit-result="empty"] .kit-fc-outcome, .kit-fc[data-kit-result="empty"] .kit-fc-divider,
+  .kit-fc[data-kit-result="outcome"] .kit-fc-bars, .kit-fc[data-kit-result="outcome"] .kit-fc-result { display: none; }
+  /* The empty evidence frame (H-012, L-017) and the outlined outcome panel (L-018) are not stage cards: no hard shadow. */
+  .kit-fc[data-kit-result="empty"] .kit-fc-right { background: transparent; border-width: 1px; box-shadow: none; }
+  .kit-fc[data-kit-result="outcome"] .kit-fc-right { box-shadow: none; }
+  .kit-fm-head { position: absolute; left: 22px; top: 26px; width: 96px; height: 8px; border-radius: 2px; background: var(--kit-ink); }
+  .kit-fm-field { left: 22px; top: 150px; gap: 8px; font-size: 14px; line-height: 20px; }
+  .kit-fm-result { left: 0; width: 1280px; top: 524px; justify-content: center; }
+  .kit-fm[data-kit-labels="result"] .kit-fm-field, .kit-fm[data-kit-labels="result"] .kit-fm-ne,
+  .kit-fm[data-kit-labels="result"] .kit-fm-r2, .kit-fm[data-kit-labels="field"] .kit-fm-q,
+  .kit-fm[data-kit-labels="field"] .kit-fm-r1 { display: none; }
+  .kit-fm-link { position: absolute; overflow: visible; }
+  .kit-fm-link path { fill: none; stroke: var(--kit-dg-trace); stroke-width: 2; stroke-linecap: butt; }
+
+  /* H-024 automation path: flat boxes, dashed trace-gray connector revealed by a drawn mask, then idle. */
+  .kit-fp-box {
+    position: absolute; width: 112px; height: 56px; box-sizing: border-box; background: #FFFFFF;
+    border: 1px solid var(--kit-ink); border-radius: 4px;
+  }
+  .kit-fp-box .kit-dg-mark { left: 14px; top: 22px; }
+  .kit-fp-svg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: visible; }
+  .kit-fp-link { fill: none; stroke: var(--kit-dg-trace); stroke-width: 2; stroke-dasharray: 8 6; }
+  .kit-fp-reveal { fill: none; stroke: #FFFFFF; stroke-width: 12; }
+  .kit-fp-result { left: 812px; top: 318px; }
+
+  /* Abstract Kestrel sheets: flat paper, only the supplier and fee text; field marks carry no values. */
+  .kit-sheet {
+    position: absolute; box-sizing: border-box; background: #FFFFFF;
+    border: 1px solid var(--kit-ink); border-radius: 2px; overflow: hidden;
+  }
+  .kit-sheet-supplier {
+    position: absolute; left: 23px; top: 23px;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 18px; line-height: 24px;
+    color: var(--kit-ink); white-space: nowrap;
+  }
+  .kit-sheet-rule { position: absolute; left: 23px; right: 23px; height: 1px; background: var(--kit-hairline); }
+  .kit-sheet-fee { position: absolute; left: 23px; width: 312px; height: 32px; }
+  .kit-sheet-fee-label {
+    position: absolute; left: 10px; top: 6px;
+    font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 14px; line-height: 20px;
+    color: var(--kit-ink); white-space: nowrap;
+  }
+  .kit-sheet-fee-box { position: absolute; left: 0; top: 0; width: 312px; height: 32px; overflow: visible; }
+  .kit-sheet-fee-rect { fill: none; stroke: var(--kit-ink); stroke-width: 1; }
+  .kit-fs-row {
+    position: absolute; display: flex; align-items: center; gap: 10px;
+    font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 14px; line-height: 20px;
+    color: var(--kit-ink); white-space: nowrap;
+  }
+</style>
+<!-- kit:end style -->
+
+<!-- kit:begin roles -->
+<!-- STG-06 / H-017: two named fictional roles (never a customer quote) and abstract exception slips between them. -->
+<div id="SCENE-roles" class="kit-dg kit-roles">
+  <div id="SCENE-role-1" class="kit-card kit-role" style="--kit-x:180px; --kit-y:220px; --kit-w:300px; --kit-h:160px;">
+    <p id="SCENE-role-1-id" class="kit-role-id"><span class="kit-role-name" data-var-text="role-1-name">Priya Nair</span><span class="kit-role-sep"> · </span><span class="kit-role-title" data-var-text="role-1-title">AP Specialist</span></p>
+  </div>
+  <div id="SCENE-role-2" class="kit-card kit-role" style="--kit-x:810px; --kit-y:220px; --kit-w:300px; --kit-h:160px;">
+    <p id="SCENE-role-2-id" class="kit-role-id"><span class="kit-role-name" data-var-text="role-2-name">Marcus Webb</span><span class="kit-role-sep"> · </span><span class="kit-role-title" data-var-text="role-2-title">AP Manager</span></p>
+  </div>
+  <div class="kit-slip-tilt" style="left:589px; top:248px; --kit-tilt:-4deg;"><div id="SCENE-slip-1" class="kit-slip"><i class="kit-dg-mark kit-dg-mark--s" style="top:9px; width:64px;"></i><i class="kit-dg-mark kit-dg-mark--s" style="top:21px; width:40px;"></i></div></div>
+  <div class="kit-slip-tilt" style="left:597px; top:278px; --kit-tilt:3deg;"><div id="SCENE-slip-2" class="kit-slip"><i class="kit-dg-mark kit-dg-mark--s" style="top:9px; width:72px;"></i><i class="kit-dg-mark kit-dg-mark--s" style="top:21px; width:48px;"></i></div></div>
+  <div class="kit-slip-tilt" style="left:605px; top:308px; --kit-tilt:-1deg;"><div id="SCENE-slip-3" class="kit-slip"><i class="kit-dg-mark kit-dg-mark--s" style="top:9px; width:56px;"></i><i class="kit-dg-mark kit-dg-mark--s" style="top:21px; width:36px;"></i></div></div>
+</div>
+<!-- kit:end roles -->
+
+<!-- kit:begin stat -->
+<!-- STG-06 / H-018-H-020: external Ardent Partners statistic (not an Oryn measurement), two equal columns, source inset 24. -->
+<div id="SCENE-stat-group" class="kit-dg">
+  <div id="SCENE-stat" class="kit-card kit-stat" style="--kit-x:280px; --kit-y:180px; --kit-w:720px; --kit-h:330px;" data-kit-source-url="https://payablesplace.ardentpartners.com/2026/10/this-webinar-reveals-the-numbers-behind-smarter-faster-ap/">
+    <div class="kit-card-body">
+      <span id="SCENE-stat-cost" class="kit-dg-src" data-var-text="stat-cost">$9.90 / invoice</span>
+      <div id="SCENE-stat-col-1" class="kit-stat-col kit-stat-col--1">
+        <p id="SCENE-stat-num" class="kit-stat-num" aria-hidden="true" data-layout-allow-overflow>$9.90</p>
+        <p id="SCENE-stat-unit" class="kit-stat-unit" aria-hidden="true">/ invoice</p>
+      </div>
+      <div id="SCENE-stat-col-2" class="kit-stat-col kit-stat-col--2">
+        <p id="SCENE-stat-dur" class="kit-stat-num" data-var-text="stat-duration">11.6 days</p>
+      </div>
+      <i id="SCENE-stat-rule" class="kit-stat-rule" aria-hidden="true"></i>
+      <p id="SCENE-stat-caption" class="kit-stat-caption" data-var-text="stat-caption">Average processing cost and time per invoice</p>
+      <p id="SCENE-stat-source" class="kit-dg-source" data-var-text="stat-source">Ardent Partners · Payables Place · 2026</p>
+    </div>
+  </div>
+</div>
+<!-- kit:end stat -->
+
+<!-- kit:begin stat-exception -->
+<!-- GAP-STG-H-stat / H-138: 32 px headline statistic with its Ardent source (verify wording before publication). -->
+<div id="SCENE-statx-group" class="kit-dg">
+  <div id="SCENE-statx" class="kit-card kit-statx" style="--kit-x:280px; --kit-y:180px; --kit-w:720px; --kit-h:330px;" data-kit-source-url="https://payablesplace.ardentpartners.com/2026/10/this-webinar-reveals-the-numbers-behind-smarter-faster-ap/">
+    <div class="kit-card-body">
+      <p id="SCENE-statx-head" class="kit-statx-head" data-var-text="stat-exception">19.9% of invoices require manual exception handling</p>
+      <p id="SCENE-statx-source" class="kit-dg-source" data-var-text="stat-source-2">Ardent Partners · Payables Place · 2026</p>
+    </div>
+  </div>
+</div>
+<!-- kit:end stat-exception -->
+
+<!-- kit:begin why -->
+<!-- GAP-STG-H-sources / H-025: `Why?` card; McKinsey line names 2012 and interaction workers; the Gartner line stays hidden
+     (data-kit-gartner="off") until its wording is checked against the primary source. -->
+<div id="SCENE-why-group" class="kit-dg kit-why" data-kit-gartner="off" data-kit-gartner-source="">
+  <div id="SCENE-why" class="kit-card" style="--kit-x:480px; --kit-y:190px; --kit-w:320px; --kit-h:220px;">
+    <p id="SCENE-why-text" class="kit-why-text" data-var-text="why">Why?</p>
+  </div>
+  <p id="SCENE-why-src-2" class="kit-dg-source kit-why-src kit-why-src--gartner" data-var-text="why-source-2">Gartner, 2025: over 40% of agentic AI projects forecast canceled by end of 2027</p>
+  <p id="SCENE-why-src-1" class="kit-dg-source kit-why-src" data-var-text="why-source-1">McKinsey Global Institute, 2012: about 19% of interaction workers' workweek spent searching for and gathering information</p>
+</div>
+<!-- kit:end why -->
+
+<!-- kit:begin investigation -->
+<!-- STG-06 / H-026: Priya's role card and an unresolved exception card; question glyph, no completion check. -->
+<div id="SCENE-inv-group" class="kit-dg">
+  <div id="SCENE-inv-role" class="kit-card kit-role" style="--kit-x:320px; --kit-y:240px; --kit-w:300px; --kit-h:160px;">
+    <p id="SCENE-inv-role-id" class="kit-role-id"><span class="kit-role-name" data-var-text="role-1-name">Priya Nair</span><span class="kit-role-sep"> · </span><span class="kit-role-title" data-var-text="role-1-title">AP Specialist</span></p>
+  </div>
+  <div id="SCENE-inv-card" class="kit-card kit-inv" style="--kit-x:660px; --kit-y:240px; --kit-w:300px; --kit-h:160px;">
+    <svg class="kit-dg-glyph kit-dg-q kit-inv-glyph" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25"/><path d="M7.7 7.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.8v.4"/><circle class="kit-dg-dot" cx="10" cy="14.6" r="1"/></svg>
+    <p id="SCENE-inv-text" class="kit-inv-text" data-var-text="investigation">Investigation required</p>
+    <i class="kit-dg-mark" style="top:102px; width:180px;"></i>
+    <i class="kit-dg-mark" style="top:120px; width:120px;"></i>
+  </div>
+</div>
+<!-- kit:end investigation -->
+
+<!-- kit:begin failure-click -->
+<!-- STG-07 completed action vs business result (H-021 bars; H-012 / L-017 empty evidence; L-018 outcome). The checks live
+     ONLY in the click panel; nothing on the result side is a success mark. Abstract, nonnumeric field marks. -->
+<div id="SCENE-fc" class="kit-dg kit-fail kit-fc" data-kit-click="rows" data-kit-label="clicks" data-kit-result="bars">
+  <p id="SCENE-fc-tag" class="kit-fail-tag" data-var-text="failure-tag">Illustrative comparison</p>
+  <div id="SCENE-fc-left" class="kit-card kit-fail-panel kit-fc-left" style="--kit-x:130px; --kit-y:180px; --kit-w:430px; --kit-h:320px;">
+    <p id="SCENE-fc-click" class="kit-fail-label kit-fc-click--many" data-var-text="failure-label-2">Clicks complete</p>
+    <p id="SCENE-fc-click-1" class="kit-fail-label kit-fc-click--one" data-var-text="failure-label-3">Click completed</p>
+    <div class="kit-fc-rows">
+      <div class="kit-fc-row" style="top:76px;"><svg class="kit-dg-glyph" viewBox="0 0 20 20" aria-hidden="true"><path id="SCENE-fc-check-1" class="kit-dg-check kit-dg-draw" d="M4 10.5 8.2 14.5 16 5.5" pathLength="360"/></svg><i class="kit-fail-field"><i class="kit-dg-mark" style="width:180px;"></i></i></div>
+      <div class="kit-fc-row" style="top:132px;"><svg class="kit-dg-glyph" viewBox="0 0 20 20" aria-hidden="true"><path id="SCENE-fc-check-2" class="kit-dg-check kit-dg-draw" d="M4 10.5 8.2 14.5 16 5.5" pathLength="360"/></svg><i class="kit-fail-field"><i class="kit-dg-mark" style="width:236px;"></i></i></div>
+      <div class="kit-fc-row" style="top:188px;"><svg class="kit-dg-glyph" viewBox="0 0 20 20" aria-hidden="true"><path id="SCENE-fc-check-3" class="kit-dg-check kit-dg-draw" d="M4 10.5 8.2 14.5 16 5.5" pathLength="360"/></svg><i class="kit-fail-field"><i class="kit-dg-mark" style="width:140px;"></i></i></div>
+    </div>
+    <div class="kit-fc-single"><svg class="kit-dg-glyph" viewBox="0 0 96 96" aria-hidden="true"><path id="SCENE-fc-check-0" class="kit-dg-check kit-dg-draw" d="M18 50 40 72 80 26" pathLength="360"/></svg></div>
+  </div>
+  <i id="SCENE-fc-divider" class="kit-fc-divider" aria-hidden="true"></i>
+  <div id="SCENE-fc-right" class="kit-card kit-fail-panel kit-fc-right" style="--kit-x:720px; --kit-y:180px; --kit-w:430px; --kit-h:320px;">
+    <div class="kit-fc-bars">
+      <i class="kit-fail-field" style="top:76px;"><i id="SCENE-fc-bar-1" class="kit-fail-bar" style="width:300px;"></i></i>
+      <i class="kit-fail-field" style="top:120px;"><i id="SCENE-fc-bar-2" class="kit-fail-bar" style="width:168px;"></i></i>
+    </div>
+    <p id="SCENE-fc-result" class="kit-fail-status kit-fc-result"><svg class="kit-dg-glyph kit-dg-q" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25"/><path d="M7.7 7.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.8v.4"/><circle class="kit-dg-dot" cx="10" cy="14.6" r="1"/></svg><span data-var-text="failure-label">Result not verified</span></p>
+    <p id="SCENE-fc-outcome" class="kit-fail-status kit-fc-outcome"><svg class="kit-dg-glyph kit-dg-q" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25"/><path d="M7.7 7.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.8v.4"/><circle class="kit-dg-dot" cx="10" cy="14.6" r="1"/></svg><span data-var-text="failure-label-6">Business outcome: unverified</span></p>
+  </div>
+</div>
+<!-- kit:end failure-click -->
+
+<!-- kit:begin failure-mismatch -->
+<!-- STG-07 / GAP-STG-H-mismatch / H-022: abstract source and destination fields, differing bars, neutral broken connector.
+     No amounts, identifiers, Submit control, cyan or success stamp. -->
+<div id="SCENE-fm" class="kit-dg kit-fail kit-fm" data-kit-labels="result">
+  <p id="SCENE-fm-tag" class="kit-fail-tag" data-var-text="failure-tag">Illustrative comparison</p>
+  <div id="SCENE-fm-left" class="kit-card kit-fail-panel" style="--kit-x:130px; --kit-y:180px; --kit-w:430px; --kit-h:320px;">
+    <i class="kit-fm-head"></i>
+    <i class="kit-fail-field" style="top:54px;"><i class="kit-dg-mark" style="width:200px;"></i></i>
+    <i class="kit-fail-field" style="top:100px;"><i id="SCENE-fm-bar-1" class="kit-fail-bar" style="width:300px;"></i></i>
+    <i class="kit-fail-field" style="top:192px;"><i class="kit-dg-mark" style="width:150px;"></i></i>
+  </div>
+  <div id="SCENE-fm-right" class="kit-card kit-fail-panel" style="--kit-x:720px; --kit-y:180px; --kit-w:430px; --kit-h:320px;">
+    <i class="kit-fm-head"></i>
+    <i class="kit-fail-field" style="top:54px;"><i class="kit-dg-mark" style="width:200px;"></i></i>
+    <i class="kit-fail-field" style="top:100px;"><i id="SCENE-fm-bar-2" class="kit-fail-bar" style="width:160px;"></i></i>
+    <p id="SCENE-fm-field" class="kit-fail-status kit-fm-field"><svg class="kit-dg-glyph kit-dg-glyph--16 kit-dg-ne" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.75" y="1.75" width="16.5" height="16.5" rx="3"/><path d="M5.5 8.2H14.5M5.5 11.8H14.5M12.4 5.2 7.6 14.8"/></svg><span data-var-text="failure-label-4">Amount mismatch</span></p>
+    <i class="kit-fail-field" style="top:192px;"><i class="kit-dg-mark" style="width:150px;"></i></i>
+  </div>
+  <svg id="SCENE-fm-link" class="kit-fm-link" viewBox="0 0 160 24" style="left:560px; top:290px; width:160px; height:24px;" aria-hidden="true">
+    <path id="SCENE-fm-link-1" class="kit-dg-draw" d="M10 12H68" pathLength="360"/>
+    <path id="SCENE-fm-link-2" class="kit-dg-draw" d="M92 12H150" pathLength="360"/>
+  </svg>
+  <p id="SCENE-fm-result" class="kit-fail-status kit-fm-result"><svg class="kit-dg-glyph kit-dg-q kit-fm-q" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25"/><path d="M7.7 7.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.8v.4"/><circle class="kit-dg-dot" cx="10" cy="14.6" r="1"/></svg><svg class="kit-dg-glyph kit-dg-ne kit-fm-ne" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.75" y="1.75" width="16.5" height="16.5" rx="3"/><path d="M5.5 8.2H14.5M5.5 11.8H14.5M12.4 5.2 7.6 14.8"/></svg><span class="kit-fm-r1" data-var-text="failure-label">Result not verified</span><span class="kit-fm-r2" data-var-text="failure-label-5">Business result: mismatch</span></p>
+</div>
+<!-- kit:end failure-mismatch -->
+
+<!-- kit:begin failure-path -->
+<!-- STG-07 / H-024: idle left-to-right automation path, broken dashed connector, `Result not verified`. Ink and trace gray. -->
+<div id="SCENE-fp" class="kit-dg kit-fp">
+  <div class="kit-fp-box" style="left:196px; top:302px;"><i class="kit-dg-mark" style="width:60px;"></i></div>
+  <div class="kit-fp-box" style="left:388px; top:302px;"><i class="kit-dg-mark" style="width:72px;"></i></div>
+  <div class="kit-fp-box" style="left:580px; top:302px;"><i class="kit-dg-mark" style="width:52px;"></i></div>
+  <svg class="kit-fp-svg" viewBox="0 0 1280 720" aria-hidden="true">
+    <defs>
+      <mask id="SCENE-fp-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720">
+        <path id="SCENE-fp-reveal" class="kit-dg-draw kit-fp-reveal" d="M300 330H808" pathLength="360"/>
+      </mask>
+    </defs>
+    <path id="SCENE-fp-link" class="kit-fp-link" d="M308 330H388M500 330H580M692 330H730M770 330H800" mask="url(#SCENE-fp-mask)"/>
+  </svg>
+  <p id="SCENE-fp-result" class="kit-fail-status kit-fp-result"><svg class="kit-dg-glyph kit-dg-q" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25"/><path d="M7.7 7.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.8v.4"/><circle class="kit-dg-dot" cx="10" cy="14.6" r="1"/></svg><span data-var-text="failure-label">Result not verified</span></p>
+</div>
+<!-- kit:end failure-path -->
+
+<!-- kit:begin failure-doc -->
+<!-- STG-07 / GAP-STG-H-paperwipe static states / H-023: abstract Kestrel sheets (APP-02 overlap). Only `Kestrel Components`
+     and `Handling fee $38.50` are text; the fee row sits directly after the subtotal mark. The film uses APP-02's fixture. -->
+<div id="SCENE-doc" class="kit-dg kit-doc">
+  <div id="SCENE-doc-v1" class="kit-sheet" style="left:300px; top:155px; width:330px; height:440px;">
+    <p class="kit-sheet-supplier" data-var-text="failure-label-8">Kestrel Components</p>
+    <i class="kit-sheet-rule" style="top:60px;"></i>
+    <i class="kit-dg-mark" style="left:23px; top:76px; width:90px;"></i><i class="kit-dg-mark" style="left:23px; top:94px; width:120px;"></i>
+    <i class="kit-dg-mark" style="left:196px; top:76px; width:108px;"></i><i class="kit-dg-mark" style="left:196px; top:94px; width:80px;"></i>
+    <i class="kit-dg-mark" style="left:23px; top:140px; width:280px;"></i><i class="kit-dg-mark" style="left:23px; top:164px; width:240px;"></i>
+    <i class="kit-dg-mark" style="left:23px; top:188px; width:260px;"></i><i class="kit-dg-mark" style="left:23px; top:212px; width:200px;"></i>
+    <i class="kit-sheet-rule" style="top:364px;"></i>
+    <i class="kit-dg-mark" style="left:204px; top:380px; width:100px;"></i>
+  </div>
+  <div id="SCENE-doc-v2" class="kit-sheet" style="left:600px; top:130px; width:360px; height:460px;">
+    <p class="kit-sheet-supplier" data-var-text="failure-label-8">Kestrel Components</p>
+    <i class="kit-dg-mark" style="left:262px; top:30px; width:72px;"></i>
+    <i class="kit-sheet-rule" style="top:64px;"></i>
+    <i class="kit-dg-mark" style="left:23px; top:80px; width:100px;"></i><i class="kit-dg-mark" style="left:23px; top:98px; width:140px;"></i>
+    <i class="kit-dg-mark" style="left:214px; top:80px; width:120px;"></i><i class="kit-dg-mark" style="left:214px; top:98px; width:90px;"></i>
+    <i class="kit-dg-mark" style="left:23px; top:150px; width:310px;"></i><i class="kit-dg-mark" style="left:23px; top:176px; width:270px;"></i>
+    <i class="kit-dg-mark" style="left:23px; top:202px; width:290px;"></i>
+    <i class="kit-sheet-rule" style="top:284px;"></i>
+    <i id="SCENE-doc-subtotal" class="kit-dg-mark" style="left:214px; top:300px; width:120px;"></i>
+    <div id="SCENE-doc-fee" class="kit-sheet-fee" style="top:324px;">
+      <p id="SCENE-doc-fee-label" class="kit-sheet-fee-label" data-var-text="failure-label-9">Handling fee $38.50</p>
+      <svg class="kit-sheet-fee-box" viewBox="0 0 312 32" aria-hidden="true"><rect id="SCENE-doc-fee-rect" class="kit-dg-draw kit-sheet-fee-rect" x="0.5" y="0.5" width="311" height="31" pathLength="360"/></svg>
+    </div>
+    <i id="SCENE-doc-total" class="kit-dg-mark" style="left:214px; top:372px; width:120px;"></i>
+  </div>
+</div>
+<!-- kit:end failure-doc -->
+
+<!-- kit:begin failure-status -->
+<!-- STG-07 / L-022: neutral unknown status, hatch swatch beside (never behind) the label. FX-04 sweep is KIT-05d. -->
+<div id="SCENE-fs" class="kit-dg kit-fs">
+  <p id="SCENE-fs-row" class="kit-fs-row" style="left:860px; top:404px;"><i class="kit-dg-hatch" aria-hidden="true"></i><span data-var-text="failure-label-7">Unverified</span></p>
+</div>
+<!-- kit:end failure-status -->
+
+<!-- kit:begin script -->
+<script data-kit="diagrams">
+  /* Finite, deterministic helpers. They append to the scene's existing timeline; they never create or register one.
+     Every change is an explicit fromTo with both ends written out, so a forward, reverse or random seek reproduces the
+     same frame. Geometry comes from CSS values and the constants below, computed once at build; nothing is measured at
+     playback, no onUpdate, no timers, no randomness. Truth rules (sources, no amounts, no success on the result side)
+     are enforced here: the helpers throw instead of drawing a misleading frame. */
+  var KIT_DG = {
+    fps: 30, eps: 1 / 60, costScale: 64 / 56, statShift: 179,
+    strip: [128, 630, 1024, 58], stat: [280, 180, 720, 330], roles: [[180, 220, 300, 160], [810, 220, 300, 160]],
+    panels: [[130, 180, 430, 320], [720, 180, 430, 320]], connector: [570, 300, 140, 4]
+  };
+  var KIT_DG_TRACK = new WeakMap(); /* timeline -> Map(element -> {prop: {end, value}}); build-time only */
+  var KIT_DG_BUILT = new WeakSet();
+
+  function kitDgFail(helper, message) { throw new Error(helper + ": " + message); }
+  function kitDgEl(helper, target) {
+    var el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el || !el.nodeType) kitDgFail(helper, "target " + target + " not found");
+    return el;
+  }
+  function kitDgList(helper, targets) {
+    var raw = typeof targets === "string" ? Array.prototype.slice.call(document.querySelectorAll(targets)) : (Array.isArray(targets) ? targets : [targets]);
+    var list = raw.map(function (t) { return kitDgEl(helper, t); });
+    if (list.length === 0) kitDgFail(helper, "no targets");
+    return list;
+  }
+  function kitDgOpts(defaults, opts) { return Object.assign({}, defaults, opts || {}); }
+  function kitDgR(n) { return Math.round(n * 1000) / 1000; }
+  function kitDgOnFrame(t) { return Math.abs(t * KIT_DG.fps - Math.round(t * KIT_DG.fps)) < 1e-6; }
+  function kitDgSame(a, b) { return typeof a === "number" && typeof b === "number" ? Math.abs(a - b) < 1e-6 : String(a) === String(b); }
+  function kitDgHoldVars(tl, el, obj, extra) {
+    var a = Object.assign({}, obj, extra || {});
+    var b = Object.assign({}, obj, extra || {}, { duration: 0, immediateRender: true, lazy: false });
+    tl.fromTo(el, a, b, 0);
+  }
+  /* One change of one element (the identity.html kitIdTween pattern). The first change of a property also writes the
+     property's starting value as a hold at scene time 0, rendered at build, so a fresh load and a reverse seek agree.
+     Later changes must start where the previous one ended and may not overlap it. An instant change (duration 0) at
+     scene time 0 IS the starting state; any other instant change must sit on a frame (GSAP does not re-render a
+     zero-duration step on the origin after a reverse seek). */
+  function kitDgTween(helper, tl, el, from, to, at, duration, ease, extra) {
+    if (!tl || typeof tl.fromTo !== "function") kitDgFail(helper, "needs the scene's GSAP timeline");
+    if (typeof at !== "number" || !(at >= 0)) kitDgFail(helper, "at must be a scene-local time >= 0, got " + at);
+    if (el.classList && el.classList.contains("clip")) kitDgFail(helper, "#" + el.id + " is a .clip; animate a child");
+    var byEl = KIT_DG_TRACK.get(tl);
+    if (!byEl) { byEl = new Map(); KIT_DG_TRACK.set(tl, byEl); }
+    var rec = byEl.get(el);
+    if (!rec) { rec = {}; byEl.set(el, rec); }
+    var keys = Object.keys(to), hold = {}, fresh = 0;
+    keys.forEach(function (k) {
+      var r = rec[k];
+      if (!r) { hold[k] = from[k]; fresh++; return; }
+      if (at < r.end - 1e-6) kitDgFail(helper, "#" + el.id + " " + k + " changes at " + at + " s before its previous change ends at " + kitDgR(r.end) + " s");
+      if (!kitDgSame(r.value, from[k])) kitDgFail(helper, "#" + el.id + " " + k + " starts from " + from[k] + " but was left at " + r.value);
+    });
+    if (duration === 0 && at < KIT_DG.eps) {
+      if (fresh !== keys.length) kitDgFail(helper, "#" + el.id + ": only the first change of a property can sit at scene time 0");
+      keys.forEach(function (k) { hold[k] = to[k]; });
+      kitDgHoldVars(tl, el, hold, extra);
+    } else {
+      if (duration === 0 && !kitDgOnFrame(at)) kitDgFail(helper, "instant change at " + at + " s is not on the 30 fps frame grid");
+      if (fresh) kitDgHoldVars(tl, el, hold, extra);
+      var a = Object.assign({}, from, extra || {});
+      var b = Object.assign({}, to, extra || {}, { duration: duration, ease: ease || "none", immediateRender: false, lazy: false });
+      tl.fromTo(el, a, b, at);
+    }
+    keys.forEach(function (k) { rec[k] = { end: at + duration, value: to[k] }; });
+  }
+  /* The value a property was left at by earlier helpers on this timeline (undefined if untouched). */
+  function kitDgValue(tl, el, prop) {
+    var byEl = KIT_DG_TRACK.get(tl), rec = byEl && byEl.get(el);
+    return rec && rec[prop] ? rec[prop].value : undefined;
+  }
+  /* The bound text, preferring the variable's value so the result never depends on when bindings are applied. */
+  function kitDgText(el) {
+    var key = el.getAttribute("data-var-text");
+    var vars = window.__hyperframes && typeof window.__hyperframes.getVariables === "function" ? window.__hyperframes.getVariables() : null;
+    if (key && vars && typeof vars[key] === "string" && vars[key] !== "" && el.textContent !== vars[key]) el.textContent = vars[key];
+    return el.textContent;
+  }
+  function kitDgBound(el) {
+    Array.prototype.forEach.call(el.querySelectorAll("[data-var-text]"), kitDgText);
+    return el;
+  }
+
+  /* ------------------------------------------------------------------ generic finite moves */
+  /* Opacity change; duration 0 is a hard cut (group swap) on the frame grid. Returns the end time. */
+  function kitDgFade(tl, targets, opts) {
+    var H = "kitDgFade";
+    var o = kitDgOpts({ at: 0, duration: 0.2, from: 0, to: 1, stagger: 0, ease: "power1.out", reduced: false }, opts);
+    var list = kitDgList(H, targets), d = o.reduced ? 0 : o.duration;
+    list.forEach(function (el, i) { kitDgTween(H, tl, el, { opacity: o.from }, { opacity: o.to }, o.reduced ? o.at : kitDgR(o.at + i * o.stagger), d, o.ease); });
+    return kitDgR(o.at + (o.reduced ? 0 : d + (list.length - 1) * o.stagger));
+  }
+  /* Rise / slide in: translate (dx, dy) -> 0 with a fade. STG-06 cards rise 10 px, 500 ms, 80 ms stagger. */
+  function kitDgRise(tl, targets, opts) {
+    var H = "kitDgRise";
+    var o = kitDgOpts({ at: 0, dx: 0, dy: 10, duration: 0.5, stagger: 0.08, ease: "expo.out", fade: true, reduced: false }, opts);
+    var list = kitDgList(H, targets), d = o.reduced ? 0 : o.duration;
+    list.forEach(function (el, i) {
+      var t = o.reduced ? o.at : kitDgR(o.at + i * o.stagger);
+      var from = { x: o.reduced ? 0 : o.dx, y: o.reduced ? 0 : o.dy }, to = { x: 0, y: 0 };
+      if (o.fade) { from.opacity = o.reduced ? 1 : 0; to.opacity = 1; }
+      kitDgTween(H, tl, el, from, to, t, d, o.ease);
+    });
+    return kitDgR(o.at + (o.reduced ? 0 : d + (list.length - 1) * o.stagger));
+  }
+  /* Uniform scale about `origin` (CSS transform-origin syntax). */
+  function kitDgScale(tl, target, opts) {
+    var H = "kitDgScale";
+    var o = kitDgOpts({ at: 0, from: 0.95, to: 1, duration: 0.5, ease: "expo.out", origin: "50% 50%", reduced: false }, opts);
+    var el = kitDgEl(H, target);
+    kitDgTween(H, tl, el, { scale: o.reduced ? o.to : o.from }, { scale: o.to }, o.at, o.reduced ? 0 : o.duration, o.ease, { transformOrigin: o.origin });
+    return kitDgR(o.at + (o.reduced ? 0 : o.duration));
+  }
+  /* Draw strokes: stroke-dashoffset 360 -> 0 on pathLength 360 (.kit-dg-draw). Purely time-driven. */
+  function kitDgDraw(tl, targets, opts) {
+    var H = "kitDgDraw";
+    var o = kitDgOpts({ at: 0, duration: 0.5, stagger: 0, ease: "power1.inOut", reduced: false }, opts);
+    var list = kitDgList(H, targets), d = o.reduced ? 0 : o.duration;
+    list.forEach(function (el, i) {
+      if (el.getAttribute("pathLength") !== "360" || !el.classList.contains("kit-dg-draw")) kitDgFail(H, "#" + el.id + " needs pathLength 360 and .kit-dg-draw");
+      kitDgTween(H, tl, el, { strokeDashoffset: o.reduced ? 0 : 360 }, { strokeDashoffset: 0 }, o.reduced ? o.at : kitDgR(o.at + i * o.stagger), d, o.ease);
+    });
+    return kitDgR(o.at + (o.reduced ? 0 : d + (list.length - 1) * o.stagger));
+  }
+  /* GAP-STG-H-sources: crops drift outward from `center` by `distance` px (direction from each box's centre). */
+  function kitDgDrift(tl, targets, opts) {
+    var H = "kitDgDrift";
+    var o = kitDgOpts({ at: 0, distance: 30, duration: 0.7, center: [640, 330], ease: "power2.out", reduced: false }, opts);
+    kitDgList(H, targets).forEach(function (el) {
+      var cs = getComputedStyle(el);
+      var cx = parseFloat(cs.left) + parseFloat(cs.width) / 2 - o.center[0], cy = parseFloat(cs.top) + parseFloat(cs.height) / 2 - o.center[1];
+      var n = Math.hypot(cx, cy);
+      if (!(n > 0)) kitDgFail(H, "#" + el.id + " has no outward direction (box centre on the drift centre, or no left/top/width/height)");
+      var dx = kitDgR(cx / n * o.distance), dy = kitDgR(cy / n * o.distance);
+      kitDgTween(H, tl, el, { x: o.reduced ? dx : 0, y: o.reduced ? dy : 0 }, { x: dx, y: dy }, o.at, o.reduced ? 0 : o.duration, o.ease);
+    });
+    return kitDgR(o.at + (o.reduced ? 0 : o.duration));
+  }
+  /* H-024: a group recedes behind the next diagram (scale + opacity about the frame centre). */
+  function kitDgRecede(tl, target, opts) {
+    var H = "kitDgRecede";
+    var o = kitDgOpts({ at: 0, duration: 0.6, scale: 0.9, opacity: 0.2, ease: "power2.inOut", origin: "640px 360px", reduced: false }, opts);
+    var el = kitDgEl(H, target);
+    var from = o.reduced ? { scale: o.scale, opacity: o.opacity } : { scale: 1, opacity: 1 };
+    kitDgTween(H, tl, el, from, { scale: o.scale, opacity: o.opacity }, o.at, o.reduced ? 0 : o.duration, o.ease, { transformOrigin: o.origin });
+    return kitDgR(o.at + (o.reduced ? 0 : o.duration));
+  }
+
+  /* ------------------------------------------------------------------ STG-06 sourced statistics */
+  /* A source line must name its publisher and year; a stat card must carry its https source URL. */
+  function kitDgSourceCheck(helper, sourceEl, publisher) {
+    var text = kitDgText(sourceEl);
+    if (text.indexOf(publisher) < 0) kitDgFail(helper, "#" + sourceEl.id + " must name its source (" + publisher + "), got \"" + text + "\"");
+    if (!/\b(19|20)\d\d\b/.test(text)) kitDgFail(helper, "#" + sourceEl.id + " must show the source year, got \"" + text + "\"");
+    return text;
+  }
+  function kitDgNotOryn(helper, root) {
+    if (/\bOryn\b/.test(root.textContent)) kitDgFail(helper, "#" + root.id + ": an external statistic is never attributed to Oryn");
+  }
+  /* Render the bound `stat-cost` ("$9.90 / invoice") as the number "$9.90" and the unit "/ invoice"; check the source
+     line (publisher + year) and the card's source URL. Idempotent; returns { num, unit }. */
+  function kitStatBuild(stat) {
+    var H = "kitStatBuild";
+    var el = kitDgBound(kitDgEl(H, stat));
+    var src = el.querySelector("[data-var-text='stat-cost']"), num = el.querySelector(".kit-stat-col--1 .kit-stat-num"), unit = el.querySelector(".kit-stat-unit");
+    var source = el.querySelector(".kit-dg-source");
+    if (!src || !num || !unit || !source) kitDgFail(H, "#" + el.id + " is not a stat card (needs the stat-cost source, number, unit and source line)");
+    if (!/^https:\/\//.test(el.getAttribute("data-kit-source-url") || "")) kitDgFail(H, "#" + el.id + " needs data-kit-source-url (the published source)");
+    kitDgSourceCheck(H, source, "Ardent Partners");
+    kitDgNotOryn(H, el);
+    if (!KIT_DG_BUILT.has(el)) {
+      var value = src.textContent.trim(), cut = value.indexOf(" / ");
+      num.textContent = cut < 0 ? value : value.slice(0, cut);
+      unit.textContent = cut < 0 ? "" : value.slice(cut + 1);
+      KIT_DG_BUILT.add(el);
+    }
+    return { num: num.textContent, unit: unit.textContent };
+  }
+  function kitStatParts(helper, stat) {
+    var el = kitDgEl(helper, stat);
+    kitStatBuild(el);
+    return {
+      col1: el.querySelector(".kit-stat-col--1"), col2: el.querySelector(".kit-stat-col--2"),
+      num: el.querySelector(".kit-stat-col--1 .kit-stat-num"), rule: el.querySelector(".kit-stat-rule"), caption: el.querySelector(".kit-stat-caption")
+    };
+  }
+  /* H-018 state "cost": the cost column alone, centred in the card, number at 64 px growing .95 -> 1 over 0.5 s.
+     State "both": the settled two-column card, static (a scene that starts at H-019/H-020). */
+  function kitStatIn(tl, stat, opts) {
+    var H = "kitStatIn";
+    var o = kitDgOpts({ at: 0, state: "cost", duration: 0.5, reduced: false }, opts);
+    var p = kitStatParts(H, stat), k = KIT_DG.costScale;
+    if (o.state === "both") {
+      kitDgTween(H, tl, p.col1, { x: 0 }, { x: 0 }, 0, 0);
+      [p.col2, p.rule, p.caption].forEach(function (el) { kitDgTween(H, tl, el, { opacity: 1 }, { opacity: 1 }, 0, 0); });
+      kitDgTween(H, tl, p.num, { scale: 1 }, { scale: 1 }, 0, 0, null, { transformOrigin: "50% 0%" });
+      return 0;
+    }
+    if (o.state !== "cost") kitDgFail(H, "state must be \"cost\" or \"both\", got " + o.state);
+    kitDgTween(H, tl, p.col1, { x: KIT_DG.statShift }, { x: KIT_DG.statShift }, 0, 0);
+    [p.col2, p.rule, p.caption].forEach(function (el) { kitDgTween(H, tl, el, { opacity: 0 }, { opacity: 0 }, 0, 0); });
+    kitDgTween(H, tl, p.num, { scale: kitDgR((o.reduced ? 1 : 0.95) * k * 1e4) / 1e4 }, { scale: kitDgR(k * 1e4) / 1e4 }, o.at, o.reduced ? 0 : o.duration, "expo.out", { transformOrigin: "50% 0%" });
+    return kitDgR(o.at + (o.reduced ? 0 : o.duration));
+  }
+  /* H-019: the card becomes two balanced columns: column 1 slides to its half and the number settles at 56 px over 0.5 s
+     with the caption fading in; column 2 and the warm hairline fade in over 0.5 s from +0.2 s, once the sliding number has
+     cleared column 2 (no double exposure). Needs kitStatIn(..., { state: "cost" }) first. */
+  function kitStatBroaden(tl, stat, opts) {
+    var H = "kitStatBroaden";
+    var o = kitDgOpts({ at: 2, duration: 0.5, reduced: false }, opts);
+    var p = kitStatParts(H, stat), k = kitDgR(KIT_DG.costScale * 1e4) / 1e4, d = o.reduced ? 0 : o.duration;
+    if (kitDgValue(tl, p.col1, "x") !== KIT_DG.statShift) kitDgFail(H, "call kitStatIn(..., { state: \"cost\" }) first");
+    kitDgTween(H, tl, p.col1, { x: KIT_DG.statShift }, { x: 0 }, o.at, d, "power2.inOut");
+    kitDgTween(H, tl, p.num, { scale: k }, { scale: 1 }, o.at, d, "power2.inOut", { transformOrigin: "50% 0%" });
+    kitDgTween(H, tl, p.caption, { opacity: 0 }, { opacity: 1 }, o.at, d, "power1.out");
+    var late = o.reduced ? o.at : kitDgR(o.at + 0.2);
+    [p.col2, p.rule].forEach(function (el) { kitDgTween(H, tl, el, { opacity: 0 }, { opacity: 1 }, late, d, "power1.out"); });
+    return kitDgR(late + d);
+  }
+  /* GAP-STG-H-stat / H-138: the 32 px headline card scales .96 -> 1 over 0.5 s; its source must name Ardent and a year. */
+  function kitStatXIn(tl, statx, opts) {
+    var H = "kitStatXIn";
+    var o = kitDgOpts({ at: 0, from: 0.96, duration: 0.5, reduced: false }, opts);
+    var el = kitDgBound(kitDgEl(H, statx));
+    if (!/^https:\/\//.test(el.getAttribute("data-kit-source-url") || "")) kitDgFail(H, "#" + el.id + " needs data-kit-source-url (the published source)");
+    kitDgSourceCheck(H, kitDgEl(H, el.querySelector(".kit-dg-source")), "Ardent Partners");
+    kitDgNotOryn(H, el);
+    return kitDgScale(tl, el, { at: o.at, from: o.from, to: 1, duration: o.duration, origin: "50% 50%", reduced: o.reduced });
+  }
+  /* GAP-STG-H-sources: McKinsey must name 2012 and interaction workers; the Gartner forecast shows only with
+     data-kit-gartner="verified" and a primary-source URL in data-kit-gartner-source. Call once at build. */
+  function kitWhySources(group) {
+    var H = "kitWhySources";
+    var el = kitDgBound(kitDgEl(H, group));
+    var mck = el.querySelector("[data-var-text='why-source-1']"), gar = el.querySelector("[data-var-text='why-source-2']");
+    if (mck) {
+      var m = mck.textContent;
+      if (m.indexOf("McKinsey Global Institute, 2012") !== 0 || m.indexOf("interaction workers") < 0) kitDgFail(H, "the McKinsey line must start \"McKinsey Global Institute, 2012\" and name interaction workers");
+    }
+    var mode = el.getAttribute("data-kit-gartner") || "off";
+    if (mode !== "off" && mode !== "verified") kitDgFail(H, "data-kit-gartner must be \"off\" or \"verified\", got " + mode);
+    if (mode === "verified") {
+      if (!/^https:\/\//.test(el.getAttribute("data-kit-gartner-source") || "")) kitDgFail(H, "the Gartner forecast is shown only after primary-source verification: set data-kit-gartner-source to the source URL");
+      if (!gar || gar.textContent.indexOf("Gartner, 2025") !== 0 || gar.textContent.indexOf("forecast") < 0) kitDgFail(H, "the Gartner line must start \"Gartner, 2025\" and say forecast");
+    }
+    kitDgNotOryn(H, el);
+    return { gartner: mode === "verified", mckinsey: !!mck };
+  }
+
+  /* ------------------------------------------------------------------ STG-07 failure diagrams */
+  var KIT_DG_RESULT_KEYS = ["failure-label", "failure-label-5", "failure-label-6", "failure-label-7"];
+  /* Guards for a failure group: no amounts or identifiers (decision 14), checks only beside the click, and every
+     business-result label says mismatch or unverified (never success). Call-safe; returns the group. */
+  function kitFailBuild(group) {
+    var H = "kitFailBuild";
+    var el = kitDgBound(kitDgEl(H, group));
+    if (!el.classList.contains("kit-fail") && !el.classList.contains("kit-fp") && !el.classList.contains("kit-fs")) kitDgFail(H, "#" + el.id + " is not a failure group");
+    if (/[0-9$€£¥]/.test(el.textContent)) kitDgFail(H, "#" + el.id + " carries an amount or identifier; the failure illustration is abstract (decision 14)");
+    Array.prototype.forEach.call(el.querySelectorAll(".kit-dg-check"), function (c) {
+      if (!c.closest(".kit-fc-left")) kitDgFail(H, "#" + c.id + ": a check sits only beside the click, never on the business result (STG-07)");
+    });
+    KIT_DG_RESULT_KEYS.forEach(function (key) {
+      Array.prototype.forEach.call(el.querySelectorAll("[data-var-text='" + key + "']"), function (s) {
+        if (!/not verified|unverified|mismatch/i.test(s.textContent) || /\b(verified|complete|success)\b/i.test(s.textContent.replace(/not verified|unverified/gi, ""))) {
+          kitDgFail(H, "the business-result label must say mismatch or unverified, got \"" + s.textContent + "\"");
+        }
+      });
+    });
+    return el;
+  }
+  /* Draw the click checks: rows = the three 20 px checks `gap` apart (H-021: 100 ms); single = the large check (H-012
+     450 ms). Nothing on the result side is touched. */
+  function kitFailChecks(tl, group, opts) {
+    var H = "kitFailChecks";
+    var el = kitFailBuild(group);
+    var single = el.getAttribute("data-kit-click") === "single";
+    var o = kitDgOpts({ at: 0, gap: 0.1, duration: single ? 0.45 : 0.2, reduced: false }, opts);
+    var checks = Array.prototype.slice.call(el.querySelectorAll(single ? ".kit-fc-single .kit-dg-check" : ".kit-fc-rows .kit-dg-check"));
+    if (!checks.length) kitDgFail(H, "#" + el.id + " has no click checks");
+    return kitDgDraw(tl, checks, { at: o.at, duration: o.duration, stagger: o.gap, ease: "power2.out", reduced: o.reduced });
+  }
+  /* H-022: the neutral broken connector draws in 0.5 s, segment 1 then segment 2, and stays trace gray. */
+  function kitFailConnector(tl, group, opts) {
+    var H = "kitFailConnector";
+    var o = kitDgOpts({ at: 0, duration: 0.5, reduced: false }, opts);
+    var el = kitFailBuild(group);
+    var segs = Array.prototype.slice.call(el.querySelectorAll(".kit-fm-link path"));
+    if (segs.length !== 2) kitDgFail(H, "#" + el.id + " needs the two connector segments");
+    return kitDgDraw(tl, segs, { at: o.at, duration: kitDgR(o.duration / 2), stagger: kitDgR(o.duration / 2), ease: "none", reduced: o.reduced });
+  }
+  /* H-024: the dashed path is revealed left to right in `duration` (default 0.6 s) and then stops. */
+  function kitFailPath(tl, group, opts) {
+    var H = "kitFailPath";
+    var o = kitDgOpts({ at: 0, duration: 0.6, reduced: false }, opts);
+    var el = kitFailBuild(group);
+    return kitDgDraw(tl, [kitDgEl(H, el.querySelector(".kit-fp-reveal"))], { at: o.at, duration: o.duration, ease: "power1.inOut", reduced: o.reduced });
+  }
+  /* Abstract Kestrel sheets: only the supplier name and the fee line are text, and the fee row follows the subtotal. */
+  function kitDocBuild(doc) {
+    var H = "kitDocBuild";
+    var el = kitDgBound(kitDgEl(H, doc));
+    var fee = el.querySelector(".kit-sheet-fee"), label = el.querySelector(".kit-sheet-fee-label"), sub = el.querySelector("[id$='doc-subtotal']"), total = el.querySelector("[id$='doc-total']");
+    if (!fee || !label || !sub || !total) kitDgFail(H, "#" + el.id + " needs the subtotal mark, the fee row and the total mark");
+    if (!/^Handling fee \$\d/.test(label.textContent)) kitDgFail(H, "the fee label must read \"Handling fee $...\", got \"" + label.textContent + "\"");
+    var top = function (n) { return parseFloat(n.style.top); };
+    if (!(top(fee) > top(sub) && top(fee) - top(sub) <= 32 && top(total) > top(fee))) kitDgFail(H, "the fee row must sit directly after the subtotal and before the total (STG-07)");
+    var other = Array.prototype.map.call(el.querySelectorAll("p"), function (p) { return p === label ? "" : p.textContent; }).join(" ");
+    if (/[0-9$€£¥]/.test(other)) kitDgFail(H, "only the fee line carries a value; field marks stay abstract (no invented amounts)");
+    return el;
+  }
+  /* H-023: the fee rectangle draws (APP-02: 300 ms) and holds. */
+  function kitDocFee(tl, doc, opts) {
+    var H = "kitDocFee";
+    var o = kitDgOpts({ at: 0.6, duration: 0.3, reduced: false }, opts);
+    var el = kitDocBuild(doc);
+    return kitDgDraw(tl, [kitDgEl(H, el.querySelector(".kit-sheet-fee-rect"))], { at: o.at, duration: o.duration, ease: "power1.inOut", reduced: o.reduced });
+  }
+</script>
+<!-- kit:end script -->

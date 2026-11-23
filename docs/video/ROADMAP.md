@@ -1020,7 +1020,7 @@ KIT steps build these exact reusable **source snippets**, not independently runn
 | Camera to sidecar anchor | `snippets/camera.js` | Copy helper into the scene script; call it with the scene's existing timeline. | `kitCameraToAnchor(tl, wrapper, rect, {at, duration, scale, viewportWidth, viewportHeight})` appends its tween; `rect={x,y,width,height}` comes from the sidecar at the intended frame; throw on missing rectangle. |
 | Lower-third / kinetic line / subtitle | `snippets/type.html` | Copy desired timed markup and corresponding tween statements into the scene; one caption host for the whole film. | `data-var-text="presenter-name"`, `presenter-school`, `presenter-credit`, `kinetic-text`, `subtitle-text`. |
 | Orbit / wordmark / chips / lifecycle | `snippets/identity.html` | Copy relevant markup (inside the scene's world wrapper) and timeline statements; instantiate only in the scene containing the beat. | `data-var-text="wordmark"`, `agent-chip-1` through `agent-chip-5`, `lifecycle-label`; `kitVerifiedRingClose(tl, ringPath, at, verification)` adds a 0.4s close, 0.4s hold and 0.3s reopen only after verified readback (`verification` = the visible `independent-readback` or `cohort-3-of-3` event; KIT-04 D4/D24). |
-| Statistics / failure / AI boundary | `snippets/diagrams.html` | Copy one named group into its scene and add finite reveal statements. | `data-var-text="stat-cost"`, `stat-duration`, `stat-source`, `failure-label`, `ai-boundary-label`. |
+| Statistics / failure / AI boundary | `snippets/diagrams.html` | Copy one named group into its scene and add finite reveal statements. | `data-var-text="stat-cost"`, `stat-duration`, `stat-source`, `failure-label`, `ai-boundary-label`. KIT-05a: `failure-label` = `Result not verified`; other STG-07 strings `failure-label-2`..`-9`; extra keys `role-N-name/title`, `stat-caption`, `stat-exception`, `stat-source-2`, `why`, `why-source-1/2`, `investigation`, `failure-tag`; helpers `kitStatIn`, `kitStatBroaden`, `kitStatXIn`, `kitWhySources`, `kitFailChecks`, `kitFailConnector`, `kitFailPath`, `kitDocFee`, `kitDg*` (they throw on amounts, success on the result side, unverified sources). |
 | Bob frame / collage / privacy | `snippets/evidence.html` | Copy frame or graphic markup; put timed video directly in scene, never inside another timed element. | `data-var-src="bob-footage"`, `memory-1`, `memory-2`; `data-var-text="bob-review-result"`, `bob-outcome`, `masked-field`. |
 | Intent / URL / end card | `snippets/end-card.html` | Copy needed pill or end-card markup and finite typing statements into the scene. | `data-var-text="agent-intent"`, `project-url`, `end-credit`; fixed-height pill prevents reflow. |
 | Zoom / slice / morph / glitch | `snippets/transitions.js` | Copy the relevant function into the scene script and append its tweens to the scene's timeline. | `kitTransition(tl, kind, targets, {at, duration})`; `kind` is `zoom-through`, `slice`, `paper-wipe`, `morph`, or `glitch`; targets are existing scene-local elements. |
@@ -1130,10 +1130,11 @@ MOUNT: kit-owned harness only, local zero, matching ID; no actual film roots. TR
 ### KIT-05a · Statistics and failure visuals (H-014–H-026, 00:26–00:52)
 **Why / depends on:** KIT-01.
 **Checklist**
-- [ ] Pre-flight: STG-06–07 and GAP-STG-H-mismatch/stat/sources.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: exact sourced statistics and abstract mismatch.
-- [ ] Accept: stage cards pass inventory Done when.
+- [x] Pre-flight: STG-06–07 and GAP-STG-H-mismatch/stat/sources.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: exact sourced statistics and abstract mismatch.
+- [x] Accept: stage cards pass inventory Done when.
+- Accepted 2026-11-22 with owner-approved deviations: H-021 drops the illustrative `Continue` click and its tick-click (GAP-STG-H-mismatch); H-021/H-022/H-024 show `Result not verified` (the `Amount mismatch` / `Business result: mismatch` labels are an off-by-default variant); no warning triangle (decision 9: question circle, not-equal square, hatch swatch); the Gartner line stays omitted until primary-source verified (H-025 shows McKinsey only); the H-025 and H-138 storyboard reading windows stand; source lines are 12 px authored. The paper wipe is KIT-05f, the hatch sweep KIT-05d, H-138's mount HK-14. Full register: `demo/video/stage-kit/work/KIT-05a-deviations.md`. Usage: `demo/video/stage-kit/README.md`; snippet `demo/video/stage-kit/snippets/diagrams.html`.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
