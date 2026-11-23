@@ -1,4 +1,4 @@
-# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a, KIT-05b, KIT-05c, KIT-05d)
+# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a, KIT-05b, KIT-05c, KIT-05d, KIT-05e)
 
 Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
 style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
@@ -250,3 +250,30 @@ QA harness: `harness/build-collage-harness.mjs --gsap <local gsap.min.js>` build
 (180 s roots, scenes at storyboard times, QA-only hatch / reduced / variants / guards scenes); evaluate `harness/qa-collage.js`
 in each composition preview, and re-run `qa-evidence.js` (shared snippet). Delete `work/harness-collage-*` after QA.
 Deviations: `work/KIT-05d-deviations.md`; rebuild, QA and PENDING: `work/KIT-05d-notes.md`.
+
+## end-card.html (KIT-05e: STG-14, STG-15, GAP-STG-H-impact / -url / -credit, GAP-STG-L-14)
+
+`snippets/end-card.html` is a source snippet like stage.html: copy fonts.css and the stage, type (captions), identity (end-card
+lockup) and end-card `style` blocks; groups INSIDE `#SCENE-world`; scripts: stage, camera.js (if used), identity (end card),
+end-card, then the calls. The `Oryn` wordmark and orbit are identity.html's groups, consumed at the end-card positions, never redrawn.
+
+| Group | Owns | Variables (`data-var-text`) | Helpers (scene-local s) |
+|---|---|---|---|
+| `intent` | L-075-L-079: `Create Agent`, fixed-height stage pill [230,310,820,72] (two 16/24 mono lines, caret, send glyph), candidate card [230,140,820,440] with seven rows ending `Unverified branch` + question circle | `agent-intent` | `kitIntentSetup` (first; empty / focused / partial / full / submitted / candidate), `kitIntentGrow`, `kitIntentFocus`, `kitIntentType` (30-32 cps), `kitIntentSubmit`, `kitIntentCandidate` |
+| `url` | white URL pill, `data-kit-cut` hackathon [300,470,680,52] 18 px / launch [330,470,620,52] 15 px | `project-url` | `kitUrlSetup`, `kitUrlGrow`, `kitUrlCaret`, `kitUrlType` (28-34 cps, segments) |
+| `credit` | one exact credit per cut: launch above the URL, hackathon full credit below it | `end-credit`, `end-credit-2` | `kitEndCreditIn` |
+| `end-marks` | crop marks around the end card, per cut | - | - |
+| `impact` | H-133-H-135: three compositions in sequence (headline card, three evidence cards -> reviewed procedure, `Evidence` -> `Decision` over an outlined person) | `impact-label`, `-2`..`-5` | `kitImpactSetup`, `kitImpactRise`, `kitImpactShow`, `kitImpactLinks`, `kitImpactLabels` |
+| `next-steps` | STG-15 variant (no beat): three stage cards + dashed, detached future item | `next-step`, `-2`..`-4` | `kitEndNextIn` |
+
+Lockups: `kitEndLockup(tl, { cut, wordmark, orbit, at })` (H-148 centred wordmark .9 -> 1; L-171 orbit at (480,285) + `Oryn` at x590).
+The mark stays open; `kitEndMarkClosed(..., { event: "cohort-3-of-3", readbacks: 3, verified: 3, entry: "L-142" }, { cut: "launch" })`
+is the only way to the static closed variant. Pills grow by clip-path insets on three layers (shadow, outline, face), never by width.
+Truth rules live in the API: exact intent / URL / credit strings, typing never faster than its range, caret after the last character
+inside the visible pill, no model selector, link or control, submission never released / deployed, `Unverified branch` always after
+submit, the future item never current, no numbers, traction, cyan, triangle, check or seal. Timing positions are in the file header.
+
+QA harness: `harness/build-endcard-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-endcard-{hackathon,launch}/`
+(180 s roots, scenes at storyboard times, QA-only state / reduced / variant / closed / guards scenes); evaluate `harness/qa-endcard.js`
+in each composition preview. Delete `work/harness-endcard-*` after QA. Deviations: `work/KIT-05e-deviations.md`; rebuild, QA and
+PENDING: `work/KIT-05e-notes.md`.
