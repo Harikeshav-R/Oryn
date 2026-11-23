@@ -88,7 +88,12 @@ reqwest = { workspace = true }
 # verification + TLS cert pinning for the privacy-filter PII redaction service
 # (see src/privacy_filter.rs). Without this, a MITM or compromised CA could
 # observe unredacted text on its way to the enclave.
-tinfoil = { git = "https://github.com/tinfoilsh/tinfoil-rs" }
+# Pinned to oryn's fork on `ring-on-windows` because upstream's
+# default rustls (aws-lc-rs) breaks the Windows MSVC link with
+# unresolved __builtin_bswap{16,32,64} symbols. Fork swaps to ring,
+# which links cleanly on every desktop target. See:
+#   https://github.com/Harikeshav-R/tinfoil-rs/tree/ring-on-windows
+tinfoil = { git = "https://github.com/Harikeshav-R/tinfoil-rs", branch = "ring-on-windows" }
 
 # Concurrency
 crossbeam = { workspace = true }

@@ -496,16 +496,17 @@ impl ServerCore {
             // is here so flipping the enclave OFF on the local mode
             // is a one-line change once OnnxRedactor is ready.
             let ai: Arc<dyn Redactor> = Arc::new(TinfoilRedactor::from_env());
-            info!(
-                "starting async text-PII reconciliation worker \
-                 (backend={backend}, destructive={})",
-                config.async_pii_redaction_destructive
-            );
+            // The worker is destructive-only: it overwrites the source
+            // columns (`text` / `transcription` / `text_content` /
+            // `accessibility_text`) with the redacted text and stamps
+            // `*_redacted_at`. That's what the user-facing "AI PII
+            // removal" toggle means. The 20261117 migration drops the
+            // dead duplicate columns the old non-destructive mode used.
+            info!("starting async text-PII reconciliation worker (backend={backend})");
             let pipeline = Pipeline::regex_then_ai(ai, PipelineConfig::default());
             let pipeline_arc = Arc::new(pipeline) as Arc<dyn Redactor>;
             let cfg = WorkerConfig {
                 tables: ALL_TARGET_TABLES.to_vec(),
-                destructive: config.async_pii_redaction_destructive,
                 ..Default::default()
             };
             let _ = Worker::new(db.pool.clone(), pipeline_arc, cfg).spawn();
@@ -518,18 +519,11 @@ impl ServerCore {
             use oryn_redact::ImageRedactor;
 
             let pool = db.pool.clone();
-            let destructive = config.async_image_pii_redaction_destructive;
             if use_tinfoil {
-                info!(
-                    "starting async image-PII worker (backend=tinfoil, destructive={destructive})"
-                );
-                let detector = Arc::new(TinfoilImageRedactor::from_env())
-                    as Arc<dyn ImageRedactor>;
-                let cfg = ImageWorkerConfig {
-                    destructive,
-                    ..Default::default()
-                };
-                let _ = ImageWorker::new(pool, detector, cfg).spawn();
+                info!("starting async image-PII worker (backend=tinfoil)");
+                let detector =
+                    Arc::new(TinfoilImageRedactor::from_env()) as Arc<dyn ImageRedactor>;
+                let _ = ImageWorker::new(pool, detector, ImageWorkerConfig::default()).spawn();
             } else {
                 // Local mode: rfdetr_v8 ONNX. First-run downloads
                 // ~108 MB from huggingface.co/oryn/pii-image-redactor
@@ -537,16 +531,15 @@ impl ServerCore {
                 tokio::spawn(async move {
                     match RfdetrRedactor::load_or_download(RfdetrConfig::default()).await {
                         Ok(detector) => {
-                            info!(
-                                "starting async image-PII worker (backend=local, destructive={destructive})"
-                            );
-                            let cfg = ImageWorkerConfig {
-                                destructive,
-                                ..Default::default()
-                            };
+                            info!("starting async image-PII worker (backend=local)");
                             let detector_arc =
                                 Arc::new(detector) as Arc<dyn ImageRedactor>;
-                            let _ = ImageWorker::new(pool, detector_arc, cfg).spawn();
+                            let _ = ImageWorker::new(
+                                pool,
+                                detector_arc,
+                                ImageWorkerConfig::default(),
+                            )
+                            .spawn();
                         }
                         Err(e) => {
                             warn!(

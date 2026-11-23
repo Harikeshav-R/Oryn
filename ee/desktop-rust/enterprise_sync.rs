@@ -113,6 +113,11 @@ pub struct Cursor {
     pub last_frame_ts: Option<String>,
     /// ISO-8601 UTC. Latest `audio_transcriptions.timestamp` we've ingested.
     pub last_audio_ts: Option<String>,
+    /// ISO-8601 UTC. Latest `ui_events.timestamp` we've ingested.
+    /// Optional in serde to remain backwards-compat with old cursor files
+    /// from before UI events were added.
+    #[serde(default)]
+    pub last_ui_ts: Option<String>,
 }
 
 impl Cursor {
@@ -174,6 +179,32 @@ pub trait LocalApiClient: Send + Sync {
         since_ts: Option<&str>,
         limit: u32,
     ) -> Result<Vec<AudioRow>, EnterpriseSyncError>;
+
+    /// Fetch UI events (clicks, keystrokes, clipboard) since `since_ts`
+    /// (exclusive), ordered ASC, capped at `limit`. UI events give the
+    /// extracted workflows their *verbs* — without them an SOP can only
+    /// say "the user opened Slack", not "the user clicked Send on the
+    /// upgrade-confirmed message". Default empty implementation lets
+    /// older clients ignore this signal.
+    async fn fetch_ui_events_since(
+        &self,
+        _since_ts: Option<&str>,
+        _limit: u32,
+    ) -> Result<Vec<UiEventRow>, EnterpriseSyncError> {
+        Ok(Vec::new())
+    }
+
+    /// Fetch a downsized JPEG thumbnail of the most recent frame. Called
+    /// once per sync tick (so ~1 thumbnail every 5 min during active
+    /// sessions). Returns None when there's no recent frame or the
+    /// implementation chose to skip (e.g. the latest frame is identical
+    /// to the previously snapshotted one). Default returns None — shims
+    /// that don't support image fetching just don't sync screenshots.
+    async fn fetch_latest_snapshot(
+        &self,
+    ) -> Result<Option<SnapshotRow>, EnterpriseSyncError> {
+        Ok(None)
+    }
 }
 
 // ─── Wire types — what we POST upstream ─────────────────────────────────────
@@ -202,8 +233,50 @@ pub struct AudioRow {
     pub device: Option<String>,
 }
 
+/// One UI event — click, keystroke, focus change, clipboard. The verbs
+/// of any workflow. Coordinates and key codes are deliberately omitted
+/// from sync (privacy + token cost) — what the model actually needs is
+/// "what kind of action, on what element, in what app".
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct UiEventRow {
+    pub event_id: i64,
+    pub timestamp: String,
+    /// e.g. "click", "keypress", "clipboard_copy", "clipboard_paste",
+    /// "text_input", "focus_change". Free-form on the device side.
+    pub event_type: String,
+    pub app_name: Option<String>,
+    pub window_title: Option<String>,
+    pub browser_url: Option<String>,
+    /// Element name from the accessibility tree (e.g. "Submit", "Subject"
+    /// field). Most useful field by far for SOP synthesis.
+    pub element_name: Option<String>,
+    /// Element role from the accessibility tree (e.g. "button", "textfield").
+    pub element_role: Option<String>,
+    /// Text content for text/clipboard events. Truncated upstream.
+    pub text_content: Option<String>,
+}
+
+/// A downsized screenshot thumbnail. JPEG @ Q60, 320×180 — small enough to
+/// embed inline as base64 in the JSONL stream (~30KB per record after
+/// base64). The model uses these to anchor SOP steps to actual UI shots
+/// the way Tango / Scribe do, except continuous instead of explicit-record.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq)]
+pub struct SnapshotRow {
+    /// Frame id this thumbnail is derived from. Lets downstream link
+    /// the snapshot back to the OCR/AX text record by `frame_id`.
+    pub frame_id: i64,
+    pub timestamp: String,
+    /// Always "image/jpeg" today; the field is here so we can switch
+    /// to webp later without breaking the wire format.
+    pub mime: String,
+    /// Base64 (no data: prefix). Caller decodes by `Buffer.from(b64,'base64')`.
+    pub image_b64: String,
+    pub width: u32,
+    pub height: u32,
+}
+
 /// One JSONL line. Tagged enum keeps mixed streams trivially parseable on the
-/// server side — `kind: "frame" | "audio"`.
+/// server side — `kind: "frame" | "audio" | "ui" | "snapshot"`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 pub enum TelemetryRecord {
@@ -218,6 +291,18 @@ pub enum TelemetryRecord {
         device_label: String,
         #[serde(flatten)]
         audio: AudioRow,
+    },
+    Ui {
+        device_id: String,
+        device_label: String,
+        #[serde(flatten)]
+        ui: UiEventRow,
+    },
+    Snapshot {
+        device_id: String,
+        device_label: String,
+        #[serde(flatten)]
+        snapshot: SnapshotRow,
     },
 }
 
@@ -239,15 +324,18 @@ pub enum EnterpriseSyncError {
 
 // ─── Pure logic: build the JSONL payload ────────────────────────────────────
 
-/// Serialize a batch of frames + audio rows into JSONL bytes, tagged with the
-/// device's identity. Public for unit tests.
+/// Serialize a batch of frames + audio + UI rows + snapshots into JSONL
+/// bytes, tagged with the device's identity. Public for unit tests.
 pub fn build_jsonl(
     device_id: &str,
     device_label: &str,
     frames: &[FrameRow],
     audio: &[AudioRow],
+    ui: &[UiEventRow],
+    snapshots: &[SnapshotRow],
 ) -> Vec<u8> {
-    let mut out = Vec::with_capacity((frames.len() + audio.len()) * 256);
+    let mut out =
+        Vec::with_capacity((frames.len() + audio.len() + ui.len()) * 256 + snapshots.len() * 50_000);
     for f in frames {
         let rec = TelemetryRecord::Frame {
             device_id: device_id.to_string(),
@@ -283,6 +371,44 @@ pub fn build_jsonl(
                 warn!(
                     "enterprise sync: failed to serialize audio {}: {}",
                     a.transcription_id, e
+                );
+            }
+        }
+    }
+    for u in ui {
+        let rec = TelemetryRecord::Ui {
+            device_id: device_id.to_string(),
+            device_label: device_label.to_string(),
+            ui: u.clone(),
+        };
+        match serde_json::to_vec(&rec) {
+            Ok(line) => {
+                out.extend_from_slice(&line);
+                out.push(b'\n');
+            }
+            Err(e) => {
+                warn!(
+                    "enterprise sync: failed to serialize ui event {}: {}",
+                    u.event_id, e
+                );
+            }
+        }
+    }
+    for s in snapshots {
+        let rec = TelemetryRecord::Snapshot {
+            device_id: device_id.to_string(),
+            device_label: device_label.to_string(),
+            snapshot: s.clone(),
+        };
+        match serde_json::to_vec(&rec) {
+            Ok(line) => {
+                out.extend_from_slice(&line);
+                out.push(b'\n');
+            }
+            Err(e) => {
+                warn!(
+                    "enterprise sync: failed to serialize snapshot {}: {}",
+                    s.frame_id, e
                 );
             }
         }
@@ -353,6 +479,10 @@ pub async fn run_one_sync(
         let cutoff = chrono::Utc::now() - chrono::Duration::from_std(SAFE_BACKFILL).unwrap();
         cursor.last_audio_ts = Some(cutoff.to_rfc3339());
     }
+    if cursor.last_ui_ts.is_none() {
+        let cutoff = chrono::Utc::now() - chrono::Duration::from_std(SAFE_BACKFILL).unwrap();
+        cursor.last_ui_ts = Some(cutoff.to_rfc3339());
+    }
 
     let frames = local
         .fetch_frames_since(cursor.last_frame_ts.as_deref(), PAGE_LIMIT)
@@ -360,17 +490,39 @@ pub async fn run_one_sync(
     let audio = local
         .fetch_audio_since(cursor.last_audio_ts.as_deref(), PAGE_LIMIT)
         .await?;
+    let ui = local
+        .fetch_ui_events_since(cursor.last_ui_ts.as_deref(), PAGE_LIMIT)
+        .await?;
+    // One snapshot per tick. Best-effort — failure to encode/fetch
+    // shouldn't block the rest of the batch.
+    let snapshots: Vec<SnapshotRow> = match local.fetch_latest_snapshot().await {
+        Ok(Some(s)) => vec![s],
+        Ok(None) => Vec::new(),
+        Err(e) => {
+            warn!("enterprise sync: snapshot fetch failed (skipping): {}", e);
+            Vec::new()
+        }
+    };
 
-    if frames.is_empty() && audio.is_empty() {
+    if frames.is_empty() && audio.is_empty() && ui.is_empty() && snapshots.is_empty() {
         debug!("enterprise sync: nothing new since last tick");
         return Ok(SyncTickReport {
             frames: 0,
             audio: 0,
+            ui: 0,
+            snapshots: 0,
             bytes: 0,
         });
     }
 
-    let body = build_jsonl(&cfg.device_id, &cfg.device_label, &frames, &audio);
+    let body = build_jsonl(
+        &cfg.device_id,
+        &cfg.device_label,
+        &frames,
+        &audio,
+        &ui,
+        &snapshots,
+    );
     let bytes = body.len();
     post_jsonl(http, &cfg.ingest_url, &cfg.license_key, body).await?;
 
@@ -381,11 +533,16 @@ pub async fn run_one_sync(
     if let Some(latest) = audio.last() {
         cursor.last_audio_ts = Some(latest.timestamp.clone());
     }
+    if let Some(latest) = ui.last() {
+        cursor.last_ui_ts = Some(latest.timestamp.clone());
+    }
     cursor.save(&cfg.cursor_path)?;
 
     Ok(SyncTickReport {
         frames: frames.len(),
         audio: audio.len(),
+        ui: ui.len(),
+        snapshots: snapshots.len(),
         bytes,
     })
 }
@@ -394,6 +551,8 @@ pub async fn run_one_sync(
 pub struct SyncTickReport {
     pub frames: usize,
     pub audio: usize,
+    pub ui: usize,
+    pub snapshots: usize,
     pub bytes: usize,
 }
 
@@ -422,10 +581,10 @@ pub async fn run(
     loop {
         match run_one_sync(&cfg, &mut cursor, local.as_ref(), &http).await {
             Ok(report) => {
-                if report.frames > 0 || report.audio > 0 {
+                if report.frames > 0 || report.audio > 0 || report.ui > 0 || report.snapshots > 0 {
                     info!(
-                        "enterprise sync: pushed {} frames, {} audio ({} bytes)",
-                        report.frames, report.audio, report.bytes
+                        "enterprise sync: pushed {} frames, {} audio, {} ui, {} snapshots ({} bytes)",
+                        report.frames, report.audio, report.ui, report.snapshots, report.bytes
                     );
                 }
                 backoff = BACKOFF_INITIAL;
@@ -462,19 +621,23 @@ pub async fn run(
     info!("enterprise sync: shutdown signal received, exiting cleanly");
 }
 
-/// Sleep for `dur` or return early when shutdown fires. Returns true if
-/// shutdown was signalled (caller should break).
+/// Sleep for `dur`, then report whether shutdown has been signalled.
+///
+/// We deliberately do NOT race the sleep against `shutdown.changed()`. In
+/// the desktop wiring the `Sender` is dropped immediately after spawn (no
+/// graceful-shutdown protocol — tauri SIGKILLs on quit), which makes
+/// `changed()` resolve with `Err` instantly. Racing would then return from
+/// `tokio::select!` after ~0ms instead of `dur` and the loop would hot-spin.
+///
+/// Trade-off: tests that signal shutdown have to wait up to one `dur` before
+/// the loop notices. That's fine — production `dur` is 5min, tests can use
+/// short intervals.
 async fn sleep_or_shutdown(
     dur: Duration,
     shutdown: &mut tokio::sync::watch::Receiver<bool>,
 ) -> bool {
-    tokio::select! {
-        _ = tokio::time::sleep(dur) => false,
-        changed = shutdown.changed() => {
-            // Either Ok(()) with new value or Err (channel closed).
-            changed.is_err() || *shutdown.borrow()
-        }
-    }
+    tokio::time::sleep(dur).await;
+    *shutdown.borrow()
 }
 
 // ─── Tests ──────────────────────────────────────────────────────────────────
@@ -506,7 +669,32 @@ mod tests {
         }
     }
 
+    fn ui_event(id: i64, ts: &str, app: &str, element: &str) -> UiEventRow {
+        UiEventRow {
+            event_id: id,
+            timestamp: ts.to_string(),
+            event_type: "click".to_string(),
+            app_name: Some(app.to_string()),
+            window_title: None,
+            browser_url: None,
+            element_name: Some(element.to_string()),
+            element_role: Some("button".to_string()),
+            text_content: None,
+        }
+    }
+
     // ─── build_jsonl ────────────────────────────────────────────────────
+
+    fn snapshot(id: i64, ts: &str) -> SnapshotRow {
+        SnapshotRow {
+            frame_id: id,
+            timestamp: ts.to_string(),
+            mime: "image/jpeg".to_string(),
+            image_b64: "AAAA".to_string(), // 3-byte JPEG stand-in
+            width: 320,
+            height: 180,
+        }
+    }
 
     #[test]
     fn jsonl_one_line_per_record() {
@@ -518,21 +706,35 @@ mod tests {
                 frame(2, "2026-11-17T10:00:30Z", "Arc", "world"),
             ],
             &[audio(1, "2026-11-17T10:00:15Z", "hi")],
+            &[ui_event(1, "2026-11-17T10:00:20Z", "Arc", "Send")],
+            &[snapshot(2, "2026-11-17T10:00:30Z")],
         );
         let s = String::from_utf8(body).unwrap();
         let lines: Vec<&str> = s.split('\n').filter(|l| !l.is_empty()).collect();
-        assert_eq!(lines.len(), 3);
-        // Must be valid JSON per line and tagged.
+        assert_eq!(lines.len(), 5);
         for l in &lines {
             let v: serde_json::Value = serde_json::from_str(l).unwrap();
             assert!(v.get("kind").is_some(), "missing kind: {l}");
             assert!(v.get("device_id").is_some(), "missing device_id: {l}");
         }
+        let kinds: Vec<String> = lines
+            .iter()
+            .map(|l| {
+                serde_json::from_str::<serde_json::Value>(l).unwrap()["kind"]
+                    .as_str()
+                    .unwrap()
+                    .to_string()
+            })
+            .collect();
+        assert!(kinds.iter().any(|k| k == "frame"));
+        assert!(kinds.iter().any(|k| k == "audio"));
+        assert!(kinds.iter().any(|k| k == "ui"));
+        assert!(kinds.iter().any(|k| k == "snapshot"));
     }
 
     #[test]
     fn jsonl_empty_input_yields_empty_body() {
-        let body = build_jsonl("dev-1", "host", &[], &[]);
+        let body = build_jsonl("dev-1", "host", &[], &[], &[], &[]);
         assert!(body.is_empty());
     }
 
@@ -546,11 +748,50 @@ mod tests {
                 frame(2, "2026-11-17T10:00:05Z", "Arc", "b"),
             ],
             &[],
+            &[],
+            &[],
         );
         let s = String::from_utf8(body).unwrap();
         let first_line = s.lines().next().unwrap();
         let v: serde_json::Value = serde_json::from_str(first_line).unwrap();
         assert_eq!(v["frame_id"], 1);
+    }
+
+    #[test]
+    fn jsonl_serializes_snapshot() {
+        let body = build_jsonl(
+            "dev-1",
+            "louis-mbp",
+            &[],
+            &[],
+            &[],
+            &[snapshot(42, "2026-11-17T10:00:30Z")],
+        );
+        let s = String::from_utf8(body).unwrap();
+        let v: serde_json::Value = serde_json::from_str(s.lines().next().unwrap()).unwrap();
+        assert_eq!(v["kind"], "snapshot");
+        assert_eq!(v["frame_id"], 42);
+        assert_eq!(v["mime"], "image/jpeg");
+        assert_eq!(v["width"], 320);
+        assert_eq!(v["height"], 180);
+        assert!(v.get("image_b64").is_some());
+    }
+
+    #[test]
+    fn jsonl_serializes_ui_events() {
+        let body = build_jsonl(
+            "dev-1",
+            "host",
+            &[],
+            &[],
+            &[ui_event(99, "2026-11-17T10:01:00Z", "Salesforce", "Submit Quote")],
+            &[],
+        );
+        let s = String::from_utf8(body).unwrap();
+        let v: serde_json::Value = serde_json::from_str(s.lines().next().unwrap()).unwrap();
+        assert_eq!(v["kind"], "ui");
+        assert_eq!(v["element_name"], "Submit Quote");
+        assert_eq!(v["app_name"], "Salesforce");
     }
 
     // ─── Cursor ─────────────────────────────────────────────────────────
@@ -579,11 +820,13 @@ mod tests {
         let c = Cursor {
             last_frame_ts: Some("2026-11-17T10:00:00Z".to_string()),
             last_audio_ts: Some("2026-11-17T09:00:00Z".to_string()),
+            last_ui_ts: Some("2026-11-17T09:30:00Z".to_string()),
         };
         c.save(&p).unwrap();
         let loaded = Cursor::load(&p);
         assert_eq!(loaded.last_frame_ts, c.last_frame_ts);
         assert_eq!(loaded.last_audio_ts, c.last_audio_ts);
+        assert_eq!(loaded.last_ui_ts, c.last_ui_ts);
     }
 
     #[test]
@@ -593,6 +836,7 @@ mod tests {
         Cursor {
             last_frame_ts: Some("t".to_string()),
             last_audio_ts: None,
+            last_ui_ts: None,
         }
         .save(&p)
         .unwrap();
@@ -744,6 +988,7 @@ mod tests {
         let mut cursor = Cursor {
             last_frame_ts: Some("2026-11-17T10:00:00Z".to_string()),
             last_audio_ts: Some("2026-11-17T10:00:00Z".to_string()),
+        last_ui_ts: Some("2026-11-17T10:00:00Z".to_string()),
         };
         let local = MockLocal::new(vec![vec![]], vec![vec![]]);
         let http = reqwest::Client::new();
@@ -791,6 +1036,7 @@ mod tests {
         let mut cursor = Cursor {
             last_frame_ts: Some("2026-11-17T09:00:00Z".to_string()),
             last_audio_ts: Some("2026-11-17T09:00:00Z".to_string()),
+        last_ui_ts: Some("2026-11-17T09:00:00Z".to_string()),
         };
         let local = MockLocal::new(
             vec![vec![
@@ -829,6 +1075,7 @@ mod tests {
         let mut cursor = Cursor {
             last_frame_ts: Some("2026-11-17T09:00:00Z".to_string()),
             last_audio_ts: Some("2026-11-17T09:00:00Z".to_string()),
+        last_ui_ts: Some("2026-11-17T09:00:00Z".to_string()),
         };
         let local = MockLocal::new(
             vec![vec![frame(1, "2026-11-17T10:00:00Z", "Arc", "x")]],
@@ -859,6 +1106,7 @@ mod tests {
         let mut cursor = Cursor {
             last_frame_ts: Some("2026-11-17T09:00:00Z".to_string()),
             last_audio_ts: Some("2026-11-17T09:00:00Z".to_string()),
+        last_ui_ts: Some("2026-11-17T09:00:00Z".to_string()),
         };
         let local = MockLocal::new(
             vec![vec![frame(1, "2026-11-17T10:00:00Z", "Arc", "x")]],
@@ -898,6 +1146,7 @@ mod tests {
         let mut cursor = Cursor {
             last_frame_ts: Some("2026-11-17T09:00:00Z".to_string()),
             last_audio_ts: Some("2026-11-17T09:00:00Z".to_string()),
+        last_ui_ts: Some("2026-11-17T09:00:00Z".to_string()),
         };
         let local = MockLocal::new(
             vec![vec![frame(1, "2026-11-17T10:00:00Z", "Arc", "x")]],
