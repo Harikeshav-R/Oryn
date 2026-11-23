@@ -117,6 +117,82 @@ helpers on the same element and property must start where the previous one ended
              kitFailPath(tl, "#SCENE-fp", { at: 0, duration: 0.6 })   path draws 600 ms, then stops (no running light)
              kitDgFade(tl, ["#SCENE-fp-result"], { at: 0.6, duration: 0.2 })
   any        kitDgFade(tl, targets, { at, from, to, duration })   duration 0 = hard cut on the frame grid (group swaps)
+
+KIT-05b · AI boundary (STG-08, GAP-STG-H-ai-detail, GAP-STG-H-future; H-037-H-047, H-142-H-143, L-042, L-045)
+Groups `ai-boundary` (#SCENE-ai), `ai-future` (#SCENE-aif), `ai-custody` (#SCENE-aic), `ai-private-shared` (#SCENE-aips);
+same mount rules as above (world content, `.kit-card` from stage.html). Wording follows docs/architecture/cloud-inference.md:
+deterministic capture, masking and encrypted private evidence stay on the device; only a purpose-authorized request
+passes the gate to the Oryn-managed LiteLLM gateway and an approved cloud model (US processing, zero content retention
+after processing, no training); model assistance is advisory (`Suggested`), the test oracle and the evidence box are
+independent of model output, people hold review authority; on-device inference is a later, optional direction, never a
+current route or fallback. No cyan (nothing executes), no seals or certification badges, no check on model output; the
+snippet owns no sound and no network call. Glyphs are original outlined drawings: lock (device), sliding-leaf barrier
+(purpose gate: closed = one bar, open = leaves drawn back to the posts), pass-through box (gateway), cloud, person (human
+gate, no check), document (evidence, contribution), target (unlabelled test oracle), building (organization, L-042) and an
+outlined octagon with a bar = stop (the unauthorized branch; not a triangle, decision 9).
+Geometry (authored px [x, y, w, h]):
+  ai-boundary  device [120,180,370,300] (lock + 2-line head at [46,16] in the card, three 52 px rows from y72 with 110x16
+               hatch fields), purpose gate [510,270,180,100], gateway [710,190,220,100], cloud [960,190,200,100], human
+               review [990,430,210,100] (inventory). Route footnote Plex Mono 500 12/18 centred under the cloud route
+               [795,302,280,36] (two lines). Kit layout (no inventory box): output cards 40 px high, Plex Mono 500 14/20:
+               1 `Workflow discovery` [710,350,184,40], 2 `Agent-definition generation` [600,424,260,40],
+               3 `Scenario generation` [1008,556,192,40], 4 `Verification assistance` [600,546,226,40],
+               5 `Repair proposals` + `Suggested` tag [680,486,260,40]; `Suggested` connector label [750,399]; flat
+               unlabelled test oracle [852,552,136,48]; flat evidence box `Independent evidence` [330,546,232,40].
+               Connectors (1.5 px ink, overlay above the cards, ending on card edges, never across text): device ->
+               gate y320; gate -> gateway elbow up from (600,270) to y240; gateway -> cloud y240; unauthorized branch
+               (trace gray) device y440 -> x540 ending at the stop octagon centred (550,440), outside the gate and left of
+               the gateway; dashed 1 -> 2 at x740 (`Suggested`); dotted 4 -> evidence y566; dashed 5 -> human y506.
+  ai-future    current-route label `v1.0: cloud inference via LiteLLM` Plex Mono 500 14/20 at [710,302]; detached dashed
+               future card [620,500,330,52] (2 px dashed ink, flat, no shadow, no connector). data-kit-future-label
+               later (default: `Later: optional on-device inference`) | name (`Optional on-device inference`).
+               Mount with ai-boundary in state "route", { branch: false } (footnote, cards and the unauthorized branch
+               stay hidden, so no stop glyph sits beside the future card).
+  ai-custody   L-042: device card [140,250,340,100] `Private evidence · device`; transient card [760,250,400,100]
+               `Authorized cloud inference · transient`; reviewed contribution card [760,440,260,60]; unlabelled
+               organization glyph [1078,456,36,30]; lines device -> transient y300, device -> contribution elbow
+               (310,351) -> (759,470), contribution -> organization y470.
+  ai-private-shared  L-045: private card [260,316,250,88] `Private evidence`, contribution card [770,316,250,88]
+               `Reviewed contribution`, static 1 px vertical rule [640,210,1,300].
+Exact copy (data-var-text; `ai-boundary-label` is the boundary's title = the device heading):
+  ai-boundary-label     "LOCAL: private evidence · exclusions · masking"
+  ai-boundary-label-2   "capture · deterministic validation · encrypted storage"   (visually hidden source; kitAiBuild
+                        renders the three rows from it, split on " · ")
+  -3 "Purpose authorization"   -4 "Oryn-managed LiteLLM gateway"   -5 "Approved cloud model"
+  -6 "US processing · zero content retention after processing · no training"
+  -7 "Workflow discovery"   -8 "Agent-definition generation"   -9 "Scenario generation"   -10 "Verification assistance"
+  -11 "Repair proposals"   -12 "Suggested" (connector label and the tag on card 5)   -13 "Human review and authority"
+  -14 "Private evidence · device"   -15 "Authorized cloud inference · transient"   -16 "Reviewed contribution"
+  -17 "Independent evidence"   -18 "Optional on-device inference"   -19 "Later: optional on-device inference"
+  -20 "v1.0: cloud inference via LiteLLM"   -21 "Private evidence"   (ai-boundary-label-N = the Nth key above)
+Scene variable declaration (keep only the keys the scene uses):
+  {"id":"ai-boundary-label","type":"string","label":"AI boundary title","default":"LOCAL: private evidence · exclusions · masking"},
+  {"id":"ai-boundary-label-2","type":"string","label":"AI boundary label 2","default":"capture · deterministic validation · encrypted storage"},
+  ... ai-boundary-label-3 .. ai-boundary-label-21 with the defaults above
+Timing positions (scene-local s; every ai helper needs kitAiSetup first and takes { at, reduced }; H-037 = 0 in one scene):
+  kitAiSetup(tl, "#SCENE-ai", { state: "empty" })   holds at 0. Static authored states: "local" | "blocked" | "route"
+             (permitted gateway route, gate open) | "full" (H-047 end state = the reduced-motion static diagram)
+  kitAiDevice(tl, "#SCENE-ai", { at: 0 })            H-037 device expands .94 -> 1 over 0.5 s (opacity 0.2 s)
+  kitAiMask(tl, "#SCENE-ai", { at: 1 })              H-038 rows 0.2 s; masking bands sweep left to right in 0.45 s
+                                                     (finite cover reveal over opaque fields; FX-04 sweep is KIT-05d)
+  kitAiRoute(tl, "#SCENE-ai", { state: "blocked", at: 2 })   H-039 gate 0.2 s; arrow to the gate 0.4 + head 0.1 s;
+                                                     branch 0.4 s, stop octagon 0.2 s; the gate stays CLOSED
+  kitAiRoute(tl, "#SCENE-ai", { state: "allowed", at: 3 })   H-040 gate opens 0.2 s (only after the arrow reached it);
+                                                     gateway / cloud cards 0.3 s (60 ms stagger); connectors 0.5 s
+  kitAiFootnote(tl, "#SCENE-ai", { at: 4 })          H-041 route conditions fade 0.35 s
+  kitAiFan(tl, "#SCENE-ai", { at: 5 })               H-042 five cards fan out of the cloud 0.5 s, 60 ms stagger;
+                                                     card 1 foremost, cards 2-5 recessed (scale .95, opacity .4)
+  kitAiForward(tl, "#SCENE-ai", 2, { at: 6 }); kitAiSuggested(tl, "#SCENE-ai", { at: 6 })   H-043 .95 -> 1 0.4 s;
+                                                     dashed 1 -> 2 connector 0.4 s, `Suggested` label 0.2 s
+  kitAiForward(..., 3, { at: 7 }); kitAiOracle(tl, "#SCENE-ai", { at: 7 })     H-044 oracle outline draws 0.35 s
+  kitAiForward(..., 4, { at: 8 }); kitAiEvidence(tl, "#SCENE-ai", { at: 8 })   H-045 dotted connector 0.45 s
+  kitAiForward(..., 5, { at: 9 }); kitAiHumanGate(tl, "#SCENE-ai", { at: 9.4 }) H-046 card 0.4 s, then the human gate
+                                                     0.3 s and the dashed review connector to it (ends 9.9)
+  kitAiAuthority(tl, "#SCENE-ai", { at: 10 })        H-047 a second 2 px outline fades in over 0.2 s (ink weight)
+  kitAiSetup(tl, "#SCENE-ai", { state: "route", branch: false }); kitAiFuture(tl, "#SCENE-aif", { at: 0, labelAt: 1 })
+                                                     H-142 future card enters 0.5 s; H-143 v1.0 label fades 0.2 s
+  kitAiCustody(tl, "#SCENE-aic", { at: 0 })          L-042 lines draw in 0.7 s (cards static from the cut)
+  kitAiSplit(tl, "#SCENE-aips", { at: 0 })           L-045 cards slide apart 40 px over 0.5 s (fade 0.2 s), rule static
 -->
 
 <!-- kit:begin style -->
@@ -303,6 +379,69 @@ helpers on the same element and property must start where the previous one ended
     font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 14px; line-height: 20px;
     color: var(--kit-ink); white-space: nowrap;
   }
+
+  /* KIT-05b · STG-08 AI boundary, GAP-STG-H-ai-detail / -future, L-042 custody, L-045 private vs shared. Flat interiors;
+     only `.kit-card` carries the stage shadow. Labels are real faces at the spec sizes (14/20 mono, 20/28 Space Grotesk,
+     12/18 route note); no filters, no cyan. */
+  .kit-ai-label {
+    position: absolute; margin: 0; font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 14px;
+    line-height: 20px; color: var(--kit-ink); white-space: nowrap; letter-spacing: 0;
+  }
+  .kit-ai-g { position: absolute; }
+  .kit-ai-head { left: 46px; top: 16px; width: 296px; white-space: normal; }
+  .kit-ai-rows { position: absolute; left: 16px; right: 16px; top: 72px; height: 157px; }
+  .kit-ai-row { position: absolute; left: 0; right: 0; height: 52px; border-top: 1px solid var(--kit-hairline); }
+  .kit-ai-row .kit-ai-label { left: 0; top: 16px; }
+  .kit-ai-field {
+    position: absolute; right: 0; top: 18px; width: 110px; height: 16px; box-sizing: border-box; overflow: hidden;
+    border: 1px solid var(--kit-ink); border-radius: 2px; background: #FFFFFF;
+  }
+  .kit-ai-hatch { position: absolute; inset: 0; background: repeating-linear-gradient(45deg, transparent 0 5px, var(--kit-dg-trace) 5px 6px); }
+  .kit-ai-cover { position: absolute; inset: 0; background: #E9E9E3; }
+  .kit-ai-barrier { position: absolute; left: 66px; top: 12px; width: 44px; height: 24px; overflow: visible; }
+  .kit-ai-barrier path { fill: none; stroke: var(--kit-ink); stroke-width: 2; stroke-linecap: round; }
+  .kit-ai-center { left: 14px; right: 14px; top: 42px; text-align: center; white-space: normal; }
+  .kit-ai-box-label { left: 16px; top: 44px; width: 192px; white-space: normal; }
+  .kit-ai-note {
+    position: absolute; left: 795px; top: 302px; width: 280px; margin: 0; text-align: center;
+    font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 12px; line-height: 18px; color: var(--kit-ink);
+  }
+  .kit-ai-out .kit-ai-label { left: 12px; top: 8px; }
+  .kit-ai-tag {
+    position: absolute; left: 160px; top: 7px; height: 22px; box-sizing: border-box; padding: 2px 6px; margin: 0;
+    border: 1px solid var(--kit-ink); border-radius: 4px; background: #FFFFFF; white-space: nowrap;
+    font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 12px; line-height: 16px; color: var(--kit-ink);
+  }
+  .kit-ai-sug {
+    position: absolute; left: 750px; top: 399px; margin: 0; white-space: nowrap;
+    font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 12px; line-height: 16px; color: var(--kit-dg-ink2);
+  }
+  .kit-ai-flat { position: absolute; box-sizing: border-box; }
+  .kit-ai-evidence { background: #FFFFFF; border: 1px solid var(--kit-ink); border-radius: 4px; }
+  .kit-ai-evidence .kit-ai-g { left: 10px; top: 9px; }
+  .kit-ai-evidence .kit-ai-label { left: 38px; top: 9px; }
+  .kit-ai-outline { position: absolute; left: 0; top: 0; overflow: visible; }
+  .kit-ai-oracle-in { position: absolute; inset: 0; }
+  .kit-ai-oracle-in .kit-ai-g { left: 12px; top: 14px; }
+  .kit-ai-oracle-in .kit-dg-mark { left: 42px; height: 8px; }
+  .kit-ai-human .kit-ai-label {
+    left: 46px; top: 20px; width: 148px; white-space: normal;
+    font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 20px; line-height: 28px;
+  }
+  .kit-ai-weight { position: absolute; inset: -4px; border: 2px solid var(--kit-ink); border-radius: 10px; pointer-events: none; }
+  .kit-ai-svg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: visible; }
+  .kit-ai-link { fill: none; stroke: var(--kit-ink); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .kit-ai-link--blocked { stroke: var(--kit-dg-trace); }
+  .kit-ai-link--dash { stroke-dasharray: 5 4; stroke-linecap: butt; }
+  .kit-ai-link--dot { stroke-width: 2; stroke-dasharray: 0.01 4.5; }
+  .kit-ai-reveal { fill: none; stroke: #FFFFFF; stroke-width: 12; stroke-linecap: square; }
+  .kit-ai-future { position: absolute; box-sizing: border-box; background: #FFFFFF; border: 2px dashed var(--kit-ink); border-radius: 8px; }
+  .kit-ai-future .kit-ai-label { left: 16px; top: 14px; }
+  .kit-aif[data-kit-future-label="later"] .kit-aif-name, .kit-aif[data-kit-future-label="name"] .kit-aif-later { display: none; }
+  .kit-aif-route { left: 710px; top: 302px; }
+  .kit-aic .kit-ai-g, .kit-aips .kit-ai-g { left: 16px; }
+  .kit-aic .kit-ai-label, .kit-aips .kit-ai-label { left: 46px; }
+  .kit-aips-rule { position: absolute; left: 640px; top: 210px; width: 1px; height: 300px; background: var(--kit-ink); }
 </style>
 <!-- kit:end style -->
 
@@ -491,6 +630,134 @@ helpers on the same element and property must start where the previous one ended
   <p id="SCENE-fs-row" class="kit-fs-row" style="left:860px; top:404px;"><i class="kit-dg-hatch" aria-hidden="true"></i><span data-var-text="failure-label-7">Unverified</span></p>
 </div>
 <!-- kit:end failure-status -->
+
+<!-- kit:begin ai-boundary -->
+<!-- STG-08 / GAP-STG-H-ai-detail / H-037-H-047: local private evidence on the device; only an authorized purpose passes
+     the gate to the Oryn-managed LiteLLM gateway and the approved cloud model; the unauthorized branch stops at the stop
+     octagon. Five assistance cards are Suggested model output; the test oracle and the evidence box are independent of it;
+     people hold review authority. No check on model output, no seal, no cyan. -->
+<div id="SCENE-ai" class="kit-dg kit-ai">
+  <div id="SCENE-ai-device" class="kit-card kit-ai-device" style="--kit-x:120px; --kit-y:180px; --kit-w:370px; --kit-h:300px;">
+    <svg class="kit-dg-glyph kit-ai-g" style="left:16px; top:16px;" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.75 9V6.5a3.25 3.25 0 0 1 6.5 0V9M10 12v2.5"/></svg>
+    <p id="SCENE-ai-device-head" class="kit-ai-label kit-ai-head" data-var-text="ai-boundary-label">LOCAL: private evidence · exclusions · masking</p>
+    <span id="SCENE-ai-rows-src" class="kit-dg-src" data-var-text="ai-boundary-label-2">capture · deterministic validation · encrypted storage</span>
+    <div id="SCENE-ai-rows" class="kit-ai-rows">
+      <div class="kit-ai-row" style="top:0px;"><p id="SCENE-ai-row-1" class="kit-ai-label">capture</p><i class="kit-ai-field"><i class="kit-ai-hatch"></i><i id="SCENE-ai-cover-1" class="kit-ai-cover"></i></i></div>
+      <div class="kit-ai-row" style="top:52px;"><p id="SCENE-ai-row-2" class="kit-ai-label">deterministic validation</p><i class="kit-ai-field"><i class="kit-ai-hatch"></i><i id="SCENE-ai-cover-2" class="kit-ai-cover"></i></i></div>
+      <div class="kit-ai-row" style="top:104px;"><p id="SCENE-ai-row-3" class="kit-ai-label">encrypted storage</p><i class="kit-ai-field"><i class="kit-ai-hatch"></i><i id="SCENE-ai-cover-3" class="kit-ai-cover"></i></i></div>
+    </div>
+  </div>
+  <div id="SCENE-ai-gate" class="kit-card kit-ai-gate" style="--kit-x:510px; --kit-y:270px; --kit-w:180px; --kit-h:100px;">
+    <svg class="kit-ai-barrier" viewBox="0 0 44 24" aria-hidden="true"><path d="M2 4V20M42 4V20"/><path id="SCENE-ai-leaf-1" d="M4 12H22"/><path id="SCENE-ai-leaf-2" d="M22 12H40"/></svg>
+    <p id="SCENE-ai-gate-label" class="kit-ai-label kit-ai-center" data-var-text="ai-boundary-label-3">Purpose authorization</p>
+  </div>
+  <div id="SCENE-ai-gateway" class="kit-card kit-ai-gateway" style="--kit-x:710px; --kit-y:190px; --kit-w:220px; --kit-h:100px;">
+    <svg class="kit-dg-glyph kit-ai-g" style="left:16px; top:14px;" viewBox="0 0 20 20" aria-hidden="true"><rect x="6" y="5" width="8" height="10" rx="1.5"/><path d="M1.75 10H6M14 10h4.25M16 7.75 18.25 10 16 12.25"/></svg>
+    <p id="SCENE-ai-gateway-label" class="kit-ai-label kit-ai-box-label" data-var-text="ai-boundary-label-4">Oryn-managed LiteLLM gateway</p>
+  </div>
+  <div id="SCENE-ai-cloud" class="kit-card kit-ai-cloud" style="--kit-x:960px; --kit-y:190px; --kit-w:200px; --kit-h:100px;">
+    <svg class="kit-dg-glyph kit-ai-g" style="left:16px; top:14px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.25 15.5h8a3.5 3.5 0 0 0 .55-6.96A4.75 4.75 0 0 0 5.6 9.7a2.9 2.9 0 0 0 .65 5.8Z"/></svg>
+    <p id="SCENE-ai-cloud-label" class="kit-ai-label kit-ai-box-label" data-var-text="ai-boundary-label-5">Approved cloud model</p>
+  </div>
+  <p id="SCENE-ai-note" class="kit-ai-note" data-var-text="ai-boundary-label-6">US processing · zero content retention after processing · no training</p>
+  <div id="SCENE-ai-out-1" class="kit-card kit-ai-out" style="--kit-x:710px; --kit-y:350px; --kit-w:184px; --kit-h:40px;"><p id="SCENE-ai-out-1-label" class="kit-ai-label" data-var-text="ai-boundary-label-7">Workflow discovery</p></div>
+  <div id="SCENE-ai-out-2" class="kit-card kit-ai-out" style="--kit-x:600px; --kit-y:424px; --kit-w:260px; --kit-h:40px;"><p id="SCENE-ai-out-2-label" class="kit-ai-label" data-var-text="ai-boundary-label-8">Agent-definition generation</p></div>
+  <div id="SCENE-ai-out-3" class="kit-card kit-ai-out" style="--kit-x:1008px; --kit-y:556px; --kit-w:192px; --kit-h:40px;"><p id="SCENE-ai-out-3-label" class="kit-ai-label" data-var-text="ai-boundary-label-9">Scenario generation</p></div>
+  <div id="SCENE-ai-out-4" class="kit-card kit-ai-out" style="--kit-x:600px; --kit-y:546px; --kit-w:226px; --kit-h:40px;"><p id="SCENE-ai-out-4-label" class="kit-ai-label" data-var-text="ai-boundary-label-10">Verification assistance</p></div>
+  <div id="SCENE-ai-out-5" class="kit-card kit-ai-out" style="--kit-x:680px; --kit-y:486px; --kit-w:260px; --kit-h:40px;"><p id="SCENE-ai-out-5-label" class="kit-ai-label" data-var-text="ai-boundary-label-11">Repair proposals</p><p id="SCENE-ai-tag" class="kit-ai-tag" data-var-text="ai-boundary-label-12">Suggested</p></div>
+  <p id="SCENE-ai-sug" class="kit-ai-sug" data-var-text="ai-boundary-label-12">Suggested</p>
+  <div id="SCENE-ai-oracle" class="kit-ai-flat kit-ai-oracle" style="left:852px; top:552px; width:136px; height:48px;">
+    <svg class="kit-ai-outline" width="136" height="48" viewBox="0 0 136 48" aria-hidden="true"><rect id="SCENE-ai-oracle-line" class="kit-dg-draw kit-ai-link" x="0.75" y="0.75" width="134.5" height="46.5" rx="4" pathLength="360"/></svg>
+    <div id="SCENE-ai-oracle-in" class="kit-ai-oracle-in"><svg class="kit-dg-glyph kit-ai-g" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><circle cx="10" cy="10" r="3.75"/><circle class="kit-dg-dot" cx="10" cy="10" r="1.2"/></svg><i class="kit-dg-mark" style="top:14px; width:72px;"></i><i class="kit-dg-mark" style="top:28px; width:52px;"></i></div>
+  </div>
+  <div id="SCENE-ai-evidence" class="kit-ai-flat kit-ai-evidence" style="left:330px; top:546px; width:232px; height:40px;">
+    <svg class="kit-dg-glyph kit-ai-g" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25v11H5Z"/><path d="M11.5 2.75v3.5H15M7.75 10.5h4.5M7.75 13.5h4.5"/></svg>
+    <p id="SCENE-ai-evidence-label" class="kit-ai-label" data-var-text="ai-boundary-label-17">Independent evidence</p>
+  </div>
+  <div id="SCENE-ai-human" class="kit-card kit-ai-human" style="--kit-x:990px; --kit-y:430px; --kit-w:210px; --kit-h:100px;">
+    <i id="SCENE-ai-weight" class="kit-ai-weight" aria-hidden="true"></i>
+    <svg class="kit-dg-glyph kit-ai-g" style="left:16px; top:24px;" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.75" r="3.5"/><path d="M3.75 17.25a6.25 6.25 0 0 1 12.5 0"/></svg>
+    <p id="SCENE-ai-human-label" class="kit-ai-label" data-var-text="ai-boundary-label-13">Human review and authority</p>
+  </div>
+  <svg id="SCENE-ai-svg" class="kit-ai-svg" viewBox="0 0 1280 720" aria-hidden="true">
+    <defs>
+      <mask id="SCENE-ai-mask-sug" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720"><path id="SCENE-ai-reveal-sug" class="kit-dg-draw kit-ai-reveal" d="M740 391V423" pathLength="360"/></mask>
+      <mask id="SCENE-ai-mask-ev" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720"><path id="SCENE-ai-reveal-ev" class="kit-dg-draw kit-ai-reveal" d="M599 566H563" pathLength="360"/></mask>
+      <mask id="SCENE-ai-mask-review" maskUnits="userSpaceOnUse" x="0" y="0" width="1280" height="720"><path id="SCENE-ai-reveal-review" class="kit-dg-draw kit-ai-reveal" d="M941 506H989" pathLength="360"/></mask>
+    </defs>
+    <path id="SCENE-ai-link-gate" class="kit-dg-draw kit-ai-link" d="M491 320H509" pathLength="360" data-kit-from="ai-device" data-kit-to="ai-gate"/>
+    <path id="SCENE-ai-head-gate" class="kit-dg-draw kit-ai-link" d="M504 316L509 320L504 324" pathLength="360"/>
+    <path id="SCENE-ai-link-blocked" class="kit-dg-draw kit-ai-link kit-ai-link--blocked" d="M491 440H540" pathLength="360" data-kit-from="ai-device" data-kit-to="ai-stop"/>
+    <path id="SCENE-ai-stop" class="kit-dg-draw kit-ai-link" d="M559.7 444.02L554.02 449.7H545.98L540.3 444.02V435.98L545.98 430.3H554.02L559.7 435.98Z" pathLength="360"/>
+    <path id="SCENE-ai-stop-bar" class="kit-dg-draw kit-ai-link" d="M545.5 440H554.5" pathLength="360"/>
+    <path id="SCENE-ai-link-gateway" class="kit-dg-draw kit-ai-link" d="M600 269V240H709" pathLength="360" data-kit-from="ai-gate" data-kit-to="ai-gateway"/>
+    <path id="SCENE-ai-head-gateway" class="kit-dg-draw kit-ai-link" d="M704 236L709 240L704 244" pathLength="360"/>
+    <path id="SCENE-ai-link-cloud" class="kit-dg-draw kit-ai-link" d="M931 240H959" pathLength="360" data-kit-from="ai-gateway" data-kit-to="ai-cloud"/>
+    <path id="SCENE-ai-head-cloud" class="kit-dg-draw kit-ai-link" d="M954 236L959 240L954 244" pathLength="360"/>
+    <path id="SCENE-ai-link-sug" class="kit-ai-link kit-ai-link--dash" d="M740 391V422" mask="url(#SCENE-ai-mask-sug)" data-kit-from="ai-out-1" data-kit-to="ai-out-2"/>
+    <path id="SCENE-ai-head-sug" class="kit-dg-draw kit-ai-link" d="M736 418L740 423L744 418" pathLength="360"/>
+    <path id="SCENE-ai-link-ev" class="kit-ai-link kit-ai-link--dot" d="M598 566H566" mask="url(#SCENE-ai-mask-ev)" data-kit-from="ai-out-4" data-kit-to="ai-evidence"/>
+    <path id="SCENE-ai-head-ev" class="kit-dg-draw kit-ai-link" d="M568 562L563 566L568 570" pathLength="360"/>
+    <path id="SCENE-ai-link-review" class="kit-ai-link kit-ai-link--dash" d="M941 506H988" mask="url(#SCENE-ai-mask-review)" data-kit-from="ai-out-5" data-kit-to="ai-human"/>
+    <path id="SCENE-ai-head-review" class="kit-dg-draw kit-ai-link" d="M984 502L989 506L984 510" pathLength="360"/>
+  </svg>
+</div>
+<!-- kit:end ai-boundary -->
+
+<!-- kit:begin ai-future -->
+<!-- GAP-STG-H-future / H-142-H-143: the current route label and a detached, dashed future card with no connector. Mount
+     next to ai-boundary in state "route". Optional on-device inference is a later direction, never a current route. -->
+<div id="SCENE-aif" class="kit-dg kit-aif" data-kit-future-label="later">
+  <p id="SCENE-aif-route" class="kit-ai-label kit-aif-route" data-var-text="ai-boundary-label-20">v1.0: cloud inference via LiteLLM</p>
+  <div id="SCENE-aif-card" class="kit-ai-future" style="left:620px; top:500px; width:330px; height:52px;">
+    <p id="SCENE-aif-later" class="kit-ai-label kit-aif-later" data-var-text="ai-boundary-label-19">Later: optional on-device inference</p>
+    <p id="SCENE-aif-name" class="kit-ai-label kit-aif-name" data-var-text="ai-boundary-label-18">Optional on-device inference</p>
+  </div>
+</div>
+<!-- kit:end ai-future -->
+
+<!-- kit:begin ai-custody -->
+<!-- STG-08 / L-042: private evidence stays on the device; authorized cloud inference is transient; the organization
+     receives only the reviewed contribution, on its own branch. No local inference is implied. -->
+<div id="SCENE-aic" class="kit-dg kit-aic">
+  <div id="SCENE-aic-device" class="kit-card" style="--kit-x:140px; --kit-y:250px; --kit-w:340px; --kit-h:100px;">
+    <svg class="kit-dg-glyph kit-ai-g" style="top:38px;" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.75 9V6.5a3.25 3.25 0 0 1 6.5 0V9M10 12v2.5"/></svg>
+    <p id="SCENE-aic-device-label" class="kit-ai-label" style="top:38px;" data-var-text="ai-boundary-label-14">Private evidence · device</p>
+  </div>
+  <div id="SCENE-aic-cloud" class="kit-card" style="--kit-x:760px; --kit-y:250px; --kit-w:400px; --kit-h:100px;">
+    <svg class="kit-dg-glyph kit-ai-g" style="top:38px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M6.25 15.5h8a3.5 3.5 0 0 0 .55-6.96A4.75 4.75 0 0 0 5.6 9.7a2.9 2.9 0 0 0 .65 5.8Z"/></svg>
+    <p id="SCENE-aic-cloud-label" class="kit-ai-label" style="top:38px;" data-var-text="ai-boundary-label-15">Authorized cloud inference · transient</p>
+  </div>
+  <div id="SCENE-aic-contrib" class="kit-card" style="--kit-x:760px; --kit-y:440px; --kit-w:260px; --kit-h:60px;">
+    <svg class="kit-dg-glyph kit-ai-g" style="top:18px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25v11H5Z"/><path d="M11.5 2.75v3.5H15M7.75 10.5h4.5M7.75 13.5h4.5"/></svg>
+    <p id="SCENE-aic-contrib-label" class="kit-ai-label" style="top:18px;" data-var-text="ai-boundary-label-16">Reviewed contribution</p>
+  </div>
+  <svg id="SCENE-aic-svg" class="kit-ai-svg" viewBox="0 0 1280 720" aria-hidden="true">
+    <path id="SCENE-aic-link-cloud" class="kit-dg-draw kit-ai-link" d="M481 300H759" pathLength="360" data-kit-from="aic-device" data-kit-to="aic-cloud"/>
+    <path id="SCENE-aic-head-cloud" class="kit-dg-draw kit-ai-link" d="M754 296L759 300L754 304" pathLength="360"/>
+    <path id="SCENE-aic-link-contrib" class="kit-dg-draw kit-ai-link" d="M310 351V470H759" pathLength="360" data-kit-from="aic-device" data-kit-to="aic-contrib"/>
+    <path id="SCENE-aic-head-contrib" class="kit-dg-draw kit-ai-link" d="M754 466L759 470L754 474" pathLength="360"/>
+    <path id="SCENE-aic-link-org" class="kit-dg-draw kit-ai-link" d="M1021 470H1077" pathLength="360" data-kit-from="aic-contrib" data-kit-to="aic-org"/>
+    <path id="SCENE-aic-head-org" class="kit-dg-draw kit-ai-link" d="M1072 466L1077 470L1072 474" pathLength="360"/>
+    <path id="SCENE-aic-org" class="kit-ai-link" d="M1084 485.25V458.5H1100V485.25M1100 467H1110V485.25M1079 485.25H1113M1088 464h1M1095 464h1M1088 470h1M1095 470h1M1088 476h1M1095 476h1"/>
+  </svg>
+</div>
+<!-- kit:end ai-custody -->
+
+<!-- kit:begin ai-private-shared -->
+<!-- STG-08 / L-045: personal evidence and a sanitized reviewed contribution on opposite sides of a static vertical rule. -->
+<div id="SCENE-aips" class="kit-dg kit-aips">
+  <i id="SCENE-aips-rule" class="kit-aips-rule" aria-hidden="true"></i>
+  <div id="SCENE-aips-private" class="kit-card" style="--kit-x:260px; --kit-y:316px; --kit-w:250px; --kit-h:88px;">
+    <svg class="kit-dg-glyph kit-ai-g" style="top:32px;" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="9" width="12" height="8.5" rx="1.5"/><path d="M6.75 9V6.5a3.25 3.25 0 0 1 6.5 0V9M10 12v2.5"/></svg>
+    <p id="SCENE-aips-private-label" class="kit-ai-label" style="top:32px;" data-var-text="ai-boundary-label-21">Private evidence</p>
+  </div>
+  <div id="SCENE-aips-shared" class="kit-card" style="--kit-x:770px; --kit-y:316px; --kit-w:250px; --kit-h:88px;">
+    <svg class="kit-dg-glyph kit-ai-g" style="top:32px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25v11H5Z"/><path d="M11.5 2.75v3.5H15M7.75 10.5h4.5M7.75 13.5h4.5"/></svg>
+    <p id="SCENE-aips-shared-label" class="kit-ai-label" style="top:32px;" data-var-text="ai-boundary-label-16">Reviewed contribution</p>
+  </div>
+</div>
+<!-- kit:end ai-private-shared -->
 
 <!-- kit:begin script -->
 <script data-kit="diagrams">
@@ -811,6 +1078,366 @@ helpers on the same element and property must start where the previous one ended
     var o = kitDgOpts({ at: 0.6, duration: 0.3, reduced: false }, opts);
     var el = kitDocBuild(doc);
     return kitDgDraw(tl, [kitDgEl(H, el.querySelector(".kit-sheet-fee-rect"))], { at: o.at, duration: o.duration, ease: "power1.inOut", reduced: o.reduced });
+  }
+
+  /* ================================================================== KIT-05b · STG-08 AI boundary (H-037-H-047),
+     GAP-STG-H-ai-detail, GAP-STG-H-future (H-142-H-143), L-042 custody, L-045 private vs shared. Same primitive
+     (kitDgTween). kitAiSetup writes every starting state at scene time 0; each helper then tweens from the value the
+     previous one left. Truth rules (docs/architecture/cloud-inference.md) are enforced here: no check, approval or
+     publication on model output, which carries `Suggested`; route conditions are a footnote, never a seal; no route
+     bypasses the purpose gate; the unauthorized branch stops outside the gate and left of the gateway; the gate opens only
+     after the authorized arrow reached it; the human gate follows the proposed output and is reached only from it;
+     nothing leaves the human gate; future on-device inference is detached, dashed and never connected. */
+  var KIT_AI = {
+    stage: { empty: 0, local: 1, blocked: 2, route: 3, full: 4 },
+    boxes: { device: [120, 180, 370, 300], gate: [510, 270, 180, 100], gateway: [710, 190, 220, 100], cloud: [960, 190, 200, 100], human: [990, 430, 210, 100] },
+    deviceIn: 0.94, fanFrom: 0.6, recede: { scale: 0.95, opacity: 0.4 }, gateOpen: 0.2,
+    conditions: ["US processing", "zero content retention after processing", "no training"],
+    links: { "ai-device>ai-gate": "solid", "ai-device>ai-stop": "blocked", "ai-gate>ai-gateway": "solid", "ai-gateway>ai-cloud": "solid",
+      "ai-out-1>ai-out-2": "dash", "ai-out-4>ai-evidence": "dot", "ai-out-5>ai-human": "dash" },
+    custodyLinks: { "aic-device>aic-cloud": 1, "aic-device>aic-contrib": 1, "aic-contrib>aic-org": 1 },
+    approval: /\b(approved|approves|approve|verified|authori[sz]ed|published|publishes|certified|policy|complete|completed)\b/i,
+    seal: /\b(certif\w*|complian\w*|badge|seal|guarantee\w*|ISO|SOC)\b/i
+  };
+  var KIT_AI_PARTS = new WeakMap(); /* group root -> parts (build-time only) */
+  var KIT_AI_READY = new WeakMap(); /* timeline -> Set(group roots set up by kitAiSetup) */
+
+  /* [x, y, w, h] from a card's --kit-* variables or a box's inline left/top/width/height (authored, no layout read). */
+  function kitAiBox(el) {
+    var s = el.style, v = function (a, b) { return parseFloat(s.getPropertyValue(a) || s.getPropertyValue(b)); };
+    return [v("--kit-x", "left"), v("--kit-y", "top"), v("--kit-w", "width"), v("--kit-h", "height")];
+  }
+  /* Points of an absolute M/L/H/V path (the connectors use nothing else). */
+  function kitAiPoints(d) {
+    var pts = [], x = 0, y = 0, re = /([MLHV])\s*([-\d.\s,]+)/g, m;
+    while ((m = re.exec(d || ""))) {
+      var n = m[2].trim().split(/[\s,]+/).map(Number);
+      if (m[1] === "H") n.forEach(function (v) { x = v; pts.push([x, y]); });
+      else if (m[1] === "V") n.forEach(function (v) { y = v; pts.push([x, y]); });
+      else for (var i = 0; i + 1 < n.length; i += 2) { x = n[i]; y = n[i + 1]; pts.push([x, y]); }
+    }
+    return pts;
+  }
+  function kitAiHits(a, b, pad) { return a[0] < b[0] + b[2] + pad && b[0] < a[0] + a[2] + pad && a[1] < b[1] + b[3] + pad && b[1] < a[1] + a[3] + pad; }
+  /* True when the last recorded change of `prop` on `el` reached `value` by scene time `at`. */
+  function kitAiDone(tl, el, prop, value, at) {
+    var byEl = KIT_DG_TRACK.get(tl), rec = byEl && byEl.get(el), r = rec && rec[prop];
+    return !!r && kitDgSame(r.value, value) && r.end <= at + 1e-6;
+  }
+  /* Tween from the value earlier helpers (or kitAiSetup) left, to `to`. */
+  function kitAiTo(helper, tl, el, to, at, duration, ease, extra) {
+    var from = {};
+    Object.keys(to).forEach(function (k) {
+      var v = kitDgValue(tl, el, k);
+      if (v === undefined) kitDgFail(helper, "#" + el.id + " " + k + " has no starting state (call kitAiSetup first)");
+      from[k] = v;
+    });
+    kitDgTween(helper, tl, el, from, to, at, duration, ease, extra);
+    return kitDgR(at + duration);
+  }
+  function kitAiParts(helper, group) {
+    var el = kitDgBound(kitDgEl(helper, group));
+    if (!el.classList.contains("kit-ai")) kitDgFail(helper, "#" + el.id + " is not an ai-boundary group (.kit-ai)");
+    var cached = KIT_AI_PARTS.get(el);
+    if (cached) return cached;
+    var one = function (s) { var n = el.querySelector("[id$='-" + s + "']"); if (!n) kitDgFail(helper, "#" + el.id + " is missing its " + s + " element"); return n; };
+    var p = {
+      root: el, device: one("ai-device"), rowsSrc: one("ai-rows-src"), rows: one("ai-rows"), gate: one("ai-gate"),
+      leaves: [one("ai-leaf-1"), one("ai-leaf-2")], gateway: one("ai-gateway"), cloud: one("ai-cloud"), note: one("ai-note"),
+      tag: one("ai-tag"), sug: one("ai-sug"), oracle: one("ai-oracle"), oracleLine: one("ai-oracle-line"), oracleIn: one("ai-oracle-in"),
+      evidence: one("ai-evidence"), human: one("ai-human"), weight: one("ai-weight"), blocked: one("ai-link-blocked")
+    };
+    p.rowLabels = [1, 2, 3].map(function (i) { return one("ai-row-" + i); });
+    p.covers = [1, 2, 3].map(function (i) { return one("ai-cover-" + i); });
+    p.out = [1, 2, 3, 4, 5].map(function (i) { return one("ai-out-" + i); });
+    p.draw = {
+      gate: [one("ai-link-gate"), one("ai-head-gate")], blocked: [p.blocked, one("ai-stop"), one("ai-stop-bar")],
+      gateway: [one("ai-link-gateway"), one("ai-head-gateway")], cloud: [one("ai-link-cloud"), one("ai-head-cloud")],
+      sug: [one("ai-reveal-sug"), one("ai-head-sug")], ev: [one("ai-reveal-ev"), one("ai-head-ev")], review: [one("ai-reveal-review"), one("ai-head-review")]
+    };
+    var cb = kitAiBox(p.cloud), cx = cb[0] + cb[2] / 2, cy = cb[1] + cb[3] / 2;
+    p.fan = p.out.map(function (c) { var b = kitAiBox(c); return [kitDgR(cx - (b[0] + b[2] / 2)), kitDgR(cy - (b[1] + b[3] / 2))]; });
+    KIT_AI_PARTS.set(el, p);
+    return p;
+  }
+  /* Guards for the ai-boundary group; renders the three device rows from `ai-boundary-label-2`. Idempotent. */
+  function kitAiBuild(group) {
+    var H = "kitAiBuild";
+    var p = kitAiParts(H, group), el = p.root;
+    if (!KIT_DG_BUILT.has(el)) {
+      var parts = kitDgText(p.rowsSrc).split(" · ");
+      if (parts.length !== 3 || parts.some(function (s) { return !s.trim(); })) kitDgFail(H, "ai-boundary-label-2 must name three local steps separated by \" · \", got \"" + p.rowsSrc.textContent + "\"");
+      p.rowLabels.forEach(function (r, i) { r.textContent = parts[i].trim(); });
+      KIT_DG_BUILT.add(el);
+    }
+    if (el.querySelector(".kit-dg-check")) kitDgFail(H, "no check mark in the AI boundary: model output is never approved or verified by a stamp");
+    p.out.map(function (c) { return c.querySelector(".kit-ai-label"); }).concat([p.tag, p.sug]).forEach(function (n) {
+      if (KIT_AI.approval.test(n.textContent)) kitDgFail(H, "#" + n.id + ": model output never approves, verifies or publishes (\"" + n.textContent.trim() + "\")");
+    });
+    if (!p.out[4].contains(p.tag) || !/^suggested$/i.test(p.tag.textContent.trim())) kitDgFail(H, "the proposal before the human gate carries the `Suggested` tag");
+    var note = kitDgText(p.note);
+    KIT_AI.conditions.forEach(function (c) { if (note.indexOf(c) < 0) kitDgFail(H, "the route footnote must state \"" + c + "\" (docs/architecture/cloud-inference.md), got \"" + note + "\""); });
+    if (KIT_AI.seal.test(el.textContent)) kitDgFail(H, "route conditions are a footnote, never a certification, compliance badge or seal");
+    Array.prototype.forEach.call(el.querySelectorAll("[data-kit-from], [data-kit-to]"), function (l) {
+      var from = l.getAttribute("data-kit-from"), to = l.getAttribute("data-kit-to"), key = from + ">" + to, kind = KIT_AI.links[key];
+      if (from === "ai-human") kitDgFail(H, "nothing leaves the human gate here: model output never publishes policy (" + key + ")");
+      if (to === "ai-human" && !kind) kitDgFail(H, "the human gate is reached only from the Suggested proposal, never from the model or gateway (" + key + ")");
+      if (from === "ai-device" && !kind) kitDgFail(H, "no route bypasses the purpose authorization gate (" + key + ")");
+      if (!kind) kitDgFail(H, "unknown connector " + key);
+      if (kind === "dash" && !l.classList.contains("kit-ai-link--dash")) kitDgFail(H, key + " carries a suggestion: draw it dashed");
+      if (kind === "dot" && !l.classList.contains("kit-ai-link--dot")) kitDgFail(H, key + " points to independent evidence: draw it dotted");
+    });
+    var bp = kitAiPoints(p.blocked.getAttribute("d")), end = bp[bp.length - 1], stop = kitAiPoints(p.draw.blocked[1].getAttribute("d"));
+    var sx = stop.map(function (q) { return q[0]; }), sy = stop.map(function (q) { return q[1]; });
+    var reach = [Math.min(bp[0][0], end[0]), Math.min.apply(null, sy), Math.max.apply(null, sx) - Math.min(bp[0][0], end[0]), Math.max.apply(null, sy) - Math.min.apply(null, sy)];
+    if (!end || Math.abs(Math.min.apply(null, sx) - end[0]) > 1 || kitAiHits(reach, kitAiBox(p.gate), 2) || Math.max.apply(null, sx) >= kitAiBox(p.gateway)[0]) {
+      kitDgFail(H, "the unauthorized branch ends at its stop glyph, outside the purpose gate and short of the gateway");
+    }
+    [p.oracle, p.evidence].forEach(function (n) {
+      if (n.classList.contains("kit-card") || n.closest(".kit-ai-out")) kitDgFail(H, "#" + n.id + " is independent of model output: a flat outlined box, never an output card");
+    });
+    return p;
+  }
+  /* Every animated element's value in an authored state (stage index: empty 0, local 1, blocked 2, route 3, full 4). */
+  function kitAiValues(p, stage, branch) {
+    var list = [], on = function (s) { return stage >= s; }, op = function (s) { return { opacity: on(s) ? 1 : 0 }; };
+    var put = function (el, v, extra) { list.push([el, v, extra]); };
+    var dash = function (els, s) { els.forEach(function (d) { put(d, { strokeDashoffset: on(s) ? 0 : 360 }); }); };
+    put(p.device, { opacity: on(1) ? 1 : 0, scale: on(1) ? 1 : KIT_AI.deviceIn }, { transformOrigin: "0% 50%" });
+    put(p.rows, op(1));
+    p.covers.forEach(function (c) { put(c, { scaleX: on(1) ? 0 : 1 }, { transformOrigin: "100% 50%" }); });
+    put(p.gate, op(2));
+    put(p.leaves[0], { scaleX: on(3) ? KIT_AI.gateOpen : 1 }, { svgOrigin: "4 12" });
+    put(p.leaves[1], { scaleX: on(3) ? KIT_AI.gateOpen : 1 }, { svgOrigin: "40 12" });
+    dash(p.draw.gate, 2);
+    dash(p.draw.blocked, branch ? 2 : 5);
+    [p.gateway, p.cloud].forEach(function (c) { put(c, { opacity: on(3) ? 1 : 0, y: on(3) ? 0 : 8 }); });
+    dash(p.draw.gateway.concat(p.draw.cloud), 3);
+    put(p.note, op(4));
+    p.out.forEach(function (c, i) { put(c, on(4) ? { x: 0, y: 0, scale: 1, opacity: 1 } : { x: p.fan[i][0], y: p.fan[i][1], scale: KIT_AI.fanFrom, opacity: 0 }, { transformOrigin: "50% 50%" }); });
+    put(p.sug, op(4));
+    dash(p.draw.sug.concat(p.draw.ev, p.draw.review, [p.oracleLine]), 4);
+    put(p.oracleIn, op(4));
+    put(p.evidence, op(4));
+    put(p.human, { opacity: on(4) ? 1 : 0, y: on(4) ? 0 : 10 });
+    put(p.weight, op(4));
+    return list;
+  }
+  /* Write the starting state of every animated element at scene time 0 (call once per group, before any kitAi helper).
+     state: "empty" (animate from nothing) | "local" | "blocked" | "route" (permitted gateway route) | "full" (static
+     final diagram, also the reduced-motion render). branch: false keeps the unauthorized branch hidden in a static
+     state (H-142/H-143 show only the current authorized route next to the future card). */
+  function kitAiSetup(tl, group, opts) {
+    var H = "kitAiSetup";
+    var o = kitDgOpts({ state: "empty", branch: true }, opts);
+    if (!Object.prototype.hasOwnProperty.call(KIT_AI.stage, o.state)) kitDgFail(H, "state must be empty, local, blocked, route or full, got " + o.state);
+    var p = kitAiBuild(group);
+    kitAiValues(p, KIT_AI.stage[o.state], o.branch !== false).forEach(function (e) { kitDgTween(H, tl, e[0], e[1], e[1], 0, 0, null, e[2]); });
+    var set = KIT_AI_READY.get(tl);
+    if (!set) { set = new Set(); KIT_AI_READY.set(tl, set); }
+    set.add(p.root);
+    return o.state;
+  }
+  function kitAiReady(helper, tl, group) {
+    var p = kitAiBuild(group), set = KIT_AI_READY.get(tl);
+    if (!set || !set.has(p.root)) kitDgFail(helper, "call kitAiSetup(tl, \"#" + p.root.id + "\") first (it writes every starting state at scene time 0)");
+    return p;
+  }
+  /* H-037: the device card expands .94 -> 1 over 0.5 s (opacity over the first 0.2 s). */
+  function kitAiDevice(tl, group, opts) {
+    var H = "kitAiDevice";
+    var o = kitDgOpts({ at: 0, duration: 0.5, reduced: false }, opts), p = kitAiReady(H, tl, group), R = o.reduced;
+    kitAiTo(H, tl, p.device, { opacity: 1 }, o.at, R ? 0 : 0.2, "power1.out");
+    return kitAiTo(H, tl, p.device, { scale: 1 }, o.at, R ? 0 : o.duration, "expo.out", { transformOrigin: "0% 50%" });
+  }
+  /* H-038: the three local rows show (0.2 s); the opaque masked fields reveal their hatch left to right within `sweep`
+     (0.45 s, three bars 60 ms apart). A finite cover reveal; no value exists under any field. */
+  function kitAiMask(tl, group, opts) {
+    var H = "kitAiMask";
+    var o = kitDgOpts({ at: 1, sweep: 0.45, stagger: 0.06, reduced: false }, opts), p = kitAiReady(H, tl, group), R = o.reduced;
+    if (!kitAiDone(tl, p.device, "opacity", 1, o.at)) kitDgFail(H, "the rows belong to a visible device card (kitAiDevice first)");
+    kitAiTo(H, tl, p.rows, { opacity: 1 }, o.at, R ? 0 : 0.2, "power1.out");
+    var each = kitDgR(o.sweep - 2 * o.stagger);
+    p.covers.forEach(function (c, i) { kitAiTo(H, tl, c, { scaleX: 0 }, R ? o.at : kitDgR(o.at + i * o.stagger), R ? 0 : each, "power1.inOut", { transformOrigin: "100% 50%" }); });
+    return kitDgR(o.at + (R ? 0 : o.sweep));
+  }
+  /* H-039 state "blocked": the purpose gate shows; the authorized arrow extends to it (0.4 s line + 0.1 s head) and the
+     separate unauthorized branch draws to its stop octagon; the gate stays closed.
+     H-040 state "allowed": only after the arrow reached the gate, the gate opens (0.2 s), the gateway and the approved
+     cloud model show (0.3 s, 60 ms apart) and the connectors continue to them (0.5 s). Separate authored states. */
+  function kitAiRoute(tl, group, opts) {
+    var H = "kitAiRoute";
+    var o = kitDgOpts({ state: "blocked", at: 2, duration: 0.5, reduced: false }, opts), p = kitAiReady(H, tl, group), R = o.reduced;
+    var at = o.at, T = function (dt) { return R ? at : kitDgR(at + dt); }, D = function (d) { return R ? 0 : d; };
+    if (o.state === "blocked") {
+      if (!kitAiDone(tl, p.device, "opacity", 1, at)) kitDgFail(H, "the route leaves a visible device card (kitAiDevice first)");
+      var line = kitDgR(o.duration - 0.1);
+      kitAiTo(H, tl, p.gate, { opacity: 1 }, at, D(0.2), "power1.out");
+      kitAiTo(H, tl, p.draw.gate[0], { strokeDashoffset: 0 }, at, D(line), "power1.inOut");
+      kitAiTo(H, tl, p.draw.gate[1], { strokeDashoffset: 0 }, T(line), D(0.1), "power1.out");
+      kitAiTo(H, tl, p.draw.blocked[0], { strokeDashoffset: 0 }, at, D(line), "power1.inOut");
+      p.draw.blocked.slice(1).forEach(function (s) { kitAiTo(H, tl, s, { strokeDashoffset: 0 }, T(line), D(0.2), "power1.out"); });
+      return kitDgR(T(line) + D(0.2));
+    }
+    if (o.state !== "allowed") kitDgFail(H, "state must be \"blocked\" or \"allowed\", got " + o.state);
+    if (!kitAiDone(tl, p.draw.gate[1], "strokeDashoffset", 0, at)) kitDgFail(H, "the gate opens only for the authorized route, after its arrow reached the gate (state \"blocked\" first)");
+    p.leaves.forEach(function (l, i) { kitAiTo(H, tl, l, { scaleX: KIT_AI.gateOpen }, at, D(0.2), "power2.inOut", { svgOrigin: i ? "40 12" : "4 12" }); });
+    kitAiTo(H, tl, p.gateway, { opacity: 1, y: 0 }, at, D(0.3), "power2.out");
+    kitAiTo(H, tl, p.cloud, { opacity: 1, y: 0 }, T(0.06), D(0.3), "power2.out");
+    kitAiTo(H, tl, p.draw.gateway[0], { strokeDashoffset: 0 }, at, D(0.25), "power1.inOut");
+    kitAiTo(H, tl, p.draw.gateway[1], { strokeDashoffset: 0 }, T(0.25), D(0.05), "none");
+    kitAiTo(H, tl, p.draw.cloud[0], { strokeDashoffset: 0 }, T(0.3), D(0.15), "power1.inOut");
+    kitAiTo(H, tl, p.draw.cloud[1], { strokeDashoffset: 0 }, T(0.45), D(0.05), "none");
+    return kitDgR(T(0.45) + D(0.05));
+  }
+  /* H-041: route conditions fade in under the cloud route (0.35 s). */
+  function kitAiFootnote(tl, group, opts) {
+    var H = "kitAiFootnote";
+    var o = kitDgOpts({ at: 4, duration: 0.35, reduced: false }, opts), p = kitAiReady(H, tl, group);
+    if (!kitAiDone(tl, p.cloud, "opacity", 1, o.at)) kitDgFail(H, "the route conditions describe a visible cloud route (kitAiRoute allowed first)");
+    return kitAiTo(H, tl, p.note, { opacity: 1 }, o.at, o.reduced ? 0 : o.duration, "power1.out");
+  }
+  /* H-042: the five assistance cards fan out of the approved cloud model (0.5 s, 60 ms stagger); card `lead` is foremost,
+     the others recede (scale .95, opacity .4) until their entry brings them forward. */
+  function kitAiFan(tl, group, opts) {
+    var H = "kitAiFan";
+    var o = kitDgOpts({ at: 5, duration: 0.5, stagger: 0.06, lead: 1, reduced: false }, opts), p = kitAiReady(H, tl, group), R = o.reduced;
+    if (!kitAiDone(tl, p.cloud, "opacity", 1, o.at)) kitDgFail(H, "the cards fan out of a visible approved cloud model (kitAiRoute allowed first)");
+    if ([1, 2, 3, 4, 5].indexOf(o.lead) < 0) kitDgFail(H, "lead must be a card number 1-5, got " + o.lead);
+    /* Position and scale settle fast (expo.out) while the opacity ramps in late (power2.in): a card crossing the route
+       footnote on its way out of the cloud is still nearly transparent there, so the footnote never double-exposes. */
+    p.out.forEach(function (c, i) {
+      var lead = i + 1 === o.lead, t = R ? o.at : kitDgR(o.at + i * o.stagger), d = R ? 0 : o.duration;
+      kitAiTo(H, tl, c, { x: 0, y: 0, scale: lead ? 1 : KIT_AI.recede.scale }, t, d, "expo.out", { transformOrigin: "50% 50%" });
+      kitAiTo(H, tl, c, { opacity: lead ? 1 : KIT_AI.recede.opacity }, t, d, "power2.in");
+    });
+    return kitDgR(o.at + (R ? 0 : o.duration + 4 * o.stagger));
+  }
+  /* H-043-H-046: card `n` comes forward from the recessed fan (.95 -> 1, opacity .4 -> 1, 0.4 s). */
+  function kitAiForward(tl, group, n, opts) {
+    var H = "kitAiForward";
+    var o = kitDgOpts({ at: 6, duration: 0.4, reduced: false }, opts), p = kitAiReady(H, tl, group), c = p.out[n - 1];
+    if (!c) kitDgFail(H, "card must be 1-5, got " + n);
+    if (kitDgValue(tl, c, "opacity") !== KIT_AI.recede.opacity) kitDgFail(H, "card " + n + " comes forward from the recessed fan (kitAiFan first; it is not already forward)");
+    return kitAiTo(H, tl, c, { scale: 1, opacity: 1 }, o.at, o.reduced ? 0 : o.duration, "power2.out", { transformOrigin: "50% 50%" });
+  }
+  /* H-043: the dashed connector from card 1 to card 2 (0.3 s line + 0.1 s head) and its `Suggested` label (0.2 s). */
+  function kitAiSuggested(tl, group, opts) {
+    var H = "kitAiSuggested";
+    var o = kitDgOpts({ at: 6, duration: 0.4, reduced: false }, opts), p = kitAiReady(H, tl, group), R = o.reduced, line = kitDgR(o.duration - 0.1);
+    if (!(kitDgValue(tl, p.out[0], "opacity") > 0 && kitDgValue(tl, p.out[1], "opacity") > 0)) kitDgFail(H, "the suggested connector joins two visible cards (kitAiFan first)");
+    kitAiTo(H, tl, p.draw.sug[0], { strokeDashoffset: 0 }, o.at, R ? 0 : line, "power1.inOut");
+    kitAiTo(H, tl, p.draw.sug[1], { strokeDashoffset: 0 }, R ? o.at : kitDgR(o.at + line), R ? 0 : 0.1, "power1.out");
+    return Math.max(kitAiTo(H, tl, p.sug, { opacity: 1 }, R ? o.at : kitDgR(o.at + o.duration / 2), R ? 0 : 0.2, "power1.out"), kitDgR(o.at + (R ? 0 : o.duration)));
+  }
+  /* H-044: the independent test-oracle outline draws (0.35 s); its marks follow (0.15 s). Not model output. */
+  function kitAiOracle(tl, group, opts) {
+    var H = "kitAiOracle";
+    var o = kitDgOpts({ at: 7, duration: 0.35, reduced: false }, opts), p = kitAiReady(H, tl, group), R = o.reduced;
+    if (!(kitDgValue(tl, p.out[2], "opacity") > 0)) kitDgFail(H, "the oracle sits beside a visible scenario card (kitAiFan first)");
+    kitAiTo(H, tl, p.oracleLine, { strokeDashoffset: 0 }, o.at, R ? 0 : o.duration, "power1.inOut");
+    return kitAiTo(H, tl, p.oracleIn, { opacity: 1 }, R ? o.at : kitDgR(o.at + 0.2), R ? 0 : 0.15, "power1.out");
+  }
+  /* H-045: the independent evidence box shows (0.15 s) and the dotted connector from the verification card points to
+     it (0.35 s line + 0.1 s head = 0.45 s). */
+  function kitAiEvidence(tl, group, opts) {
+    var H = "kitAiEvidence";
+    var o = kitDgOpts({ at: 8, duration: 0.45, reduced: false }, opts), p = kitAiReady(H, tl, group), R = o.reduced, line = kitDgR(o.duration - 0.1);
+    if (!(kitDgValue(tl, p.out[3], "opacity") > 0)) kitDgFail(H, "the dotted connector leaves a visible verification card (kitAiFan first)");
+    kitAiTo(H, tl, p.evidence, { opacity: 1 }, o.at, R ? 0 : 0.15, "power1.out");
+    kitAiTo(H, tl, p.draw.ev[0], { strokeDashoffset: 0 }, o.at, R ? 0 : line, "power1.inOut");
+    return kitAiTo(H, tl, p.draw.ev[1], { strokeDashoffset: 0 }, R ? o.at : kitDgR(o.at + line), R ? 0 : 0.1, "power1.out");
+  }
+  /* H-046: after the Repair proposals card is forward, the human review gate shows (0.3 s) and the dashed review
+     connector reaches it from the Suggested proposal (0.25 s line from +0.2, 0.05 s head). */
+  function kitAiHumanGate(tl, group, opts) {
+    var H = "kitAiHumanGate";
+    var o = kitDgOpts({ at: 9.4, duration: 0.3, reduced: false }, opts), p = kitAiReady(H, tl, group), R = o.reduced;
+    if (!kitAiDone(tl, p.out[4], "opacity", 1, o.at)) kitDgFail(H, "the human gate follows the proposed output: bring the Repair proposals card (5) forward first");
+    kitAiTo(H, tl, p.human, { opacity: 1, y: 0 }, o.at, R ? 0 : o.duration, "power2.out");
+    kitAiTo(H, tl, p.draw.review[0], { strokeDashoffset: 0 }, R ? o.at : kitDgR(o.at + 0.2), R ? 0 : 0.25, "power1.inOut");
+    return kitAiTo(H, tl, p.draw.review[1], { strokeDashoffset: 0 }, R ? o.at : kitDgR(o.at + 0.45), R ? 0 : 0.05, "none");
+  }
+  /* H-047: the human gate's outline gains ink weight: a second 2 px outline fades in over 0.2 s (no border tween). */
+  function kitAiAuthority(tl, group, opts) {
+    var H = "kitAiAuthority";
+    var o = kitDgOpts({ at: 10, duration: 0.2, reduced: false }, opts), p = kitAiReady(H, tl, group);
+    if (!kitAiDone(tl, p.human, "opacity", 1, o.at)) kitDgFail(H, "authority belongs to the visible human gate (kitAiHumanGate first)");
+    return kitAiTo(H, tl, p.weight, { opacity: 1 }, o.at, o.reduced ? 0 : o.duration, "power1.out");
+  }
+
+  /* GAP-STG-H-future: the future card is dashed, flat, detached from every current box and never connected; the current
+     route label states v1.0 cloud inference via LiteLLM. */
+  function kitAiFutureBuild(future) {
+    var H = "kitAiFutureBuild";
+    var el = kitDgBound(kitDgEl(H, future));
+    if (!el.classList.contains("kit-aif")) kitDgFail(H, "#" + el.id + " is not an ai-future group (.kit-aif)");
+    var card = el.querySelector("[id$='-aif-card']"), later = el.querySelector("[id$='-aif-later']"), name = el.querySelector("[id$='-aif-name']"), route = el.querySelector("[id$='-aif-route']");
+    if (!card || !later || !name || !route) kitDgFail(H, "#" + el.id + " needs the future card, both labels and the route label");
+    if (!card.classList.contains("kit-ai-future") || card.classList.contains("kit-card")) kitDgFail(H, "the future card is a flat dashed outline, never a current stage card");
+    var mode = el.getAttribute("data-kit-future-label") || "later";
+    if (mode !== "later" && mode !== "name") kitDgFail(H, "data-kit-future-label must be \"later\" or \"name\", got " + mode);
+    if (!/^Later:/.test(later.textContent) || !/optional/i.test(later.textContent) || !/optional/i.test(name.textContent)) kitDgFail(H, "the future card reads as a later, optional direction");
+    if (!/^v1\.0: cloud inference via LiteLLM/.test(route.textContent)) kitDgFail(H, "the current route label states \"v1.0: cloud inference via LiteLLM\"");
+    var scope = el.closest(".kit-world") || el.parentNode || document;
+    if (el.querySelector("svg, [data-kit-from], [data-kit-to]") || scope.querySelector("[data-kit-from*='aif'], [data-kit-to*='aif']")) kitDgFail(H, "the future card has no connector: it is neither a current route nor a fallback");
+    var b = kitAiBox(card);
+    Object.keys(KIT_AI.boxes).forEach(function (k) { if (kitAiHits(b, KIT_AI.boxes[k], 24)) kitDgFail(H, "the future card is detached: it may not touch the current " + k + " box"); });
+    return { root: el, card: card, route: route };
+  }
+  /* H-142: the future card enters (0.5 s, 10 px rise); H-143: the v1.0 route label fades in at `labelAt` (0.2 s). */
+  function kitAiFuture(tl, future, opts) {
+    var H = "kitAiFuture";
+    var o = kitDgOpts({ at: 0, duration: 0.5, labelAt: null, reduced: false }, opts), f = kitAiFutureBuild(future), R = o.reduced;
+    var labelAt = o.labelAt === null ? kitDgR(o.at + 1) : o.labelAt;
+    if (labelAt < o.at) kitDgFail(H, "the v1.0 label follows the future card's entry");
+    kitDgTween(H, tl, f.card, { opacity: R ? 1 : 0, y: R ? 0 : 10 }, { opacity: 1, y: 0 }, o.at, R ? 0 : o.duration, "power2.out");
+    kitDgTween(H, tl, f.route, { opacity: R ? 1 : 0 }, { opacity: 1 }, labelAt, R ? 0 : 0.2, "power1.out");
+    return kitDgR(labelAt + (R ? 0 : 0.2));
+  }
+  /* L-042 guards: device custody, transient authorized inference, the organization reached only via the reviewed
+     contribution. */
+  function kitAiCustodyBuild(group) {
+    var H = "kitAiCustodyBuild";
+    var el = kitDgBound(kitDgEl(H, group));
+    if (!el.classList.contains("kit-aic")) kitDgFail(H, "#" + el.id + " is not an ai-custody group (.kit-aic)");
+    var t = function (s) { var n = el.querySelector("[id$='-" + s + "']"); if (!n) kitDgFail(H, "#" + el.id + " is missing " + s); return n.textContent; };
+    if (!/private evidence/i.test(t("aic-device-label")) || !/device/i.test(t("aic-device-label"))) kitDgFail(H, "the device card keeps private evidence on the device");
+    if (!/^Authorized cloud inference/.test(t("aic-cloud-label")) || !/transient/.test(t("aic-cloud-label"))) kitDgFail(H, "cloud inference is authorized and transient");
+    if (!/^Reviewed contribution/.test(t("aic-contrib-label"))) kitDgFail(H, "the shared branch carries the reviewed contribution");
+    Array.prototype.forEach.call(el.querySelectorAll("[data-kit-from], [data-kit-to]"), function (l) {
+      var key = l.getAttribute("data-kit-from") + ">" + l.getAttribute("data-kit-to");
+      if (!KIT_AI.custodyLinks[key]) kitDgFail(H, "the organization receives only the reviewed contribution, never private evidence or inference traffic (" + key + ")");
+    });
+    if (el.querySelector(".kit-dg-check")) kitDgFail(H, "no check mark in the custody diagram");
+    return el;
+  }
+  /* L-042: the three lines draw in 0.7 s (device -> transient; device -> reviewed contribution -> organization). */
+  function kitAiCustody(tl, group, opts) {
+    var H = "kitAiCustody";
+    var o = kitDgOpts({ at: 0, duration: 0.7, reduced: false }, opts), el = kitAiCustodyBuild(group), R = o.reduced;
+    var q = function (s) { return kitDgEl(H, el.querySelector("[id$='-" + s + "']")); }, k = o.duration / 0.7;
+    var seg = function (id, t0, t1) { kitDgDraw(tl, [q(id)], { at: R ? o.at : kitDgR(o.at + t0 * k), duration: R ? 0 : kitDgR((t1 - t0) * k), ease: "power1.inOut", reduced: R }); };
+    seg("aic-link-cloud", 0, 0.6); seg("aic-head-cloud", 0.6, 0.7);
+    seg("aic-link-contrib", 0, 0.4); seg("aic-head-contrib", 0.4, 0.45);
+    seg("aic-link-org", 0.45, 0.65); seg("aic-head-org", 0.65, 0.7);
+    return kitDgR(o.at + (R ? 0 : o.duration));
+  }
+  /* L-045: the private card and the reviewed contribution slide apart `distance` px over 0.5 s (fade 0.2 s); the rule
+     between them is static. */
+  function kitAiSplit(tl, group, opts) {
+    var H = "kitAiSplit";
+    var o = kitDgOpts({ at: 0, duration: 0.5, distance: 40, fade: 0.2, reduced: false }, opts), R = o.reduced;
+    var el = kitDgBound(kitDgEl(H, group));
+    if (!el.classList.contains("kit-aips")) kitDgFail(H, "#" + el.id + " is not an ai-private-shared group (.kit-aips)");
+    var priv = kitDgEl(H, el.querySelector("[id$='-aips-private']")), shared = kitDgEl(H, el.querySelector("[id$='-aips-shared']"));
+    if (!/private evidence/i.test(priv.textContent) || !/Reviewed contribution/.test(shared.textContent)) kitDgFail(H, "the pair is Private evidence | Reviewed contribution");
+    if (!el.querySelector("[id$='-aips-rule']")) kitDgFail(H, "the pair is separated by the static rule");
+    [[priv, o.distance], [shared, -o.distance]].forEach(function (e) {
+      kitDgTween(H, tl, e[0], { x: R ? 0 : e[1] }, { x: 0 }, o.at, R ? 0 : o.duration, "expo.out");
+      kitDgTween(H, tl, e[0], { opacity: R ? 1 : 0 }, { opacity: 1 }, o.at, R ? 0 : o.fade, "power1.out");
+    });
+    return kitDgR(o.at + (R ? 0 : o.duration));
   }
 </script>
 <!-- kit:end script -->

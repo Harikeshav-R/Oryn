@@ -1,4 +1,4 @@
-# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a)
+# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a, KIT-05b)
 
 Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
 style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
@@ -177,3 +177,29 @@ Timing positions, exact copy and the variable declaration are in the file header
 QA harness: `harness/build-diagrams-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-diagrams-hackathon/` (180 s root,
 scenes at storyboard times, harness-only crop slots and wipe slot); evaluate `harness/qa-diagrams.js` in its composition preview.
 Delete `work/harness-diagrams-*` after QA. Deviations: `work/KIT-05a-deviations.md`; rebuild, QA and PENDING: `work/KIT-05a-notes.md`.
+
+## diagrams.html AI boundary (KIT-05b: STG-08, GAP-STG-H-ai-detail / -future, L-042, L-045)
+
+Same mount as the KIT-05a groups (world content inside `#SCENE-world`, `.kit-card` from stage.html, diagrams `style` and
+`script` blocks). Wording follows `docs/architecture/cloud-inference.md`: local deterministic capture, masking and encrypted
+private evidence stay on the device; only a purpose-authorized request passes the gate to the Oryn-managed LiteLLM gateway
+and an approved cloud model; model assistance is `Suggested`; the oracle and the evidence box are independent of it; people
+hold review authority; on-device inference is a later, optional direction, never a current route.
+
+| Group | Owns | Variables (`data-var-text`) | Helpers (scene-local s) |
+|---|---|---|---|
+| `ai-boundary` | device [120,180,370,300] with three masked rows, purpose gate [510,270,180,100], gateway [710,190,220,100], cloud [960,190,200,100], route footnote, five assistance cards, oracle, evidence box, human review [990,430,210,100], connectors, unauthorized branch + stop octagon | `ai-boundary-label` (device heading), `-2`..`-13`, `-17` | `kitAiSetup` (first; states `empty` / `local` / `blocked` / `route` / `full`, `branch`), `kitAiDevice` (H-037), `kitAiMask` (H-038), `kitAiRoute` `blocked` (H-039) / `allowed` (H-040), `kitAiFootnote` (H-041), `kitAiFan` (H-042), `kitAiForward` + `kitAiSuggested` / `kitAiOracle` / `kitAiEvidence` (H-043-H-045), `kitAiHumanGate` (H-046), `kitAiAuthority` (H-047) |
+| `ai-future` | v1.0 route label, detached dashed future card [620,500,330,52]; `data-kit-future-label` later / name | `-18`, `-19`, `-20` | `kitAiFuture` (H-142, label H-143); mount with `ai-boundary` `{ state: "route", branch: false }` |
+| `ai-custody` | L-042 device, transient cloud inference, reviewed contribution branch, organization glyph | `-14`, `-15`, `-16` | `kitAiCustody` (lines 0.7 s) |
+| `ai-private-shared` | L-045 private card and reviewed contribution either side of a static rule | `-21`, `-16` | `kitAiSplit` (0.5 s apart) |
+
+Truth rules live in the API (`kitAiBuild`, `kitAiFutureBuild`, `kitAiCustodyBuild` and the helpers throw): no check, seal or
+approval wording on model output; no route bypasses the gate; the unauthorized branch stops outside the gate and short of
+the gateway; the gate opens only after the authorized arrow reached it; the human gate follows the proposal and is reached
+only from it; nothing leaves it; the future card is dashed, detached and never connected. No cyan, no sound, no network.
+Exact copy, geometry and timing positions are in the file header.
+
+QA harness: `harness/build-boundary-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-boundary-{hackathon,launch}/`
+(180 s roots, scenes at storyboard times, QA-only state / reduced / guards / crop scenes); evaluate `harness/qa-boundary.js` in
+each composition preview, and re-run `qa-diagrams.js` for KIT-05a. Delete `work/harness-boundary-*` after QA. Deviations:
+`work/KIT-05b-deviations.md`; rebuild, QA and PENDING: `work/KIT-05b-notes.md`.
