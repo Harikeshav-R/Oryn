@@ -1,4 +1,4 @@
-# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a, KIT-05b)
+# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a, KIT-05b, KIT-05c)
 
 Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
 style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
@@ -203,3 +203,25 @@ QA harness: `harness/build-boundary-harness.mjs --gsap <local gsap.min.js>` buil
 (180 s roots, scenes at storyboard times, QA-only state / reduced / guards / crop scenes); evaluate `harness/qa-boundary.js` in
 each composition preview, and re-run `qa-diagrams.js` for KIT-05a. Delete `work/harness-boundary-*` after QA. Deviations:
 `work/KIT-05b-deviations.md`; rebuild, QA and PENDING: `work/KIT-05b-notes.md`.
+
+## evidence.html Bob frame (KIT-05c: STG-09, GAP-STG-H-handoff, H-048-H-056)
+
+`snippets/evidence.html` is a source snippet like stage.html: copy fonts.css, the stage.html, type.html (captions), identity.html
+and evidence.html `style` blocks; put `bob-handoff` then `bob-frame` INSIDE `#SCENE-world`; copy identity.html's `wordmark` group
+as a sibling of the world (`data-align="start" style="--kit-wm-x:96px; --kit-wm-cy:96px;"`); scripts: stage, camera.js, identity,
+evidence, then the calls. The recordings are the real BOB-14 files, copied unchanged to the project's `assets/footage/`.
+
+| Group | Owns | Variables | Helpers (scene-local s, H-048 = 0) |
+|---|---|---|---|
+| `bob-frame` | stage card fitted to the 16:10 recordings at the STG-09 box height, outer [184.779,40,910.442,570]; five timed muted clips directly in the scene (enter 0-1, code 1-2, review request 2-3, response 3-5, held outcome 5-8); two hidden fact spans | `data-var-src` `bob-footage` (review), `bob-footage-2` (enter), `bob-footage-3` (code); `data-var-text` `bob-review-result`, `bob-outcome` (metadata, never drawn) | `kitBobFrameBuild` (first), `kitBobCamera` (measured anchors `bob-panel`, `prompt`, `request`, `response`, `summary-done`, `outcome`), `kitBobAnchorRect`, `kitBobAim` |
+| `bob-handoff` | flat SC02 window [279,157,802,452] behind the frame | `data-var-src` `enroll-frame` (real SC02 frame 0) | `kitBobHandoff` (H-055 1 -> .65 toward frame-right), `kitBobOryn` (identity wordmark `Oryn`) |
+
+Truth rules live in the API: nothing is drawn over the recording (no cursor, highlight, check or text), only BOB-14 files,
+muted, no playback control or rate, in-points inside the file, object-fit contain at the source aspect, facts verbatim from
+BOB-14 and never a fix / pass / verification, the camera frames only measured anchors the recording shows. No cyan, no sound.
+H-056's zoom-through is KIT-05f, its cursor FRT-01 / HK-05.
+
+QA harness: `harness/build-evidence-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-evidence-hackathon/` (180 s root,
+H-048-H-055 at 73 s, H-056 at 81 s, QA-only reduced and guards scenes); evaluate `harness/qa-evidence.js` in its composition
+preview. Delete `work/harness-evidence-*` after QA. Deviations: `work/KIT-05c-deviations.md`; rebuild, QA and PENDING:
+`work/KIT-05c-notes.md`.
