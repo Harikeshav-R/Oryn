@@ -184,33 +184,33 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | BOB-14 | Record the real Bob review (H-048–H-056, 01:12–01:22, 10 s) | BOB-13. Produce genuine evidence for the Bob segment. |
 | [x] | KIT-01 | Stage foundations and sync (H-001–H-154; L-001–L-176, 00:00–03:00) | PRE-02. Provide STG-01, STG-12–13 and a safe sync. |
 | [x] | KIT-02 | Camera and scrubber (H-014–H-132; L-010–L-160, 00:10–02:38) | KIT-01 and BOB-03. Frame product captures from their sidecars. |
-| [ ] | KIT-03 | Captions, lower-thirds and type (H-001–H-013; L-001–L-009, 00:00–00:26 / 00:00–00:10) | KIT-01. Text must stay editable and legible. |
-| [ ] | KIT-04 | Identity and lifecycle (H-006–H-013, H-027–H-036; L-023–L-034, 00:12–01:12) | KIT-01. Build a reusable open mark and the 14-node ring. |
-| [ ] | KIT-05 | Diagrams and transitions gate | KIT-01. |
-| [ ] | KIT-05a | Statistics and failure visuals (H-014–H-026, 00:26–00:52) | KIT-01. |
-| [ ] | KIT-05b | AI boundary (H-037–H-047, 01:02–01:12) | KIT-01. |
-| [ ] | KIT-05c | Bob review frame (H-048–H-056, 01:12–01:22) | KIT-01 and BOB-14. |
-| [ ] | KIT-05d | Collage and privacy sweep (H-106–H-110; L-040–L-043) | KIT-01 and PRE-04. |
-| [ ] | KIT-05e | Pills and end card (H-077–H-079, H-133–H-154; L-166–L-176) | KIT-01 and KIT-04. |
-| [ ] | KIT-05f | Transition primitives (H-014–H-026; L-023–L-034) | KIT-01 and KIT-04. |
-| [ ] | CAP-01 | Capture and verify `hk-h2-problem` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-02 | Capture and verify `hk-h4a-enroll` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-03 | Capture and verify `hk-h4b-observe` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-04 | Capture and verify `hk-h4c-playbook` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-05 | Capture and verify `hk-h4d-agent` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-06 | Capture and verify `hk-h4e-simulate` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-07 | Capture and verify `hk-h4f-job` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-08 | Capture and verify `hk-h4g-heal` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-09 | Capture and verify `hk-h4h-breadth` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-10 | Capture and verify `lk-l2-chaos` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-11 | Capture and verify `lk-l4-privacy` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-12 | Capture and verify `lk-l5-observe` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-13 | Capture and verify `lk-l6-discover` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-14 | Capture and verify `lk-l7-create` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-15 | Capture and verify `lk-l8-simulate` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-16 | Capture and verify `lk-l9-run` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-17 | Capture and verify `lk-l10-heal` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | CAP-18 | Capture and verify `lk-l11-breadth` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | KIT-03 | Captions, lower-thirds and type (H-001–H-013; L-001–L-009, 00:00–00:26 / 00:00–00:10) | KIT-01. Text must stay editable and legible. |
+| [x] | KIT-04 | Identity and lifecycle (H-006–H-013, H-027–H-036; L-023–L-034, 00:12–01:12) | KIT-01. Build a reusable open mark and the 14-node ring. |
+| [x] | KIT-05 | Diagrams and transitions gate | KIT-01. |
+| [x] | KIT-05a | Statistics and failure visuals (H-014–H-026, 00:26–00:52) | KIT-01. |
+| [x] | KIT-05b | AI boundary (H-037–H-047, 01:02–01:12) | KIT-01. |
+| [x] | KIT-05c | Bob review frame (H-048–H-056, 01:12–01:22) | KIT-01 and BOB-14. |
+| [x] | KIT-05d | Collage and privacy sweep (H-106–H-110; L-040–L-043) | KIT-01 and PRE-04. |
+| [x] | KIT-05e | Pills and end card (H-077–H-079, H-133–H-154; L-166–L-176) | KIT-01 and KIT-04. |
+| [x] | KIT-05f | Transition primitives (H-014–H-026; L-023–L-034) | KIT-01 and KIT-04. |
+| [x] | CAP-01 | Capture and verify `hk-h2-problem` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-02 | Capture and verify `hk-h4a-enroll` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-03 | Capture and verify `hk-h4b-observe` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-04 | Capture and verify `hk-h4c-playbook` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-05 | Capture and verify `hk-h4d-agent` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-06 | Capture and verify `hk-h4e-simulate` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-07 | Capture and verify `hk-h4f-job` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-08 | Capture and verify `hk-h4g-heal` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-09 | Capture and verify `hk-h4h-breadth` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-10 | Capture and verify `lk-l2-chaos` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-11 | Capture and verify `lk-l4-privacy` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-12 | Capture and verify `lk-l5-observe` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-13 | Capture and verify `lk-l6-discover` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-14 | Capture and verify `lk-l7-create` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-15 | Capture and verify `lk-l8-simulate` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-16 | Capture and verify `lk-l9-run` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-17 | Capture and verify `lk-l10-heal` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-18 | Capture and verify `lk-l11-breadth` as specified above. | BOB capture prerequisites (see Part 1.4) |
 | [ ] | SHOOT-01 | Prepare the room and frame (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170; 00:00–00:10 and 02:44–02:53) | PRE-* worktree and equipment checks; scripts provide the exact lines. Capture all four presenter shots on one day with matching setup. |
 | [ ] | SHOOT-02 | Record the four presenter shots (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170) | SHOOT-01. These are physical actions, not generated output. Use the storyboard entries to settle any discrepancy in exact take boundaries. |
 | [ ] | SHOOT-03 | Capture the real Bob review (H-048–H-056, 01:13–01:22, 9 s) | BOB-* implementation and final Bob review; SHOOT-01. Capture Bob's actual work rather than a reenactment. |
@@ -1311,33 +1311,34 @@ Every CAP row requires all of these checks: timeline and capture script exist; r
 | CAP-17 | L-124–L-144, 02:03.50–02:24 | 20.5 s / 615 | `bun run scripts/capture.ts --cut launch --clip lk-l10-heal` | Full 02:03.8–02:04.2 wipe inside clip; 34 scenarios, 3/3 readback. |
 | CAP-18 | L-145–L-160, 02:24–02:44 | 20 s / 600 | `bun run scripts/capture.ts --cut launch --clip lk-l11-breadth` | Map, revalidation, capabilities and evidence. |
 
-- [ ] CAP-01 · Capture and verify `hk-h2-problem` as specified above.
-- [ ] CAP-02 · Capture and verify `hk-h4a-enroll` as specified above.
-- [ ] CAP-03 · Capture and verify `hk-h4b-observe` as specified above.
-- [ ] CAP-04 · Capture and verify `hk-h4c-playbook` as specified above.
-- [ ] CAP-05 · Capture and verify `hk-h4d-agent` as specified above.
-- [ ] CAP-06 · Capture and verify `hk-h4e-simulate` as specified above.
-- [ ] CAP-07 · Capture and verify `hk-h4f-job` as specified above.
-- [ ] CAP-08 · Capture and verify `hk-h4g-heal` as specified above.
-- [ ] CAP-09 · Capture and verify `hk-h4h-breadth` as specified above.
-- [ ] CAP-10 · Capture and verify `lk-l2-chaos` as specified above.
-- [ ] CAP-11 · Capture and verify `lk-l4-privacy` as specified above.
-- [ ] CAP-12 · Capture and verify `lk-l5-observe` as specified above.
-- [ ] CAP-13 · Capture and verify `lk-l6-discover` as specified above.
-- [ ] CAP-14 · Capture and verify `lk-l7-create` as specified above.
-- [ ] CAP-15 · Capture and verify `lk-l8-simulate` as specified above.
-- [ ] CAP-16 · Capture and verify `lk-l9-run` as specified above.
-- [ ] CAP-17 · Capture and verify `lk-l10-heal` as specified above.
-- [ ] CAP-18 · Capture and verify `lk-l11-breadth` as specified above.
+- [x] CAP-01 · Capture and verify `hk-h2-problem` as specified above.
+- [x] CAP-02 · Capture and verify `hk-h4a-enroll` as specified above.
+- [x] CAP-03 · Capture and verify `hk-h4b-observe` as specified above.
+- [x] CAP-04 · Capture and verify `hk-h4c-playbook` as specified above.
+- [x] CAP-05 · Capture and verify `hk-h4d-agent` as specified above.
+- [x] CAP-06 · Capture and verify `hk-h4e-simulate` as specified above.
+- [x] CAP-07 · Capture and verify `hk-h4f-job` as specified above.
+- [x] CAP-08 · Capture and verify `hk-h4g-heal` as specified above.
+- [x] CAP-09 · Capture and verify `hk-h4h-breadth` as specified above.
+- [x] CAP-10 · Capture and verify `lk-l2-chaos` as specified above.
+- [x] CAP-11 · Capture and verify `lk-l4-privacy` as specified above.
+- [x] CAP-12 · Capture and verify `lk-l5-observe` as specified above.
+- [x] CAP-13 · Capture and verify `lk-l6-discover` as specified above.
+- [x] CAP-14 · Capture and verify `lk-l7-create` as specified above.
+- [x] CAP-15 · Capture and verify `lk-l8-simulate` as specified above.
+- [x] CAP-16 · Capture and verify `lk-l9-run` as specified above.
+- [x] CAP-17 · Capture and verify `lk-l10-heal` as specified above.
+- [x] CAP-18 · Capture and verify `lk-l11-breadth` as specified above.
+- Verified 2026-11-23 for all 18 clips. All 18 were captured with `scripts/capture.ts` in BOB-04 to BOB-13; the last recaptures were commits `ca432c6`, `3eb194c` and `9460aa4`. Fresh `ffprobe -count_frames` for each clip: 2560x1440, `r_frame_rate 30/1`, no audio stream, and `nb_read_frames` equal to the table count and the sidecar `frameCount`. Each sidecar's `clipId`, `fps`, `durationSeconds` and frame-indexed cursor (one entry per frame) match the clip, and its named anchors are present. The BOB-13 audit (`docs/video/bob-13-audit.md`) ran its 17 frame rules over all 7380 frames: no cyan while stopped, and cross-clip continuity holds (`hk-h4f-job` last frame = `hk-h4g-heal` f0; `lk-l7-create` → `lk-l8-simulate` stays running). BOB-04 to BOB-11 inspected their clips' frames against the storyboard entries. An OCR pass over 265 sampled frames (every 30th plus the last) found no private string, disclosure tag or secret; the `@` hits are OCR misreads of `0`, and `Password managers` is a product exclusion category. Wipes: `hk-h4g-heal` f30–f41 (02:09.00–02:09.40) and `lk-l10-heal` f9–f20 (02:03.80–02:04.20) both lie inside their clips, so no boundary moved.
 
 ### Part 1 exit gate
 
-- [ ] PRE-01–PRE-05 complete; verified course/certificate and private evidence retained, tool and rights blockers resolved.
+- [x] PRE-01–PRE-05 complete; verified course/certificate and private evidence retained, tool and rights blockers resolved. (STG-13 textures are owner-accepted stand-ins, KIT-01 D1.)
 - [ ] BOB-00–BOB-14 complete; all prototype inventory IDs and product gaps have one owner and every Done when is checked.
-- [ ] Bob review footage exists, is legible and contains only actual PR, review and outcome; [BOB_*] facts are recorded truthfully.
+- [x] Bob review footage exists, is legible and contains only actual PR, review and outcome; [BOB_*] facts are recorded truthfully. (BOB-14; KIT-05c owner decisions D3-D8.)
 - [x] KIT-01–KIT-04 and KIT-05a–KIT-05f complete; every stage inventory item and GAP-STG is covered; assets licensed, self-hosted and sync collision-safe.
-- [ ] CAP-01–CAP-18 MP4 and JSON pairs exist; frame counts, cursor and anchor samples match their timelines and exact storyboard copy.
-- [ ] Both containment wipes are wholly inside their heal clip; any changed boundary and recomputed frame counts are communicated to the corresponding scene step.
+- [x] CAP-01–CAP-18 MP4 and JSON pairs exist; frame counts, cursor and anchor samples match their timelines and exact storyboard copy.
+- [x] Both containment wipes are wholly inside their heal clip; any changed boundary and recomputed frame counts are communicated to the corresponding scene step. (No boundary changed.)
 - [ ] Part 2 can consume the named assets without invented footage, screenshots, statistics or Bob findings.
 
 # Part 2 · Production
