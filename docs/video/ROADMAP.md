@@ -219,7 +219,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | HK-01 | Introduction (H-001–H-013, 00:00–00:26, 26 s) | Establish presenter, identity and the central standard. Tick HK-00, SHOOT-02 and SHOOT-04. |
 | [ ] | HK-02 | Problem and source context (H-014–H-026, 00:26–00:52, 26 s) | Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01. |
 | [x] | HK-03 | Lifecycle ring (H-027–H-036, 00:52–01:02, 10 s) | Explain the complete governed loop before showing the AI boundary. Tick HK-00 and the reusable lifecycle kit. |
-| [ ] | HK-04 | Local and cloud AI boundary (H-037–H-047, 01:02–01:13, 11 s) | Distinguish private local evidence from authorized cloud inference. Tick HK-03 and the architecture kit. |
+| [x] | HK-04 | Local and cloud AI boundary (H-037–H-047, 01:02–01:13, 11 s) | Distinguish private local evidence from authorized cloud inference. Tick HK-03 and the architecture kit. |
 | [ ] | HK-05 | IBM Bob build and review (H-048–H-056, 01:13–01:22, 9 s) | Show actual primary development and review evidence. Tick HK-00, CAP-02, SHOOT-03 and SHOOT-04. |
 | [ ] | HK-06 | Enrollment and privacy (H-057–H-062, 01:22–01:28, 6 s) | Establish independent consent and visible privacy controls before observation. Tick HK-05 and CAP-02. |
 | [ ] | HK-07 | Observation and commitment (H-063–H-069, 01:28–01:35, 7 s) | Follow authorized work into a separately consented meeting and human-confirmed commitment. Tick HK-06 and CAP-03. |
@@ -1541,12 +1541,14 @@ MOUNT: compositions/hk-h3a-lifecycle.html, scene id hk-h3a-lifecycle, host 52/10
 **Why / depends on:** Distinguish private local evidence from authorized cloud inference. Tick HK-03 and the architecture kit.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/hackathon/assets/kit/` includes the architecture diagram and fonts.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: local capture, masking, exclusions and storage stay distinct from the authorized cloud path.
-- [ ] Verify: LiteLLM gateway, route conditions, five AI uses and human review are readable.
-- [ ] Verify: model suggestions never appear as authorization, evidence or automatic policy.
-- [ ] Accept: `hk-h3b-ai` mounts at 62 for 11 s.
+- [x] Pre-flight: `demo/video/hackathon/assets/kit/` includes the architecture diagram and fonts.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: local capture, masking, exclusions and storage stay distinct from the authorized cloud path.
+- [x] Verify: LiteLLM gateway, route conditions, five AI uses and human review are readable.
+- [x] Verify: model suggestions never appear as authorization, evidence or automatic policy.
+- [x] Accept: `hk-h3b-ai` mounts at 62 for 11 s.
+
+Accepted 2026-11-23 with owner-approved deviations: hard cuts at H-037 and H-048, no transition layer; KIT-05b timing positions with storyboard ms quantized to frames (kit-internal 60 ms / ms-rounded offsets left as the kit writes them); purpose gate closed through H-039, opening at the H-040 cut; H-047 "fills the right third" by one 0.6 s camera move 1 → 1.4 at (821,410), cropping the device and evidence box at the left edge; `Approved cloud model` is the only "Approved" allowed; no wordmark, captions or SFX. Register: `demo/video/hackathon/work/HK-04-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text
