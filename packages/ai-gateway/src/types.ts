@@ -159,6 +159,12 @@ export interface Env {
 	OPENROUTER_API_KEY: string;
 	// Tinfoil — confidential inference in secure enclaves
 	TINFOIL_API_KEY: string;
+	// Oryn's own Tinfoil-hosted enclave (privacy-filter + Gemma 4 E4B
+	// audio/vision/chat) at pii.oryn.containers.tinfoil.dev.
+	// Optional — Tinfoil tokens are org-scoped, so TINFOIL_API_KEY is the
+	// fallback. Set this separately only if you need to rotate it
+	// independently of the gemma4-31b path.
+	ORYN_ENCLAVE_API_KEY?: string;
 	// Admin API auth
 	ADMIN_SECRET: string;
 	// Transcription A/B/C test routing

@@ -138,13 +138,56 @@ impl PiExecutor {
         self
     }
 
+    /// User policy: when the marker file
+    /// `~/.oryn/cloud_media_analysis.disabled` exists, the
+    /// oryn-api skill is installed WITHOUT the Gemma 4 E4B
+    /// confidential-enclave block. Default (no marker) = enabled, so
+    /// fresh installs ship the capability documented and Pi knows to
+    /// call `api.oryn.app` with `model: "gemma4-e4b"` for audio /
+    /// video / image analysis.
+    ///
+    /// Gating happens at install time (here) rather than by mutating
+    /// the rendered SKILL.md after the fact — those copies get
+    /// overwritten on every Pi run, so post-install edits don't stick.
+    fn cloud_media_analysis_enabled() -> bool {
+        let home = match dirs::home_dir() {
+            Some(h) => h,
+            None => return true,
+        };
+        !home
+            .join(".oryn")
+            .join("cloud_media_analysis.disabled")
+            .exists()
+    }
+
+    fn render_oryn_api_skill() -> String {
+        let mut s = String::from(include_str!(
+            "../../assets/skills/oryn-api/SKILL.md"
+        ));
+        if Self::cloud_media_analysis_enabled() {
+            // Trim trailing whitespace before appending so we don't
+            // accumulate blank lines on rebuild.
+            while s.ends_with(char::is_whitespace) {
+                s.pop();
+            }
+            s.push('\n');
+            s.push('\n');
+            s.push_str(
+                include_str!(
+                    "../../assets/skills/oryn-api/cloud_media_analysis_block.md"
+                )
+                .trim_end(),
+            );
+            s.push('\n');
+        }
+        s
+    }
+
     /// Ensure oryn skills exist in `project_dir/.pi/skills/`.
     pub fn ensure_oryn_skill(project_dir: &Path) -> Result<()> {
+        let api_skill = Self::render_oryn_api_skill();
         let skills: &[(&str, &str)] = &[
-            (
-                "oryn-api",
-                include_str!("../../assets/skills/oryn-api/SKILL.md"),
-            ),
+            ("oryn-api", api_skill.as_str()),
             (
                 "oryn-cli",
                 include_str!("../../assets/skills/oryn-cli/SKILL.md"),
@@ -221,11 +264,12 @@ impl PiExecutor {
         use crate::pipes::permissions::PipePermissions;
         let perms = PipePermissions::from_config(config);
 
+        let api_skill = Self::render_oryn_api_skill();
         #[allow(clippy::type_complexity)]
         let all_skills: &[(&str, &str, Box<dyn Fn(&PipePermissions) -> bool>)] = &[
             (
                 "oryn-api",
-                include_str!("../../assets/skills/oryn-api/SKILL.md"),
+                api_skill.as_str(),
                 Box::new(|_| true), // always installed — unified API skill
             ),
             (

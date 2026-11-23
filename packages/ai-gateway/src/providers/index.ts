@@ -5,6 +5,7 @@ import { GeminiProvider } from './gemini';
 import { OpenRouterProvider } from './openrouter';
 import { VertexMaasProvider, isVertexMaasModel } from './vertex-maas';
 import { TinfoilProvider, isTinfoilModel } from './tinfoil';
+import { OrynEnclaveProvider, isOrynEnclaveModel } from './oryn-enclave';
 import { AIProvider } from './base';
 import { Env } from '../types';
 
@@ -83,6 +84,17 @@ export function createProvider(model: string, env: Env): AIProvider {
 			throw new Error('Tinfoil API key not configured');
 		}
 		return new TinfoilProvider(env.TINFOIL_API_KEY);
+	}
+	// Oryn enclave — our own Tinfoil-hosted CVM serving Gemma 4 E4B
+	// (audio + vision + chat) alongside the privacy-filter. Tinfoil tokens
+	// are org-scoped so TINFOIL_API_KEY works against this shim too; we
+	// only require a dedicated ORYN_ENCLAVE_API_KEY if it's set.
+	if (isOrynEnclaveModel(model)) {
+		const key = env.ORYN_ENCLAVE_API_KEY || env.TINFOIL_API_KEY;
+		if (!key) {
+			throw new Error('No Tinfoil API key configured (need ORYN_ENCLAVE_API_KEY or TINFOIL_API_KEY)');
+		}
+		return new OrynEnclaveProvider(key);
 	}
 	if (isOpenRouterModel(model)) {
 		if (!env.OPENROUTER_API_KEY) {

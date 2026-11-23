@@ -51,4 +51,42 @@ curl "http://localhost:3030/search?q=meeting&limit=10&content_type=vision"
 | `min_length` | int | minimum text length |
 | `max_length` | int | maximum text length |
 
+## debugging
+
+### enable verbose logging
+
+to troubleshoot issues, enable debug logging by setting the `ORYN_LOG` environment variable before starting oryn:
+
+**macOS/Linux:**
+```bash
+ORYN_LOG=debug oryn
+```
+
+**Windows (PowerShell):**
+```powershell
+$env:ORYN_LOG = "debug"
+oryn
+```
+
+logs will print to the terminal. common log levels:
+- `debug` — detailed diagnostic information
+- `info` — general informational messages (default)
+- `warn` — warnings only (less verbose)
+
+you can also target specific modules for debugging:
+```bash
+ORYN_LOG=oryn=debug,vision=debug oryn
+```
+
+### check health endpoint
+
+verify oryn is running properly:
+```bash
+curl http://localhost:3030/health
+```
+
+### check pipe logs
+
+for pipe-specific debugging, use the desktop app: **settings → pipes** → click your pipe → view logs.
+
 need help? [join our discord](https://discord.gg/oryn).
