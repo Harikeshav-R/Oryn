@@ -1,4 +1,4 @@
-# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a, KIT-05b, KIT-05c, KIT-05d, KIT-05e)
+# Oryn stage kit (KIT-01, KIT-02, KIT-03, KIT-04, KIT-05a, KIT-05b, KIT-05c, KIT-05d, KIT-05e, KIT-05f)
 
 Reusable **source snippets**, not nested compositions. They own no timeline and register nothing. A scene copies the markup,
 style and helper functions it needs into its own `<template>`, replaces the `SCENE-` id prefix with the scene id, and appends
@@ -277,3 +277,31 @@ QA harness: `harness/build-endcard-harness.mjs --gsap <local gsap.min.js>` build
 (180 s roots, scenes at storyboard times, QA-only state / reduced / variant / closed / guards scenes); evaluate `harness/qa-endcard.js`
 in each composition preview. Delete `work/harness-endcard-*` after QA. Deviations: `work/KIT-05e-deviations.md`; rebuild, QA and
 PENDING: `work/KIT-05e-notes.md`.
+
+## transitions.js (KIT-05f: FX-02, FX-03, FX-05 glitch, GAP-STG-H-paperwipe)
+
+`snippets/transitions.js` is a script snippet like camera.js: copy the whole file into the scene's `<script>` AFTER the other kit
+script blocks, append `kitTransition` calls to the scene's one paused timeline, then call `kitTrCheck(tl)` once, last. Both sides of
+a transition are scene-local children of the same scene: full-frame untimed layers inside `#SCENE-world`, the incoming one after
+the outgoing one and opaque (a `.kit-grid` child or full-frame media). It never transforms `.kit-world` (camera.js), a `.clip`,
+media, a caption or an element another helper animates; captions stay above every layer.
+
+| Kind | Targets | Options (scene-local s, 30 fps) | Storyboard beats |
+|---|---|---|---|
+| `zoom-through` | `{ out, in }` | `at`, `duration` 0.3-0.9, `scale` 1.0-1.8, `origin`, `aperture`, `radius`, `inFrom`, `inTo` | H-009, H-013, H-026/H-027, H-056, L-008, L-034, L-046, L-166 |
+| `slice` | `{ out, strips: [3] }` | `at`, `duration` 0.4-0.6, `bands` (80-180 px, above y630), `dirs`, `distance` | L-020 |
+| `paper-wipe` | `{ out: v1, in: v2, edge }` | `at`, `duration` 0.4-0.8, `outFrom`, `inFrom`, `slant` | H-023 (diagrams.html `failure-doc`, edge markup in the header) |
+| `morph` | `{ from, labels, to, toLabel }` | `mode` converge / collapse / resolve / grow, `duration` 0.5-0.8, `stagger` 2-3 frames, `overshoot` <= 2 %, `arrive`, `reveal`, `fromRect` | H-007, H-010 (`Governed agent` markup in the header), L-023, L-165, L-053 (product) |
+| `glitch` | `{ el }` | `at`, `seed`, `amplitude` 2-4 px: one 100 ms (3-frame) event | H-022, H-024 |
+| `match-cut` | `{ out, in }` | `at`, `outRect`, `inRect`, `scale`, `settle` 0.6-1.1 | H-015, L-021 |
+
+Every call returns its schedule (`first`, `mid`, `last`, `overlap`, `cut`); `{ reduced: true }` snaps each kind to its destination
+at `at` (glitch adds nothing). Reuse instead of re-animating: KIT-04 `kitChipsConverge` (H-010, L-029), KIT-05c `kitBobHandoff`
+(H-055), KIT-05e `kitIntentCandidate` (L-079), KIT-04 `kitVerifiedRingClose` (ring-close). Truth and safety rules live in the API
+(36 refusals): no blank frame, labels out before outlines overlap, separate destination labels, uniform scale only, localized
+seeded glitch, opaque incoming layers, bands above the subtitle strip, no cyan, filters or 3-D.
+
+QA harness: `harness/build-transitions-harness.mjs --gsap <local gsap.min.js>` builds `work/harness-transitions-{hackathon,launch}/`
+(180 s roots, one scene per beat at storyboard times with both sides as scene-local children, real clip copies and real-frame stills,
+QA-only reduced / owned-source morph / guards scenes); evaluate `harness/qa-transitions.js` in each composition preview. Delete
+`work/harness-transitions-*` after QA. Deviations: `work/KIT-05f-deviations.md`; rebuild, QA and PENDING: `work/KIT-05f-notes.md`.
