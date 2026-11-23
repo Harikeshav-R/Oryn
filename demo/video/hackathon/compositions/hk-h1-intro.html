@@ -1,0 +1,19 @@
+<!--
+  hk-h1-intro: INERT PLACEHOLDER (HK-00 scaffold). H1 Introduction, H-001-H-013, film 00:00-00:26, host 0/26.
+  Draws nothing and adds no tweens; the root background shows through. HK-01 replaces this file with the real scene,
+  which will mount: presenter hook take (SHOOT-02 / SHOOT-04), type.html, identity.html, transitions.js (owns H-013 -> H-014).
+  The presenter source variable is declared, but no <video> is mounted: no take exists yet (SHOOT-02 records it,
+  SHOOT-04 ingests it to assets/footage/). The take keeps its own sound with data-has-audio="true".
+  Contract: host id = data-composition-id = timeline key "hk-h1-intro"; one paused timeline, registered last; scene-local time 0 = film 0 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h1-intro" data-width="1920" data-height="1080"
+    data-composition-variables='[{"id":"presenter-hook","type":"string","label":"Presenter hook take A (SHOOT-02 / SHOOT-04; not yet supplied)","default":"assets/footage/hk-hook.mov"}]'></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h1-intro"] = tl;
+  </script>
+</template>

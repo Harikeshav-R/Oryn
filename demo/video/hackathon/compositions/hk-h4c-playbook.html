@@ -1,0 +1,16 @@
+<!--
+  hk-h4c-playbook: INERT PLACEHOLDER (HK-00 scaffold). H4 Candidate and playbook, H-070-H-076, film 01:35-01:42, host 95/7.
+  Draws nothing and adds no tweens; the root background shows through. HK-08 replaces this file with the real scene,
+  which will mount: clip hk-h4c-playbook (210 frames).
+  Contract: host id = data-composition-id = timeline key "hk-h4c-playbook"; one paused timeline, registered last; scene-local time 0 = film 95 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h4c-playbook" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h4c-playbook"] = tl;
+  </script>
+</template>

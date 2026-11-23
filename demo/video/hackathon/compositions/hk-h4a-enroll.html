@@ -1,0 +1,16 @@
+<!--
+  hk-h4a-enroll: INERT PLACEHOLDER (HK-00 scaffold). H4 Enrollment and privacy, H-057-H-062, film 01:22-01:28, host 82/6.
+  Draws nothing and adds no tweens; the root background shows through. HK-06 replaces this file with the real scene,
+  which will mount: clip hk-h4a-enroll (180 frames).
+  Contract: host id = data-composition-id = timeline key "hk-h4a-enroll"; one paused timeline, registered last; scene-local time 0 = film 82 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h4a-enroll" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h4a-enroll"] = tl;
+  </script>
+</template>

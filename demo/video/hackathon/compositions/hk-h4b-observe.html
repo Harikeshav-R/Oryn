@@ -1,0 +1,16 @@
+<!--
+  hk-h4b-observe: INERT PLACEHOLDER (HK-00 scaffold). H4 Observation and commitment, H-063-H-069, film 01:28-01:35, host 88/7.
+  Draws nothing and adds no tweens; the root background shows through. HK-07 replaces this file with the real scene,
+  which will mount: clip hk-h4b-observe (210 frames).
+  Contract: host id = data-composition-id = timeline key "hk-h4b-observe"; one paused timeline, registered last; scene-local time 0 = film 88 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h4b-observe" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h4b-observe"] = tl;
+  </script>
+</template>

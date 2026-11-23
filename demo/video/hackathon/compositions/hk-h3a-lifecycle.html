@@ -1,0 +1,16 @@
+<!--
+  hk-h3a-lifecycle: INERT PLACEHOLDER (HK-00 scaffold). H3 Lifecycle ring, H-027-H-036, film 00:52-01:02, host 52/10.
+  Draws nothing and adds no tweens; the root background shows through. HK-03 replaces this file with the real scene,
+  which will mount: identity.html lifecycle.
+  Contract: host id = data-composition-id = timeline key "hk-h3a-lifecycle"; one paused timeline, registered last; scene-local time 0 = film 52 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h3a-lifecycle" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h3a-lifecycle"] = tl;
+  </script>
+</template>

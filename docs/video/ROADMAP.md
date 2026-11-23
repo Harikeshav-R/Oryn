@@ -215,7 +215,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | SHOOT-02 | Record the four presenter shots (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170) | SHOOT-01. These are physical actions, not generated output. Use the storyboard entries to settle any discrepancy in exact take boundaries. |
 | [ ] | SHOOT-03 | Capture the real Bob review (H-048–H-056, 01:13–01:22, 9 s) | BOB-* implementation and final Bob review; SHOOT-01. Capture Bob's actual work rather than a reenactment. |
 | [ ] | SHOOT-04 | Ingest, back up and make seekable proxies (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170) | SHOOT-02 and SHOOT-03. HyperFrames needs local media with short keyframe intervals and preserved on-camera sound. |
-| [ ] | HK-00 | Scaffold the hackathon project (H-001–H-154, 00:00–03:00, 180 s) | Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05. |
+| [x] | HK-00 | Scaffold the hackathon project (H-001–H-154, 00:00–03:00, 180 s) | Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05. |
 | [ ] | HK-01 | Introduction (H-001–H-013, 00:00–00:26, 26 s) | Establish presenter, identity and the central standard. Tick HK-00, SHOOT-02 and SHOOT-04. |
 | [ ] | HK-02 | Problem and source context (H-014–H-026, 00:26–00:52, 26 s) | Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01. |
 | [ ] | HK-03 | Lifecycle ring (H-027–H-036, 00:52–01:02, 10 s) | Explain the complete governed loop before showing the AI boundary. Tick HK-00 and the reusable lifecycle kit. |
@@ -1427,12 +1427,13 @@ Complete capture prerequisites before the affected scene: CAP-01 supplies H2; CA
 **Why / depends on:** Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05.
 
 **Checklist**
-- [ ] Pre-flight: `docs/video/ROADMAP.md`, `docs/video/hackathon-video-script.md`, `docs/video/mock-build-inventory.md`, licensed font files and `demo/video/stage-kit/` exist.
-- [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: root is 1920×1080, 30 fps, `data-duration="180"`; fourteen scene hosts have the starts and lengths below.
-- [ ] Verify: local font faces load, stage-kit assets are project-local, and caption/audio hosts are empty.
-- [ ] Verify: scene roots, host IDs and timeline keys match; placeholder hosts never obscure completed scenes.
-- [ ] Accept: editable scaffold is at `demo/video/hackathon/`; no soundtrack, caption groups or delivery render exists.
+- [x] Pre-flight: `docs/video/ROADMAP.md`, `docs/video/hackathon-video-script.md`, `docs/video/mock-build-inventory.md`, licensed font files and `demo/video/stage-kit/` exist.
+- [x] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
+- [x] Verify: root is 1920×1080, 30 fps, `data-duration="180"`; fourteen scene hosts have the starts and lengths below.
+- [x] Verify: local font faces load, stage-kit assets are project-local, and caption/audio hosts are empty.
+- [x] Verify: scene roots, host IDs and timeline keys match; placeholder hosts never obscure completed scenes.
+- [x] Accept: editable scaffold is at `demo/video/hackathon/`; no soundtrack, caption groups or delivery render exists.
+- Accepted 2026-11-23 with owner-approved deviations: fonts declared from `assets/kit/fonts/` (KIT-01 D2), one empty root caption host with VO-03 choosing the single caption location, empty bone placeholders, media paths `assets/clips/hackathon/` and `assets/footage/hk-hook.mov` / `hk-close.mov`. Register: `demo/video/hackathon/work/HK-00-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text

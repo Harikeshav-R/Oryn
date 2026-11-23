@@ -1,0 +1,16 @@
+<!--
+  hk-h4e-simulate: INERT PLACEHOLDER (HK-00 scaffold). H4 Simulator and corrected boundary, H-084-H-091, film 01:49-01:57, host 109/8.
+  Draws nothing and adds no tweens; the root background shows through. HK-10 replaces this file with the real scene,
+  which will mount: clip hk-h4e-simulate (240 frames).
+  Contract: host id = data-composition-id = timeline key "hk-h4e-simulate"; one paused timeline, registered last; scene-local time 0 = film 109 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h4e-simulate" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h4e-simulate"] = tl;
+  </script>
+</template>

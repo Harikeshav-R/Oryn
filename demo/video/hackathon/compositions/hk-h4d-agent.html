@@ -1,0 +1,16 @@
+<!--
+  hk-h4d-agent: INERT PLACEHOLDER (HK-00 scaffold). H4 Agent definition and gates, H-077-H-083, film 01:42-01:49, host 102/7.
+  Draws nothing and adds no tweens; the root background shows through. HK-09 replaces this file with the real scene,
+  which will mount: clip hk-h4d-agent (210 frames).
+  Contract: host id = data-composition-id = timeline key "hk-h4d-agent"; one paused timeline, registered last; scene-local time 0 = film 102 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h4d-agent" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h4d-agent"] = tl;
+  </script>
+</template>

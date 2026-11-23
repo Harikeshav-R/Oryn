@@ -1,0 +1,16 @@
+<!--
+  hk-h4f-job: INERT PLACEHOLDER (HK-00 scaffold). H4 Supervised job and approval, H-092-H-102, film 01:57-02:08, host 117/11.
+  Draws nothing and adds no tweens; the root background shows through. HK-11 replaces this file with the real scene,
+  which will mount: clip hk-h4f-job (330 frames).
+  Contract: host id = data-composition-id = timeline key "hk-h4f-job"; one paused timeline, registered last; scene-local time 0 = film 117 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h4f-job" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h4f-job"] = tl;
+  </script>
+</template>

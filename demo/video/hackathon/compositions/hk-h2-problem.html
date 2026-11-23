@@ -1,0 +1,16 @@
+<!--
+  hk-h2-problem: INERT PLACEHOLDER (HK-00 scaffold). H2 Problem, H-014-H-026, film 00:26-00:52, host 26/26.
+  Draws nothing and adds no tweens; the root background shows through. HK-02 replaces this file with the real scene,
+  which will mount: clip hk-h2-problem (780 frames), diagrams.html, montage.html, transitions.js (owns H-026 -> H-027).
+  Contract: host id = data-composition-id = timeline key "hk-h2-problem"; one paused timeline, registered last; scene-local time 0 = film 26 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h2-problem" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h2-problem"] = tl;
+  </script>
+</template>

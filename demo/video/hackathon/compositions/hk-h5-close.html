@@ -1,0 +1,19 @@
+<!--
+  hk-h5-close: INERT PLACEHOLDER (HK-00 scaffold). H5 Impact, next steps and close, H-133-H-154, film 02:38-03:00, host 158/22.
+  Draws nothing and adds no tweens; the root background shows through. HK-14 replaces this file with the real scene,
+  which will mount: presenter close take (SHOOT-02 / SHOOT-04), end-card.html, diagrams.html stat-exception / ai-future.
+  The presenter source variable is declared, but no <video> is mounted: no take exists yet (SHOOT-02 records it,
+  SHOOT-04 ingests it to assets/footage/). The take keeps its own sound with data-has-audio="true".
+  Contract: host id = data-composition-id = timeline key "hk-h5-close"; one paused timeline, registered last; scene-local time 0 = film 158 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h5-close" data-width="1920" data-height="1080"
+    data-composition-variables='[{"id":"presenter-close","type":"string","label":"Presenter close take B (SHOOT-02 / SHOOT-04; not yet supplied)","default":"assets/footage/hk-close.mov"}]'></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h5-close"] = tl;
+  </script>
+</template>

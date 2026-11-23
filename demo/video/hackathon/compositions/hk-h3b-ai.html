@@ -1,0 +1,16 @@
+<!--
+  hk-h3b-ai: INERT PLACEHOLDER (HK-00 scaffold). H3 Local and cloud AI boundary, H-037-H-047, film 01:02-01:13, host 62/11.
+  Draws nothing and adds no tweens; the root background shows through. HK-04 replaces this file with the real scene,
+  which will mount: diagrams.html ai-boundary.
+  Contract: host id = data-composition-id = timeline key "hk-h3b-ai"; one paused timeline, registered last; scene-local time 0 = film 62 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h3b-ai" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h3b-ai"] = tl;
+  </script>
+</template>

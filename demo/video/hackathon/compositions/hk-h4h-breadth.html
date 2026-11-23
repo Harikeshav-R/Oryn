@@ -1,0 +1,16 @@
+<!--
+  hk-h4h-breadth: INERT PLACEHOLDER (HK-00 scaffold). H4 Breadth and command center, H-117-H-132, film 02:22-02:38, host 142/16.
+  Draws nothing and adds no tweens; the root background shows through. HK-13 replaces this file with the real scene,
+  which will mount: clip hk-h4h-breadth (480 frames), evidence.html memory-collage (H-128).
+  Contract: host id = data-composition-id = timeline key "hk-h4h-breadth"; one paused timeline, registered last; scene-local time 0 = film 142 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h4h-breadth" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h4h-breadth"] = tl;
+  </script>
+</template>

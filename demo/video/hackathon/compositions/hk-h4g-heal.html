@@ -1,0 +1,16 @@
+<!--
+  hk-h4g-heal: INERT PLACEHOLDER (HK-00 scaffold). H4 Containment, correction and release, H-103-H-116, film 02:08-02:22, host 128/14.
+  Draws nothing and adds no tweens; the root background shows through. HK-12 replaces this file with the real scene,
+  which will mount: clip hk-h4g-heal (420 frames; FX-01 dark wipe already inside the clip).
+  Contract: host id = data-composition-id = timeline key "hk-h4g-heal"; one paused timeline, registered last; scene-local time 0 = film 128 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h4g-heal" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h4g-heal"] = tl;
+  </script>
+</template>

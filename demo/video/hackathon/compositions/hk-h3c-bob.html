@@ -1,0 +1,16 @@
+<!--
+  hk-h3c-bob: INERT PLACEHOLDER (HK-00 scaffold). H3 IBM Bob review, H-048-H-056, film 01:13-01:22, host 73/9.
+  Draws nothing and adds no tweens; the root background shows through. HK-05 replaces this file with the real scene,
+  which will mount: BOB-14 recordings bob-enter / bob-code / bob-review, evidence.html, transitions.js (H-056).
+  Contract: host id = data-composition-id = timeline key "hk-h3c-bob"; one paused timeline, registered last; scene-local time 0 = film 73 s.
+-->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; }
+  </style>
+  <div id="root" data-composition-id="hk-h3c-bob" data-width="1920" data-height="1080"></div>
+  <script>
+    const tl = gsap.timeline({ paused: true });
+    window.__timelines["hk-h3c-bob"] = tl;
+  </script>
+</template>
