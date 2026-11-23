@@ -1032,10 +1032,15 @@ jobs:
         # Now: copy + re-sign + rebuild DMG so the very first signature
         # already covers Contents/MacOS/mlx.metallib.
         #
-        # Only runs for builds that ship parakeet-mlx (currently aarch64).
-        # Skips silently if the resource is missing (placeholder build) or
-        # under 1 MB (download failed in build.rs — empty placeholder).
-        if: matrix.os_type == 'macos'
+        # Only runs for the macOS aarch64 build, which is the only target
+        # that enables parakeet-mlx. Other macOS targets (x86_64) ship the
+        # metallib via bundle.resources too (because build.rs downloads it
+        # whenever the build host is aarch64), but parakeet-mlx isn't
+        # compiled in for x86_64 so MLX never tries to load it — and the
+        # disk-mount + DMG-rebuild step blew through CI runner disk space
+        # on x86_64 in v2.4.154 ("fcopyfile failed: No space left on
+        # device") for no benefit. Narrow to where it actually matters.
+        if: matrix.target == 'aarch64-apple-darwin'
         shell: bash
         env:
           APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
@@ -1093,10 +1098,18 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$APP"
           echo "✅ ${APP##*/} re-signed with mlx.metallib in Contents/MacOS/"
 
-          # Rebuild the DMG so it ships the modified .app. We mount the
-          # original DMG read-write to preserve Tauri's layout (background
-          # image, icon positions), swap the .app inside, then convert back
-          # to UDZO. Avoids re-running tauri's DMG creator (which re-signs).
+          # Rebuild the DMG so it ships the modified .app.
+          #
+          # The mount-and-swap approach (UDRW convert → attach → cp .app →
+          # detach → UDZO convert) blew through CI runner disk space — the
+          # ~600 MB .app gets duplicated into the mounted DMG, on top of
+          # the existing UDRW + UDZO copies (~3× peak disk usage). v2.4.154
+          # hit "fcopyfile failed: No space left on device".
+          #
+          # Cheaper: delete the original DMG to free space, then create a
+          # fresh DMG from the patched .app via `hdiutil create`. We lose
+          # Tauri's DMG layout (background image, icon positions) but
+          # those are cosmetic — the .app inside still installs and runs.
           DMG_DIR="${BUNDLE_DIR}/dmg"
           dmgs=( "${DMG_DIR}"/*.dmg )
           if [ ${#dmgs[@]} -eq 0 ]; then
@@ -1104,30 +1117,21 @@ jobs:
             exit 0
           fi
           DMG="${dmgs[0]}"
-          DMG_RW="${DMG%.dmg}.rw.dmg"
-          MOUNT="/Volumes/oryn-mlx-edit-$$"
+          echo "=== Replacing DMG: ${DMG##*/} ==="
+          df -h "$DMG_DIR" | tail -1
+          rm -f "$DMG"
+          hdiutil create \
+            -volname "Oryn" \
+            -srcfolder "$APP" \
+            -ov \
+            -format UDZO \
+            -imagekey zlib-level=9 \
+            "$DMG"
 
-          echo "=== Patching DMG: ${DMG##*/} ==="
-          hdiutil convert "$DMG" -format UDRW -o "$DMG_RW"
-          mkdir -p "$MOUNT"
-          hdiutil attach "$DMG_RW" -mountpoint "$MOUNT" -nobrowse -noautoopen
-
-          # Replace the .app inside the mounted DMG with the patched one.
-          rm -rf "${MOUNT}/$(basename "$APP")"
-          cp -R "$APP" "${MOUNT}/"
-
-          hdiutil detach "$MOUNT"
-
-          # Re-compress to read-only zlib-level-9 (same as Tauri's default).
-          DMG_NEW="${DMG%.dmg}.new.dmg"
-          hdiutil convert "$DMG_RW" -format UDZO -imagekey zlib-level=9 -o "$DMG_NEW"
-          mv "$DMG_NEW" "$DMG"
-          rm "$DMG_RW"
-
-          # Re-sign the patched DMG so notarization sees a clean cdhash.
+          # Sign the new DMG so notarization sees a clean cdhash.
           codesign --force --sign "$APPLE_SIGNING_IDENTITY" --timestamp "$DMG"
           codesign --verify --verbose=2 "$DMG"
-          echo "✅ ${DMG##*/} rebuilt + signed with patched .app"
+          echo "✅ ${DMG##*/} re-created + signed from patched .app"
 
       - name: Clean up signing cert from login keychain (macOS)
         if: matrix.os_type == 'macos' && always()

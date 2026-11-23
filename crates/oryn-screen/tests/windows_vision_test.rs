@@ -7,9 +7,7 @@ mod tests {
     // the crate root — import them via the `core` module to match how the
     // crate actually exposes them (see oryn-screen/src/lib.rs which
     // re-exports `RealtimeVisionEvent` from `core` but not the helpers).
-    use oryn_screen::core::{
-        continuous_capture, process_ocr_task, RawCaptureResult,
-    };
+    use oryn_screen::core::{continuous_capture, process_ocr_task, RawCaptureResult};
     use oryn_screen::monitor::get_default_monitor;
     use oryn_screen::ocr_cache::WindowOcrCache;
     use oryn_screen::{OcrEngine, PipelineMetrics};

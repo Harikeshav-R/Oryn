@@ -158,7 +158,28 @@ jobs:
         if (-not (Test-Path $dst)) {
           New-Item -ItemType Directory -Path $dst -Force | Out-Null
         }
-        Copy-Item -Path "$src/onnxruntime*.dll" -Destination $dst -Force
+        # Skip the file if it's already present at $dst with identical
+        # content. The Rust cache + the ONNX cache restore can both put
+        # the same DLL into target/debug across cached runs, and
+        # Copy-Item -Force fails ("Cannot overwrite the item with
+        # itself") instead of being a no-op when source and destination
+        # resolve to the same path. Per-file copy with try/catch lets us
+        # treat self-overwrite as success while still surfacing real
+        # copy failures (permission, disk full, etc.).
+        Get-ChildItem -Path $src -Filter "onnxruntime*.dll" | ForEach-Object {
+          $dest = Join-Path $dst $_.Name
+          try {
+            if ((Test-Path $dest) -and ((Resolve-Path $_.FullName).Path -eq (Resolve-Path $dest).Path)) {
+              Write-Host "skip self-copy: $($_.Name)"
+            } else {
+              Copy-Item -Path $_.FullName -Destination $dest -Force
+            }
+          } catch [System.IO.IOException] {
+            if ($_.Exception.Message -match 'with itself') {
+              Write-Host "skip self-overwrite: $($_.Name)"
+            } else { throw }
+          }
+        }
         Get-ChildItem -Path $dst -Filter "onnxruntime*.dll" | Select-Object Name, Length
 
     - name: Run E2E Tests
@@ -191,6 +212,28 @@ jobs:
     runs-on: ubuntu-latest
     env:
       RUSTFLAGS: "-C link-arg=-fuse-ld=mold"
+      # WebKit2GTK + xvfb workarounds. Without these, WebKit2GTK 4.1
+      # raises `WebLoaderStrategy::internallyFailedLoadTimerFired()`
+      # during the first navigation and the Tauri webview never
+      # renders the app — `[data-testid="home-page"]` never appears,
+      # every spec then fails its `before all` hook on
+      # openHomeWindow(). The fixes:
+      #
+      # - WEBKIT_DISABLE_DMABUF_RENDERER=1 — DMABuf compositing wants
+      #   a real GPU pipeline; on xvfb the buffer pass-through fails
+      #   silently (timer-fired error above).
+      # - WEBKIT_DISABLE_COMPOSITING_MODE=1 — accelerated compositing
+      #   has no GL backing under xvfb; turning it off forces the
+      #   software renderer that DOES work.
+      # - WEBKIT_FORCE_SANDBOX=0 — the bubblewrap sandbox can't
+      #   open /proc inside the GH Actions container, blocking the
+      #   web process from spawning.
+      # - LIBGL_ALWAYS_SOFTWARE=1 — belt-and-suspenders; ensures
+      #   any residual GL paths use llvmpipe.
+      WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+      WEBKIT_DISABLE_COMPOSITING_MODE: "1"
+      WEBKIT_FORCE_SANDBOX: "0"
+      LIBGL_ALWAYS_SOFTWARE: "1"
     steps:
     - uses: actions/checkout@v4
 
@@ -210,7 +253,8 @@ jobs:
           libasound2-dev libxdo-dev
           g++ libssl-dev libsoup-3.0-0 libsdl2-dev libclang-dev libxtst-dev libx11-dev
           libxext-dev libxrandr-dev libxinerama-dev libxcursor-dev
-          libxi-dev libgl1-mesa-dev libasound2-dev libpulse-dev
+          libxi-dev libgl1-mesa-dev mesa-utils libgl1-mesa-dri libegl1-mesa-dev
+          libasound2-dev libpulse-dev
           curl desktop-file-utils xdg-utils dbus-x11 xvfb
           x11-xserver-utils pkg-config libsqlite3-dev libbz2-dev
           zlib1g-dev libonig-dev libayatana-appindicator3-dev
