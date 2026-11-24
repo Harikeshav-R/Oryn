@@ -26,6 +26,8 @@ import {
   waitForLocalApi,
 } from "../helpers/api-utils.js";
 
+const restartSmokeEnabled = process.env.ORYN_E2E_RESTART_SMOKE === "1";
+
 type LocalApiConfig = Awaited<ReturnType<typeof getLocalApiConfig>>;
 
 type HasGetAttribute = {
@@ -156,11 +158,19 @@ async function expectConnectionsAuthBehavior(port: number, key: string | null, a
 }
 
 describe("Privacy: API auth enforcement", function () {
-  this.timeout(180_000);
+  this.timeout(t(300_000));
 
   let initialUiChecked: boolean | null = null;
   let initialPort = 3030;
   let key: string | null = null;
+
+  before(function () {
+    // Apply & Restart mutates persisted auth config and cycles the backend.
+    // Keep this smoke opt-in until it runs in an isolated E2E job.
+    if (!restartSmokeEnabled) {
+      this.skip();
+    }
+  });
 
   before(async () => {
     await waitForAppReady();
