@@ -23,6 +23,8 @@ import { OpenAIProvider } from './openai';
  * for Tinfoil's hosted inference endpoint).
  */
 export class OrynEnclaveProvider extends OpenAIProvider {
+	supportsTools = false;
+
 	constructor(apiKey: string) {
 		super(apiKey, 'https://pii.oryn.containers.tinfoil.dev/v1');
 	}

@@ -15,7 +15,6 @@
 use crate::ground_truth::{ScenarioManifest, SpeechSegment, TimelineEvent};
 use crate::metrics::{self, MeetingDetectionResult};
 
-use oryn_audio::core::device::DeviceType;
 use oryn_audio::meeting_detector::MeetingDetector;
 use std::collections::HashMap;
 

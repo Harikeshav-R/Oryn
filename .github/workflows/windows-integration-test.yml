@@ -19,7 +19,7 @@ env:
 
 jobs:
   test-windows:
-    runs-on: windows-2019
+    runs-on: windows-2022
     steps:
     - uses: actions/checkout@v4
 
@@ -27,6 +27,9 @@ jobs:
       uses: actions/setup-node@v4
       with:
         node-version: 22
+
+    - name: Setup Bun
+      uses: oven-sh/setup-bun@v2
 
     - name: Install Rust
       run: |
@@ -93,11 +96,19 @@ jobs:
         7z x $zipFile -o"apps/oryn-app-tauri/src-tauri/" -y
         Write-Host "ONNX Runtime extracted to $extractDir"
 
+    - name: Setup OpenBLAS
+      shell: pwsh
+      run: |
+        cd apps/oryn-app-tauri
+        bun scripts/setup_openblas.js
+        "OPENBLAS_PATH=${{ github.workspace }}/apps/oryn-app-tauri/src-tauri/openblas" | Out-File -FilePath $env:GITHUB_ENV -Append
+
     - name: Build CLI
       env:
         RUSTFLAGS: "-C link-arg=/LTCG"
         ORT_STRATEGY: system
         ORT_LIB_LOCATION: ${{ github.workspace }}/apps/oryn-app-tauri/src-tauri/onnxruntime-win-x64-1.22.0
+        OPENBLAS_PATH: ${{ github.workspace }}/apps/oryn-app-tauri/src-tauri/openblas
         # Use prebuilt NASM objects on Windows: https://aws.github.io/aws-lc-rs/requirements/windows.html#prebuilt-nasm-objects
         AWS_LC_SYS_PREBUILT_NASM: "1"
       run: cargo build --release -p oryn-engine --bin oryn --target x86_64-pc-windows-msvc
@@ -111,13 +122,34 @@ jobs:
         } else {
           ".\target\release\oryn.exe"
         }
-        # Copy onnxruntime.dll next to the binary
+        $binDir = Split-Path $exePath
+        function Copy-DllIfMissing($source, $destinationDirectory) {
+          $destination = Join-Path $destinationDirectory (Split-Path $source -Leaf)
+          if (-not (Test-Path $destination)) {
+            Copy-Item $source $destinationDirectory -Force
+          }
+        }
+
+        # Copy runtime DLLs next to the binary unless the build already staged them.
         $ortDll = "apps\oryn-app-tauri\src-tauri\onnxruntime-win-x64-1.22.0\lib\onnxruntime.dll"
         if (Test-Path $ortDll) {
-          Copy-Item $ortDll (Split-Path $exePath) -Force
+          Copy-DllIfMissing $ortDll $binDir
         }
-        $process = Start-Process -FilePath $exePath -ArgumentList "--debug" -PassThru -RedirectStandardOutput "oryn_output.log" -RedirectStandardError "oryn_error.log" -NoNewWindow
+        $openblasBin = "apps\oryn-app-tauri\src-tauri\openblas\bin"
+        if (Test-Path $openblasBin) {
+          Get-ChildItem "$openblasBin\*.dll" | ForEach-Object {
+            Copy-DllIfMissing $_.FullName $binDir
+          }
+        }
+        $arguments = @("record", "--debug", "--disable-telemetry", "--audio-transcription-engine", "disabled")
+        $process = Start-Process -FilePath $exePath -ArgumentList $arguments -PassThru -RedirectStandardOutput "oryn_output.log" -RedirectStandardError "oryn_error.log" -NoNewWindow
         Start-Sleep -Seconds 10
+        if ($process.HasExited) {
+          Write-Host "CLI exited during startup with code $($process.ExitCode)"
+          Get-Content "oryn_output.log" -ErrorAction SilentlyContinue
+          Get-Content "oryn_error.log" -ErrorAction SilentlyContinue
+          exit 1
+        }
         
         # Generate some screen activity
         for ($i = 0; $i -lt 5; $i++) {
@@ -145,7 +177,14 @@ jobs:
         }
         Write-Host "CLI ran successfully without crashing"
         
-        $capturedFiles = Get-ChildItem -Path "$env:USERPROFILE\.oryn\data" -Recurse
+        $dataDir = Join-Path $env:USERPROFILE ".oryn\data"
+        if (-not (Test-Path $dataDir)) {
+          Write-Host "No oryn data directory was created at $dataDir"
+          Get-Content "oryn_output.log" -Tail 100 -ErrorAction SilentlyContinue
+          Get-Content "oryn_error.log" -ErrorAction SilentlyContinue
+          exit 1
+        }
+        $capturedFiles = Get-ChildItem -Path $dataDir -Recurse
         if ($capturedFiles.Count -eq 0) {
           Write-Host "No data was captured"
           exit 1
