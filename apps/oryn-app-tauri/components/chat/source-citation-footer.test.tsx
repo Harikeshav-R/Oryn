@@ -44,4 +44,48 @@ describe("SourceCitationFooter", () => {
     );
     expect(duplicateKeyErrors).toEqual([]);
   });
+
+  it("uses the Perplexity icon for Perplexity connector sources", () => {
+    const { container } = render(
+      <SourceCitationFooter
+        citations={[
+          {
+            id: "oryn-connections-perplexity-proxy-chat-completions",
+            kind: "connector",
+            title: "Perplexity search",
+            subtitle: "external web context via Oryn connection",
+          },
+        ]}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /1 source/i }));
+
+    expect(container.querySelector('img[src="/images/perplexity.svg"]')).toBeTruthy();
+  });
+
+  it("uses branded icons for other connector and oryn sources", () => {
+    const { container } = render(
+      <SourceCitationFooter
+        citations={[
+          {
+            id: "oryn-connections-google-calendar-events",
+            kind: "connector",
+            title: "Google Calendar events",
+          },
+          {
+            id: "oryn-memories-jill-benaglio",
+            kind: "oryn",
+            title: "Oryn memories",
+            subtitle: "memory query: Jill Benaglio",
+          },
+        ]}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: /2 sources/i }));
+
+    expect(container.querySelector('img[src="/images/google-calendar.svg"]')).toBeTruthy();
+    expect(container.querySelector('img[src="/images/oryn.png"]')).toBeTruthy();
+  });
 });

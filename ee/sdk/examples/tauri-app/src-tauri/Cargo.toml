@@ -1,0 +1,12 @@
+[package]
+name = "oryn-tauri-example"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+oryn-tauri = { path = "../../../tauri/rust" }
+tauri = { version = "2", features = [] }

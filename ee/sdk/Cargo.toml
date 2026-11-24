@@ -1,0 +1,42 @@
+[package]
+name = "oryn-sdk"
+version = "0.1.0"
+edition = "2021"
+description = "Oryn SDK — Rust core for screen recording exposed via napi-rs"
+license = "LicenseRef-Oryn-Enterprise"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+napi = { version = "2", default-features = false, features = ["napi4", "async"] }
+napi-derive = "2"
+anyhow = "1"
+thiserror = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "process"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+# PNG encoding for frames before handing them to ffmpeg's image2pipe demuxer
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+
+# Depend on the local Oryn monorepo crates. The JS API stays narrow, but
+# `oryn-screen` brings more monorepo crates transitively
+# (connect/db/events/secrets), so audit build size before a public release if
+# package weight matters.
+# Mic level meter uses `cpal` directly — pulling `oryn-audio` would
+# drag in whisper-rs, ort, vad-rs, symphonia, audiopipe. Computing RMS on
+# a running cpal input stream is ~30 lines and doesn't reinvent anything
+# oryn-audio exposes as a "just a level meter" helper.
+oryn-screen = { path = "../../crates/oryn-screen" }
+oryn-core   = { path = "../../crates/oryn-core", default-features = false }
+oryn-a11y   = { path = "../../crates/oryn-a11y", default-features = false }
+cpal = { git = "https://github.com/Harikeshav-R/cpal.git", branch = "main" }
+
+[build-dependencies]
+napi-build = "2"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true

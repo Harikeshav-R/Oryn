@@ -2,11 +2,15 @@
 members = [
     "crates/*",
 ]
-exclude = ["apps/oryn-app-tauri/src-tauri", "crates/oryn-integrations"]
+exclude = [
+    "apps/oryn-app-tauri/src-tauri",
+    "crates/oryn-integrations",
+    "ee/sdk",
+]
 resolver = "2"
 
 [workspace.package]
-version = "0.3.335"
+version = "0.3.336"
 authors = ["Harikeshav-R <r.harikeshav@gmail.com>"]
 description = ""
 repository = "https://github.com/Harikeshav-R/Oryn"
