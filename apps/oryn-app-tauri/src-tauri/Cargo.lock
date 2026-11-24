@@ -10635,7 +10635,6 @@ dependencies = [
  "oryn-redact",
  "oryn-screen",
  "oryn-secrets",
- "oryn-sync",
  "oryn-vault",
  "security-framework",
  "sentry 0.42.0",
@@ -10836,7 +10835,6 @@ dependencies = [
  "reqwest 0.13.3",
  "oryn-events",
  "oryn-secrets",
- "oryn-sync",
  "oryn-vault",
  "serde",
  "serde_json",
@@ -11052,26 +11050,6 @@ dependencies = [
  "sqlx",
  "tokio",
  "tracing",
-]
-
-[[package]]
-name = "oryn-sync"
-version = "0.3.339"
-dependencies = [
- "async-trait",
- "base64 0.22.1",
- "bytes",
- "chacha20poly1305",
- "hex",
- "rand 0.8.5",
- "reqwest 0.13.3",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "zeroize",
 ]
 
 [[package]]
