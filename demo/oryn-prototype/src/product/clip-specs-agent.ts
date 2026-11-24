@@ -46,16 +46,21 @@ const H_TYPE: TypeSpec = { frame: 12, target: 'intent', text: INTENT, charsPerSe
 const H_DONE = completeFrame(H_TYPE)
 
 /**
+ * Storyboard entry of a clip-local frame. CAP-05 re-sequence (owner, 2026-11-23): the cut to SC18
+ * moves from f90 to f120 so the generated rows are legible, and H-080 to H-083 share f120-209.
+ */
+const H4D_ENTRIES: readonly (readonly [number, string])[] = [[182, 'H-083'], [165, 'H-082'], [143, 'H-081'], [120, 'H-080'], [87, 'H-079'], [12, 'H-078'], [0, 'H-077']]
+
+/**
  * The empty field, the typed intent, the generated draft and the scope and gate. Marcus clicks the
  * empty field (H-077, the click lands f11 and focuses it) and the exact intent types at the fastest
  * permitted rate, 34 characters a second (H-078); the last character lands at f87 and the same
- * frame submits it, so the six sections and the unverified branch appear from f87 (H-079). The
- * storyboard window for typing and generation is 90 frames and the intent alone needs 75 at 34
- * characters a second after the click, so the generated rows have 3 frames before the cut to SC18
- * at f90 (H-080): a conflict reported, not hidden. SC18 then shows the scope and the Tier 3 risk
- * (H-080), the autonomy ladder with Stage 3 outlined (H-081), the four gate rows with no pointer
- * (H-082) and the provenance drawer opened from the 5/5 row (H-083). The pointer of H-079 travels
- * to where the branch will appear: the anchor does not exist before f87.
+ * frame submits it, so the six sections and the unverified branch appear from f87 (H-079) and stay
+ * on screen to f119 (1.1 s); the pointer reappears at f90 and travels to the branch in 500 ms. The
+ * cut to SC18 is at f120 (CAP-05 re-sequence; it was f90, leaving the rows 3 frames). SC18 then
+ * shows the scope and the Tier 3 risk (H-080, f120), the autonomy ladder with Stage 3 outlined
+ * (H-081, f143), the four gate rows with no pointer (H-082, f165) and the provenance drawer opened
+ * from the 5/5 row (H-083, f182; click lands f194).
  */
 const HK_H4D: ClipSpec = {
   cut: 'hackathon',
@@ -72,35 +77,36 @@ const HK_H4D: ClipSpec = {
     go(0, 11, FIELD, 'intent', []),
     // H-078 Type intent: no pointer, the caret is the cursor.
     place(30, FIELD),
-    // H-079 Inferred definition: the pointer travels to where the unverified branch appears, in 500 ms.
-    go(60, 15, centre(F['unverified-branch'])),
+    // H-079 Inferred definition: the pointer reappears over the sections and travels to the unverified branch in 500 ms.
+    place(90, [744, 420]),
+    go(91, 15, centre(F['unverified-branch']), 'unverified-branch'),
     // H-080 Risk and scope: hard cut to SC18; the pointer travels to the scope panel in 500 ms.
-    place(90, [820, 470]),
-    go(91, 15, centre(S['scope']), 'scope'),
+    place(120, [820, 470]),
+    go(121, 15, centre(S['scope']), 'scope'),
     // H-081 Autonomy ladder: the pointer hovers Stage 3.
-    go(120, 15, centre(S['ladder-stage-3']), 'ladder-stage-3'),
+    go(143, 15, centre(S['ladder-stage-3']), 'ladder-stage-3'),
     // H-082 Release prerequisites: no pointer.
-    place(150, centre(S['ladder-stage-3'])),
+    place(165, centre(S['ladder-stage-3'])),
     // H-083 Human evidence: the pointer travels to the 5/5 row and opens its provenance (pop-card at +300 ms).
-    place(180, [900, 520]),
-    go(181, 11, centre(S['gate-examples']), 'gate-examples', [{ type: 'OPEN_DRAWER', drawer: 'examples' }]),
+    place(182, [900, 520]),
+    go(183, 11, centre(S['gate-examples']), 'gate-examples', [{ type: 'OPEN_DRAWER', drawer: 'examples' }]),
   ],
-  actions: [cut(0, OPEN('SC17')), cut(H_DONE, SET_INTENT, CREATE_AGENT), cut(90, OPEN('SC18'))],
+  actions: [cut(0, OPEN('SC17')), cut(H_DONE, SET_INTENT, CREATE_AGENT), cut(120, OPEN('SC18'))],
   types: [H_TYPE],
   outlines: [
     { frame: 11, target: 'intent', mode: 'focus' },
     { frame: H_DONE, target: null, mode: 'focus' },
-    { frame: 120, target: 'ladder-stage-3', mode: 'selected' },
-    { frame: 150, target: null, mode: 'selected' },
+    { frame: 143, target: 'ladder-stage-3', mode: 'selected' },
+    { frame: 165, target: null, mode: 'selected' },
   ],
   overlays: [{ frame: H_DONE, id: 'caret:intent', visible: false }],
   pointer: [
     { frame: 30, visible: false },
-    { frame: 60, visible: true },
-    { frame: 150, visible: false },
-    { frame: 180, visible: true },
+    { frame: 90, visible: true },
+    { frame: 165, visible: false },
+    { frame: 182, visible: true },
   ],
-  entryAt: entryEvery('H', 77, 30),
+  entryAt: (frame) => (H4D_ENTRIES.find(([first]) => frame >= first) as readonly [number, string])[1],
 }
 
 // -- lk-l7-create (L-075 to L-092, 01:12 to 01:30, 540 frames) ---------------------------------

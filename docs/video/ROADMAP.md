@@ -223,8 +223,8 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | HK-05 | IBM Bob build and review (H-048–H-056, 01:13–01:22, 9 s) | Show actual primary development and review evidence. Tick HK-00, CAP-02, SHOOT-03 and SHOOT-04. |
 | [x] | HK-06 | Enrollment and privacy (H-057–H-062, 01:22–01:28, 6 s) | Establish independent consent and visible privacy controls before observation. Tick HK-05 and CAP-02. |
 | [x] | HK-07 | Observation and commitment (H-063–H-069, 01:28–01:35, 7 s) | Follow authorized work into a separately consented meeting and human-confirmed commitment. Tick HK-06 and CAP-03. |
-| [ ] | HK-08 | Candidate and playbook (H-070–H-076, 01:35–01:42, 7 s) | Separate proposed workflow knowledge from approved guidance. Tick HK-07 and CAP-04. |
-| [ ] | HK-09 | Agent definition and gates (H-077–H-083, 01:42–01:49, 7 s) | Show agent scope, risk and release gates before simulation. Tick HK-08 and CAP-05. |
+| [x] | HK-08 | Candidate and playbook (H-070–H-076, 01:35–01:42, 7 s) | Separate proposed workflow knowledge from approved guidance. Tick HK-07 and CAP-04. |
+| [x] | HK-09 | Agent definition and gates (H-077–H-083, 01:42–01:49, 7 s) | Show agent scope, risk and release gates before simulation. Tick HK-08 and CAP-05. |
 | [ ] | HK-10 | Simulator and corrected boundary (H-084–H-091, 01:49–01:57, 8 s) | Demonstrate the failed boundary, correct it and satisfy the gate. Tick HK-09 and CAP-06. |
 | [ ] | HK-11 | Supervised job and approval (H-092–H-102, 01:57–02:08, 11 s) | Demonstrate distinct outcomes and independent verification. Tick HK-10 and CAP-07. |
 | [ ] | HK-12 | Containment, correction and release (H-103–H-116, 02:08–02:22, 14 s) | Contain before repair, test the bounded change and earn release. Tick HK-11 and CAP-08. |
@@ -1315,7 +1315,7 @@ Every CAP row requires all of these checks: timeline and capture script exist; r
 - [x] CAP-02 · Capture and verify `hk-h4a-enroll` as specified above.
 - [x] CAP-03 · Capture and verify `hk-h4b-observe` as specified above.
 - [x] CAP-04 · Capture and verify `hk-h4c-playbook` as specified above.
-- [x] CAP-05 · Capture and verify `hk-h4d-agent` as specified above.
+- [x] CAP-05 · Capture and verify `hk-h4d-agent` as specified above. Re-captured 2026-11-23 for HK-09 (owner): SC18 cut moved f90 -> f120 so the six definition rows and `Unverified branch` hold f87-119; H-080-H-083 at f120/143/165/182; frame 0 unchanged; mp4 sha256 5ca9a6af…, sidecar f99a4c01…; ffprobe 2560x1440 30/1 210 frames, no audio; BOB-13 audit 17/17 pass; prototype tests, typecheck and lint pass.
 - [x] CAP-06 · Capture and verify `hk-h4e-simulate` as specified above.
 - [x] CAP-07 · Capture and verify `hk-h4f-job` as specified above.
 - [x] CAP-08 · Capture and verify `hk-h4g-heal` as specified above.
@@ -1657,12 +1657,13 @@ MOUNT: compositions/hk-h4b-observe.html, host id hk-h4b-observe start 88 duratio
 **Why / depends on:** Separate proposed workflow knowledge from approved guidance. Tick HK-07 and CAP-04.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/clips/hackathon/hk-h4c-playbook.mp4` and `.json`.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: three demonstration identities, times and invoice IDs match H-070.
-- [ ] Verify: uncertainty and AP-RULE-009's exactly-2.00% boundary remain visible.
-- [ ] Verify: v1.0 `Approved for Guidance` is neutral and is not an agent deployment.
-- [ ] Accept: `hk-h4c-playbook` mounts 95/7.
+- [x] Pre-flight: `demo/video/clips/hackathon/hk-h4c-playbook.mp4` and `.json`.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: three demonstration identities, times and invoice IDs match H-070 (product row form `D1 · Priya Nair · Mon 09:14 · INV-48203 · …`).
+- [x] Verify: uncertainty and AP-RULE-009's exactly-2.00% boundary remain visible.
+- [x] Verify: v1.0 `Approved for Guidance` is neutral and is not an agent deployment.
+- [x] Accept: `hk-h4c-playbook` mounts 95/7 (commits b716b7f, 4f194a8).
+- Accepted 2026-11-23 with owner-approved deviations: built on the capture as recorded (H-070 row alignment, H-071 panel open, H-073 menu close and H-076 scroll are open CAP-04 re-capture items); product instant role switch; H-070–H-074 wide; 1.0 move onto `playbook` then a 1 → 1.08 push; the H-077 zoom-through lives in HK-08 (101.4–102.0) through `Agent Factory` onto hk-h4d-agent frame 0; last-frame sliver accepted; HK-assemble adds `agent-frame` to index.html. Register: `demo/video/hackathon/work/HK-08-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1684,12 +1685,13 @@ MOUNT: compositions/hk-h4c-playbook.html id hk-h4c-playbook, host 95/7. TRAPS: c
 **Why / depends on:** Show agent scope, risk and release gates before simulation. Tick HK-08 and CAP-05.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/clips/hackathon/hk-h4d-agent.mp4` and `.json`.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: exact intent and `Unverified branch` appear without fabricated typing.
-- [ ] Verify: six autonomy levels, Tier 3 and 5/5 evidence provenance are visible.
-- [ ] Verify: test and owner checks remain pending before evaluation.
-- [ ] Accept: `hk-h4d-agent` mounts 102/7.
+- [x] Pre-flight: `demo/video/clips/hackathon/hk-h4d-agent.mp4` and `.json` (CAP-05 re-captured 2026-11-23 with the SC18 cut at f120).
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: exact intent and `Unverified branch` appear without fabricated typing (intent typed f12-86 at 34 chars/s after an empty field; six rows + branch f87-119).
+- [x] Verify: six autonomy levels, Tier 3 and 5/5 evidence provenance are visible (106.0-108.467; drawer from 108.467).
+- [x] Verify: test and owner checks remain pending before evaluation (product wording `28/25`, `6/5`).
+- [x] Accept: `hk-h4d-agent` mounts 102/7.
+- Accepted 2026-11-23 with owner-approved deviations: CAP-05 re-sequence moves the SC18 cut f90 -> f120, so H-079 runs 104.9-106.0 and H-080-H-083 start 106.0 / 106.767 / 107.5 / 108.067 (supersedes BOB-07's 3-frame rows); the H-077 zoom-through stays in HK-08; full frame throughout with no camera, transition or STG-14 pill; the product's triangle beside `Unverified branch` and the `28/25` / `6/5` gate wording stay as captured; a future subtitle may cover the SC18 footnote. Open, not blocking: H-082 gate-row stagger. Register: `demo/video/hackathon/work/HK-09-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text

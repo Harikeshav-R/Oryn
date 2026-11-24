@@ -127,12 +127,15 @@ describe('typing: exact intent, deterministic, 28-34 characters a second', () =>
     })
   }
 
-  test('hk-h4d-agent: the intent needs 75 frames at 34 characters a second, so it completes at f87 and the rows have 3 frames before the f90 cut', () => {
+  test('hk-h4d-agent: the intent completes at f87 at 34 characters a second and the rows hold to the f120 cut (CAP-05)', () => {
     expect(typingCompleteFrame(typeEvent(hk))).toBe(87)
-    const shown = range(0, 89).filter((frame) => !/display:\s*none/.test(html(hk, frame).match(/<[^<>]*data-film-anchor="unverified-branch"[^<>]*>/)?.[0] ?? ''))
-    expect(shown).toEqual([87, 88, 89])
-    expect(at(hk, 89).state.route).toBe('SC17')
-    expect(at(hk, 90).state.route).toBe('SC18')
+    const shown = range(0, 119).filter((frame) => !/display:\s*none/.test(html(hk, frame).match(/<[^<>]*data-film-anchor="unverified-branch"[^<>]*>/)?.[0] ?? ''))
+    expect(shown).toEqual(range(87, 119))
+    const page = plain(html(hk, 110))
+    for (const text of ['Purpose', 'Inputs', 'Actions', 'Rules', 'Outputs', 'Stopping points', 'Unverified branch', INTENT]) expect(page).toContain(text)
+    expect(at(hk, 106).view.cursor.target).toBe('unverified-branch')
+    expect(at(hk, 119).state.route).toBe('SC17')
+    expect(at(hk, 120).state.route).toBe('SC18')
   })
 
   test('lk-l7-create: 30 characters a second hits the storyboard prefixes and finishes before the submission at f120', () => {
@@ -208,7 +211,7 @@ describe('SC18 in the clips: the gate is pending until its own events', () => {
     })
 
     test(`${label}: SC18 shows scope, the three applications, Tier 3, six stages, the four gate rows and the provenance`, () => {
-      const frame = timeline === hk ? 100 : 300
+      const frame = timeline === hk ? 130 : 300
       const page = plain(html(timeline, frame))
       for (const text of ['AP East', 'Gmail', 'NetSuite', 'Google Sheets', 'Tier 3 - Consequential', '5/5 verified human examples', '28/25 representative scenarios', '6/5 edge/negative', 'Owner approval', '3 observed this week + 2 SME-verified archived cases', 'Tier 4 Restricted']) {
         expect(page).toContain(text)
@@ -231,13 +234,14 @@ describe('SC18 in the clips: the gate is pending until its own events', () => {
 
   test('hk-h4d-agent: Stage 3 gets the neutral selected outline from H-081, cleared for H-082, and no other stage does', () => {
     const outlined = (frame: number) => at(hk, frame).view.outlines.filter((outline) => outline.kind === 'selected').map((outline) => outline.anchor)
-    expect(outlined(119)).toEqual([])
-    expect(outlined(140)).toEqual(['ladder-stage-3'])
-    expect(outlined(160)).toEqual([])
+    expect(outlined(142)).toEqual([])
+    expect(outlined(155)).toEqual(['ladder-stage-3'])
+    expect(outlined(170)).toEqual([])
   })
 
   test('hk-h4d-agent: H-083 opens the examples provenance from the 5/5 row, and the gate behind it stays pending', () => {
-    expect(at(hk, 180).state.ui.discovery.drawer).toBeNull()
+    expect(at(hk, 193).state.ui.discovery.drawer).toBeNull()
+    expect(at(hk, 194).state.ui.discovery.drawer).toBe('examples')
     expect(at(hk, 209).state.ui.discovery.drawer).toBe('examples')
     expect(at(hk, 209).view.cursor.target).toBe('gate-examples')
     const page = plain(html(hk, 209))
