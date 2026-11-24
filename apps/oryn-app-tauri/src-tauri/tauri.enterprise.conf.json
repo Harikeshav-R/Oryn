@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "oryn",
+  "productName": "oryn enterprise",
   "identifier": "oryn.app.enterprise",
   "build": {
     "beforeDevCommand": "bun run dev",

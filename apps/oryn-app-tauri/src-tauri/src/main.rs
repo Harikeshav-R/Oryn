@@ -55,6 +55,7 @@ mod livetext;
 #[cfg(target_os = "macos")]
 mod livetext_ffi;
 mod meeting_live_notes;
+mod meeting_stall_notifications;
 mod oauth;
 mod owned_browser;
 // Cross-platform shape: macOS reads Arc/Chrome/Brave/Edge cookies and
@@ -737,6 +738,8 @@ async fn main() {
                 commands::set_cloud_media_analysis_skill,
                 commands::get_enterprise_license_key,
                 commands::save_enterprise_license_key,
+                commands::save_enterprise_team_config,
+                commands::get_cloud_token,
                 enterprise_policy::set_enterprise_policy,
                 commands::get_disk_usage,
                 commands::list_cache_files,
@@ -1011,6 +1014,8 @@ async fn main() {
             commands::get_enterprise_license_key,
             enterprise_policy::set_enterprise_policy,
             commands::save_enterprise_license_key,
+            commands::save_enterprise_team_config,
+            commands::get_cloud_token,
             spawn_oryn,
             stop_oryn,
             recording::start_capture,
@@ -1933,6 +1938,7 @@ async fn main() {
 
             crate::monitor_events::start(app_handle.clone());
             crate::meeting_live_notes::start(app_handle.clone());
+            crate::meeting_stall_notifications::start(app_handle.clone());
 
             #[cfg(target_os = "macos")]
             crate::window::reset_to_regular_and_refresh_tray(&app_handle);
