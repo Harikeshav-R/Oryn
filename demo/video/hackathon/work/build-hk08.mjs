@@ -1,12 +1,13 @@
 // HK-08 scene builder: writes compositions/hk-h4c-playbook.html (H-070-H-076 + the H-077 zoom-through, host 95/7,
 // scene-local 0-7). Copies the kit blocks from assets/kit/snippets/ (synced, never edited): stage (style + script),
 // camera.js and transitions.js, replaces the SCENE- prefix with hk-h4c-playbook-, mounts the real CAP-04 clip
-// hk-h4c-playbook.mp4 (210 frames, silent, 30 fps) once, full frame from scene time 0 with data-media-start 0, appends
-// three camera.js moves on the world wrapper and one kitTransition zoom-through to ONE paused timeline. The scene draws
-// nothing over the capture; the only other medium is hk-h4d-agent frame 0 (PNG still) inside the zoom-through's incoming
-// layer, so HK-09 starts on exactly that frame with the camera wide (KIT-05f D8, owner-approved for HK-08 on 2026-11-23).
-// The clip's own UI timing, recorded pointer, clicks, role change, drawer, publication and hard cuts (f34 = 96.133,
-// f150 = 100.0) play as recorded. Frame 0 is the clip's frame 0, wide.
+// hk-h4c-playbook.mp4 (210 frames, silent, 30 fps; re-captured 2026-11-24, owner: the product now records the H-070 row
+// entrance, the H-071 panel slide, the H-073 menu fade and the H-076 scroll) once, full frame from scene time 0 with
+// data-media-start 0, appends three camera.js moves on the world wrapper and one kitTransition zoom-through to ONE paused
+// timeline. The scene draws nothing over the capture; the only other medium is hk-h4d-agent frame 0 (PNG still) inside the
+// zoom-through's incoming layer, so HK-09 starts on exactly that frame with the camera wide (KIT-05f D8, owner-approved for
+// HK-08 on 2026-11-23). The clip's own UI timing, recorded pointer, clicks, role change, drawer, publication, scroll and
+// hard cut (f150 = 100.0) play as recorded. Frame 0 is the clip's frame 0 (inbox shell, no rows yet), wide.
 //   node work/build-hk08.mjs            (run from demo/video/hackathon/)
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -43,10 +44,13 @@ const SIDE = 'assets/clips/hackathon/hk-h4c-playbook.json';
 const NEXT_CLIP = 'assets/clips/hackathon/hk-h4d-agent.mp4';
 const NEXT_SIDE = 'assets/clips/hackathon/hk-h4d-agent.json';
 const NEXT_F0 = 'assets/clips/hackathon/hk-h4d-agent-f0.png';
+// The CAP-04 re-capture (2026-11-24) the MEASURED boxes and SCROLL offsets below were read on.
+const SHA = { [CLIP]: '4374595a163e17b21cb34116287e1696ed36d0cd4d83ce307dc9695f606b782f', [SIDE]: 'ecac75e74881c6c031360758ca1de4ca3ac1ad59ce6fa0ec04bc49f320601de8' };
 for (const rel of [CLIP, SIDE, NEXT_CLIP, NEXT_SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-04)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());
   if (existsSync(orig) && sha(join(ROOT, rel)) !== sha(orig)) throw new Error(`${rel} differs from the CAP export; never re-encode it`);
+  if (SHA[rel] && sha(join(ROOT, rel)) !== SHA[rel]) throw new Error(`${rel} is not the CAP-04 re-capture this scene was built and measured on; re-run the analysis`);
 }
 // The incoming still must be the exact first frame of hk-h4d-agent.mp4 (ffmpeg select=eq(n,0), passthrough; KIT-05f D8).
 {
@@ -85,12 +89,15 @@ const runs = (name) => {
 const visibleOn = (name, a, b) => { for (let f = a; f <= b; f++) if (!rectAt(name, f)) return false; return true; };
 
 // ------------------------------------------------------------------ the recorded product beats the scene relies on
-// Each must exist in the capture, or the step stops (CAP-04). Frames read from the sidecar; the strings themselves were
-// read on the decoded frames (zoom crops in work/hk08-snaps/). Owner decision 2026-11-23: the four storyboard motion
-// beats the capture does not record (H-070 row alignment, H-071 150 ms panel open, H-073 150 ms menu close, H-076 scroll)
-// are CAP-04 re-capture items, not stage stand-ins (work/HK-08-deviations.md D1).
+// Each must exist in the capture, or the step stops (CAP-04). Frames read from the sidecar; the strings and motion were
+// read on the decoded frames (zoom crops in work/hk08-snaps/). The CAP-04 re-capture (2026-11-24) records the four motion
+// beats the first capture lacked (work/HK-08-deviations.md D1): H-070 rows fade in 100 ms apart (D1 f2-5, D2 f5-8, D3
+// f8-11; anchors appear at rest on f1 / f4 / f7 at opacity 0), H-071 candidate content slides 16 px in from the right with a
+// fade f34-38 (0 % on f34), H-073 menu fades out f116-120 after the instant role switch at f116, H-076 left column scrolls
+// 40 px under the fixed title f181-193 (owner / status / steps / exceptions anchors hidden from f180).
 const BEATS = {
-  'H-070 three demonstration rows for the whole entry': () => ['demo-row-d1', 'demo-row-d2', 'demo-row-d3', 'candidate-row'].every((a) => visibleOn(a, 0, 29)),
+  'H-070 three demonstration rows enter 100 ms apart (f1, f4, f7) and stay through the entry': () => ['candidate-row', 'discovery-filters'].every((a) => visibleOn(a, 0, 29))
+    && ['demo-row-d1', 'demo-row-d2', 'demo-row-d3'].every((a, i) => runs(a).length === 1 && runs(a)[0][0] === 1 + 3 * i && runs(a)[0][1] === 33),
   'H-071 candidate press f34 on the candidate row, candidate from f34': () => cursorAt(34).phase === 'press' && within(cursorAt(34), rectAt('candidate-row', 33))
     && !rectAt('candidate-title', 33) && ['candidate-title', 'candidate-confidence', 'candidate-uncertainty', 'demo-card-d1', 'demo-card-d2', 'demo-card-d3'].every((a) => visibleOn(a, 34, 149)),
   'H-072 recorded hover on evidence link D1 f75': () => ['hover', 'travel'].includes(cursorAt(75).phase) && within(cursorAt(75), rectAt('evidence-link-d1', 75)),
@@ -98,21 +105,29 @@ const BEATS = {
     && cursorAt(116).phase === 'press' && within(cursorAt(116), rectAt('role-option-marcus', 115)) && !rectAt('role-option-marcus', 116),
   'H-074 rule-link press f135 opens the AP-RULE-009 drawer': () => cursorAt(135).phase === 'press' && within(cursorAt(135), rectAt('rule-link', 135))
     && !rectAt('rule-drawer', 134) && visibleOn('rule-drawer', 135, 149),
-  'H-075 hard cut to the playbook f150, Publish press f166': () => !rectAt('playbook', 149) && visibleOn('playbook', 150, 209)
-    && cursorAt(166).phase === 'press' && within(cursorAt(166), rectAt('publish', 166)) && visibleOn('playbook-status', 150, 209),
-  'H-076 four sections + recorded hover on Evidence f195': () => ['playbook-steps', 'playbook-decisions', 'playbook-exceptions', 'playbook-evidence'].every((a) => visibleOn(a, 150, 209))
-    && within(cursorAt(195), rectAt('playbook-evidence', 195)),
+  'H-075 hard cut to the playbook f150, Publish press f166, status until the scroll': () => !rectAt('playbook', 149) && visibleOn('playbook', 150, 209)
+    && cursorAt(166).phase === 'press' && within(cursorAt(166), rectAt('publish', 166)) && visibleOn('playbook-status', 150, 179),
+  'H-076 four sections, the scroll from f180 + recorded hover on Evidence f195': () => ['playbook-steps', 'playbook-exceptions'].every((a) => visibleOn(a, 150, 179) && !rectAt(a, 180))
+    && ['playbook-decisions', 'playbook-evidence'].every((a) => visibleOn(a, 150, 209)) && within(cursorAt(195), rectAt('playbook-evidence', 195)),
   'H-077 zoom-through anchor Agent Factory on screen': () => visibleOn('agent-factory', 150, 209),
 };
 for (const [k, ok] of Object.entries(BEATS)) if (!ok()) throw new Error(`capture lacks the storyboard beat "${k}" (CAP-04): stop and ask`);
 
-// Text lines measured on the decoded frames (dark-ink boxes, authored px; each pixel-static over its run). Used only by
-// the strip guard where the sidecar anchor is a whole panel (drawer) or runs into the strip at the full frame (Exceptions).
+// H-076 scroll: the left column's offset (authored px, upward) per frame, matched on the decoded frames against the
+// pre-scroll column (f179); 0 through f180, settled 40 from f193. Content above y 168 is clipped under the fixed title.
+const SCROLL = [0, 0.5, 2.5, 6.5, 13, 20.5, 26.5, 31, 34, 36.5, 38, 39, 39.5]; // f180-192; 40 from f193
+const scrollAt = (f) => (f < 180 ? 0 : f - 180 < SCROLL.length ? SCROLL[f - 180] : 40);
+// Text lines measured on the decoded frames (dark-ink boxes, authored px, at rest; `scroll` boxes ride the H-076 scroll).
+// Used by the strip guard where the sidecar anchor is a whole panel (drawer), runs into the strip at the full frame
+// (Exceptions) or is hidden during the scroll (owner / status / steps from f180).
 const MEASURED = {
   'drawer AP-RULE-009 heading': { rect: { x: 824.5, y: 31, width: 120, height: 14 }, frames: [139, 149] },
   'drawer 2.00% sentence': { rect: { x: 825, y: 100.5, width: 409.5, height: 33.5 }, frames: [139, 149] },
-  'Exceptions heading': { rect: { x: 281, y: 513, width: 83, height: 14 }, frames: [150, 191] },
+  'Steps heading': { rect: { x: 280.5, y: 224.5, width: 43, height: 15 }, frames: [180, 191], scroll: true },
+  'Steps lines': { rect: { x: 280.5, y: 270, width: 414, height: 193 }, frames: [180, 191], scroll: true },
+  'Exceptions heading': { rect: { x: 281, y: 512.5, width: 83, height: 15 }, frames: [150, 191], scroll: true },
 };
+const measuredAt = (m, f) => (m.scroll ? { ...m.rect, y: m.rect.y - scrollAt(f) } : m.rect);
 
 // ------------------------------------------------------------------ camera plan (scene-local s; 0 = film 95.0)
 // Storyboard ms as whole frames (HK-03 D8): 600 ms -> 18 f. camera.js: power2.inOut, 0.6-1.1 s, scale 1.0-1.8, first call
@@ -123,13 +138,18 @@ const MEASURED = {
 // runs under the H-077 zoom-through so the scene's last frame is HK-09's frame 0 at the wide pose (D5).
 const FULL = { x: 0, y: 0, width: 1280, height: 720 };
 const WIDE_RELIED = {
-  inbox: { frames: [0, 33], anchors: ['candidate-row', 'demo-row-d1', 'demo-row-d2', 'demo-row-d3', 'discovery-filters'] },
+  inbox: { frames: [0, 33], anchors: ['candidate-row', 'discovery-filters'] },
+  // H-070 rows from their recorded entrance (f1 / f4 / f7, 100 ms apart; at rest boxes, opacity ramps over 4 f).
+  rowD1: { frames: [1, 33], anchors: ['demo-row-d1'] },
+  rowD2: { frames: [4, 33], anchors: ['demo-row-d2'] },
+  rowD3: { frames: [7, 33], anchors: ['demo-row-d3'] },
   candidate: { frames: [34, 149], anchors: ['candidate-title', 'candidate-confidence', 'candidate-uncertainty', 'demo-card-d1', 'demo-card-d2',
     'candidate-evidence', 'evidence-link-d1', 'evidence-link-d2', 'evidence-link-d3', 'rule-link', 'role-selector'] },
   menu: { frames: [104, 115], anchors: ['role-option-marcus'] },
 };
-const PLAYBOOK_RELIED = ['playbook-title', 'playbook-owner', 'playbook-status', 'playbook-steps', 'playbook-decisions', 'playbook-evidence',
-  'rule-009', 'rule-017', 'demo-link-d1', 'demo-link-d2', 'demo-link-d3'];
+const PLAYBOOK_RELIED = ['playbook-title', 'playbook-decisions', 'playbook-evidence', 'rule-009', 'rule-017', 'demo-link-d1', 'demo-link-d2', 'demo-link-d3'];
+// Hidden from f180 by the H-076 scroll (owner / status scroll off under the fixed title; steps ride MEASURED from f180).
+const PRESCROLL_RELIED = { frames: [150, 179], anchors: ['playbook-owner', 'playbook-status', 'playbook-steps'] };
 const MOVES = [
   { entry: 'H-075', anchor: 'playbook', at: 150 * F, dur: 18 * F, scale: 1 },
   { entry: 'H-075/H-076 push', anchor: 'playbook', at: 174 * F, dur: 18 * F, scale: 1.08 },
@@ -217,7 +237,8 @@ const relied = (f) => {
   const out = [];
   for (const g of Object.values(WIDE_RELIED)) if (f >= g.frames[0] && f <= g.frames[1]) out.push(...g.anchors.map((a) => [a, rectAt(a, f)]));
   if (f >= 150) out.push(...PLAYBOOK_RELIED.map((a) => [a, rectAt(a, f)]));
-  for (const [k, m] of Object.entries(MEASURED)) if (f >= m.frames[0] && f <= m.frames[1]) out.push([k, m.rect]);
+  if (f >= PRESCROLL_RELIED.frames[0] && f <= PRESCROLL_RELIED.frames[1]) out.push(...PRESCROLL_RELIED.anchors.map((a) => [a, rectAt(a, f)]));
+  for (const [k, m] of Object.entries(MEASURED)) if (f >= m.frames[0] && f <= m.frames[1]) out.push([k, measuredAt(m, f)]);
   return out;
 };
 for (let f = 0; f < Math.round(ZOOM.at * FPS); f++) {
@@ -284,21 +305,24 @@ const CALLS = `
     var F = 1 / 30; /* 600 ms -> 18 f */
     var W = "#SCENE-world", out = { camera: [] };
 
-    /* H-070 (0-1, film 95): hard cut onto the clip's frame 0, wide: Workflow Discovery with the candidate row and the
+    /* H-070 (0-1, film 95): hard cut onto the clip's frame 0, wide: the Workflow Discovery shell with the candidate row; the
        three demonstration rows (D1 Priya Nair Mon 09:14 INV-48203, D2 Priya Nair Mon 10:02 INV-48204, D3 Jamal Carter
-       Tue 13:40 INV-48207), already aligned in the capture. Recorded pointer (280,240) -> candidate row (hover f18).
-       H-071 (1-2): press f34 = the capture's hard cut to the candidate (title, Suggested, Confidence: Medium).
+       Tue 13:40 INV-48207) fade in 100 ms apart in the capture (D1 f2-5, D2 f5-8, D3 f8-11). Recorded pointer
+       (280,240) -> candidate row (hover f18).
+       H-071 (1-2): press f34; the capture's candidate content (title, Suggested, Confidence: Medium) slides 16 px in from
+       the right with a fade inside the shell, f34 (0 %) -> f38 (at rest).
        H-072 (2-3): Variance exception rule: unverified until SME review; hover on evidence link D1 f75.
        H-073 (3-4): role selector press f104, Marcus Webb (Workflow Owner) press f116; selector reads Marcus Webb ·
-       Workflow Owner from f116. H-074 (4-5): rule link press f135, AP-RULE-009 drawer slides in f135-139.
-       Camera wide throughout (the storyboard specifies none). */
+       Workflow Owner from f116 and the menu fades out f116-120. H-074 (4-5): rule link press f135, AP-RULE-009 drawer
+       slides in f135-139. Camera wide throughout (the storyboard specifies none). */
 
     /* H-075 (5-6): the capture's hard cut to the playbook at f150 lands wide; 1.0 move onto the playbook panel (f150-168)
        so the recorded Publish press (f166) sits above the caption strip; status crossfade to Approved for Guidance f166-169. */
     ${call(plan[0])}
 
     /* H-075 -> H-076: camera pushes 1 -> 1.08 on the same panel (f174-192): title and v1.0 stay in frame, the navigation
-       stays out, Steps / Decisions / Exceptions / Evidence in view; the recorded pointer reaches Evidence (hover f195). */
+       stays out; the capture's left column scrolls 40 px under the fixed title (f181-193: owner / status line leaves,
+       Steps / Exceptions rise), Decisions / Evidence stay; the recorded pointer reaches Evidence (hover f195). */
     ${call(plan[1])}
 
     /* H-077 crossing (KIT-05f D8): back to the full frame (f192-210) under the zoom-through, so 7.0 is HK-09's frame 0 wide. */
@@ -391,5 +415,5 @@ console.log(JSON.stringify(plan.map((m) => ({ entry: m.entry, anchor: m.anchor ?
 console.log(JSON.stringify({ zoom: { ...ZOOM, film: [r3(FILM0 + ZOOM.at), r3(FILM0 + ZOOM.at + ZOOM.dur)] } }));
 console.log(JSON.stringify(clickView));
 console.log(JSON.stringify(zoomFrames.filter((z) => z.outPointer || z.inPointer).map((z) => [z.f, z.outPointer ? 'out' : 'in'])));
-const RUNS = ['demo-row-d1', 'candidate-title', 'candidate-uncertainty', 'role-option-marcus', 'rule-drawer', 'playbook', 'playbook-status', 'playbook-evidence', 'agent-factory'];
+const RUNS = ['demo-row-d1', 'demo-row-d2', 'demo-row-d3', 'candidate-title', 'candidate-uncertainty', 'role-option-marcus', 'rule-drawer', 'playbook', 'playbook-status', 'playbook-steps', 'playbook-evidence', 'agent-factory'];
 console.log(JSON.stringify(Object.fromEntries(RUNS.map((a) => [a, runs(a).map(([s, e]) => `f${s}-${e} (${r3(FILM0 + s / FPS)}-${r3(FILM0 + (e + 1) / FPS)})`)]))));

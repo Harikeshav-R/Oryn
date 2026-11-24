@@ -6,11 +6,11 @@ describe('breadth reducer', () => {
   test('initial defaults carry no restored version or open breadth surface', () => {
     const state = createInitialState()
     expect(state.restoredVersion).toBeNull()
-    expect(state.ui.breadth).toEqual({ map: { view: 'graph', selected: null }, versions: { compare: null, restore: 'closed', hint: false }, policy: { tests: false }, command: { tab: 'command', snapshot: 'current', detail: null }, audit: { step: 'closed' }, notifications: { filter: 'all', open: null, read: [], toast: null }, capability: { view: 'matrix', selected: null }, timeout: { dismissed: false } })
+    expect(state.ui.breadth).toEqual({ map: { view: 'graph', selected: null, detail: false }, versions: { compare: null, restore: 'closed', hint: false }, policy: { tests: false }, command: { tab: 'command', snapshot: 'current', detail: null }, audit: { step: 'closed' }, notifications: { filter: 'all', open: null, read: [], toast: null }, capability: { view: 'matrix', selected: null, scrolled: false }, timeout: { dismissed: false } })
   })
   test('presentation actions retain distinct choices and reject unknown targets', () => {
     const state = act(reconstruct('ST24'), { type: 'SET_MAP_VIEW', view: 'table' }, { type: 'SELECT_MAP_NODE', node: 'agent' }, { type: 'SET_VERSION_VIEW', compare: 'repair', hint: true }, { type: 'SET_POLICY_VIEW', tests: true }, { type: 'SET_COMMAND_VIEW', tab: 'xray', snapshot: 'before', detail: 'incident' }, { type: 'SET_CAPABILITY_VIEW', view: 'tiles' }, { type: 'DISMISS_TIMEOUT_BANNER' })
-    expect(state.ui.breadth.map).toEqual({ view: 'table', selected: 'agent' })
+    expect(state.ui.breadth.map).toEqual({ view: 'table', selected: 'agent', detail: true })
     expect(state.ui.breadth.versions.compare).toBe('repair')
     expect(state.ui.breadth.policy.tests).toBe(true)
     expect(state.ui.breadth.command).toEqual({ tab: 'xray', snapshot: 'before', detail: 'incident' })
@@ -25,8 +25,28 @@ describe('breadth reducer', () => {
       { type: 'SET_NOTIFICATION_VIEW', open: 'N-99' } as unknown as Action,
       { type: 'SURFACE_TOAST', id: 'N-99' } as unknown as Action,
       { type: 'SET_CAPABILITY_VIEW', selected: { application: 'missing', capability: 'missing' } } as unknown as Action,
+      { type: 'SELECT_MAP_NODE', node: 'agent', detail: 'missing' } as unknown as Action,
+      { type: 'SET_MAP_DETAIL', shown: 'missing' } as unknown as Action,
+      { type: 'SCROLL_CAPABILITY_MATRIX', scrolled: 'missing' } as unknown as Action,
     ]
     for (const action of invalid) expectRejected(state, action, 'target')
+  })
+  test('the map detail and the matrix scroll are presentation only', () => {
+    const base = act(reconstruct('ST17'), { type: 'OPEN_SCREEN', screen: 'SC16' })
+    expectRejected(base, { type: 'SET_MAP_DETAIL', shown: true }, 'target')
+    const closed = act(base, { type: 'SELECT_MAP_NODE', node: 'agent', detail: false })
+    expect(closed.ui.breadth.map).toEqual({ view: 'graph', selected: 'agent', detail: false })
+    const opened = act(closed, { type: 'SET_MAP_DETAIL', shown: true })
+    expect(opened.ui.breadth.map.detail).toBe(true)
+    expect({ ...opened, step: closed.step, ui: closed.ui }).toEqual(closed)
+    expect(act(opened, { type: 'SELECT_MAP_NODE', node: null }).ui.breadth.map.detail).toBe(false)
+    const matrix = act(reconstruct('ST24'), { type: 'OPEN_SCREEN', screen: 'SC36' })
+    const scrolled = act(matrix, { type: 'SCROLL_CAPABILITY_MATRIX', scrolled: true })
+    expect(scrolled.ui.breadth.capability.scrolled).toBe(true)
+    expect({ ...scrolled, step: matrix.step, ui: matrix.ui }).toEqual(matrix)
+    expectRejected(act(matrix, { type: 'SET_CAPABILITY_VIEW', view: 'tiles' }), { type: 'SCROLL_CAPABILITY_MATRIX', scrolled: true }, 'target')
+    expect(act(scrolled, { type: 'SET_CAPABILITY_VIEW', view: 'tiles' }).ui.breadth.capability.scrolled).toBe(false)
+    expect(act(scrolled, { type: 'OPEN_SCREEN', screen: 'SC33' }).ui.breadth.capability.scrolled).toBe(false)
   })
   test('notice events gate opening and surfacing; toast dismissal changes no business state', () => {
     for (const phase of ['ST11', 'ST12'] as const) for (const id of ['N-04', 'N-05'] as const) {

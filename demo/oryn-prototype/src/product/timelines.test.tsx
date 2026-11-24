@@ -138,6 +138,33 @@ describe('accepted path (hackathon)', () => {
     for (const label of ['BANK ACCT', 'TAX ID', 'CARD']) expect(html).toContain(`aria-label="${label}: masked"`)
     expect(html).not.toMatch(/\d{4}[ -]\d{4}/)
   })
+
+  test('CAP-02 H-060: the My Privacy panel enters f105-f109 from the press, its anchors held on their resting boxes', () => {
+    const pressed = markup(at(hk, 105))
+    expect(at(hk, 105).state.route).toBe('SC03')
+    expect(pressed).toContain('translateX(16.000px)')
+    expect(pressed).toMatch(/<div data-film-anchor="masked-fields" aria-hidden="true"/)
+    expect(markup(at(hk, 108))).toMatch(/translateX\(0\.\d+px\)/)
+    expect(markup(at(hk, 109))).not.toMatch(/translateX\(\d/)
+    for (const name of ['exclusions', 'masked-fields', 'privacy-pause', 'delete-local-history']) expect(at(hk, 105).view.anchors[name]?.visible).toBe(true)
+  })
+
+  test('CAP-02 H-061: the masks are opaque from f105 and the hatch sweeps in from f120, rows 2 frames apart, over 12 frames', () => {
+    const opaque = (frame: number): number => markup(at(hk, frame)).split('data-mask="opaque"').length - 1
+    const hatched = (frame: number): number => markup(at(hk, frame)).split('data-hatch="theme"').length - 1
+    const clipped = (frame: number): number => markup(at(hk, frame)).split('clip-path:inset(').length - 1
+    for (const frame of [105, 110, 119, 120]) expect([opaque(frame), hatched(frame)]).toEqual([3, 0])
+    expect([opaque(121), clipped(121)]).toEqual([3, 1])
+    expect([opaque(123), clipped(123)]).toEqual([3, 2])
+    expect([opaque(125), clipped(125)]).toEqual([3, 3])
+    expect([opaque(131), clipped(131), hatched(131)]).toEqual([2, 2, 3])
+    expect([opaque(135), clipped(135), hatched(135)]).toEqual([0, 0, 3])
+    for (let frame = 105; frame < 150; frame += 1) {
+      const html = markup(at(hk, frame))
+      for (const label of ['BANK ACCT', 'TAX ID', 'CARD']) expect(html).toContain(`aria-label="${label}: masked"`)
+      expect(html).not.toMatch(/\d{4}[ -]\d{4}/)
+    }
+  })
 })
 
 describe('pause and resume (launch)', () => {

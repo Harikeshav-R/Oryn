@@ -1,4 +1,5 @@
-import { AlertTriangle, Clock, Square } from 'lucide-react'
+import { Clock, Square } from 'lucide-react'
+import { StatusGlyph } from '@/components/domain/status-glyphs'
 import { Button } from '@/components/ui/button'
 import { NOTIFICATIONS } from '@/data/notifications'
 import type { NotificationId } from '@/data/notifications'
@@ -33,9 +34,10 @@ export function NotificationsScreen(props: ProductProps) {
       const name = anchorFor(id)
       const show = visible.includes(id)
       const item = NOTIFICATIONS[id]
-      const Icon = id === 'N-01' ? AlertTriangle : id === 'N-03' ? Clock : Square
+      // Decision 9: the approval request carries the approval glyph; the warning triangle is reserved for Needs Revalidation.
+      const icon = id === 'N-01' ? <StatusGlyph status="approval" className="size-4" /> : id === 'N-03' ? <Clock size={16} aria-hidden="true" /> : <Square size={16} aria-hidden="true" />
       return <button key={id} type="button" {...anchored(name, R[name], show)} className={`box-border rounded-lg border bg-surface-2 p-3 text-left transition-none ${expanded === id ? 'outline outline-2 outline-foreground' : ''}`} onClick={() => act(props, { type: 'SET_NOTIFICATION_VIEW', open: id })}>
-        {show && <><span className="flex items-center gap-2 type-data font-semibold"><Icon size={16} aria-hidden="true" />{item.title}</span><span className="block type-micro">{noticeDetails(id)}</span><span className="block type-micro text-muted-foreground">For {person(item.recipient).name} · {state.ui.breadth.notifications.read.includes(id) ? 'Read' : 'Unread'}{id === 'N-01' && state.approval.decision !== 'pending' ? ' · Resolved' : ''}</span></>}
+        {show && <><span className="flex items-center gap-2 type-data font-semibold">{icon}{item.title}</span><span className="block type-micro">{noticeDetails(id)}</span><span className="block type-micro text-muted-foreground">For {person(item.recipient).name} · {state.ui.breadth.notifications.read.includes(id) ? 'Read' : 'Unread'}{id === 'N-01' && state.approval.decision !== 'pending' ? ' · Resolved' : ''}</span></>}
       </button>
     })}
     <section {...anchored('notice-expanded', R['notice-expanded'], expanded !== null)} className="box-border rounded-lg border bg-surface-2 p-4">

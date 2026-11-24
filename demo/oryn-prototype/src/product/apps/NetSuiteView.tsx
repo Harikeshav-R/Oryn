@@ -1,4 +1,4 @@
-import { Building2, CircleAlert, Clock3, FileText, Link as LinkIcon, ShieldCheck, TriangleAlert, X } from 'lucide-react'
+import { Building2, CircleAlert, Clock3, FileText, Info, Link as LinkIcon, ShieldCheck, TriangleAlert, X } from 'lucide-react'
 import type { CSSProperties, ReactNode } from 'react'
 import { APPROVAL_AFTER, APPROVAL_BEFORE, APPROVAL_EXCEEDS_THRESHOLD, APPROVAL_INVOICE, APPROVAL_PENDING_VERIFICATION, APPROVAL_RULE, varianceDisplay } from '@/data/approval'
 import { UNKNOWN_INVOICE } from '@/data/approval'
@@ -307,7 +307,7 @@ function ExceptionViews({ props, manual, peer, timeout }: { readonly props: Prod
       <button type="button" {...appAnchored('complete-manually', APP05_RECTS.complete, manual && !completed)} aria-disabled={manual && completeReason !== null || undefined} title={manual ? completeReason ?? undefined : undefined} onClick={() => { if (completeReason === null) act(props, completeAction) }} className={cn(BUTTON, OUTLINE, 'aria-disabled:opacity-50')}>Complete manually</button>
       <button type="button" {...appAnchored('teach-correction', APP05_RECTS.teach, manual)} aria-disabled={manual && teachReason !== null || undefined} title={manual ? teachReason ?? undefined : undefined} onClick={() => { if (teachReason === null) act(props, { type: 'OPEN_SCREEN', screen: 'SC27' }) }} className={cn(BUTTON, PRIMARY, 'aria-disabled:opacity-50')}>Teach Oryn What Changed</button>
       <div {...appAnchored('tax-validation', APP05_RECTS.validation, peer)}>
-        {peer && <div style={entrance} className="box-border flex h-full w-[620px] items-center gap-3 border bg-surface px-4"><TriangleAlert aria-hidden="true" className="size-5 text-warning" /><span className="type-body font-medium">Vendor tax ID format</span></div>}
+        {peer && <div style={entrance} className="box-border flex h-full w-[620px] items-center gap-3 border bg-surface px-4"><Info aria-hidden="true" className="size-5 text-foreground" strokeWidth={1.75} /><span className="type-body font-medium">Vendor tax ID format</span></div>}
       </div>
       <label {...appAnchored('tax-id-field', APP05_RECTS.taxField, peer)} className="type-data flex flex-col gap-1 text-muted-foreground">
         {peer && <>Vendor tax ID<input aria-label="Vendor tax ID" className="h-9 border bg-surface px-2 text-foreground" /></>}

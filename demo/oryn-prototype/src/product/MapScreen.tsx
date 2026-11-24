@@ -1,7 +1,7 @@
-import { AlertTriangle, Bot, FileText, Workflow } from 'lucide-react'
+import { Bot, FileText, OctagonAlert, Workflow } from 'lucide-react'
 import { OPERATIONS_NODES, OPERATIONS_RELATIONS } from '@/data/operations-graph'
 import type { OperationsNodeId, OperationsNodeKind } from '@/data/operations-graph'
-import { act, motionProgress } from './contract'
+import { act, motionProgress, progressSince } from './contract'
 import type { ProductProps } from './contract'
 import { anchored, at } from './geometry'
 import { MAP_ANCHORS, MAP_ANCHOR_RECTS as R } from './map-layout'
@@ -9,7 +9,11 @@ import type { MapAnchor } from './map-layout'
 import { mapAccess } from './map'
 import { HiddenAnchors } from './settings-frame'
 
-const icons = { Workflow, Rule: FileText, Agent: Bot, Incident: AlertTriangle } satisfies Record<OperationsNodeKind, typeof Workflow>
+/** Decision 9: the warning triangle is reserved for Needs Revalidation, so an incident node carries the outlined octagon. */
+const icons = { Workflow, Rule: FileText, Agent: Bot, Incident: OctagonAlert } satisfies Record<OperationsNodeKind, typeof Workflow>
+/** H-119: the node detail card slides in from the right over 150 ms (frames 0 to 4 of the action that opened it). */
+const DETAIL_FRAMES = 4
+const DETAIL_SLIDE = 20
 const paths: Readonly<Record<string, string>> = {
   'workflow-rule-009': 'M264 180 C310 180 310 90 356 90',
   'workflow-rule-017': 'M264 180 C310 180 310 270 356 270',
@@ -30,10 +34,13 @@ export function MapScreen(props: ProductProps) {
   const { state } = props
   const access = mapAccess(state)
   if (!access.ok) return <><p role="status" className="type-body rounded-lg border bg-surface-2 p-4" style={at({ x: 264, y: 176, width: 992, height: 88 })}>Not available: {access.reason}</p><HiddenAnchors names={MAP_ANCHORS} /></>
-  const { view, selected } = state.ui.breadth.map
+  const { view, selected, detail } = state.ui.breadth.map
   const graph = view === 'graph'
   const selectedNode = OPERATIONS_NODES.find((node) => node.id === selected)
   const progress = props.film?.reducedMotion ? 1 : motionProgress(props.film, 'SELECT_MAP_NODE')
+  const detailShown = graph && selected !== null && detail
+  const opened = props.film ? Math.max(props.film.lastApplied('SELECT_MAP_NODE') ?? -1, props.film.lastApplied('SET_MAP_DETAIL') ?? -1) : null
+  const slide = detailShown ? progressSince(props.film, opened === null || opened < 0 ? null : opened, DETAIL_FRAMES) : 1
   const select = (node: OperationsNodeId) => act(props, { type: 'SELECT_MAP_NODE', node })
   return <>
     <section {...anchored('map-graph', R['map-graph'], graph)} className="box-border rounded-lg border bg-surface" />
@@ -63,10 +70,12 @@ export function MapScreen(props: ProductProps) {
     </div>}
     <button type="button" {...anchored('map-toggle-graph', R['map-toggle-graph'])} aria-pressed={graph} className="rounded-l border bg-surface-2 type-data transition-none" onClick={() => act(props, { type: 'SET_MAP_VIEW', view: 'graph' })}>Graph</button>
     <button type="button" {...anchored('map-toggle-table', R['map-toggle-table'])} aria-pressed={!graph} className="rounded-r border bg-surface-2 type-data transition-none" onClick={() => act(props, { type: 'SET_MAP_VIEW', view: 'table' })}>Table</button>
-    <aside {...anchored('map-detail', R['map-detail'], graph && selected !== null)} className="box-border rounded-md border bg-surface p-4 shadow-md" style={{ ...anchored('map-detail', R['map-detail'], graph && selected !== null).style, opacity: 0.65 + 0.35 * progress }}>
-      <p className="type-card m-0">{selectedNode?.name}</p>
-      {selected === 'agent' ? <div className="type-micro mt-3 space-y-2"><p>AP-RULE-009 Variance threshold · <button type="button" className="underline" onClick={() => select('rule-009')}>Evidence</button></p><p>INC-0042 · <button type="button" className="underline" onClick={() => select('incident')}>Evidence</button></p></div> : <p className="type-micro mt-3">{selectedNode?.kind}</p>}
-      <button type="button" className="type-micro underline" onClick={() => act(props, { type: 'SELECT_MAP_NODE', node: null })}>Close</button>
+    <aside {...anchored('map-detail', R['map-detail'], detailShown)}>
+      <div className="absolute inset-0 box-border rounded-md border bg-surface p-4 shadow-md" style={slide < 1 ? { opacity: slide, transform: `translateX(${(DETAIL_SLIDE * (1 - slide)).toFixed(3)}px)` } : undefined}>
+        <p className="type-card m-0">{selectedNode?.name}</p>
+        {selected === 'agent' ? <div className="type-micro mt-3 space-y-2"><p>AP-RULE-009 Variance threshold · <button type="button" className="underline" onClick={() => select('rule-009')}>Evidence</button></p><p>INC-0042 · <button type="button" className="underline" onClick={() => select('incident')}>Evidence</button></p></div> : <p className="type-micro mt-3">{selectedNode?.kind}</p>}
+        <button type="button" className="type-micro underline" onClick={() => act(props, { type: 'SELECT_MAP_NODE', node: null })}>Close</button>
+      </div>
     </aside>
   </>
 }

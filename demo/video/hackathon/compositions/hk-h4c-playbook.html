@@ -962,21 +962,24 @@ function kitTrCheck(tl) {
     var F = 1 / 30; /* 600 ms -> 18 f */
     var W = "#hk-h4c-playbook-world", out = { camera: [] };
 
-    /* H-070 (0-1, film 95): hard cut onto the clip's frame 0, wide: Workflow Discovery with the candidate row and the
+    /* H-070 (0-1, film 95): hard cut onto the clip's frame 0, wide: the Workflow Discovery shell with the candidate row; the
        three demonstration rows (D1 Priya Nair Mon 09:14 INV-48203, D2 Priya Nair Mon 10:02 INV-48204, D3 Jamal Carter
-       Tue 13:40 INV-48207), already aligned in the capture. Recorded pointer (280,240) -> candidate row (hover f18).
-       H-071 (1-2): press f34 = the capture's hard cut to the candidate (title, Suggested, Confidence: Medium).
+       Tue 13:40 INV-48207) fade in 100 ms apart in the capture (D1 f2-5, D2 f5-8, D3 f8-11). Recorded pointer
+       (280,240) -> candidate row (hover f18).
+       H-071 (1-2): press f34; the capture's candidate content (title, Suggested, Confidence: Medium) slides 16 px in from
+       the right with a fade inside the shell, f34 (0 %) -> f38 (at rest).
        H-072 (2-3): Variance exception rule: unverified until SME review; hover on evidence link D1 f75.
        H-073 (3-4): role selector press f104, Marcus Webb (Workflow Owner) press f116; selector reads Marcus Webb ·
-       Workflow Owner from f116. H-074 (4-5): rule link press f135, AP-RULE-009 drawer slides in f135-139.
-       Camera wide throughout (the storyboard specifies none). */
+       Workflow Owner from f116 and the menu fades out f116-120. H-074 (4-5): rule link press f135, AP-RULE-009 drawer
+       slides in f135-139. Camera wide throughout (the storyboard specifies none). */
 
     /* H-075 (5-6): the capture's hard cut to the playbook at f150 lands wide; 1.0 move onto the playbook panel (f150-168)
        so the recorded Publish press (f166) sits above the caption strip; status crossfade to Approved for Guidance f166-169. */
     out.camera.push(kitCameraToAnchor(tl, W, kitCameraAnchorRect(SIDECAR, "playbook", kitCameraFrameAt(SIDECAR, 168 * F, 0)), { at: 150 * F, duration: 18 * F, scale: 1 }));
 
     /* H-075 -> H-076: camera pushes 1 -> 1.08 on the same panel (f174-192): title and v1.0 stay in frame, the navigation
-       stays out, Steps / Decisions / Exceptions / Evidence in view; the recorded pointer reaches Evidence (hover f195). */
+       stays out; the capture's left column scrolls 40 px under the fixed title (f181-193: owner / status line leaves,
+       Steps / Exceptions rise), Decisions / Evidence stay; the recorded pointer reaches Evidence (hover f195). */
     out.camera.push(kitCameraToAnchor(tl, W, kitCameraAnchorRect(SIDECAR, "playbook", kitCameraFrameAt(SIDECAR, 192 * F, 0)), { at: 174 * F, duration: 18 * F, scale: 1.08 }));
 
     /* H-077 crossing (KIT-05f D8): back to the full frame (f192-210) under the zoom-through, so 7.0 is HK-09's frame 0 wide. */

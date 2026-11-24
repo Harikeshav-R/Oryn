@@ -10,7 +10,7 @@ import type { ProductProps } from './contract'
 import { contributorName, playbookAccess, publishBlock } from './discovery'
 import { EvidenceDrawer } from './EvidenceDrawer'
 import { DENIED_STATE } from './discovery-layout'
-import { anchored, at } from './geometry'
+import { anchored, anchoredIf, at } from './geometry'
 import {
   DECISIONS_CARD,
   DECISIONS_PARTS,
@@ -44,6 +44,15 @@ const AGENT_BLOCK = 'Publish the playbook for guidance first. Guidance does not 
 
 const focusRing = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const flat = 'transition-none'
+/**
+ * H-076: the procedure column scrolls 40 px over 450 ms (14 frames) under the fixed title, so the whole Exceptions list
+ * sits above the fold beside Decisions and Evidence; the title, the rail and the publication card stay where they are.
+ */
+const SCROLL_FRAMES = 14
+const SCROLL_DISTANCE = 40
+const SCROLL_TOP = PLAYBOOK_TITLE.y + PLAYBOOK_TITLE.height
+/** The column's anchors move with the scroll, so they read hidden once it starts. */
+const COLUMN_ANCHORS = ['playbook-owner', 'playbook-status', 'playbook-steps', 'playbook-exceptions']
 const link = cn('rounded-md border bg-surface px-2 text-left hover:bg-surface-2', flat, focusRing)
 
 export function PlaybookScreen(props: ProductProps) {
@@ -70,20 +79,18 @@ export function PlaybookScreen(props: ProductProps) {
   const block = publishBlock(state)
   const draftLabel = requestedBy === null ? 'Draft · Review pending' : 'Draft · Review requested'
   const statusFade = published ? motionProgress(film, 'PUBLISH') : 1
+  const scrolled = state.ui.discovery.playbookScrolled
+  const scroll = scrolled ? motionProgress(film, 'SCROLL_PLAYBOOK', SCROLL_FRAMES) : 0
   const publicationText = published
     ? 'Published for guidance. This does not create, release or authorize an agent.'
     : (block ?? `Owner review requested by ${person(requestedBy ?? 'marcus').name}. ${GUIDANCE_ONLY}`)
 
-  return (
+  const column = (
     <>
-      <div aria-hidden="true" className="pointer-events-none" {...anchored('playbook', PLAYBOOK_REGION)} />
-      <h1 className="type-section m-0 overflow-hidden" {...anchored('playbook-title', PLAYBOOK_TITLE)}>
-        {`${PLAYBOOK.title} · v${PLAYBOOK.version}`}
-      </h1>
-      <p className="type-data m-0 flex items-center" {...anchored('playbook-owner', PLAYBOOK_OWNER)}>
+      <p className="type-data m-0 flex items-center" {...anchoredIf(!scrolled, 'playbook-owner', PLAYBOOK_OWNER)}>
         {`Owner: ${owner}`}
       </p>
-      <div className="flex items-center" data-view={published ? 'approved' : 'draft'} {...anchored('playbook-status', PLAYBOOK_STATUS)}>
+      <div className="flex items-center" data-view={published ? 'approved' : 'draft'} {...anchoredIf(!scrolled, 'playbook-status', PLAYBOOK_STATUS)}>
         <span style={{ opacity: statusFade }}>
           {published ? (
             <StatusBadge status="approved" />
@@ -93,7 +100,7 @@ export function PlaybookScreen(props: ProductProps) {
         </span>
       </div>
 
-      <Frame as="section" anchor="playbook-steps" rect={STEPS_CARD} aria-labelledby="playbook-steps-title">
+      <Frame as="section" anchor={scrolled ? undefined : 'playbook-steps'} rect={STEPS_CARD} aria-labelledby="playbook-steps-title">
         <h2 id="playbook-steps-title" className="type-card m-0" style={at(STEPS_PARTS.heading)}>
           Steps
         </h2>
@@ -107,7 +114,7 @@ export function PlaybookScreen(props: ProductProps) {
         </ol>
       </Frame>
 
-      <Frame as="section" anchor="playbook-exceptions" rect={EXCEPTIONS_CARD} aria-labelledby="playbook-exceptions-title">
+      <Frame as="section" anchor={scrolled ? undefined : 'playbook-exceptions'} rect={EXCEPTIONS_CARD} aria-labelledby="playbook-exceptions-title">
         <h2 id="playbook-exceptions-title" className="type-card m-0" style={at(EXCEPTIONS_PARTS.heading)}>
           Exceptions
         </h2>
@@ -119,6 +126,25 @@ export function PlaybookScreen(props: ProductProps) {
           ))}
         </ul>
       </Frame>
+    </>
+  )
+
+  return (
+    <>
+      <div aria-hidden="true" className="pointer-events-none" {...anchored('playbook', PLAYBOOK_REGION)} />
+      <h1 className="type-section m-0 overflow-hidden" {...anchored('playbook-title', PLAYBOOK_TITLE)}>
+        {`${PLAYBOOK.title} · v${PLAYBOOK.version}`}
+      </h1>
+      {scrolled ? (
+        <>
+          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', clipPath: `inset(${SCROLL_TOP}px 0 0 0)` }}>
+            <div style={{ position: 'absolute', inset: 0, transform: `translateY(${(-SCROLL_DISTANCE * scroll).toFixed(3)}px)` }}>{column}</div>
+          </div>
+          <HiddenAnchors names={COLUMN_ANCHORS} />
+        </>
+      ) : (
+        column
+      )}
 
       <Frame as="section" anchor="playbook-decisions" rect={DECISIONS_CARD} aria-labelledby="playbook-decisions-title">
         <h2 id="playbook-decisions-title" className="type-card m-0" style={at(DECISIONS_PARTS.heading)}>

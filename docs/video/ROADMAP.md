@@ -228,7 +228,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | HK-10 | Simulator and corrected boundary (H-084–H-091, 01:49–01:57, 8 s) | Demonstrate the failed boundary, correct it and satisfy the gate. Tick HK-09 and CAP-06. |
 | [x] | HK-11 | Supervised job and approval (H-092–H-102, 01:57–02:08, 11 s) | Demonstrate distinct outcomes and independent verification. Tick HK-10 and CAP-07. |
 | [x] | HK-12 | Containment, correction and release (H-103–H-116, 02:08–02:22, 14 s) | Contain before repair, test the bounded change and earn release. Tick HK-11 and CAP-08. |
-| [ ] | HK-13 | Breadth and command center (H-117–H-132, 02:22–02:38, 16 s) | Show adjacent workflows without changing the hero's facts. Tick HK-12 and CAP-09. |
+| [x] | HK-13 | Breadth and command center (H-117–H-132, 02:22–02:38, 16 s) | Show adjacent workflows without changing the hero's facts. Tick HK-12 and CAP-09. |
 | [ ] | HK-14 | Impact, next steps and close (H-133–H-154, 02:38–03:00, 22 s) | Finish with intended impact, honest next steps, the founder and project address. Tick HK-13, CAP-07–CAP-09, SHOOT-02 and SHOOT-04. |
 | [ ] | HK-assemble | Mount and check continuity (H-001–H-154, 00:00–03:00, 180 s) | Join every finished scene without changing its internal story. Tick HK-00–HK-14. |
 | [ ] | HK-polish | Picture and timing review (H-001–H-154, 00:00–03:00, 180 s) | Lock an intelligible picture before the separate sound and voice steps. Tick HK-assemble. |
@@ -1602,9 +1602,10 @@ MOUNT: compositions/hk-h3c-bob.html id hk-h3c-bob, host 73/9. TRAPS: the Bob rec
 - [x] Pre-flight: `demo/video/clips/hackathon/hk-h4a-enroll.mp4` and `.json`, kit and fonts exist.
 - [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
 - [x] Verify: notice acknowledgment, work scope and sharing consent are not conflated.
-- [x] Verify: `BANK ACCT`, `TAX ID`, `CARD` are masked from the first frame; `Pause` remains visible. (Masked from their first frame, f105; the H-061 hatch sweep is not in the capture: CAP-02 re-capture item, owner HK-06 D1.)
+- [x] Verify: `BANK ACCT`, `TAX ID`, `CARD` are masked from the first frame; `Pause` remains visible. (Masked from their first frame, f105. CAP-02 re-captured 2026-11-24 (owner): the product now draws the H-060 panel entrance f105-109 and the H-061 hatch sweep f121-135 over opaque masks, values never visible; it plays during the H-061 push and holds settled at 1.8 for 86.6-86.7, HK-06 D14.)
 - [x] Verify: passive `Capture active` is neutral, with no cyan; pointer exists only once. (Recorded Slack-logo cyan in the capture is reported, not painted, owner HK-06 D8.)
 - [x] Accept: `hk-h4a-enroll` mounts 82/6 with correct entry and exit.
+- Re-built 2026-11-24 on the CAP-02 re-capture (owner): H-060 panel entrance and H-061 hatch sweep recorded by the product; frame 0 unchanged (seam 0.24); camera moves unchanged; the sweep plays during the H-061 push (recommendation accepted). Register: `demo/video/hackathon/work/HK-06-deviations.md` D1, D2, D14.
 
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1663,7 +1664,7 @@ MOUNT: compositions/hk-h4b-observe.html, host id hk-h4b-observe start 88 duratio
 - [x] Verify: uncertainty and AP-RULE-009's exactly-2.00% boundary remain visible.
 - [x] Verify: v1.0 `Approved for Guidance` is neutral and is not an agent deployment.
 - [x] Accept: `hk-h4c-playbook` mounts 95/7 (commits b716b7f, 4f194a8).
-- Accepted 2026-11-23 with owner-approved deviations: built on the capture as recorded (H-070 row alignment, H-071 panel open, H-073 menu close and H-076 scroll are open CAP-04 re-capture items); product instant role switch; H-070–H-074 wide; 1.0 move onto `playbook` then a 1 → 1.08 push; the H-077 zoom-through lives in HK-08 (101.4–102.0) through `Agent Factory` onto hk-h4d-agent frame 0; last-frame sliver accepted; HK-assemble adds `agent-frame` to index.html. Register: `demo/video/hackathon/work/HK-08-deviations.md`.
+- Accepted 2026-11-23 with owner-approved deviations: product instant role switch; H-070–H-074 wide; 1.0 move onto `playbook` then a 1 → 1.08 push; the H-077 zoom-through lives in HK-08 (101.4–102.0) through `Agent Factory` onto hk-h4d-agent frame 0; last-frame sliver accepted; HK-assemble adds `agent-frame` to index.html. Re-built 2026-11-24 on the CAP-04 re-capture (owner): the product now draws the H-070 row entrance (100 ms apart), the H-071 panel slide (no longer a hard cut), the H-073 menu fade and the H-076 40 px scroll; `Approved for Guidance` scrolls off at 101.0 and frame 0 shows the inbox shell without rows (recommendations accepted). Register: `demo/video/hackathon/work/HK-08-deviations.md` D15-D17.
 
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1798,12 +1799,13 @@ MOUNT: compositions/hk-h4g-heal.html id hk-h4g-heal, host 128/14. TRAPS: no dupl
 **Why / depends on:** Show adjacent workflows without changing the hero's facts. Tick HK-12 and CAP-09.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/clips/hackathon/hk-h4h-breadth.mp4` and `.json`; the two separately authorized, irreversibly redacted screenshot textures used in H-128.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: policy revalidation is 1 playbook, 1 agent and 34 tests; 12% discount is blocked.
-- [ ] Verify: screenshot textures carry no sensitive material and stay separate from fictional evidence cards.
-- [ ] Verify: app capability gaps say `Unavailable`; final summary is 8/2/0/1 `Partially Complete`.
-- [ ] Accept: `hk-h4h-breadth` mounts 142/16.
+- [x] Pre-flight: `demo/video/clips/hackathon/hk-h4h-breadth.mp4` and `.json` (CAP-09 re-captured during the step); the two H-128 textures are the owner-accepted stand-ins `memory-1` / `memory-2` (KIT-01 D1), not user screenshots.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: policy revalidation is 1 playbook, 1 agent and 34 tests; 12% discount is blocked (`1 playbook · PB-AP-RECON`, `1 agent · Supplier Invoice Reconciler`, `34 tests · SIM-AP-RECON-34`, each `Needs Revalidation`, 146.0-147.0; `Requires Tier 3 approval - Daniel Okafor`, `Request approval` never pressed, 148.0-149.0).
+- [x] Verify: screenshot textures carry no sensitive material and stay separate from fictional evidence cards (blurred stand-ins dimmed to .2, no slot label rendered; `Reviewed evidence` cards never touch a texture frame; `kitMemBuild` validates).
+- [x] Verify: app capability gaps say `Unavailable`; final summary is 8/2/0/1 `Partially Complete` (`— Unavailable` cells 154.0-157.0 incl. after the 80 px scroll; `JOB-0117 · Partially Complete`, `8 Verified Complete`, `2 Escalated`, `0 Approval Required`, `1 Outcome Unknown` 157.0-158.0).
+- [x] Accept: `hk-h4h-breadth` mounts 142/16.
+- Accepted 2026-11-24 with owner-approved deviations: CAP-09 re-capture with the product drawing every missing motion (H-119 detail slide, H-120 change card, H-121 glyph resolve and boundary tests, H-123 stop glyph, H-125 panel settle, H-129 row stagger, H-131 80 px product scroll) and no warning triangle outside `Needs Revalidation` (INC-0042 octagon, tax-banner info glyph, approval glyph in Notifications); H-128 kit memory collage over f330-359 with the stand-in textures (prompt's "user-supplied" wording reported as a conflict); H-118 90 px pan at scale 1 and return to wide by the 145.0 cut; H-132 hard cut to 1.05 on `cc-verified` + `cc-exceptions` settling to 1 over 21 f with `expo.out` (outside camera.js); the captured two-panel summary instead of four tiles; product wording, the H-126 export press (drawer only), the H-127 bell press, storyboard-limited holds and strip contents as captured. Register: `demo/video/hackathon/work/HK-13-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text

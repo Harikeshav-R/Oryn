@@ -22,6 +22,20 @@ export function HiddenAnchors({ names }: { readonly names: readonly string[] }) 
   )
 }
 
+/**
+ * Anchors held on their resting boxes while the drawn surface they name is still moving into place (an entering panel):
+ * empty, unpainted and inert, so the film measures the box the content settles on and nothing else is drawn.
+ */
+export function AnchorMarkers({ rects }: { readonly rects: Readonly<Record<string, Rect>> }) {
+  return (
+    <>
+      {Object.entries(rects).map(([name, rect]) => (
+        <div key={name} {...filmAnchor(name)} aria-hidden="true" className="pointer-events-none" style={at(rect)} />
+      ))}
+    </>
+  )
+}
+
 export interface FrameProps extends Omit<HTMLAttributes<HTMLElement>, 'style' | 'className' | 'children'> {
   readonly rect: Rect
   readonly anchor?: string

@@ -8,7 +8,7 @@ import { CANDIDATE, PLAYBOOK } from '@/data/playbook'
 import { DISCOVERY_FILTERS } from '@/state'
 import type { DiscoveryFilter } from '@/state'
 import { cn } from '@/lib/utils'
-import { act } from './contract'
+import { act, progressSince } from './contract'
 import type { ProductProps } from './contract'
 import { candidateStage, contributorName, discoveryAccess, isApproved } from './discovery'
 import {
@@ -48,11 +48,20 @@ const NOTE = `${DEMONSTRATIONS.length} demonstrations suggest this workflow. The
 
 const focusRing = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const flat = 'transition-none'
+/** H-070: the three demonstration rows align 100 ms (3 frames) apart, each rising 8 px over 150 ms (4 frames). */
+const ROW_STAGGER_FRAMES = 3
+const ROW_FRAMES = 4
+const ROW_RISE = 8
 
 export function DiscoveryScreen(props: ProductProps) {
   const { state } = props
   const access = discoveryAccess(state)
-  const { filter, candidateSelected, demonstration } = state.ui.discovery
+  const { filter, candidateSelected, demonstration, rowsShown } = state.ui.discovery
+  const film = props.film
+  // The rows enter from the frame a film shows them; a list shown on clip frame 0 (or outside a film) is already at rest.
+  const rowsFrom = rowsShown ? (film?.lastApplied('SET_DEMONSTRATION_ROWS') ?? null) : null
+  const entering = rowsFrom !== null && rowsFrom !== 0
+  const rowBegun = (index: number): boolean => rowsShown && (!entering || !film || film.frame >= rowsFrom + index * ROW_STAGGER_FRAMES)
   const stage = candidateStage(state)
   const listed = access.ok && (filter === 'all' || filter === stage)
 
@@ -141,20 +150,26 @@ export function DiscoveryScreen(props: ProductProps) {
             {DEMONSTRATIONS.map((demo, index) => {
               const approved = isApproved(state, demo.id)
               const selected = demonstration === demo.id
+              const entry = entering ? progressSince(film, rowsFrom + index * ROW_STAGGER_FRAMES, ROW_FRAMES) : 1
               return (
                 <li key={demo.id} style={{ display: 'contents' }}>
                   <button
                     type="button"
-                    {...anchored(`demo-row-${demo.id.toLowerCase()}`, demonstrationRow(index))}
+                    {...anchored(`demo-row-${demo.id.toLowerCase()}`, demonstrationRow(index), rowBegun(index))}
                     aria-pressed={selected}
-                    className={cn('flex items-center gap-3 border-t bg-transparent text-left hover:bg-surface-2', flat, focusRing, selected && 'ring-2 ring-inset ring-foreground')}
-                    style={{ ...at(demonstrationRow(index)), paddingLeft: COLUMNS.pad, paddingRight: COLUMNS.pad }}
+                    className={cn('bg-transparent text-left hover:bg-surface-2', flat, focusRing, selected && 'ring-2 ring-inset ring-foreground')}
                     onClick={() => act(props, { type: 'SELECT_DEMONSTRATION', demoId: demo.id })}
                   >
-                    <span className="type-data min-w-0 flex-1 truncate">{`${demo.id} · ${contributorName(demo)} · ${demo.time} · ${demo.invoice} · ${supplierName(demo.supplierId)}`}</span>
-                    <span className="type-micro flex items-center gap-1 text-muted-foreground">
-                      {approved ? <Check aria-hidden="true" className="size-3 shrink-0" strokeWidth={1.75} /> : <CircleDashed aria-hidden="true" className="size-3 shrink-0" strokeWidth={1.75} />}
-                      {approved ? 'Contribution approved' : 'Observed'}
+                    {/* The drawn row moves inside its box, so the box (the anchor) never moves. */}
+                    <span
+                      className="absolute inset-0 flex items-center gap-3 border-t"
+                      style={{ paddingLeft: COLUMNS.pad, paddingRight: COLUMNS.pad, ...(entry < 1 ? { opacity: entry, transform: `translateY(${(ROW_RISE * (1 - entry)).toFixed(3)}px)` } : {}) }}
+                    >
+                      <span className="type-data min-w-0 flex-1 truncate">{`${demo.id} · ${contributorName(demo)} · ${demo.time} · ${demo.invoice} · ${supplierName(demo.supplierId)}`}</span>
+                      <span className="type-micro flex items-center gap-1 text-muted-foreground">
+                        {approved ? <Check aria-hidden="true" className="size-3 shrink-0" strokeWidth={1.75} /> : <CircleDashed aria-hidden="true" className="size-3 shrink-0" strokeWidth={1.75} />}
+                        {approved ? 'Contribution approved' : 'Observed'}
+                      </span>
                     </span>
                   </button>
                 </li>

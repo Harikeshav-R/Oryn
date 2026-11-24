@@ -345,6 +345,10 @@ export interface DiscoveryUiState {
   readonly demonstration: DemonstrationId | null
   /** Open drawer, or null. The rule drawer belongs to SC14, SC15 and SC17, the evidence drawer to SC14 and SC15, the examples drawer to SC18; leaving the screen closes it. */
   readonly drawer: DrawerKind | null
+  /** SC13 demonstration rows drawn. False holds them back so a film can align them in (H-070); true everywhere else. */
+  readonly rowsShown: boolean
+  /** SC15 procedure column scrolled to the end of the Exceptions list under the fixed title (H-076). Presentation only. */
+  readonly playbookScrolled: boolean
 }
 
 /** BOB-07 Agent Factory (SC17). The intent text is presentation until `CREATE_AGENT` turns it into a candidate; it grants no authority. */
@@ -418,6 +422,11 @@ export interface UiState {
   readonly deleteDialog: 'closed' | 'confirm'
   /** Set only by a confirmed local deletion. Shared contributions and published knowledge are not touched. */
   readonly localHistoryDeleted: boolean
+  /**
+   * SC03 protected-field hatch drawn over the opaque masks. False holds the masks as opaque blocks only, so a film can
+   * sweep the hatch in (H-061); no protected value exists under either state.
+   */
+  readonly maskHatch: boolean
   readonly activeTab: AppTabId
   /** Tabs left behind by selection, newest last; Back pops it. */
   readonly tabHistory: readonly AppTabId[]
@@ -460,8 +469,8 @@ export interface CapabilityCell {
   readonly capability: Capability
 }
 export interface BreadthUiState {
-  /** SC16: the graph or its keyboard-equivalent table, and the selected node (null: none). */
-  readonly map: { readonly view: MapView; readonly selected: OperationsNodeId | null }
+  /** SC16: the graph or its keyboard-equivalent table, the selected node (null: none) and whether its detail card is open. */
+  readonly map: { readonly view: MapView; readonly selected: OperationsNodeId | null; readonly detail: boolean }
   /** SC30: the comparison shown (null: the timeline only) and the restore confirmation. */
   readonly versions: { readonly compare: VersionComparison | null; readonly restore: 'closed' | 'confirm'; readonly hint: boolean }
   /** SC31: the proposed boundary tests panel. */
@@ -472,8 +481,8 @@ export interface BreadthUiState {
   readonly audit: { readonly step: AuditExportStep }
   /** SC35: filter, the one expanded notice, the notices opened (read) and the one toast (null: none). */
   readonly notifications: { readonly filter: NotificationFilter; readonly open: NotificationId | null; readonly read: readonly NotificationId[]; readonly toast: NotificationId | null }
-  /** SC36 / APP-10: the matrix or the thirteen-tile view and the selected cell (its detail popover). */
-  readonly capability: { readonly view: CapabilityView; readonly selected: CapabilityCell | null }
+  /** SC36 / APP-10: the matrix or the thirteen-tile view, the selected cell (its detail popover) and whether the matrix rows are scrolled to the consent rows. */
+  readonly capability: { readonly view: CapabilityView; readonly selected: CapabilityCell | null; readonly scrolled: boolean }
   /** APP-13: the OS banner was closed. Closing it never releases the hold. */
   readonly timeout: { readonly dismissed: boolean }
 }
@@ -550,6 +559,8 @@ export type Action =
   | { readonly type: 'SELECT_DEMONSTRATION'; readonly demoId: DemonstrationId }
   | { readonly type: 'OPEN_DRAWER'; readonly drawer: DrawerKind }
   | { readonly type: 'CLOSE_DRAWER' }
+  | { readonly type: 'SET_DEMONSTRATION_ROWS'; readonly shown: boolean }
+  | { readonly type: 'SCROLL_PLAYBOOK'; readonly scrolled: boolean }
   // Presentation and selection: never change business state.
   | { readonly type: 'OPEN_SCREEN'; readonly screen: ScreenId }
   | { readonly type: 'SELECT_ACTOR'; readonly personId: PersonId }
@@ -566,6 +577,7 @@ export type Action =
   | { readonly type: 'OPEN_DELETE_DIALOG' }
   | { readonly type: 'CANCEL_DELETE' }
   | { readonly type: 'CONFIRM_DELETE_LOCAL_HISTORY' }
+  | { readonly type: 'SET_MASK_HATCH'; readonly shown: boolean }
   | { readonly type: 'SELECT_APP_TAB'; readonly tab: AppTabId }
   | { readonly type: 'BROWSER_BACK' }
   | { readonly type: 'SET_FOREGROUND'; readonly window: ForegroundWindow }
@@ -630,7 +642,8 @@ export type Action =
   | { readonly type: 'EXPORT_AUDIT_PACK' }
   | { readonly type: 'DENY_UNSAFE_REQUEST' }
   | { readonly type: 'SET_MAP_VIEW'; readonly view: MapView }
-  | { readonly type: 'SELECT_MAP_NODE'; readonly node: OperationsNodeId | null }
+  | { readonly type: 'SELECT_MAP_NODE'; readonly node: OperationsNodeId | null; readonly detail?: boolean }
+  | { readonly type: 'SET_MAP_DETAIL'; readonly shown: boolean }
   | { readonly type: 'SET_VERSION_VIEW'; readonly compare?: VersionComparison | null; readonly restore?: 'closed' | 'confirm'; readonly hint?: boolean }
   | { readonly type: 'RESTORE_VERSION' }
   | { readonly type: 'SET_POLICY_VIEW'; readonly tests: boolean }
@@ -640,6 +653,7 @@ export type Action =
   | { readonly type: 'SURFACE_TOAST'; readonly id: NotificationId }
   | { readonly type: 'DISMISS_TOAST' }
   | { readonly type: 'SET_CAPABILITY_VIEW'; readonly view?: CapabilityView; readonly selected?: CapabilityCell | null }
+  | { readonly type: 'SCROLL_CAPABILITY_MATRIX'; readonly scrolled: boolean }
   | { readonly type: 'DISMISS_TIMEOUT_BANNER' }
   | { readonly type: 'RESET' }
 

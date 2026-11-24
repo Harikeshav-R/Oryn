@@ -28,6 +28,11 @@ import { VERSIONS_ANCHOR_RECTS } from './versions-layout'
  *   product holds its last view with no pointer and the stage layer draws over it.
  * - Hover outlines are film overlays (`outlines`), never reducer state. The one hover-driven product state, the SC30
  *   future-only explanation, is the explicit `SET_VERSION_VIEW { hint }` action.
+ * - CAP-09 (`hk-h4h-breadth` only): the product draws each storyboard motion. H-117 selects the node with its detail
+ *   closed and H-119 opens it (`SET_MAP_DETAIL`, f66, 150 ms slide); the H-119 pointer travels the edge with no hover
+ *   target (an edge anchor is the whole canvas). H-120 change card 400 ms from f90, H-121 statuses and boundary tests
+ *   150 ms from f120, H-123 stop glyph 150 ms from f180, H-125 panels 400 ms from f240 (the f450 return is settled),
+ *   H-129 rows 70 ms apart from f360, H-131 rows scroll 80 px over 600 ms from f420 (`SCROLL_CAPABILITY_MATRIX`).
  */
 
 const E = ERP_ANCHOR_RECTS
@@ -61,6 +66,8 @@ const ANCHORS: Readonly<Record<string, Rect>> = {
 const as = (personId: Extract<Action, { type: 'SELECT_ACTOR' }>['personId']): Action => ({ type: 'SELECT_ACTOR', personId })
 const NEXT: Action = { type: 'NEXT' }
 const AGENT: Action = { type: 'SELECT_MAP_NODE', node: 'agent' }
+/** H-117 selects the node; its detail card waits for H-119. */
+const AGENT_DETAIL_CLOSED: Action = { type: 'SELECT_MAP_NODE', node: 'agent', detail: false }
 const COMPARE: Action = { type: 'SET_VERSION_VIEW', compare: 'evaluation' }
 const XRAY: Action = { type: 'SET_COMMAND_VIEW', tab: 'xray' }
 const DRAWER: Action = { type: 'SET_AUDIT_EXPORT', step: 'drawer' }
@@ -83,10 +90,10 @@ export const HK_H4H: ClipSpec = {
   start: [700, 330],
   anchors: ANCHORS,
   moves: [
-    // H-117 Operations Map: the pointer selects the Reconciler node (450 ms, f14).
-    go(1, 13, GRAPH_POINT, 'map-agent', [AGENT]),
-    // H-119 Rule connections: the pointer travels along the highlighted rule edge (500 ms).
-    go(60, 15, EDGE_POINT, 'map-edge-rule-009-agent'),
+    // H-117 Operations Map: the pointer selects the Reconciler node (450 ms, f14); the detail card stays closed.
+    go(1, 13, GRAPH_POINT, 'map-agent', [AGENT_DETAIL_CLOSED]),
+    // H-119 Rule connections: the pointer travels along the highlighted rule edge (500 ms); no hover outline (the edge anchor is the canvas).
+    go(60, 15, EDGE_POINT),
     // H-120 Policy change: the pointer travels (850,300) to the change detail.
     place(90, [850, 300]),
     go(91, 12, centre(P['policy-diff']), 'policy-diff'),
@@ -118,6 +125,8 @@ export const HK_H4H: ClipSpec = {
     place(420, [640, 360]),
   ],
   actions: [
+    // H-119: the node detail card slides in (150 ms, f66 to f70).
+    cut(66, { type: 'SET_MAP_DETAIL', shown: true }),
     // H-120: the policy change at ST19 (ST18 is passed in the same frame); H-121 shows the proposed boundary tests beside the impact.
     cut(90, NEXT, NEXT),
     cut(120, TESTS),
@@ -136,6 +145,8 @@ export const HK_H4H: ClipSpec = {
     cut(330, { type: 'DISMISS_TOAST' }),
     // H-129: the capability matrix; H-132: the Command Center again.
     cut(360, OPEN('SC36')),
+    // H-131: the matrix rows scroll up 80 px (600 ms, f420 to f437) to the consent rows.
+    cut(420, { type: 'SCROLL_CAPABILITY_MATRIX', scrolled: true }),
     cut(450, OPEN('SC33')),
   ],
   outlines: [

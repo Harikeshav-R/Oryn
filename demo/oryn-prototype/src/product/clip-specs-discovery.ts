@@ -64,6 +64,12 @@ const CANDIDATE_CLICK: Vec2 = [CANDIDATE_POINT[0] + 40, CANDIDATE_POINT[1]]
  * (H-074), cuts to the playbook and publishes it (H-075), and rests on the Evidence section
  * (H-076). The pointer and the clicks land the reducer actions; the camera push of H-076 and the
  * stage captions belong to the stage layer.
+ *
+ * CAP-04 re-capture: the product draws the storyboard motions. H-070 the demonstration rows are
+ * held at f0 and align from f1, 3 frames apart (`SET_DEMONSTRATION_ROWS`); H-071 the review opens as
+ * a panel f34-f38 from the row click; H-073 the role menu closes f116-f120 with the choice; H-076
+ * the procedure column scrolls 40 px under the fixed title f180-f194 (`SCROLL_PLAYBOOK`), the rail
+ * and the publication card (`Agent Factory`) never move.
  */
 const HK_H4C: ClipSpec = {
   cut: 'hackathon',
@@ -93,7 +99,12 @@ const HK_H4C: ClipSpec = {
     // H-076 Playbook evidence: the pointer rests on the Evidence section in 500 ms.
     go(180, 15, centre(P['playbook-evidence']), 'playbook-evidence'),
   ],
-  actions: [cut(0, ...REVIEWED, { type: 'SELECT_ACTOR', personId: 'priya' }), cut(150, OPEN('SC15'))],
+  actions: [
+    cut(0, ...REVIEWED, { type: 'SELECT_ACTOR', personId: 'priya' }, { type: 'SET_DEMONSTRATION_ROWS', shown: false }),
+    cut(1, { type: 'SET_DEMONSTRATION_ROWS', shown: true }),
+    cut(150, OPEN('SC15')),
+    cut(180, { type: 'SCROLL_PLAYBOOK', scrolled: true }),
+  ],
   pointer: [],
   entryAt: entryEvery('H', 70, 30),
 }

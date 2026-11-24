@@ -276,10 +276,11 @@ export const RULES: RuleMap = {
     },
     apply: (state, { screen }) => {
       // The evidence drawer belongs to SC14 and SC15: leaving the screen closes it, and so do the breadth dialogs, drawers and popovers.
-      const left = screen === state.route ? state : patchBreadth(patchDiscovery({ ...state, route: screen }, { drawer: null }), {
+      // A held SC13 row list and a scrolled SC15 procedure column are presentation of the screen left behind: both return to rest.
+      const left = screen === state.route ? state : patchBreadth(patchDiscovery({ ...state, route: screen }, { drawer: null, rowsShown: true, playbookScrolled: false }), {
         versions: { ...state.ui.breadth.versions, restore: 'closed' },
         audit: { step: 'closed' },
-        capability: { ...state.ui.breadth.capability, selected: null },
+        capability: { ...state.ui.breadth.capability, selected: null, scrolled: false },
         notifications: { ...state.ui.breadth.notifications, open: null },
       })
       return withScreenTab(left, screen)
@@ -464,6 +465,12 @@ export const RULES: RuleMap = {
     from: ANY,
     guard: (state) => requireEmployee(state) ?? (state.ui.deleteDialog === 'confirm' ? null : fail('target', 'No deletion is waiting for confirmation.')),
     apply: (state) => patchUi(state, { deleteDialog: 'closed', localHistoryDeleted: true }),
+  },
+  // Presentation only: a film holds the protected-field hatch back (the masks stay opaque) and sweeps it in later (H-061).
+  SET_MASK_HATCH: {
+    from: ANY,
+    guard: (_state, { shown }) => (typeof shown === 'boolean' ? null : fail('target', 'The protected-field hatch is shown or held.')),
+    apply: (state, { shown }) => patchUi(state, { maskHatch: shown }),
   },
   SELECT_APP_TAB: {
     from: ANY,
@@ -661,6 +668,21 @@ export const RULES: RuleMap = {
     from: ANY,
     guard: (state) => (state.ui.discovery.drawer === null ? fail('target', 'No drawer is open.') : null),
     apply: (state) => patchDiscovery(state, { drawer: null }),
+  },
+  // Presentation only: a film holds the SC13 demonstration rows back and aligns them in (H-070).
+  SET_DEMONSTRATION_ROWS: {
+    from: ANY,
+    guard: (_state, { shown }) => (typeof shown === 'boolean' ? null : fail('target', 'The demonstration rows are shown or held.')),
+    apply: (state, { shown }) => patchDiscovery(state, { rowsShown: shown }),
+  },
+  // Presentation only: the SC15 procedure column scrolls to the end of the Exceptions list; the title and the rail stay (H-076).
+  SCROLL_PLAYBOOK: {
+    from: ANY,
+    guard: (state, { scrolled }) => {
+      if (typeof scrolled !== 'boolean') return fail('target', 'The playbook is scrolled or at the top.')
+      return scrolled && state.route !== 'SC15' ? fail('target', 'Only the playbook scrolls.') : null
+    },
+    apply: (state, { scrolled }) => patchDiscovery(state, { playbookScrolled: scrolled }),
   },
 
   // -- consent: independent values ----------------------------------------------------
@@ -1138,8 +1160,21 @@ export const RULES: RuleMap = {
   },
   SELECT_MAP_NODE: {
     from: ANY,
-    guard: (_state, { node }) => (node === null || OPERATIONS_NODES.some((candidate) => candidate.id === node) ? null : fail('target', `${String(node)} is not a node of the Operations Map.`)),
-    apply: (state, { node }) => patchBreadth(state, { map: { ...state.ui.breadth.map, selected: node } }),
+    guard: (_state, { node, detail }) => {
+      if (detail !== undefined && typeof detail !== 'boolean') return fail('target', 'The node detail is shown or hidden.')
+      return node === null || OPERATIONS_NODES.some((candidate) => candidate.id === node) ? null : fail('target', `${String(node)} is not a node of the Operations Map.`)
+    },
+    // Selecting a node opens its detail unless the selection asks to keep it closed (a film opens it later with SET_MAP_DETAIL).
+    apply: (state, { node, detail }) => patchBreadth(state, { map: { ...state.ui.breadth.map, selected: node, detail: node !== null && (detail ?? true) } }),
+  },
+  // Presentation only: a film opens the selected node's detail card after the selection (H-117 selects, H-119 opens the card).
+  SET_MAP_DETAIL: {
+    from: ANY,
+    guard: (state, { shown }) => {
+      if (typeof shown !== 'boolean') return fail('target', 'The node detail is shown or hidden.')
+      return shown && state.ui.breadth.map.selected === null ? fail('target', 'Select a node before opening its detail.') : null
+    },
+    apply: (state, { shown }) => patchBreadth(state, { map: { ...state.ui.breadth.map, detail: shown } }),
   },
   SET_VERSION_VIEW: {
     from: ANY,
@@ -1232,8 +1267,17 @@ export const RULES: RuleMap = {
     },
     apply: (state, { view, selected }) => {
       const { capability } = state.ui.breadth
-      return patchBreadth(state, { capability: { view: view ?? capability.view, selected: selected === undefined ? capability.selected : selected } })
+      return patchBreadth(state, { capability: { view: view ?? capability.view, selected: selected === undefined ? capability.selected : selected, scrolled: view === 'tiles' ? false : capability.scrolled } })
     },
+  },
+  // Presentation only: the matrix rows scroll to the consent rows (Zoom, HubSpot, Chrome); the header stays.
+  SCROLL_CAPABILITY_MATRIX: {
+    from: ANY,
+    guard: (state, { scrolled }) => {
+      if (typeof scrolled !== 'boolean') return fail('target', 'The matrix rows are scrolled or at the top.')
+      return scrolled && state.ui.breadth.capability.view !== 'matrix' ? fail('target', 'Only the matrix view scrolls.') : null
+    },
+    apply: (state, { scrolled }) => patchBreadth(state, { capability: { ...state.ui.breadth.capability, scrolled } }),
   },
   // Closing the OS banner dismisses the notification only: the hold on the unknown outcome is job state and stays.
   DISMISS_TIMEOUT_BANNER: {

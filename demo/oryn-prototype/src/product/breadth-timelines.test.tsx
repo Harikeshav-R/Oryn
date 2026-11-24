@@ -42,8 +42,10 @@ const cases = [
     start: 4260,
     seconds: 142,
     beats: [
-      { frame: 20, phase: 'ST17', route: 'SC16', text: ['Operations Map', 'AP-RULE-009 Variance threshold', 'AP-RULE-017 Supplier handling fees', 'Supplier Invoice Reconciler', 'INC-0042', 'Workflow', 'Rule', 'Agent', 'Incident'], shown: ['map-agent', 'map-detail'] },
-      { frame: 100, phase: 'ST19', route: 'SC31', text: ['Invoice approval threshold', '2.00%', '1.50%', 'effective Dec 1', '1 playbook', '1 agent', '34 tests', 'Needs Revalidation'], shown: ['policy-impact', 'policy-diff'] },
+      { frame: 20, phase: 'ST17', route: 'SC16', text: ['Operations Map', 'AP-RULE-009 Variance threshold', 'AP-RULE-017 Supplier handling fees', 'Supplier Invoice Reconciler', 'INC-0042', 'Workflow', 'Rule', 'Agent', 'Incident'], shown: ['map-agent'] },
+      { frame: 80, phase: 'ST17', route: 'SC16', text: ['AP-RULE-009 Variance threshold', 'INC-0042', 'Evidence'], shown: ['map-agent', 'map-detail'] },
+      { frame: 100, phase: 'ST19', route: 'SC31', text: ['Invoice approval threshold', '2.00%', '1.50%', 'effective Dec 1', '1 playbook', '1 agent', '34 tests'], shown: ['policy-impact', 'policy-diff'] },
+      { frame: 125, phase: 'ST19', route: 'SC31', text: ['Needs Revalidation', 'Proposed boundary tests'], shown: ['policy-impact', 'boundary-tests'] },
       { frame: 158, phase: 'ST19', route: 'SC04', text: ['Known fix from AP East: Vendor tax ID format', 'Guide Me'], shown: ['hud-peer-fix', 'guide-me'] },
       { frame: 200, phase: 'ST20', route: 'SC10', text: ['12% discount', 'Requires Tier 3 approval - Daniel Okafor', 'Request approval'], shown: ['discount-draft', 'blocked-action', 'blocked-submit', 'request-approval'] },
       { frame: 235, phase: 'ST21', route: 'SC30', text: ['Version history', 'Playbook v1.0 · Approved for Guidance', 'Agent v0.1 · Candidate', 'Agent v0.2 · Candidate', 'Agent v1.0 · Released · Stage 3', 'Agent v1.1 · Repair'], shown: ['version-row', 'version-comparison'] },
@@ -52,6 +54,7 @@ const cases = [
       { frame: 290, phase: 'ST23', route: 'SC34', text: ['Immutable change history', 'Export audit pack', 'Raw private media is not included.'], shown: ['audit-export', 'audit-drawer'] },
       { frame: 320, phase: 'ST24', route: 'SC35', text: ['Notifications', 'Approval Required', 'INC-0042 Contained', 'Confirm Kestrel handling-fee terms in writing'], shown: ['notifications', 'notification-toast'] },
       { frame: 375, phase: 'ST24', route: 'SC36', text: ['Observe', 'Guide', 'Assist', 'Run Supervised', 'Run Autonomously', '— Unavailable', 'Observe by per-meeting opt-in'], shown: ['capability-matrix', 'cap-row-netsuite'] },
+      { frame: 440, phase: 'ST24', route: 'SC36', text: ['Zoom', 'HubSpot', 'Chrome', 'Observe by per-meeting opt-in', '— Unavailable'], shown: ['capability-matrix', 'cap-headers'] },
       { frame: 470, phase: 'ST24', route: 'SC33', text: ['8 Verified Complete', '2 Escalated', '0 Approval Required', '1 Outcome Unknown', 'Partially Complete'], shown: ['cc-verified'] },
     ] satisfies readonly Beat[],
   },
@@ -152,6 +155,85 @@ describe('breadth timelines', () => {
     expect((markup(hk, 320).match(/data-film-anchor="notification-toast"/g) ?? []).length).toBe(1)
     expect(resolveFrame(hk, 305).state.ui.breadth.notifications.toast).toBeNull()
     expect(resolveFrame(hk, 306).state.ui.breadth.notifications.toast).toBe('N-02')
+  })
+
+  describe('CAP-09: the product draws the hk-h4h-breadth motion beats', () => {
+    const hk = load(HK_H4H)
+    const html = (frame: number) => markup(hk, frame)
+    /** The inline style of the first drawn surface inside the element carrying `anchor`. */
+    const surface = (frame: number, anchor: string): string => {
+      const at = html(frame).indexOf(`data-film-anchor="${anchor}"`)
+      if (at < 0) throw new Error(`No element for anchor ${anchor}`)
+      const tag = /<(?:div|span)[^>]*class="absolute inset-0[^"]*"(?: style="([^"]*)")?/.exec(html(frame).slice(at))
+      return tag?.[1] ?? ''
+    }
+    const settled = (style: string): boolean => !/opacity|transform/.test(style)
+
+    test('H-117 selects without the detail card; H-119 slides it in f66 to f70', () => {
+      expect(resolveFrame(hk, 14).state.ui.breadth.map).toEqual({ view: 'graph', selected: 'agent', detail: false })
+      for (const frame of [14, 40, 65]) expect({ frame, shown: visible(html(frame), 'map-detail') }).toEqual({ frame, shown: false })
+      expect(surface(66, 'map-detail')).toContain('opacity:0')
+      expect(surface(68, 'map-detail')).toMatch(/translateX\((?!0\.000)/)
+      expect(settled(surface(70, 'map-detail'))).toBe(true)
+      expect(hk.events.some((event) => event.type === 'cursor' && event.frame === 60 && event.target !== undefined)).toBe(false)
+    })
+
+    test('H-120 change card enters f90 to f102; H-121 statuses and boundary tests resolve f120 to f124', () => {
+      expect(surface(90, 'policy-diff')).toContain('opacity:0')
+      expect(surface(96, 'policy-diff')).toMatch(/translateY/)
+      expect(settled(surface(102, 'policy-diff'))).toBe(true)
+      for (const frame of [102, 119, 120]) {
+        expect({ frame, status: html(frame).includes('Needs Revalidation'), glyph: html(frame).includes('data-glyph="revalidation"') }).toEqual({ frame, status: false, glyph: false })
+      }
+      expect(html(121).match(/Needs Revalidation/g)).toHaveLength(3)
+      expect(html(121).match(/data-glyph="revalidation"/g)).toHaveLength(3)
+      expect(surface(122, 'boundary-tests')).toMatch(/opacity/)
+      expect(settled(surface(124, 'boundary-tests'))).toBe(true)
+    })
+
+    test('decision 9: no triangle on the map incident node, the NetSuite tax banner or the approval notice', () => {
+      expect(html(20)).toContain('lucide-octagon-alert')
+      for (const frame of [20, 158, 200, 260, 320, 340, 400, 470]) expect({ frame, triangle: /lucide-(triangle-alert|alert-triangle)/.test(html(frame)) }).toEqual({ frame, triangle: false })
+      expect(html(158)).toContain('Vendor tax ID format')
+      expect(html(320)).toMatch(/data-glyph="approval"[^]*Approval Required/)
+    })
+
+    test('H-123 stop glyph enters f180 to f184 beside text present from f180', () => {
+      const glyph = (frame: number) => /<svg[^>]*lucide-shield-alert[^>]*>/.exec(html(frame))?.[0] ?? ''
+      expect(html(180)).toContain('Requires Tier 3 approval - Daniel Okafor')
+      expect(glyph(180)).toContain('opacity:0')
+      expect(glyph(182)).toMatch(/scale\(0\.[6-9]/)
+      expect(glyph(184)).not.toMatch(/opacity|scale/)
+    })
+
+    test('H-125 panels settle f240 to f251; the f450 return is settled', () => {
+      for (const anchor of ['cc-verified', 'cc-exceptions', 'cc-incidents', 'cc-release']) {
+        expect(surface(240, anchor)).toContain('opacity:0')
+        expect(surface(245, anchor)).toMatch(/translateY/)
+        expect({ anchor, settled: /opacity:1(;|$)/.test(surface(251, anchor)) && !/transform/.test(surface(251, anchor)) }).toEqual({ anchor, settled: true })
+        for (const frame of [450, 451, 479]) expect({ anchor, frame, style: surface(frame, anchor) }).toEqual({ anchor, frame, style: 'opacity:1' })
+      }
+    })
+
+    test('H-129 rows assemble 2 frames apart from f360; H-131 scrolls 80 px f420 to f437', () => {
+      const order = ['cap-row-gmail', 'cap-row-netsuite', 'cap-row-google-sheets', 'cap-row-slack', 'cap-row-zoom', 'cap-row-hubspot', 'cap-row-chrome']
+      order.forEach((anchor, index) => {
+        const start = 360 + 2 * index
+        if (index > 0) expect({ anchor, before: visible(html(start - 1), anchor) }).toEqual({ anchor, before: false })
+        expect({ anchor, start: visible(html(start), anchor) }).toEqual({ anchor, start: true })
+        expect({ anchor, settled: settled(surface(start + 5, anchor)) }).toEqual({ anchor, settled: true })
+      })
+      expect(visible(html(360), 'cap-headers')).toBe(true)
+      expect(visible(html(373), 'cap-extras')).toBe(false)
+      expect(visible(html(374), 'cap-extras')).toBe(true)
+      const shift = (frame: number) => Number(/translateY\((-?[\d.]+)px\)/.exec(html(frame).slice(html(frame).indexOf('Capability matrix rows')))?.[1])
+      expect(Math.abs(shift(420))).toBe(0)
+      expect(shift(428)).toBeLessThan(0)
+      expect(shift(438)).toBe(-80)
+      expect(shift(449)).toBe(-80)
+      for (const frame of [420, 438]) for (const anchor of order) expect({ frame, anchor, shown: visible(html(frame), anchor) }).toEqual({ frame, anchor, shown: false })
+      expect(html(440).match(/data-capability-cell=/g)).toHaveLength(35)
+    })
   })
 
   test('the launch cut shows the version history at the end of the heal clip: SC30, dark, explanation after 02:23', () => {

@@ -57,9 +57,15 @@ export const act = (props: Pick<ProductProps, 'dispatch'>, action: Action): void
  * An action that lands on clip frame 0 is the replayed start state (the previous clip already showed it), so it has no entry motion.
  */
 export function motionProgress(film: FilmContext | undefined, type: ActionType, durationFrames = 4.5): number {
-  if (!film) return 1
-  const since = film.lastApplied(type)
-  if (since === null || since === 0) return 1
+  return progressSince(film, film?.lastApplied(type) ?? null, durationFrames)
+}
+
+/**
+ * Product transition progress (0 to 1) of a motion that starts on clip frame `since`; 1 outside a film, when nothing started
+ * (`null`) or when it started on clip frame 0 (the replayed start state). A frame before `since` is 0.
+ */
+export function progressSince(film: FilmContext | undefined, since: number | null, durationFrames = 4.5): number {
+  if (!film || since === null || since === 0) return 1
   return sampleMotion(since, durationFrames, 'product')(film).progress
 }
 

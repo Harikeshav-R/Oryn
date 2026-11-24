@@ -4,12 +4,14 @@ import { DEMONSTRATIONS } from '@/data/demonstrations'
 import { supplierName } from '@/data/people'
 import { CANDIDATE, PLAYBOOK_RULES, PLAYBOOK_STEPS } from '@/data/playbook'
 import { person } from '@/state'
+import type { Rect } from '@/film'
 import { cn } from '@/lib/utils'
-import { act } from './contract'
+import { act, progressSince } from './contract'
 import type { ProductProps } from './contract'
 import {
   APPROVE_CONTRIBUTION,
   CANDIDATE_ANCHORS,
+  CANDIDATE_ANCHOR_RECTS,
   CANDIDATE_TITLE,
   CARD,
   CARDS_COLUMN,
@@ -29,8 +31,8 @@ import {
 import { approveBlock, contributorName, discoveryAccess, isApproved, ownPending, requestBlock } from './discovery'
 import { EvidenceDrawer } from './EvidenceDrawer'
 import { DENIED_STATE } from './discovery-layout'
-import { anchored, at } from './geometry'
-import { Frame, HiddenAnchors } from './settings-frame'
+import { anchoredIf, at, entering } from './geometry'
+import { AnchorMarkers, Frame, HiddenAnchors } from './settings-frame'
 
 /**
  * SC14 candidate review. Rendered inside the shell, in canvas coordinates from
@@ -49,6 +51,12 @@ const FOOTNOTE = 'Sanitized derivatives only. Inspecting evidence does not appro
 const focusRing = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const flat = 'transition-none'
 const rule009 = PLAYBOOK_RULES[0]
+
+/** H-071: the review opens from the selected candidate row as a panel over 150 ms (frames 0 to 4 of the click), 16 px in from the right. */
+const PANEL_FRAMES = 4
+const PANEL_SLIDE = 16
+/** The page anchors, held on their resting boxes while the panel moves (the drawer is not part of it). */
+const PANEL_MARKERS = Object.fromEntries(Object.entries(CANDIDATE_ANCHOR_RECTS).filter(([name]) => name !== 'rule-drawer' && name !== 'drawer-close'))
 
 export function CandidateReviewScreen(props: ProductProps) {
   const { state } = props
@@ -75,10 +83,15 @@ export function CandidateReviewScreen(props: ProductProps) {
   const reviewBlock = requestBlock(state)
   const requestedBy = state.ownerReviewRequestedBy
   const reviewStatus = requestedBy === null ? 'Not requested' : `Requested by ${person(requestedBy).name}`
+  // The panel opens only from the candidate row: the click that selects the candidate also opens this screen.
+  const selectedAt = props.film?.lastApplied('SELECT_CANDIDATE') ?? null
+  const enter = progressSince(props.film, selectedAt !== null && selectedAt === props.film?.lastApplied('OPEN_SCREEN') ? selectedAt : null, PANEL_FRAMES)
+  const moving = enter < 1
+  const place = (name: string, rect: Rect) => anchoredIf(!moving, name, rect)
 
-  return (
+  const page = (
     <>
-      <h1 className="type-card m-0 overflow-hidden" {...anchored('candidate-title', CANDIDATE_TITLE)}>
+      <h1 className="type-card m-0 overflow-hidden" {...place('candidate-title', CANDIDATE_TITLE)}>
         {CANDIDATE.title}
       </h1>
       <span className="flex items-center rounded-sm bg-surface-2 px-2 type-data" style={at(SUGGESTED_BADGE)}>
@@ -87,10 +100,10 @@ export function CandidateReviewScreen(props: ProductProps) {
       <p className="type-data m-0 text-muted-foreground" style={at(DEMONSTRATION_COUNT)}>
         {`${DEMONSTRATIONS.length} demonstrations`}
       </p>
-      <p className="m-0 flex items-center rounded-sm border px-2 type-data" {...anchored('candidate-confidence', CONFIDENCE_BADGE)}>
+      <p className="m-0 flex items-center rounded-sm border px-2 type-data" {...place('candidate-confidence', CONFIDENCE_BADGE)}>
         {CONFIDENCE}
       </p>
-      <p className="type-data m-0 flex items-center gap-2" {...anchored('candidate-uncertainty', UNCERTAINTY)}>
+      <p className="type-data m-0 flex items-center gap-2" {...place('candidate-uncertainty', UNCERTAINTY)}>
         <TriangleAlert aria-hidden="true" className="size-4 shrink-0 text-warning" strokeWidth={1.75} />
         {UNVERIFIED}
       </p>
@@ -98,7 +111,7 @@ export function CandidateReviewScreen(props: ProductProps) {
       <p className="type-micro m-0 text-muted-foreground" style={at(CARDS_LABEL)}>
         Demonstrations
       </p>
-      <div aria-hidden="true" {...anchored('demonstration-cards', CARDS_COLUMN)} />
+      <div aria-hidden="true" {...place('demonstration-cards', CARDS_COLUMN)} />
       <ul aria-label="Demonstrations" className="m-0 list-none p-0" style={{ display: 'contents' }}>
         {DEMONSTRATIONS.map((demo, index) => {
           const approved = isApproved(state, demo.id)
@@ -107,7 +120,7 @@ export function CandidateReviewScreen(props: ProductProps) {
             <li key={demo.id} style={{ display: 'contents' }}>
               <button
                 type="button"
-                {...anchored(`demo-card-${demo.id.toLowerCase()}`, demoCard(index))}
+                {...place(`demo-card-${demo.id.toLowerCase()}`, demoCard(index))}
                 aria-pressed={selected}
                 className={cn('box-border rounded-lg border bg-surface text-left hover:bg-surface-2', flat, focusRing, selected && 'ring-2 ring-foreground')}
                 onClick={() => act(props, { type: 'SELECT_DEMONSTRATION', demoId: demo.id })}
@@ -126,7 +139,7 @@ export function CandidateReviewScreen(props: ProductProps) {
         })}
       </ul>
 
-      <Frame as="section" anchor="proposed-steps" rect={STEPS_PANEL} aria-labelledby="candidate-steps-title">
+      <Frame as="section" anchor={moving ? undefined : 'proposed-steps'} rect={STEPS_PANEL} aria-labelledby="candidate-steps-title">
         <h2 id="candidate-steps-title" className="type-card m-0" style={at(STEPS.heading)}>
           Proposed steps
         </h2>
@@ -140,7 +153,7 @@ export function CandidateReviewScreen(props: ProductProps) {
         </ol>
       </Frame>
 
-      <Frame as="section" anchor="candidate-evidence" rect={EVIDENCE_RAIL} aria-labelledby="candidate-evidence-title">
+      <Frame as="section" anchor={moving ? undefined : 'candidate-evidence'} rect={EVIDENCE_RAIL} aria-labelledby="candidate-evidence-title">
         <h2 id="candidate-evidence-title" className="type-section m-0" style={at(RAIL.heading)}>
           Evidence
         </h2>
@@ -154,7 +167,7 @@ export function CandidateReviewScreen(props: ProductProps) {
           <button
             key={demo.id}
             type="button"
-            {...anchored(`evidence-link-${demo.id.toLowerCase()}`, RAIL.source(index))}
+            {...place(`evidence-link-${demo.id.toLowerCase()}`, RAIL.source(index))}
             className={cn('flex items-center gap-2 rounded-md border bg-surface px-2 text-left type-data hover:bg-surface-2', flat, focusRing)}
             onClick={() => {
               act(props, { type: 'SELECT_DEMONSTRATION', demoId: demo.id })
@@ -171,7 +184,7 @@ export function CandidateReviewScreen(props: ProductProps) {
         </p>
         <button
           type="button"
-          {...anchored('rule-link', RAIL.rule)}
+          {...place('rule-link', RAIL.rule)}
           className={cn('rounded-md border bg-surface px-2 py-1 text-left hover:bg-surface-2', flat, focusRing)}
           onClick={() => act(props, { type: 'OPEN_DRAWER', drawer: 'AP-RULE-009' })}
         >
@@ -185,7 +198,7 @@ export function CandidateReviewScreen(props: ProductProps) {
 
       <Button
         variant="outline"
-        {...anchored('approve-contribution', APPROVE_CONTRIBUTION)}
+        {...place('approve-contribution', APPROVE_CONTRIBUTION)}
         className={flat}
         disabled={approvalBlock !== null}
         disabledReason={approvalBlock ?? undefined}
@@ -195,7 +208,7 @@ export function CandidateReviewScreen(props: ProductProps) {
       </Button>
       <Button
         variant="primary"
-        {...anchored('request-review', REQUEST_REVIEW)}
+        {...place('request-review', REQUEST_REVIEW)}
         className={flat}
         disabled={reviewBlock !== null}
         disabledReason={reviewBlock ?? undefined}
@@ -203,13 +216,25 @@ export function CandidateReviewScreen(props: ProductProps) {
       >
         Request owner review
       </Button>
-      <div {...anchored('owner-review-status', OWNER_REVIEW_STATUS)} role="status">
+      <div {...place('owner-review-status', OWNER_REVIEW_STATUS)} role="status">
         <p className="type-data m-0">{`Owner review: ${reviewStatus}`}</p>
         <p className="type-micro m-0 overflow-hidden text-muted-foreground" style={{ height: 32, display: reviewBlock === null || requestedBy !== null ? 'none' : undefined }}>
           {reviewBlock}
         </p>
       </div>
+    </>
+  )
 
+  return (
+    <>
+      {moving ? (
+        <>
+          <AnchorMarkers rects={PANEL_MARKERS} />
+          <div style={{ position: 'absolute', inset: 0, pointerEvents: 'none', ...entering(enter, PANEL_SLIDE) }}>{page}</div>
+        </>
+      ) : (
+        page
+      )}
       <EvidenceDrawer {...props} />
     </>
   )

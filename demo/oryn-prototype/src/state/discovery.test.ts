@@ -19,7 +19,7 @@ describe('the candidate exists only once the commitment is confirmed', () => {
 
   test('confirming the commitment routes to Workflow Discovery with nothing selected and no drawer open', () => {
     expect(candidate.route).toBe('SC13')
-    expect(candidate.ui.discovery).toEqual({ filter: 'all', candidateSelected: false, demonstration: null, drawer: null })
+    expect(candidate.ui.discovery).toEqual({ filter: 'all', candidateSelected: false, demonstration: null, drawer: null, rowsShown: true, playbookScrolled: false })
     expect(createInitialState().ui.discovery.drawer).toBeNull()
   })
 })
@@ -28,7 +28,7 @@ describe('selection and filter are presentation only', () => {
   test('they change the discovery slice and nothing else', () => {
     const next = act(candidate, { type: 'SELECT_CANDIDATE' }, { type: 'SELECT_DEMONSTRATION', demoId: 'D2' }, { type: 'SET_DISCOVERY_FILTER', filter: 'published' })
     expect(withoutPresentation(next)).toEqual(candidate)
-    expect(next.ui.discovery).toEqual({ filter: 'published', candidateSelected: true, demonstration: 'D2', drawer: null })
+    expect(next.ui.discovery).toEqual({ filter: 'published', candidateSelected: true, demonstration: 'D2', drawer: null, rowsShown: true, playbookScrolled: false })
     expect(next.demonstrations).toEqual(candidate.demonstrations)
     expect(next.playbookPublished).toBe(false)
   })
@@ -85,5 +85,27 @@ describe('the evidence drawer', () => {
     const published = act(ready, { type: 'PUBLISH' })
     expect(published.ui.discovery.drawer).toBeNull()
     expect(published.route).toBe('SC15')
+  })
+})
+
+describe('CAP-04 presentation: the held row list and the playbook scroll', () => {
+  test('holding and showing the demonstration rows changes nothing but the flag', () => {
+    const held = act(candidate, { type: 'SET_DEMONSTRATION_ROWS', shown: false })
+    expect(held.ui.discovery.rowsShown).toBe(false)
+    expect(withoutPresentation(held)).toEqual(candidate)
+    expect(act(held, { type: 'SET_DEMONSTRATION_ROWS', shown: true }).ui.discovery.rowsShown).toBe(true)
+    // Leaving the inbox returns a held list to rest.
+    expect(act(held, { type: 'OPEN_SCREEN', screen: 'SC14' }).ui.discovery.rowsShown).toBe(true)
+    expectRejected(candidate, { type: 'SET_DEMONSTRATION_ROWS', shown: 'yes' as unknown as boolean }, 'target')
+  })
+
+  test('only the playbook scrolls, the scroll is presentation, and leaving the playbook resets it', () => {
+    expectRejected(candidate, { type: 'SCROLL_PLAYBOOK', scrolled: true }, 'target')
+    expectRejected(candidate, { type: 'SCROLL_PLAYBOOK', scrolled: 'down' as unknown as boolean }, 'target')
+    const playbook = act(candidate, { type: 'OPEN_SCREEN', screen: 'SC15' })
+    const scrolled = act(playbook, { type: 'SCROLL_PLAYBOOK', scrolled: true })
+    expect(scrolled.ui.discovery.playbookScrolled).toBe(true)
+    expect({ ...scrolled, step: playbook.step, ui: playbook.ui }).toEqual(playbook)
+    expect(act(scrolled, { type: 'OPEN_SCREEN', screen: 'SC14' }).ui.discovery.playbookScrolled).toBe(false)
   })
 })

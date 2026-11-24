@@ -88,6 +88,16 @@ describe('overlays, search and the delete dialog', () => {
     // Consent, contribution and lifecycle are untouched by a local deletion.
     expect({ ...deleted, ui: state.ui, step: state.step, rejection: state.rejection }).toEqual(state)
   })
+
+  test('the protected-field hatch can be held and shown; it is presentation only', () => {
+    const state = reconstruct('ST02')
+    expect(state.ui.maskHatch).toBe(true)
+    const held = act(state, { type: 'SET_MASK_HATCH', shown: false })
+    expect(held.ui.maskHatch).toBe(false)
+    expect({ ...held, ui: state.ui, step: state.step }).toEqual(state)
+    expect(act(held, { type: 'SET_MASK_HATCH', shown: true }).ui.maskHatch).toBe(true)
+    expectRejected(state, { type: 'SET_MASK_HATCH', shown: 'later' as unknown as boolean }, 'target')
+  })
 })
 
 describe('APP-11 tabs and APP-12 desktop foreground', () => {

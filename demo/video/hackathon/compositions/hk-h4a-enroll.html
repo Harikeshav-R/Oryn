@@ -348,11 +348,12 @@ function kitCameraToAnchor(tl, wrapper, rect, opts) {
     out.camera.push(kitCameraToAnchor(tl, W, kitCameraAnchorRect(SIDECAR, "sharing-consent", kitCameraFrameAt(SIDECAR, 2.6, 0)), { at: 1.9, duration: 21 * F, scale: 1.35 }));
 
     /* H-059 -> H-060: pull back to the full frame through the clip's hard cut at f90 (film 85.0 = the move's
-       midpoint); My Privacy click f105-107 and the page (exclusions, retention, delete, pause) shown wide. */
+       midpoint); My Privacy click f105-107, the page slides in 16 px with a fade (f105-109, static from f110) and is
+       shown wide (exclusions, retention, delete, pause). */
     out.camera.push(kitCameraToAnchor(tl, W, KIT_CAMERA_FULL, { at: 2.7, duration: 18 * F, scale: 1 }));
 
-    /* H-061 (4-5): the protected-field rows, already hatched by the product from f105 (no sweep recorded: CAP-02
-       item); camera 1 -> 1.8 on masked-fields. */
+    /* H-061 (4-5): the protected-field masks, opaque from f105, sweep their hatch left to right (BANK ACCT f121-130,
+       TAX ID f123-132, CARD f125-134, product-drawn) while the camera pushes 1 -> 1.8 on masked-fields (lands f138). */
     out.camera.push(kitCameraToAnchor(tl, W, kitCameraAnchorRect(SIDECAR, "masked-fields", kitCameraFrameAt(SIDECAR, 4.6, 0)), { at: 4, duration: 18 * F, scale: 1.8 }));
 
     /* H-061 -> H-062: pull back to the full frame through the clip's hard cut to the desktop at f150 (film 87.0 = the

@@ -20,3 +20,13 @@ export const offset = (origin: Rect, local: Rect): Rect => ({ x: origin.x + loca
 export function anchored(name: string, rect: Rect, visible = true): { readonly 'data-film-anchor': string; readonly style: CSSProperties } {
   return { ...filmAnchor(name), style: visible ? at(rect) : { ...at(rect), display: 'none' } }
 }
+
+/** `anchored`, or the same placement without the anchor attribute while an `AnchorMarkers` box or a hidden stand-in carries the name. */
+export function anchoredIf(attach: boolean, name: string, rect: Rect, visible = true): { readonly 'data-film-anchor'?: string; readonly style: CSSProperties } {
+  return attach ? anchored(name, rect, visible) : { style: visible ? at(rect) : { ...at(rect), display: 'none' } }
+}
+
+/** An entering panel at `progress` (0 to 1): it fades in while sliding `distance` px in from the right. Nothing at rest. */
+export function entering(progress: number, distance: number): CSSProperties | undefined {
+  return progress < 1 ? { opacity: progress, transform: `translateX(${(distance * (1 - progress)).toFixed(3)}px)` } : undefined
+}

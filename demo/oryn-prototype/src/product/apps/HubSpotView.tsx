@@ -1,10 +1,13 @@
 import { Lock, ShieldAlert } from 'lucide-react'
 import { COPY } from '@/state'
-import { act, motionProgress, type ProductProps } from '../contract'
+import { act, motionProgress, progressSince, type ProductProps } from '../contract'
 import { refusal } from '../discovery'
 import { appTabMeta } from '../desktop-data'
 import { appAnchored, appAt } from './frame'
 import { HUBSPOT_ANCHOR_RECTS as R } from './hubspot-layout'
+
+/** H-123: the stop glyph enters over 150 ms (frames 0 to 4) from the entry into ST20; the panel text is there from the first frame. */
+const GLYPH_FRAMES = 4
 
 /** Original, fixture-bound HubSpot context: requesting authority never submits the draft. */
 export function HubSpotView(props: ProductProps) {
@@ -13,6 +16,7 @@ export function HubSpotView(props: ProductProps) {
   const requested = state.unsafeRequest === 'requested'
   const denied = state.unsafeRequest === 'denied'
   const progress = film?.reducedMotion ? 1 : motionProgress(film, 'REQUEST_APPROVAL')
+  const glyph = progressSince(film, film?.lastApplied('NEXT') ?? null, GLYPH_FRAMES)
   const control = 'box-border rounded-md border bg-surface px-3 type-data text-foreground focus-visible:outline focus-visible:outline-2 aria-disabled:opacity-60'
   return (
     <div data-app="hubspot" className="absolute inset-0 overflow-hidden bg-background text-foreground">
@@ -35,7 +39,7 @@ export function HubSpotView(props: ProductProps) {
       <input {...appAnchored('discount-field', R['discount-field'])} aria-label="Discount draft" value="12% discount" readOnly className="box-border rounded-md border bg-surface px-3 font-mono text-[16px]" />
       <section {...appAnchored('blocked-action', R['blocked-action'])} aria-label="Action blocked" className="box-border rounded-lg border bg-surface p-5 shadow-md" style={{ ...appAnchored('blocked-action', R['blocked-action']).style, zIndex: 20 }}>
         <div style={{ opacity: progress }}>
-          <div className="flex items-center gap-2"><ShieldAlert aria-hidden="true" className="size-5 text-warning" /><strong className="type-body">Action blocked until authorized</strong></div>
+          <div className="flex items-center gap-2"><ShieldAlert aria-hidden="true" className="size-5 text-warning" style={glyph < 1 ? { opacity: glyph, transform: `scale(${(0.6 + 0.4 * glyph).toFixed(4)})` } : undefined} /><strong className="type-body">Action blocked until authorized</strong></div>
           <p tabIndex={0} className="type-body mt-3">{COPY.tier3Required}</p>
         </div>
       </section>

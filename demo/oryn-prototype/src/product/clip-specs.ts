@@ -140,16 +140,19 @@ const HACKATHON: ClipSpec = {
     { frame: 57, duration: 11, to: WORK_APPS, target: 'work-applications', click: [{ type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true }] },
     { frame: 68, duration: 11, to: CONTINUE, target: 'continue', click: [{ type: 'WIZARD_NEXT' }] },
     { frame: 79, duration: 11, to: CONTINUE_AGAIN, target: 'continue', click: [{ type: 'CONSENT' }] },
-    // H-060 Privacy: the shell opens on Home; My Privacy is chosen from the navigation.
+    // H-060 Privacy: the shell opens on Home; My Privacy is chosen from the navigation and its panel enters f105-f109.
     { frame: 90, duration: 15, to: [130, 186], target: 'nav-my-privacy', click: [{ type: 'OPEN_SCREEN', screen: 'SC03' }] },
-    // H-061 has no pointer; it travels unseen to the menu bar and is shown again at H-062.
+    // H-061 has no pointer; it travels unseen to the menu bar and is shown again at H-062. The masks are opaque from
+    // f105; the hatch sweeps over them from f120 (CAP-02).
     { frame: 120, duration: 27, to: [1000, 24] },
     // H-062 Visible capture control: tray icon opens the menu; the pointer hovers Pause and does not click it.
     { frame: 150, duration: 12, to: [1100, 14], target: 'tray-icon', click: [{ type: 'SET_OVERLAY', overlay: 'companion' }] },
     { frame: 162, duration: 14, to: [1060, 112], target: 'pause-observation' },
   ],
   actions: [
-    { frame: 90, actions: [{ type: 'OPEN_SCREEN', screen: 'SC12' }] },
+    // The hatch is held (the masks stay opaque blocks) until H-061 sweeps it in.
+    { frame: 90, actions: [{ type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SET_MASK_HATCH', shown: false }] },
+    { frame: 120, actions: [{ type: 'SET_MASK_HATCH', shown: true }] },
     { frame: 150, actions: [{ type: 'OPEN_SCREEN', screen: 'SC01' }] },
   ],
   pointer: [

@@ -210,9 +210,66 @@ describe('hk-h4c-playbook: three demonstrations, owner review, publication', () 
 
   test('H-076: Steps, Decisions, Exceptions and Evidence are all shown and the pointer rests on Evidence', () => {
     const page = plain(html(h4c, 200))
-    for (const name of ['playbook-steps', 'playbook-decisions', 'playbook-exceptions', 'playbook-evidence']) expect(shown(page, name)).toBe(true)
-    for (const text of ['Steps', 'Decisions', 'Exceptions', 'Evidence']) expect(page).toContain(text)
+    // Decisions and Evidence sit in the fixed rail; Steps and Exceptions scrolled with the procedure column, so their anchors read hidden.
+    for (const name of ['playbook-decisions', 'playbook-evidence', 'playbook', 'playbook-title', 'publish', 'agent-factory']) expect(shown(page, name)).toBe(true)
+    for (const name of ['playbook-steps', 'playbook-exceptions']) expect(shown(page, name)).toBe(false)
+    for (const text of ['Steps', 'Decisions', 'Exceptions', 'Evidence', 'Unreadable PDF']) expect(page).toContain(text)
     expect(at(h4c, 209).view.cursor.target).toBe('playbook-evidence')
+  })
+})
+
+describe('hk-h4c-playbook CAP-04: the product draws the storyboard motions', () => {
+  const rowTags = (frame: number): string[] => ['d1', 'd2', 'd3'].map((id) => html(h4c, frame).match(new RegExp(`<[^<>]*data-film-anchor="demo-row-${id}"[^<>]*>\\s*<span[^<>]*>`))?.[0] ?? '')
+  const hidden = (tag: string): boolean => /display:\s*none/.test(tag)
+  const moving = (tag: string): boolean => /translateY\(/.test(tag)
+
+  test('H-070: the rows are absent on frame 0 and align from f1, 3 frames apart, settled by f11', () => {
+    expect(rowTags(0).map(hidden)).toEqual([true, true, true])
+    expect(shown(html(h4c, 0), 'candidate-row')).toBe(true)
+    for (const [index, start] of [1, 4, 7].entries()) {
+      expect(hidden(rowTags(start - 1)[index] ?? '')).toBe(true)
+      expect(hidden(rowTags(start)[index] ?? '')).toBe(false)
+      expect(moving(rowTags(start + 3)[index] ?? '')).toBe(true)
+      expect(moving(rowTags(start + 4)[index] ?? '')).toBe(false)
+    }
+    expect(rowTags(11).some(moving)).toBe(false)
+    // The anchor (the row box) never moves: only the drawn row inside it rises.
+    expect(at(h4c, 1).view.anchors['demo-row-d1']?.rect).toMatchObject(DISCOVERY_ANCHOR_RECTS['demo-row-d1'])
+  })
+
+  test('H-071: the review opens as a panel over f34-f38 from the row click, its anchors held on their resting boxes', () => {
+    const opening = html(h4c, 34)
+    expect(opening).toContain('translateX(16.000px)')
+    expect(shown(opening, 'candidate-title')).toBe(true)
+    expect(opening).toMatch(/<div data-film-anchor="candidate-title" aria-hidden="true"/)
+    expect(html(h4c, 37)).toMatch(/translateX\(0\.\d+px\)/)
+    expect(html(h4c, 38)).not.toMatch(/translateX\(/)
+    expect(plain(html(h4c, 38))).toContain('Match supplier invoice to purchase order and stage result in ERP')
+  })
+
+  test('H-073: choosing Marcus closes the role menu over f116-f120; the option is no longer offered from f116', () => {
+    const menu = (frame: number): string => html(h4c, frame).match(/<div role="listbox" aria-label="Role and viewpoint"[^<>]*>/)?.[0] ?? ''
+    expect(menu(115)).not.toMatch(/display:\s*none/)
+    expect(menu(116)).toMatch(/opacity:\s*1[;"]/)
+    expect(menu(118)).toMatch(/opacity:\s*0\.\d+/)
+    expect(menu(120)).toMatch(/display:\s*none/)
+    expect(shown(html(h4c, 115), 'role-option-marcus')).toBe(true)
+    expect(shown(html(h4c, 116), 'role-option-marcus')).toBe(false)
+    expect(plain(html(h4c, 117))).toContain('Marcus Webb · Workflow Owner')
+  })
+
+  test('H-076: the procedure column scrolls 40 px f180-f194 under the fixed title; the rail and Agent Factory never move', () => {
+    expect(html(h4c, 179)).not.toMatch(/translateY\(-/)
+    expect(html(h4c, 181)).toMatch(/translateY\(-\d+\.\d+px\)/)
+    expect(html(h4c, 193)).not.toContain('translateY(-40.000px)')
+    expect(html(h4c, 194)).toContain('translateY(-40.000px)')
+    expect(html(h4c, 209)).toContain('translateY(-40.000px)')
+    for (const frame of [150, 166, 180, 192, 209]) {
+      const { anchors } = at(h4c, frame).view
+      expect(anchors['agent-factory']).toMatchObject({ visible: true, rect: { x: 1072, y: 638, width: 168, height: 32 } })
+      expect(anchors.playbook?.visible).toBe(true)
+      expect(anchors['playbook-evidence']?.visible).toBe(true)
+    }
   })
 })
 

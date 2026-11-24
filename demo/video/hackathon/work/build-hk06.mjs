@@ -1,10 +1,11 @@
 // HK-06 scene builder: writes compositions/hk-h4a-enroll.html (H-057-H-062, host 82/6, scene-local 0-6).
 // Copies the kit blocks from assets/kit/snippets/ (synced, never edited): stage (style + script) and camera.js, replaces
 // the SCENE- prefix with hk-h4a-enroll-, mounts the real CAP clip hk-h4a-enroll.mp4 (180 frames, silent, 30 fps) once,
-// full frame inside the world from scene time 0 with data-media-start 0, and appends six camera.js moves on the world
+// full frame inside the world from scene time 0 with data-media-start 0, and appends seven camera.js moves on the world
 // wrapper to ONE paused timeline. Nothing is drawn over the clip: no pointer, mask, caption, label or effect. The clip's
-// own UI timing, recorded pointer, clicks, 150 ms panel transitions and hard cuts (f90 = film 85, f150 = film 87) play
-// as recorded. Frame 0 equals HK-05's last frame (hk-h4a-enroll frame 0 at full frame, camera wide).
+// own UI timing, recorded pointer, clicks, 150 ms panel transitions, the H-060 My Privacy entrance (f105-109), the H-061
+// hatch sweep (f121-135) and hard cuts (f90 = film 85, f150 = film 87) play as recorded. Frame 0 equals HK-05's last
+// frame (hk-h4a-enroll frame 0 at full frame, camera wide).
 //   node work/build-hk06.mjs            (run from demo/video/hackathon/)
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -32,13 +33,15 @@ const stage = read('assets/kit/snippets/stage.html');
 const fonts = read('assets/kit/snippets/fonts.css');
 const camera = read('assets/kit/snippets/camera.js');
 
-// ------------------------------------------------------------------ the real capture (CAP-02), copied unchanged
+// ------------------------------------------------------------------ the real capture (CAP-02 re-capture 2026-11-24), copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4a-enroll.mp4';
 const SIDE = 'assets/clips/hackathon/hk-h4a-enroll.json';
+const SHA = { [CLIP]: '06006ab16c30c6291017319400acd94384544762ab51feaf66c5a60682c5520b', [SIDE]: 'eb1d20e92438119eb3dfcc32e76f6c67a67ea69c7fa78290edbe77f6fd0e7af4' };
 for (const rel of [CLIP, SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-02)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());
   if (existsSync(orig) && sha(join(ROOT, rel)) !== sha(orig)) throw new Error(`${rel} differs from the CAP-02 export; never re-encode it`);
+  if (sha(join(ROOT, rel)) !== SHA[rel]) throw new Error(`${rel} is not the CAP-02 re-capture this scene was built and measured on; re-run the analysis`);
 }
 const sidecar = JSON.parse(read(SIDE));
 if (sidecar.fps !== FPS || sidecar.frameCount !== 180 || sidecar.durationSeconds !== SCENE_DUR || sidecar.coordinateSpace !== 'authored-css-1280x720') {
@@ -50,6 +53,35 @@ const rectAt = (name, f) => {
   return s.visible && s.rect ? s.rect : null;
 };
 const cursorAt = (f) => sidecar.cursor[f];
+const visibleOn = (name, a, b) => { for (let f = a; f <= b; f++) if (!rectAt(name, f)) return false; return true; };
+const hiddenOn = (name, a, b) => { for (let f = a; f <= b; f++) if (rectAt(name, f)) return false; return true; };
+
+// ------------------------------------------------------------------ the recorded product beats the scene relies on
+// Sidecar-checkable parts are asserted below; the pixel parts were measured on the decoded frames (work/HK-06-deviations.md
+// D14). CAP-02 re-capture (2026-11-24): H-060 My Privacy content slides in 16 px with a fade (f105 at opacity 0, f106-109,
+// static from f110; anchors sit at their rest boxes from f105); H-061 hatch masks opaque f105-120 (no value is ever
+// visible), then stroke reveal left to right per row: BANK ACCT f121-130 (settled f131), TAX ID f123-132 (f133), CARD
+// f125-134 (f135). Mask boxes x1079-1240, rows y212-238 / 252-278 / 292-318 (hatch ink x1081-1238).
+const F_ = {
+  privacyPress: 105, privacyEntrance: [105, 109], privacyRest: 110,
+  sweep: { masksOpaque: [105, 120], 'BANK ACCT': [121, 131], 'TAX ID': [123, 133], CARD: [125, 135] },
+  // Windows where the decoded picture changes beyond the pointer (1/4-res frame-diff scan, pointer box masked): notice
+  // expand 13-16, 32-33, I understand 46-48, Capture and sharing 57-60, Work applications 68-70, Work scope 79-82, hard
+  // cut 90, My Privacy entrance 105-109, pointer hidden 120, sweep 122-133, hard cut 150, popover 164-166, hover 178-179.
+  cuts: [[13, 16], [32, 33], [46, 48], [57, 60], [68, 70], [79, 82], [90, 90], [105, 109], [120, 120], [122, 133], [150, 150], [164, 166], [178, 179]],
+  // Capture cyan (r<140, g>150, b>190) at the identity pose: Slack logo in the Work scope list f81-89 (x344-359) and in
+  // the browser chrome f150-179 (y32-111). Product capture, never painted (HK-02 D11). 0 px elsewhere.
+  cyan: [[81, 89], [150, 179]],
+  pointerHidden: [120, 149],
+};
+const BEATS = {
+  'H-060 My Privacy anchors at their rest boxes from the press (f105) to the f150 cut': () => ['nav-my-privacy', 'exclusions', 'masked-fields', 'privacy-pause', 'delete-local-history'].every((a) => visibleOn(a, F_.privacyPress, 149))
+    && hiddenOn('masked-fields', 0, F_.privacyPress - 1),
+  'H-060 My Privacy pressed f105-107 on the nav item': () => [105, 106, 107].every((f) => cursorAt(f).phase === 'press') && (() => { const c = cursorAt(105), r = rectAt('nav-my-privacy', 104); return c.x >= r.x && c.x <= r.x + r.width && c.y >= r.y && c.y <= r.y + r.height; })(),
+  'H-061 no pointer over the sweep (f120-149)': () => sidecar.cursor.filter((c) => !c.visible).map((c) => c.frame).join() === Array.from({ length: 30 }, (_, k) => 120 + k).join(),
+  'presses only f13-15 and f105-107': () => sidecar.cursor.filter((c) => c.phase === 'press').map((c) => c.frame).join() === '13,14,15,105,106,107',
+};
+for (const [k, ok] of Object.entries(BEATS)) if (!ok()) throw new Error(`capture lacks the recorded beat "${k}" (CAP-02): stop and ask`);
 
 // ------------------------------------------------------------------ camera plan (scene-local s; 0 = film 82.0)
 // Storyboard ms as whole frames (HK-03 D8): 600 ms -> 18 f, 700 ms -> 21 f. camera.js: power2.inOut, 0.6-1.1 s,
@@ -121,6 +153,19 @@ const clickView = CLICKS.map((f) => {
   return { frame: f, film: r3(82 + f / FPS), recorded: [c.x, c.y], view: v.map(r3), phase: c.phase };
 });
 
+// H-061: the recorded sweep (f121-135) runs during the push onto masked-fields. The three mask rows (measured ink box,
+// authored px) must stay whole on screen and clear of the strip on every sweep frame under the eased pose, and the 1.8
+// landing must come after the last row settles, so the hold shows the finished hatch.
+const MASK_ROWS = { x: 1079, y: 212, width: 162, height: 107 };
+const h061 = plan.find((m) => m.anchor === 'masked-fields');
+if (h061.land < F_.sweep.CARD[1]) throw new Error('H-061 lands before the CARD row settles');
+const sweepView = [];
+for (let f = F_.sweep['BANK ACCT'][0]; f <= F_.sweep.CARD[1]; f++) {
+  const p = poseAt(f / FPS), v = view(p, MASK_ROWS);
+  if (!inside(v, [0, 0, 1280, 720]) || hits(v, STRIP)) throw new Error(`H-061 mask rows off screen or in the strip at sweep frame ${f} (${v.map(r3)})`);
+  sweepView.push({ frame: f, film: r3(82 + f / FPS), scale: r3(p.scale), view: v.map((n) => Math.round(n)) });
+}
+
 // Inline only the anchors the moves use, sidecar-shaped with full per-frame arrays (KIT-02 D9); never fetched.
 const USED = plan.filter((m) => m.anchor).map((m) => m.anchor);
 const SIDECAR = {
@@ -163,11 +208,12 @@ const CALLS = `
     ${call(plan[2])}
 
     /* H-059 -> H-060: pull back to the full frame through the clip's hard cut at f90 (film 85.0 = the move's
-       midpoint); My Privacy click f105-107 and the page (exclusions, retention, delete, pause) shown wide. */
+       midpoint); My Privacy click f105-107, the page slides in 16 px with a fade (f105-109, static from f110) and is
+       shown wide (exclusions, retention, delete, pause). */
     ${call(plan[3])}
 
-    /* H-061 (4-5): the protected-field rows, already hatched by the product from f105 (no sweep recorded: CAP-02
-       item); camera 1 -> 1.8 on masked-fields. */
+    /* H-061 (4-5): the protected-field masks, opaque from f105, sweep their hatch left to right (BANK ACCT f121-130,
+       TAX ID f123-132, CARD f125-134, product-drawn) while the camera pushes 1 -> 1.8 on masked-fields (lands f138). */
     ${call(plan[4])}
 
     /* H-061 -> H-062: pull back to the full frame through the clip's hard cut to the desktop at f150 (film 87.0 = the
@@ -250,3 +296,4 @@ console.log(`wrote compositions/${ID}.html (${(file.length / 1024).toFixed(1)} K
 console.log(JSON.stringify(plan.map((m) => ({ entry: m.entry, anchor: m.anchor || 'KIT_CAMERA_FULL', film: [r3(82 + m.at), r3(82 + m.at + m.dur)], landFrame: m.land,
   rect: m.rect, scale: m.scale, pose: m.pose, worldBox: m.worldBox, gridPx: m.grid }))));
 console.log(JSON.stringify(clickView));
+console.log(JSON.stringify({ h061Sweep: sweepView.filter((s) => [121, 123, 125, 128, 131, 133, 135].includes(s.frame)) }));

@@ -12,10 +12,11 @@ import type { Role } from '@/data/labels'
 import { ORGANIZATION_SELECTOR, PEOPLE } from '@/data/people'
 import { cn } from '@/lib/utils'
 import type { Action, ScreenId } from '@/state'
-import { act, filmAnchor, motionProgress, SHELL } from './contract'
+import { act, filmAnchor, motionProgress, progressSince, SHELL } from './contract'
 import type { ProductProps } from './contract'
 import { DESTINATIONS, destinationOf, destinationsFor, roleOf, screenLabel } from './destinations'
 import type { DestinationId } from './destinations'
+import { HiddenAnchors } from './settings-frame'
 
 /**
  * SC12-FRAME: the fixed 1280x720 instrument around every organizational screen. Sidebar
@@ -47,6 +48,9 @@ const ROW = 32
 const SEARCH = { x: 440, y: 12, width: 360, height: 32 } as const
 const BELL = { x: 1184, y: 12, width: 32, height: 32 } as const
 const PALETTE = { x: 320, y: 120, width: 640, height: 480 } as const
+/** H-073: choosing a viewpoint closes the role menu over 150 ms (frames 0 to 4 of the choice). */
+const MENU_CLOSE_FRAMES = 4
+const ROLE_OPTION_ANCHORS = ROLES.flatMap((roleName) => PEOPLE.filter((person) => person.role === roleName)).map((person) => `role-option-${person.id}`)
 
 const abs = (rect: { x: number; y: number; width: number; height: number }) => ({ position: 'absolute', left: rect.x, top: rect.y, width: rect.width, height: rect.height }) as const
 
@@ -85,6 +89,11 @@ export function Shell(props: ProductProps & { children?: ReactNode }) {
   const rows = destinationsFor(state)
   const crumbs = [{ label: ORGANIZATION_SELECTOR }, { label: screenLabel(state.route) }]
   const roleOpen = state.ui.overlay === 'role'
+  // A viewpoint chosen from the menu lands with the menu's own close: the menu fades out from that frame (film only).
+  const chosenAt = film?.lastApplied('SELECT_ACTOR') ?? null
+  const closedAt = film?.lastApplied('SET_OVERLAY') ?? null
+  const closing = !roleOpen && state.ui.overlay === null && chosenAt !== null && chosenAt === closedAt ? 1 - progressSince(film, closedAt, MENU_CLOSE_FRAMES) : 0
+  const menuShown = roleOpen || closing > 0
   const searchOpen = state.ui.overlay === 'search' && role !== null
 
   return (
@@ -175,7 +184,7 @@ export function Shell(props: ProductProps & { children?: ReactNode }) {
       <div
         role="listbox"
         aria-label="Role and viewpoint"
-        style={{ position: 'absolute', left: 24, top: 96, width: 288, zIndex: 30, display: roleOpen ? undefined : 'none', opacity: motionProgress(film, 'SET_OVERLAY') }}
+        style={{ position: 'absolute', left: 24, top: 96, width: 288, zIndex: 30, display: menuShown ? undefined : 'none', opacity: roleOpen ? motionProgress(film, 'SET_OVERLAY') : closing }}
         className="overflow-hidden rounded-lg border bg-popover text-popover-foreground shadow-md"
       >
         <div className="p-1">
@@ -186,8 +195,8 @@ export function Shell(props: ProductProps & { children?: ReactNode }) {
                 <button
                   key={person.id}
                   type="button"
-                  {...filmAnchor(`role-option-${person.id}`)}
-                  style={roleOpen ? undefined : { display: 'none' }}
+                  {...(closing > 0 ? {} : filmAnchor(`role-option-${person.id}`))}
+                  style={menuShown ? undefined : { display: 'none' }}
                   role="option"
                   aria-selected={person.id === state.actorId}
                   onClick={() => {
@@ -205,6 +214,8 @@ export function Shell(props: ProductProps & { children?: ReactNode }) {
         </div>
         <p className="border-t px-3 py-2 type-micro text-muted-foreground">Role selection grants neither private evidence access nor financial approval. Delegation is checked separately.</p>
       </div>
+      {/* A closing menu is drawn but no longer offers its options: their anchors read hidden. */}
+      {closing > 0 && <HiddenAnchors names={ROLE_OPTION_ANCHORS} />}
 
       <div aria-hidden="true" style={{ ...abs({ x: 0, y: 0, width: 1280, height: 720 }), zIndex: 40, background: 'rgb(0 0 0 / 0.8)', display: searchOpen ? undefined : 'none' }} />
       <CommandPalette {...props} role={role} open={searchOpen} />
