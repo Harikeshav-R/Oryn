@@ -81,7 +81,7 @@ fn print_install_bundle_tip() {
     );
     eprintln!(
         "       {}",
-        "oryn install https://oryn.app/start.json"
+        "npx oryn install https://oryn.app/start.json"
             .green()
             .bold(),
     );
@@ -94,6 +94,6 @@ fn print_login_tip() {
         "  {} sign in for higher AI quotas + cloud sync:",
         "tip:".cyan().bold(),
     );
-    eprintln!("       {}", "oryn login".green().bold());
+    eprintln!("       {}", "npx oryn login".green().bold());
     eprintln!();
 }

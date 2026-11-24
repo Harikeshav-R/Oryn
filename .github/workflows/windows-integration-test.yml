@@ -5,13 +5,12 @@ on:
     branches: [ main ]
   pull_request:
     branches: [ main ]
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  # Cancel only on PR re-pushes; main runs always finish (this job takes
-  # longer than the typical gap between commits, so cancel-in-progress
-  # on main meant 100% of recent runs got cancelled before producing
-  # any signal).
+  group: ${{ github.workflow }}-${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.sha || github.ref }}
+  # Cancel only on PR re-pushes. Main runs use a per-commit group so this
+  # long job cannot leave the latest merge pending behind an older commit.
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 env:
@@ -75,6 +74,16 @@ jobs:
         Scream\Install\helpers\devcon-x64.exe install Scream\Install\driver\x64\Scream.inf *Scream
       timeout-minutes: 5
 
+    - name: Start Windows Audio Service
+      shell: powershell
+      run: |
+        $service = Get-Service -Name audiosrv
+        if ($service.Status -ne 'Running') {
+          net start audiosrv
+        } else {
+          Write-Host "Audio service is already running"
+        }
+
     - name: Install 7zip
       shell: powershell
       run: |
@@ -116,6 +125,7 @@ jobs:
     - name: Run CLI and generate activity
       shell: pwsh
       run: |
+        $ErrorActionPreference = "Stop"
         $env:RUST_LOG = "debug"
         $exePath = if (Test-Path ".\target\x86_64-pc-windows-msvc\release\oryn.exe") {
           ".\target\x86_64-pc-windows-msvc\release\oryn.exe"
@@ -143,28 +153,37 @@ jobs:
         }
         $arguments = @("record", "--debug", "--disable-telemetry", "--audio-transcription-engine", "disabled")
         $process = Start-Process -FilePath $exePath -ArgumentList $arguments -PassThru -RedirectStandardOutput "oryn_output.log" -RedirectStandardError "oryn_error.log" -NoNewWindow
-        Start-Sleep -Seconds 10
-        if ($process.HasExited) {
-          Write-Host "CLI exited during startup with code $($process.ExitCode)"
-          Get-Content "oryn_output.log" -ErrorAction SilentlyContinue
-          Get-Content "oryn_error.log" -ErrorAction SilentlyContinue
-          exit 1
-        }
-        
-        # Generate some screen activity
-        for ($i = 0; $i -lt 5; $i++) {
-          Start-Process "notepad.exe"
-          Start-Sleep -Seconds 2
-          Stop-Process -Name "notepad" -Force
-          Start-Sleep -Seconds 2
-        }
-        
-        # Generate some audio using PowerShell
-        [console]::beep(2000,1000)
-        
-        Start-Sleep -Seconds 30  # Allow more time for processing
-        if ($process -and -not $process.HasExited) {
-          Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+        try {
+          Start-Sleep -Seconds 10
+          if ($process.HasExited) {
+            Write-Host "CLI exited during startup with code $($process.ExitCode)"
+            Get-Content "oryn_output.log" -ErrorAction SilentlyContinue
+            Get-Content "oryn_error.log" -ErrorAction SilentlyContinue
+            throw "CLI exited during startup with code $($process.ExitCode)"
+          }
+
+          # Generate some screen activity
+          for ($i = 0; $i -lt 5; $i++) {
+            Start-Process "notepad.exe"
+            Start-Sleep -Seconds 2
+            Stop-Process -Name "notepad" -Force
+            Start-Sleep -Seconds 2
+          }
+
+          # Assert that Windows audio capture produces real energy, not just
+          # "device exists" or "no crash". This would have caught the cpal
+          # WASAPI near-silence regression before release.
+          & .\.github\scripts\assert_windows_audio_rms.ps1 `
+            -HealthUrl "http://127.0.0.1:3030/health" `
+            -MinRms 0.002 `
+            -TimeoutSeconds 120 `
+            -ToneSeconds 30
+
+          Start-Sleep -Seconds 30  # Allow more time for processing
+        } finally {
+          if ($process -and -not $process.HasExited) {
+            Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+          }
         }
 
     - name: Check for crashes and captured data

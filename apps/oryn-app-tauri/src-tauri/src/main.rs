@@ -1015,6 +1015,7 @@ async fn main() {
             owned_browser::owned_browser_set_bounds,
             owned_browser::owned_browser_navigate,
             owned_browser::owned_browser_hide,
+            owned_browser::owned_browser_resolve_session_access,
             permissions::reset_and_request_permission,
             permissions::get_missing_permissions,
             permissions::check_arc_installed,
@@ -1082,6 +1083,7 @@ async fn main() {
             resume_global_shortcuts,
             get_env,
             get_e2e_seed_flags,
+            commands::e2e_main_overlay_visible,
             vault_status,
             vault_unlock,
             // Sync commands

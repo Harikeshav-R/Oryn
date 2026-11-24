@@ -101,11 +101,11 @@ graph TD
     APP[oryn-app-tauri<br/><i>desktop app</i>]
     SERVER[oryn-server<br/><i>REST API · routes</i>]
     DB[oryn-db<br/><i>SQLite · types</i>]
-    VISION[oryn-vision<br/><i>screen capture · OCR</i>]
+    VISION[oryn-vision<br/><i>screen capture · OCR fallback</i>]
     AUDIO[oryn-audio<br/><i>audio capture · STT</i>]
     CORE[oryn-core<br/><i>pipes · config</i>]
     EVENTS[oryn-events<br/><i>event system</i>]
-    A11Y[oryn-accessibility<br/><i>UI events · macOS, Windows</i>]
+    A11Y[oryn-accessibility<br/><i>UI events · accessibility tree</i>]
     AI[oryn-apple-intelligence<br/><i>Foundation Models</i>]
     INT[oryn-integrations<br/><i>MCP · reminders</i>]
 
@@ -162,7 +162,7 @@ additional processing: speaker identification, PII redaction, frame deduplicatio
 
 all data stays local on your machine:
 
-- **SQLite** at `~/.oryn/db.sqlite` — metadata, accessibility text, OCR text, transcriptions, speakers, tags, UI elements
+- **SQLite** at `~/.oryn/db.sqlite` — metadata, accessibility text, OCR fallback text, transcriptions, speakers, tags, UI elements
 - **media** at `~/.oryn/data/` — JPEG screenshots (event-driven frames), audio chunks
 
 ### 4. API
@@ -171,7 +171,7 @@ REST API on `localhost:3030`:
 
 | endpoint | description |
 |----------|-------------|
-| `/search` | filtered content retrieval (OCR, audio, accessibility) |
+| `/search` | filtered content retrieval (accessibility, OCR fallback, audio, input) |
 | `/search/keyword` | keyword search with text positions |
 | `/elements` | lightweight UI element search (accessibility tree data) |
 | `/frames/{id}` | access captured frames |
