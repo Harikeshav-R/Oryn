@@ -46,7 +46,7 @@ const getDebuggingCommands = (os: string | null, dataDir: string) => {
   # 3. Run: oryn -h
   # 4. Choose your preferred setup and start Oryn:
   #    (Replace [YOUR_ARGS] with your chosen arguments)
-  #    Example: oryn --fps 1 `;
+  #    Example: oryn --data-dir `;
 
   const logPath =
     os === "windows"
