@@ -11,6 +11,8 @@ use sqlx::migrate::MigrateDatabase;
 use sqlx::pool::PoolConnection;
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePool, SqlitePoolOptions};
 use sqlx::Column;
+use sqlx::ConnectOptions;
+use sqlx::Connection;
 use sqlx::Error as SqlxError;
 use sqlx::Row;
 use sqlx::Sqlite;
@@ -299,6 +301,21 @@ impl DatabaseManager {
             // during idle periods instead. WAL grows to ~16MB max (+12MB).
             // Crash recovery: ~200ms replay at most.
             .pragma("wal_autocheckpoint", "4000");
+
+        // Fresh DB conversion to journal_mode=WAL requires an exclusive lock.
+        // When the pool opens read_pool + write_pool connections concurrently,
+        // each connection tries the WAL conversion and they race, with losers
+        // failing initialization with SQLITE_BUSY ("database is locked")
+        // (~50% reproduction with fresh data-dir). Pre-converting via a single
+        // connection before pool creation makes pool connections see a WAL'd
+        // DB and skip conversion entirely — no race.
+        {
+            let mut conn = connect_options.connect().await?;
+            sqlx::query("PRAGMA journal_mode=WAL")
+                .execute(&mut conn)
+                .await?;
+            conn.close().await?;
+        }
 
         // Read pool: handles all SELECT queries (search, timeline, API, pipes).
         let read_pool = SqlitePoolOptions::new()
@@ -1105,6 +1122,98 @@ impl DatabaseManager {
         .fetch_all(&self.pool)
         .await?;
         Ok(rows)
+    }
+
+    /// Returns one orphaned audio chunk if it is currently eligible for
+    /// background transcription reconciliation.
+    pub async fn get_reconciliation_candidate_chunk_by_id(
+        &self,
+        chunk_id: i64,
+        since: DateTime<Utc>,
+        older_than: DateTime<Utc>,
+    ) -> Result<Option<UntranscribedChunk>, sqlx::Error> {
+        let row = sqlx::query_as::<_, UntranscribedChunk>(
+            "SELECT ac.id, ac.file_path, ac.timestamp
+             FROM audio_chunks ac
+             LEFT JOIN audio_transcriptions at ON ac.id = at.audio_chunk_id
+             WHERE ac.id = ?1
+               AND at.id IS NULL
+               AND ac.timestamp >= ?2
+               AND ac.timestamp <= ?3
+               AND ac.file_path NOT LIKE 'cloud://%'
+               AND NOT EXISTS (
+                 SELECT 1
+                 FROM meetings m
+                 WHERE EXISTS (
+                     SELECT 1
+                     FROM meeting_transcript_segments mts
+                     WHERE mts.meeting_id = m.id
+                   )
+                   AND julianday(ac.timestamp) >= julianday(datetime(m.meeting_start, '-60 seconds'))
+                   AND julianday(ac.timestamp) <= julianday(datetime(
+                     COALESCE(
+                       m.meeting_end,
+                       (
+                         SELECT datetime(MAX(mts2.captured_at), '+10 minutes')
+                         FROM meeting_transcript_segments mts2
+                         WHERE mts2.meeting_id = m.id
+                       )
+                     ),
+                     '+60 seconds'
+                   ))
+               )
+             LIMIT 1",
+        )
+        .bind(chunk_id)
+        .bind(since)
+        .bind(older_than)
+        .fetch_optional(&self.pool)
+        .await?;
+        Ok(row)
+    }
+
+    /// Returns a compact summary of audio chunks that are ready for background
+    /// transcription reconciliation.
+    pub async fn get_reconciliation_backlog_summary(
+        &self,
+        since: DateTime<Utc>,
+        older_than: DateTime<Utc>,
+    ) -> Result<(i64, Option<DateTime<Utc>>), sqlx::Error> {
+        let summary = sqlx::query_as::<_, (i64, Option<DateTime<Utc>>)>(
+            "SELECT COUNT(*) as count, MIN(ac.timestamp) as oldest_timestamp
+             FROM audio_chunks ac
+             LEFT JOIN audio_transcriptions at ON ac.id = at.audio_chunk_id
+             WHERE at.id IS NULL
+               AND ac.timestamp >= ?1
+               AND ac.timestamp <= ?2
+               AND ac.file_path NOT LIKE 'cloud://%'
+               AND NOT EXISTS (
+                 SELECT 1
+                 FROM meetings m
+                 WHERE EXISTS (
+                     SELECT 1
+                     FROM meeting_transcript_segments mts
+                     WHERE mts.meeting_id = m.id
+                   )
+                   AND julianday(ac.timestamp) >= julianday(datetime(m.meeting_start, '-60 seconds'))
+                   AND julianday(ac.timestamp) <= julianday(datetime(
+                     COALESCE(
+                       m.meeting_end,
+                       (
+                         SELECT datetime(MAX(mts2.captured_at), '+10 minutes')
+                         FROM meeting_transcript_segments mts2
+                         WHERE mts2.meeting_id = m.id
+                       )
+                     ),
+                     '+60 seconds'
+                   ))
+               )",
+        )
+        .bind(since)
+        .bind(older_than)
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(summary)
     }
 
     /// Returns true if there are audio transcriptions from output devices
