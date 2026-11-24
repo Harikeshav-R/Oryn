@@ -259,17 +259,21 @@ impl PiExecutor {
             .map(|s| !s.is_empty())
             .unwrap_or(false);
 
-        // The skill needs the cloud session JWT (auth.json) to talk to
-        // oryn.app — no token means no session, means no admin.
-        let auth_path = home.join(".oryn").join("auth.json");
-        let cloud_signed_in = std::fs::read_to_string(&auth_path)
-            .ok()
-            .and_then(|raw| serde_json::from_str::<serde_json::Value>(&raw).ok())
-            .and_then(|v| v.get("token").and_then(|t| t.as_str()).map(String::from))
+        // The skill authenticates v1/* calls with a dedicated admin API
+        // token (sk_ent_…) the admin mints once at
+        // oryn.app/enterprise?tab=tokens and pastes into Settings →
+        // Enterprise → Admin API token. Stored on disk under
+        // `team_api_token`. This is intentionally separate from the
+        // license_key: any employee has the license_key (deployed by
+        // IT) but only admins should be able to query teammates'
+        // telemetry, so a per-admin revocable token gates the skill.
+        let team_token_present = parsed
+            .get("team_api_token")
+            .and_then(|v| v.as_str())
             .map(|s| !s.is_empty())
             .unwrap_or(false);
 
-        is_admin && license_active && license_key_present && cloud_signed_in
+        is_admin && license_active && license_key_present && team_token_present
     }
 
     /// Ensure oryn skills exist in `project_dir/.pi/skills/`.

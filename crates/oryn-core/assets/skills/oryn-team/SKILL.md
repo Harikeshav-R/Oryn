@@ -9,23 +9,29 @@ Query the customer's team telemetry. Data lives in the customer's own Azure Blob
 
 ## Auth
 
-Two pieces, both already on disk — no separate token to paste:
+The skill authenticates with an **enterprise admin API token** the admin minted once on `https://oryn.app/enterprise?tab=tokens` (with scopes `read:devices`, `read:search`, `read:records`) and pasted into Settings → Enterprise → Admin API token. The desktop stored it in `~/.oryn/enterprise.json` under `team_api_token`.
 
-- **Cloud session JWT** from `~/.oryn/auth.json` (`.token`) — the same signed-in identity that powers cloud transcription and the chat proxy. The server validates this via Clerk; only admins of the license get past the check, non-admins get 403.
-- **License key** from `~/.oryn/enterprise.json` (`.license_key`) — tells the server which org the admin wants to query (one user can admin multiple).
-
-Pull both once per session into shell vars so you don't `jq` the files on every call:
+License-key + token are intentionally separate concerns:
+- `license_key` proves *which org* this machine belongs to (deployed by IT, same on every employee's device).
+- `team_api_token` proves *this user is an admin of that org* and grants the read scopes. Employees who don't have it can't query team data even though they have the same license_key.
 
 ```bash
-CLOUD_TOKEN=$(jq -r .token ~/.oryn/auth.json)
-LICENSE_KEY=$(jq -r .license_key ~/.oryn/enterprise.json)
+TEAM_TOKEN=$(jq -r .team_api_token ~/.oryn/enterprise.json)
 SP_URL="https://oryn.app/api/enterprise/v1"
-AUTH_HEADERS=(-H "Authorization: Bearer $CLOUD_TOKEN" -H "X-License-Key: $LICENSE_KEY")
+AUTH_HEADERS=(-H "Authorization: Bearer $TEAM_TOKEN")
 ```
 
-If either is empty / null, tell the user: "I need you to be signed in to oryn cloud AND have an active enterprise license. Open the app's enterprise settings to check." Don't proceed.
+If `TEAM_TOKEN` is empty / null, tell the user verbatim:
 
-If the server returns 403 ("not an admin of this license"): tell the user "you're not listed as an admin on this license — ask whoever owns the license to add your email under enterprise → members".
+> I need an admin API token to query team data. Open
+> https://oryn.app/enterprise?tab=tokens, create one with the
+> `read:devices`, `read:search`, `read:records` scopes, then paste it
+> into Settings → Enterprise → Admin API token. Token can be rotated
+> or revoked any time from the same page.
+
+Then stop. Don't try to call the endpoints.
+
+If the server returns **401** the token is invalid, expired, or revoked — tell the user to mint a new one. **403** means the token is missing a required scope — same dashboard, regenerate with the right scopes.
 
 ## Context window protection
 
