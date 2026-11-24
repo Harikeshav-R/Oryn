@@ -219,30 +219,37 @@ async fn get_audio_reconciliation_backlog(
     {
         let cache = AUDIO_RECONCILIATION_BACKLOG_CACHE.read().await;
         if now.timestamp().saturating_sub(cache.0) < AUDIO_RECONCILIATION_BACKLOG_CACHE_TTL_SECS {
-            return cache.1.clone();
+            return cache.1;
         }
     }
 
     let since = now - chrono::Duration::hours(AUDIO_RECONCILIATION_LOOKBACK_HOURS);
     let older_than = now - chrono::Duration::seconds(AUDIO_RECONCILIATION_FRESHNESS_DELAY_SECS);
-    let result = match state
-        .db
-        .get_reconciliation_backlog_summary(since, older_than)
-        .await
+    let result = match tokio::time::timeout(
+        std::time::Duration::from_millis(750),
+        state
+            .db
+            .get_reconciliation_backlog_summary(since, older_than),
+    )
+    .await
     {
-        Ok((count, oldest)) => Some((count.max(0) as u64, oldest)),
-        Err(err) => {
+        Ok(Ok((count, oldest))) => Some((count.max(0) as u64, oldest)),
+        Ok(Err(err)) => {
             warn!(
                 "health_check: failed to query audio transcription backlog: {}",
                 err
             );
             None
         }
+        Err(_) => {
+            warn!("health_check: audio transcription backlog query timed out");
+            None
+        }
     };
 
     {
         let mut cache = AUDIO_RECONCILIATION_BACKLOG_CACHE.write().await;
-        *cache = (now.timestamp(), result.clone());
+        *cache = (now.timestamp(), result);
     }
 
     result
@@ -541,15 +548,18 @@ async fn health_check_inner(state: &Arc<AppState>) -> HealthCheckResponse {
 
     // Audio degradation: chunks_channel_full > 0 means the Whisper consumer
     // couldn't keep up and audio was dropped even after a 30s backpressure wait.
+    // A reconciliation backlog means audio exists but transcript has not landed
+    // yet, which should be visible instead of reported as healthy.
     let audio_degraded = if !state.audio_disabled && audio_snap.uptime_secs > 120.0 {
         let channel_full = audio_snap.chunks_channel_full > 0;
+        let transcription_backlog = pending_transcription_segments.is_some();
         if channel_full {
             warn!(
                 "health_check: {} audio chunk(s) dropped (transcription engine too slow)",
                 audio_snap.chunks_channel_full
             );
         }
-        channel_full || audio_db_write_stalled
+        channel_full || audio_db_write_stalled || transcription_backlog
     } else {
         false
     };
@@ -623,6 +633,12 @@ async fn health_check_inner(state: &Arc<AppState>) -> HealthCheckResponse {
                 detail_parts.push(format!(
                     "audio transcription writes stalled for {}s — audio captured, transcription not landing",
                     now_ts.saturating_sub(audio_snap.last_db_write_ts)
+                ));
+            }
+            if let Some(count) = pending_transcription_segments {
+                detail_parts.push(format!(
+                    "{} audio segment(s) waiting for background transcription",
+                    count
                 ));
             }
         }
@@ -720,7 +736,7 @@ async fn health_check_inner(state: &Arc<AppState>) -> HealthCheckResponse {
             // Query meeting detector state — timeout the RwLock read so it
             // can't stall the health check if writes are contended.
             let (meeting_detected, meeting_app) =
-                if let Some(detector) = state.audio_manager.meeting_detector() {
+                if let Some(detector) = state.audio_manager.meeting_detector().await {
                     let in_meeting = detector.is_in_meeting();
                     // v2 detection reports meeting state via AtomicBool flag;
                     // the specific app name is tracked in the v2 detection loop,
