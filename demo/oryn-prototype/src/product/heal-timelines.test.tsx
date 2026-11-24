@@ -173,4 +173,92 @@ describe('heal timelines', () => {
       })
     })
   }
+
+  describe('hk-h4g-heal CAP-08 product beats', () => {
+    const file = path.resolve(import.meta.dir, '../../film/hackathon/hk-h4g-heal.timeline.json')
+    const timeline = parseTimeline(JSON.parse(readFileSync(file, 'utf8')))
+    const at = (frame: number) => resolveFrame(timeline, frame)
+    const page = (frame: number) => markup(timeline, frame)
+    const actionFrames = (type: Action['type']): number[] => timeline.events.flatMap((event) => event.type === 'action' && event.action.type === type ? [event.frame] : [])
+    const tag = (html: string, name: string): string => new RegExp(`<[^>]*data-film-anchor="${name}"[^>]*>`).exec(html)?.[0] ?? ''
+    const visible = (frame: number, name: string): boolean => at(frame).view.anchors[name]?.visible === true
+    const range = (from: number, to: number): number[] => Array.from({ length: to - from + 1 }, (_, index) => from + index)
+
+    test('H-103 seam: f0 shows the pointer hovering the fee and its outline fully on, as hk-h4f-job f329 does', () => {
+      const job = parseTimeline(JSON.parse(readFileSync(path.resolve(import.meta.dir, '../../film/hackathon/hk-h4f-job.timeline.json'), 'utf8')))
+      const end = resolveFrame(job, 329).view
+      const start = at(0).view
+      expect(start.cursor).toEqual(end.cursor)
+      expect(start.cursor).toMatchObject({ visible: true, phase: 'hover', x: 1000, y: 466, target: 'handling-fee' })
+      expect(start.outlines.map((o) => [o.anchor, o.kind, o.alpha])).toEqual(end.outlines.map((o) => [o.anchor, o.kind, o.alpha]))
+      for (const frame of range(0, 29)) expect(at(frame).view.cursor).toMatchObject({ phase: 'hover', x: 1000, y: 466 })
+      for (const frame of [0, 1, 3]) for (const outline of at(frame).view.outlines) expect(outline.alpha).toBe(1)
+    })
+    test('owner presses land on the authored frames', () => {
+      expect(actionFrames('SET_LINKED_PO')).toEqual([3])
+      expect(actionFrames('EXPAND_RELEASE')).toEqual([401])
+      expect(actionFrames('CLOSE_INCIDENT')).toEqual([413])
+      for (const [type, frame] of [['LINK_TEACH_RULE', 195], ['TEACH', 207], ['VALIDATE_SCOPE', 224], ['PROPOSE_REPAIR', 253], ['RUN_REGRESSION', 281], ['LIMITED_RELEASE', 345]] as const) expect(actionFrames(type)).toEqual([frame])
+    })
+
+    test('H-103: the linked PO card is absent on f0 and enters f3 to f7 beside the paper', () => {
+      for (const frame of [0, 1, 2]) expect(tag(page(frame), 'po-card')).toContain('display:none')
+      for (const frame of range(3, 29)) expect(visible(frame, 'po-card')).toBe(true)
+      const settled = page(7)
+      for (const label of ['Linked purchase order', 'PO-1051', '$4,175.00', 'INV-48231', '$4,213.50', 'Handling fee $38.50']) expect(settled).toContain(label)
+      expect(page(3)).toContain('translateY(6.000px)')
+      expect(page(7)).not.toContain('translateY(')
+      expect(timeline.anchors['po-card']?.rect).toEqual({ x: 500, y: 348, width: 200, height: 72 })
+    })
+
+    test('H-106: expected and actual columns slide in f90 to f94; the hypothesis stays unconfirmed', () => {
+      for (const frame of [42, 89]) expect(page(frame)).not.toContain('Expected: verifiable invoice total')
+      for (const frame of [42, 89]) expect(page(frame)).toContain('PO-1051 $4,175.00 + Handling fee $38.50 = $4,213.50')
+      expect(page(90)).toContain('translateY(8.000px)')
+      const settled = page(94)
+      for (const label of ['Expected: verifiable invoice total', 'Actual: cannot verify', 'Supplier document format change — unconfirmed']) expect(settled).toContain(label)
+      expect(settled).not.toContain('translateY(')
+    })
+
+    test('H-107 to H-111: drawer, question reveal, chip, badge and diff follow their presses', () => {
+      expect(page(135)).toContain('translateX(24.000px)')
+      expect(page(139)).not.toContain('translateX(')
+      for (const frame of [135, 149]) expect(tag(page(frame), 'teach-question')).toContain('clip-path:inset(0 100.000% 0 0)')
+      expect(tag(page(158), 'teach-question')).not.toContain('clip-path')
+      expect(tag(page(158), 'teach-yes')).not.toContain('clip-path')
+      expect(visible(194, 'rule-evidence-chip')).toBe(false)
+      expect(tag(page(195), 'rule-evidence-chip')).toContain('opacity:0')
+      expect(tag(page(199), 'rule-evidence-chip')).not.toContain('opacity')
+      expect(page(228)).toContain('Scope validated')
+      expect(page(228)).toContain('Correction is evidence, not new policy')
+      expect(page(253)).toContain('translateX(16.000px)')
+      expect(page(257)).not.toContain('translateX(')
+    })
+
+    test('H-112: the arc cyan progress bar exists only while the regression runs and fills linearly', () => {
+      const cyan = range(0, 419).filter((frame) => /bg-arc\b/.test(page(frame)))
+      expect(cyan).toEqual(range(281, 299))
+      for (const frame of cyan) expect(page(frame)).toMatch(/data-executing="true"[^>]*>\s*<div[^>]*bg-arc/)
+      const width = (frame: number): number => Number(/bg-arc[^>]*width:([\d.]+)%/.exec(page(frame))?.[1])
+      expect(width(281)).toBe(0)
+      expect(width(290)).toBeCloseTo(50, 3)
+      expect(width(299)).toBeCloseTo(100, 1)
+    })
+
+    test('H-114 to H-116: approval entry, the Oryn ring and the two owner decisions', () => {
+      expect(tag(page(344), 'cohort-verified-mark')).toContain('display:none')
+      expect(page(345)).toContain('translateY(6.000px)')
+      expect(page(349)).not.toContain('translateY(')
+      const ring = (frame: number): string => /data-ring="(\w+)"/.exec(tag(page(frame), 'cohort-verified-mark'))?.[1] ?? ''
+      for (const frame of [345, 366, 371, 372]) expect(ring(frame)).toBe('open')
+      for (const frame of [373, 382]) expect(ring(frame)).toBe('closing')
+      for (const frame of [383, 400, 419]) expect(ring(frame)).toBe('closed')
+      expect(page(372)).toContain('First 3/3 Verified Complete')
+      expect(page(401)).toContain('Expanded after owner authorization')
+      expect(page(405)).toContain('Owner decision recorded')
+      for (const frame of [413, 417, 419]) for (const label of ['INC-0042 · Closed', 'Repaired - Validated', 'Affected-case history']) expect(page(frame)).toContain(label)
+      expect(page(417)).not.toContain('translateY(')
+      expect(page(413)).toContain('translateY(6.000px)')
+    })
+  })
 })

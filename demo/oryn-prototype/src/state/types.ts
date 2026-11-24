@@ -313,6 +313,8 @@ export interface AppUiState {
   /** APP-02 viewer beside the open message. */
   readonly attachment: boolean
   readonly documentView: DocumentView
+  /** H-103: the linked purchase order card beside the open document (records with a stated PO amount only). */
+  readonly linkedPo: boolean
   readonly erp: ErpView
   /** Vendor record open in NetSuite; null unless `erp` is `vendor`. */
   readonly vendor: SupplierId | null
@@ -529,6 +531,7 @@ export type Action =
   | { readonly type: 'OPEN_ATTACHMENT' }
   | { readonly type: 'CLOSE_ATTACHMENT' }
   | { readonly type: 'SET_DOCUMENT_VIEW'; readonly view: DocumentView }
+  | { readonly type: 'SET_LINKED_PO'; readonly shown: boolean }
   | { readonly type: 'OPEN_BILL'; readonly record: RecordId }
   | { readonly type: 'OPEN_ERP_VIEW'; readonly view: Exclude<ErpView, 'vendor'> }
   | { readonly type: 'OPEN_VENDOR'; readonly vendorId: SupplierId }

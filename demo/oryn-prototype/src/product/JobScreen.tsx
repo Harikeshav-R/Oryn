@@ -20,6 +20,7 @@ import { JobDrawers } from './JobDrawers'
 import { APPROVAL_ROW_INDEX, CASE_COLUMNS, CASE_READBACK, CASE_READBACK_PARTS, CASE_ROW_ANCHORS, CASE_TABLE, JOB_ANCHORS, JOB_PROGRESS, OPEN_SUMMARY, PROGRESS_PARTS, UNKNOWN_ROW_INDEX, VERIFIED_MARK, caseRow } from './job-layout'
 import { glyphFrame } from './simulator'
 import { HiddenAnchors } from './settings-frame'
+import { VerifiedMark } from './VerifiedMark'
 
 /**
  * SC22 eleven-case job. Rendered inside the shell, in canvas coordinates from `job-layout.ts`; SC23 and SC24 draw this
@@ -178,10 +179,6 @@ function CaseDetail({ row, frame }: { readonly row: CaseRowView; readonly frame:
 /** Decision 2 / H-094: the mark stays open while the first readback is read, then closes over 400 ms and holds closed. */
 const RING_CLOSE_DELAY_FRAMES = 10
 const RING_CLOSE_FRAMES = 12
-/** The Oryn wordmark's open ring (KIT-04 identity): r 42.361 in a 100-unit box, a 32 degree gap centred on one o'clock. */
-const RING_RADIUS = 42.361
-const RING_STROKE = 15.278
-const RING_GAP = 32
 
 /**
  * How far the mark has closed (0 open, 1 closed): 400 ms from ten frames after the case's evaluation landed. A case that was
@@ -191,23 +188,6 @@ function ringClosed(film: FilmContext | undefined, invoice: string): number {
   const landed = film?.firstApplied?.((action) => action.type === 'EVALUATE_CASE' && action.invoice === invoice) ?? null
   if (!film || landed === null || landed === 0) return 1
   return sampleMotion(landed + RING_CLOSE_DELAY_FRAMES, RING_CLOSE_FRAMES, 'product')(film).progress
-}
-
-/** The Oryn open-ring mark in ink: never cyan, never green. Closing shrinks the gap, as the identity's verified close does. */
-function VerifiedMark({ closed }: { readonly closed: number }) {
-  const gap = RING_GAP * (1 - closed)
-  return (
-    <svg
-      {...anchored('verified-mark', VERIFIED_MARK)}
-      viewBox="0 0 100 100"
-      aria-hidden="true"
-      data-ring={closed >= 1 ? 'closed' : closed <= 0 ? 'open' : 'closing'}
-      data-ring-closed={closed.toFixed(3)}
-      className="text-foreground"
-    >
-      <circle cx={50} cy={50} r={RING_RADIUS} fill="none" stroke="currentColor" strokeWidth={RING_STROKE} pathLength={360} strokeDasharray={`${360 - gap} ${gap}`} strokeDashoffset={44} />
-    </svg>
-  )
 }
 
 /**
@@ -225,7 +205,7 @@ function CaseReadback({ row, film }: { readonly row: CaseRowView; readonly film:
           {`${row.amount} \u00b7 ${row.po} \u00b7 ${row.label}`}
         </p>
       </section>
-      <VerifiedMark closed={ringClosed(film, row.invoice)} />
+      <VerifiedMark name="verified-mark" rect={VERIFIED_MARK} closed={ringClosed(film, row.invoice)} />
     </>
   )
 }

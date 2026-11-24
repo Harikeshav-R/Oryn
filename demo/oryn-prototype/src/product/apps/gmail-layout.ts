@@ -60,6 +60,17 @@ export const RECEIVED = r(200, 272, 504, 20)
 export const MESSAGE_RULE = r(200, 304, 504, 1)
 export const BODY_LINE = r(200, 316, 504, 24)
 export const ATTACHMENT = r(200, 348, 160, 72)
+/**
+ * H-103: the linked purchase order card, in the message pane between the attachment and the viewer (x 492 to 708), above
+ * the subtitle strip. It covers no document line, and a 1.12 push centred on the page keeps it inside the action-safe box.
+ */
+export const PO_CARD = r(500, 348, 200, 72)
+/** Card-local text lines. */
+export const PO_CARD_PARTS = {
+  label: r(12, 8, 176, 16),
+  po: r(12, 28, 176, 18),
+  amount: r(12, 46, 176, 18),
+} as const
 
 // -- APP-02 viewer --------------------------------------------------------------------------
 export const TOOLBAR = r(720, 132, 560, 40)
@@ -100,6 +111,7 @@ export const GMAIL_ANCHORS = [
   'inbox-row-inv-48203',
   'message-pane',
   'attachment',
+  'po-card',
   'document-viewer',
   'document-page',
   'invoice-id',
@@ -121,6 +133,7 @@ export const GMAIL_ANCHOR_RECTS: Readonly<Record<GMAILAnchor, Rect>> = Object.fr
   'inbox-row-inv-48203': rowRect(INBOX_ROWS.findIndex((row) => row.record === 'INV-48203')),
   'message-pane': PANE,
   attachment: ATTACHMENT,
+  'po-card': PO_CARD,
   'document-viewer': VIEWER,
   'document-page': PAGE,
   'invoice-id': DOC.invoiceId,

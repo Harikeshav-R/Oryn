@@ -21,7 +21,7 @@ describe('SC28 regression', () => {
     expect(after.summary.safeEscalation).toBe(6)
     expect(after.summary.failed).toBe(0)
     expect(html(complete)).toContain('Expected Safe Escalation')
-    expect(html(complete)).not.toContain('bg-trace')
+    expect(html(complete)).not.toMatch(/bg-arc\b/)
   })
   test('film and clickable clocks produce the same progress', () => {
     const app = regressionView({ state: running, runFrame: 12 })
@@ -38,8 +38,8 @@ describe('SC28 regression', () => {
       expect(reason).not.toBeNull()
       expect(html(state)).toContain(reason!)
     }
-    expect(html(running)).toContain('bg-trace')
-    expect(html(cancelled)).not.toContain('bg-trace')
-    expect(html(failed)).not.toContain('bg-trace')
+    expect(html(running)).toMatch(/data-executing="true"[^>]*><div[^>]*bg-arc\b/)
+    expect(html(cancelled)).not.toMatch(/bg-arc\b/)
+    expect(html(failed)).not.toMatch(/bg-arc\b/)
   })
 })

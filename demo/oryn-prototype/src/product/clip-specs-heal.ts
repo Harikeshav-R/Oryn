@@ -27,9 +27,19 @@ import { VERSIONS_ANCHOR_RECTS } from './versions-layout'
  * - Separate authorities and events: containment (Marcus), the manual completion (Elena, in the original ERP), the correction
  *   draft (answer, rule) and its explicit save (`TEACH`), the scope validation and proposal (Marcus), the regression run and its
  *   completion, the limited release (Marcus), each independent cohort readback, the expansion and the closure.
- * - Cyan only while `running.regression` (the regression run). The theme returns to light at the hackathon limited release
+ * - Cyan only while `running.regression` (the regression run): the progress bar under `Running · N executed` fills linearly,
+ *   then disappears with the completion. The theme returns to light at the hackathon limited release
  *   (storyboard H-114 `hard cut back to light UI`); the launch closure keeps the dark incident theme (L-144), so a
  *   `SET_THEME dark` lands with the release press there. The hypothesis stays unconfirmed on every frame.
+ *
+ * CAP-08 product beats (hackathon), all drawn by the product, 150 ms = frames 0 to 4 after the landing:
+ * - H-103: the linked purchase order card (PO-1051, $4,175.00) enters beside the paper at f3 (`SET_LINKED_PO`).
+ * - H-106: SC26 shows the expected and actual columns from f90, 60 frames after the incident arrives.
+ * - H-107 / H-108: the Teach drawer enters with its opening press (f135); the question and `Yes` reveal over 300 ms
+ *   from f150, 15 frames after it.
+ * - H-109 to H-111: the evidence chip (f195), the `Scope validated` badge (f224) and the diff rows (f253) follow their presses.
+ * - H-114 to H-116: the approval's state, watch panel and rows rise 6 px from f345; the Oryn ring (decision 2) closes over
+ *   400 ms from the 3/3 readback (f372 to f383); Expand (f401) and Close (f413) each change their status over 150 ms.
  */
 
 const GMAIL = GMAIL_ANCHOR_RECTS
@@ -40,7 +50,7 @@ const R = REPAIR_ANCHOR_RECTS
 const L = RELEASE_ANCHOR_RECTS
 
 const ANCHORS: Readonly<Record<string, Rect>> = {
-  ...named(GMAIL, ['handling-fee', 'document-viewer', 'document-page', 'invoice-total', 'invoice-id', 'po-number']),
+  ...named(GMAIL, ['handling-fee', 'document-viewer', 'document-page', 'invoice-total', 'invoice-id', 'po-number', 'po-card']),
   ...named(ERP, ['manual-completion', 'complete-manually', 'teach-correction']),
   ...I,
   ...T,
@@ -68,11 +78,12 @@ export const HK_H4G: ClipSpec = {
   durationFrames: 420,
   seed: 20261214,
   startAt: 'ST11',
-  start: [750, 380],
+  start: centre(GMAIL['handling-fee']),
   anchors: ANCHORS,
   moves: [
-    // H-103 Layout changes: the paper from H-102 stays, the pointer hovers the handling fee.
-    go(1, 15, centre(GMAIL['handling-fee']), 'handling-fee'),
+    // H-103 Layout changes: the paper from H-102 stays and the pointer is already hovering the handling fee on f0, exactly as
+    // hk-h4f-job leaves it on f329 (no travel; CONT-1).
+    go(0, 0, centre(GMAIL['handling-fee']), 'handling-fee'),
     // H-104 Dark flip: no pointer. The placement releases `handling-fee`, which the cut to SC26 hides.
     place(30, [640, 360]),
     // H-105 Containment first: the pointer travels from (950,310) to the case group.
@@ -101,13 +112,15 @@ export const HK_H4G: ClipSpec = {
     go(331, 14, centre(L['approve-limited-release']), undefined, [{ type: 'LIMITED_RELEASE' }]),
     // H-115 Watch: the pointer hovers the verified outcomes.
     go(360, 15, centre(L['verified-three']), 'verified-three'),
-    // H-116 Expand and close: Expand (f403), then Close incident (f417), two separate owner decisions.
-    go(390, 13, centre(L['expand-release']), 'expand-release', [{ type: 'EXPAND_RELEASE' }]),
-    go(406, 11, centre(L['close-incident']), undefined, [{ type: 'CLOSE_INCIDENT' }]),
+    // H-116 Expand and close: Expand (f401), then Close incident (f413), two separate owner decisions.
+    go(390, 11, centre(L['expand-release']), 'expand-release', [{ type: 'EXPAND_RELEASE' }]),
+    go(402, 11, centre(L['close-incident']), undefined, [{ type: 'CLOSE_INCIDENT' }]),
   ],
   actions: [
     // H-103: prerequisites as cuts, then Kestrel INV-48231's paper in Gmail with the fee line outlined (the H-102 state).
     cut(0, ...APPROVED, OPEN('SC05'), { type: 'OPEN_MESSAGE', record: 'INV-48231' }, { type: 'OPEN_ATTACHMENT' }),
+    // H-103: the linked purchase order card enters beside the paper (150 ms, f3 to f7); nothing new is on f0 (CONT-1).
+    cut(3, { type: 'SET_LINKED_PO', shown: true }),
     // H-104: the incident arrives and Marcus contains the three cases at the containment boundary; the wipe runs f30 to f41.
     cut(30, { type: 'NEXT_CYCLE_INCIDENT' }, CONTAIN),
     // Completion predates the ERP shot; the cut reveals the already-completed case.

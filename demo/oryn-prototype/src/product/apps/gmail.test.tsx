@@ -249,6 +249,17 @@ describe('APP-02 document variants', () => {
     expect(hidden(render(run(compare(), { type: 'CLOSE_MESSAGE' })), 'document-viewer')).toBe(true)
     expect(hidden(render(document_('INV-48219')), 'document-viewer')).toBe(false)
   })
+
+  test('H-103: the linked purchase order card shows the record PO and PO amount beside the open document', () => {
+    const linked = run(document_('INV-48231'), { type: 'SET_LINKED_PO', shown: true })
+    const html = render(linked)
+    expect(hidden(html, 'po-card')).toBe(false)
+    for (const label of ['Linked purchase order', 'PO-1051', '$4,175.00']) expect(text(html)).toContain(label)
+    expect(hidden(render(document_('INV-48231')), 'po-card')).toBe(true)
+    expect(hidden(render(run(linked, { type: 'CLOSE_ATTACHMENT' })), 'po-card')).toBe(true)
+    expectRejected(message('INV-48231'), { type: 'SET_LINKED_PO', shown: true }, 'target')
+    expectRejected(document_('INV-48203'), { type: 'SET_LINKED_PO', shown: true }, 'record')
+  })
 })
 
 describe('APP-01/02 anchors', () => {
@@ -285,6 +296,7 @@ describe('APP-01/02 anchors', () => {
       'inbox-row-inv-48210': LIST,
       'inbox-row-inv-48203': LIST,
       attachment: PANE,
+      'po-card': PANE,
       'gmail-back': PANE,
       'document-page': VIEWER,
       'invoice-v1': VIEWER,

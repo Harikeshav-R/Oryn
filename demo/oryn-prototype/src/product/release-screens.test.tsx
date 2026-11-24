@@ -64,17 +64,27 @@ describe('SC29 release', () => {
   })
   test('film decisions settle over 150 ms and reduced motion is immediate', () => {
     const samples = [
-      [limited, 'LIMITED_RELEASE'],
-      [verified, 'VERIFY_COHORT_OUTCOME'],
-      [expanded, 'EXPAND_RELEASE'],
-      [closed, 'CLOSE_INCIDENT'],
+      [limited, 'LIMITED_RELEASE', 'opacity:0;transform:translateY(6.000px)'],
+      [verified, 'VERIFY_COHORT_OUTCOME', 'opacity:0.65'],
+      [expanded, 'EXPAND_RELEASE', 'opacity:0'],
+      [closed, 'CLOSE_INCIDENT', 'opacity:0;transform:translateY(6.000px)'],
     ] as const
-    for (const [state, action] of samples) {
+    for (const [state, action, start] of samples) {
       const render = (frame: number, reducedMotion: boolean) => renderToStaticMarkup(<ReleaseScreen state={state} film={{ frame, reducedMotion, lastApplied: (type) => type === action ? 10 : null }} />)
-      expect(render(10, false)).toContain('opacity:0.65')
-      expect(render(15, false)).not.toContain('opacity:0.65')
-      expect(render(10, true)).not.toContain('opacity:0.65')
+      expect(render(10, false)).toContain(start)
+      expect(render(15, false)).not.toContain(start)
+      expect(render(10, true)).not.toContain(start)
     }
+  })
+  test('H-115: the Oryn ring stays open until 3/3, then closes over 400 ms from that readback', () => {
+    const ring = (state: typeof review, frame: number) => /data-ring="(\w+)"/.exec(renderToStaticMarkup(<ReleaseScreen state={state} film={{ frame, reducedMotion: false, lastApplied: (type) => type === 'VERIFY_COHORT_OUTCOME' ? 10 : null }} />))?.[1]
+    expect(ring(review, 10)).toBeUndefined()
+    expect(ring(limited, 30)).toBe('open')
+    expect(ring(verified, 10)).toBe('open')
+    expect(ring(verified, 15)).toBe('closing')
+    expect(ring(verified, 21)).toBe('closed')
+    expect(html(verified)).toContain('data-ring="closed"')
+    expect(html(verified)).not.toMatch(/text-arc|2fd8ff/i)
   })
   test('retains affected history without inventing watched case identities', () => {
     const markup = html(closed)

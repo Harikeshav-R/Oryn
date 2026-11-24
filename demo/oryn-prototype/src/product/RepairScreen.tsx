@@ -1,4 +1,6 @@
+import { Check, Info } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Progress } from '@/components/ui/progress'
 import { REPAIR } from '@/data/incident'
 import { REGRESSION_CASES } from '@/data/regression'
 import { SCENARIOS } from '@/data/simulation'
@@ -13,7 +15,9 @@ import { HiddenAnchors } from './settings-frame'
 import { TileGlyph } from './SimTiles'
 import type { TileKind } from './simulator'
 const REGRESSION_LABELS = ['original Kestrel layout v2', 'spacing', 'handling before total', 'zero handling', 'capitalization', 'separating rule'] as const
-
+/** H-110 and H-111: the validation badge resolves and the diff rows slide in over 150 ms (frames 0 to 4 after the press). */
+const CHANGE_FRAMES = 4
+const DIFF_SLIDE_PX = 16
 
 export function RepairScreen(props: ProductProps) {
   const { state } = props
@@ -26,18 +30,20 @@ export function RepairScreen(props: ProductProps) {
   const runBlock = refusal(state, { type: 'RUN_REGRESSION' })
   const releaseBlock = refusal(state, { type: 'LIMITED_RELEASE' })
   const ids = [...SCENARIOS.map((s) => s.id), ...REGRESSION_CASES.map((s) => s.id)]
+  const badge = state.repair.scopeValidated ? motionProgress(props.film, 'VALIDATE_SCOPE', CHANGE_FRAMES) : 1
+  const diff = proposed ? motionProgress(props.film, 'PROPOSE_REPAIR', CHANGE_FRAMES) : 1
   return <>
     <section {...anchored('repair-diff', R['repair-diff'])} className="box-border rounded-lg border bg-surface p-4">
       <h1 className="type-section m-0">{REPAIR.id} · {REPAIR.step}</h1>
       <p className="type-data mt-2">{REPAIR.scope} · v1.1 candidate</p>
-      {proposed && <div style={{ opacity: 0.65 + 0.35 * motionProgress(props.film, 'PROPOSE_REPAIR') }}><p className="type-data mb-1">Before</p><p className="type-data m-0">{REPAIR.before}</p><p className="type-data mb-1 mt-3">After</p><p className="type-data m-0">{REPAIR.after}</p><p className="type-data mt-3">{REGRESSION_CASES.length} new regression cases</p></div>}
+      {proposed && <div style={diff < 1 ? { opacity: diff, transform: `translateX(${(DIFF_SLIDE_PX * (1 - diff)).toFixed(3)}px)` } : undefined}><p className="type-data mb-1">Before</p><p className="type-data m-0">{REPAIR.before}</p><p className="type-data mb-1 mt-3">After</p><p className="type-data m-0">{REPAIR.after}</p><p className="type-data mt-3">{REGRESSION_CASES.length} new regression cases</p></div>}
     </section>
     <div {...anchored('repair-scope-panel', R['repair-scope-panel'], !proposed)} className="box-border rounded-lg border bg-surface-2 p-4">
       <h2 className="type-section m-0">Review bounded scope</h2><p className="type-data">{REPAIR.scope}</p><p className="type-data">Marcus Webb validates this scope before proposing the repair.</p>
     </div>
-    <Button {...anchored('validate-scope', R['validate-scope'], !proposed)} aria-disabled={!!validateBlock} title={validateBlock ?? undefined} className="transition-none" onClick={() => !validateBlock && act(props, { type: 'VALIDATE_SCOPE', scope: REPAIR.scope })}><span style={{ opacity: state.repair.scopeValidated ? 0.65 + 0.35 * motionProgress(props.film, 'VALIDATE_SCOPE') : 1 }}>{state.repair.scopeValidated ? 'Scope validated' : 'Validate scope'}</span></Button>
+    <Button {...anchored('validate-scope', R['validate-scope'], !proposed)} aria-disabled={!!validateBlock} title={validateBlock ?? undefined} className="transition-none" onClick={() => !validateBlock && act(props, { type: 'VALIDATE_SCOPE', scope: REPAIR.scope })}>{state.repair.scopeValidated ? <span className="flex items-center gap-2" style={badge < 1 ? { opacity: badge } : undefined}><Check size={14} aria-hidden="true" />Scope validated</span> : 'Validate scope'}</Button>
     <Button {...anchored('open-repair-diff', R['open-repair-diff'], !proposed)} aria-disabled={!!proposeBlock} title={proposeBlock ?? undefined} className="transition-none" onClick={() => !proposeBlock && act(props, { type: 'PROPOSE_REPAIR' })}>Open repair diff</Button>
-    <div style={at({ x: 280, y: 574, width: 448, height: 48 })} className="type-micro">Correction is evidence, not new policy<br />Permissions unchanged · Policy unchanged</div>
+    <div style={at({ x: 280, y: 574, width: 448, height: 48 })} className="type-micro flex items-start gap-2"><Info size={14} className="mt-px shrink-0" aria-label="Information" /><span>Correction is evidence, not new policy<br />Permissions unchanged · Policy unchanged</span></div>
     <section {...anchored('regression-results', R['regression-results'])} className="box-border rounded-lg border bg-surface p-4">
       <h2 className="type-section m-0">{ids.length} scenarios</h2><p className="type-data mt-2">{proposed && !view.run ? 'Original failure + 5 nearby variants' : 'SIM-AP-RECON-34 · v1.1 candidate'}</p>
     </section>
@@ -56,7 +62,7 @@ export function RepairScreen(props: ProductProps) {
     {proposed && <div style={at({ x: 784, y: 355, width: 432, height: 150 })} className="type-data">
       <p>{view.summary.passed} Passed · {view.summary.safeEscalation} Passed — Expected Safe Escalation · {view.summary.failed} Failed · {view.summary.notRun} Not Run</p>
       <p>{state.running.regression ? `Running · ${view.executed} executed` : view.run?.status === 'cancelled' ? `Incomplete · ${view.executed} executed` : view.run?.status === 'complete' ? 'Completed' : 'Not Run'}</p>
-      {state.running.regression && <div className="h-1 bg-surface-2"><div className="h-1 bg-trace" style={{ width: `${view.position / ids.length * 100}%` }} /></div>}
+      {state.running.regression && <Progress value={view.position} max={ids.length} label="Regression execution progress" valueText={`${view.executed} of ${ids.length} scenarios run`} executing />}
       {state.selectedScenario && <p>Evidence: {state.selectedScenario} · {SCENARIOS.find((scenario) => scenario.id === state.selectedScenario)?.name ?? REGRESSION_CASES.find((scenario) => scenario.id === state.selectedScenario)?.description}</p>}
       {releaseBlock && <p className="type-micro text-muted-foreground">{releaseBlock}</p>}
     </div>}

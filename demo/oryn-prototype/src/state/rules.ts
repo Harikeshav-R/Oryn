@@ -12,7 +12,7 @@ import { PEOPLE, SUPPLIERS, TEAM } from '@/data/people'
 import { REGRESSION_CASES, REGRESSION_SUITE_ID } from '@/data/regression'
 import { BOUNDARY_REPLAY, SCENARIOS, SUITE_ID, SUITE_SIZE, verdictOf } from '@/data/simulation'
 import { AGENT_DEFINITION } from '@/data/versions'
-import { COMMITMENT_SUPPLIER } from '@/data/work-records'
+import { COMMITMENT_SUPPLIER, workRecord } from '@/data/work-records'
 import { createInitialState } from './initial'
 import {
   AGENT_NAME,
@@ -485,12 +485,12 @@ export const RULES: RuleMap = {
   OPEN_MESSAGE: {
     from: ANY,
     guard: (_state, { record }) => ((RECORD_IDS as readonly string[]).includes(record) ? null : fail('record', `${String(record)} is not a known record.`)),
-    apply: (state, { record }) => patchApp(state, { record, mail: 'message', attachment: false, documentView: 'single' }),
+    apply: (state, { record }) => patchApp(state, { record, mail: 'message', attachment: false, documentView: 'single', linkedPo: false }),
   },
   CLOSE_MESSAGE: {
     from: ANY,
     guard: (state) => (state.ui.app.mail === 'message' ? null : fail('target', 'No message is open.')),
-    apply: (state) => patchApp(state, { mail: 'inbox', attachment: false, documentView: 'single' }),
+    apply: (state) => patchApp(state, { mail: 'inbox', attachment: false, documentView: 'single', linkedPo: false }),
   },
   OPEN_ATTACHMENT: {
     from: ANY,
@@ -500,7 +500,7 @@ export const RULES: RuleMap = {
   CLOSE_ATTACHMENT: {
     from: ANY,
     guard: (state) => (state.ui.app.attachment ? null : fail('target', 'No document is open.')),
-    apply: (state) => patchApp(state, { attachment: false, documentView: 'single' }),
+    apply: (state) => patchApp(state, { attachment: false, documentView: 'single', linkedPo: false }),
   },
   SET_DOCUMENT_VIEW: {
     from: ANY,
@@ -513,10 +513,20 @@ export const RULES: RuleMap = {
     },
     apply: (state, { view }) => patchApp(state, { documentView: view }),
   },
+  SET_LINKED_PO: {
+    from: ANY,
+    guard: (state, { shown }) => {
+      if (typeof shown !== 'boolean') return fail('target', 'The linked purchase order is shown or hidden.')
+      if (!shown) return null
+      if (!state.ui.app.attachment) return fail('target', 'No document is open.')
+      return workRecord(state.ui.app.record).poTotalCents === null ? fail('record', `${state.ui.app.record} states no purchase order amount to compare.`) : null
+    },
+    apply: (state, { shown }) => patchApp(state, { linkedPo: shown }),
+  },
   OPEN_BILL: {
     from: ANY,
     guard: (_state, { record }) => ((RECORD_IDS as readonly string[]).includes(record) ? null : fail('record', `${String(record)} is not a known record.`)),
-    apply: (state, { record }) => patchApp(state, { record, erp: 'bill', vendor: null, attachment: false, documentView: 'single' }),
+    apply: (state, { record }) => patchApp(state, { record, erp: 'bill', vendor: null, attachment: false, documentView: 'single', linkedPo: false }),
   },
   OPEN_ERP_VIEW: {
     from: ANY,

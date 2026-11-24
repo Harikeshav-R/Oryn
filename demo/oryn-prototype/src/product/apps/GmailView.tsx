@@ -13,6 +13,7 @@ import type { RecordId } from '@/state/types'
 import { act, motionProgress } from '../contract'
 import type { ProductProps } from '../contract'
 import { appTabMeta } from '../desktop-data'
+import { at } from '../geometry'
 import { appAnchored, appAt } from './frame'
 import { InvoiceDocument } from './InvoiceDocument'
 import {
@@ -25,6 +26,8 @@ import {
   LIST,
   MESSAGE_RULE,
   PANE,
+  PO_CARD,
+  PO_CARD_PARTS,
   RAIL,
   RECEIVED,
   RECIPIENT,
@@ -165,6 +168,35 @@ function AttachmentCard({ props, record, open, shown }: { props: ProductProps; r
   )
 }
 
+/** H-103 PO card entry: 150 ms (frames 0 to 4 of `SET_LINKED_PO`), the surface rises 6 px while the text fades in at rest. */
+const PO_CARD_FRAMES = 4
+const PO_CARD_RISE = 6
+
+/**
+ * H-103: the invoice's linked purchase order, beside the message, so the PO amount reads next to the invoice total on the page.
+ * Only the record's own PO and PO amount; it never states a cause.
+ */
+function LinkedPoCard({ props, record, shown }: { props: ProductProps; record: WorkRecord; shown: boolean }) {
+  const visible = shown && props.state.ui.app.linkedPo && record.po !== null && record.poTotalCents !== null
+  const progress = visible ? motionProgress(props.film, 'SET_LINKED_PO', PO_CARD_FRAMES) : 1
+  return (
+    <section aria-label="Linked purchase order" {...anchorIn('po-card', PANE, PO_CARD, visible)}>
+      <div aria-hidden="true" className="absolute inset-0 rounded-[8px] border bg-surface" style={progress < 1 ? { opacity: progress, transform: `translateY(${(PO_CARD_RISE * (1 - progress)).toFixed(3)}px)` } : undefined} />
+      <div style={progress < 1 ? { opacity: progress } : undefined}>
+        <p className="type-micro m-0 truncate text-muted-foreground" style={at(PO_CARD_PARTS.label)}>
+          Linked purchase order
+        </p>
+        <p className="type-data m-0 truncate font-medium" style={at(PO_CARD_PARTS.po)}>
+          {record.po}
+        </p>
+        <p className="type-data m-0 truncate" style={at(PO_CARD_PARTS.amount)}>
+          {centsOrDash(record.poTotalCents)}
+        </p>
+      </div>
+    </section>
+  )
+}
+
 function MessagePane({ props, record, shown }: { props: ProductProps; record: WorkRecord; shown: boolean }) {
   const received = receivedLine(record)
   const motion = reveal(props.film, 'OPEN_MESSAGE')
@@ -194,6 +226,7 @@ function MessagePane({ props, record, shown }: { props: ProductProps; record: Wo
         <p className="type-prose truncate" style={placeIn(PANE, BODY_LINE)}>{`Handling fee ${formatCents(KESTREL_DOCUMENT.handlingFeeCents)}`}</p>
       ) : null}
       <AttachmentCard props={props} record={record} open={props.state.ui.app.attachment} shown={shown} />
+      <LinkedPoCard props={props} record={record} shown={shown && props.state.ui.app.attachment} />
     </section>
   )
 }

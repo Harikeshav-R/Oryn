@@ -100,7 +100,8 @@ export interface Fading {
 
 /**
  * Fade-in of the current target and fade-out of the previous one over 150 ms, from an ordered
- * list of target changes. Reduced motion is instant. Opacity only: no pulse, no loop.
+ * list of target changes. Reduced motion is instant. Opacity only: no pulse, no loop. A change on
+ * clip frame 0 is the replayed start state (the previous clip already showed it), so it is settled.
  */
 export function fadeAt(changes: readonly Change[], frame: number, reducedMotion: boolean): readonly Fading[] {
   let index = -1
@@ -110,7 +111,7 @@ export function fadeAt(changes: readonly Change[], frame: number, reducedMotion:
   }
   if (index < 0) return []
   const current = changes[index] as Change
-  const progress = reducedMotion ? 1 : ease('product', (frame - current.frame) / HOVER_FRAMES)
+  const progress = reducedMotion || current.frame === 0 ? 1 : ease('product', (frame - current.frame) / HOVER_FRAMES)
   const out: Fading[] = []
   if (current.target !== null) out.push({ target: current.target, alpha: progress })
   const previous = index > 0 ? (changes[index - 1] as Change) : undefined

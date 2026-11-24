@@ -64,6 +64,7 @@ export function createInitialState(options: InitialOptions = {}): State {
         mail: 'inbox',
         attachment: false,
         documentView: 'single',
+        linkedPo: false,
         erp: 'bill',
         vendor: null,
         trackerFocus: null,
