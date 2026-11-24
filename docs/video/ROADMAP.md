@@ -225,7 +225,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | HK-07 | Observation and commitment (H-063–H-069, 01:28–01:35, 7 s) | Follow authorized work into a separately consented meeting and human-confirmed commitment. Tick HK-06 and CAP-03. |
 | [x] | HK-08 | Candidate and playbook (H-070–H-076, 01:35–01:42, 7 s) | Separate proposed workflow knowledge from approved guidance. Tick HK-07 and CAP-04. |
 | [x] | HK-09 | Agent definition and gates (H-077–H-083, 01:42–01:49, 7 s) | Show agent scope, risk and release gates before simulation. Tick HK-08 and CAP-05. |
-| [ ] | HK-10 | Simulator and corrected boundary (H-084–H-091, 01:49–01:57, 8 s) | Demonstrate the failed boundary, correct it and satisfy the gate. Tick HK-09 and CAP-06. |
+| [x] | HK-10 | Simulator and corrected boundary (H-084–H-091, 01:49–01:57, 8 s) | Demonstrate the failed boundary, correct it and satisfy the gate. Tick HK-09 and CAP-06. |
 | [ ] | HK-11 | Supervised job and approval (H-092–H-102, 01:57–02:08, 11 s) | Demonstrate distinct outcomes and independent verification. Tick HK-10 and CAP-07. |
 | [ ] | HK-12 | Containment, correction and release (H-103–H-116, 02:08–02:22, 14 s) | Contain before repair, test the bounded change and earn release. Tick HK-11 and CAP-08. |
 | [ ] | HK-13 | Breadth and command center (H-117–H-132, 02:22–02:38, 16 s) | Show adjacent workflows without changing the hero's facts. Tick HK-12 and CAP-09. |
@@ -1316,7 +1316,7 @@ Every CAP row requires all of these checks: timeline and capture script exist; r
 - [x] CAP-03 · Capture and verify `hk-h4b-observe` as specified above.
 - [x] CAP-04 · Capture and verify `hk-h4c-playbook` as specified above.
 - [x] CAP-05 · Capture and verify `hk-h4d-agent` as specified above. Re-captured 2026-11-23 for HK-09 (owner): SC18 cut moved f90 -> f120 so the six definition rows and `Unverified branch` hold f87-119; H-080-H-083 at f120/143/165/182; frame 0 unchanged; mp4 sha256 5ca9a6af…, sidecar f99a4c01…; ffprobe 2560x1440 30/1 210 frames, no audio; BOB-13 audit 17/17 pass; prototype tests, typecheck and lint pass.
-- [x] CAP-06 · Capture and verify `hk-h4e-simulate` as specified above.
+- [x] CAP-06 · Capture and verify `hk-h4e-simulate` as specified above. Re-captured 2026-11-23 during HK-10 (owner): `runFrames` 14 (bar full on f29), 150 ms result settle, 400 ms AP-RULE-009 comparison underline, scope confirmed at the f210 cut, `Approve release` f222, `Deploy` press landing f239 (opens SC21); mp4 sha256 0ff14811…, sidecar 80d0913d…; ffprobe 2560x1440 30/1 240 frames, no audio; BOB-13 audit 17/17 pass; prototype tests, typecheck and lint pass. Supersedes the BOB-09 owner decision (2) "`hk-h4e-simulate` gets no Deploy press". Register: `demo/video/hackathon/work/HK-10-deviations.md`.
 - [x] CAP-07 · Capture and verify `hk-h4f-job` as specified above.
 - [x] CAP-08 · Capture and verify `hk-h4g-heal` as specified above.
 - [x] CAP-09 · Capture and verify `hk-h4h-breadth` as specified above.
@@ -1713,12 +1713,13 @@ MOUNT: compositions/hk-h4d-agent.html id hk-h4d-agent, root host 102/7. TRAPS: n
 **Why / depends on:** Demonstrate the failed boundary, correct it and satisfy the gate. Tick HK-09 and CAP-06.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/clips/hackathon/hk-h4e-simulate.mp4` and `.json`.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: v0.1 shows 21 passed, 6 expected safe escalations and 1 failed.
-- [ ] Verify: exact 2.00% is accepted after correction; v0.2 shows 22/6/0.
-- [ ] Verify: cyan appears only while a run executes; Stage 3 approval follows the passing suite.
-- [ ] Accept: `hk-h4e-simulate` mounts 109/8.
+- [x] Pre-flight: `demo/video/clips/hackathon/hk-h4e-simulate.mp4` and `.json` (CAP-06 re-captured 2026-11-23 during HK-10: bar full f29 / f179, result settle, AP-RULE-009 underline, Deploy press f239).
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: v0.1 shows 21 passed, 6 expected safe escalations and 1 failed (110.0-111.367, distinct check / bent-arrow / X-diamond glyphs).
+- [x] Verify: exact 2.00% is accepted after correction; v0.2 shows 22/6/0 (115.0-116.0, `28/28 intended outcomes correct`).
+- [x] Verify: cyan appears only while a run executes (capture f15-29 and f165-179, 0 px on f30 / f180); Stage 3 approval follows the passing suite (Approve release f222, after the f180 evaluation).
+- [x] Accept: `hk-h4e-simulate` mounts 109/8.
+- Accepted 2026-11-23 with owner-approved deviations: CAP-06 re-capture (runs of 14 frames with the bar full on the last running frame, 150 ms result settle, 400 ms comparison underline, scope confirmed at the f210 cut, `Approve release` f222, `Deploy` press landing f239 that opens SC21 and starts nothing; supersedes BOB-09 owner decision (2)); full frame throughout with no camera, transition or `camera.js` (the storyboard specifies no camera; the prompt's KIT INPUTS step is overridden); H-091 shows the product's `Release target: v1.0 · Stage 3 Supervised Assist`, `Release approved` and the `28/25` / `6/5` gate wording; the queue's `Proposed` selection on f239 differs from hk-h4f-job f0's `Selection fixed` (any fix is HK-11 / CAP-07). Register: `demo/video/hackathon/work/HK-10-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text

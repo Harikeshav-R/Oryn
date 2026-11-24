@@ -30,7 +30,10 @@ import { Frame, HiddenAnchors } from './settings-frame'
  * the 150 ms entry is an opacity ramp, so the anchored rectangle never moves.
  */
 
-const SENTENCE = 'variance above 2.00% requires Tier 3 approval; at or below 2.00% auto-accept'
+const SENTENCE_HEAD = 'variance above 2.00% requires Tier 3 approval; '
+/** The comparison clause of AP-RULE-009: what the boundary replay is judged by. */
+const SENTENCE_COMPARISON = 'at or below 2.00% auto-accept'
+const SENTENCE = `${SENTENCE_HEAD}${SENTENCE_COMPARISON}`
 const UNVERIFIED = 'Variance exception rule: unverified until SME review'
 const READ_ONLY = 'Opening this does not approve, publish or verify anything.'
 
@@ -86,7 +89,11 @@ function ExamplesBody({ state }: ProductProps) {
   )
 }
 
-function RuleBody({ id, draft, replay }: { readonly id: RuleId; readonly draft: boolean; readonly replay: { readonly expected: string; readonly actual: string } | null }) {
+/**
+ * When the rule is read from a replay, an ink underline draws under its comparison clause over 400 ms (`underline` 0 to 1),
+ * linking the replay's expected outcome to its source.
+ */
+function RuleBody({ id, draft, replay, underline = 1 }: { readonly id: RuleId; readonly draft: boolean; readonly replay: { readonly expected: string; readonly actual: string } | null; readonly underline?: number }) {
   const item = rule(id)
   return (
     <>
@@ -104,7 +111,23 @@ function RuleBody({ id, draft, replay }: { readonly id: RuleId; readonly draft: 
           <p className="type-data m-0">{`Actual: ${replay.actual}`}</p>
         </div>
       )}
-      <p className="m-0 font-mono text-[14px] font-medium leading-5">{id === 'AP-RULE-009' ? SENTENCE : item.description}</p>
+      <p className="m-0 font-mono text-[14px] font-medium leading-5">
+        {id !== 'AP-RULE-009' ? (
+          item.description
+        ) : replay ? (
+          <>
+            {SENTENCE_HEAD}
+            <span
+              data-rule-comparison="true"
+              style={{ backgroundImage: 'linear-gradient(currentColor, currentColor)', backgroundRepeat: 'no-repeat', backgroundPosition: '0 100%', backgroundSize: `${underline * 100}% 2px` }}
+            >
+              {SENTENCE_COMPARISON}
+            </span>
+          </>
+        ) : (
+          SENTENCE
+        )}
+      </p>
       {id === 'AP-RULE-009' && (
         <>
           <p className="type-body mt-3">Exactly 2.00% auto-accepts. Only a variance above 2.00% requires Tier 3 approval.</p>
@@ -201,6 +224,8 @@ export function EvidenceDrawer(props: ProductProps) {
             ? `Sanitized source · ${contributorName(demo)}`
             : ''
   const fade = open ? motionProgress(film, 'OPEN_DRAWER') : 1
+  /** 400 ms (12 frames) from the drawer's own opening. */
+  const underline = open ? motionProgress(film, 'OPEN_DRAWER', 12) : 1
 
   return (
     <div data-layer="evidence-drawer" aria-hidden={open ? undefined : true} style={{ ...at({ x: 0, y: 0, width: CANVAS.width, height: CANVAS.height }), zIndex: 40, display: open ? undefined : 'none', opacity: fade }}>
@@ -224,7 +249,7 @@ export function EvidenceDrawer(props: ProductProps) {
           {subtitle}
         </p>
         <div className="overflow-hidden" style={at(DRAWER_PARTS.body)}>
-          {kind === 'evidence' ? <EvidenceBody {...props} /> : kind === 'examples' ? <ExamplesBody {...props} /> : ruleId ? <RuleBody id={ruleId} draft={state.route === 'SC17'} replay={results ? replayOf(replayResult?.version ?? 'v0.1') : null} /> : null}
+          {kind === 'evidence' ? <EvidenceBody {...props} /> : kind === 'examples' ? <ExamplesBody {...props} /> : ruleId ? <RuleBody id={ruleId} draft={state.route === 'SC17'} replay={results ? replayOf(replayResult?.version ?? 'v0.1') : null} underline={underline} /> : null}
         </div>
         <div className="border-t bg-surface" style={at(DRAWER_PARTS.footer)}>
           <Button ref={closeRef} variant="outline" {...anchored('drawer-close', DRAWER_PARTS.close, open && !replay)} onClick={() => act(props, { type: 'CLOSE_DRAWER' })}>

@@ -49,14 +49,15 @@ export function filmContextOf(resolved: ResolvedFrame, reducedMotion = false): F
 export const act = (props: Pick<ProductProps, 'dispatch'>, action: Action): void => props.dispatch?.(action)
 
 /**
- * 150 ms product transition progress (0 to 1) since the last accepted action of `type`; 1 outside a film.
+ * Product transition progress (0 to 1) since the last accepted action of `type`; 1 outside a film.
+ * The default is the 150 ms product transition (4.5 frames); a longer in-product motion passes its own frame count.
  * An action that lands on clip frame 0 is the replayed start state (the previous clip already showed it), so it has no entry motion.
  */
-export function motionProgress(film: FilmContext | undefined, type: ActionType): number {
+export function motionProgress(film: FilmContext | undefined, type: ActionType, durationFrames = 4.5): number {
   if (!film) return 1
   const since = film.lastApplied(type)
   if (since === null || since === 0) return 1
-  return sampleMotion(since, 4.5, 'product')(film).progress
+  return sampleMotion(since, durationFrames, 'product')(film).progress
 }
 
 /** Authored 1280x720 geometry (inventory SC12-FRAME, SC02, SC03, APP-11, APP-12). Absolute CSS pixels. */

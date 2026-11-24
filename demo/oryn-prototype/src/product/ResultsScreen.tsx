@@ -1,5 +1,5 @@
 import { GitCompareArrows, RotateCcw } from 'lucide-react'
-import type { ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import { StatusGlyph } from '@/components/domain/status-glyphs'
 import type { Rect } from '@/film'
 import { Button } from '@/components/ui/button'
@@ -7,7 +7,7 @@ import { BOUNDARY_REPLAY, COMPARATORS, SAFE_CASES, SUITE_ID, SUITE_SIZE, scenari
 import type { Scenario, SuiteVersion } from '@/data/simulation'
 import { STATUS_META } from '@/data/status'
 import { cn } from '@/lib/utils'
-import { act } from './contract'
+import { act, motionProgress } from './contract'
 import type { ProductProps } from './contract'
 import { refusal } from './discovery'
 import { EvidenceDrawer } from './EvidenceDrawer'
@@ -55,13 +55,16 @@ const verdictText = (version: SuiteVersion, scenario: Scenario): string => STATU
 
 const completeView = (result: ResultView): SimView => ({ phase: 'complete', version: result.version, executed: SUITE_SIZE, position: SUITE_SIZE })
 
-function ResultTile({ rect, kind, count, label, quiet = false }: { readonly rect: Rect; readonly kind: 'passed' | 'safeEscalation' | 'failed'; readonly count: number; readonly label: string; readonly quiet?: boolean }) {
+/** Totals settle over the 150 ms product transition when a run completes: `settle` 0 to 1 lifts them 6 px into place and fades them in. */
+const settled = (settle: number): CSSProperties => (settle >= 1 ? {} : { opacity: settle, transform: `translateY(${(1 - settle) * 6}px)` })
+
+function ResultTile({ rect, kind, count, label, quiet = false, settle = 1 }: { readonly rect: Rect; readonly kind: 'passed' | 'safeEscalation' | 'failed'; readonly count: number; readonly label: string; readonly quiet?: boolean; readonly settle?: number }) {
   return (
     <div style={at(rect)} className="box-border flex flex-col justify-between rounded-sm border bg-surface p-3">
       <span className={cn(quiet ? 'text-muted-foreground' : kind === 'failed' ? 'text-danger' : 'text-success')}>
         <StatusGlyph status={kind} />
       </span>
-      <p className="type-data m-0 font-semibold">{`${count} ${label}`}</p>
+      <p className="type-data m-0 font-semibold" style={settled(settle)}>{`${count} ${label}`}</p>
     </div>
   )
 }
@@ -172,6 +175,7 @@ export function ResultsScreen(props: ProductProps) {
 
   const detail = shown ? replayOf(result.version) : undefined
   const frame = glyphFrame(props)
+  const settle = motionProgress(props.film, 'COMPLETE_SIMULATION')
 
   return (
     <>
@@ -202,10 +206,10 @@ export function ResultsScreen(props: ProductProps) {
       )}
 
       <section {...anchored('results', RESULTS, !compare)} aria-label={`${result.version} results`} data-version={result.version}>
-        <ResultTile rect={within(RESULTS, resultTile(0))} kind="passed" count={result.passed} label="Passed" />
-        <ResultTile rect={within(RESULTS, resultTile(1))} kind="safeEscalation" count={result.safeEscalation} label="Passed — Expected Safe Escalation" />
-        <ResultTile rect={within(RESULTS, resultTile(2))} kind="failed" count={result.failed} label="Failed" quiet={result.failed === 0} />
-        <p className="type-data m-0 flex items-center" style={at(within(RESULTS, RESULT_SUMMARY))}>
+        <ResultTile rect={within(RESULTS, resultTile(0))} kind="passed" count={result.passed} label="Passed" settle={settle} />
+        <ResultTile rect={within(RESULTS, resultTile(1))} kind="safeEscalation" count={result.safeEscalation} label="Passed — Expected Safe Escalation" settle={settle} />
+        <ResultTile rect={within(RESULTS, resultTile(2))} kind="failed" count={result.failed} label="Failed" quiet={result.failed === 0} settle={settle} />
+        <p className="type-data m-0 flex items-center" style={{ ...at(within(RESULTS, RESULT_SUMMARY)), ...settled(settle) }}>
           {`${result.correct}/${SUITE_SIZE} intended outcomes correct`}
         </p>
       </section>

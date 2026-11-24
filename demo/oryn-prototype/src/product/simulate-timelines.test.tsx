@@ -76,7 +76,7 @@ describe('BOB-08 timelines match the roadmap table and the storyboard entries', 
     for (const timeline of [hk, lk]) expect(timeline.events.some((event) => event.type === 'camera')).toBe(false)
   })
 
-  test('no clip deploys: starting the job belongs to BOB-09, and no run is ever started twice at once', () => {
+  test('no clip starts a job: starting it belongs to BOB-09 (hk-h4e only opens the queue with Deploy), and no run is ever started twice at once', () => {
     for (const timeline of [hk, lk, l7]) {
       expect(timeline.events.some((event) => event.type === 'action' && event.action.type === 'RELEASE_AND_START')).toBe(false)
     }
@@ -84,7 +84,7 @@ describe('BOB-08 timelines match the roadmap table and the storyboard entries', 
 })
 
 describe('hk-h4e-simulate: run, failure, replay, correction and rerun', () => {
-  test('H-084: nothing is run before the press, the run starts at its landing frame and executes for 15 frames', () => {
+  test('H-084: nothing is run before the press, the run starts at its landing frame and executes for 14 frames; the bar is full on f29', () => {
     const before = at(hk, 14)
     expect(before.state.route).toBe('SC19')
     expect(before.state.evaluations).toEqual([])
@@ -96,6 +96,9 @@ describe('hk-h4e-simulate: run, failure, replay, correction and rerun', () => {
     expect(plain(middle)).toMatch(/\d+ of 28 scenarios run/)
     expect(middle).not.toContain('data-state="passed"')
     expect(middle).not.toContain('data-state="failed"')
+    const last = at(hk, 29)
+    expect(simView({ state: last.state, film: filmContextOf(last) }).position).toBeGreaterThan(27.99)
+    expect(last.state.running.simulation).toBe(true)
   })
 
   test('H-085: the run completes at f30 and the screen opens its results: 21 Passed, 6 Passed — Expected Safe Escalation, 1 Failed', () => {
@@ -107,6 +110,12 @@ describe('hk-h4e-simulate: run, failure, replay, correction and rerun', () => {
     const page = plain(html(hk, 40))
     for (const text of ['21 Passed', '6 Passed — Expected Safe Escalation', '1 Failed', '27/28 intended outcomes correct']) expect(page).toContain(text)
     expect(at(hk, 45).view.cursor.target).toBe('failed-scenario')
+  })
+
+  test('H-085 and H-090: the totals settle over 150 ms from the completion frame, then hold still', () => {
+    for (const frame of [30, 180]) expect(html(hk, frame)).toContain('opacity:0;transform:translateY(6px)')
+    for (const frame of [32, 182]) expect(html(hk, frame)).toMatch(/opacity:0\.\d+;transform:translateY\(/)
+    for (const frame of [35, 185]) expect(html(hk, frame)).not.toContain('translateY(')
   })
 
   test('H-086: a press on the failed scenario selects SCN-022 and opens its replay with Expected: accept and Actual: escalate', () => {
@@ -123,12 +132,22 @@ describe('hk-h4e-simulate: run, failure, replay, correction and rerun', () => {
   test('H-087: AP-RULE-009 opens with the replay named in it, the threshold sentence and both outcomes together', () => {
     expect(at(hk, 104).state.ui.discovery.drawer).toBe('replay')
     expect(at(hk, 105).state.ui.discovery.drawer).toBe('AP-RULE-009')
-    const page = plain(html(hk, 110))
+    // Text content: the comparison clause is its own element so its underline can draw.
+    const page = plain(html(hk, 110)).replaceAll(/<[^>]+>/g, '')
     for (const text of ['AP-RULE-009', 'variance above 2.00% requires Tier 3 approval; at or below 2.00% auto-accept', 'Expected: accept', 'Actual: escalate', '> 2.00% requires approval']) expect(page).toContain(text)
     expect(tagOf(html(hk, 110), 'rule-drawer')).not.toContain('display:none')
     expect(tagOf(html(hk, 110), 'replay')).toContain('display:none')
     expect(html(hk, 110)).toContain('data-replay-overlay="true"')
     expect(hasCyan(html(hk, 110))).toBe(false)
+  })
+
+  test('H-087: the comparison clause is underlined over 400 ms from the drawer opening, and stays drawn', () => {
+    const underline = (frame: number): string => /data-rule-comparison="true" style="[^"]*background-size:([\d.]+)% 2px/.exec(html(hk, frame))?.[1] ?? 'none'
+    expect(underline(105)).toBe('0')
+    expect(Number(underline(110))).toBeGreaterThan(0)
+    expect(Number(underline(110))).toBeLessThan(100)
+    expect(underline(117)).toBe('100')
+    expect(underline(119)).toBe('100')
   })
 
   test('H-088: the drawer closes and the comparison shows v0.1 as recorded against a proposed v0.2 that has not run', () => {
@@ -167,22 +186,25 @@ describe('hk-h4e-simulate: run, failure, replay, correction and rerun', () => {
     expect(at(hk, 195).view.cursor.visible).toBe(false)
   })
 
-  test('H-091: the gate rows are checked by their own events: the evaluation at f180, the owner at f222, the scope at f234; Deploy waits for all', () => {
+  test('H-091: the evaluation checks its rows at f180, the scope is already confirmed at the f210 cut, Marcus approves at f222 and Deploy opens the queue at f239', () => {
     const rows = (frame: number) => Object.fromEntries(gateChecks(at(hk, frame).state).map((check) => [check.id, check.met]))
     expect(rows(29)).toMatchObject({ examples: true, scenarios: false, edgeCases: false, ownerApproval: false })
     expect(rows(179)).toMatchObject({ examples: true, scenarios: false, edgeCases: false })
     expect(rows(180)).toMatchObject({ examples: true, scenarios: true, edgeCases: true, ownerApproval: false })
+    expect(at(hk, 209).state.agent.scopeConfirmed).toBe(false)
+    expect(at(hk, 210).state.agent.scopeConfirmed).toBe(true)
     expect(rows(221)).toMatchObject({ ownerApproval: false })
     expect(rows(222)).toMatchObject({ ownerApproval: true })
     const page = plain(html(hk, 210))
-    for (const text of ['28/25 representative scenarios', '6/5 edge/negative', 'Owner approval']) expect(page).toContain(text)
+    for (const text of ['28/25 representative scenarios', '6/5 edge/negative', 'Owner approval', 'v1.0 · Stage 3 Supervised Assist']) expect(page).toContain(text)
     expect(tagOf(html(hk, 210), 'deploy')).toContain('aria-disabled="true"')
-    expect(tagOf(html(hk, 225), 'deploy')).toContain('aria-disabled="true"')
-    expect(at(hk, 233).state.agent.scopeConfirmed).toBe(false)
-    expect(tagOf(html(hk, 233), 'deploy')).toContain('aria-disabled="true"')
-    expect(at(hk, 234).state.agent.scopeConfirmed).toBe(true)
-    expect(tagOf(html(hk, 234), 'deploy')).not.toContain('aria-disabled="true"')
-    expect(at(hk, 239).state.phase).toBe('ST09')
+    expect(tagOf(html(hk, 221), 'deploy')).toContain('aria-disabled="true"')
+    for (const frame of [222, 230, 238]) expect(tagOf(html(hk, frame), 'deploy')).not.toContain('aria-disabled="true"')
+    expect(at(hk, 238).state.route).toBe('SC18')
+    const pressed = at(hk, 239)
+    expect(pressed.view.cursor.phase).toBe('press')
+    expect(pressed.state.route).toBe('SC21')
+    expect(pressed.state.phase).toBe('ST09')
   })
 })
 

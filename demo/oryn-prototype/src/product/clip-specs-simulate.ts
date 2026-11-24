@@ -46,16 +46,19 @@ const nudge = (rect: Rect): [number, number] => {
 // -- hk-h4e-simulate (H-084 to H-091, 01:49 to 01:57, 240 frames) -------------------------------
 
 /**
- * H-084 the pointer presses `Run scenarios` and the suite executes for 500 ms (15 frames), the only
- * cyan of the clip; H-085 the run completes and the reducer opens its results, v0.1 at 21 / 6 / 1,
- * and the pointer rests on the failed scenario; H-086 a press on it selects SCN-022 and opens the
- * replay (`Expected: accept`, `Actual: escalate`); H-087 the replay's rule link opens AP-RULE-009
- * with the replay still named in it; H-088 the drawer closes and `Compare versions` shows v0.1 against
- * the proposed v0.2 comparator; H-089 SC19 is bound to the corrected v0.2 and `Run scenarios` runs it
- * (the six expected safe escalations are listed beside the grid); H-090 v0.2 completes at 22 / 6 / 0,
- * 28/28 intended outcomes, no pointer; H-091 the gate on SC18: the evaluation has checked its two
- * rows, Marcus approves the release and confirms the scope as two separate presses. `Deploy` is
- * enabled at the end and is not pressed: starting the job is BOB-09's.
+ * H-084 the pointer presses `Run scenarios` and the suite executes for 14 frames, the only cyan of
+ * the clip: the bar fills linearly and is full on f29, the last running frame; H-085 the run completes
+ * on f30 (the cut to its results, totals settling over 150 ms), v0.1 at 21 / 6 / 1, and the pointer
+ * rests on the failed scenario; H-086 a press on it selects SCN-022 and opens the replay (`Expected:
+ * accept`, `Actual: escalate`); H-087 the replay's rule link opens AP-RULE-009 with the replay still
+ * named in it, and the comparison clause is underlined over 400 ms; H-088 the drawer closes and
+ * `Compare versions` shows v0.1 against the proposed v0.2 comparator; H-089 SC19 is bound to the
+ * corrected v0.2 and `Run scenarios` runs it (the six expected safe escalations are listed beside the
+ * grid); H-090 v0.2 completes at 22 / 6 / 0, 28/28 intended outcomes, no pointer; H-091 the gate on
+ * SC18 (CAP-06, owner): the evaluation has checked its two rows and the scope was confirmed off
+ * screen; Marcus approves the release (f222), then presses the enabled `Deploy`, which lands on the
+ * last frame (f239) and opens the job queue: the click is the match cut into `hk-h4f-job`, whose
+ * pointer starts on the same point. Deploy starts nothing: starting the job is BOB-09's.
  */
 const HK_H4E: ClipSpec = {
   cut: 'hackathon',
@@ -68,7 +71,7 @@ const HK_H4E: ClipSpec = {
   start: centre(S['gate-examples']),
   anchors: RECTS,
   moves: [
-    // H-084 Simulator suite: the pointer travels to `Run scenarios` in 500 ms and presses it; the suite executes from the landing frame.
+    // H-084 Simulator suite: the pointer travels to `Run scenarios` in 500 ms and presses it; the suite executes from the landing frame and is whole on f29.
     go(0, 15, RUN, 'run-scenarios', [RUN_SIMULATION]),
     // H-085 First result: the pointer moves to the failed scenario's tile.
     go(30, 15, FAILED_TILE, 'failed-scenario'),
@@ -82,18 +85,20 @@ const HK_H4E: ClipSpec = {
     go(150, 15, RUN, 'run-scenarios', [FIX_AND_RUN]),
     // H-090 Passing suite: no pointer.
     place(180, RUN),
-    // H-091 Stage 3 satisfied: Marcus approves the release, then confirms the scope.
+    // H-091 Stage 3 satisfied: Marcus approves the release, then presses `Deploy` on the last frame. No target: the press opens
+    // the queue on its landing frame, so the gate (and its `deploy` anchor) is replaced there, as the rule link's drawer is at f105.
     place(210, [900, 470]),
     go(211, 11, centre(S['approve-release']), 'approve-release', [{ type: 'APPROVE_RELEASE' }]),
-    go(223, 11, centre(S['confirm-scope']), 'confirm-scope', [{ type: 'CONFIRM_SCOPE' }]),
+    go(228, 11, centre(S.deploy), undefined, [OPEN('SC21')]),
   ],
   actions: [
-    cut(0, OPEN('SC19'), { type: 'SET_SIMULATOR', runFrames: 15 }),
+    cut(0, OPEN('SC19'), { type: 'SET_SIMULATOR', runFrames: 14 }),
     cut(30, COMPLETE),
     cut(120, { type: 'CLOSE_DRAWER' }),
     cut(150, OPEN('SC19')),
     cut(180, COMPLETE),
-    cut(210, OPEN('SC18')),
+    // The scope confirmation is a prerequisite done off screen (CAP-06, owner): three presses do not fit in H-091's 30 frames.
+    cut(210, OPEN('SC18'), { type: 'CONFIRM_SCOPE' }),
   ],
   pointer: [
     { frame: 180, visible: false },
