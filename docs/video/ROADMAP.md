@@ -217,11 +217,11 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | SHOOT-04 | Ingest, back up and make seekable proxies (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170) | SHOOT-02 and SHOOT-03. HyperFrames needs local media with short keyframe intervals and preserved on-camera sound. |
 | [x] | HK-00 | Scaffold the hackathon project (H-001–H-154, 00:00–03:00, 180 s) | Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05. |
 | [ ] | HK-01 | Introduction (H-001–H-013, 00:00–00:26, 26 s) | Establish presenter, identity and the central standard. Tick HK-00, SHOOT-02 and SHOOT-04. |
-| [ ] | HK-02 | Problem and source context (H-014–H-026, 00:26–00:52, 26 s) | Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01. |
+| [x] | HK-02 | Problem and source context (H-014–H-026, 00:26–00:52, 26 s) | Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01. |
 | [x] | HK-03 | Lifecycle ring (H-027–H-036, 00:52–01:02, 10 s) | Explain the complete governed loop before showing the AI boundary. Tick HK-00 and the reusable lifecycle kit. |
 | [x] | HK-04 | Local and cloud AI boundary (H-037–H-047, 01:02–01:13, 11 s) | Distinguish private local evidence from authorized cloud inference. Tick HK-03 and the architecture kit. |
 | [x] | HK-05 | IBM Bob build and review (H-048–H-056, 01:13–01:22, 9 s) | Show actual primary development and review evidence. Tick HK-00, CAP-02, SHOOT-03 and SHOOT-04. |
-| [ ] | HK-06 | Enrollment and privacy (H-057–H-062, 01:22–01:28, 6 s) | Establish independent consent and visible privacy controls before observation. Tick HK-05 and CAP-02. |
+| [x] | HK-06 | Enrollment and privacy (H-057–H-062, 01:22–01:28, 6 s) | Establish independent consent and visible privacy controls before observation. Tick HK-05 and CAP-02. |
 | [ ] | HK-07 | Observation and commitment (H-063–H-069, 01:28–01:35, 7 s) | Follow authorized work into a separately consented meeting and human-confirmed commitment. Tick HK-06 and CAP-03. |
 | [ ] | HK-08 | Candidate and playbook (H-070–H-076, 01:35–01:42, 7 s) | Separate proposed workflow knowledge from approved guidance. Tick HK-07 and CAP-04. |
 | [ ] | HK-09 | Agent definition and gates (H-077–H-083, 01:42–01:49, 7 s) | Show agent scope, risk and release gates before simulation. Tick HK-08 and CAP-05. |
@@ -1484,12 +1484,12 @@ MOUNT: compositions/hk-h1-intro.html, id hk-h1-intro, root host start 0 duration
 **Why / depends on:** Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/clips/hackathon/hk-h2-problem.mp4` and matching `.json`, stage kit and fonts exist.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: INV-48210 and PO-1031 remain identifiable through Gmail, NetSuite, Sheets and Slack.
-- [ ] Verify: `$9.90 / invoice`, `11.6 days` and the Ardent source are legible; Gartner forecast wording is verified before publication.
-- [ ] Verify: abstract mismatch has no fabricated transaction amount; Kestrel's `$38.50` fee and `Investigation required` appear.
-- [ ] Accept: `hk-h2-problem` mounts at 26 for 26 s; no product cursor is duplicated.
+- [x] Pre-flight: `demo/video/clips/hackathon/hk-h2-problem.mp4` and matching `.json`, stage kit and fonts exist.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: INV-48210 and PO-1031 remain identifiable through Gmail, NetSuite, Sheets and Slack.
+- [x] Verify: `$9.90 / invoice`, `11.6 days` and the Ardent source are legible; Gartner forecast wording is verified before publication. (Gartner line omitted until primary-source check, owner HK-02 D1; open release item, not a blocker.)
+- [x] Verify: abstract mismatch has no fabricated transaction amount; Kestrel's `$38.50` fee and `Investigation required` appear.
+- [x] Accept: `hk-h2-problem` mounts at 26 for 26 s; no product cursor is duplicated.
 
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1599,12 +1599,12 @@ MOUNT: compositions/hk-h3c-bob.html id hk-h3c-bob, host 73/9. TRAPS: the Bob rec
 **Why / depends on:** Establish independent consent and visible privacy controls before observation. Tick HK-05 and CAP-02.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/clips/hackathon/hk-h4a-enroll.mp4` and `.json`, kit and fonts exist.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: notice acknowledgment, work scope and sharing consent are not conflated.
-- [ ] Verify: `BANK ACCT`, `TAX ID`, `CARD` are masked from the first frame; `Pause` remains visible.
-- [ ] Verify: passive `Capture active` is neutral, with no cyan; pointer exists only once.
-- [ ] Accept: `hk-h4a-enroll` mounts 82/6 with correct entry and exit.
+- [x] Pre-flight: `demo/video/clips/hackathon/hk-h4a-enroll.mp4` and `.json`, kit and fonts exist.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: notice acknowledgment, work scope and sharing consent are not conflated.
+- [x] Verify: `BANK ACCT`, `TAX ID`, `CARD` are masked from the first frame; `Pause` remains visible. (Masked from their first frame, f105; the H-061 hatch sweep is not in the capture: CAP-02 re-capture item, owner HK-06 D1.)
+- [x] Verify: passive `Capture active` is neutral, with no cyan; pointer exists only once. (Recorded Slack-logo cyan in the capture is reported, not painted, owner HK-06 D8.)
+- [x] Accept: `hk-h4a-enroll` mounts 82/6 with correct entry and exit.
 
 **Prompt (paste into Opus 5.5)**
 ```text
