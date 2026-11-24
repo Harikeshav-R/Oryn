@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils'
 import { act } from './contract'
 import type { FilmContext, ProductProps } from './contract'
 import { anchored, at } from './geometry'
-import { JOB_SUMMARY, JOB_SUMMARY_ANCHORS, OPEN_CASES, SUMMARY_META, SUMMARY_READBACK, SUMMARY_SNAPSHOT, SUMMARY_STATUS, summaryCard } from './job-layout'
+import { JOB_SUMMARY, JOB_SUMMARY_ANCHORS, OPEN_CASES, SUMMARY_META, SUMMARY_READBACK, SUMMARY_READBACK_CHECK, SUMMARY_READBACK_PARTS, SUMMARY_SNAPSHOT, SUMMARY_STATUS, summaryCard } from './job-layout'
 import { JOB_TEAM_LABEL, JOB_VERSION_LABEL, POPULATION_LABEL, SNAPSHOT_AFTER, SNAPSHOT_BEFORE, SNAPSHOT_CURRENT, historicalSnapshot, jobAccess, jobLabel, jobSettled, snapshotLabel, summaryCards } from './job'
 import type { SummaryCardView } from './job'
 import { HiddenAnchors } from './settings-frame'
@@ -25,8 +25,10 @@ import { HiddenAnchors } from './settings-frame'
  * of the job itself is a success mark. Nothing here is cyan: execution has stopped.
  *
  * In a film the readback (or the switch between the current and the earlier snapshot) replaces the whole snapshot,
- * label and cards, in one 150 ms opacity swap: no count-up and no intermediate number. The cards are buttons:
- * three filter SC22 by outcome, the unknown card opens SC24.
+ * label and cards, in one 150 ms opacity swap: no count-up and no intermediate number. The independent readback is read
+ * first (H-100): its line appears on the `VERIFY_READBACK` frame, reads verified (its check) 4 frames later, and the
+ * snapshot replacement starts 9 frames after the readback; until then the label, cards and sums state the snapshot before
+ * it. The cards are buttons: three filter SC22 by outcome, the unknown card opens SC24.
  */
 
 const flat = 'transition-none'
@@ -64,15 +66,29 @@ function readbackLine(state: State): string {
   return `No approval decision recorded \u00b7 ${invoice} remains ${STATUS_META.approval.label}`
 }
 
+/** H-100: frames from the readback landing to its verified check (150 ms later) and to the snapshot replacement (300 ms later). */
+const READBACK_CHECK_AFTER_FRAMES = 4
+const SNAPSHOT_SWAP_AFTER_FRAMES = 9
+
+/** Frames since the independent readback landed in this clip; null outside a film, before it, or for a readback replayed at frame 0. */
+function sinceReadback(film: FilmContext | undefined): number | null {
+  const landed = film?.lastApplied('VERIFY_READBACK') ?? null
+  return film && landed !== null && landed > 0 ? film.frame - landed : null
+}
+
 /**
- * Opacity of the snapshot (label and cards): 0 to 1 over 150 ms from the later of the readback and the snapshot switch; 1 outside a film.
- * The stored preapproval snapshot is an entry, not a replacement, so it is fully visible on its first frame.
+ * Opacity of the snapshot (label and cards): 0 to 1 over 150 ms from the later of the readback's replacement start and the
+ * snapshot switch; 1 before that start and outside a film. The stored preapproval snapshot is an entry, not a replacement,
+ * so it is fully visible on its first frame.
  */
 function swapOpacity(film: FilmContext | undefined, historical: boolean): number {
   if (!film || historical) return 1
-  const landed = [film.lastApplied('VERIFY_READBACK'), film.lastApplied('SET_JOB_VIEW')].filter((frame): frame is number => frame !== null)
+  const since = sinceReadback(film)
+  const landed = [since === null ? null : film.frame - since + SNAPSHOT_SWAP_AFTER_FRAMES, film.lastApplied('SET_JOB_VIEW')].filter((frame): frame is number => frame !== null)
   if (landed.length === 0) return 1
-  return sampleMotion(Math.max(...landed), 4.5, 'product')(film).progress
+  const start = Math.max(...landed)
+  if (film.frame < start) return 1
+  return sampleMotion(start, 4.5, 'product')(film).progress
 }
 
 const heldLine = `${UNKNOWN_INVOICE.invoice} remains ${STATUS_META.unknown.label} \u00b7 ${UNKNOWN_FACTS.hold} \u00b7 ${UNKNOWN_FACTS.custody}`
@@ -96,14 +112,19 @@ export function JobSummaryScreen(props: ProductProps) {
     )
   }
 
-  const cards = summaryCards(state)
+  const verified = state.readback.status === 'verified'
+  const since = verified ? sinceReadback(props.film) : null
+  // H-100: until the replacement starts, the snapshot on screen is the one before the readback (counted like the stored one).
+  const settling = since !== null && since < SNAPSHOT_SWAP_AFTER_FRAMES
+  const checked = verified && (since === null || since >= READBACK_CHECK_AFTER_FRAMES)
+  const snapshotState: State = settling ? { ...state, ui: { ...state.ui, job: { ...state.ui.job, snapshot: 'before' } } } : state
+  const cards = summaryCards(snapshotState)
   const historical = historicalSnapshot(state)
   const opacity = swapOpacity(props.film, historical)
   const swap = opacity < 1 ? { opacity } : {}
   // Outside a film the same 150 ms replacement is a CSS fade: the snapshot is the element's key, so a swap remounts it and the fade runs once. No counter, no timer (decision 10).
   const snapshotKey = historical ? 'earlier' : 'current'
   const liveFade = props.film ? undefined : 'animate-in fade-in duration-150 motion-reduce:animate-none'
-  const verified = state.readback.status === 'verified'
 
   const open = (filter: JobFilter, screen: 'SC22' | 'SC24') => {
     act(props, { type: 'SET_JOB_FILTER', filter })
@@ -118,7 +139,7 @@ export function JobSummaryScreen(props: ProductProps) {
         {jobLabel(state)}
       </h1>
       <p key={`snapshot-${snapshotKey}`} {...anchored('summary-snapshot', SUMMARY_SNAPSHOT)} style={{ ...at(SUMMARY_SNAPSHOT), ...swap }} className={cn('m-0 flex items-center gap-2 overflow-hidden whitespace-nowrap', liveFade)} aria-live="polite">
-        <span className="type-data">{snapshotLabel(state)}</span> <span className="type-micro truncate text-muted-foreground">{historicalSnapshot(state) ? EARLIER_SNAPSHOT : SNAPSHOT_CURRENT}</span>
+        <span className="type-data">{snapshotLabel(snapshotState)}</span> <span className="type-micro truncate text-muted-foreground">{historical ? EARLIER_SNAPSHOT : SNAPSHOT_CURRENT}</span>
       </p>
 
       {cards.map((card, index) => {
@@ -148,20 +169,24 @@ export function JobSummaryScreen(props: ProductProps) {
         View all cases
       </Button>
 
-      <section {...anchored('summary-readback', SUMMARY_READBACK)} aria-label="Approval readback" aria-live="polite" className="box-border flex flex-col justify-center gap-1 overflow-hidden rounded-lg border bg-surface-2 px-4">
-        <p className="type-data m-0 truncate" data-readback={state.readback.status}>
+      <section {...anchored('summary-readback', SUMMARY_READBACK)} aria-label="Approval readback" aria-live="polite" className="box-border overflow-hidden rounded-lg border bg-surface-2">
+        <p className="type-data m-0 truncate" style={{ ...at(SUMMARY_READBACK_PARTS.line), lineHeight: '20px' }} data-readback={state.readback.status}>
           {readbackLine(state)}
         </p>
-        <p className="type-data m-0 flex items-center gap-2 truncate text-muted-foreground">
+        <p className="type-data m-0 flex items-center gap-2 truncate text-muted-foreground" style={at(SUMMARY_READBACK_PARTS.held)}>
           <StatusGlyph status="unknown" />
           <span>{heldLine}</span>
         </p>
       </section>
+      {/* Over the strip, at canvas coordinates: the readback's verified check, only once it reads verified. */}
+      <span {...anchored('summary-readback-check', SUMMARY_READBACK_CHECK, checked)} className="inline-flex text-success" data-readback-check="">
+        {checked && <StatusGlyph status="verified" />}
+      </span>
 
       <div style={at(SUMMARY_META)} className="box-border flex flex-col justify-center gap-1 overflow-hidden">
         <p className="type-data m-0 truncate">{`${JOB_ID} \u00b7 ${POPULATION_LABEL} \u00b7 ${JOB_VERSION_LABEL} \u00b7 ${JOB_TEAM_LABEL}`}</p>
         <p className="type-micro m-0 truncate text-muted-foreground">
-          {verified
+          {verified && !settling
             ? `${SNAPSHOT_BEFORE}: ${equation(COUNTS_INITIAL)} \u00b7 ${SNAPSHOT_AFTER}: ${equation(snapshotCounts('approved', true))}`
             : `${SNAPSHOT_BEFORE}: ${equation(COUNTS_INITIAL)} \u00b7 the preapproval classification stays until the independent readback`}
         </p>

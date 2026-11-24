@@ -5,6 +5,7 @@ import { KESTREL_DOCUMENT, centsOrDash } from '@/data/work-records'
 import type { WorkRecord } from '@/data/work-records'
 import { cn } from '@/lib/utils'
 import type { DocumentView } from '@/state/types'
+import { motionProgress } from '../contract'
 import type { FilmContext } from '../contract'
 import { CAPTION_CURRENT, CAPTION_EARLIER, DOC, PAGE, PAGE_V1, V1, VIEWER, anchorIn, placeIn } from './gmail-layout'
 
@@ -92,6 +93,20 @@ function slideOf(film: FilmContext | undefined): { readonly sheet: Motion; reado
 }
 
 /**
+ * H-102: the paper arrives with the viewer: over 400 ms (12 frames) from `OPEN_ATTACHMENT` the white sheet slides in from
+ * 16 px right while the printed rows fade in where they rest. The rows carry film anchors, so they never move.
+ */
+const PAPER_FRAMES = 12
+const PAPER_SLIDE_PX = 16
+
+/** The sheet's and the print's in-flight styles in a film; none once settled and outside a film. */
+function paperArrival(film: FilmContext | undefined, shown: boolean): { readonly sheet?: CSSProperties; readonly print?: CSSProperties } {
+  const progress = shown ? motionProgress(film, 'OPEN_ATTACHMENT', PAPER_FRAMES) : 1
+  if (progress >= 1) return {}
+  return { sheet: { opacity: progress, transform: `translateX(${(1 - progress) * PAPER_SLIDE_PX}px)` }, print: { opacity: progress } }
+}
+
+/**
  * The earlier layout v1: header, Subtotal and Total rows with skeleton bars; no ID and no amounts.
  * The anchored element keeps its settled rectangle on every frame; only the inner paper moves.
  */
@@ -132,43 +147,47 @@ export function InvoiceDocument({ record, view, shown, film }: InvoiceDocumentPr
   const hasFee = doc.handlingFeeCents !== null
   const compare = shown && view === 'compare' && hasFee
   const slide = compare ? slideOf(film).caption : {}
+  const arrival = paperArrival(film, shown)
   return (
     <>
       <EarlierLayout visible={compare} film={film} />
-      <article aria-label={compare ? 'Current layout' : 'Invoice document'} {...anchorIn('document-page', VIEWER, PAGE, shown)} className={PAPER}>
-        <div className="type-card overflow-hidden whitespace-nowrap font-sans font-bold" style={placeIn(PAGE, DOC.header)}>
-          {doc.supplier}
-        </div>
-        <div aria-hidden="true" className="bg-[#dfdfd8]" style={placeIn(PAGE, DOC.headerRule)} />
-        <div aria-hidden="true" className="bg-[#dfdfd8]" style={placeIn(PAGE, DOC.totalRule)} />
-        <dl>
-          <Row rect={DOC.invoiceId} anchor={{ name: 'invoice-id', visible: shown }}>
-            <dt className={LABEL}>Invoice</dt>
-            <dd className={VALUE}>{doc.id}</dd>
-          </Row>
-          <Row rect={DOC.poNumber} anchor={{ name: 'po-number', visible: shown }}>
-            <dt className={LABEL}>Purchase order</dt>
-            <dd className={VALUE}>{doc.po ?? '\u2014'}</dd>
-          </Row>
-          {hasFee ? (
-            <Row rect={DOC.subtotal}>
-              <dt className={LABEL}>Subtotal</dt>
-              <dd className={VALUE}>{centsOrDash(doc.subtotalCents)}</dd>
+      <article aria-label={compare ? 'Current layout' : 'Invoice document'} {...anchorIn('document-page', VIEWER, PAGE, shown)} className="text-[#0a0a0a]">
+        <div aria-hidden="true" data-paper-sheet="" className={cn(PAPER, 'absolute inset-0')} style={arrival.sheet} />
+        <div className="absolute inset-0" data-paper-print="" style={arrival.print}>
+          <div className="type-card overflow-hidden whitespace-nowrap font-sans font-bold" style={placeIn(PAGE, DOC.header)}>
+            {doc.supplier}
+          </div>
+          <div aria-hidden="true" className="bg-[#dfdfd8]" style={placeIn(PAGE, DOC.headerRule)} />
+          <div aria-hidden="true" className="bg-[#dfdfd8]" style={placeIn(PAGE, DOC.totalRule)} />
+          <dl>
+            <Row rect={DOC.invoiceId} anchor={{ name: 'invoice-id', visible: shown }}>
+              <dt className={LABEL}>Invoice</dt>
+              <dd className={VALUE}>{doc.id}</dd>
             </Row>
-          ) : null}
-          <Row rect={DOC.handlingFee} anchor={{ name: 'handling-fee', visible: shown && hasFee }}>
+            <Row rect={DOC.poNumber} anchor={{ name: 'po-number', visible: shown }}>
+              <dt className={LABEL}>Purchase order</dt>
+              <dd className={VALUE}>{doc.po ?? '\u2014'}</dd>
+            </Row>
             {hasFee ? (
-              <>
-                <dt className={LABEL}>Handling fee</dt>
-                <dd className={VALUE}>{centsOrDash(doc.handlingFeeCents)}</dd>
-              </>
+              <Row rect={DOC.subtotal}>
+                <dt className={LABEL}>Subtotal</dt>
+                <dd className={VALUE}>{centsOrDash(doc.subtotalCents)}</dd>
+              </Row>
             ) : null}
-          </Row>
-          <Row rect={DOC.total} anchor={{ name: 'invoice-total', visible: shown }}>
-            <dt className={LABEL}>{doc.totalLabel}</dt>
-            <dd className="type-section text-[#0a0a0a]">{centsOrDash(doc.totalCents)}</dd>
-          </Row>
-        </dl>
+            <Row rect={DOC.handlingFee} anchor={{ name: 'handling-fee', visible: shown && hasFee }}>
+              {hasFee ? (
+                <>
+                  <dt className={LABEL}>Handling fee</dt>
+                  <dd className={VALUE}>{centsOrDash(doc.handlingFeeCents)}</dd>
+                </>
+              ) : null}
+            </Row>
+            <Row rect={DOC.total} anchor={{ name: 'invoice-total', visible: shown }}>
+              <dt className={LABEL}>{doc.totalLabel}</dt>
+              <dd className="type-section text-[#0a0a0a]">{centsOrDash(doc.totalCents)}</dd>
+            </Row>
+          </dl>
+        </div>
       </article>
       {compare ? (
         <>

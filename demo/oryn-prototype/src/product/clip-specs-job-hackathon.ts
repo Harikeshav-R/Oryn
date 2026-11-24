@@ -17,13 +17,23 @@ import { SCOPE_ANCHOR_RECTS } from './scope-layout'
  *
  * The clip starts at ST09 (SC18's gate): the canonical prerequisites replay up to the first entry of ST09 as
  * Marcus without the owner approval and the scope confirmation, so those two are film events on f0 (`cut(0)`).
- * The fixed selection is reconstructed at f0. The operator opens scope at f11 and starts at f34,
- * leaving the dialog visible into H-093 before execution begins.
+ * The fixed selection is reconstructed at f0. The operator opens scope at f11 and presses `Start job` on f23, the
+ * earliest legal landing (the shortest travel, 11 frames, from f12): the queue runs (cyan) from the press, and the job
+ * table opens at f30 (CAP-07, owner 2026-11-23).
+ *
+ * CAP-07 product beats, all rendered by the product (the scene draws nothing over the capture):
+ * - H-094: INV-48210's independent readback evidence and the Oryn open-ring mark are on screen from its evaluation (f50);
+ *   the mark closes over 400 ms from f60 and holds closed (decision 2). The other six checks land 70 ms apart.
+ * - H-095: the two escalations settle 150 ms apart (f96, f101).
+ * - H-099: `Approve` presses at f225 (scale .97 for f225-f227); `Pending verification` appears at f232.
+ * - H-100: the readback line appears at f245, reads verified at f249, and the snapshot is replaced from f254 (done by
+ *   f259) by 8 / 2 / 0 / 1 without a count-up.
+ * - H-102: the Kestrel page slides in over 400 ms from the f300 cut; the handling fee is outlined from f315.
  *
  * Authorization and verification are separate events on separate frames: the decision (`SELECT_ACTOR daniel`
  * at f180, `APPROVE` at f225) never moves the verified count; the `job:awaiting-verification` overlay is on
- * from the APPROVE landing to the independent `VERIFY_READBACK` (f250), and only that action moves the counts.
- * Cyan only while `running.job` (f34 to the `PAUSE_FOR_APPROVAL` at f120); the stopped job is neutral and no
+ * from the APPROVE landing to the independent `VERIFY_READBACK` (f245), and only that action moves the counts.
+ * Cyan only while `running.job` (f23 to the `PAUSE_FOR_APPROVAL` at f120); the stopped job is neutral and no
  * control retries a case. INV-48220 is never decided: no `APPROVE`, `VERIFY_READBACK` or resubmission names it.
  */
 
@@ -66,9 +76,9 @@ export const HK_H4F: ClipSpec = {
   start: centre(SCOPE_ANCHOR_RECTS.deploy),
   anchors: RECTS,
   moves: [
-    // Scope opens first; the separate start click lands in H-093 after a readable preflight beat.
+    // H-092: scope opens first; `Start job` lands on the earliest legal frame after it (f23), inside the Queue second.
     go(0, 11, [1110, 170], undefined, [{ type: 'OPEN_JOB_SCOPE' }]),
-    go(18, 16, START_JOB_POINT, undefined, [{ type: 'RELEASE_AND_START' }]),
+    go(12, 11, START_JOB_POINT, undefined, [{ type: 'RELEASE_AND_START' }]),
     go(35, 15, rowPoint('case-row-inv-48210'), 'case-row-inv-48210'),
     // H-094 Verified: the pointer holds on the first verified row (no pointer event: the previous target holds).
     // H-095 Exceptions: the pointer travels to the first escalated row.
@@ -95,7 +105,8 @@ export const HK_H4F: ClipSpec = {
   actions: [
     // Gate and selection are prerequisites; opening the dialog is the first visible action.
     cut(0, { type: 'APPROVE_RELEASE' }, { type: 'CONFIRM_SCOPE' }, OPEN('SC21'), { type: 'CONFIRM_SELECTION' }),
-    cut(35, OPEN('SC22')),
+    cut(30, OPEN('SC22')),
+    // H-094: INV-48210's independent readback and the open Oryn mark show from f50; the mark closes from f60 (product motion).
     cut(50, evaluate('INV-48210')),
     // H-094: seven verified cases resolve about 70 ms apart (two frames).
     cut(62, evaluate('INV-48211')),
@@ -104,30 +115,31 @@ export const HK_H4F: ClipSpec = {
     cut(68, evaluate('INV-48214')),
     cut(70, evaluate('INV-48216')),
     cut(72, evaluate('INV-48217')),
-    // The separate escalations settle two frames apart (approximately 60 ms).
+    // H-095: the separate escalations settle 150 ms apart (five frames).
     cut(96, evaluate('INV-48215')),
-    cut(98, evaluate('INV-48218')),
+    cut(101, evaluate('INV-48218')),
     cut(108, evaluate('INV-48219')),
     cut(112, evaluate('INV-48220')),
     // H-096: every case has an outcome; the job stops partially complete and the screen cuts to the summary of the stopped job.
     cut(120, { type: 'PAUSE_FOR_APPROVAL' }, OPEN('SC25')),
     // H-098: Daniel's viewpoint on the table, unfiltered again.
     cut(180, { type: 'SELECT_ACTOR', personId: 'daniel' }, OPEN('SC22'), { type: 'SET_JOB_FILTER', filter: 'all' }),
-    // H-100: the summary, still before the independent readback; the readback is its own later event.
+    // H-100: the summary, still before the independent readback; the readback is its own later event (150 ms in), and
+    // the product replaces the snapshot 300 ms after it.
     cut(240, OPEN('SC25')),
-    cut(250, { type: 'VERIFY_READBACK', invoice: 'INV-48219', result: 'verified' }),
+    cut(245, { type: 'VERIFY_READBACK', invoice: 'INV-48219', result: 'verified' }),
     // H-101: the held case's drawer.
     cut(270, SELECT('INV-48220'), OPEN('SC24')),
     // H-102: Kestrel INV-48231 as a paper document in Gmail (NEXT_CYCLE_INCIDENT belongs to the next clip).
     cut(300, OPEN('SC05'), MESSAGE, { type: 'OPEN_ATTACHMENT' }),
   ],
   outlines: [
-    // The handling fee gets a 1px ink rectangle once the paper has settled (never cyan).
+    // The handling fee gets a 1px ink rectangle once the paper has settled (f312; never cyan).
     { frame: 315, target: 'handling-fee', mode: 'selected' },
   ],
   overlays: [
     { frame: 225, id: 'job:awaiting-verification', visible: true },
-    { frame: 250, id: 'job:awaiting-verification', visible: false },
+    { frame: 245, id: 'job:awaiting-verification', visible: false },
   ],
   // H-100 is a summary swap with CURSOR none; the pointer returns for H-101.
   pointer: [

@@ -26,7 +26,7 @@ import { TIER3_REASON } from '@/data/people'
  * available without valid Tier 3 authority (`authority !== 'valid'` is the blocked
  * variant): the buttons stay in the tab order, name the missing prerequisite, and do
  * nothing. A decision is recorded once. Approval is not verification: after Approve the
- * case reads "Awaiting verification" and the counts below stay where they were until an
+ * case reads "Pending verification" and the counts below stay where they were until an
  * independent readback arrives, which this drawer cannot cause.
  */
 export type ApprovalAuthority = 'valid' | 'absent' | 'wrongScope'

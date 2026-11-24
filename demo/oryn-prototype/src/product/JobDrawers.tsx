@@ -15,7 +15,7 @@ import { CANVAS, act, motionProgress } from './contract'
 import type { ProductProps } from './contract'
 import { trapTab } from './focus-trap'
 import { anchored, at, within } from './geometry'
-import { JOB_TEAM_LABEL, decisionBlock, jobAccess } from './job'
+import { JOB_TEAM_LABEL, decisionBlock, jobAccess, presentedDecision } from './job'
 import { APPROVAL_BUTTONS, APPROVAL_PARTS, UNKNOWN_BUTTONS, UNKNOWN_PARTS } from './job-layout'
 import { Frame, HiddenAnchors } from './settings-frame'
 
@@ -43,6 +43,9 @@ const SOURCES = [
   { id: 'netsuite', label: 'NetSuite bill and PO-1042', icon: ExternalLink, detail: `PO ${formatCents(APPROVAL_PO_CENTS)}` },
   { id: 'rule', label: APPROVAL_RULE, icon: FileText, detail: 'Above 2.00%' },
 ] as const
+
+/** H-099: the pressed decision button scales to .97 for 90 ms (3 frames); the decided state follows (`presentedDecision`). */
+const PRESS_FRAMES = 3
 
 /** What the case record says now, kept apart from the readback card: a decision and its independent verification are two facts. */
 function decidedText(state: State): string {
@@ -103,6 +106,7 @@ function ApprovalBody(props: ProductProps) {
   const { state, film } = props
   const expanded = state.ui.job.evidence
   const authorityReason = approvalBlock(state)
+  const shown = presentedDecision(state, film)
   const fade = expanded ? motionProgress(film, 'SET_JOB_VIEW') : 1
   const toggleEvidence = () => act(props, { type: 'SET_JOB_VIEW', evidence: !expanded })
   /** The invoice document and the NetSuite bill open their own source in the work application; the rule expands or collapses the evidence. */
@@ -119,7 +123,7 @@ function ApprovalBody(props: ProductProps) {
   return (
     <>
       <div className="type-micro truncate" style={{ ...at(APPROVAL_PARTS.record), ...NO_TRACKING }}>
-        {decidedText(state)}
+        {decidedText(shown)}
       </div>
       <div className={`${card} px-3 py-2`} style={at(APPROVAL_PARTS.invoice)}>
         <div className="type-card">{`Invoice ${formatCents(APPROVAL_INVOICE.amountCents)}`}</div>
@@ -188,7 +192,7 @@ function ApprovalBody(props: ProductProps) {
         )}
       </div>
       <div {...anchored('readback', APPROVAL_PARTS.readback)} className={card}>
-        <Readback state={state} />
+        <Readback state={shown} />
       </div>
     </>
   )
@@ -360,10 +364,32 @@ export function JobDrawers(props: ProductProps) {
   const fade = open ? motionProgress(film, 'OPEN_SCREEN') : 1
   const transition = film ? 'transition-none' : undefined
 
-  const approve = decisionBlock(state, 'APPROVE')
-  const reject = decisionBlock(state, 'REJECT')
-  const changes = decisionBlock(state, 'REQUEST_CHANGES')
+  // The footer follows the drawer's presented record: the pressed control keeps its look until the decided state appears.
+  const decided = presentedDecision(state, film)
+  const approve = decisionBlock(decided, 'APPROVE')
+  const reject = decisionBlock(decided, 'REJECT')
+  const changes = decisionBlock(decided, 'REQUEST_CHANGES')
+  /** A full .97 press on each of its three frames, for the control whose decision landed; null otherwise. */
+  const press = (type: 'APPROVE' | 'REJECT' | 'REQUEST_CHANGES'): number | null => {
+    const landed = film?.lastApplied(type) ?? null
+    return film && landed !== null && landed > 0 && film.frame - landed < PRESS_FRAMES ? PRESS_FRAMES : null
+  }
   const decide = (type: 'APPROVE' | 'REJECT' | 'REQUEST_CHANGES') => act(props, { type, invoice: APPROVAL_INVOICE.invoice })
+  /**
+   * A decision button. While it is drawn pressed (scaled) in a film, its film anchor moves to an empty static marker on the
+   * rest rectangle, so the anchored rectangle never changes size.
+   */
+  const decision = (type: 'APPROVE' | 'REJECT' | 'REQUEST_CHANGES', name: string, rect: Rect, block: string | null, label: string, variant?: 'outline') => {
+    const pressed = press(type)
+    return (
+      <>
+        <Button variant={variant} className={transition} pressFrame={pressed} disabled={block !== null} disabledReason={block ?? undefined} {...(pressed === null ? anchored(name, local(rect)) : { style: at(local(rect)) })} onClick={() => decide(type)}>
+          {label}
+        </Button>
+        {pressed !== null && <span aria-hidden="true" {...anchored(name, local(rect))} className="pointer-events-none" />}
+      </>
+    )
+  }
 
   return (
     <ModalLayer open={open} focusKey={shown} interactive={interactive} fade={fade}>
@@ -379,15 +405,9 @@ export function JobDrawers(props: ProductProps) {
         body={<ApprovalBody {...props} />}
         footer={
           <>
-            <Button variant="outline" className={transition} disabled={changes !== null} disabledReason={changes ?? undefined} {...anchored('request-changes', local(APPROVAL_BUTTONS.requestChanges))} onClick={() => decide('REQUEST_CHANGES')}>
-              Request Changes
-            </Button>
-            <Button variant="outline" className={transition} disabled={reject !== null} disabledReason={reject ?? undefined} {...anchored('reject', local(APPROVAL_BUTTONS.reject))} onClick={() => decide('REJECT')}>
-              Reject
-            </Button>
-            <Button className={transition} disabled={approve !== null} disabledReason={approve ?? undefined} {...anchored('approve', local(APPROVAL_BUTTONS.approve))} onClick={() => decide('APPROVE')}>
-              Approve
-            </Button>
+            {decision('REQUEST_CHANGES', 'request-changes', APPROVAL_BUTTONS.requestChanges, changes, 'Request Changes', 'outline')}
+            {decision('REJECT', 'reject', APPROVAL_BUTTONS.reject, reject, 'Reject', 'outline')}
+            {decision('APPROVE', 'approve', APPROVAL_BUTTONS.approve, approve, 'Approve')}
             <Button data-initial-focus="true" variant="outline" className={transition} {...anchored('approval-close', local(APPROVAL_BUTTONS.close))} onClick={close}>
               Close
             </Button>

@@ -222,7 +222,9 @@ describe('SC22 stopped with 7 / 2 / 1 / 1', () => {
     expect(count(elementOf(markup, 'job-progress'), 'data-hatch')).toBe(1)
     expect(text(elementOf(markup, 'job-progress'))).toContain('Partially Complete')
     expect(NEVER.test(text(markup))).toBe(false)
-    expect(count(text(markup), 'Verified Complete')).toBe(8)
+    // Seven rows, the counts line and the first case's independent readback (H-094).
+    expect(count(text(markup), 'Verified Complete')).toBe(9)
+    expect(text(elementOf(markup, 'case-readback'))).toBe('Independent NetSuite readback · INV-48210$6,240.00 · PO-1031 · Verified Complete')
   })
 
   test('cyan is gone the moment execution stops: no orbit anywhere, glyphs are plain', () => {
@@ -252,9 +254,9 @@ describe('SC22 approval decided, readback pending', () => {
     expect(countsLine(markup)).toBe(COUNTS_STOPPED)
     expect(outcomeOf(markup, 'INV-48219')).toBe('approval')
     expect(rowText(markup, 'INV-48219')).toContain('Approval Required (Tier 3)')
-    expect(rowText(markup, 'INV-48219')).toContain('Approved \u00b7 Awaiting verification')
+    expect(rowText(markup, 'INV-48219')).toContain('Approved \u00b7 Pending verification')
     expect(slots(markup, 'verified')).toBe(7)
-    expect(count(text(markup), 'Verified Complete')).toBe(8)
+    expect(count(text(markup), 'Verified Complete')).toBe(9)
     expect(CYAN.test(markup)).toBe(false)
   })
 
@@ -275,7 +277,7 @@ describe('SC22 after the independent readback', () => {
     expect(countsLine(markup)).toBe(COUNTS_VERIFIED)
     expect(outcomeOf(markup, 'INV-48219')).toBe('verified')
     expect(rowText(markup, 'INV-48219')).toContain('Verified Complete')
-    expect(rowText(markup, 'INV-48219')).not.toContain('Awaiting verification')
+    expect(rowText(markup, 'INV-48219')).not.toContain('Pending verification')
     expect(slots(markup, 'verified')).toBe(8)
     expect(slots(markup, 'approval')).toBe(0)
   })

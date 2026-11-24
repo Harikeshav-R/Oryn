@@ -7,6 +7,7 @@ import type { Action, JobFilter, State } from '@/state'
 import { roleOf } from './destinations'
 import { refusal } from './discovery'
 import type { Access } from './discovery'
+import type { FilmContext } from './contract'
 
 /**
  * View decisions shared by SC21 to SC25. Access only decides what a viewpoint sees: it grants nothing (RT-02).
@@ -55,7 +56,7 @@ export interface CaseRowView {
   readonly kind: RowKind
   /** Exact status text. `Approval Required (Tier 3)`, `Escalated: Missing Purchase Order`, `Verified Complete`, `Outcome Unknown`, `Queued`, `Running`. */
   readonly label: string
-  /** Second line for a decided approval row: `Approved · Awaiting verification`, `Rejected`, `Changes requested`; null otherwise. */
+  /** Second line for a decided approval row: `Approved · Pending verification`, `Rejected`, `Changes requested`; null otherwise. */
   readonly note: string | null
   /** Whether the case belongs to the SC25 filter. */
   readonly inFilter: boolean
@@ -184,6 +185,22 @@ export function approvalView(state: State): ApprovalView {
 
 /** The reducer's reason for refusing a decision now, by kind; null when the action would be accepted. */
 export const decisionBlock = (state: State, type: 'APPROVE' | 'REJECT' | 'REQUEST_CHANGES'): string | null => refusal(state, { type, invoice: APPROVAL_INVOICE.invoice } as Action)
+
+/**
+ * H-099 decision motion in a film: the decided state (the drawer's record line, readback card and footer, and the SC22 row
+ * note) appears 7 frames after the decision press (the 90 ms press, then the 150 ms decision transition; f232 for the f225
+ * press in `hk-h4f-job`), never on the press frame. The clickable app shows the decision at once.
+ */
+const DECIDED_AFTER_FRAMES = 7
+
+/** The decision record a film states: while a decision press is still settling, the record before it; otherwise `state`. */
+export function presentedDecision(state: State, film: FilmContext | undefined): State {
+  if (!film) return state
+  // A press replayed at frame 0 is the start state, not a press on screen.
+  const landed = Math.max(film.lastApplied('APPROVE') ?? 0, film.lastApplied('REJECT') ?? 0, film.lastApplied('REQUEST_CHANGES') ?? 0)
+  if (landed === 0 || film.frame - landed >= DECIDED_AFTER_FRAMES) return state
+  return { ...state, approval: { decision: 'pending', by: null, grantId: null }, readback: { status: 'none' } }
+}
 
 export const UNKNOWN = { invoice: UNKNOWN_INVOICE.invoice, facts: UNKNOWN_FACTS } as const
 

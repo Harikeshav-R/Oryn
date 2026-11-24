@@ -54,7 +54,7 @@ describe('DAT-02 job audit', () => {
     expect(jobCounts(before)).toEqual(initial)
     expect(jobCounts(approved)).toEqual(initial)
     expect(approved.readback.status).toBe('pending')
-    expect(caseRows(approved).find(({ invoice }) => invoice === 'INV-48219')?.note).toBe('Approved · Awaiting verification')
+    expect(caseRows(approved).find(({ invoice }) => invoice === 'INV-48219')?.note).toBe('Approved · Pending verification')
     expect(summaryCards(before).map(({ count }) => count)).toEqual([7, 2, 1, 1])
     expect(summaryCards(approved).map(({ count }) => count)).toEqual([7, 2, 1, 1])
     expect(summaryCards(verified).map(({ count }) => count)).toEqual([8, 2, 0, 1])

@@ -226,7 +226,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | HK-08 | Candidate and playbook (H-070–H-076, 01:35–01:42, 7 s) | Separate proposed workflow knowledge from approved guidance. Tick HK-07 and CAP-04. |
 | [x] | HK-09 | Agent definition and gates (H-077–H-083, 01:42–01:49, 7 s) | Show agent scope, risk and release gates before simulation. Tick HK-08 and CAP-05. |
 | [x] | HK-10 | Simulator and corrected boundary (H-084–H-091, 01:49–01:57, 8 s) | Demonstrate the failed boundary, correct it and satisfy the gate. Tick HK-09 and CAP-06. |
-| [ ] | HK-11 | Supervised job and approval (H-092–H-102, 01:57–02:08, 11 s) | Demonstrate distinct outcomes and independent verification. Tick HK-10 and CAP-07. |
+| [x] | HK-11 | Supervised job and approval (H-092–H-102, 01:57–02:08, 11 s) | Demonstrate distinct outcomes and independent verification. Tick HK-10 and CAP-07. |
 | [ ] | HK-12 | Containment, correction and release (H-103–H-116, 02:08–02:22, 14 s) | Contain before repair, test the bounded change and earn release. Tick HK-11 and CAP-08. |
 | [ ] | HK-13 | Breadth and command center (H-117–H-132, 02:22–02:38, 16 s) | Show adjacent workflows without changing the hero's facts. Tick HK-12 and CAP-09. |
 | [ ] | HK-14 | Impact, next steps and close (H-133–H-154, 02:38–03:00, 22 s) | Finish with intended impact, honest next steps, the founder and project address. Tick HK-13, CAP-07–CAP-09, SHOOT-02 and SHOOT-04. |
@@ -1317,7 +1317,7 @@ Every CAP row requires all of these checks: timeline and capture script exist; r
 - [x] CAP-04 · Capture and verify `hk-h4c-playbook` as specified above.
 - [x] CAP-05 · Capture and verify `hk-h4d-agent` as specified above. Re-captured 2026-11-23 for HK-09 (owner): SC18 cut moved f90 -> f120 so the six definition rows and `Unverified branch` hold f87-119; H-080-H-083 at f120/143/165/182; frame 0 unchanged; mp4 sha256 5ca9a6af…, sidecar f99a4c01…; ffprobe 2560x1440 30/1 210 frames, no audio; BOB-13 audit 17/17 pass; prototype tests, typecheck and lint pass.
 - [x] CAP-06 · Capture and verify `hk-h4e-simulate` as specified above. Re-captured 2026-11-23 during HK-10 (owner): `runFrames` 14 (bar full on f29), 150 ms result settle, 400 ms AP-RULE-009 comparison underline, scope confirmed at the f210 cut, `Approve release` f222, `Deploy` press landing f239 (opens SC21); mp4 sha256 0ff14811…, sidecar 80d0913d…; ffprobe 2560x1440 30/1 240 frames, no audio; BOB-13 audit 17/17 pass; prototype tests, typecheck and lint pass. Supersedes the BOB-09 owner decision (2) "`hk-h4e-simulate` gets no Deploy press". Register: `demo/video/hackathon/work/HK-10-deviations.md`.
-- [x] CAP-07 · Capture and verify `hk-h4f-job` as specified above.
+- [x] CAP-07 · Capture and verify `hk-h4f-job` as specified above. Re-captured 2026-11-23 during HK-11 (owner): `Start job` press f23 with the SC22 cut at f30; INV-48210 `Independent NetSuite readback` strip with the product's own Oryn ring (open f50-59, closes f60-72, stays closed); escalations f96 / f101 (150 ms); Approve press scale f225-227 and `Pending verification` at f232 (shared `APPROVAL_PENDING_VERIFICATION` now reads `Pending verification`); summary readback f245, check f249, 150 ms swap f254-259 to 8/2/0/1; Kestrel paper slide f300-311; mp4 sha256 4c9307c8…, sidecar 799a3c92…; ffprobe 2560x1440 30/1 330 frames, no audio; BOB-13 audit 17/17 pass; prototype tests, typecheck and lint pass; decoded f0 differs from the old capture only by encoder noise (PSNR 67 dB, accepted). `lk-l9-run` timeline regenerated, not re-captured. Register: `demo/video/hackathon/work/HK-11-deviations.md`.
 - [x] CAP-08 · Capture and verify `hk-h4g-heal` as specified above.
 - [x] CAP-09 · Capture and verify `hk-h4h-breadth` as specified above.
 - [x] CAP-10 · Capture and verify `lk-l2-chaos` as specified above.
@@ -1741,12 +1741,13 @@ MOUNT: compositions/hk-h4e-simulate.html, host hk-h4e-simulate 109/8. TRAPS: mut
 **Why / depends on:** Demonstrate distinct outcomes and independent verification. Tick HK-10 and CAP-07.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/clips/hackathon/hk-h4f-job.mp4` and `.json`.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: initial 7/2/1/1 and later 8/2/0/1 sum to eleven.
-- [ ] Verify: INV-48219's approval is pending before independent readback; INV-48220 stays held and not resubmitted.
-- [ ] Verify: the open O closes only after verified readback; the 02:07 Kestrel fee leads into the next clip.
-- [ ] Accept: `hk-h4f-job` mounts 117/11, ending at 128.
+- [x] Pre-flight: `demo/video/clips/hackathon/hk-h4f-job.mp4` and `.json` (CAP-07 re-captured during the step).
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: initial 7/2/1/1 (121.0-122.367) and later 8/2/0/1 (125.633-126.0) sum to eleven.
+- [x] Verify: INV-48219's approval is pending before independent readback (`Pending verification` 124.733, readback 125.167, check 125.3, swap 125.467-125.633); INV-48220 stays held and not resubmitted (`Resubmit unavailable`, no retry control, Investigate hovered only).
+- [x] Verify: the open O closes only after verified readback (product ring beside the INV-48210 readback, closing 119.0-119.4, never reopens); the 02:07 Kestrel fee (`$38.50`, outlined from 127.533) leads into the next clip.
+- [x] Accept: `hk-h4f-job` mounts 117/11, ending at 128.
+- Accepted 2026-11-23 with owner-approved deviations: CAP-07 re-capture (Start in H-092 at f23, first-case readback with the product-drawn ring, 150 ms escalations, `Pending verification` at 750 ms, readback before the 150 ms summary swap, 400 ms paper slide); frame 0 encoder noise vs the old capture accepted; product wording kept (`Resubmit unavailable`, split SC24 status lines); full frame throughout with no camera, transition, `camera.js` or `kitVerifiedRingClose` (the storyboard specifies no camera and the ring is the product's; the prompt's KIT INPUTS step is overridden); hard cut in at 117.0 keeping HK-10 f239's `Proposed` rows; no outgoing transition (H-103 is "continuous"; HK-12 owns the H-103 push and the H-104 wipe). Register: `demo/video/hackathon/work/HK-11-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text

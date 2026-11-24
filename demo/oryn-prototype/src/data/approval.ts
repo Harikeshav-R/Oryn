@@ -24,7 +24,8 @@ export const APPROVER_NAME = 'Daniel Okafor'
 export const APPROVER_AUTHORITY = 'Daniel Okafor \u00b7 Tier 3'
 export const APPROVAL_BEFORE = 'Variance Hold'
 export const APPROVAL_AFTER = 'Matched - Variance Approved'
-export const APPROVAL_PENDING_VERIFICATION = 'Awaiting verification'
+/** Storyboard H-099 / H-100 wording (owner choice); launch L-117 reads "verification pending" and does not need another label. */
+export const APPROVAL_PENDING_VERIFICATION = 'Pending verification'
 
 const THRESHOLD_PERCENT = 2
 

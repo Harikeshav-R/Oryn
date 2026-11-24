@@ -121,17 +121,17 @@ describe('APP-03 vendor bill and purchase order', () => {
   test('before any approval the status is Variance Hold with a warning glyph, never verified', () => {
     expect(readable).toContain('Variance Hold')
     expect(readable).not.toContain(APPROVAL_AFTER)
-    expect(readable).not.toContain('Awaiting verification')
+    expect(readable).not.toContain('Pending verification')
     expect(tag(html, 'erp-status')).toContain('data-status="hold"')
     expect(html).toContain('lucide-triangle-alert')
   })
 
-  test('an authorized approval alone shows Awaiting verification, not the verified text', () => {
+  test('an authorized approval alone shows Pending verification, not the verified text', () => {
     const approved = act(reconstruct('ST11'), { type: 'SELECT_ACTOR', personId: 'daniel' }, { type: 'APPROVE', invoice: 'INV-48219' })
     expect(approved.approval.decision).toBe('approved')
     expect(approved.readback.status).toBe('pending')
     const markup = render(approved)
-    expect(text(markup)).toContain('Awaiting verification')
+    expect(text(markup)).toContain('Pending verification')
     expect(text(markup)).not.toContain(APPROVAL_AFTER)
     expect(text(markup)).not.toContain('Variance Hold')
     expect(tag(markup, 'erp-status')).toContain('data-status="awaiting"')

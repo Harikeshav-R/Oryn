@@ -91,6 +91,17 @@ export const UNKNOWN_ROW_INDEX = 10
 export const CASE_ROW_ANCHORS = Object.freeze(
   ['inv-48210', 'inv-48211', 'inv-48212', 'inv-48213', 'inv-48214', 'inv-48215', 'inv-48216', 'inv-48217', 'inv-48218', 'inv-48219', 'inv-48220'].map((id) => `case-row-${id}`),
 )
+/**
+ * H-094: the first verified case's independent readback, below the eleven rows and above the subtitle strip (y 630), left of
+ * the pointer's row x (740) so neither the table text nor the recorded pointer is covered. The Oryn open-ring mark sits at its
+ * left; the two text lines are strip-local.
+ */
+export const CASE_READBACK: Rect = { x: 264, y: 580, width: 440, height: 40 }
+export const VERIFIED_MARK: Rect = { x: 274, y: 588, width: 24, height: 24 }
+export const CASE_READBACK_PARTS = Object.freeze({
+  title: { x: 44, y: 3, width: 388, height: 18 } satisfies Rect,
+  facts: { x: 44, y: 21, width: 388, height: 16 } satisfies Rect,
+})
 
 // -- SC23 approval drawer (body-local) ----------------------------------------------------------
 
@@ -149,6 +160,13 @@ export const summaryCard = (index: number): Rect => ({ x: SUMMARY_CARD.xs[index]
 export const JOB_SUMMARY: Rect = { x: 264, y: 112, width: 992, height: 208 }
 export const OPEN_CASES: Rect = { x: 264, y: 336, width: 160, height: 32 }
 export const SUMMARY_READBACK: Rect = { x: 264, y: 384, width: 992, height: 64 }
+/** Strip-local: the readback line, its verified check (shown once the readback reads verified) and the held line. */
+export const SUMMARY_READBACK_PARTS = Object.freeze({
+  line: { x: 36, y: 10, width: 940, height: 20 } satisfies Rect,
+  check: { x: 16, y: 14, width: 12, height: 12 } satisfies Rect,
+  held: { x: 16, y: 34, width: 960, height: 20 } satisfies Rect,
+})
+export const SUMMARY_READBACK_CHECK: Rect = offset(SUMMARY_READBACK, SUMMARY_READBACK_PARTS.check)
 export const SUMMARY_META: Rect = { x: 264, y: 464, width: 992, height: 48 }
 export const SUMMARY_CATEGORIES = ['verified', 'escalated', 'approval', 'unknown'] as const
 
@@ -162,6 +180,8 @@ export const JOB_ANCHORS = [
   'approval-row',
   'unknown-row',
   ...CASE_ROW_ANCHORS,
+  'case-readback',
+  'verified-mark',
   'approval-drawer',
   'approval-diff',
   'approval-authority',
@@ -180,7 +200,7 @@ export const JOB_ANCHORS = [
 ] as const
 export type JobAnchor = (typeof JOB_ANCHORS)[number]
 
-export const JOB_SUMMARY_ANCHORS = ['job-summary', 'summary-status', 'summary-snapshot', 'summary-verified', 'summary-escalated', 'summary-approval', 'summary-unknown', 'summary-readback', 'open-cases'] as const
+export const JOB_SUMMARY_ANCHORS = ['job-summary', 'summary-status', 'summary-snapshot', 'summary-verified', 'summary-escalated', 'summary-approval', 'summary-unknown', 'summary-readback', 'summary-readback-check', 'open-cases'] as const
 export type JobSummaryAnchor = (typeof JOB_SUMMARY_ANCHORS)[number]
 
 export const JOB_ANCHOR_RECTS: Readonly<Record<JobAnchor, Rect>> = Object.freeze({
@@ -190,6 +210,8 @@ export const JOB_ANCHOR_RECTS: Readonly<Record<JobAnchor, Rect>> = Object.freeze
   'approval-row': caseRow(APPROVAL_ROW_INDEX),
   'unknown-row': caseRow(UNKNOWN_ROW_INDEX),
   ...(Object.fromEntries(CASE_ROW_ANCHORS.map((name, index) => [name, caseRow(index)])) as Record<string, Rect>),
+  'case-readback': CASE_READBACK,
+  'verified-mark': VERIFIED_MARK,
   'approval-drawer': DRAWER,
   'approval-diff': APPROVAL_DIFF,
   'approval-authority': APPROVAL_AUTHORITY,
@@ -216,5 +238,6 @@ export const JOB_SUMMARY_ANCHOR_RECTS: Readonly<Record<JobSummaryAnchor, Rect>> 
   'summary-approval': summaryCard(2),
   'summary-unknown': summaryCard(3),
   'summary-readback': SUMMARY_READBACK,
+  'summary-readback-check': SUMMARY_READBACK_CHECK,
   'open-cases': OPEN_CASES,
 })

@@ -93,33 +93,41 @@ describe('H-092: queue, selection, scope and start are separate events', () => {
     for (const copy of ['JOB-0117', 'Supplier Invoice Reconciler v1.0', 'AP East', '11 invoices']) expect(page).toContain(copy)
   })
 
-  test('CONFIRM_SELECTION, OPEN_JOB_SCOPE and RELEASE_AND_START are distinct actions, with start on f34', () => {
+  test('CONFIRM_SELECTION, OPEN_JOB_SCOPE and RELEASE_AND_START are distinct actions, with start on f23', () => {
     const order = at(329).applied.map((entry) => entry.action.type)
     const [selection, scope, start] = ['CONFIRM_SELECTION', 'OPEN_JOB_SCOPE', 'RELEASE_AND_START'].map((type) => order.indexOf(type as Action['type']))
     expect(selection).toBeGreaterThanOrEqual(0)
     expect(selection).toBeLessThan(scope as number)
     expect(scope).toBeLessThan(start as number)
-    expect(firstFrame('RELEASE_AND_START')).toBe(34)
+    expect(firstFrame('OPEN_JOB_SCOPE')).toBe(11)
+    expect(firstFrame('RELEASE_AND_START')).toBe(23)
     expect(firstFrame('EVALUATE_CASE')).toBeGreaterThan(firstFrame('RELEASE_AND_START'))
     expect(firstFrame('CONFIRM_SELECTION')).toBeLessThanOrEqual(firstFrame('OPEN_JOB_SCOPE'))
     expect(firstFrame('OPEN_JOB_SCOPE')).toBeLessThan(firstFrame('RELEASE_AND_START'))
     expect(applied('RELEASE_AND_START')).toHaveLength(1)
   })
 
-  test('the start closes the dialog and begins the run on f34', () => {
-    const started = at(34)
+  test('the start closes the dialog and begins the run on f23, the earliest legal landing (shortest travel from f12)', () => {
+    const press = hk.events.find((event) => event.type === 'cursor' && event.click && event.frame + event.duration === 23)
+    expect(press?.type === 'cursor' ? [press.frame, press.duration] : null).toEqual([12, 11])
+    const started = at(23)
     expect(started.state.phase).toBe('ST10')
     expect(started.state.ui.job.dialog).toBe('closed')
     expect(started.state.running.job).toBe(true)
-    expect(counts(34)).toBe('0/0/0/0')
+    expect(counts(23)).toBe('0/0/0/0')
     expect(jobCounts(started.state).queued).toBe(11)
-    expect(hasCyan(html(34))).toBe(true)
-    expect(hasCyan(html(33))).toBe(false)
+    expect(hasCyan(html(23))).toBe(true)
+    expect(hasCyan(html(22))).toBe(false)
+    for (const frame of range(23, 29)) {
+      expect(at(frame).state.route).toBe('SC21')
+      expect(hasCyan(html(frame))).toBe(true)
+    }
+    expect(at(30).state.route).toBe('SC22')
   })
 
   test('the pointer opens scope then travels to Start job', () => {
     const rect = JOBS_ANCHOR_RECTS['start-job']
-    const tip = at(34).view.cursor
+    const tip = at(23).view.cursor
     expect(tip.visible).toBe(true)
     expect(tip.x).toBeGreaterThanOrEqual(rect.x)
     expect(tip.x).toBeLessThanOrEqual(rect.x + rect.width)
@@ -148,8 +156,10 @@ describe('H-093 to H-095: eleven independent cases', () => {
     expect(Math.min(...verified.slice(1))).toBeGreaterThanOrEqual(60)
     expect(Math.max(...verified)).toBeLessThan(90)
     expect(counts(89)).toBe('7/0/0/0')
-    expect((frames['INV-48218'] as number) - (frames['INV-48215'] as number)).toBe(2)
-    expect(frames['INV-48215']).toBeGreaterThanOrEqual(90)
+    expect((frames['INV-48218'] as number) - (frames['INV-48215'] as number)).toBe(5)
+    expect([frames['INV-48215'], frames['INV-48218']]).toEqual([96, 101])
+    expect(counts(100)).toBe('7/1/0/0')
+    expect(counts(101)).toBe('7/2/0/0')
     expect(counts(97)).toBe('7/1/0/0')
     expect(text(97)).toContain('7 Verified Complete · 1 Escalated')
   })
@@ -160,6 +170,48 @@ describe('H-093 to H-095: eleven independent cases', () => {
     expect(at(119).state.running.job).toBe(true)
     expect(at(119).state.route).toBe('SC22')
     expect(text(119)).toContain('Escalated')
+  })
+
+  test('H-094: INV-48210 shows its independent readback and an open Oryn ring from f50; the ring closes over f60-f72 and never reopens on SC22', () => {
+    const ring = (frame: number): string => /data-ring="(\w+)"/.exec(html(frame))?.[1] ?? 'absent'
+    const closed = (frame: number): number => Number(/data-ring-closed="([\d.]+)"/.exec(html(frame))?.[1] ?? Number.NaN)
+    for (const frame of [30, 49]) expect(ring(frame)).toBe('absent')
+    for (const frame of range(50, 60)) {
+      expect(ring(frame)).toBe('open')
+      expect(text(frame)).toContain('Independent NetSuite readback · INV-48210 $6,240.00 · PO-1031 · Verified Complete')
+    }
+    for (const frame of range(61, 71)) expect(ring(frame)).toBe('closing')
+    for (const frame of range(61, 71)) expect(closed(frame)).toBeGreaterThan(closed(frame - 1))
+    for (const frame of range(72, 119)) expect(ring(frame)).toBe('closed')
+    for (const frame of range(120, 329).filter((f) => ring(f) !== 'absent')) expect(ring(frame)).toBe('closed')
+    const markup = html(65)
+    expect(/data-film-anchor="verified-mark"[^>]*class="text-foreground"/.test(markup)).toBe(true)
+    // On SC22 and under its drawers (SC23, SC24) once INV-48210 is verified; the summary and Gmail have no case table.
+    const tableFrames = range(50, hk.durationFrames - 1).filter((frame) => ['SC22', 'SC23', 'SC24'].includes(at(frame).state.route))
+    expect(visibleOn('case-readback')).toEqual(tableFrames)
+    expect(range(50, 119).every((frame) => tableFrames.includes(frame))).toBe(true)
+    expect(visibleOn('verified-mark')).toEqual(visibleOn('case-readback'))
+    expect(counts(71)).toBe('6/0/0/0')
+    expect(counts(72)).toBe('7/0/0/0')
+  })
+
+  test('the readback evidence sits above the subtitle strip, inside action-safe, clear of the table and the recorded hovers', () => {
+    for (const name of ['case-readback', 'verified-mark']) {
+      const rect = hk.anchors[name]?.rect
+      expect(rect).toBeDefined()
+      if (!rect) continue
+      expect(rect.y + rect.height).toBeLessThan(630)
+      expect(rect.x).toBeGreaterThanOrEqual(64)
+      expect(rect.y).toBeGreaterThanOrEqual(36)
+      expect(rect.x + rect.width).toBeLessThanOrEqual(1216)
+      const table = hk.anchors['job-table']?.rect
+      expect(table).toEqual({ x: 264, y: 188, width: 992, height: 384 })
+      expect(rect.y).toBeGreaterThanOrEqual((table?.y ?? 0) + (table?.height ?? 0))
+      for (const frame of [...range(50, 89), ...range(105, 119)]) {
+        const tip = at(frame).view.cursor
+        expect((tip.x ?? 0) >= rect.x && (tip.x ?? 0) <= rect.x + rect.width && (tip.y ?? 0) >= rect.y && (tip.y ?? 0) <= rect.y + rect.height).toBe(false)
+      }
+    }
   })
 
   test('the hover follows the first row (H-093, H-094) and travels to the first exception row (H-095)', () => {
@@ -220,25 +272,25 @@ describe('H-098 to H-100: authorization and verification are separate events', (
     for (const copy of ['INV-48219', 'Brightwater Industrial', 'PO-1042', '$18,420.00', '$17,980.00', '2.45%', 'Daniel Okafor']) expect(page).toContain(copy)
   })
 
-  test('APPROVE lands at f225 and VERIFY_READBACK at f250: different frames, the approval first, and the verified count unchanged until the readback', () => {
+  test('APPROVE lands at f225 and VERIFY_READBACK at f245: different frames, the approval first, and the verified count unchanged until the readback', () => {
     const [approve] = applied('APPROVE')
     const [verify] = applied('VERIFY_READBACK')
     expect(applied('APPROVE')).toHaveLength(1)
     expect(applied('VERIFY_READBACK')).toHaveLength(1)
     expect(approve?.frame).toBe(225)
-    expect(verify?.frame).toBe(250)
+    expect(verify?.frame).toBe(245)
     expect(verify?.frame).toBeGreaterThan(approve?.frame as number)
     expect(approve?.action).toEqual({ type: 'APPROVE', invoice: 'INV-48219' })
     expect(verify?.action).toEqual({ type: 'VERIFY_READBACK', invoice: 'INV-48219', result: 'verified' })
     expect(at(224).state.approval.decision).toBe('pending')
     expect(at(225).state.approval.decision).toBe('approved')
     expect(at(225).state.approval.by).toBe('daniel')
-    for (const frame of range(120, 249)) {
+    for (const frame of range(120, 244)) {
       expect(counts(frame)).toBe('7/2/1/1')
       expect(at(frame).state.job.outcomes['INV-48219']).toBe('approval')
     }
-    for (const frame of range(225, 249)) expect(at(frame).state.readback.status).toBe('pending')
-    for (const frame of range(250, hk.durationFrames - 1)) {
+    for (const frame of range(225, 244)) expect(at(frame).state.readback.status).toBe('pending')
+    for (const frame of range(245, hk.durationFrames - 1)) {
       expect(counts(frame)).toBe('8/2/0/1')
       expect(at(frame).state.readback.status).toBe('verified')
     }
@@ -247,24 +299,66 @@ describe('H-098 to H-100: authorization and verification are separate events', (
   test('the awaiting-verification overlay is on from the APPROVE landing to the readback frame', () => {
     for (const frame of range(0, hk.durationFrames - 1)) {
       const on = at(frame).view.overlays['job:awaiting-verification'] === true
-      expect(on).toBe(frame >= 225 && frame < 250)
+      expect(on).toBe(frame >= 225 && frame < 245)
     }
   })
 
-  test('H-100: the summary shows the approval as awaiting verification, then swaps to 8 / 2 / 0 / 1 without an intermediate number', () => {
+  test('H-099: Approve presses to .97 on f225-f227 and back; Pending verification appears at f232, not on the press frame', () => {
+    /** The opening tag of the `Approve` button, found by its label (while pressed, the anchor sits on a static marker). */
+    const approveTag = (frame: number): string => {
+      const markup = plain(html(frame))
+      const start = markup.lastIndexOf('<button', markup.indexOf('>Approve<'))
+      return markup.slice(start, markup.indexOf('>', start) + 1)
+    }
+    for (const frame of [224, 228, 231, 239]) expect(approveTag(frame)).not.toContain('--press-scale')
+    for (const frame of [224, 228, 231, 239]) expect(approveTag(frame)).toContain('data-film-anchor="approve"')
+    for (const frame of range(225, 227)) {
+      expect(approveTag(frame)).toContain('--press-scale:0.97')
+      // The anchored rectangle never shrinks: an empty marker carries it on the rest rectangle.
+      expect(plain(html(frame))).toMatch(/<span aria-hidden="true" data-film-anchor="approve" style="position:absolute;left:264px;top:668px;width:112px;height:40px"/)
+    }
+    const readbackCard = (frame: number): string => /data-film-anchor="readback"[\s\S]*?<\/div><\/div>/.exec(plain(html(frame)))?.[0] ?? ''
+    for (const frame of range(225, 231)) {
+      expect(text(frame)).not.toContain('Pending verification')
+      expect(text(frame)).toContain('Pending Tier 3 approval')
+      expect(text(frame)).not.toContain('awaiting independent verification')
+    }
+    for (const frame of range(232, 239)) {
+      expect(text(frame)).toContain('Approved by Daniel Okafor · awaiting independent verification')
+      expect(readbackCard(frame)).toContain('Pending verification')
+      expect(text(frame)).not.toContain('Verified Complete · INV-48219')
+    }
+  })
+
+  test('H-100: pending only f240-f244; the readback line at f245, verified at f249; the snapshot swaps f254-f258 to 8 / 2 / 0 / 1 without an intermediate number', () => {
+    const cards = (frame: number): string => /(\d) Verified Complete\s+(\d) Escalated\s+(\d) Approval Required\s+(\d) Outcome Unknown/.exec(text(frame))?.slice(1, 5).join('/') ?? 'none'
+    const opacity = (frame: number): number => Number(/data-film-anchor="summary-verified" style="[^"]*opacity:([\d.]+)/.exec(plain(html(frame)))?.[1] ?? 1)
     expect(at(240).state.route).toBe('SC25')
-    const pending = text(245)
-    expect(pending).toContain('Before approval')
-    expect(pending).toContain('INV-48219 approved by Daniel Okafor · Awaiting verification · counts unchanged until independent readback')
-    expect(pending).toMatch(/7 Verified Complete\s+2 Escalated\s+1 Approval Required\s+1 Outcome Unknown/)
+    for (const frame of range(240, 244)) {
+      const page = text(frame)
+      expect(page).toContain('Before approval')
+      expect(page).toContain('INV-48219 approved by Daniel Okafor · Pending verification · counts unchanged until independent readback')
+      expect(page).not.toContain('independently read back')
+      expect(cards(frame)).toBe('7/2/1/1')
+    }
+    for (const frame of range(245, 253)) {
+      const page = text(frame)
+      expect(page).toContain('INV-48219 independently read back: Matched - Variance Approved')
+      expect(page).toContain('Before approval')
+      expect(page).not.toContain('After approval and verification')
+      expect(page).not.toContain('8 + 2 + 0 + 1')
+      expect(cards(frame)).toBe('7/2/1/1')
+      expect(opacity(frame)).toBe(1)
+    }
+    expect(visibleOn('summary-readback-check').filter((frame) => frame >= 240 && frame < 270)).toEqual(range(249, 269))
+    expect(opacity(254)).toBe(0)
+    for (const frame of range(255, 258)) expect(opacity(frame)).toBeGreaterThan(opacity(frame - 1))
+    for (const frame of range(254, 269)) expect(cards(frame)).toBe('8/2/0/1')
+    for (const frame of range(259, 269)) expect(opacity(frame)).toBe(1)
     const verified = text(260)
     expect(verified).toContain('After approval and verification')
-    expect(verified).toMatch(/8 Verified Complete\s+2 Escalated\s+0 Approval Required\s+1 Outcome Unknown/)
-    expect(verified).toContain('INV-48219 independently read back: Matched - Variance Approved')
     expect(verified).toContain('Partially Complete')
     expect(verified).not.toContain('11 successful')
-    expect(counts(249)).toBe('7/2/1/1')
-    expect(counts(250)).toBe('8/2/0/1')
   })
 
   test('the pointer presses the approval row at f193 and Approve at f225, and holds on each until the next move', () => {
@@ -312,6 +406,18 @@ describe('H-101 and H-102: no blind retry, then the next supplier', () => {
     expect(doc.view.outlines.some((outline) => outline.anchor === 'handling-fee')).toBe(true)
     expect(at(314).view.outlines.some((outline) => outline.anchor === 'handling-fee' && outline.kind === 'selected')).toBe(false)
   })
+
+  test('H-102: the Kestrel page slides in over 400 ms from the f300 cut and is settled by f312, before the f315 outline', () => {
+    const sheet = (frame: number): string => /data-paper-sheet=""[^>]*?( style="[^"]*")?\s*\/?>/.exec(plain(html(frame)))?.[1] ?? ''
+    const print = (frame: number): string => /data-paper-print=""( style="[^"]*")?/.exec(plain(html(frame)))?.[1] ?? ''
+    expect(sheet(300)).toContain('opacity:0')
+    expect(print(300)).toContain('opacity:0')
+    for (const frame of range(301, 311)) expect(sheet(frame)).toMatch(/translateX\(\d/)
+    for (const frame of range(312, 329)) expect(sheet(frame) + print(frame)).toBe('')
+    // The f315 outline event fades in from its own frame (alpha 0 on f315, first drawn on f316).
+    for (const frame of range(300, 317)) expect(at(frame).view.outlines.some((outline) => outline.anchor === 'handling-fee' && outline.kind === 'selected')).toBe(frame >= 316)
+    expectTipIn(316, 'handling-fee')
+  })
 })
 
 describe('cyan and the stopped job', () => {
@@ -319,12 +425,12 @@ describe('cyan and the stopped job', () => {
     for (const frame of sampled) {
       const resolved = at(frame)
       expect(hasCyan(html(frame))).toBe(resolved.state.running.job)
-      expect(resolved.state.running.job).toBe(frame >= 34 && frame < 120)
+      expect(resolved.state.running.job).toBe(frame >= 23 && frame < 120)
     }
   })
 
   test('no cyan markup from f120 on, and none anywhere in f240-f329', () => {
-    for (const frame of [...range(120, 329).filter((f) => f % 3 === 0), 120, 121, 239, 240, 250, 251, 329]) expect(hasCyan(html(frame))).toBe(false)
+    for (const frame of [...range(120, 329).filter((f) => f % 3 === 0), 120, 121, 239, 240, 245, 246, 329]) expect(hasCyan(html(frame))).toBe(false)
   })
 
   test('the stopped job shows no Running, never a retry control and never `11 successful`', () => {
@@ -356,7 +462,7 @@ describe('the sidecar exposes the anchors on the frames the screens show them', 
   })
 
   test('Start job is visible while the dialog is open', () => {
-    contiguous('start-job', 11, 33)
+    contiguous('start-job', 11, 22)
   })
 
   test('Approve is visible while the approval drawer is open (f193-f239), covering the press at f210-f229', () => {
@@ -365,7 +471,7 @@ describe('the sidecar exposes the anchors on the frames the screens show them', 
   })
 
   test('the case rows are visible on SC22 to SC24 only; the summary cards on SC25 only; Investigate on the unknown drawer', () => {
-    const table = [...range(35, 119), ...range(161, 239), ...range(270, 299)]
+    const table = [...range(30, 119), ...range(161, 239), ...range(270, 299)]
     expect(visibleOn('case-row-inv-48210')).toEqual(table)
     expect(visibleOn('case-row-inv-48215')).toEqual(table)
     expect(visibleOn('job-table')).toEqual(table)

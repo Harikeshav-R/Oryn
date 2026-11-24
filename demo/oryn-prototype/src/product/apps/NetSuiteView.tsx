@@ -60,7 +60,7 @@ interface BillStatus {
 
 /**
  * The status line of INV-48219. A decision is not a readback: `Matched - Variance Approved` needs
- * the independent readback to be verified; an approval alone shows `Awaiting verification`.
+ * the independent readback to be verified; an approval alone shows `Pending verification`.
  */
 function billStatus(state: State): BillStatus {
   const { approval, readback } = state

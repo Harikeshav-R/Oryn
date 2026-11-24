@@ -7,16 +7,17 @@ import { STATUS_META } from '@/data/status'
 import type { StatusId } from '@/data/status'
 import { cn } from '@/lib/utils'
 import type { Rect } from '@/film'
+import { sampleMotion } from '@/film'
 import { jobCounts } from '@/state'
 import type { State } from '@/state'
 import { act } from './contract'
-import type { ProductProps } from './contract'
+import type { FilmContext, ProductProps } from './contract'
 import { refusal } from './discovery'
 import { anchored, at, within } from './geometry'
-import { caseRows, jobAccess, jobLabel, POPULATION_LABEL, JOB_TEAM_LABEL, JOB_VERSION_LABEL } from './job'
+import { caseRows, jobAccess, jobLabel, presentedDecision, POPULATION_LABEL, JOB_TEAM_LABEL, JOB_VERSION_LABEL } from './job'
 import type { CaseRowView, RowKind } from './job'
 import { JobDrawers } from './JobDrawers'
-import { APPROVAL_ROW_INDEX, CASE_COLUMNS, CASE_ROW_ANCHORS, CASE_TABLE, JOB_ANCHORS, JOB_PROGRESS, OPEN_SUMMARY, PROGRESS_PARTS, UNKNOWN_ROW_INDEX, caseRow } from './job-layout'
+import { APPROVAL_ROW_INDEX, CASE_COLUMNS, CASE_READBACK, CASE_READBACK_PARTS, CASE_ROW_ANCHORS, CASE_TABLE, JOB_ANCHORS, JOB_PROGRESS, OPEN_SUMMARY, PROGRESS_PARTS, UNKNOWN_ROW_INDEX, VERIFIED_MARK, caseRow } from './job-layout'
 import { glyphFrame } from './simulator'
 import { HiddenAnchors } from './settings-frame'
 
@@ -34,7 +35,7 @@ const focusRing = 'outline-none focus-visible:ring-2 focus-visible:ring-ring'
 const SUMMARY_ACTION = { type: 'OPEN_SCREEN', screen: 'SC25' } as const
 
 /** The anchors this screen draws; the drawer anchors belong to `JobDrawers`. */
-const OWN_ANCHORS = JOB_ANCHORS.slice(0, 5 + CASE_ROW_ANCHORS.length)
+const OWN_ANCHORS = JOB_ANCHORS.slice(0, JOB_ANCHORS.indexOf('approval-drawer'))
 
 const COLUMN_LABELS = ['Invoice', 'Supplier', 'Amount', 'PO', 'Status', 'Action'] as const
 
@@ -174,6 +175,61 @@ function CaseDetail({ row, frame }: { readonly row: CaseRowView; readonly frame:
   )
 }
 
+/** Decision 2 / H-094: the mark stays open while the first readback is read, then closes over 400 ms and holds closed. */
+const RING_CLOSE_DELAY_FRAMES = 10
+const RING_CLOSE_FRAMES = 12
+/** The Oryn wordmark's open ring (KIT-04 identity): r 42.361 in a 100-unit box, a 32 degree gap centred on one o'clock. */
+const RING_RADIUS = 42.361
+const RING_STROKE = 15.278
+const RING_GAP = 32
+
+/**
+ * How far the mark has closed (0 open, 1 closed): 400 ms from ten frames after the case's evaluation landed. A case that was
+ * already verified when the clip began (or outside a film) shows it closed; it never reopens.
+ */
+function ringClosed(film: FilmContext | undefined, invoice: string): number {
+  const landed = film?.firstApplied?.((action) => action.type === 'EVALUATE_CASE' && action.invoice === invoice) ?? null
+  if (!film || landed === null || landed === 0) return 1
+  return sampleMotion(landed + RING_CLOSE_DELAY_FRAMES, RING_CLOSE_FRAMES, 'product')(film).progress
+}
+
+/** The Oryn open-ring mark in ink: never cyan, never green. Closing shrinks the gap, as the identity's verified close does. */
+function VerifiedMark({ closed }: { readonly closed: number }) {
+  const gap = RING_GAP * (1 - closed)
+  return (
+    <svg
+      {...anchored('verified-mark', VERIFIED_MARK)}
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      data-ring={closed >= 1 ? 'closed' : closed <= 0 ? 'open' : 'closing'}
+      data-ring-closed={closed.toFixed(3)}
+      className="text-foreground"
+    >
+      <circle cx={50} cy={50} r={RING_RADIUS} fill="none" stroke="currentColor" strokeWidth={RING_STROKE} pathLength={360} strokeDasharray={`${360 - gap} ${gap}`} strokeDashoffset={44} />
+    </svg>
+  )
+}
+
+/**
+ * H-094: the first verified case's independent readback evidence, stated only from its fixture (invoice, amount, PO and
+ * outcome), with the Oryn mark beside it. It claims nothing about the other cases.
+ */
+function CaseReadback({ row, film }: { readonly row: CaseRowView; readonly film: FilmContext | undefined }) {
+  return (
+    <>
+      <section {...anchored('case-readback', CASE_READBACK)} aria-label={`Independent readback for ${row.invoice}`} data-readback-case={row.invoice} className="box-border rounded-lg border bg-surface">
+        <p className="type-data m-0 truncate" style={at(CASE_READBACK_PARTS.title)}>
+          {`Independent NetSuite readback \u00b7 ${row.invoice}`}
+        </p>
+        <p className="type-micro m-0 truncate text-muted-foreground" style={at(CASE_READBACK_PARTS.facts)}>
+          {`${row.amount} \u00b7 ${row.po} \u00b7 ${row.label}`}
+        </p>
+      </section>
+      <VerifiedMark closed={ringClosed(film, row.invoice)} />
+    </>
+  )
+}
+
 export function JobScreen(props: ProductProps) {
   const { state } = props
   const access = jobAccess(state)
@@ -190,8 +246,11 @@ export function JobScreen(props: ProductProps) {
     )
   }
 
-  const rows = caseRows(state)
+  // A decision press shows on the row with the drawer's decided state, not on the press frame (H-099).
+  const rows = caseRows(presentedDecision(state, props.film))
   const detail = rows.find((row) => row.kind === 'escalated' && row.invoice === state.selectedCase)
+  // The band below the table holds one panel: a selected escalation's case detail replaces the readback evidence.
+  const readback = detail ? undefined : rows.find((row) => row.kind === 'verified')
   const frame = glyphFrame(props)
   const approvalReason = drawerBlock(state, 'SC23')
   const unknownReason = drawerBlock(state, 'SC24')
@@ -287,6 +346,7 @@ export function JobScreen(props: ProductProps) {
         })}
       </div>
       {detail && <CaseDetail row={detail} frame={frame} />}
+      {readback ? <CaseReadback row={readback} film={props.film} /> : <HiddenAnchors names={['case-readback', 'verified-mark']} />}
       <JobDrawers {...props} />
     </>
   )

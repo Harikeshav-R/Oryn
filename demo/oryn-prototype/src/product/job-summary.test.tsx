@@ -89,7 +89,7 @@ describe('SC25 counts', () => {
     const markup = html(approved)
     expect(CARDS.map((name) => textOf(markup, name))).toEqual(['7 Verified Complete', '2 Escalated', '1 Approval Required', '1 Outcome Unknown'])
     expect(textOf(markup, 'summary-snapshot')).toContain('Before approval')
-    expect(textOf(markup, 'summary-readback')).toContain('INV-48219 approved by Daniel Okafor · Awaiting verification · counts unchanged until independent readback')
+    expect(textOf(markup, 'summary-readback')).toContain('INV-48219 approved by Daniel Okafor · Pending verification · counts unchanged until independent readback')
     expect(textOf(markup, 'summary-readback')).not.toContain('independently read back')
   })
 
@@ -206,15 +206,28 @@ describe('SC25 interaction', () => {
 })
 
 describe('SC25 film', () => {
-  test('the card set and label fade together over 150 ms from the readback, with no intermediate number', () => {
+  test('the readback is read first: its line on the landing frame, its check 4 frames later, the previous snapshot until 9 frames after it', () => {
     const landed = { VERIFY_READBACK: 20 }
-    const mid = html(verified, filmAt(22, landed))
+    for (const frame of [20, 23, 28]) {
+      const settling = html(verified, filmAt(frame, landed))
+      expect(textOf(settling, 'summary-readback')).toContain('INV-48219 independently read back: Matched - Variance Approved')
+      expect(CARDS.map((name) => textOf(settling, name))).toEqual(['7 Verified Complete', '2 Escalated', '1 Approval Required', '1 Outcome Unknown'])
+      expect(textOf(settling, 'summary-snapshot')).toContain('Before approval')
+      for (const name of [...CARDS, 'summary-snapshot']) expect(opacityOf(settling, name)).toBe(1)
+      expect(hidden(settling, 'summary-readback-check')).toBe(frame < 24)
+    }
+  })
+
+  test('the card set and label fade together over 150 ms from 9 frames after the readback, with no intermediate number', () => {
+    const landed = { VERIFY_READBACK: 20 }
+    expect(opacityOf(html(verified, filmAt(29, landed)), 'summary-verified')).toBe(0)
+    const mid = html(verified, filmAt(31, landed))
     const partial = [...CARDS, 'summary-snapshot'].map((name) => opacityOf(mid, name))
     expect(new Set(partial).size).toBe(1)
-    expect(partial[0]).toBeGreaterThanOrEqual(0)
+    expect(partial[0]).toBeGreaterThan(0)
     expect(partial[0]).toBeLessThan(1)
     expect(CARDS.map((name) => textOf(mid, name))).toEqual(['8 Verified Complete', '2 Escalated', '0 Approval Required', '1 Outcome Unknown'])
-    const done = html(verified, filmAt(25, landed))
+    const done = html(verified, filmAt(34, landed))
     for (const name of [...CARDS, 'summary-snapshot']) expect(opacityOf(done, name)).toBe(1)
   })
 
@@ -252,11 +265,12 @@ describe('SC25 access and layout', () => {
     for (const name of JOB_SUMMARY_ANCHORS) expect(hidden(markup, name)).toBe(true)
   })
 
-  test('the Workflow Owner and the Approver both read the summary', () => {
+  test('the Workflow Owner and the Approver both read the summary; the readback check shows only once the readback is verified', () => {
     for (const state of [preApproval, approved]) {
       expect(text(html(state))).not.toContain('Not available')
-      for (const name of JOB_SUMMARY_ANCHORS) expect(hidden(html(state), name)).toBe(false)
+      for (const name of JOB_SUMMARY_ANCHORS) expect(hidden(html(state), name)).toBe(name === 'summary-readback-check')
     }
+    expect(hidden(html(verified), 'summary-readback-check')).toBe(false)
   })
 
   test('every anchor is always rendered and sits exactly on its authored rectangle', () => {

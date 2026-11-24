@@ -17,6 +17,8 @@ export interface FilmContext {
   readonly reducedMotion: boolean
   /** Clip-local frame of the last accepted action of `type`, or null when none has landed yet. */
   readonly lastApplied: (type: ActionType) => number | null
+  /** Clip-local frame of the first accepted action that `match` accepts, or null; absent in a test context. */
+  readonly firstApplied?: (match: (action: Action) => boolean) => number | null
   /** Typed-text views by target (FRT-03). A field shows its view while it is typing; absent in a test context. */
   readonly texts?: Readonly<Record<string, TypedView>>
 }
@@ -42,7 +44,8 @@ export function filmContextOf(resolved: ResolvedFrame, reducedMotion = false): F
     }
     return null
   }
-  return { frame: resolved.frame, reducedMotion, lastApplied, texts: resolved.view.texts }
+  const firstApplied = (match: (action: Action) => boolean): number | null => resolved.applied.find((entry) => match(entry.action))?.frame ?? null
+  return { frame: resolved.frame, reducedMotion, lastApplied, firstApplied, texts: resolved.view.texts }
 }
 
 /** Run an action from a handler. Absent `dispatch` (film) does nothing. */
