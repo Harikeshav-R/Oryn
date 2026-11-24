@@ -222,7 +222,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | HK-04 | Local and cloud AI boundary (H-037–H-047, 01:02–01:13, 11 s) | Distinguish private local evidence from authorized cloud inference. Tick HK-03 and the architecture kit. |
 | [x] | HK-05 | IBM Bob build and review (H-048–H-056, 01:13–01:22, 9 s) | Show actual primary development and review evidence. Tick HK-00, CAP-02, SHOOT-03 and SHOOT-04. |
 | [x] | HK-06 | Enrollment and privacy (H-057–H-062, 01:22–01:28, 6 s) | Establish independent consent and visible privacy controls before observation. Tick HK-05 and CAP-02. |
-| [ ] | HK-07 | Observation and commitment (H-063–H-069, 01:28–01:35, 7 s) | Follow authorized work into a separately consented meeting and human-confirmed commitment. Tick HK-06 and CAP-03. |
+| [x] | HK-07 | Observation and commitment (H-063–H-069, 01:28–01:35, 7 s) | Follow authorized work into a separately consented meeting and human-confirmed commitment. Tick HK-06 and CAP-03. |
 | [ ] | HK-08 | Candidate and playbook (H-070–H-076, 01:35–01:42, 7 s) | Separate proposed workflow knowledge from approved guidance. Tick HK-07 and CAP-04. |
 | [ ] | HK-09 | Agent definition and gates (H-077–H-083, 01:42–01:49, 7 s) | Show agent scope, risk and release gates before simulation. Tick HK-08 and CAP-05. |
 | [ ] | HK-10 | Simulator and corrected boundary (H-084–H-091, 01:49–01:57, 8 s) | Demonstrate the failed boundary, correct it and satisfy the gate. Tick HK-09 and CAP-06. |
@@ -1627,13 +1627,15 @@ MOUNT: compositions/hk-h4a-enroll.html, scene id hk-h4a-enroll, host 82/6. TRAPS
 **Why / depends on:** Follow authorized work into a separately consented meeting and human-confirmed commitment. Tick HK-06 and CAP-03.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/clips/hackathon/hk-h4b-observe.mp4` and `.json`, kit and fonts exist.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: `INV-48203`, demonstration D1 and meeting consent appear in sequence.
-- [ ] Verify: Priya changes `Fri 17:00` to `Fri 12:00` before `Confirmed Commitment`.
-- [ ] Verify: `00:14:32`, `subject to company approval` and the vendor-context reminder are legible.
-- [ ] Verify stage gap `GAP-STG-H-d1overlay` (owner assigned by BOB-12): read the full gap; `Demonstration D1 · Priya · Mon 09:14` is a stage overlay over the actual NetSuite and tracker anchors (`hk-h4b-observe` f30 and f48), with no invented fields.
-- [ ] Accept: `hk-h4b-observe` mounts 88/7 with no duplicate pointer.
+- [x] Pre-flight: `demo/video/clips/hackathon/hk-h4b-observe.mp4` and `.json`, kit and fonts exist.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: `INV-48203`, demonstration D1 and meeting consent appear in sequence.
+- [x] Verify: Priya changes `Fri 17:00` to `Fri 12:00` before `Confirmed Commitment`.
+- [x] Verify: `00:14:32`, `subject to company approval` and the vendor-context reminder are legible.
+- [x] Verify stage gap `GAP-STG-H-d1overlay` (owner assigned by BOB-12): read the full gap; `Demonstration D1 · Priya · Mon 09:14` is a stage overlay over the actual NetSuite and tracker anchors (`hk-h4b-observe` f30 and f48), with no invented fields. (NetSuite and tracker are sequential full-window screens in the capture, not side by side: owner HK-07 D1.)
+- [x] Accept: `hk-h4b-observe` mounts 88/7 with no duplicate pointer.
+
+Accepted 2026-11-23 with owner-approved deviations: NetSuite and the tracker play sequentially as recorded (no side-by-side composite; CAP-03 re-capture if ever wanted); the 100 px pan runs at 1.15 on `po-total` from a start pose offset 100 px, crossing the f30 cut; the invoice match is identity across the f30 hard cut (90.0 is a plain hard cut, storyboard TRANSITION conflict recorded); the tracker row is seen only during the pull-back (89.8–90.0); the D1 label is a world-space 12 px mono ink-on-white outlined label at [728,125,279,24], 89.0–90.0; the deadline push is 1.8 with 208 px grid, then full frame for Confirm. Register: `demo/video/hackathon/work/HK-07-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
 ```text
