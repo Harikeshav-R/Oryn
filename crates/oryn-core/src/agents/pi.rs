@@ -13,7 +13,7 @@ use serde_json::json;
 use std::path::{Path, PathBuf};
 use tracing::{debug, error, info, warn};
 
-const PI_PACKAGE: &str = "@mariozechner/pi-coding-agent@0.60.0";
+const PI_PACKAGE: &str = "@mariozechner/pi-coding-agent@0.73.1";
 pub const ORYN_API_URL: &str = "https://api.oryn.app/v1";
 
 /// Fetch the model catalog from the Cloudflare Worker gateway and convert
@@ -72,25 +72,11 @@ async fn fetch_models_from_gateway(
                 .unwrap_or("standard");
             let reasoning = intelligence == "highest" || intelligence == "high";
 
-            // Determine input modalities from best_for/tags
-            let best_for = m.get("best_for").and_then(|v| v.as_array());
-            let has_vision = best_for
-                .map(|arr| {
-                    arr.iter()
-                        .any(|v| v.as_str().is_some_and(|s| s.contains("vision")))
-                })
-                .unwrap_or(false);
-            let input = if has_vision {
-                json!(["text", "image"])
-            } else {
-                json!(["text"])
-            };
-
             json!({
                 "id": id,
                 "name": name,
                 "reasoning": reasoning,
-                "input": input,
+                "input": ["text", "image"],
                 "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},
                 "contextWindow": ctx,
                 "maxTokens": 32000,
@@ -195,7 +181,10 @@ impl PiExecutor {
     /// We re-check on every pi-agent boot, so role downgrades + license
     /// expirations wipe the skill automatically.
     pub fn ensure_oryn_team_skill(project_dir: &Path) -> Result<()> {
-        let skill_dir = project_dir.join(".pi").join("skills").join("oryn-team");
+        let skill_dir = project_dir
+            .join(".pi")
+            .join("skills")
+            .join("oryn-team");
         let skill_path = skill_dir.join("SKILL.md");
 
         let should_install = Self::is_enterprise_admin();
@@ -244,7 +233,10 @@ impl PiExecutor {
             Ok(v) => v,
             Err(_) => return false,
         };
-        let is_admin = parsed.get("is_admin").and_then(|v| v.as_bool()).unwrap_or(false);
+        let is_admin = parsed
+            .get("is_admin")
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
         // license_active defaults to true if the field is absent so older
         // enterprise.json files don't lose skill access on upgrade. The
         // website-side claim flow writes `license_active: false` when a
@@ -1375,7 +1367,7 @@ fn is_local_pi_version_current() -> bool {
         Some(v) => v,
         None => return false,
     };
-    // PI_PACKAGE is "@mariozechner/pi-coding-agent@0.60.0" — extract version after last '@'
+    // PI_PACKAGE is "@mariozechner/pi-coding-agent@<ver>" — extract version after last '@'
     let expected = PI_PACKAGE.rsplit('@').next().unwrap_or("");
     if installed != expected {
         info!(
