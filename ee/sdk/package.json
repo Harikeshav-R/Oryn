@@ -1,6 +1,6 @@
 {
   "name": "@oryn/sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Screen recording SDK for Electron and Node apps, powered by oryn's native capture stack.",
   "main": "index.js",
   "types": "index.d.ts",
@@ -103,10 +103,10 @@
     "registry": "https://registry.npmjs.org/"
   },
   "optionalDependencies": {
-    "@oryn/sdk-darwin-arm64": "0.1.0",
-    "@oryn/sdk-darwin-x64": "0.1.0",
-    "@oryn/sdk-win32-arm64-msvc": "0.1.0",
-    "@oryn/sdk-win32-x64-msvc": "0.1.0"
+    "@oryn/sdk-darwin-arm64": "0.2.0",
+    "@oryn/sdk-darwin-x64": "0.2.0",
+    "@oryn/sdk-win32-arm64-msvc": "0.2.0",
+    "@oryn/sdk-win32-x64-msvc": "0.2.0"
   },
   "scripts": {
     "artifacts": "napi artifacts",

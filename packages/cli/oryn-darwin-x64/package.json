@@ -4,9 +4,6 @@
   "description": "oryn CLI binary for macOS x64",
   "os": ["darwin"],
   "cpu": ["x64"],
-  "bin": {
-    "oryn": "bin/oryn"
-  },
   "repository": {
     "type": "git",
     "url": "https://github.com/Harikeshav-R/Oryn"

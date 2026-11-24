@@ -8,6 +8,7 @@ The code in this directory is licensed under the [Oryn Enterprise License](./LIC
 
 - **License key authentication** - replaces user login for IT-managed deployments
 - **Admin policy enforcement** - centralized lockable settings pushed by admins
+- **Enterprise update management** - Intune/MDM detection and Oryn-managed update policy
 - **Enterprise UI controls** - hides consumer UI (billing, login, updates) in managed environments
 - **Oryn SDK** - embeddable capture SDK for Electron, Swift, Tauri, and Node apps in [`sdk`](./sdk)
 

@@ -69,13 +69,20 @@ oryn turns your computer into a personal AI that knows everything you've done. r
 or run the CLI:
 
 ```bash
-npx oryn@latest record
+npm i -g oryn
+oryn record
+```
+
+or
+
+```
+bunx oryn record
 ```
 
 then 
 
 ```bash
-claude mcp add oryn -- npx -y oryn-mcp
+claude mcp add oryn -- npx -y oryn-mcp@latest
 ```
 
 then ask claude `what did i see in the last 5 mins?` or `summarize today conversations` or `create a pipe that updates linear every time i work on task X`

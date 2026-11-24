@@ -2,7 +2,7 @@
 
 [package]
 name = "oryn-app"
-version = "2.4.252"
+version = "2.4.256"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -252,12 +252,13 @@ custom-protocol = ["tauri/custom-protocol"]
 # Source builds without this flag will show "auto-updates unavailable"
 official-build = []
 
-# Enterprise build: updates managed by IT (Intune/RoboPack), tauri.enterprise
+# Enterprise build: updates are policy-managed (Intune/MDM or Oryn),
+# tauri.enterprise
 # bundle identifier, and the periodic telemetry sync that pushes screen + audio
 # activity to the oryn enterprise ingest endpoint scoped by license key.
 # Source for the sync lives under `ee/desktop-rust/enterprise_sync.rs` (EE-licensed).
 # Consumer builds never compile this code.
-# Do NOT add official-build here — we skip all in-app update logic for enterprise.
+# Do NOT add official-build here — enterprise has its own policy-gated updater.
 enterprise-build = ["dep:thiserror", "dep:oryn-sync"]
 
 # On-device AI via Apple Foundation Models (macOS 26+ / Xcode 26+ only)

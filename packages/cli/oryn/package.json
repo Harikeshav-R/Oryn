@@ -6,6 +6,9 @@
   "exports": {
     ".": "./lib/index.js"
   },
+  "bin": {
+    "oryn": "lib/cli.js"
+  },
   "scripts": {
     "postinstall": "node scripts/postinstall.js"
   },
