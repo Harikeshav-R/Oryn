@@ -744,6 +744,8 @@ async fn main() {
                 commands::update_show_oryn_shortcut,
                 commands::show_window,
                 commands::show_window_activated,
+                commands::show_main_window,
+                commands::hide_main_window,
                 commands::open_login_window,
                 commands::open_google_calendar_auth_window,
                 commands::ensure_webview_focus,
@@ -895,6 +897,7 @@ async fn main() {
         is_starting: Arc::new(AtomicBool::new(false)),
         is_starting_capture: Arc::new(AtomicBool::new(false)),
         last_spawn_epoch: Arc::new(AtomicU64::new(0)),
+        interrupted_meeting: Arc::new(tokio::sync::Mutex::new(None)),
     };
     let pi_state = pi::PiState(Arc::new(tokio::sync::Mutex::new(pi::PiPool::new())));
     let suggestions_state = suggestions::SuggestionsState::new();
@@ -954,7 +957,7 @@ async fn main() {
         let args_clone = args.clone();
         let _ = app.run_on_main_thread(move || {
             // Focus the existing window
-            show_main_window(&app_for_closure, false);
+            show_main_window(app_for_closure.clone());
 
             // Forward deep-link URL from args
             if let Some(url) = args_clone.iter().find(|a| a.starts_with("oryn://")) {
@@ -1033,6 +1036,8 @@ async fn main() {
             commands::open_pipe_window,
             commands::show_window,
             commands::show_window_activated,
+            commands::show_main_window,
+            commands::hide_main_window,
             commands::open_login_window,
             commands::ensure_webview_focus,
             commands::close_window,
@@ -1777,7 +1782,7 @@ async fn main() {
                             };
 
                             // Phase 2: Start capture session
-                            let capture = match capture_session::CaptureSession::start(&server, &config).await {
+                            let capture = match capture_session::CaptureSession::start(&server, &config, true).await {
                                 Ok(c) => c,
                                 Err(e) => {
                                     error!("Failed to start capture: {}", e);

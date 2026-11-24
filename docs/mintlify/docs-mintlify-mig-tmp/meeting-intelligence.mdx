@@ -11,7 +11,7 @@ icon: "users"
 
 oryn records meetings without a bot joining the call. it captures the meeting window, microphone, optional system audio, transcript, speaker labels, calendar context, and the surrounding screen history.
 
-<img src="/app-screenshots/settings-recording.png" alt="oryn recording settings" />
+<img src="https://docs.oryn.app/public/app-screenshots/settings-recording.png" alt="oryn recording settings" width="1200" />
 
 ## what oryn captures
 
@@ -31,6 +31,13 @@ oryn records meetings without a bot joining the call. it captures the meeting wi
 3. open the meeting app normally: Zoom, Google Meet, Microsoft Teams, Slack huddles, or another call surface.
 4. let oryn record and transcribe in the background.
 5. open the meeting from the timeline or search with `content_type=audio`.
+
+quick verification:
+
+```bash
+curl http://localhost:3030/health
+curl "http://localhost:3030/search?content_type=audio&limit=1"
+```
 
 <Tip>
 calendar context is especially strong for 1:1 meetings. when the meeting has exactly two attendees, oryn can infer the other speaker more reliably.
@@ -62,6 +69,19 @@ Summarize the meeting in this format:
 ## follow-up email draft
 
 Use transcript evidence and include timeline links when useful.
+```
+
+for customer calls, add evidence fields so the output is usable:
+
+```markdown
+Summarize the meeting.
+Include:
+- customer goal
+- current workflow
+- objections or privacy concerns
+- requested integrations
+- next action
+- exact transcript quotes only when useful
 ```
 
 ## speaker cleanup

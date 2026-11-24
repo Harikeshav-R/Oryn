@@ -100,6 +100,28 @@ for (const file of mdxFiles) {
 
     fail(`${rel}: internal link does not resolve: ${raw}`);
   }
+
+  const imgTagRegex = /<img\b[^>]*>/g;
+  for (const match of source.matchAll(imgTagRegex)) {
+    const tag = match[0];
+    const src = tag.match(/\bsrc=["']([^"']+)["']/)?.[1];
+    if (!src) continue;
+
+    if (src.startsWith("/app-screenshots/")) {
+      fail(`${rel}: app screenshot images must use https://docs.oryn.app/public/app-screenshots/... because Mintlify emits broken raw S3 URLs for ${src}`);
+      continue;
+    }
+
+    if (src.startsWith("https://docs.oryn.app/public/app-screenshots/")) {
+      const asset = src.replace("https://docs.oryn.app/public/", "");
+      if (!existsSync(join(publicRoot, asset))) {
+        fail(`${rel}: app screenshot image does not exist locally: ${src}`);
+      }
+      if (!/\bwidth=["'][0-9]+["']/.test(tag)) {
+        fail(`${rel}: app screenshot image must include a width attribute: ${src}`);
+      }
+    }
+  }
 }
 
 const openApi = read(openApiPath);

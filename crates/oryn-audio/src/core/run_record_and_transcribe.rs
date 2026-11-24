@@ -78,10 +78,25 @@ const INPUT_SILENT_BUFFER_TIMEOUT_SECS: u64 = 30;
 /// CoreAudio zero-fill produces exact 0.0; any real input source — even
 /// a muted-by-hand AirPods mic — sits well above this floor.
 const SILENT_BUFFER_PEAK_THRESHOLD: f32 = 1e-6;
+const RECORDER_OUTPUT_CHANNELS: u16 = 1;
 
 #[inline]
 fn is_silent_buffer(chunk: &[f32]) -> bool {
     !chunk.is_empty() && chunk.iter().all(|s| s.abs() < SILENT_BUFFER_PEAK_THRESHOLD)
+}
+
+fn meeting_frame_from_recorder_output(
+    samples: Vec<f32>,
+    audio_stream: &AudioStream,
+    captured_at_unix_ms: u64,
+) -> MeetingAudioFrame {
+    MeetingAudioFrame::new(
+        Arc::new(samples),
+        &audio_stream.device,
+        audio_stream.device_config.sample_rate().0,
+        RECORDER_OUTPUT_CHANNELS,
+        captured_at_unix_ms,
+    )
 }
 
 /// Recording always uses 30s segments. Both batch and realtime modes record identically.
@@ -205,11 +220,9 @@ pub async fn run_record_and_transcribe(
                     let drained = source_buffer.drain_all();
                     if let Some(tap) = live_audio_tap.as_ref() {
                         if tap.is_active() && !drained.is_empty() {
-                            let frame = MeetingAudioFrame::new(
-                                Arc::new(drained.clone()),
-                                &audio_stream.device,
-                                audio_stream.device_config.sample_rate().0,
-                                audio_stream.device_config.channels(),
+                            let frame = meeting_frame_from_recorder_output(
+                                drained.clone(),
+                                &audio_stream,
                                 now_epoch_millis(),
                             );
                             tap.send(frame);
@@ -442,7 +455,7 @@ async fn flush_audio(
             data: Arc::new(send_data),
             device: audio_stream.device.clone(),
             sample_rate: audio_stream.device_config.sample_rate().0,
-            channels: audio_stream.device_config.channels(),
+            channels: RECORDER_OUTPUT_CHANNELS,
             capture_timestamp,
         },
         Duration::from_secs(30),
@@ -466,4 +479,114 @@ async fn flush_audio(
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::core::device::AudioDevice;
+
+    #[test]
+    fn live_tap_marks_recorder_mono_output_as_mono() {
+        let device = Arc::new(AudioDevice::new(
+            "Windows Mic Array".to_string(),
+            DeviceType::Input,
+        ));
+        let (audio_stream, _tx) = AudioStream::from_sender_for_test(device, 48_000, 4);
+        let samples = vec![0.1, -0.2, 0.3, -0.4];
+
+        let frame = meeting_frame_from_recorder_output(samples.clone(), &audio_stream, 1234);
+
+        assert_eq!(frame.channels, RECORDER_OUTPUT_CHANNELS);
+        assert_eq!(frame.channels, 1);
+        assert_eq!(frame.sample_rate, 48_000);
+        assert_eq!(frame.samples.as_ref(), &samples);
+    }
+
+    #[cfg(target_os = "windows")]
+    #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+    async fn windows_live_meeting_audio_tap_e2e_uses_background_recorder_shape() {
+        let sample_rate = 16_000_u32;
+        let chunk_samples = 320_usize;
+        let device = Arc::new(AudioDevice::new(
+            "Windows Mic Array (Simulated)".to_string(),
+            DeviceType::Input,
+        ));
+        let (audio_stream, tx) = AudioStream::from_sender_for_test(device, sample_rate, 4);
+        let audio_stream = Arc::new(audio_stream);
+        let (meeting_tx, _) = broadcast::channel(512);
+        let meeting_tap = MeetingAudioTap::new(meeting_tx, Arc::new(AtomicBool::new(false)));
+        meeting_tap.set_active(true);
+        meeting_tap.set_background_suppressed(true);
+        let mut live_rx = meeting_tap.subscribe();
+
+        let (whisper_tx, whisper_rx) = crossbeam::channel::bounded::<AudioInput>(4);
+        let is_running = Arc::new(AtomicBool::new(true));
+        let metrics = Arc::new(AudioPipelineMetrics::new());
+
+        let pipeline = tokio::spawn({
+            let audio_stream = audio_stream.clone();
+            let whisper_tx = Arc::new(whisper_tx);
+            let is_running = is_running.clone();
+            let metrics = metrics.clone();
+            let meeting_tap = meeting_tap.clone();
+            async move {
+                run_record_and_transcribe(
+                    audio_stream,
+                    Duration::from_secs(1),
+                    whisper_tx,
+                    is_running,
+                    metrics,
+                    Some(meeting_tap),
+                )
+                .await
+            }
+        });
+
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        for chunk_index in 0..170 {
+            let chunk = (0..chunk_samples)
+                .map(|sample_index| {
+                    let n = chunk_index * chunk_samples + sample_index;
+                    ((n as f32 / sample_rate as f32) * 440.0 * std::f32::consts::TAU).sin() * 0.2
+                })
+                .collect::<Vec<f32>>();
+            tx.send(chunk).expect("send simulated recorder chunk");
+        }
+
+        let live_frame = tokio::time::timeout(Duration::from_secs(2), async {
+            loop {
+                match live_rx.recv().await {
+                    Ok(frame) => break frame,
+                    Err(broadcast::error::RecvError::Lagged(_)) => continue,
+                    Err(error) => panic!("live frame: {error}"),
+                }
+            }
+        })
+        .await
+        .expect("live frame timeout");
+        assert_eq!(live_frame.channels, 1);
+        assert_eq!(live_frame.sample_rate, sample_rate);
+        assert!(!live_frame.samples.is_empty());
+        assert!(meeting_tap.background_suppressed());
+
+        let whisper_rx_for_assert = whisper_rx.clone();
+        let audio_input = tokio::task::spawn_blocking(move || {
+            whisper_rx_for_assert.recv_timeout(Duration::from_secs(2))
+        })
+        .await
+        .expect("background receiver task")
+        .expect("background audio segment");
+        assert_eq!(audio_input.channels, 1);
+        assert_eq!(audio_input.sample_rate, sample_rate);
+        assert!(!audio_input.data.is_empty());
+
+        is_running.store(false, Ordering::Relaxed);
+        tx.send(vec![0.1; chunk_samples]).ok();
+        let pipeline_result = tokio::time::timeout(Duration::from_secs(5), pipeline)
+            .await
+            .expect("pipeline shutdown timeout")
+            .expect("pipeline task");
+        pipeline_result.expect("pipeline result");
+    }
 }

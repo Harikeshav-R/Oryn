@@ -122,11 +122,27 @@ jobs:
         AWS_LC_SYS_PREBUILT_NASM: "1"
       run: cargo build --release -p oryn-engine --bin oryn --target x86_64-pc-windows-msvc
 
+    - name: Run Windows live meeting audio regression
+      shell: pwsh
+      timeout-minutes: 10
+      env:
+        RUSTFLAGS: "-C link-arg=/LTCG"
+        ORT_STRATEGY: system
+        ORT_LIB_LOCATION: ${{ github.workspace }}/apps/oryn-app-tauri/src-tauri/onnxruntime-win-x64-1.22.0
+        OPENBLAS_PATH: ${{ github.workspace }}/apps/oryn-app-tauri/src-tauri/openblas
+        AWS_LC_SYS_PREBUILT_NASM: "1"
+      run: cargo test --release -p oryn-audio --lib windows_live_meeting_audio_tap_e2e --target x86_64-pc-windows-msvc -- --nocapture
+
     - name: Run CLI and generate activity
       shell: pwsh
       run: |
         $ErrorActionPreference = "Stop"
         $env:RUST_LOG = "debug"
+        $orynDir = Join-Path $env:RUNNER_TEMP "oryn-ci-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+        if (Test-Path $orynDir) {
+          Remove-Item $orynDir -Recurse -Force
+        }
+        New-Item -ItemType Directory -Path $orynDir -Force | Out-Null
         $exePath = if (Test-Path ".\target\x86_64-pc-windows-msvc\release\oryn.exe") {
           ".\target\x86_64-pc-windows-msvc\release\oryn.exe"
         } else {
@@ -151,7 +167,15 @@ jobs:
             Copy-DllIfMissing $_.FullName $binDir
           }
         }
-        $arguments = @("record", "--debug", "--disable-telemetry", "--audio-transcription-engine", "disabled")
+        $arguments = @(
+          "record",
+          "--debug",
+          "--disable-telemetry",
+          "--audio-transcription-engine",
+          "disabled",
+          "--data-dir",
+          $orynDir
+        )
         $process = Start-Process -FilePath $exePath -ArgumentList $arguments -PassThru -RedirectStandardOutput "oryn_output.log" -RedirectStandardError "oryn_error.log" -NoNewWindow
         try {
           Start-Sleep -Seconds 10
@@ -176,7 +200,8 @@ jobs:
           & .\.github\scripts\assert_windows_audio_rms.ps1 `
             -HealthUrl "http://127.0.0.1:3030/health" `
             -MinRms 0.002 `
-            -TimeoutSeconds 120 `
+            -TimeoutSeconds 180 `
+            -HealthRequestTimeoutSeconds 10 `
             -ToneSeconds 30
 
           Start-Sleep -Seconds 30  # Allow more time for processing
@@ -195,8 +220,9 @@ jobs:
           exit 1
         }
         Write-Host "CLI ran successfully without crashing"
-        
-        $dataDir = Join-Path $env:USERPROFILE ".oryn\data"
+
+        $orynDir = Join-Path $env:RUNNER_TEMP "oryn-ci-$env:GITHUB_RUN_ID-$env:GITHUB_RUN_ATTEMPT"
+        $dataDir = Join-Path $orynDir "data"
         if (-not (Test-Path $dataDir)) {
           Write-Host "No oryn data directory was created at $dataDir"
           Get-Content "oryn_output.log" -Tail 100 -ErrorAction SilentlyContinue
@@ -235,4 +261,4 @@ jobs:
         name: oryn-data
         include-hidden-files: true
         path: |
-          ~/.oryn/*
+          ${{ runner.temp }}/oryn-ci-${{ github.run_id }}-${{ github.run_attempt }}/*

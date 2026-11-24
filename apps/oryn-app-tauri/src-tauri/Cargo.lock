@@ -10580,7 +10580,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.4.215"
+version = "2.4.220"
 dependencies = [
  "aes",
  "anyhow",
