@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-oryn-start"
+description = "Enables the oryn_start command without any pre-configured scope."
+commands.allow = ["oryn_start"]
+
+[[permission]]
+identifier = "deny-oryn-start"
+description = "Denies the oryn_start command without any pre-configured scope."
+commands.deny = ["oryn_start"]

@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-oryn-status"
+description = "Enables the oryn_status command without any pre-configured scope."
+commands.allow = ["oryn_status"]
+
+[[permission]]
+identifier = "deny-oryn-status"
+description = "Denies the oryn_status command without any pre-configured scope."
+commands.deny = ["oryn_status"]
