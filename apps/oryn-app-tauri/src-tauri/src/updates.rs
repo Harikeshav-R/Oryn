@@ -164,6 +164,27 @@ pub struct PendingUpdateSnapshot {
     pub auth_required: bool,
 }
 
+fn auto_update_enabled_from_settings(settings: Result<Option<SettingsStore>, String>) -> bool {
+    settings
+        .ok()
+        .flatten()
+        .map(|settings| settings.auto_update)
+        .unwrap_or(false)
+}
+
+fn load_auto_update_enabled(app: &tauri::AppHandle) -> bool {
+    let settings = SettingsStore::get(app);
+    match &settings {
+        Ok(Some(settings)) => debug!("auto-update setting: {}", settings.auto_update),
+        Ok(None) => warn!("settings missing during update check; auto-update disabled"),
+        Err(err) => warn!(
+            "failed to read settings during update check; auto-update disabled: {}",
+            err
+        ),
+    }
+    auto_update_enabled_from_settings(settings)
+}
+
 pub struct UpdatesManager {
     interval: Duration,
     update_available: Arc<Mutex<bool>>,
@@ -315,11 +336,7 @@ impl UpdatesManager {
                 auth_required: false,
             });
 
-            let auto_update = SettingsStore::get(&self.app)
-                .ok()
-                .flatten()
-                .map(|s| s.auto_update)
-                .unwrap_or(false);
+            let auto_update = load_auto_update_enabled(&self.app);
 
             if let Some(ref item) = self.update_menu_item {
                 item.set_enabled(true)?;
@@ -354,6 +371,54 @@ impl UpdatesManager {
                         }
                     });
                 });
+            }
+
+            // Windows quirk: the Tauri updater's download_and_install launches
+            // the NSIS/MSI installer and calls std::process::exit(0) at the end
+            // (see tauri-plugin-updater install_inner on Windows). Unlike macOS
+            // where it just stages files in place, calling it on Windows IS the
+            // install — there's no way to "silently pre-download" without
+            // triggering the restart. When auto_update is off we must defer to
+            // the user's banner click; the frontend handler in
+            // update-banner.tsx re-checks and runs downloadAndInstall itself.
+            #[cfg(target_os = "windows")]
+            if !auto_update {
+                info!(
+                    "auto-update disabled on windows; deferring installer to user banner click (v{})",
+                    update.version
+                );
+
+                *self.update_installed.lock().await = true;
+                if let Some(snap) = self.pending_update.lock().await.as_mut() {
+                    snap.downloaded = true;
+                }
+                if let Some(ref item) = self.update_menu_item {
+                    item.set_enabled(true)?;
+                    item.set_text("Restart to update")?;
+                }
+
+                save_pre_update_version(&self.app, update.body.clone());
+
+                let update_info = serde_json::json!({
+                    "version": update.version,
+                    "body": update.body.clone().unwrap_or_default()
+                });
+                if let Err(e) = self.app.emit("update-available", update_info) {
+                    error!("Failed to emit update-available event: {}", e);
+                }
+
+                let app_notif = self.app.clone();
+                let version_str = update.version.clone();
+                std::thread::spawn(move || {
+                    let _ = app_notif
+                        .notification()
+                        .builder()
+                        .title("oryn update ready")
+                        .body(format!("v{} ready — restart to update", version_str))
+                        .show();
+                });
+
+                return Result::Ok(true);
             }
 
             // Always download in the background. auto_update only controls
@@ -754,4 +819,37 @@ pub fn start_update_check(
     });
 
     Ok(updates_manager)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn auto_update_setting_respects_false() {
+        let mut settings = SettingsStore::default();
+        settings.auto_update = false;
+
+        assert!(!auto_update_enabled_from_settings(Ok(Some(settings))));
+    }
+
+    #[test]
+    fn auto_update_setting_respects_true() {
+        let mut settings = SettingsStore::default();
+        settings.auto_update = true;
+
+        assert!(auto_update_enabled_from_settings(Ok(Some(settings))));
+    }
+
+    #[test]
+    fn auto_update_setting_fails_closed_when_missing() {
+        assert!(!auto_update_enabled_from_settings(Ok(None)));
+    }
+
+    #[test]
+    fn auto_update_setting_fails_closed_when_unreadable() {
+        assert!(!auto_update_enabled_from_settings(Err(
+            "store unavailable".to_string()
+        )));
+    }
 }
