@@ -10876,7 +10876,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.4.260"
+version = "2.4.263"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -10999,7 +10999,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -11057,7 +11057,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "dirs 6.0.0",
  "serde",
@@ -11069,7 +11069,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -11102,7 +11102,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -11152,7 +11152,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "anyhow",
  "chrono",
@@ -11177,7 +11177,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -11245,7 +11245,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "anyhow",
  "chrono",
@@ -11261,7 +11261,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-redact"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -11288,7 +11288,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-rfdetr-mlx"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "image 0.25.10",
  "mlx-rs",
@@ -11299,7 +11299,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -11352,7 +11352,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-sync"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -11372,7 +11372,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "argon2",
  "chacha20poly1305",

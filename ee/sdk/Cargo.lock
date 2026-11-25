@@ -5706,8 +5706,26 @@ dependencies = [
 ]
 
 [[package]]
+name = "oryn-capture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "image",
+ "once_cell",
+ "regex",
+ "oryn-a11y",
+ "oryn-core",
+ "oryn-db",
+ "oryn-screen",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
 name = "oryn-config"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "dirs 6.0.0",
  "serde",
@@ -5718,7 +5736,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "anyhow",
  "async-trait",
@@ -5751,7 +5769,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -5789,7 +5807,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-db"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "anyhow",
  "chrono",
@@ -5814,7 +5832,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "anyhow",
  "chrono",
@@ -5830,7 +5848,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.3.341"
+version = "0.3.343"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -5866,16 +5884,21 @@ dependencies = [
 
 [[package]]
 name = "oryn-sdk"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "anyhow",
+ "chrono",
  "cpal",
+ "crossbeam-channel",
  "image",
  "napi",
  "napi-build",
  "napi-derive",
  "oryn-a11y",
+ "oryn-capture",
+ "oryn-config",
  "oryn-core",
+ "oryn-db",
  "oryn-screen",
  "tokio",
  "tracing",

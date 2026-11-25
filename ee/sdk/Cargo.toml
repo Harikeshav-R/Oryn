@@ -1,10 +1,18 @@
 [package]
 name = "oryn-sdk"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 description = "Oryn SDK — Rust core for screen recording exposed via napi-rs"
 license = "LicenseRef-Oryn-Enterprise"
 publish = false
+
+# The SDK is intentionally not part of the parent oryn workspace
+# (see the root Cargo.toml `workspace.exclude`). Declaring an empty
+# `[workspace]` table here keeps cargo from walking up the directory tree
+# searching for a parent — important when the repo is checked out under a
+# git worktree, where the worktree path is nested inside another tree that
+# does NOT exclude `ee/sdk` and would otherwise mis-attach this crate.
+[workspace]
 
 [lib]
 crate-type = ["cdylib"]
@@ -29,6 +37,16 @@ image = { version = "0.25", default-features = false, features = ["png", "jpeg"]
 oryn-screen = { path = "../../crates/oryn-screen" }
 oryn-core   = { path = "../../crates/oryn-core", default-features = false }
 oryn-a11y   = { path = "../../crates/oryn-a11y", default-features = false }
+# Paired-capture + DB persistence (opt-in via RecorderOptions.data_dir). When
+# the caller does not provide a dataDir, these crates are still linked but no
+# DB connection is opened, so the runtime cost stays at the static size cost.
+oryn-capture = { path = "../../crates/oryn-capture" }
+oryn-db     = { path = "../../crates/oryn-db" }
+oryn-config = { path = "../../crates/oryn-config" }
+chrono = { version = "0.4", features = ["serde"] }
+# Used to bridge the (sync) UiEvent stream from oryn-a11y's RecordingHandle
+# into a tokio mpsc so the paired-capture loop can `select!` on it.
+crossbeam-channel = "0.5"
 cpal = { git = "https://github.com/Harikeshav-R/cpal.git", branch = "main" }
 
 [build-dependencies]

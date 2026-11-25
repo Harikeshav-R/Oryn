@@ -444,6 +444,15 @@ pub struct RecordArgs {
     #[arg(long)]
     pub capture_on_clipboard: Option<bool>,
 
+    /// Override `UiRecorderConfig::capture_scroll` — record scroll wheel
+    /// events into `ui_events`. Off by default because wheel ticks fire
+    /// at ~60Hz and inflate the table fast. When on, the recorder's
+    /// `ScrollBurstTracker` coalesces a wheel flick into one
+    /// `ScrollStop` trigger at burst-end so only the last row in a burst
+    /// gets `frame_id` linked.
+    #[arg(long)]
+    pub capture_scroll: Option<bool>,
+
     /// Prioritize mouse/keyboard input latency over a11y event metadata completeness.
     /// When enabled, three opt-in optimizations are activated together:
     ///   1. mouse/keyboard hook locks switch to try_lock (contended → app_name/window=None)
@@ -679,6 +688,11 @@ impl RecordArgs {
 
     /// Create UI recorder configuration from record arguments
     pub fn to_ui_recorder_config(&self) -> crate::ui_recorder::UiRecorderConfig {
+        // Mirror `--capture-on-keystroke` / `--capture-on-clipboard` into
+        // the recorder so it doesn't mint corr_ids for triggers the
+        // capture loop will drop. None = engine default (false), same as
+        // in `RecordingConfig::to_ui_recorder_config`.
+        let defaults = crate::ui_recorder::UiRecorderConfig::default();
         crate::ui_recorder::UiRecorderConfig {
             enabled: true,
             enable_tree_walker: true,
@@ -690,7 +704,14 @@ impl RecordArgs {
             // `true` for both, so opting out has to be explicit.
             capture_clipboard: !self.disable_clipboard_capture,
             capture_clipboard_content: !self.disable_clipboard_capture,
-            ..Default::default()
+            capture_on_keystroke: self
+                .capture_on_keystroke
+                .unwrap_or(defaults.capture_on_keystroke),
+            capture_on_clipboard: self
+                .capture_on_clipboard
+                .unwrap_or(defaults.capture_on_clipboard),
+            capture_scroll: self.capture_scroll.unwrap_or(defaults.capture_scroll),
+            ..defaults
         }
     }
 
@@ -742,6 +763,7 @@ impl RecordArgs {
             min_capture_interval_ms: self.min_capture_interval_ms,
             capture_on_keystroke: self.capture_on_keystroke,
             capture_on_clipboard: self.capture_on_clipboard,
+            capture_scroll: self.capture_scroll,
             prioritize_input_latency: self.prioritize_input_latency,
             extraction_thread_priority: self.extraction_thread_priority.clone(),
             pause_extraction_on_input_ms: self.pause_extraction_on_input_ms,

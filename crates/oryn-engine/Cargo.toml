@@ -22,6 +22,7 @@ oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync", "secr
 oryn-db = { path = "../oryn-db" }
 oryn-redact = { path = "../oryn-redact", features = ["opf-text"] }
 oryn-a11y = { path = "../oryn-a11y", features = ["db"] }
+oryn-capture = { path = "../oryn-capture" }
 oryn-apple-intelligence = { path = "../oryn-apple-intelligence", optional = true }
 oryn-config = { path = "../oryn-config" }
 oryn-connect = { path = "../oryn-connect" }
