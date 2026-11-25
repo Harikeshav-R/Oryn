@@ -32,8 +32,6 @@ import {
   chatUrlTransform,
   openOrynViewerLink,
 } from "@/components/markdown";
-import { VideoComponent } from "@/components/rewind/video";
-import { convertFileSrc } from "@tauri-apps/api/core";
 import { AIPresetsSelector } from "@/components/rewind/ai-presets-selector";
 import { AIPreset, PiQueuedPrompt } from "@/lib/utils/tauri";
 import remarkGfm from "remark-gfm";
@@ -62,6 +60,8 @@ import {
   normalizeAppTag,
   formatShortcutDisplay,
   isConversationHistorySyncPrompt,
+  type ChatLoadConversationPayload,
+  shouldHandleChatLoadConversationForWindow,
 } from "@/lib/chat-utils";
 import { sanitizeToolCallXml } from "@/lib/utils/sanitize-tool-call-xml";
 import { useAutoSuggestions, type Suggestion } from "@/lib/hooks/use-auto-suggestions";
@@ -645,7 +645,7 @@ Never POST, PUT, or PATCH to a connection proxy unless the user explicitly asks 
 
 # Local server auth
 
-The local oryn server (localhost:3030) requires a bearer token, exposed as env var ORYN_API_AUTH_KEY. Every curl to localhost:3030 must include \`-H "Authorization: Bearer $ORYN_API_AUTH_KEY"\`. Don't ask the user for a key — you already have it. On 401, retry without the header (auth is disabled on that install).
+The local oryn server (localhost:3030) requires a bearer token, exposed as env var ORYN_LOCAL_API_KEY. Every curl to localhost:3030 must include \`-H "Authorization: Bearer $ORYN_LOCAL_API_KEY"\`. Don't ask the user for a key — you already have it. On 401, retry without the header (auth is disabled on that install).
 
 # Search rules (DB has 600k+ rows)
 
@@ -658,8 +658,9 @@ The local oryn server (localhost:3030) requires a bearer token, exposed as env v
 
 # Showing media
 
-- Markdown only: \`![description](/path/to/file.mp4)\` or \`![description](/path/to/image.jpg)\`
-- Use the exact file_path / audio_file_path from results. Never construct or guess paths.
+- Markdown only: use \`![description](</absolute/path/to/file.mp4>)\` or \`![description](</absolute/path/to/image.jpg>)\`.
+- Always wrap local file paths in angle brackets because oryn paths often contain spaces or parentheses.
+- Use the exact file_path / audio_file_path from results inside the angle brackets. Never construct or guess paths.
 - Verify the file exists (\`ls\` / \`Test-Path\`) before showing it. If missing, retry the search instead of rendering a broken player.
 
 # Deep links — sparingly
@@ -702,7 +703,7 @@ function buildConnectionsContext(
   const entries = withDesc
     .map((c) => `## ${c.name} (${c.id})\n${c.description}`)
     .join("\n\n");
-  return `\n\n# Connected integrations\n\nThe user has connected the following external services. Use the endpoints listed under each to fetch live data when relevant. All endpoints are on http://localhost:3030 and require \`-H "Authorization: Bearer $ORYN_API_AUTH_KEY"\`.\n\n${entries}`;
+  return `\n\n# Connected integrations\n\nThe user has connected the following external services. Use the endpoints listed under each to fetch live data when relevant. All endpoints are on http://localhost:3030 and require \`-H "Authorization: Bearer $ORYN_LOCAL_API_KEY"\`.\n\n${entries}`;
 }
 
 interface SearchResult {
@@ -1233,11 +1234,12 @@ function friendlyToolLabel(toolCall: ToolCall): string {
       if (result) return result.label;
       // Fallback for non-API curls / arbitrary shell — strip the auth-header
       // boilerplate so the truncation surfaces the meaningful tail, not the
-      // 80-char "-H Authorization: Bearer $ORYN_API_AUTH_KEY" header.
+      // 80-char "-H Authorization: Bearer $ORYN_LOCAL_API_KEY" header.
+      // Matches both the canonical and deprecated alias name.
       const stripped = cmd
         .replace(/^\s*curl\s+/, "curl ")
         .replace(/\s-s\s+/g, " ")
-        .replace(/\s-H\s+['"]Authorization:\s*Bearer\s+\$?ORYN_API_AUTH_KEY['"]\s*/g, " ")
+        .replace(/\s-H\s+['"]Authorization:\s*Bearer\s+\$?ORYN_(LOCAL_API|API_AUTH)_KEY['"]\s*/g, " ")
         .replace(/\s-H\s+['"]Content-Type:\s*application\/json['"]\s*/g, " ")
         .replace(/\s+/g, " ")
         .trim();
@@ -1943,11 +1945,6 @@ function MarkdownBlock({ text, isUser }: { text: string; isUser: boolean }) {
           );
         },
         a({ href, children, ...props }) {
-          const isMediaLink = href?.toLowerCase().match(/\.(mp4|mp3|wav|webm)$/);
-          if (isMediaLink && href) {
-            return <VideoComponent filePath={href} className="my-2" />;
-          }
-
           if (
             href?.startsWith("oryn://timeline") ||
             href?.startsWith("oryn://frame") ||
@@ -2000,39 +1997,6 @@ function MarkdownBlock({ text, isUser }: { text: string; isUser: boolean }) {
             </a>
           );
         },
-        img({ src, alt, ...props }) {
-          if (!src) return null;
-          if (src.toLowerCase().endsWith(".mp4")) {
-            return <VideoComponent filePath={src} className="my-2" />;
-          }
-          // try asset protocol for local paths, fall back to http serve
-          let imgSrc = src;
-          if (src.startsWith("/")) {
-            try {
-              imgSrc = convertFileSrc(src);
-            } catch {
-              imgSrc = `${getApiBaseUrl()}/experimental/frames/from-file?path=${encodeURIComponent(src)}`;
-            }
-          }
-          return (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={imgSrc}
-              alt={alt || ""}
-              className="max-w-full h-auto rounded-md my-2 border border-border"
-              loading="lazy"
-              onError={(e) => {
-                // fallback: if asset protocol fails, try convertFileSrc or raw path
-                const target = e.currentTarget;
-                if (src.startsWith("/") && !target.dataset.retried) {
-                  target.dataset.retried = "1";
-                  target.src = convertFileSrc(src);
-                }
-              }}
-              {...props}
-            />
-          );
-        },
         pre({ children, ...props }) {
           return (
             <pre className="overflow-x-auto rounded-lg bg-neutral-900 dark:bg-neutral-950 p-3 my-2 text-xs max-w-full not-prose" {...props}>
@@ -2042,7 +2006,6 @@ function MarkdownBlock({ text, isUser }: { text: string; isUser: boolean }) {
         },
         code({ className, children, ...props }) {
           const content = String(children).replace(/\n$/, "");
-          const isMedia = content.trim().toLowerCase().match(/\.(mp4|mp3|wav|webm)$/);
           const match = /language-(\w+)/.exec(className || "");
           const language = match?.[1] || "";
           const isCodeBlock = className?.includes("language-");
@@ -2053,10 +2016,6 @@ function MarkdownBlock({ text, isUser }: { text: string; isUser: boolean }) {
 
           if (language === "app-stats") {
             return <AppStatsBlock content={content} />;
-          }
-
-          if (isMedia) {
-            return <VideoComponent filePath={content.trim()} className="my-2" />;
           }
 
           if (isCodeBlock) {
@@ -3093,6 +3052,8 @@ export function StandaloneChat({
   const abortControllerRef = useRef<AbortController | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const stickToBottomRef = useRef(true);
+  const autoScrollFrameRef = useRef<number | null>(null);
   // Tracks the input section's width so we can collapse the auto-suggestion
   // chips into a popover when the chat column is narrow (e.g. when the
   // BrowserSidebar opens and squeezes the chat). Updated by a ResizeObserver
@@ -3703,63 +3664,58 @@ export function StandaloneChat({
   loadConversationRef.current = loadConversation;
   startNewConversationRef.current = startNewConversation;
 
-  useEffect(() => {
-    const unlisten = listen<{ conversationId: string }>("chat-load-conversation", async (event) => {
-      const { conversationId: convId } = event.payload;
-      const { loadConversationFile } = await import("@/lib/chat-storage");
-      const { useChatStore } = await import("@/lib/stores/chat-store");
+  const openConversationLocally = useCallback(async (convId: string) => {
+    const { loadConversationFile } = await import("@/lib/chat-storage");
+    const { useChatStore } = await import("@/lib/stores/chat-store");
 
-      // 0) Already on this conversation — skip the snapshot+swap. The
-      //    page-level listener handles navigation back to home; we
-      //    just make sure currentId reflects the panel so the sidebar
-      //    re-highlights the row. Without this short-circuit, clicking
-      //    the already-loaded chat from a non-home section would
-      //    snapshot+reset+rehydrate the same id and briefly blank the
-      //    panel.
-      if (convId === piSessionIdRef.current) {
-        useChatStore.getState().actions.setCurrent(convId);
-        emit("chat-current-session", { id: convId });
-        return;
-      }
-
-      // 1) Disk first — saved conversations are the canonical source.
-      const conv = await loadConversationFile(convId);
-      if (conv) {
-        loadConversationRef.current(conv);
-        return;
-      }
-
-      // 2) Store fallback — the conversation may exist only in memory
-      //    because it was started in this session and hasn't completed
-      //    a turn yet (no agent_end → no save). Without this branch,
-      //    clicking back to a chat that's been streaming in the
-      //    background would fall through to startNewConversation and
-      //    silently WIPE the in-memory state.
-      const session = useChatStore.getState().sessions[convId];
-      if (session?.messages && session.messages.length > 0) {
-        // Stub conversation — loadConversation prefers store messages
-        // over the conv arg whenever the store has them, so the empty
-        // messages array here is just a satisfaction of the type.
-        loadConversationRef.current({
-          id: convId,
-          title: session.title || "untitled",
-          messages: [],
-          createdAt: Date.now(),
-          updatedAt: session.updatedAt,
-        });
-        return;
-      }
-
-      // 3) Truly new id (sidebar's "+ new chat" path) — adopt the
-      //    requested id so sidebar + chat (and the chat-store's
-      //    currentId) all agree from message 0.
-      await startNewConversationRef.current(convId);
-      // Mirror the new id back to the sidebar so its currentId matches.
+    // Already on this conversation — keep the store/sidebar in sync without
+    // forcing a redundant snapshot+swap.
+    if (convId === piSessionIdRef.current) {
+      useChatStore.getState().actions.setCurrent(convId);
       emit("chat-current-session", { id: convId });
+      return;
+    }
+
+    const conv = await loadConversationFile(convId);
+    if (conv) {
+      loadConversationRef.current(conv);
+      return;
+    }
+
+    const session = useChatStore.getState().sessions[convId];
+    if (session?.messages && session.messages.length > 0) {
+      // `loadConversation` will prefer the store's live message list for this
+      // id, but the metadata here should still mirror the session as closely
+      // as possible so this fallback stays behaviorally aligned with disk loads.
+      loadConversationRef.current({
+        id: convId,
+        title: session.title || "untitled",
+        messages: [],
+        createdAt: session.createdAt,
+        updatedAt: session.updatedAt,
+      });
+      return;
+    }
+
+    await startNewConversationRef.current(convId);
+    emit("chat-current-session", { id: convId });
+  }, []);
+
+  useEffect(() => {
+    const unlisten = listen<ChatLoadConversationPayload>("chat-load-conversation", async (event) => {
+      const { conversationId: convId, targetWindow } = event.payload;
+      const windowLabel = getCurrentWindow().label;
+      if (!shouldHandleChatLoadConversationForWindow(
+        { conversationId: convId, targetWindow },
+        windowLabel === "chat" ? "chat" : "home",
+      )) {
+        return;
+      }
+      await openConversationLocally(convId);
     });
     return () => { unlisten.then((fn) => fn()); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [openConversationLocally]);
 
   // Tell the sidebar which session is current whenever the chat panel
   // assigns or resumes a session id. Without this the sidebar wouldn't
@@ -4399,53 +4355,89 @@ export function StandaloneChat({
     return () => window.removeEventListener("keydown", handleEscape);
   }, [showMentionDropdown, isLoading, isStreaming]);
 
-  // Smart auto-scroll: only scroll to bottom if user is near the bottom.
-  // If user scrolled up to read, don't interrupt them.
-  useEffect(() => {
-    if (!isUserScrolledUp) {
-      if (isStreaming || isLoading) {
-        const container = scrollContainerRef.current;
-        if (container) {
-          container.scrollTop = container.scrollHeight;
-        } else {
-          messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
-        }
-        return;
-      }
-      messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-    }
-  }, [messages, isUserScrolledUp, isLoading, isStreaming]);
+  const isNearScrollBottom = useCallback((container: HTMLDivElement) => {
+    return container.scrollHeight - container.scrollTop - container.clientHeight <= 150;
+  }, []);
 
-  // Drive isUserScrolledUp from an IntersectionObserver on the end-of-messages
-  // sentinel. This reacts automatically to scroll, content growing/shrinking
-  // (streamed tokens, loader exit, collapsible source blocks), and root resize
-  // — unlike the prior scroll/ResizeObserver setup, which missed internal
-  // content size changes and left a phantom "new content" pill on screen.
+  const scrollMessagesToBottom = useCallback((behavior: ScrollBehavior = "auto") => {
+    const container = scrollContainerRef.current;
+    if (container) {
+      container.scrollTo({ top: container.scrollHeight, behavior });
+    } else {
+      messagesEndRef.current?.scrollIntoView({ behavior });
+    }
+  }, []);
+
+  const scheduleScrollToBottom = useCallback((behavior: ScrollBehavior = "auto") => {
+    if (autoScrollFrameRef.current != null) {
+      cancelAnimationFrame(autoScrollFrameRef.current);
+    }
+
+    scrollMessagesToBottom(behavior);
+    autoScrollFrameRef.current = requestAnimationFrame(() => {
+      scrollMessagesToBottom("auto");
+      autoScrollFrameRef.current = requestAnimationFrame(() => {
+        scrollMessagesToBottom("auto");
+        autoScrollFrameRef.current = null;
+      });
+    });
+  }, [scrollMessagesToBottom]);
+
+  const handleMessagesScroll = useCallback(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const nearBottom = isNearScrollBottom(container);
+    stickToBottomRef.current = nearBottom;
+    setIsUserScrolledUp((prev) => (prev === !nearBottom ? prev : !nearBottom));
+  }, [isNearScrollBottom]);
+
+  // Loading a saved conversation should land at the newest message. Keep the
+  // panel pinned while markdown media loads and changes the message height.
   useEffect(() => {
-    const endEl = messagesEndRef.current;
-    const rootEl = scrollContainerRef.current;
-    if (!endEl || !rootEl || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const scrolledUp = !entry.isIntersecting;
-        setIsUserScrolledUp((prev) => (prev === scrolledUp ? prev : scrolledUp));
-      },
-      {
-        root: rootEl,
-        // 150px buffer below the viewport — sentinel within this band of the
-        // visible area still counts as "at bottom".
-        rootMargin: "0px 0px 150px 0px",
-        threshold: 0,
-      },
-    );
-    observer.observe(endEl);
+    stickToBottomRef.current = true;
+    setIsUserScrolledUp(false);
+    scheduleScrollToBottom("auto");
+  }, [conversationId, scheduleScrollToBottom]);
+
+  // Smart auto-scroll: only follow new content while the user remains near the
+  // bottom. Once they scroll upward, leave the viewport alone.
+  useEffect(() => {
+    if (stickToBottomRef.current) {
+      scheduleScrollToBottom("auto");
+    }
+  }, [messages, isLoading, isStreaming, scheduleScrollToBottom]);
+
+  // Media players and collapsible sections can change height after the message
+  // array is already stable. ResizeObserver keeps old chats pinned through
+  // those late layout changes without treating them as a user scroll.
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    const content = container?.firstElementChild;
+    if (!container || !content || typeof ResizeObserver === "undefined") return;
+
+    const observer = new ResizeObserver(() => {
+      if (stickToBottomRef.current) {
+        scheduleScrollToBottom("auto");
+      }
+    });
+    observer.observe(content);
     return () => observer.disconnect();
+  }, [scheduleScrollToBottom]);
+
+  useEffect(() => {
+    return () => {
+      if (autoScrollFrameRef.current != null) {
+        cancelAnimationFrame(autoScrollFrameRef.current);
+      }
+    };
   }, []);
 
   const scrollToBottom = useCallback(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+    stickToBottomRef.current = true;
+    scheduleScrollToBottom("smooth");
     setIsUserScrolledUp(false);
-  }, []);
+  }, [scheduleScrollToBottom]);
 
   // Preload recent speakers when filter popover opens
   useEffect(() => {
@@ -7839,6 +7831,7 @@ export function StandaloneChat({
           // the right edge of the window — the native webview faithfully
           // follows the placeholder rect off-screen.
           className="relative flex-1 min-w-0 overflow-y-auto overflow-x-hidden"
+          onScroll={handleMessagesScroll}
           onContextMenu={(e) => {
             if (messages.length === 0) return;
             e.preventDefault();
@@ -8779,13 +8772,20 @@ export function StandaloneChat({
                 showModelOnly
                 containerClassName="w-[180px] max-w-[42vw] min-w-[120px] shrink-0 gap-0"
                 triggerClassName="h-8 border-0 bg-transparent px-1.5 text-xs text-muted-foreground shadow-none hover:bg-muted/50 hover:text-foreground"
-                onPresetChange={setActivePreset}
                 onPresetSaved={handlePiRestart}
-                controlledPresetId={activePipeExecution ? activePreset?.id : undefined}
-                onControlledSelect={activePipeExecution ? (id) => {
+                controlledPresetId={
+                  activePreset?.id ??
+                  settings.aiPresets?.find((p) => p.defaultPreset)?.id ??
+                  settings.aiPresets?.[0]?.id ??
+                  null
+                }
+                onControlledSelect={(id) => {
+                  if (!id) return;
                   const match = settings.aiPresets?.find((p) => p.id === id);
-                  if (match) setActivePreset(match);
-                } : undefined}
+                  if (!match) return;
+                  setActivePreset(match);
+                  if (!activePipeExecution) handlePiRestart(match);
+                }}
               />
               {(() => {
                 const hasInput = input.trim().length > 0 || pastedImages.length > 0;
