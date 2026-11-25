@@ -66,4 +66,13 @@ describe("normalizeLocalMediaMarkdown", () => {
       "- When you were talking: ![](<\/Users/ansh/.oryn/data/System Audio (output)_2026-11-18_11-27-00.mp4>)",
     );
   });
+
+  it("wraps local media links that contain spaces and parentheses", () => {
+    const markdown =
+      "[play clip](/Users/ansh/.oryn/data/System Audio (output)_2026-11-18_11-27-00.mp4)";
+
+    expect(normalizeLocalMediaMarkdown(markdown)).toBe(
+      "[play clip](</Users/ansh/.oryn/data/System Audio (output)_2026-11-18_11-27-00.mp4>)",
+    );
+  });
 });

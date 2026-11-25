@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Oryn Browser Bridge",
   "description": "Connects your browser to Oryn for AI-powered web automation and data sync.",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "background": {
     "service_worker": "worker.js",
     "type": "module"
