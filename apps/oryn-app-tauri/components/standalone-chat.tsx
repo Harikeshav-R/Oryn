@@ -71,6 +71,7 @@ import { usePipes } from "@/lib/hooks/use-pipes";
 import { localFetch, getApiBaseUrl } from "@/lib/api";
 import { CONNECTIONS_UPDATED_EVENT } from "@/lib/connections-events";
 import {
+  computeChatCitationPlan,
   formatSourceCitationsMarkdown,
   sourceCitationsFromMessage,
   type SourceCitation,
@@ -1169,14 +1170,108 @@ function classifyCurl(cmd: string): CurlPresentation | null {
     return { label: "Listed connections", connectionIconName: "connections" };
   }
   if (path.startsWith("/connections/")) {
-    const name = path.split("/")[2];
+    const segments = path.split("/").slice(2); // [name, ...sub]
+    const name = segments[0];
+    const sub = segments.slice(1).join("/");
+    const icon = name;
+
+    // --- Gmail-specific labels (the connection has custom endpoints, not a proxy) ---
+    if (name === "gmail") {
+      if (sub === "send" && method === "POST") {
+        const body = curlBodyJson(cmd);
+        const to = typeof body?.to === "string" ? body.to : null;
+        return {
+          label: to ? `Sent email to ${trunc(to, 40)}` : "Sent email via Gmail",
+          connectionIconName: icon,
+        };
+      }
+      if (sub === "messages") {
+        const q = url.searchParams.get("q");
+        return {
+          label: q ? `Searched Gmail "${trunc(q, 30)}"` : "Listed Gmail messages",
+          connectionIconName: icon,
+        };
+      }
+      if (sub.startsWith("messages/")) {
+        return { label: "Read Gmail message", connectionIconName: icon };
+      }
+      if (sub === "instances") {
+        return { label: "Listed Gmail accounts", connectionIconName: icon };
+      }
+    }
+
+    // --- Google Calendar ---
+    if (name === "google-calendar") {
+      if (sub === "events") {
+        return { label: "Listed calendar events", connectionIconName: icon };
+      }
+      if (sub === "status") {
+        return { label: "Checked calendar connection", connectionIconName: icon };
+      }
+    }
+
+    // --- Proxy endpoints (Google Docs/Sheets, Notion, etc.) ---
+    if (sub.startsWith("proxy/")) {
+      const proxyPath = sub.slice("proxy/".length);
+      // Google Docs API
+      if (proxyPath.startsWith("docs/v1/documents")) {
+        if (method === "POST" && proxyPath.endsWith(":batchUpdate")) {
+          return { label: "Edited Google Doc", connectionIconName: icon };
+        }
+        if (method === "POST") {
+          return { label: "Created Google Doc", connectionIconName: icon };
+        }
+        return { label: "Read Google Doc", connectionIconName: icon };
+      }
+      // Drive API (used by google-docs for file listing + creation)
+      if (proxyPath.startsWith("drive/v3/files")) {
+        if (proxyPath.includes("/export")) {
+          return { label: "Exported Drive file", connectionIconName: icon };
+        }
+        if (method === "POST") {
+          return { label: "Created Drive file", connectionIconName: icon };
+        }
+        return { label: "Listed Drive files", connectionIconName: icon };
+      }
+      // Drive resumable/multipart upload
+      if (proxyPath.startsWith("upload/")) {
+        return { label: "Uploaded file to Drive", connectionIconName: icon };
+      }
+      // Google Sheets API
+      if (name === "google-sheets") {
+        if (proxyPath.endsWith(":append")) {
+          return { label: "Appended to sheet", connectionIconName: icon };
+        }
+        if (proxyPath.includes("/values/")) {
+          return {
+            label: method === "GET" ? "Read sheet values" : "Updated sheet values",
+            connectionIconName: icon,
+          };
+        }
+        return { label: "Sheets request", connectionIconName: icon };
+      }
+      // Generic proxy fallback — name the action by verb, not "Configured"
+      if (method === "POST") return { label: `Posted to ${name}`, connectionIconName: icon };
+      if (method === "PATCH" || method === "PUT") {
+        return { label: `Updated via ${name}`, connectionIconName: icon };
+      }
+      return { label: `Read from ${name}`, connectionIconName: icon };
+    }
+
+    // --- Catch-all for connection root + unrecognized subpaths ---
     if (method === "DELETE") {
-      return { label: `Removed ${name} connection`, connectionIconName: name };
+      return { label: `Removed ${name} connection`, connectionIconName: icon };
     }
-    if (method === "POST" || method === "PATCH" || method === "PUT") {
-      return { label: `Configured ${name} connection`, connectionIconName: name };
+    // Root POST/PATCH/PUT on /connections/<id> is the actual "configure" action.
+    if (!sub && (method === "POST" || method === "PATCH" || method === "PUT")) {
+      return { label: `Configured ${name} connection`, connectionIconName: icon };
     }
-    return { label: `${name} connection`, connectionIconName: name };
+    // Sub-path POST/PATCH/PUT is an action, not a configuration change.
+    if (method === "POST") return { label: `Posted to ${name}`, connectionIconName: icon };
+    if (method === "PATCH" || method === "PUT") {
+      return { label: `Updated via ${name}`, connectionIconName: icon };
+    }
+    return { label: `${name} connection`, connectionIconName: icon };
   }
 
   if (path === "/pipes") {
@@ -1342,7 +1437,23 @@ function endpointFamily(path: string): string {
   if (path === "/search") return "Screen search";
   if (path === "/activity-summary") return "Activity";
   if (path === "/raw_sql") return "Database";
-  if (path.startsWith("/connections/")) return "Connection";
+  if (path.startsWith("/connections/")) {
+    // Narrow the chip to the action surface, not just "Connection", so the AI's
+    // user-visible card matches the verb in the title (Sent email → EMAIL).
+    const segments = path.split("/").slice(2);
+    const name = segments[0];
+    const sub = segments.slice(1).join("/");
+    if (name === "gmail" && sub === "send") return "Email";
+    if (name === "gmail") return "Gmail";
+    if (name === "google-calendar") return "Calendar";
+    if (name === "google-docs") return "Doc";
+    if (name === "google-sheets") return "Sheet";
+    if (name === "slack") return "Slack";
+    if (name === "notion") return "Notion";
+    if (name === "telegram") return "Telegram";
+    if (name === "discord") return "Discord";
+    return "Connection";
+  }
   if (path.startsWith("/meetings")) return "Meetings";
   if (path.startsWith("/speakers")) return "Speakers";
   if (path.startsWith("/pipes")) return "Pipes";
@@ -1361,6 +1472,29 @@ function parseToolResultJson(result: string | undefined): any | null {
 function summarizeToolResult(result: string | undefined, family: string): string | undefined {
   const json = parseToolResultJson(result);
   if (!json) return result?.trim() ? trunc(result.trim().replace(/\s+/g, " "), 120) : undefined;
+
+  // Connection-specific successes: read the actual response shape so the
+  // summary reflects what just happened ("Email sent", "Doc created") instead
+  // of the generic "JSON response returned" fallback.
+  if (family.startsWith("/connections/")) {
+    if (family === "/connections/gmail/send" && (json?.data?.id || json?.id || json?.threadId)) {
+      return "Email sent";
+    }
+    if (family.startsWith("/connections/google-docs/proxy/docs/v1/documents")) {
+      if (family.endsWith(":batchUpdate")) return "Document updated";
+      if (json?.documentId) return "Document created";
+    }
+    if (family.startsWith("/connections/google-docs/proxy/drive/v3/files") && json?.id) {
+      return json?.mimeType?.includes("spreadsheet") ? "Spreadsheet created" : "Drive file created";
+    }
+    if (family.startsWith("/connections/google-docs/proxy/upload/drive/v3/files") && json?.id) {
+      return "File uploaded";
+    }
+    if (family.endsWith(":append") && json?.updates?.updatedCells) {
+      return `Appended ${json.updates.updatedCells} cell${json.updates.updatedCells === 1 ? "" : "s"}`;
+    }
+    if (typeof json?.error === "string") return trunc(json.error, 120);
+  }
 
   const noun = family === "/memories" ? "memories"
     : family === "/search" ? "results"
@@ -2193,19 +2327,15 @@ function ToolCallGroup({
         className="w-full flex items-center gap-2 py-1 text-left min-w-0 group"
       >
         {/* Status indicator */}
-        {!hideCount && (
+        {!hideCount && hasRunning && (
           <span className="flex-shrink-0 text-xs font-mono text-foreground/40">
-            {hasRunning ? (
-              <motion.span
-                className="inline-block"
-                animate={{ opacity: [1, 1, 0.3, 0.3, 1] }}
-                transition={{ duration: 1, repeat: Infinity, times: [0, 0.25, 0.25, 0.75, 0.75], ease: "linear" }}
-              >
-                [{doneCount}/{total}]
-              </motion.span>
-            ) : (
-              <span>[{total}]</span>
-            )}
+            <motion.span
+              className="inline-block"
+              animate={{ opacity: [1, 1, 0.3, 0.3, 1] }}
+              transition={{ duration: 1, repeat: Infinity, times: [0, 0.25, 0.25, 0.75, 0.75], ease: "linear" }}
+            >
+              [{doneCount}/{total}]
+            </motion.span>
           </span>
         )}
 
@@ -3717,6 +3847,15 @@ export function StandaloneChat({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [openConversationLocally]);
 
+  // Cmd+N / Ctrl+N from home/page emits this so the user can immediately type
+  // after a new chat is created without having to click into the textarea.
+  useEffect(() => {
+    const unlisten = listen("chat-focus-input", () => {
+      inputRef.current?.focus();
+    });
+    return () => { unlisten.then((fn) => fn()); };
+  }, []);
+
   // Tell the sidebar which session is current whenever the chat panel
   // assigns or resumes a session id. Without this the sidebar wouldn't
   // know about session changes initiated inside the chat (in-panel "new",
@@ -4296,14 +4435,28 @@ export function StandaloneChat({
     if (!isSettingsLoaded) return;
     // Don't overwrite pipe-specific preset when watching a pipe execution
     if (activePipeExecution) return;
-    const defaultPreset = settings.aiPresets?.find((p) => p.defaultPreset);
-    const next = defaultPreset || settings.aiPresets?.[0];
-    // Only update if the preset actually changed (avoid triggering downstream restart)
+    const presets = settings.aiPresets ?? [];
+    const fallback = presets.find((p) => p.defaultPreset) ?? presets[0];
     setActivePreset((prev) => {
-      if (prev && next && prev.provider === next.provider && prev.model === next.model) {
-        return prev; // same reference → no re-render → no restart
+      // First load — pick the default.
+      if (!prev) return fallback;
+      // User's selection still exists. Re-bind to the latest object so edits
+      // in the Settings tab flow through, but keep the same id (don't snap
+      // back to the default just because settings got rewritten by an
+      // unrelated update — loadUser, team sync, device discovery, etc).
+      const stillThere = presets.find((p) => p.id === prev.id);
+      if (stillThere) {
+        return stillThere.provider === prev.provider &&
+          stillThere.model === prev.model &&
+          stillThere.url === prev.url &&
+          (stillThere as any).apiKey === (prev as any).apiKey &&
+          (stillThere as any).maxTokens === (prev as any).maxTokens &&
+          stillThere.prompt === prev.prompt
+          ? prev
+          : stillThere;
       }
-      return next;
+      // Preset was deleted — fall back to default.
+      return fallback;
     });
   }, [settings.aiPresets, isSettingsLoaded]);
 
@@ -7278,9 +7431,24 @@ export function StandaloneChat({
     }
 
     if (m.role === "assistant") {
-      const citationsMarkdown = formatSourceCitationsMarkdown(sourceCitationsFromMessage(m));
-      if (citationsMarkdown) {
-        body = body ? `${body}\n\n${citationsMarkdown}` : citationsMarkdown;
+      // Mirror the in-app aggregation: if this message's per-message footer
+      // was folded into a turn-level aggregate, skip its Sources block here
+      // so we don't repeat the same files across every step of an agentic
+      // loop. The aggregated Sources block is appended after the last
+      // assistant of the turn instead.
+      const isDeferred = citationPlan.deferredMessageIds.has(m.id);
+      const turnAggregate = citationPlan.aggregatedAfter.get(m.id);
+      if (!isDeferred) {
+        const citationsMarkdown = formatSourceCitationsMarkdown(sourceCitationsFromMessage(m));
+        if (citationsMarkdown) {
+          body = body ? `${body}\n\n${citationsMarkdown}` : citationsMarkdown;
+        }
+      }
+      if (turnAggregate && turnAggregate.length > 0) {
+        const aggregateMarkdown = formatSourceCitationsMarkdown(turnAggregate);
+        if (aggregateMarkdown) {
+          body = body ? `${body}\n\n${aggregateMarkdown}` : aggregateMarkdown;
+        }
       }
     }
 
@@ -7599,6 +7767,21 @@ export function StandaloneChat({
     isLoading || isStreaming
       ? piMessageIdRef.current ?? currentStreamingMessageId ?? null
       : null;
+
+  // Per-turn aggregation plan. Pipe sessions (pipe-run, pipe-watch) and any
+  // chat with an agentic loop (≥2 assistant messages with citations between
+  // user turns) fold their per-message footers into one aggregated footer
+  // rendered after the last assistant of the turn. Single-step turns keep
+  // their per-message footer untouched.
+  const isPipeSessionChat =
+    currentSessionKind === "pipe-run" || currentSessionKind === "pipe-watch";
+  const citationPlan = React.useMemo(
+    () =>
+      computeChatCitationPlan(messages, {
+        forceAggregate: isPipeSessionChat,
+      }),
+    [isPipeSessionChat, messages],
+  );
 
   return (
     <div className={cn("flex flex-col bg-background", className ?? "h-screen")} data-testid="section-home">
@@ -7994,7 +8177,8 @@ export function StandaloneChat({
                 !message.content &&
                 !message.contentBlocks?.length
               );
-              return (
+              const turnAggregatedCitations = citationPlan.aggregatedAfter.get(message.id);
+              return [
             <motion.div
               key={message.id}
               initial={{ opacity: 0, y: 10 }}
@@ -8131,7 +8315,10 @@ export function StandaloneChat({
                 ) : (
                   <MessageContent
                     message={message}
-                    deferSourceFooter={message.id === activeSourceFooterMessageId}
+                    deferSourceFooter={
+                      citationPlan.deferredMessageIds.has(message.id) ||
+                      message.id === activeSourceFooterMessageId
+                    }
                     onImageClick={(images, index) => setImageViewer({ images, index })}
                     onRetry={(prompt) => sendMessage(prompt)}
                   />
@@ -8252,8 +8439,21 @@ export function StandaloneChat({
                 </>
               ) : null}
               </div>
-            </motion.div>
-              );
+            </motion.div>,
+            turnAggregatedCitations && turnAggregatedCitations.length > 0 ? (
+              <motion.div
+                key={`turn-sources-${message.id}`}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.15 }}
+                className="w-full"
+                data-testid="chat-turn-sources"
+              >
+                <SourceCitationFooter citations={turnAggregatedCitations} />
+              </motion.div>
+            ) : null,
+              ];
             });
           })()}
         </AnimatePresence>
