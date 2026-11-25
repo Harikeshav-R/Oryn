@@ -68,15 +68,8 @@ oryn turns your computer into a personal AI that knows everything you've done. r
 
 or run the CLI:
 
-```bash
-npm i -g oryn
-oryn record
 ```
-
-or
-
-```
-bunx oryn record
+npx oryn record
 ```
 
 then 
@@ -102,6 +95,8 @@ then ask claude `what did i see in the last 5 mins?` or `summarize today convers
 
 <p align="center">
     <a href="https://docs.oryn.app">docs</a> ·
+    <a href="https://oryn.app/sdk">sdk</a> ·
+    <a href="https://oryn.app/team">team</a> ·
     <a href="https://discord.gg/oryn">discord</a> ·
     <a href="https://twitter.com/oryn">x</a> ·
     <a href="https://www.youtube.com/@oryn">youtube</a> ·
@@ -117,6 +112,17 @@ Thanks to all contributors:
 <a href="https://github.com/Harikeshav-R/Oryn/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=oryn/oryn" />
 </a>
+
+## Translations
+
+- [日本語 (Japanese)](translated_readmes/README-ja.md)
+- [简体中文 (Simplified Chinese)](translated_readmes/README-zh_CN.md)
+- [Français (French)](translated_readmes/README-fr.md)
+- [Español (Spanish)](translated_readmes/README-es.md)
+- [Português BR (Brazilian Portuguese)](translated_readmes/README-pt_BR.md)
+- [Deutsch (German)](translated_readmes/README-de.md)
+
+Want to translate oryn into another language? See [`translated_readmes/`](translated_readmes/README.md).
 
 <details>
 <summary>📖 LLM reference</summary>
