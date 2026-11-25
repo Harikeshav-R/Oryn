@@ -117,7 +117,7 @@ export const ChangelogDialog: React.FC = () => {
         <div className="px-6 pt-6 pb-4 border-b border-border flex items-center justify-between">
           <h1 className="text-xl font-semibold">changelog</h1>
           <a
-            href="https://oryn.app/changelog"
+            href="https://oryn.dev/changelog"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
@@ -200,12 +200,12 @@ export const ChangelogDialog: React.FC = () => {
             <div className="text-sm text-muted-foreground font-mono">
               couldn&apos;t reach the changelog. try again later or visit{" "}
               <a
-                href="https://oryn.app/changelog"
+                href="https://oryn.dev/changelog"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="underline hover:text-foreground"
               >
-                oryn.app/changelog
+                oryn.dev/changelog
               </a>
             </div>
           )}

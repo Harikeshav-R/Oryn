@@ -7,7 +7,7 @@
 //! agent never sees the cloud JWT. Agent-driven media analysis goes through
 //! this route instead: agent → localhost:3030/v1/chat/completions (auth'd
 //! with the local sp-key the wrapper auto-injects) → server forwards to
-//! api.oryn.app with the user's cloud JWT held in AppState.
+//! api.oryn.dev with the user's cloud JWT held in AppState.
 
 use axum::{
     body::Body,
@@ -20,7 +20,7 @@ use tracing::warn;
 
 use crate::server::AppState;
 
-const CLOUD_BASE_URL: &str = "https://api.oryn.app";
+const CLOUD_BASE_URL: &str = "https://api.oryn.dev";
 
 pub async fn chat_completions(
     State(state): State<Arc<AppState>>,

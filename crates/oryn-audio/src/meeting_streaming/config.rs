@@ -7,7 +7,7 @@ use std::{env, str::FromStr};
 use serde::{Deserialize, Serialize};
 use url::Url;
 
-const ORYN_CLOUD_REALTIME_URL: &str = "wss://api.oryn.app/v1/realtime";
+const ORYN_CLOUD_REALTIME_URL: &str = "wss://api.oryn.dev/v1/realtime";
 const DEEPGRAM_LIVE_URL: &str = "wss://api.deepgram.com/v1/listen";
 const ORYN_CLOUD_REALTIME_PATH: &str = "/v1/realtime";
 const DEEPGRAM_LIVE_PATH: &str = "/v1/listen";

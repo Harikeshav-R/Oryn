@@ -332,7 +332,7 @@ describe("extractUrlsFromText", () => {
 		const urls = extractUrlsFromText(
 			"https://github.com/Harikeshav-R/OrynDemo: https://oryn.app/demo"
 		);
-		// The first URL will grab "https://github.com/Harikeshav-R/OrynDemo:" 
+		// The first URL will grab "https://github.com/Harikeshav-R/OrynDemo:"
 		// but trailing punctuation strip removes the colon
 		// The second URL is clean
 		expect(urls.length).toBe(2);

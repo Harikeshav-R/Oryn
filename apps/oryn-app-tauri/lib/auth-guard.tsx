@@ -18,10 +18,10 @@ let lastToastTime = 0;
 function openLogin() {
   // dynamic import to avoid SSR/test crashes from tauri plugins
   import("@tauri-apps/plugin-shell").then(({ open }) => {
-    open("https://oryn.app/login");
+    open("https://oryn.dev/login");
   }).catch(() => {
     // fallback: window.open works in tauri webview
-    window.open("https://oryn.app/login", "_blank");
+    window.open("https://oryn.dev/login", "_blank");
   });
 }
 

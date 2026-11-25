@@ -22905,7 +22905,7 @@
       "frame_id": 4333,
       "browser_url": null,
       "app_name": "WezTerm",
-      "text": "• Bash(gh issue view 2103 --repo oryn-ai/oryn --conments)",
+      "text": "• Bash(gh issue view 2103 --repo oryn/oryn --conments)",
       "confidence": 0.5,
       "bounds": {
         "left": 0.59448,
@@ -89671,7 +89671,7 @@
       "frame_id": 49478,
       "browser_url": null,
       "app_name": "WezTerm",
-      "text": "(https://api.github.com/repos/oryn-ai/oryn/actions/workflows/107744282/runs?oer_page=S5exclud* Cooked for 8m 111",
+      "text": "(https://api.github.com/repos/oryn/oryn/actions/workflows/107744282/runs?oer_page=S5exclud* Cooked for 8m 111",
       "confidence": 1,
       "bounds": {
         "left": 0.20203,
@@ -89680,7 +89680,7 @@
         "height": 0.00775
       },
       "ground_truth_urls": [
-        "https://api.github.com/repos/oryn-ai/oryn/actions/workflows/107744282/runs?oer_page=S5exclud*"
+        "https://api.github.com/repos/oryn/oryn/actions/workflows/107744282/runs?oer_page=S5exclud*"
       ]
     },
     {
@@ -100759,7 +100759,7 @@
       "frame_id": 40236,
       "browser_url": null,
       "app_name": "WezTerm",
-      "text": "L To github.com:oryn-ai/oryn.git/",
+      "text": "L To github.com:oryn/oryn.git/",
       "confidence": 1,
       "bounds": {
         "left": 0.50938,
@@ -108929,7 +108929,7 @@
       "frame_id": 29038,
       "browser_url": null,
       "app_name": "Notion",
-      "text": "• oryn-ai/oryn repo + revenue to separa",
+      "text": "• oryn/oryn repo + revenue to separa",
       "confidence": 1,
       "bounds": {
         "left": 0.57083,
@@ -152209,7 +152209,7 @@
       "frame_id": 36470,
       "browser_url": null,
       "app_name": "WezTerm",
-      "text": ".github.com/repos/oryn-ai/oryn/releases | grep -o",
+      "text": ".github.com/repos/oryn/oryn/releases | grep -o",
       "confidence": 1,
       "bounds": {
         "left": 0.84012,
@@ -179274,7 +179274,7 @@
       "frame_id": 6326,
       "browser_url": null,
       "app_name": "WezTerm",
-      "text": "To github.com:oryn-ai/oryn.gi",
+      "text": "To github.com:oryn/oryn.gi",
       "confidence": 1,
       "bounds": {
         "left": 0.42587,

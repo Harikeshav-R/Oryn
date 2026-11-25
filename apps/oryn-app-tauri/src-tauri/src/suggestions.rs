@@ -54,7 +54,7 @@ pub struct CachedSuggestions {
 
 // ─── Enhanced AI config ─────────────────────────────────────────────────────
 
-/// When enabled, uses oryn cloud (api.oryn.app) instead of Apple
+/// When enabled, uses oryn cloud (api.oryn.dev) instead of Apple
 /// Intelligence for generating suggestions. Produces much better results
 /// but sends recent activity context to the cloud.
 #[derive(Debug, Clone)]
@@ -1433,7 +1433,7 @@ struct AiResult {
 }
 
 /// Oryn cloud API endpoint for enhanced AI suggestions.
-const ORYN_CLOUD_API: &str = "https://api.oryn.app/v1";
+const ORYN_CLOUD_API: &str = "https://api.oryn.dev/v1";
 
 async fn generate_ai_suggestions(
     api: &LocalApiContext,

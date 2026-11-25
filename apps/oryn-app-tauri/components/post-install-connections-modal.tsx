@@ -245,7 +245,7 @@ export function PostInstallConnectionsModal({
                             <Lock className="h-3 w-3" />pro required
                           </Button>
                           <button
-                            onClick={() => openUrl("https://oryn.app/onboarding")}
+                            onClick={() => openUrl("https://oryn.dev/onboarding")}
                             className="text-[10px] text-muted-foreground hover:text-foreground underline"
                           >
                             upgrade to pro to connect

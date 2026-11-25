@@ -16,7 +16,7 @@ use tracing::{debug, error, info, warn};
 const PI_PACKAGE: &str = "@earendil-works/pi-coding-agent@0.75.4";
 const PI_AI_PACKAGE: &str = "@earendil-works/pi-ai@0.75.4";
 const PI_NAMESPACE_DIR: &str = "@earendil-works";
-pub const ORYN_API_URL: &str = "https://api.oryn.app/v1";
+pub const ORYN_API_URL: &str = "https://api.oryn.dev/v1";
 
 /// Fetch the model catalog from the Cloudflare Worker gateway and convert
 /// it into the format Pi's `models.json` expects.
@@ -102,7 +102,7 @@ fn fallback_cloud_models() -> serde_json::Value {
 pub struct PiExecutor {
     /// Oryn cloud token (for LLM calls via oryn proxy).
     pub user_token: Option<String>,
-    /// Oryn API base URL (default: `https://api.oryn.app/v1`).
+    /// Oryn API base URL (default: `https://api.oryn.dev/v1`).
     pub api_url: String,
     /// Bearer token for the *local* oryn-server API (localhost:3030).
     /// Exposed to the Pi subprocess as `ORYN_API_AUTH_KEY` so bash tool
@@ -131,7 +131,7 @@ impl PiExecutor {
     /// oryn-api skill is installed WITHOUT the Gemma 4 E4B
     /// confidential-enclave block. Default (no marker) = enabled, so
     /// fresh installs ship the capability documented and Pi knows to
-    /// call `api.oryn.app` with `model: "gemma4-e4b"` for audio /
+    /// call `api.oryn.dev` with `model: "gemma4-e4b"` for audio /
     /// video / image analysis.
     ///
     /// Gating happens at install time (here) rather than by mutating

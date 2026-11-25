@@ -110,7 +110,7 @@ export default function GeneralSettings() {
 
     const path = isEnterprise ? "/enterprise" : "/account/versions";
     if (isEnterprise) params.set("tab", "builds");
-    const url = `https://oryn.app${path}?${params.toString()}`;
+    const url = `https://oryn.dev${path}?${params.toString()}`;
 
     try {
       await openUrl(url);

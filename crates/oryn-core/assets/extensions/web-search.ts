@@ -41,7 +41,7 @@ export default function (pi: ExtensionAPI) {
 
       const apiKey = process.env.ORYN_API_KEY || "";
       const response = await fetch(
-        "https://api.oryn.app/v1/web-search",
+        "https://api.oryn.dev/v1/web-search",
         {
           method: "POST",
           headers: {

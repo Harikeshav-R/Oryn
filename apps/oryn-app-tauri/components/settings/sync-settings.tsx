@@ -262,7 +262,7 @@ function SyncOnboarding({ onSubscribe, onRefresh, isLoading, isRefreshing, isLog
               variant="outline"
               onClick={async () => {
                 const { open } = await import("@tauri-apps/plugin-shell");
-                await open("https://oryn.app/login");
+                await open("https://oryn.dev/login");
               }}
             >
               Log in to continue

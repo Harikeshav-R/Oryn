@@ -34,7 +34,7 @@ impl DeepgramTranscriptionConfig {
 
     pub fn oryn_cloud(token: String) -> Self {
         Self {
-            endpoint: "https://api.oryn.app/v1/listen".to_string(),
+            endpoint: "https://api.oryn.dev/v1/listen".to_string(),
             auth_token: token,
             auth_header_prefix: "Bearer",
         }

@@ -1863,9 +1863,9 @@ export function RecordingSettings() {
           }),
         });
         const data = await response.json();
-        openUrl(data.url || "https://oryn.app/billing");
+        openUrl(data.url || "https://oryn.dev/billing");
       } catch {
-        openUrl("https://oryn.app/billing");
+        openUrl("https://oryn.dev/billing");
       }
       // Revert back to previous value in the Select component
       return;
@@ -2255,7 +2255,7 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                         size="sm"
                         className="h-7 px-2 text-xs"
                         data-testid="audio-engine-fallback-upgrade"
-                        onClick={() => openUrl("https://oryn.app/billing")}
+                        onClick={() => openUrl("https://oryn.dev/billing")}
                       >
                         Upgrade
                       </Button>

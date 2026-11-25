@@ -483,7 +483,7 @@ export default function EngineStartup({
       const userToken = settings.user?.token;
 
       if (preset?.provider === "oryn-cloud" && userToken) {
-        endpoint = "https://api.oryn.app/v1/chat/completions";
+        endpoint = "https://api.oryn.dev/v1/chat/completions";
         model = preset.model || model;
         auth = { Authorization: `Bearer ${userToken}` };
       } else if (
@@ -496,7 +496,7 @@ export default function EngineStartup({
         auth = { Authorization: `Bearer ${preset.apiKey}` };
       } else if (userToken) {
         // Fall back to cloud even if preset is non-cloud but token exists.
-        endpoint = "https://api.oryn.app/v1/chat/completions";
+        endpoint = "https://api.oryn.dev/v1/chat/completions";
         auth = { Authorization: `Bearer ${userToken}` };
       } else {
         // No way to call any model. Bail and reset the gate so a later poll
@@ -992,7 +992,7 @@ if the input is sparse, just describe what little you have warmly. don't apologi
             stays on your machine ·{" "}
             <button
               type="button"
-              onClick={() => openUrl("https://oryn.app/security")}
+              onClick={() => openUrl("https://oryn.dev/security")}
               className="underline hover:text-muted-foreground transition-colors"
             >
               how it works ↗

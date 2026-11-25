@@ -628,12 +628,12 @@ export default function ConnectApps({ handleNextSlide }: ConnectAppsProps) {
       if (data.url) {
         await openUrl(data.url);
       } else {
-        await openUrl("https://oryn.app/billing");
+        await openUrl("https://oryn.dev/billing");
         return;
       }
     } catch (error) {
       console.error("failed to start onboarding checkout:", error);
-      await openUrl("https://oryn.app/billing");
+      await openUrl("https://oryn.dev/billing");
       return;
     }
 

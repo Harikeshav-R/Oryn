@@ -140,7 +140,7 @@ export function useTeam() {
       }
       const tokenData = await tokenRes.json();
       const base64Key = await exportTeamKey(key);
-      return `https://oryn.app/join/${tokenData.invite_token}#key=${encodeURIComponent(base64Key)}`;
+      return `https://oryn.dev/join/${tokenData.invite_token}#key=${encodeURIComponent(base64Key)}`;
     },
     [headers]
   );

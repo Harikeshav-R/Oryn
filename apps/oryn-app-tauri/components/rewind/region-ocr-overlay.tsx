@@ -151,7 +151,7 @@ export const RegionOcrOverlay: FC<RegionOcrOverlayProps> = ({
 
         // Call oryn cloud API
         const response = await fetch(
-          "https://api.oryn.app/v1/chat/completions",
+          "https://api.oryn.dev/v1/chat/completions",
           {
             method: "POST",
             headers: {

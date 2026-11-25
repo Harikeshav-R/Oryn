@@ -28,7 +28,7 @@ export function HermesCard() {
       skill={{
         localPath: "~/.hermes/skills/oryn/SKILL.md",
         cliInstall:
-          "hermes skills install github:oryn-ai/oryn/.claude/skills/oryn-cli",
+          "hermes skills install github:oryn/oryn/.claude/skills/oryn-cli",
       }}
       sync={{
         defaultRemotePath: "~/oryn-data",
