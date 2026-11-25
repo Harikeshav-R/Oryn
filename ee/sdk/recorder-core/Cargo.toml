@@ -1,0 +1,27 @@
+[package]
+name = "oryn-recorder"
+version = "0.3.0"
+edition = "2021"
+description = "Pure-Rust recorder orchestration for the oryn SDK — screen + MP4 + event-driven paired capture. Consumed by both the napi addon (ee/sdk) and the Tauri plugin (ee/sdk/tauri/rust) so neither has to spawn a Node bridge."
+license = "LicenseRef-Oryn-Enterprise"
+publish = false
+
+[dependencies]
+oryn-screen  = { path = "../../../crates/oryn-screen" }
+oryn-core    = { path = "../../../crates/oryn-core", default-features = false }
+oryn-a11y    = { path = "../../../crates/oryn-a11y", default-features = false }
+oryn-capture = { path = "../../../crates/oryn-capture" }
+oryn-db      = { path = "../../../crates/oryn-db" }
+oryn-config  = { path = "../../../crates/oryn-config" }
+
+anyhow = "1"
+chrono = { version = "0.4", features = ["serde"] }
+crossbeam-channel = "0.5"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+serde = { version = "1", features = ["derive"] }
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "time", "macros", "process"] }
+tracing = "0.1"
+cpal = { git = "https://github.com/Harikeshav-R/cpal.git", branch = "main" }
+
+[dev-dependencies]
+chrono = { version = "0.4", features = ["serde"] }
