@@ -120,6 +120,13 @@ Work-app clips that open an attachment would show the same slide.
 - No registry search (no new named visual).
 - Frames were extracted to /tmp for measurement and deleted afterwards. The preview answered (QA ran in it).
 
+## D14. Audit re-capture (2026-11-25)
+- Current clip sha256 `ec10fe8a7c2415dd804314c8660f6e584dca95fa9ee9b86fb86e78ae54d1e965`; sidecar `2216c2695fc860e5a1446efc30b32c1ac224d6d5064c2c7b2c68c91b40d28de6`. Earlier hashes and measurements above describe the prior capture.
+- Start job press moves f23 → f27 (117.9) to provide dwell after the f11 scope press. Dialog visible f11-26; underlying queue anchor is hidden during modal occlusion. Table cut remains f30. First cyan pixels appear f29; the flickering running glyph interval has zero pixels at f54, f71, f81, f98, f108 and f118.
+- The H-100 counts switch at f254 without the earlier f254-255 opacity dip; readback f245 and check f249 remain unchanged. No camera or storyboard beat changes.
+- `open-summary` is hidden under drawers when occluded. Cursor visibility flags still hide f240-269, while pixels fade over six frames before hiding and after showing. Clicks retain their recorded dwell.
+- Lint: 0 errors, 22 warnings elsewhere. Preview seek determinism: 0 mismatches and 0 animated elements. Media seek QA was blocked by headless Chromium's format error; separate Chrome evaluation closed its target. Decoded frames were inspected directly.
+
 ## Owner decisions
 - **owner (2026-11-23, during HK-11): stop and re-capture (D1)**, with the product drawing the first-case readback and its own Oryn ring closure, the H-100 readback before the swap, and all four minor beats (Start inside H-092, 150 ms escalations, `Pending verification` at 750 ms, 400 ms paper slide).
 - **owner (2026-11-23, during HK-11): keep the 117.0 seam (D6)**, with `Proposed` rows on HK-10 f239 and `Selection fixed` on hk-h4f-job f0.

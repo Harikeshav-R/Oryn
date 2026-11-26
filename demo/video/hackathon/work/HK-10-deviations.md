@@ -70,9 +70,9 @@ The sidecar anchors serve the guards, the QA and the crops. Because there are no
 
 ## D7. Cyan (decision 3, KIT-04 D24)
 The scene paints none (builder guard; QA: 0 CSS cyan). Capture pixels (r<140, g>150, b>190) at the identity pose:
-- **f15-29 (109.5-110.0):** the first frame has 6 px at the press, the last 31,700 px. This is the v0.1 running bar plus the running glyphs.
-- **f165-179 (114.5-115.0):** the second run, the same way.
-- **Every other frame:** 0 px, including the completion frames f30 / f180 (the cuts to results) and every SC20 / SC18 frame.
+- **f15-29 (109.5-110.0):** the first frame has 5 px at the press. The bar fills to the last running frame.
+- **f165-179 (114.5-115.0):** the second run, the same way; f165 has 5 px.
+- **Every other frame:** 0 px at the scanned 1280×720 scale, including completion frames f30 / f180 and all SC20 / SC18 frames.
 
 Each interval equals the sidecar's running state, from the press landing to the last frame before `COMPLETE_SIMULATION`. The bar is full on f29 / f179. The storyboard's "cyan switches off at completion" is the hard cut to results.
 
@@ -85,10 +85,10 @@ No pointer is drawn (QA: 0 pointer-like elements, 0 CSS cursors). Per entry:
 | H-085 | to the Failed row | hover (448,528) f45-59 |
 | H-086 | click the Failed row | press (442,532) f71 |
 | H-087 | (840,350) -> rule link | from (442,532), press (1040,332) f105 |
-| H-088 | Compare versions | press (867,590) f135 |
+| H-088 | Compare versions | press (928,599) f135 |
 | H-089 | Run suite | press (1100,160) f165 |
 | H-090 | none | hidden f180-209 |
-| H-091 | (1000,590) -> Deploy | rest (900,470) f210, press Approve release (1150,466) f222, press Deploy (1190,606) f239 |
+| H-091 | (1000,590) -> Deploy | rest (900,470) f210, press Approve release (1203,473) f222, press Deploy (1190,606) f239 |
 
 ## D9. Timing and quantization (HK-03 D8)
 Scene-local time = absolute − 109.
@@ -142,6 +142,7 @@ No VO captions, SFX, music or render. The storyboard's "Scenario labels remain i
 ## Notes for future agents
 - Rebuild by running `node work/build-hk10.mjs` from `demo/video/hackathon/`. Then run lint and check, and evaluate `work/qa-hk10.js` in the preview page. Expect 0 mismatches, inventory world / grid / clip, notWide 0, and 30/30 media seeks ok. Never hand-edit `compositions/hk-h4e-simulate.html`.
 - The builder pins the CAP-06 sha256 values, so a new capture fails it on purpose. In that case, re-run the frame analysis, the BEATS, the `MEASURED` boxes and the cyan scan, then update the pins.
+- The 2026-11-25 audit re-capture has mp4 sha256 `f88105641ea43ef47b39585e36454b4892e49d72b4a1384b7a7fc6985b446bdd`, sidecar `02050456b8e654b8ce8eda5845d50acd941d9f4eafb2dca660d0c59d4b22ab8a`. Compare press f135 moved (867,590) → (928,599); approval press f222 moved (1150,466) → (1203,473). Cuts and press frames remain unchanged. Results, result-detail, safe-results, six safe-result anchors, compare-versions and rerun are sidecar-hidden behind the drawers f71-119; failed-scenario stays visible. Pointer fades out during f174-179 before hidden f180-209 and fades in from f210; visibility flags and five-frame dwell remain intact.
 - The re-sequence lives in the prototype (`clip-specs-simulate.ts` `HK_H4E`, `simulate-timelines.test.tsx`). Re-running `author-product-clips.ts` and `capture.ts --cut hackathon --clip hk-h4e-simulate` reproduces the same bytes. The BOB-13 audit must stay 17/17.
 - HK-11 (H-092) starts at 117.0 on hk-h4f-job frame 0. Its pointer starts on the Deploy point where HK-10's last frame presses, so add no incoming transition (D4).
 - The scene draws nothing over the capture. A missing product beat is a CAP-06 item, never a stage stand-in.

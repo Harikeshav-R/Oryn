@@ -86,12 +86,14 @@ No pointer drawn (QA 0 pointer-like elements, 0 CSS cursors).
 | H-123 | hovers blocked action | rest (700,420) f180, hover (1020,466) f195-209; never pressed |
 | H-124 | selects v0.1 vs v0.2 | rest (600,300) f210, press `Compare v0.1 / v0.2` (750,362) f224-226 |
 | H-125 | to exception breakdown | rest (700,300) f240, hover `cc-exceptions` (1004,288) f256-269 |
-| H-126 | hovers Export audit pack | rest (900,300) f270, press `audit-export` (1148,136) f285-287 (opens the drawer; nothing exported) |
+| H-126 | hovers Export audit pack | rest (900,300) f270, press `audit-export` (1226,147) f285-287 (opens the drawer; nothing exported) |
 | H-127 | opens notification center | rest (1000,200) f300, press bell (1200,28) f313-315 |
 | H-128 | none | hidden f330-390 (under the collage f330-359) |
 | H-129 | none | hidden to f390, travel f391-405 |
 | H-130 | hovers NetSuite row | hover (340,279) f406-419 |
 | H-131 / H-132 | none | hidden f420-479 |
+
+Audit re-capture: cursor alpha fades in over six frames after appearing at f1 and f391, and fades out over six frames before hiding at f330 and f420. Visibility flags and press frames are unchanged; the export hotspot moved from (1148,136) to (1226,147), inset at the button's lower right.
 
 - H-126: the storyboard says "hovers Export audit pack, no download"; the capture presses it to open the export drawer (SC34 drawer, `audit-drawer` f285). No confirm or export follows. Recommendation: accept (the drawer is the H-126 beat).
 - H-127: the storyboard says "opens notification center"; the capture cuts to it at f300, then presses the bell at f313 (the toast clears at f330). Recommendation: accept.
@@ -114,6 +116,11 @@ No caption host or cue (HK-00 D2). Guarded clear of the strip on every frame: re
 
 ## D13. Snapshot sampling
 80 stills: 2 outside (141.967 HK-12, 158.0 placeholder); 72 match their posed clip frame (mean |diff| 1.9-3.1, the still-vs-decode noise floor); 157.35 sits between frames (f460.5) mid-settle (6.5) and 157.5 (f465) carries a sub-pixel pose estimate (4.0); 4 are the collage (checked by eye: both frames, both cards, drift 0 / ±20 px). QA runtime seeks 84/84 within ±0.02 s.
+
+## Audit re-capture (2026-11-25)
+- CAP-09 pins changed from `fc8a66a2…` / `6f551163…` to `784285f3…` / `7402e916…`. Sidecar comparison found no frame or visibility changes; `restore-previous` moved from [1016,480,224,48] to [280,344,300,36] on f210-239. The restore hint is [280,396,336,72].
+- Export button retains anchor [1040,112,216,48]; its icon is inline and the recorded pointer moves to (1226,147). Map edge labels have knockouts; NetSuite and HubSpot host pages remain light. Existing camera poses, beat frames and measured boxes still pass unchanged.
+- Decoded frames f18, 155, 195, 225, 284, 285, 325, 394 and 416 were reviewed. Lint: 0 errors, 22 warnings, including the existing HK-13 size warning. Preview QA: 0 forward/reverse/random mismatches; 84/84 media seeks pass. D2, D8, D12 and D13 measurements above describe the earlier capture, not the new bytes.
 
 ## D14. Not built here
 No VO captions, SFX, music or render. `lk-l11-breadth` was regenerated but not re-captured; its next capture shows the detail card with the selection f45-49, the octagon on INC-0042, the change card f60-72, statuses and boundary tests f90-94, the info glyph on the tax banner, the stop glyph f180-184, panels settling f240-251, the approval glyph on `Approval Required`, rows assembling f390-407 (strip f404); it does not scroll. Re-run its audit after that capture.

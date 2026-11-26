@@ -21,7 +21,7 @@ Consequence: H-079 runs 104.9-106.0 instead of 104-105, and H-080-H-083 are 0.57
 - Ladder: `0 Observe` … `5 Self-Maintaining Autopilot`; Stage 3 neutral ink rail plus `Gate pending`; 4-5 `Locked` with a lock. The hover outline (f143-164) has a small dark square at its right end (product focus style).
 - `Unverified branch` carries an amber outlined warning triangle (storyboard H-079 asks for it; decision 9 reserves the triangle for Needs Revalidation). Same situation as HK-08 D7: product capture, shown as recorded. **owner** Recommendation accepted: keep it in the film; any product change belongs to a BOB step, not a stage overlay.
 - Drawer title `Verified human examples` and `5/5 verified · release gate` are product strings (the scene's own "Verified" guard covers only scene-drawn text).
-- Cyan: 0 capture pixels on all 210 frames; the scene paints none.
+- Cyan: the earlier capture had 0 cyan pixels on all 210 frames; the scene paints none.
 
 ## D5. Camera: full frame throughout; no kit helpers mounted **owner**
 The storyboard specifies no camera for H-077-H-083 (HK-08 D3), and the full frame keeps the whole SC17 card and the whole SC18 page readable together; every press and hover is above the strip. So no `kitCameraToAnchor` call, no transition (H-084 enters by hard cut at 109.0; the H-077 crossing is HK-08's) and no STG-14 pill (KIT-05e D2). camera.js, transitions.js and end-card.html are therefore not copied (no dead helpers); the timeline is registered empty. Recommendation accepted.
@@ -38,6 +38,11 @@ No pointer drawn (QA: 0). H-077 storyboard (600,350) click field -> recorded (74
 ## D9. Not built here
 No VO captions, SFX, music or render. Optional storyboard motion the capture does not show: H-082 "check and three hollow circles enter 80 ms apart" (rows are static from the f120 cut). Logged, not stood in.
 
+## D10. Audit re-capture (2026-11-25)
+The audit re-capture keeps the SC18 cut at f120 and the 5/5 press and drawer opening at f194. Pointer visibility flags retain f30/f90 and f165/f182 boundaries; pixels now fade over six frames at each transition. The f194 press remains at (1000,346), with the cursor resting f197-209 rather than reporting hover.
+
+Risk, gate, release and simulator anchors are now hidden f194-209 under the drawer. The press guard checks the visible f193 gate rectangle and requires its occlusion from f194, rather than treating a covered anchor as visible. Scope hotspot, gate rows and Stage 5 measured label remain in place. Frame 0 differs slightly from the earlier decoded capture (mean absolute RGB difference 0.034, 0.061% of channels changed); HK-08 owns the incoming still and seam.
+
 ## Owner decisions
 - **owner (2026-11-23, during HK-09): stop and re-capture (D1).**
 - **owner (2026-11-23, recommendation accepted): CAP-05 re-sequence with the SC18 cut at f120 (D2).**
@@ -52,6 +57,6 @@ No VO captions, SFX, music or render. Optional storyboard motion the capture doe
 - HK-10 (H-084) starts at 109.0 by hard cut on hk-h4e-simulate frame 0; HK-09 ends on the open `Verified human examples` drawer at the full frame.
 - VO-03 / VO-04: H-077-H-083 are voiced ("I create" / "a scoped agent" / "with explicit stopping points." / "Stage three requires" / "verified examples," / "representative tests," / "and owner approval."); cue on the D7 entry frames. Never caption the gate as satisfied or the agent as released.
 - Accepted deviations a future change must keep (owner, 2026-11-23): CAP-05 re-sequence with the SC18 cut at f120 (D2; supersedes the BOB-07 "3-frame rows" decision), shifted entry frames (D3/D7), captured triangle and `28/25` / `6/5` wording (D4), full frame with no camera/transition/pill (D5), footnote under a future subtitle (D6). Changing any reopens it with the owner.
-- The re-sequence lives in the prototype: `demo/oryn-prototype/src/product/clip-specs-agent.ts` (`H4D_ENTRIES`, `HK_H4D`) and `agent-timelines.test.tsx`. Re-running `scripts/author-product-clips.ts` and `scripts/capture.ts --cut hackathon --clip hk-h4d-agent` reproduces the same bytes (deterministic); BOB-13 audit must stay 17/17.
+- The re-sequence lives in the prototype: `demo/oryn-prototype/src/product/clip-specs-agent.ts` (`H4D_ENTRIES`, `HK_H4D`) and `agent-timelines.test.tsx`. The audit re-capture supersedes the earlier capture bytes.
 - The scene draws nothing over the capture. A missing product beat is a CAP-05 item, never a stage stand-in.
 - AUD-01: cue on recorded frames only (D7); 102.367, 104.9 and 108.467 are off the 0.5 s grid, the f120 cut (106.0) is on it.

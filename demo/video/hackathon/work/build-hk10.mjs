@@ -37,7 +37,7 @@ const fonts = read('assets/kit/snippets/fonts.css');
 // ------------------------------------------------------------------ the real capture (CAP-06), copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4e-simulate.mp4';
 const SIDE = 'assets/clips/hackathon/hk-h4e-simulate.json';
-const SHA = { [CLIP]: '0ff148112607e3f75bf205f24c146288ef16f087bdd7ec58272a2b1b4ba32627', [SIDE]: '80d0913d00f0316be20c5eb6fb595ae1a8019ecef7731ba64f37ba00b618e2af' };
+const SHA = { [CLIP]: 'f88105641ea43ef47b39585e36454b4892e49d72b4a1384b7a7fc6985b446bdd', [SIDE]: '02050456b8e654b8ce8eda5845d50acd941d9f4eafb2dca660d0c59d4b22ab8a' };
 for (const rel of [CLIP, SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-06)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());
@@ -85,6 +85,7 @@ const BEATS = {
     && [45, 59].every((f) => cursorAt(f).phase === 'hover' && within(cursorAt(f), rectAt('failed-scenario', f))),
   'H-086 press f71 on the failed tile opens the replay': () => pressAt(71, 'failed-scenario') && hiddenOn('replay', 0, 70) && visibleOn('replay', 71, 104),
   'H-087 press f105 on the replay rule link opens AP-RULE-009': () => pressAt(105, 'replay-rule-link', 104) && visibleOn('rule-drawer', 105, 119) && hiddenOn('rule-drawer', 120, FRAMES - 1),
+  'drawer-occluded results anchors hidden f71-119': () => [...RES.filter((a) => a !== 'failed-scenario'), ...SAFE.map((a) => a.replace('case', 'result'))].every((a) => hiddenOn(a, 71, 119)),
   'H-088 f120 cut back to the results; press f135 on Compare versions': () => visibleOn('results', 120, 134) && pressAt(135, 'compare-versions') && visibleOn('version-compare', 135, 149),
   'H-089 f150 cut to SC19 v0.2; six safe cases listed; Run press f165': () => [...SIM, ...SAFE].every((a) => visibleOn(a, 150, 179)) && pressAt(165, 'run-scenarios'),
   'H-090 results 22/6/0 from the f180 cut; no pointer': () => RES.every((a) => visibleOn(a, 180, 209)) && Array.from({ length: 30 }, (_, k) => 180 + k).every((f) => !cursorAt(f).visible),

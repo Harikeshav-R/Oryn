@@ -39,7 +39,7 @@ const camera = read('assets/kit/snippets/camera.js');
 // ------------------------------------------------------------------ the real capture (CAP-08), copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4g-heal.mp4';
 const SIDE = 'assets/clips/hackathon/hk-h4g-heal.json';
-const SHA = { [CLIP]: 'dd7e3972edb4375102ce9b466095305ae95310dd7c79a607003876ddd24ddf28', [SIDE]: '5dcee6573c4c645f968eb16d15d64c5e081cbc125beab12fabb9075c82d5a5b5' };
+const SHA = { [CLIP]: 'c2a61b77c9e98fccfb69d12f95db41dbd398950d15d93bb52115def9be716b39', [SIDE]: '717bb937641f1df862b35649682f0e57fdd12cd95a583b6b056ad76950a741bc' };
 for (const rel of [CLIP, SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-08)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());
@@ -81,12 +81,12 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => a + k);
 const F_ = {
   poCard: [3, 7], feeHover: 0, wipe: [30, 41], pauseGlyphs: [42, 45, 47], casesRest: 60, caseHover: 76, hypothesisHover: 105,
   columns: [90, 94], manualCut: 120, teachPress: 135, drawer: [135, 139], question: [150, 158], yesPress: 168, linkPress: 195, chip: [195, 199],
-  savePress: 207, repairCut: 210, validatePress: 224, badge: [224, 228], diffPress: 253, diffSlide: [253, 257], runPress: 281,
+  savePress: 211, repairCut: 216, validatePress: 227, badge: [227, 231], diffPress: 253, diffSlide: [253, 257], runPress: 281,
   complete: 300, releaseCut: 330, approvePress: 345, rise: [345, 349], verified: [366, 369, 372], ringClose: [372, 383],
-  expandPress: 401, expandStatus: [401, 405], closePress: 413, closure: [413, 417],
+  expandPress: 397, expandStatus: [397, 401], closePress: 413, closure: [413, 417],
   ring: 'cohort-verified-mark',
   // Frames where the decoded picture changes beyond the pointer (screen changes and product state changes).
-  cuts: [3, 30, 42, 90, 119, 120, 135, 150, 168, 195, 207, 210, 224, 253, 281, 300, 330, 345, 366, 369, 372, 383, 401, 413, 417],
+  cuts: [3, 30, 42, 90, 119, 120, 135, 150, 168, 195, 211, 216, 227, 253, 281, 300, 330, 345, 366, 369, 372, 383, 397, 413, 417],
   // Capture cyan (r<140, g>150, b>190) at the identity pose: Gmail browser-chrome tab icons f0-29 and NetSuite browser
   // chrome f120-134 (product chrome, HK-07 D11); the regression run f281-299 (running tile glyph f281, then the arc bar
   // 784-1216 x 409-417). 0 px on every other frame.
@@ -94,15 +94,15 @@ const F_ = {
   // Ink boxes measured on the decoded frames (authored px, padded 1-2 px) where the sidecar anchor is a whole panel that
   // runs to y632 (repair-diff, regression-results, limited-release, verified-three).
   measured: {
-    'SC28 REP-0042-1 title + scope line': { rect: { x: 280, y: 134, width: 362, height: 48 }, frames: [[210, 329]] },
-    'SC28 callout Correction is evidence, not new policy / Permissions unchanged · Policy unchanged': { rect: { x: 278, y: 573, width: 308, height: 34 }, frames: [[210, 329]] },
+    'SC28 REP-0042-1 title + scope line': { rect: { x: 280, y: 134, width: 362, height: 48 }, frames: [[216, 329]] },
+    'SC28 callout Correction is evidence, not new policy / Permissions unchanged · Policy unchanged': { rect: { x: 278, y: 573, width: 308, height: 34 }, frames: [[216, 329]] },
     'SC28 6 new regression cases': { rect: { x: 279, y: 325, width: 162, height: 16 }, frames: [[257, 329]] },
     'SC28 34 scenarios header': { rect: { x: 784, y: 134, width: 260, height: 48 }, frames: [[253, 329]] },
     'SC28 totals / Not Run / status': { rect: { x: 782, y: 357, width: 432, height: 52 }, frames: [[253, 329]] },
     'SC29 INC-0042 · Closed / Repaired - Validated / Owner decision recorded': { rect: { x: 790, y: 502, width: 166, height: 60 }, frames: [[417, 419]] },
   },
   // Recorded presses (first frame) and hovers whose view position is guarded.
-  pointer: [0, 29, 60, 76, 105, 120, 135, 168, 195, 207, 224, 253, 281, 330, 345, 375, 401, 413],
+  pointer: [0, 29, 60, 76, 105, 120, 135, 168, 195, 211, 227, 253, 281, 330, 345, 375, 397, 413],
 };
 const PAPER = ['document-viewer', 'document-page', 'invoice-id', 'po-number', 'invoice-total', 'handling-fee'];
 const INCIDENT = ['incident', 'affected-cases', 'fee-comparison', 'incident-hypothesis', 'incident-evidence', 'incident-case-1', 'incident-case-2', 'incident-case-3'];
@@ -124,14 +124,14 @@ const BEATS = {
   'H-106 hypothesis hovered': () => hoverOn('incident-hypothesis', F_.hypothesisHover, 119),
   'H-107 Elena manual completion; Teach pressed (rect of the frame before)': () => ['manual-completion', 'teach-correction'].every((a) => visibleOn(a, F_.manualCut, F_.teachPress - 1)),
   'H-108 question, Yes selected': () => ['teach-question', 'teach-yes'].every((a) => visibleOn(a, F_.question[1], 179)),
-  'H-109 rule linked, correction saved explicitly': () => visibleOn('link-rule', 180, F_.savePress) && visibleOn('save-correction', F_.savePress, 209),
-  'H-110 f210 cut to the bounded repair; scope validated': () => REPAIR.every((a) => visibleOn(a, F_.repairCut, 329)) && visibleOn('validate-scope', F_.repairCut, F_.validatePress),
+  'H-109 rule linked, correction saved explicitly': () => visibleOn('link-rule', 180, F_.savePress) && visibleOn('save-correction', F_.savePress, F_.repairCut - 1),
+  'H-110 f216 cut to the bounded repair; scope validated': () => REPAIR.every((a) => visibleOn(a, F_.repairCut, 329)) && visibleOn('validate-scope', F_.repairCut, F_.validatePress),
   'H-112 regression runs from the press; tiles visible': () => visibleOn('regression-tiles', F_.runPress, 329),
   'H-113 result with no pointer': () => range(F_.complete, F_.releaseCut - 1).every((f) => !cursorAt(f).visible),
-  'H-114 f330 light limited release; approve pressed': () => RELEASE.every((a) => visibleOn(a, F_.releaseCut, FRAMES - 1)),
+  'H-114 f330 dark limited release; approve pressed': () => RELEASE.every((a) => visibleOn(a, F_.releaseCut, FRAMES - 1)),
   'H-115 three outcome rows; verified outcomes hovered; product ring present': () => COHORT.every((a) => visibleOn(a, F_.approvePress, FRAMES - 1))
     && cursorAt(375).phase === 'hover' && within(cursorAt(375), rectAt('verified-three', 375)) && visibleOn(F_.ring, F_.approvePress + 5, FRAMES - 1),
-  'H-116 Expand, then Close incident; affected-case history after closure': () => F_.expandPress < F_.closePress && visibleOn('affected-case-history', F_.closure[1], FRAMES - 1),
+  'H-116 Expand, then Close incident; affected-case history after settled closure': () => F_.expandPress < F_.closePress && F_.closure[1] < FRAMES && visibleOn('affected-case-history', F_.closure[1], FRAMES - 1),
   'presses only where the storyboard allows, on their anchors': () => PRESSES.every(([f, a, rf]) => pressAt(f, a, rf ?? f))
     && sidecar.cursor.every((c) => c.phase !== 'press' || PRESSES.some(([p]) => c.frame >= p && c.frame <= p + 2)),
 };
@@ -198,7 +198,7 @@ const RELIED = [
   { frames: [F_.poCard[1], 29], anchors: ['po-card'] },
   { frames: [30, 119], anchors: ['fee-comparison', 'incident-hypothesis', 'incident-case-1', 'incident-case-2', 'incident-case-3'] },
   { frames: [F_.manualCut, F_.teachPress - 1], anchors: ['manual-completion', 'teach-correction'] },
-  { frames: [F_.question[1], 209], anchors: ['teach-question', 'teach-yes', 'correction-source', 'teach-scope', 'teach-notice'] },
+  { frames: [F_.question[1], F_.repairCut - 1], anchors: ['teach-question', 'teach-yes', 'correction-source', 'teach-scope', 'teach-notice'] },
   // repair-diff / regression-results run to y632 as panels; their text is guarded through MEASURED instead.
   { frames: [F_.repairCut, 252], anchors: ['repair-scope-panel', 'validate-scope', 'open-repair-diff'] },
   { frames: [F_.diffPress, 329], anchors: ['run-regression'] },

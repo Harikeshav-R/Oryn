@@ -2,7 +2,7 @@
 
 Tempo: 30 fps, scene-local 0-26 s (780 frames) = film 26.0-52.0, host `hk-h2-problem` 26/26 (index.html untouched). No audio, no captions (HK-00 D2).
 Generated: `node work/build-hk02.mjs` writes `compositions/hk-h2-problem.html` from `assets/kit/snippets/` (stage, camera.js, identity, diagrams, transitions.js). Edit the builder, not the output.
-Media: `assets/clips/hackathon/hk-h2-problem.{mp4,json}` (byte-identical copies, sha256 c06c008f… / 364d8a84…) + `hk-h2-problem-f149.png` (real frame 149, ffmpeg select).
+Media: `assets/clips/hackathon/hk-h2-problem.{mp4,json}` (byte-identical copies, sha256 `f7c84569ce5fa69c925dbcc4b6b2b4e6ef483a1af0d2d3bccc02afec456c70b0` / `f16a81c91b93a1b74e1e5d68db8fad962cf7e04658aa30432f9e392bbc5da28f`) + `hk-h2-problem-f149.png` (real frame 149, ffmpeg select).
 
 | Local | Film | Entry | Content (clip frames) | Motion / transition |
 |---|---|---|---|---|
@@ -22,8 +22,9 @@ Sidecar anchors used: `document-page` (f45 [780,188,440,420]), `tracker-row-inv-
 Measured records (ink boxes): PDF `INV-48210` [1124,281.5,63.5,8.5] f18-59; NetSuite bill [266,243.5,63.5,8.5] f60-89 (KIT-05f D9).
 Camera poses: A (-510,-97.7,1.15), C (-390,-97.7,1.15) = exactly 120 px, D/G wide, E (-64,-14,1.1).
 Transition schedules (local): match 2.0; glitch 16.1-16.2; wipe 18.0-18.6 (edge 18.067); glitch 20.5-20.6; zoom 25.7-26.0.
+Recapture: anchors unchanged. Pointer rest moves from (280,384) to (1120,454) on f60-92 (NetSuite f60-89, tracker f90-92); the pointer glides f93-120 to (780,350) instead of jumping at f120. Tracker hover lands f138. Visibility flags still hide at f180/f480 and show at f420; pixels fade over six frames at transitions. The retained f149 still differs from the new decoded frame by at most 8 levels (mean maximum-channel difference 0.0026; no pixels differ by more than 20). Camera and measured record boxes remain unchanged.
 
-Checks: lint 0 errors; `check --json` ok, 0 errors. QA `work/qa-hk02.js` (preview page): 780 frames forward, reverse and 300 mulberry32 seeks reproduce on all 80 animated elements (0 mismatches); no visible CSS cyan on any 5th frame; Ardent source fully visible on every frame a value shows; Gartner line shown on 0 frames.
+Checks: lint 0 errors; `check --json` ok, 0 errors. QA `work/qa-hk02.js` (preview page): 780 frames forward, reverse and 300 mulberry32 seeks reproduce on all 81 animated elements (0 mismatches); no visible CSS cyan on any 5th frame; Ardent source fully visible on every frame a value shows; Gartner line shown on 0 frames.
 Match-cut proof: delivered ink box of INV-48210 = (1174,339,109,15) at 27.967 and at 28.000.
 Snapshots: `work/hk02-snaps/` (39 stills + contact sheets).
 

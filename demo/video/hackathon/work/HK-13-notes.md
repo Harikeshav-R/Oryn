@@ -2,7 +2,7 @@
 
 Tempo: 30 fps. Scene-local 0-16 s (480 frames) = film 142.0-158.0. Host `hk-h4h-breadth` 142/16 (index.html untouched; root defaults `clip-h4h-breadth`, `memory-1`, `memory-2` = scene defaults). No audio, no captions (HK-00 D2).
 Generated: `node work/build-hk13.mjs` writes `compositions/hk-h4h-breadth.html` from `assets/kit/snippets/` (stage style/script, camera.js, montage style + memory-slot-1/2 textures, evidence style/script + memory-collage). Edit the builder, not the output.
-Media: CAP-09 re-capture (owner, D1-D2) `assets/clips/hackathon/hk-h4h-breadth.{mp4,json}`, byte-identical to `../clips/hackathon/` (sha256 fc8a66a2… / 6f551163…; 480 frames, 2560x1440, 30/1, no audio). `#hk-h4h-breadth-clip`: data-start 0, duration 16, media-start 0, full frame, muted playsinline.
+Media: CAP-09 audit re-capture `assets/clips/hackathon/hk-h4h-breadth.{mp4,json}`, byte-identical to `../clips/hackathon/` (sha256 784285f3… / 7402e916…; 480 frames, 2560x1440, 30/1, no audio). `#hk-h4h-breadth-clip`: data-start 0, duration 16, media-start 0, full frame, muted playsinline.
 
 | Film | Entry | Clip frames (recorded UI) | Camera / stage |
 |---|---|---|---|
@@ -25,9 +25,9 @@ Media: CAP-09 re-capture (owner, D1-D2) `assets/clips/hackathon/hk-h4h-breadth.{
 
 Quantization (HK-03 D8): 600 ms → 18 f (pan, return, drift, scroll); 700 ms → 21 f (settle); product 150 ms = 5 f, 400 ms = 12 f, 70 ms = 2 f.
 Anchors inlined: map-agent, cc-verified, cc-exceptions. MEASURED ink boxes: SC16 detail text, scrolled SC36 rows, SC33 lower-panel text.
-Checks: lint 0 errors / 22 warnings; `check --json` ok, 0 errors; in-range warnings only composition_file_too_large and line_unread (`Reviewed evidence` 1 s, storyboard-limited); dead_stretch from 158.06 (HK-14 placeholder); rest pre-existing.
-Prototype (CAP-09, re-capture agent): bun test 1287/1287, typecheck, eslint, author-product-clips clean, two identical captures, full-harvest audit 17/17 incl. CONT-1.
-QA `work/qa-hk13.js` (`work/hk13-snaps/qa-hk13.json`): 480 frames forward, reverse, 300 seeded seeks, 0 mismatches (animated: world, mem-frame-1/2); stage = world + grid + clip + h128 collage; text only the two `Reviewed evidence`; 0 pointer-like, CSS cursor, cyan, filter; shadows only the four collage stage cards; frame 0 wide; pan shift 90.0 at f48 (agent 974→884); 0 not-wide frames; f450 scale 1.05 centred (640,360); drift ±20 px; 84/84 media seeks ok incl. collage visible exactly f330-359; nothing at 158.0.
-Snapshots `work/hk13-snaps/`: 80 stills (76 in scene: 72 match their posed clip frame, mean |diff| 1.9-3.1; 157.35/157.5 mid-settle 6.5/4.0; 4 collage), 13 zoom crops, CAP-09 evidence sheets, camera sheet. Seam in 141.967→142.0 mean 8.1 (hard cut, decoded 8.11); seam out 157.967→158.0 10.9 (hard cut to placeholder).
-Capture cyan: f150-209 browser tab icons; f362-449 app brand marks in the matrix (Sheets/Zoom/Chrome); 0 px elsewhere.
+Checks after audit re-capture: lint 0 errors / 22 warnings; HK-13 has its existing composition_file_too_large warning.
+Earlier prototype capture checks and historical full sampling are recorded in the deviation register; they do not describe the new bytes.
+QA `work/qa-hk13.js`: 480 frames forward, reverse, 300 seeded seeks, 0 mismatches; 84/84 media seeks pass, pan and settle pass, 0 non-wide frames, 0 pointer-like elements, CSS cursors, cyan or filters.
+Decoded audit re-capture stills at f18, 155, 195, 225, 284, 285, 325, 394, 416 reviewed: edge label knockouts, light host apps, relocated restore control, inline export icon and inset pointer are visible. Historical stills in `work/hk13-snaps/` predate this re-capture.
+The existing cyan interval annotations derive from the previous capture; no new full-frame cyan scan was run.
 Owner decisions 2026-11-24: during the step, re-capture CAP-09 with the product drawing every beat (D1/D2), the stand-in H-128 collage (D3), the H-118 pan/return (D4), the H-132 cut + expo.out settle (D5) and the two-panel summary (D6); afterwards, the agent's recommendations accepted for D7, D9, D10, D11 and D13. Nothing open. Register: `work/HK-13-deviations.md`.

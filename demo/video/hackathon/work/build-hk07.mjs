@@ -164,7 +164,7 @@ const clickView = POINTER.map((f) => {
 // World-space (it pans with the capture, "keeping overlay synchronized"), 12 px IBM Plex Mono 500 in authored world px,
 // ink on white with the stage's 2 px ink outline and radius 4, no shadow (not a card). Placed on the empty bone band
 // between the NetSuite header (y<=122) and the cards (y>=152), left-aligned with the PO card (`erp-po` x). The band was
-// pixel-checked on every frame 30-59 (no product text or rule under [728,125,280,24]; darkest pixel 222/255).
+// pixel-checked on every frame 30-59 (no product text or rule under [728,125,280,24]; darkest RGB channel 216/255).
 // Timed as its own clip 1.0-2.0 (film 89.0-90.0): appears on the f30 hard cut, gone on the f60 hard cut.
 const D1_TEXT = 'Demonstration D1 · Priya · Mon 09:14';
 const po = rectAt('erp-po', 30);

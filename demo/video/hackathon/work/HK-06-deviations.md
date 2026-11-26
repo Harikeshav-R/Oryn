@@ -2,6 +2,8 @@
 
 For HK-07 (H-063 incoming frame), VO-03 / VO-04, AUD-01, HK-assemble and anyone re-running `work/build-hk06.mjs`. Everything here differs from the HK-06 prompt, the storyboard (H-057-H-062) or the inventory (SC01-SC03, STG-11, FX-04, GAP-SC-H-notice, decision 18). Earlier owner decisions applied are cited, not re-asked. Owner decisions taken on this register (2026-11-23: D1 during the step, the rest on the agent's recommendations; 2026-11-24: the CAP-02 re-capture, D14) are marked **owner** and summarised in "Owner decisions" at the end.
 
+Current timing is recorded in D15. D1-D14 below preserve the earlier capture and owner decisions.
+
 ## D1. H-061 hatch sweep (CAP-02) **owner (2026-11-24): re-captured (CAP-02)**
 First capture (2026-11-23): the prompt's stop rule fired. My Privacy cut in at clip f105 (85.5) with `BANK ACCT`, `TAX ID`, `CARD` already fully hatched and pixel-static f106-f149; the storyboard's "three hatch bands sweep 400ms, stagger 70ms" (and its hatch-sweep SFX at 100 ms) was never recorded. The owner chose to build on the real capture with no sweep and no stand-in and to log the sweep as CAP-02. The 2026-11-24 re-capture records it (D14): masks opaque f105-120, then a left-to-right stroke reveal per row, BANK ACCT f121-130, TAX ID f123-132, CARD f125-134 (settled f135). Values are covered on every frame; no value exists anywhere in the clip. Still no `privacy-mask` layered (KIT-05d owner D2) and no `Masked on device` (the product has no such string; its own line is `Values are masked before storage.`).
 
@@ -51,6 +53,13 @@ New pair copied unchanged: `hk-h4a-enroll.mp4` sha256 06006ab1…520b (180 f, 25
 - Unchanged: pointer (presses f13, f105; tray f162; hover f176-179), cyan (f81-89 Slack logo x344-359; f150-179 browser chrome y32-111; identical frame set to the first capture), all seven moves and landings, grid exposure (D7).
 - Checks: builder guards pass; lint 0 errors (no HK-06 warnings); `check --json` ok, 0 errors, no warning in 82-88. QA (preview :3002): 0 mismatches over 180 forward / reverse / 300 random seeks, inventory world / grid / clip, 0 text / pointer / cyan / filters, frame 0 wide, 7/7 landings at (640,360), media ok at f0, 2, 89-91, 149-151, 178.
 - Seams: 81.967 vs 82.0 mean |diff| 0.242, 2 px-blur max 11 levels on 36 px (as before); 87.967 vs 88.0 hard cut (mean 8.51; HK-07 opens on its Gmail frame). Stills vs posed clip frames: mean 1.9-4.0 levels (resampling baseline), always the expected frame or f-1 on change instants (85.0 f90 2.44 vs 11.59; 85.5 f105 1.95 vs 5.38; 87.0 f150 2.25 vs 11.64). Stills, sheets, zoom and `compare-hk06.json` in `work/hk06-snaps/recap/`.
+
+## D15. Audit re-capture (2026-11-25)
+The unchanged media copies now hash to `f198a0c9364dee0b166c5369fd5fb9756d1ea967f971b2f40c1089c71f825732` (MP4) and `d17b4e06b6921c9b988c658a7a053426f31b63bc5e3e18d9bf7a2d550628fe42` (JSON). Click starts move f13/46/57/68/79/90/105/162 to f11/27/43/59/75/91/107/162; each now has three recorded press frames. The first hard cut moves f90 to f91. My Privacy enters f107-111 and settles f112. The pointer hides f121-149 rather than f120-149, with six-frame fades at visibility changes.
+
+Camera landings move f18/48/78/99/138/159/177 to f29/47/68/100/139/159/177. The notice push starts on f11; sharing-consent follows the earlier consent screen; the first pull-back midpoint tracks the f91 cut; masked-fields starts f121. Anchors and mask boxes remain unchanged. The recorded hatch still starts f121 and settles f135; every sweep frame remains in view and clear of the caption strip.
+
+Builder passed all guards. Lint returned 0 errors and 22 warnings outside HK-06. Preview QA returned 0 seek mismatches, 7/7 landings and 9/9 media seeks. Decoded stills at f105, 107, 109, 111, 112, 120, 121, 123, 125, 131 and 135 show the entrance and covered sweep.
 
 ## Owner decisions
 - **owner (2026-11-23, during HK-06): build on the real capture (D1).** H-061 showed the real pre-hatched rows; no sweep, no `privacy-mask` stand-in, no `Masked on device`. The missing sweep (and H-060's instant side panel, D2) was logged as CAP-02.

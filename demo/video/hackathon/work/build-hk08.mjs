@@ -45,7 +45,7 @@ const NEXT_CLIP = 'assets/clips/hackathon/hk-h4d-agent.mp4';
 const NEXT_SIDE = 'assets/clips/hackathon/hk-h4d-agent.json';
 const NEXT_F0 = 'assets/clips/hackathon/hk-h4d-agent-f0.png';
 // The CAP-04 re-capture (2026-11-24) the MEASURED boxes and SCROLL offsets below were read on.
-const SHA = { [CLIP]: '4374595a163e17b21cb34116287e1696ed36d0cd4d83ce307dc9695f606b782f', [SIDE]: 'ecac75e74881c6c031360758ca1de4ca3ac1ad59ce6fa0ec04bc49f320601de8' };
+const SHA = { [CLIP]: 'be15d0cd58cf64f34c4e6cafbdf4d88cb39bf218b90316cd459b6ec7188b72de', [SIDE]: 'c830b77c7abf5417e87d32819f8916d72f8bb39ac5f0da1528aefe4ce7c3b2fe' };
 for (const rel of [CLIP, SIDE, NEXT_CLIP, NEXT_SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-04)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());
@@ -93,7 +93,7 @@ const visibleOn = (name, a, b) => { for (let f = a; f <= b; f++) if (!rectAt(nam
 // read on the decoded frames (zoom crops in work/hk08-snaps/). The CAP-04 re-capture (2026-11-24) records the four motion
 // beats the first capture lacked (work/HK-08-deviations.md D1): H-070 rows fade in 100 ms apart (D1 f2-5, D2 f5-8, D3
 // f8-11; anchors appear at rest on f1 / f4 / f7 at opacity 0), H-071 candidate content slides 16 px in from the right with a
-// fade f34-38 (0 % on f34), H-073 menu fades out f116-120 after the instant role switch at f116, H-076 left column scrolls
+// fade f34-38 (0 % on f34), H-073 menu fades out after the instant role switch at f120, H-076 left column scrolls
 // 40 px under the fixed title f181-193 (owner / status / steps / exceptions anchors hidden from f180).
 const BEATS = {
   'H-070 three demonstration rows enter 100 ms apart (f1, f4, f7) and stay through the entry': () => ['candidate-row', 'discovery-filters'].every((a) => visibleOn(a, 0, 29))
@@ -101,10 +101,10 @@ const BEATS = {
   'H-071 candidate press f34 on the candidate row, candidate from f34': () => cursorAt(34).phase === 'press' && within(cursorAt(34), rectAt('candidate-row', 33))
     && !rectAt('candidate-title', 33) && ['candidate-title', 'candidate-confidence', 'candidate-uncertainty', 'demo-card-d1', 'demo-card-d2', 'demo-card-d3'].every((a) => visibleOn(a, 34, 149)),
   'H-072 recorded hover on evidence link D1 f75': () => ['hover', 'travel'].includes(cursorAt(75).phase) && within(cursorAt(75), rectAt('evidence-link-d1', 75)),
-  'H-073 role selector press f104, Marcus option press f116': () => cursorAt(104).phase === 'press' && within(cursorAt(104), rectAt('role-selector', 104))
-    && cursorAt(116).phase === 'press' && within(cursorAt(116), rectAt('role-option-marcus', 115)) && !rectAt('role-option-marcus', 116),
-  'H-074 rule-link press f135 opens the AP-RULE-009 drawer': () => cursorAt(135).phase === 'press' && within(cursorAt(135), rectAt('rule-link', 135))
-    && !rectAt('rule-drawer', 134) && visibleOn('rule-drawer', 135, 149),
+  'H-073 role selector press f104, Marcus option press f120': () => cursorAt(104).phase === 'press' && within(cursorAt(104), rectAt('role-selector', 104))
+    && cursorAt(120).phase === 'press' && within(cursorAt(120), rectAt('role-option-marcus', 119)) && !rectAt('role-option-marcus', 120),
+  'H-074 rule-link press f136 opens the AP-RULE-009 drawer': () => cursorAt(136).phase === 'press' && within(cursorAt(136), rectAt('rule-link', 135))
+    && !rectAt('rule-drawer', 135) && visibleOn('rule-drawer', 136, 149),
   'H-075 hard cut to the playbook f150, Publish press f166, status until the scroll': () => !rectAt('playbook', 149) && visibleOn('playbook', 150, 209)
     && cursorAt(166).phase === 'press' && within(cursorAt(166), rectAt('publish', 166)) && visibleOn('playbook-status', 150, 179),
   'H-076 four sections, the scroll from f180 + recorded hover on Evidence f195': () => ['playbook-steps', 'playbook-exceptions'].every((a) => visibleOn(a, 150, 179) && !rectAt(a, 180))
@@ -121,8 +121,8 @@ const scrollAt = (f) => (f < 180 ? 0 : f - 180 < SCROLL.length ? SCROLL[f - 180]
 // Used by the strip guard where the sidecar anchor is a whole panel (drawer), runs into the strip at the full frame
 // (Exceptions) or is hidden during the scroll (owner / status / steps from f180).
 const MEASURED = {
-  'drawer AP-RULE-009 heading': { rect: { x: 824.5, y: 31, width: 120, height: 14 }, frames: [139, 149] },
-  'drawer 2.00% sentence': { rect: { x: 825, y: 100.5, width: 409.5, height: 33.5 }, frames: [139, 149] },
+  'drawer AP-RULE-009 heading': { rect: { x: 824.5, y: 31, width: 120, height: 14 }, frames: [140, 149] },
+  'drawer 2.00% sentence': { rect: { x: 825, y: 100.5, width: 409.5, height: 33.5 }, frames: [140, 149] },
   'Steps heading': { rect: { x: 280.5, y: 224.5, width: 43, height: 15 }, frames: [180, 191], scroll: true },
   'Steps lines': { rect: { x: 280.5, y: 270, width: 414, height: 193 }, frames: [180, 191], scroll: true },
   'Exceptions heading': { rect: { x: 281, y: 512.5, width: 83, height: 15 }, frames: [150, 191], scroll: true },
@@ -143,9 +143,9 @@ const WIDE_RELIED = {
   rowD1: { frames: [1, 33], anchors: ['demo-row-d1'] },
   rowD2: { frames: [4, 33], anchors: ['demo-row-d2'] },
   rowD3: { frames: [7, 33], anchors: ['demo-row-d3'] },
-  candidate: { frames: [34, 149], anchors: ['candidate-title', 'candidate-confidence', 'candidate-uncertainty', 'demo-card-d1', 'demo-card-d2',
-    'candidate-evidence', 'evidence-link-d1', 'evidence-link-d2', 'evidence-link-d3', 'rule-link', 'role-selector'] },
-  menu: { frames: [104, 115], anchors: ['role-option-marcus'] },
+  candidate: { frames: [34, 149], anchors: ['candidate-title', 'candidate-confidence', 'candidate-uncertainty', 'demo-card-d1', 'demo-card-d2', 'role-selector'] },
+  candidateRight: { frames: [34, 135], anchors: ['candidate-evidence', 'evidence-link-d1', 'evidence-link-d2', 'evidence-link-d3', 'rule-link'] },
+  menu: { frames: [104, 119], anchors: ['role-option-marcus'] },
 };
 const PLAYBOOK_RELIED = ['playbook-title', 'playbook-decisions', 'playbook-evidence', 'rule-009', 'rule-017', 'demo-link-d1', 'demo-link-d2', 'demo-link-d3'];
 // Hidden from f180 by the H-076 scroll (owner / status scroll off under the fixed title; steps ride MEASURED from f180).
@@ -222,9 +222,9 @@ const zoomAt = (t) => {
 const toScreen = (p, xy) => [p.x + p.scale * xy[0], p.y + p.scale * xy[1]];
 
 // Every recorded press and hover stays on screen and out of the caption strip under the camera (and the zoom), mid-move too.
-// Presses: candidate row f34, role selector f104, Marcus f116, rule link f135, Publish f166. Hovers: candidate row f18,
+// Presses: candidate row f34, role selector f104, Marcus f120, rule link f136, Publish f166. Hovers: candidate row f18,
 // evidence link D1 f75, Evidence f195.
-const POINTER = [18, 34, 75, 104, 116, 135, 166, 195];
+const POINTER = [18, 34, 75, 104, 120, 136, 166, 195];
 const clickView = POINTER.map((f) => {
   const c = cursorAt(f), t = f / FPS, p = poseAt(t), z = zoomAt(t);
   const v = toScreen(p, z.on ? z.outMap(c.x, c.y) : [c.x, c.y]);

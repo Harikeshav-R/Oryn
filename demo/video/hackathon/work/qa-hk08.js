@@ -91,7 +91,7 @@
   // currentTime after real runtime seeks (start, H-070 row entrance, H-071 press / panel slide +-1 f, role change and menu
   // fade end, H-076 scroll start, the f150 cut +-1 f, end - 2 f).
   const media = [];
-  for (const f of [0, 2, 7, 33, 34, 35, 38, 115, 116, 117, 120, 121, 149, 150, 151, 180, 181, 191, 192, 208, 209]) {
+  for (const f of [0, 2, 7, 33, 34, 35, 38, 119, 120, 121, 125, 135, 136, 140, 149, 150, 151, 180, 181, 191, 192, 208, 209]) {
     await window.__player.renderSeek(START + f / FPS);
     const expect = f / FPS;
     let ct = NaN;

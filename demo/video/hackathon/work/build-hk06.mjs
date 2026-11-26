@@ -3,8 +3,8 @@
 // the SCENE- prefix with hk-h4a-enroll-, mounts the real CAP clip hk-h4a-enroll.mp4 (180 frames, silent, 30 fps) once,
 // full frame inside the world from scene time 0 with data-media-start 0, and appends seven camera.js moves on the world
 // wrapper to ONE paused timeline. Nothing is drawn over the clip: no pointer, mask, caption, label or effect. The clip's
-// own UI timing, recorded pointer, clicks, 150 ms panel transitions, the H-060 My Privacy entrance (f105-109), the H-061
-// hatch sweep (f121-135) and hard cuts (f90 = film 85, f150 = film 87) play as recorded. Frame 0 equals HK-05's last
+// own UI timing, recorded pointer, clicks, 150 ms panel transitions, the H-060 My Privacy entrance (f107-111), the H-061
+// hatch sweep (f121-135) and hard cuts (f91 and f150) play as recorded. Frame 0 equals HK-05's last
 // frame (hk-h4a-enroll frame 0 at full frame, camera wide).
 //   node work/build-hk06.mjs            (run from demo/video/hackathon/)
 import { createHash } from 'node:crypto';
@@ -36,7 +36,7 @@ const camera = read('assets/kit/snippets/camera.js');
 // ------------------------------------------------------------------ the real capture (CAP-02 re-capture 2026-11-24), copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4a-enroll.mp4';
 const SIDE = 'assets/clips/hackathon/hk-h4a-enroll.json';
-const SHA = { [CLIP]: '06006ab16c30c6291017319400acd94384544762ab51feaf66c5a60682c5520b', [SIDE]: 'eb1d20e92438119eb3dfcc32e76f6c67a67ea69c7fa78290edbe77f6fd0e7af4' };
+const SHA = { [CLIP]: 'f198a0c9364dee0b166c5369fd5fb9756d1ea967f971b2f40c1089c71f825732', [SIDE]: 'd17b4e06b6921c9b988c658a7a053426f31b63bc5e3e18d9bf7a2d550628fe42' };
 for (const rel of [CLIP, SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-02)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());
@@ -58,28 +58,23 @@ const hiddenOn = (name, a, b) => { for (let f = a; f <= b; f++) if (rectAt(name,
 
 // ------------------------------------------------------------------ the recorded product beats the scene relies on
 // Sidecar-checkable parts are asserted below; the pixel parts were measured on the decoded frames (work/HK-06-deviations.md
-// D14). CAP-02 re-capture (2026-11-24): H-060 My Privacy content slides in 16 px with a fade (f105 at opacity 0, f106-109,
-// static from f110; anchors sit at their rest boxes from f105); H-061 hatch masks opaque f105-120 (no value is ever
-// visible), then stroke reveal left to right per row: BANK ACCT f121-130 (settled f131), TAX ID f123-132 (f133), CARD
-// f125-134 (f135). Mask boxes x1079-1240, rows y212-238 / 252-278 / 292-318 (hatch ink x1081-1238).
+// D14 and the subsequent audit re-capture: H-060 My Privacy content slides in with a fade (f107-111, static from f112);
+// H-061 hatch masks are opaque through f120, then stroke reveal left to right per row: BANK ACCT f121-130
+// (settled f131), TAX ID f123-132 (f133), CARD f125-134 (f135). Mask boxes x1079-1240,
+// rows y212-238 / 252-278 / 292-318 (hatch ink x1081-1238).
 const F_ = {
-  privacyPress: 105, privacyEntrance: [105, 109], privacyRest: 110,
-  sweep: { masksOpaque: [105, 120], 'BANK ACCT': [121, 131], 'TAX ID': [123, 133], CARD: [125, 135] },
-  // Windows where the decoded picture changes beyond the pointer (1/4-res frame-diff scan, pointer box masked): notice
-  // expand 13-16, 32-33, I understand 46-48, Capture and sharing 57-60, Work applications 68-70, Work scope 79-82, hard
-  // cut 90, My Privacy entrance 105-109, pointer hidden 120, sweep 122-133, hard cut 150, popover 164-166, hover 178-179.
-  cuts: [[13, 16], [32, 33], [46, 48], [57, 60], [68, 70], [79, 82], [90, 90], [105, 109], [120, 120], [122, 133], [150, 150], [164, 166], [178, 179]],
-  // Capture cyan (r<140, g>150, b>190) at the identity pose: Slack logo in the Work scope list f81-89 (x344-359) and in
-  // the browser chrome f150-179 (y32-111). Product capture, never painted (HK-02 D11). 0 px elsewhere.
-  cyan: [[81, 89], [150, 179]],
-  pointerHidden: [120, 149],
+  privacyPress: 107, privacyEntrance: [107, 111], privacyRest: 112,
+  sweep: { masksOpaque: [107, 120], 'BANK ACCT': [121, 131], 'TAX ID': [123, 133], CARD: [125, 135] },
+  cuts: [[11, 14], [27, 29], [43, 46], [59, 61], [75, 78], [91, 91], [107, 111], [121, 121], [122, 133], [150, 150], [164, 166], [178, 179]],
+  cyan: [[81, 90], [150, 179]],
+  pointerHidden: [121, 149],
 };
 const BEATS = {
-  'H-060 My Privacy anchors at their rest boxes from the press (f105) to the f150 cut': () => ['nav-my-privacy', 'exclusions', 'masked-fields', 'privacy-pause', 'delete-local-history'].every((a) => visibleOn(a, F_.privacyPress, 149))
+  'H-060 My Privacy anchors visible from press to cut': () => ['nav-my-privacy', 'exclusions', 'masked-fields', 'privacy-pause', 'delete-local-history'].every((a) => visibleOn(a, F_.privacyPress, 149))
     && hiddenOn('masked-fields', 0, F_.privacyPress - 1),
-  'H-060 My Privacy pressed f105-107 on the nav item': () => [105, 106, 107].every((f) => cursorAt(f).phase === 'press') && (() => { const c = cursorAt(105), r = rectAt('nav-my-privacy', 104); return c.x >= r.x && c.x <= r.x + r.width && c.y >= r.y && c.y <= r.y + r.height; })(),
-  'H-061 no pointer over the sweep (f120-149)': () => sidecar.cursor.filter((c) => !c.visible).map((c) => c.frame).join() === Array.from({ length: 30 }, (_, k) => 120 + k).join(),
-  'presses only f13-15 and f105-107': () => sidecar.cursor.filter((c) => c.phase === 'press').map((c) => c.frame).join() === '13,14,15,105,106,107',
+  'H-060 My Privacy pressed on nav item': () => [107, 108, 109].every((f) => cursorAt(f).phase === 'press') && (() => { const c = cursorAt(107), r = rectAt('nav-my-privacy', 106); return c.x >= r.x && c.x <= r.x + r.width && c.y >= r.y && c.y <= r.y + r.height; })(),
+  'H-061 no pointer over sweep': () => sidecar.cursor.filter((c) => !c.visible).map((c) => c.frame).join() === Array.from({ length: 29 }, (_, k) => 121 + k).join(),
+  'recorded presses': () => sidecar.cursor.filter((c) => c.phase === 'press').map((c) => c.frame).join() === [11, 27, 43, 59, 75, 91, 107, 162].flatMap((f) => [f, f + 1, f + 2]).join(),
 };
 for (const [k, ok] of Object.entries(BEATS)) if (!ok()) throw new Error(`capture lacks the recorded beat "${k}" (CAP-02): stop and ask`);
 
@@ -90,13 +85,13 @@ for (const [k, ok] of Object.entries(BEATS)) if (!ok()) throw new Error(`capture
 // action-safe box and clear of the caption strip on every hold frame where the anchor is visible).
 const FULL = { x: 0, y: 0, width: 1280, height: 720 };
 const MOVES = [
-  { entry: 'H-057', anchor: 'notice', at: 0, dur: 18 * F, scale: 1.15, relied: ['notice', 'review-notice', 'understand'] },
-  { entry: 'H-058', anchor: null, at: 1, dur: 18 * F, scale: 1, relied: ['understand', 'continue'] },
-  { entry: 'H-059', anchor: 'sharing-consent', at: 1.9, dur: 21 * F, scale: 1.35, relied: ['capture-consent', 'work-applications', 'sharing-consent', 'continue'] },
-  { entry: 'H-059/H-060', anchor: null, at: 2.7, dur: 18 * F, scale: 1, relied: ['nav-my-privacy', 'exclusions', 'masked-fields', 'privacy-pause', 'delete-local-history'] },
-  { entry: 'H-061', anchor: 'masked-fields', at: 4, dur: 18 * F, scale: 1.8, relied: ['masked-fields'] },
-  { entry: 'H-061/H-062', anchor: null, at: 4.7, dur: 18 * F, scale: 1, relied: [] },
-  { entry: 'H-062', anchor: 'pause-observation', at: 5.3, dur: 18 * F, scale: 1.8, relied: ['companion-menu', 'pause-observation'] },
+  { entry: 'H-057', anchor: 'notice', at: 11 * F, dur: 18 * F, scale: 1.15, relied: ['notice', 'review-notice', 'understand'] },
+  { entry: 'H-058', anchor: null, at: 29 * F, dur: 18 * F, scale: 1, relied: ['understand', 'continue'] },
+  { entry: 'H-059', anchor: 'sharing-consent', at: 47 * F, dur: 21 * F, scale: 1.35, relied: ['capture-consent', 'work-applications', 'sharing-consent', 'continue'] },
+  { entry: 'H-059/H-060', anchor: null, at: 82 * F, dur: 18 * F, scale: 1, relied: ['nav-my-privacy', 'exclusions', 'masked-fields', 'privacy-pause', 'delete-local-history'] },
+  { entry: 'H-061', anchor: 'masked-fields', at: 121 * F, dur: 18 * F, scale: 1.8, relied: ['masked-fields'] },
+  { entry: 'H-061/H-062', anchor: null, at: 141 * F, dur: 18 * F, scale: 1, relied: [] },
+  { entry: 'H-062', anchor: 'pause-observation', at: 159 * F, dur: 18 * F, scale: 1.8, relied: ['companion-menu', 'pause-observation'] },
 ];
 const ACTION = [64, 36, 1152, 648];
 const STRIP = [128, 630, 1024, 58];
@@ -143,8 +138,8 @@ const poseAt = (t) => {
   return cur;
 };
 // Every recorded click and the H-062 hover stay on screen and out of the caption strip under the camera, mid-move too.
-// Click frames read from the capture (press phases f13-15 / f105-107; UI changes f46, f57, f68, f79, f163).
-const CLICKS = [13, 46, 56, 68, 78, 105, 162, 176];
+// Click frames and phases are recorded in the sidecar; f179 is the Pause observation hover.
+const CLICKS = [11, 27, 43, 59, 75, 91, 107, 162, 179];
 const clickView = CLICKS.map((f) => {
   const c = cursorAt(f), p = poseAt(f / FPS);
   const v = [p.x + p.scale * c.x, p.y + p.scale * c.y];

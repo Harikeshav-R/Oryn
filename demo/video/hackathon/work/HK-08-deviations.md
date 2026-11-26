@@ -14,6 +14,7 @@ Closed 2026-11-24: the owner approved the re-capture; the product now records al
 
 ## D2. H-073 "hard cut" and the role selector location **owner**
 The capture has no cut at 98.0 or 99.0. The role change is the product's instant switch at f116 (98.867): on that frame the selector reads the new role and the navigation becomes the Workflow Owner's. Since the CAP-04 re-capture the menu then fades out over 150 ms instead of vanishing: measured menu opacity against the closed frame 0.90 (f116, selection already moved to Marcus), 0.69 (f117), 0.22 (f118), 0.06 (f119), 0.02 (f120), 0 from f121 (99.033); `role-option-*` anchors are hidden from f116 as before. The selector is the shell's top-left selector at P(135,54) per GAP-SC-H-role (the GAP wins over the storyboard's top-right (1090,65)). It reads `Marcus Webb ·` / `Workflow Owner` on two lines inside the selector (the exact string, wrapped by the product). A camera cut cannot be made (camera.js has no instant pose without `reduced`, which is forbidden). Recommendation: accept (owner 2026-11-23); the instant switch plus the recorded fade stays.
+The audit re-capture moves this switch and fade four frames later: selection f120, menu anchors hidden from f120 (D18).
 
 ## D3. H-070-H-074 stay wide; storyboard and prompt camera items **owner**
 The storyboard specifies no camera for H-070-H-075 ("Unless specified, the camera is 1.0 scale"), so f0-149 is the full frame. The prompt's "use the sidecar to identify anchors for demonstration rows, candidate title, uncertainty, rule drawer, publish status and evidence" is used for the guards, the QA and the crops, not for extra pushes: every candidate-page evidence anchor sits on the clip's right edge (x 880-1232), so a push at any scale shows 358+ world px of grid, and the selector press (120,56) needs the left edge in frame. Strip contacts at the full frame are the capture's own layout and carry no relied text: the candidate footer (`Approve contribution` / `Request owner review`, 600-640), `Owner review: Requested by Jamal Carter` (~656), D3's `Contribution approved` line (~638) and `outcome` of AP-STEP-06 (~652); the drawer's `Close` sits right of the strip (x >= 1160). Recommendation: accept.
@@ -35,6 +36,7 @@ The capture draws an amber outlined warning triangle beside `Needs Review`, the 
 
 ## D8. Recorded pointer vs storyboard cursor (HK-05 D10, HK-06 D3, HK-07 D9, KIT-05c D10)
 No pointer is drawn (QA: 0 pointer-like elements, 0 CSS cursors). H-070 (280,240) -> candidate row, hover f18 (600 ms, matches); H-071 press f34; H-072 storyboard (970,400) -> evidence link, recorded -> `D1 · sanitized source` (1056,276) f60-75; H-073 storyboard (1090,65), recorded top-left selector (120,56) press f104 and `Marcus Webb` (168,237) press f116; H-074 storyboard (900,390), recorded rule link (1056,458) press f135; H-075 storyboard (1040,600), recorded Publish (988,654) press f166; H-076 storyboard (750,350), recorded `Evidence` (1076,460) hover f195. During the zoom, hk-h4d-agent frame 0's own recorded pointer enters from f200 (D5).
+Audit re-capture updates the Marcus press to f120 and the rule-link press to f136 (D18).
 
 ## D9. Wording on screen is the product's
 Recorded strings beyond or differing from the storyboard: rows in the SC13 inventory form `D1 · Priya Nair · Mon 09:14 · INV-48203 · Brightwater Industrial` (and D2 / D3 likewise; storyboard short form `D1 Priya Mon 09:14 INV-48203`), `3 demonstrations suggest this workflow. They are observations, not verified examples, and they do not set policy.`; candidate `Confidence: Medium` (a label, no percentage), `Sanitized sources`, `Governing rule`, `Owner review: Requested by Jamal Carter`; drawer `Variance threshold · Owner: Daniel Okafor`, `Exactly 2.00% auto-accepts. Only a variance above 2.00% requires Tier 3 approval.`, `… Opening this does not approve, publish or verify anything.` (evidence is not approval); playbook `Owner: Marcus Webb`, rule cards in the DAT-04 short form (`> 2.00%: Tier 3 approval`, `≤ 2.00%: auto-accept within match`), Evidence rows `D1 · Priya Nair · Mon 09:14` etc., `Publish for Guidance`, `Published for guidance. This does not create, release or authorize an agent.` No string is drawn by the scene.
@@ -50,6 +52,7 @@ No caption host or cue (HK-00 D2). Guards: relied anchors and the measured drawe
 
 ## D13. Not built here
 No VO captions, SFX or music (AUD-01: H-070 slide-snap 100 ms has no row motion on screen (D1); H-071 tick-click on the recorded press f34 = 96.133; H-072 tick-click 500 ms (the capture hovers, no click, at f75); H-073 tick-click on f116 = 98.867; H-074 tick-click on f135 = 99.5; H-075 tick-click on f166 = 100.533; H-076 none; H-077 tick-click 300 ms is HK-09's). No render.
+For the audit re-capture, AUD-01 should use H-073 f120 = 99.0 and H-074 f136 = 99.533 (D18).
 
 ## D14. Process
 `history begin --who opus --label "HK-08"` ran first (only HK-07 files changed outside the app since). SO-O1 skills read and `events` sent. Context: HK-00, HK-05-HK-07 and KIT-02 / KIT-05c / KIT-05d / KIT-05f registers read in full; the other HK / KIT registers were searched for HK-08 / H-070-H-077 / SC13-SC15 items (KIT-05b D5 shield/check, KIT-05e D2 agent intent). Registry not searched: no new named visual; the zoom-through is KIT-05f's (its registry search, D18). Source frames were extracted with ffmpeg to /tmp for measurement and deleted afterwards. Preview answered 200.
@@ -74,6 +77,9 @@ The H-076 scroll moves the left column 40 px under the fixed title, so the owner
 
 ## D17. H-070 frame 0 shows the inbox shell without rows
 HK-07 → HK-08 is a hard cut at 95.0; frame 0 now shows the Workflow Discovery shell with the candidate row and no D1-D3 rows (they enter f1-11). The 95.0 still matches the new f0 (mean 1.95). Recommendation: accept. **owner** (2026-11-24, recommendation pre-accepted).
+
+## D18. Audit re-capture timing and drawer occlusion
+The audit re-capture pins `be15d0cd…` / `c830b77c…`. Marcus selection moved f116 → f120; rule-link press and drawer opening moved f135 → f136. The selector press now dwells before pointer movement. At f136–149 the sidecar hides the evidence and rule-link anchors covered by the open drawer; guards use those anchors through f135 and retain the visible candidate and measured drawer text guards afterward. The settled drawer text boxes and the playbook camera plan remain unchanged. Pointer fades are baked into the recording; no pointer overlay is added.
 
 ## Owner decisions
 - **owner (2026-11-23, during HK-08): build on the capture as recorded (D1).** Superseded 2026-11-24 by the CAP-04 re-capture (D15).

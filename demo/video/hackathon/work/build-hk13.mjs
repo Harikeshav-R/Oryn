@@ -42,7 +42,7 @@ const evidence = read('assets/kit/snippets/evidence.html');
 // ------------------------------------------------------------------ the real capture (CAP-09), copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4h-breadth.mp4';
 const SIDE = 'assets/clips/hackathon/hk-h4h-breadth.json';
-const SHA = { [CLIP]: 'fc8a66a2cbfc860169753f694406bf887cfdc8435832574a91f6936fb4ef212c', [SIDE]: '6f5511639e0240804ed7f7ea4b06d0ed23aa7218768814ed290890b68af9aae8' };
+const SHA = { [CLIP]: '784285f3d2ec626eae6b692b4f4b6dd6bf6765a55fc8a35b80f0d275c4b069da', [SIDE]: '7402e9164f88de8fd75f09ff706f28551b74ffd69224bfc602bc07d2bff7fabc' };
 for (const rel of [CLIP, SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-09)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());

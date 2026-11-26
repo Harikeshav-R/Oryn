@@ -36,7 +36,7 @@ const fonts = read('assets/kit/snippets/fonts.css');
 // ------------------------------------------------------------------ the real capture (CAP-05), copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4d-agent.mp4';
 const SIDE = 'assets/clips/hackathon/hk-h4d-agent.json';
-const SHA = { [CLIP]: '5ca9a6af31cbb79a85866c92cac5bf300d643837044920ee7d5e686a90131546', [SIDE]: 'f99a4c01f609a9489ef7abbfeb4403d085736cc7e74502943eb850581473f54c' };
+const SHA = { [CLIP]: '2aec0a1dbddb978bd28624d9a8dddc8948b174f811cd6f905cfb5ed84343f20c', [SIDE]: 'f675ec87751242c859b7ac77d782ffd5137173478f2f4890ea56858841e0ab4c' };
 for (const rel of [CLIP, SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-05)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());
@@ -82,11 +82,11 @@ const BEATS = {
   'H-079 six rows + Unverified branch on screen f87 to the cut (>= 1 s)': () => [...SECTIONS, 'unverified-branch', 'branch-evidence'].every((a) => visibleOn(a, 87, CUT - 1) && hiddenOn(a, CUT, FRAMES - 1))
     && CUT - 87 >= 30,
   'H-079 recorded pointer on the unverified branch': () => [106, 119].every((f) => cursorAt(f).phase === 'hover' && within(cursorAt(f), rectAt('unverified-branch', f))),
-  'H-080 hard cut to SC18 at f120; pointer reaches the scope panel': () => SC18.every((a) => visibleOn(a, CUT, FRAMES - 1)) && within(cursorAt(136), rectAt('scope', 136)),
+  'H-080 hard cut to SC18 at f120; pointer reaches the scope panel': () => SC18.every((a) => visibleOn(a, CUT, 193)) && within(cursorAt(136), rectAt('scope', 136)),
   'H-081 six ladder levels; pointer hovers Stage 3': () => LADDER.every((a) => visibleOn(a, CUT, FRAMES - 1)) && cursorAt(158).phase === 'hover' && within(cursorAt(158), rectAt('ladder-stage-3', 158)),
   'H-082 no pointer over the gate rows': () => { for (let f = 165; f <= 181; f++) if (cursorAt(f).visible) return false; return true; },
-  'H-083 press f194 on 5/5 opens the evidence drawer': () => cursorAt(194).phase === 'press' && within(cursorAt(194), rectAt('gate-examples', 194))
-    && hiddenOn('rule-drawer', 0, 193) && visibleOn('rule-drawer', 194, FRAMES - 1),
+  'H-083 press f194 on 5/5 opens the evidence drawer': () => cursorAt(194).phase === 'press' && within(cursorAt(194), rectAt('gate-examples', 193))
+    && hiddenOn('gate-examples', 194, FRAMES - 1) && hiddenOn('rule-drawer', 0, 193) && visibleOn('rule-drawer', 194, FRAMES - 1),
   'approve-release and deploy are never pressed': () => sidecar.cursor.every((c) => c.phase !== 'press' || (!within(c, rectAt('approve-release', c.frame)) && !within(c, rectAt('deploy', c.frame)))),
 };
 for (const [k, ok] of Object.entries(BEATS)) if (!ok()) throw new Error(`capture lacks the storyboard beat "${k}" (CAP-05): stop and ask`);

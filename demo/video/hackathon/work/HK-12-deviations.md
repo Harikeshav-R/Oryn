@@ -2,6 +2,15 @@
 
 For HK-13 (H-117 incoming), VO-03 / VO-04, AUD-01, HK-assemble, the LK steps that re-capture `lk-l10-heal`, and anyone re-running `work/build-hk12.mjs`. This register lists everything that differs from the HK-12 prompt, the storyboard (H-103-H-116) or the inventory (SC26-SC29, FX-01, DAT-07, GAP-STG-H-kestrel-po, decisions 2, 8 and 12). Earlier owner decisions are cited, not asked again. Owner decisions taken during the step (2026-11-23/24: D1-D4) and afterwards (2026-11-24: D5-D7 and D10-D12, the agent's recommendations accepted) are marked **owner** and summarised in "Owner decisions" at the end.
 
+## D15. Audit re-capture (2026-11-25)
+The current capture supersedes frame-specific observations in D2, D8-D12 and the future-agent instructions below where they conflict. SHA-256: MP4 `c2a61b77c9e98fccfb69d12f95db41dbd398950d15d93bb52115def9be716b39`, sidecar `717bb937641f1df862b35649682f0e57fdd12cd95a583b6b056ad76950a741bc`.
+
+- Save press f207→211; repair cut f210→216; scope validation f224→227 and badge f227-231. Expand press f401→397; Close remains f413, and the closure settles f417-419 as accepted.
+- NetSuite manual completion is light; Oryn and SC29 stay dark, including the f330 cut and f345 approval. The former light flash is gone.
+- Pointer alpha fades across six frames before hides f30 and f300 and after shows f60 and f330; sidecar visibility is unchanged. Presses dwell before movement.
+- Run regression moved to `[784,576,160,40]` and Request release to `[1016,576,200,40]`, inside the repair card and above the caption strip. Closed-incident glyph is inline.
+- Decoded contact sheet `work/hk12-snaps/recapture-contact.png`; builder and preview QA passed. Camera and closure storyboard intent remain unchanged.
+
 ## D1. The first CAP-08 capture lacked eleven storyboard beats; stopped and re-captured **owner**
 The stop rule fired on the decoded capture (old sha256 ab5db721… mp4). Evidence: `work/hk12-snaps/cap08-h103-po-card.png`, `cap08-motion-beats.png` and `cap08-release-close.png`.
 - **H-103:** no PO-1051 comparison card (GAP-STG-H-kestrel-po).

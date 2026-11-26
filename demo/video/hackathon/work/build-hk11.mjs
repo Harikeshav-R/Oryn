@@ -39,7 +39,7 @@ const fonts = read('assets/kit/snippets/fonts.css');
 // ------------------------------------------------------------------ the real capture (CAP-07), copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4f-job.mp4';
 const SIDE = 'assets/clips/hackathon/hk-h4f-job.json';
-const SHA = { [CLIP]: '4c9307c8e06b5bcad7eb4037267f5f682406a093e7be2e6794797e36199005b3', [SIDE]: '799a3c927ba7b7d88a7e6b322b20b4e21a1a843a9a4ccc3c49dfe8c373e46ec0' };
+const SHA = { [CLIP]: 'ec10fe8a7c2415dd804314c8660f6e584dca95fa9ee9b86fb86e78ae54d1e965', [SIDE]: '2216c2695fc860e5a1446efc30b32c1ac224d6d5064c2c7b2c68c91b40d28de6' };
 for (const rel of [CLIP, SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-07)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());
@@ -79,18 +79,18 @@ const range = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => a + k);
 // no first-case readback or ring, its Start press in H-093 and the H-100 readback on the swap frame; the owner chose a
 // re-capture (work/HK-11-deviations.md D1-D2).
 const F = {
-  scopePress: 11, startPress: 23, tableCut: 30, firstVerified: 50, readback1Anchors: ['case-readback', 'verified-mark'],
+  scopePress: 11, startPress: 27, tableCut: 30, firstVerified: 50, readback1Anchors: ['case-readback', 'verified-mark'],
   // The product's Oryn ring beside the INV-48210 readback: open f50-59, closes f60-72 (400 ms), closed from f72 and never
   // reopens (hold >= 400 ms: f72-84 and beyond). Measured on the decoded frames.
   ringClose: [60, 72],
-  unknownPress: 161, approvalRowPress: 193, approvePress: 225, pendingShown: 232, readbackLine: 245, readbackCheck: 249, swap: [254, 259],
+  unknownPress: 161, approvalRowPress: 193, approvePress: 225, pendingShown: 232, readbackLine: 245, readbackCheck: 249, swap: [254, 254],
   investigateHover: 286, feeHover: 316,
   // Frames where the decoded picture changes beyond the pointer (screen changes and product state changes).
-  cuts: [12, 23, 30, 50, 60, 72, 96, 101, 120, 161, 180, 194, 225, 232, 240, 245, 249, 254, 270, 300, 312],
-  // Capture cyan: running glyphs f23-119 (flickering frame to frame), Gmail browser-chrome tab icons f300-329.
-  cyan: [[23, 119], [300, 329]],
+  cuts: [12, 27, 30, 50, 60, 72, 96, 101, 120, 161, 180, 194, 225, 232, 240, 245, 249, 254, 270, 300, 312],
+  // Capture cyan: running glyphs f29-119 (flickering), Gmail browser-chrome tab icons f300-329.
+  cyan: [[29, 119], [300, 329]],
   measured: { 'SC23 Pending verification text': { rect: { x: 838, y: 595, width: 302, height: 28 }, frames: [[232, 239]] } },
-  pointer: [11, 23, 50, 105, 135, 161, 193, 225, 228, 239, 270, 286, 298, 300, 316, 329],
+  pointer: [11, 27, 50, 105, 135, 161, 193, 225, 228, 239, 270, 286, 298, 300, 316, 329],
 };
 const QUEUE = ['jobs-queue', 'job-row', 'confirm-job-scope', 'job-preflight'];
 const DIALOG = ['job-scope-dialog', 'start-job', 'cancel-job-start'];
@@ -102,7 +102,7 @@ const PAPER = ['message-pane', 'document-viewer', 'document-page', 'invoice-id',
 const READBACK1 = F.readback1Anchors;
 const PRESSES = [F.scopePress, F.startPress, F.unknownPress, F.approvalRowPress, F.approvePress];
 const BEATS = {
-  'H-092 queue with JOB-0117 from f0; scope press opens the dialog': () => QUEUE.every((a) => visibleOn(a, 0, F.scopePress)) && pressAt(F.scopePress, 'confirm-job-scope')
+  'H-092 queue with JOB-0117 from f0; scope press opens the dialog': () => QUEUE.every((a) => visibleOn(a, 0, F.scopePress - 1)) && pressAt(F.scopePress, 'confirm-job-scope', F.scopePress - 1)
     && DIALOG.every((a) => visibleOn(a, F.scopePress + 1, F.startPress - 1)),
   'H-092 Start job pressed inside H-092 (rect of the frame before)': () => F.startPress < 30 && pressAt(F.startPress, 'start-job', F.startPress - 1),
   'H-093 the f30 cut opens the case table; first row hovered when verified': () => F.tableCut === 30 && TABLE.every((a) => visibleOn(a, 30, 119)) && hiddenOn('jobs-queue', 30, FRAMES - 1)
@@ -114,7 +114,7 @@ const BEATS = {
   'H-098 f180 cut; press on the approval row opens SC23': () => pressAt(F.approvalRowPress, 'approval-row') && APPROVAL.every((a) => visibleOn(a, F.approvalRowPress, 239)),
   'H-099 Approve pressed once at f225': () => pressAt(F.approvePress, 'approve'),
   'H-100 f240 summary with no pointer': () => SUMMARY.every((a) => visibleOn(a, 240, 269)) && range(240, 269).every((f) => !cursorAt(f).visible),
-  'H-100 pending, then the readback line, then its check, then the 150 ms swap': () => hiddenOn('summary-readback-check', 240, F.readbackCheck - 1)
+  'H-100 pending, then the readback line, then its check, then the count swap without an opacity dip': () => hiddenOn('summary-readback-check', 240, F.readbackCheck - 1)
     && visibleOn('summary-readback-check', F.readbackCheck, 269) && F.readbackLine < F.readbackCheck && F.readbackCheck < F.swap[0],
   'H-099 Pending verification shown after the press (750 ms), before readback': () => F.pendingShown === F.approvePress + 7 && visibleOn('readback', F.pendingShown, 239),
   'H-101 f270 unknown drawer again; Investigate hovered, never pressed': () => UNKNOWN.every((a) => visibleOn(a, 270, 299)) && cursorAt(F.investigateHover).phase === 'hover'
@@ -138,7 +138,7 @@ const STRIP = [128, 630, 1024, 58];
 const hits = (a, b) => a[0] < b[0] + b[2] && b[0] < a[0] + a[2] && a[1] < b[1] + b[3] && b[1] < a[1] + a[3];
 const box = (r) => [r.x, r.y, r.width, r.height];
 const RELIED = [
-  { frames: [0, F.scopePress], anchors: ['job-row', 'confirm-job-scope'] },
+  { frames: [0, F.scopePress - 1], anchors: ['job-row', 'confirm-job-scope'] },
   { frames: [F.scopePress + 1, F.startPress - 1], anchors: ['start-job', 'cancel-job-start'] },
   { frames: [30, 119], anchors: TABLE },
   { frames: [F.firstVerified, 119], anchors: READBACK1 },
