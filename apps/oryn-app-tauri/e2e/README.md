@@ -35,6 +35,21 @@ to keep vision capture off while leaving the audio settings visible with
 Oryn Cloud saved and no logged-in user. It asserts the Recording fallback
 alert and the persisted `/notifications` entry.
 
+**Run the macOS HD recording pipeline spec**
+
+```bash
+bun run test:e2e:hd:macos
+```
+
+Opt-in spec for the high-fps "HD recording" pipeline. Uses
+`ORYN_E2E_SEED=onboarding` (vision ON) so it needs a host with **Screen
+Recording granted and a real display**. It drives `POST /capture/hd/start`,
+then asserts (1) the controller flips active, (2) a non-empty `hd_*.mp4` chunk
+is written to disk, and (3) OCR rows keep landing via `/search` *during* the HD
+window — i.e. high-fps capture and normal indexing run concurrently (#3699 /
+#3707). Self-skips under the default `no-recording` seed or when the HD
+controller is unavailable, so it never fails the default CI lane.
+
 **Or combined (build + test):**
 
 ```bash
@@ -68,6 +83,9 @@ bun run test:e2e
 
 # 4. Run with video recording (saves to e2e/videos/)
 $env:RECORD_VIDEO="1"; bun run test:e2e
+
+# 5. Run the Windows core recording spec (real capture + OCR + Timeline)
+$env:ORYN_E2E_SEED="onboarding"; bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/windows-core-recording.spec.ts
 ```
 
 ### Run a single spec
@@ -140,6 +158,9 @@ Saves to `e2e/videos/`.
 |---|---|
 | `home-window.spec.ts` | Opens Home window; clicks through Home, Pipes, Timeline, Help, Settings nav items |
 | `timeline.spec.ts` | Navigates to Timeline; seeds a capture event; verifies at least one frame renders |
+| `windows-core-recording.spec.ts` | Windows opt-in. Enables real recording, shows a foreground marker window, verifies OCR indexing/query search, API auth, health/load, audio status, and Timeline frame metadata |
+| `windows-system-integration.spec.ts` | Windows-only. Verifies isolated data dir, native DLL/WebView2 runtime, display/DPI topology, TCP listeners, process health, Defender visibility, concurrent local API load, focus churn, and rapid Home-window routing |
+| `hd-recording-pipeline.spec.ts` | macOS opt-in. Starts an HD timer session via `/capture/hd/start`; asserts the controller goes active, a non-empty `hd_*.mp4` chunk is written, and OCR keeps indexing during HD (high-fps + indexing decouple, #3699/#3707) |
 | `settings-sections.spec.ts` | Navigates General → Recording → AI → Speakers settings; verifies content and no crash |
 | `audio-fallback.spec.ts` | macOS opt-in spec for the Oryn Cloud → local Whisper fallback alert and `/notify` history |
 | `window-lifecycle.spec.ts` | Exercises `show_window` / `close_window` routing for Home, Search, and completed onboarding |
