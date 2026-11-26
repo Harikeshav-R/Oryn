@@ -14,10 +14,10 @@
 //! }
 //! ```
 //!
-//! Hosts other than `oryn.app` are rejected unless `--allow-untrusted` is
-//! passed or `ORYN_TRUSTED_HOSTS` lists them (comma-separated). This
-//! exists because installing pipes runs code, so manifests should come from
-//! sources the user controls.
+//! Hosts other than `oryn.dev` or `oryn.app` are rejected unless
+//! `--allow-untrusted` is passed or `ORYN_TRUSTED_HOSTS` lists them
+//! (comma-separated). This exists because installing pipes runs code, so
+//! manifests should come from sources the user controls.
 
 use anyhow::{anyhow, Result};
 use colored::Colorize;
@@ -30,7 +30,12 @@ use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Duration;
 
-const DEFAULT_TRUSTED_HOSTS: &[&str] = &["oryn.app", "www.oryn.app"];
+const DEFAULT_TRUSTED_HOSTS: &[&str] = &[
+    "oryn.dev",
+    "www.oryn.dev",
+    "oryn.app",
+    "www.oryn.app",
+];
 const FETCH_TIMEOUT: Duration = Duration::from_secs(15);
 
 #[derive(Debug, Deserialize)]
@@ -92,7 +97,7 @@ pub async fn handle_install(url: &str, allow_untrusted: bool) -> Result<()> {
     manager.load_pipes().await?;
 
     let api_base = std::env::var("ORYN_API_BASE_URL")
-        .unwrap_or_else(|_| "https://oryn.app".to_string());
+        .unwrap_or_else(|_| "https://oryn.dev".to_string());
 
     let mut installed = 0usize;
     let mut failed: Vec<(String, String)> = Vec::new();
