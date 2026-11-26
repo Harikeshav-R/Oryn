@@ -500,6 +500,9 @@ async fn main() -> anyhow::Result<()> {
                             r"no such table: main\.speaker_embeddings",
                             // Concurrent DB access / user ran CLI while app was running
                             r"database is locked",
+                            // Port conflict — another oryn instance is already bound
+                            // (CLI-2J: 659 events / 649 users — user environment, not a bug)
+                            r"you're likely already running oryn instance",
                             // Broken Homebrew install — external dylib missing
                             r"Library not loaded.*libx265\.",
                             // Linux system library missing — distro-local, not our bug
@@ -893,10 +896,10 @@ async fn main() -> anyhow::Result<()> {
                         .push_audio(HotAudio {
                             audio_chunk_id: info.audio_chunk_id,
                             timestamp: ts,
-                            transcription: info.transcription,
-                            device_name: info.device_name,
+                            transcription: info.transcription.into(),
+                            device_name: info.device_name.into(),
                             is_input: info.is_input,
-                            audio_file_path: info.audio_file_path,
+                            audio_file_path: info.audio_file_path.into(),
                             duration_secs: info.duration_secs,
                             start_time: info.start_time,
                             end_time: info.end_time,
@@ -1804,12 +1807,11 @@ async fn main() -> anyhow::Result<()> {
                                     "text-PII AI step: tinfoil enclave (local adapters \
                                      unavailable: opf-rs={e})"
                                 );
-                                let ai: Arc<dyn Redactor> = Arc::new(TinfoilRedactor::new(
-                                    TinfoilConfig {
+                                let ai: Arc<dyn Redactor> =
+                                    Arc::new(TinfoilRedactor::new(TinfoilConfig {
                                         labels: labels.clone(),
                                         ..Default::default()
-                                    },
-                                ));
+                                    }));
                                 Pipeline::regex_then_ai(
                                     ai,
                                     PipelineConfig {
