@@ -13,11 +13,58 @@
 import { existsSync } from "node:fs";
 import { saveScreenshot } from "../helpers/screenshot-utils.js";
 import { openHomeWindow, waitForAppReady, t } from "../helpers/test-utils.js";
-import { closeWindow, waitForWindowHandle } from "../helpers/tauri.js";
+import { closeWindow, invokeOrThrow, waitForWindowHandle } from "../helpers/tauri.js";
 
 const isWindows = process.platform === "win32";
 const SEARCH_QUERY = "oryn windows ux journey";
 const SEARCH_INPUT_SELECTOR = 'input[placeholder*="search memory"]';
+const APP_SERVER_PORT = Number(process.env.ORYN_FOCUS_PORT ?? "11436");
+const APP_SERVER_BASE_URL = `http://127.0.0.1:${APP_SERVER_PORT}`;
+
+async function appServerRequest(
+  path: string,
+  options: { method?: string; headers?: Record<string, string>; body?: string } = {},
+): Promise<{ ok: boolean; status: number; text: string }> {
+  return (await browser.executeAsync(
+    (
+      url: string,
+      request: { method?: string; headers?: Record<string, string>; body?: string },
+      done: (r: { ok: boolean; status: number; text: string }) => void,
+    ) => {
+      void fetch(url, request)
+        .then(async (response) =>
+          done({ ok: response.ok, status: response.status, text: await response.text() }),
+        )
+        .catch((error) =>
+          done({
+            ok: false,
+            status: 0,
+            text: error instanceof Error ? error.message : String(error),
+          }),
+        );
+    },
+    `${APP_SERVER_BASE_URL}${path}`,
+    options,
+  )) as { ok: boolean; status: number; text: string };
+}
+
+async function postNotification(id: string, title: string, body: string): Promise<void> {
+  const response = await appServerRequest("/notify", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      id,
+      title,
+      body,
+      type: "pipe",
+      autoDismissMs: 2_000,
+    }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`/notify failed: ${response.status} ${response.text}`);
+  }
+}
 
 async function clickFirstDisplayed(selector: string, timeoutMs = t(15_000)): Promise<void> {
   const deadline = Date.now() + timeoutMs;
@@ -34,6 +81,29 @@ async function clickFirstDisplayed(selector: string, timeoutMs = t(15_000)): Pro
   }
 
   throw new Error(`No displayed element found for ${selector}`);
+}
+
+async function clickFirstButtonWithText(text: string, timeoutMs = t(15_000)): Promise<void> {
+  const deadline = Date.now() + timeoutMs;
+  const expected = text.toLowerCase();
+
+  while (Date.now() < deadline) {
+    const buttons = await $$("button");
+    for (const button of buttons) {
+      if (!(await button.isDisplayed().catch(() => false))) continue;
+
+      const label = (await button.getText().catch(() => "")).trim().toLowerCase();
+      if (label !== expected) continue;
+
+      await button.scrollIntoView();
+      await button.waitForEnabled({ timeout: t(5_000) });
+      await button.click();
+      return;
+    }
+    await browser.pause(t(250));
+  }
+
+  throw new Error(`No displayed button found with text "${text}"`);
 }
 
 async function waitForSearchResultsSurface(): Promise<void> {
@@ -126,6 +196,8 @@ async function switchIsChecked(selector: string): Promise<boolean> {
 
 async function setSwitchChecked(selector: string, checked: boolean): Promise<void> {
   const toggle = await $(selector);
+  await toggle.waitForExist({ timeout: t(15_000) });
+  await toggle.scrollIntoView();
   await toggle.waitForDisplayed({ timeout: t(15_000) });
 
   if ((await switchIsChecked(selector)) !== checked) {
@@ -162,6 +234,59 @@ async function setDataStateSwitchChecked(selector: string, checked: boolean): Pr
       timeout: t(10_000),
       interval: 250,
       timeoutMsg: `${selector} did not become ${checked ? "checked" : "unchecked"}`,
+    },
+  );
+}
+
+async function stopMeetingIfVisible(): Promise<void> {
+  const buttons = await $$("button");
+  for (const button of buttons) {
+    if (!(await button.isDisplayed().catch(() => false))) continue;
+
+    const label = (await button.getText().catch(() => "")).trim().toLowerCase();
+    if (label !== "stop") continue;
+
+    await button.scrollIntoView();
+    await button.click();
+    return;
+  }
+}
+
+async function shortcutRecorderForTitle(title: string) {
+  const row = await $(`//h4[normalize-space(.)="${title}"]/ancestor::div[contains(@class, "justify-between")][1]`);
+  await row.waitForDisplayed({ timeout: t(15_000) });
+
+  const recorder = await row.$('.//button[not(@role="switch")]');
+  await recorder.waitForDisplayed({ timeout: t(10_000) });
+  return recorder;
+}
+
+async function expectShortcutReminderVisible(expected: boolean, timeoutMs = t(15_000)): Promise<void> {
+  await browser.waitUntil(
+    async () => {
+      if ((await browser.getWindowHandles()).includes("home")) {
+        await browser.switchToWindow("home").catch(() => {});
+      }
+      return (await invokeOrThrow<boolean>("e2e_shortcut_reminder_visible")) === expected;
+    },
+    {
+      timeout: timeoutMs,
+      interval: 250,
+      timeoutMsg: `Expected e2e_shortcut_reminder_visible=${expected}`,
+    },
+  );
+}
+
+async function expectCurrentSettingsSection(section: string, timeoutMs = t(15_000)): Promise<void> {
+  await browser.waitUntil(
+    async () => {
+      const url = new URL(await browser.getUrl());
+      return url.pathname === "/settings" && url.searchParams.get("section") === section;
+    },
+    {
+      timeout: timeoutMs,
+      interval: 250,
+      timeoutMsg: `Settings URL did not become /settings?section=${section}`,
     },
   );
 }
@@ -267,6 +392,289 @@ describe("Windows user journey", function () {
       if (!audioWasEnabled) {
         await setSwitchChecked("#disableAudio", false).catch(() => {});
       }
+    }
+  });
+
+  it("starts and stops a manual meeting note from the visible Meetings UI", async function () {
+    if (!isWindows) this.skip();
+
+    await openHomeWindow();
+
+    const meetingsNav = await $('[data-testid="nav-meetings"]');
+    await meetingsNav.waitForDisplayed({ timeout: t(15_000) });
+    await meetingsNav.click();
+
+    await waitForBodyText(
+      (bodyText) =>
+        bodyText.includes("new meeting") ||
+        bodyText.includes("no meetings yet") ||
+        bodyText.includes("no past meetings yet"),
+      "Meetings section did not show a startable meeting state",
+    );
+
+    try {
+      await clickFirstButtonWithText("new meeting", t(20_000));
+
+      await waitForBodyText(
+        (bodyText) =>
+          bodyText.includes("recording") &&
+          bodyText.includes("ongoing") &&
+          bodyText.includes("always get consent"),
+        "Manual meeting did not enter the visible live recording note state",
+      );
+
+      const liveMeetingScreenshot = await saveScreenshot("windows-user-journey-meeting-live");
+      expect(existsSync(liveMeetingScreenshot)).toBe(true);
+
+      await clickFirstButtonWithText("stop", t(15_000));
+
+      await waitForBodyText(
+        (bodyText) => bodyText.includes("meeting saved"),
+        "Manual meeting did not transition to the saved state after stop",
+      );
+
+      const savedMeetingScreenshot = await saveScreenshot("windows-user-journey-meeting-saved");
+      expect(existsSync(savedMeetingScreenshot)).toBe(true);
+    } finally {
+      await stopMeetingIfVisible().catch(() => {});
+    }
+  });
+
+  it("opens Shortcuts settings and cancels editing the open-search hotkey", async function () {
+    if (!isWindows) this.skip();
+
+    await openHomeWindow();
+
+    const settingsNav = await $('[data-testid="nav-settings"]');
+    await settingsNav.waitForDisplayed({ timeout: t(15_000) });
+    await settingsNav.click();
+
+    const shortcutsNav = await $('[data-testid="settings-nav-shortcuts"]');
+    await shortcutsNav.waitForDisplayed({ timeout: t(15_000) });
+    await shortcutsNav.click();
+
+    await waitForBodyText(
+      (bodyText) =>
+        bodyText.includes("keyboard shortcuts and hotkeys") &&
+        bodyText.includes("open search") &&
+        bodyText.includes("open search when overlay is visible"),
+      "Shortcuts settings did not show the open-search hotkey row",
+    );
+
+    const recorder = await shortcutRecorderForTitle("open search");
+    const initialShortcutLabel = (await recorder.getText()).replace(/\s+/g, " ").trim();
+
+    await recorder.scrollIntoView();
+    await recorder.click();
+
+    await waitForBodyText(
+      (bodyText) => bodyText.includes("press keys..."),
+      "Shortcut recorder did not enter the visible key-capture state",
+    );
+
+    const recordingScreenshot = await saveScreenshot("windows-user-journey-shortcut-recording");
+    expect(existsSync(recordingScreenshot)).toBe(true);
+
+    await browser.keys(["Escape"]);
+
+    await browser.waitUntil(
+      async () => !(await getBodyTextLower()).includes("press keys..."),
+      {
+        timeout: t(10_000),
+        interval: 250,
+        timeoutMsg: "Shortcut recorder stayed in key-capture state after Escape",
+      },
+    );
+
+    const restoredRecorder = await shortcutRecorderForTitle("open search");
+    const restoredShortcutLabel = (await restoredRecorder.getText()).replace(/\s+/g, " ").trim();
+    expect(restoredShortcutLabel).toBe(initialShortcutLabel);
+
+    const shortcutsScreenshot = await saveScreenshot("windows-user-journey-shortcuts");
+    expect(existsSync(shortcutsScreenshot)).toBe(true);
+  });
+
+  it("shows and hides the shortcut reminder overlay from Display settings", async function () {
+    if (!isWindows) this.skip();
+
+    await openHomeWindow();
+
+    const settingsNav = await $('[data-testid="nav-settings"]');
+    await settingsNav.waitForDisplayed({ timeout: t(15_000) });
+    await settingsNav.click();
+
+    const displayNav = await $('[data-testid="settings-nav-display"]');
+    await displayNav.waitForDisplayed({ timeout: t(15_000) });
+    await displayNav.click();
+
+    await waitForBodyText(
+      (bodyText) =>
+        bodyText.includes("theme, windows, and overlay appearance") &&
+        bodyText.includes("show shortcut reminder") &&
+        bodyText.includes("overlay showing the oryn shortcut"),
+      "Display settings did not show the shortcut reminder controls",
+    );
+
+    const shortcutReminderSelector = "#shortcut-overlay";
+    const initiallyChecked = await switchIsChecked(shortcutReminderSelector);
+
+    try {
+      await setSwitchChecked(shortcutReminderSelector, false);
+      await expectShortcutReminderVisible(false, t(20_000));
+      await waitForBodyText(
+        (bodyText) => !bodyText.includes("overlay size"),
+        "Shortcut reminder size controls stayed visible after disabling the reminder",
+      );
+
+      await setSwitchChecked(shortcutReminderSelector, true);
+      await expectShortcutReminderVisible(true, t(20_000));
+      await waitForWindowHandle("shortcut-reminder", t(20_000));
+
+      await browser.switchToWindow("shortcut-reminder");
+      await browser.waitUntil(
+        async () => {
+          const state = (await browser.execute(() => ({
+            path: window.location.pathname,
+            hasTimelineButton: !!document.querySelector('button[title="Open timeline"]'),
+            hasChatButton: !!document.querySelector('button[title="Open chat"]'),
+            hasSearchButton: !!document.querySelector('button[title="Open search"]'),
+            hasHideButton: !!document.querySelector('button[title="Hide shortcut reminder"]'),
+          }))) as {
+            path: string;
+            hasTimelineButton: boolean;
+            hasChatButton: boolean;
+            hasSearchButton: boolean;
+            hasHideButton: boolean;
+          };
+
+          return (
+            state.path === "/shortcut-reminder" &&
+            state.hasTimelineButton &&
+            state.hasChatButton &&
+            state.hasSearchButton &&
+            state.hasHideButton
+          );
+        },
+        {
+          timeout: t(15_000),
+          interval: 250,
+          timeoutMsg: "Shortcut reminder window did not render its visible shortcut controls",
+        },
+      );
+
+      const reminderScreenshot = await saveScreenshot("windows-user-journey-shortcut-reminder");
+      expect(existsSync(reminderScreenshot)).toBe(true);
+    } finally {
+      if ((await browser.getWindowHandles()).includes("home")) {
+        await browser.switchToWindow("home").catch(() => {});
+      }
+      await setSwitchChecked(shortcutReminderSelector, initiallyChecked).catch(() => {});
+      if (!initiallyChecked) {
+        await expectShortcutReminderVisible(false, t(10_000)).catch(() => {});
+      }
+    }
+  });
+
+  it("opens a notification from the bell and manages notification preferences", async function () {
+    if (!isWindows) this.skip();
+
+    await openHomeWindow();
+
+    const notificationId = `windows-e2e-bell-${Date.now()}`;
+    const notificationTitle = "Windows UX notification";
+    const notificationBody = "Notification body visible from the bell history.";
+    const displayChangesSelector = '[data-testid="notification-pref-display-changes"]';
+    let initialDisplayChanges: boolean | null = null;
+
+    try {
+      await postNotification(notificationId, notificationTitle, notificationBody);
+      if ((await browser.getWindowHandles()).includes("home")) {
+        await browser.switchToWindow("home").catch(() => {});
+      }
+
+      const bellSelector = '[data-testid="notification-bell-trigger"]';
+      const itemSelector = `[data-testid="notification-bell-item-${notificationId}"]`;
+      const expandedSelector = `[data-testid="notification-bell-expanded-${notificationId}"]`;
+
+      const bell = await $(bellSelector);
+      await bell.waitForDisplayed({ timeout: t(20_000) });
+      await bell.click();
+
+      const item = await $(itemSelector);
+      await item.waitForDisplayed({ timeout: t(20_000) });
+
+      // Expand the row to reveal the full body. The row's onClick lives on an
+      // inner div and *toggles* expand/collapse, so the click must never fire on
+      // an already-open row. The earlier version split the "is it expanded?"
+      // check and the click across two WebDriver round-trips; the 5s history
+      // poll + mark-all-read pass re-render the list between those two calls, so
+      // the unconditional toggle-click could land on a row that had just
+      // expanded and collapse it again — livelocking until the 30s timeout (it
+      // failed on both the initial attempt and the retry in CI). Do the check
+      // and the click atomically in a single in-page step: within one
+      // synchronous execution React's committed DOM is consistent, so we only
+      // click the clickable child while the expanded panel is absent and can
+      // never toggle an open row shut. If the popover has closed (row gone),
+      // click the bell to reopen it; the row remounts on the next tick.
+      await browser.waitUntil(
+        async () =>
+          (await browser.execute(
+            (itemSel: string, expandedSel: string, bellSel: string) => {
+              if (document.querySelector(expandedSel)) return true;
+              const row = document.querySelector(itemSel);
+              if (!row) {
+                (document.querySelector(bellSel) as HTMLElement | null)?.click();
+                return false;
+              }
+              (row.firstElementChild as HTMLElement | null)?.click();
+              return false;
+            },
+            itemSelector,
+            expandedSelector,
+            bellSelector,
+          )) as boolean,
+        {
+          timeout: t(30_000),
+          interval: 500,
+          timeoutMsg: `Notification row ${notificationId} never expanded after clicking the bell item`,
+        },
+      );
+
+      const expanded = await $(expandedSelector);
+      await expanded.waitForDisplayed({ timeout: t(10_000) });
+      const expandedText = (await expanded.getText()).toLowerCase();
+      expect(expandedText).toContain(notificationBody.toLowerCase());
+
+      const bellScreenshot = await saveScreenshot("windows-user-journey-notification-bell");
+      expect(existsSync(bellScreenshot)).toBe(true);
+
+      const manageSettings = await $('[data-testid="notification-bell-manage-settings"]');
+      await manageSettings.waitForDisplayed({ timeout: t(10_000) });
+      await manageSettings.click();
+
+      await expectCurrentSettingsSection("notifications", t(20_000));
+      await waitForBodyText(
+        (bodyText) =>
+          bodyText.includes("control which notifications oryn sends you") &&
+          bodyText.includes("display changes") &&
+          bodyText.includes("meeting live notes"),
+        "Notification settings did not open from the bell footer",
+      );
+
+      initialDisplayChanges = await switchIsChecked(displayChangesSelector);
+      await setSwitchChecked(displayChangesSelector, !initialDisplayChanges);
+      expect(await switchIsChecked(displayChangesSelector)).toBe(!initialDisplayChanges);
+      await setSwitchChecked(displayChangesSelector, initialDisplayChanges);
+
+      const settingsScreenshot = await saveScreenshot("windows-user-journey-notification-settings");
+      expect(existsSync(settingsScreenshot)).toBe(true);
+    } finally {
+      if (initialDisplayChanges !== null) {
+        await setSwitchChecked(displayChangesSelector, initialDisplayChanges).catch(() => {});
+      }
+      await appServerRequest(`/notifications/${encodeURIComponent(notificationId)}`, {
+        method: "DELETE",
+      }).catch(() => {});
     }
   });
 
