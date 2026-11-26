@@ -5,6 +5,7 @@
 
 import React, { useState, useCallback, useEffect, useMemo, useRef } from "react";
 import { LockedSetting, ManagedSwitch } from "@/components/enterprise-locked-setting";
+import { useEnterprisePolicy } from "@/lib/hooks/use-enterprise-policy";
 import {
   Eye,
   EyeOff,
@@ -19,6 +20,7 @@ import {
   Lock,
   Copy,
   ClipboardX,
+  Keyboard,
   FolderTree,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -252,6 +254,11 @@ export function PrivacySection() {
   const { settings, updateSettings } = useSettings();
   const isEnterprise = useIsEnterpriseBuild();
   const { toast } = useToast();
+  // when the admin forces the PII backend (local/cloud) we lock the radios so
+  // the employee can't override it (the value itself is applied to settings by
+  // useEnterprisePolicy.applyPiiPolicy on every policy poll).
+  const { getManagedValue } = useEnterprisePolicy();
+  const managedPiiBackend = getManagedValue("piiBackend");
 
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [isUpdating, setIsUpdating] = useState(false);
@@ -527,6 +534,12 @@ export function PrivacySection() {
     // UI is "Capture clipboard" on/off. Settings store inverts to match
     // the CLI flag name (--disable-clipboard-capture).
     handleSettingsChange({ disableClipboardCapture: !checked }, true);
+  };
+
+  const handleKeyboardCaptureToggle = (checked: boolean) => {
+    // UI is "Capture keyboard" on/off. Settings store inverts to match
+    // the CLI flag name (--disable-keyboard-capture).
+    handleSettingsChange({ disableKeyboardCapture: !checked }, true);
   };
 
   const handleRecordWhileLockedToggle = (checked: boolean) => {
@@ -950,8 +963,34 @@ export function PrivacySection() {
             </div>
             <Switch
               id="captureClipboard"
-              checked={!(settings.disableClipboardCapture ?? false)}
+              checked={!(settings.disableClipboardCapture ?? true)}
               onCheckedChange={handleClipboardCaptureToggle}
+            />
+          </div>
+        </CardContent>
+      </Card>
+
+      {/* Keyboard capture toggle */}
+      <Card>
+        <CardContent className="px-3 py-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-2.5">
+              <Keyboard className="h-4 w-4 text-muted-foreground shrink-0" />
+              <div>
+                <h3 className="text-sm font-medium text-foreground flex items-center gap-1.5">
+                  Capture keyboard
+                  <HelpTooltip text="when on, oryn records what you type (your keystrokes). off by default. the accessibility tree and OCR still capture on-screen text either way, so Rewind and Ask keep working — this only controls the raw keystroke stream, where passwords, API keys, and secrets you type would otherwise be logged." />
+                </h3>
+                <p className="text-xs text-muted-foreground">
+                  Off by default. Records the raw keystroke stream (secrets
+                  often get typed). On-screen text is still captured.
+                </p>
+              </div>
+            </div>
+            <Switch
+              id="captureKeyboard"
+              checked={!(settings.disableKeyboardCapture ?? true)}
+              onCheckedChange={handleKeyboardCaptureToggle}
             />
           </div>
         </CardContent>
@@ -1079,12 +1118,13 @@ export function PrivacySection() {
             {aiPiiRemovalEnabled && (
               <div className="mt-3 ml-6 space-y-2 border-l-2 border-border pl-3">
                 <p className="text-xs font-medium text-foreground">Where it runs</p>
-                <label className="flex cursor-pointer items-start gap-2 text-xs">
+                <label className={`flex items-start gap-2 text-xs ${managedPiiBackend ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
                   <input
                     type="radio"
                     name="piiBackend"
                     className="mt-0.5"
                     checked={piiBackend === "local"}
+                    disabled={!!managedPiiBackend}
                     onChange={() => handlePiiBackendChange("local")}
                   />
                   <span>
@@ -1094,12 +1134,13 @@ export function PrivacySection() {
                     </span>
                   </span>
                 </label>
-                <label className="flex cursor-pointer items-start gap-2 text-xs">
+                <label className={`flex items-start gap-2 text-xs ${managedPiiBackend ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
                   <input
                     type="radio"
                     name="piiBackend"
                     className="mt-0.5"
                     checked={piiBackend === "tinfoil"}
+                    disabled={!!managedPiiBackend}
                     onChange={() => handlePiiBackendChange("tinfoil")}
                   />
                   <span>
