@@ -224,11 +224,14 @@ export function NotificationBell() {
               return (
                 <div
                   key={entry.id}
-                  data-testid={`notification-bell-item-${entry.id}`}
                   data-notification-id={entry.id}
                   className="border-b border-border/50 last:border-0"
                 >
                   <div
+                    data-testid={`notification-bell-item-${entry.id}`}
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isExpanded}
                     className="group/notif px-3 py-2 hover:bg-muted/30 cursor-pointer"
                     onClick={() => {
                       const willExpand = !isExpanded;
@@ -240,6 +243,12 @@ export function NotificationBell() {
                           title: entry.title,
                         });
                       }
+                    }}
+                    onKeyDown={(e) => {
+                      if (e.key !== "Enter" && e.key !== " ") return;
+                      e.preventDefault();
+                      const willExpand = !isExpanded;
+                      setExpandedId(willExpand ? entry.id : null);
                     }}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -298,7 +307,7 @@ export function NotificationBell() {
                             e.stopPropagation();
                             dismissOne(entry.id);
                           }}
-                          className="p-0.5 rounded hover:bg-muted/60 opacity-0 group-hover/notif:opacity-100 transition-opacity"
+                          className="p-0.5 rounded hover:bg-muted/60 opacity-0 group-hover/notif:opacity-100 group-focus/notif:opacity-100 group-focus-within/notif:opacity-100 focus:opacity-100 transition-opacity"
                           title="dismiss"
                         >
                           <X className="w-3 h-3 text-muted-foreground/50 hover:text-foreground" />

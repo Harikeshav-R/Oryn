@@ -13,13 +13,15 @@
 import { existsSync } from "node:fs";
 import { saveScreenshot } from "../helpers/screenshot-utils.js";
 import { openHomeWindow, waitForAppReady, t } from "../helpers/test-utils.js";
-import { closeWindow, invokeOrThrow, waitForWindowHandle } from "../helpers/tauri.js";
+import { closeWindow, invokeOrThrow, waitForWindowHandle, waitForWindowUrl } from "../helpers/tauri.js";
 
 const isWindows = process.platform === "win32";
 const SEARCH_QUERY = "oryn windows ux journey";
 const SEARCH_INPUT_SELECTOR = 'input[placeholder*="search memory"]';
 const APP_SERVER_PORT = Number(process.env.ORYN_FOCUS_PORT ?? "11436");
 const APP_SERVER_BASE_URL = `http://127.0.0.1:${APP_SERVER_PORT}`;
+const MAIN_WINDOW_LABELS = ["main", "main-window"] as const;
+type MainWindowLabel = (typeof MAIN_WINDOW_LABELS)[number];
 
 async function appServerRequest(
   path: string,
@@ -275,6 +277,46 @@ async function expectShortcutReminderVisible(expected: boolean, timeoutMs = t(15
       timeoutMsg: `Expected e2e_shortcut_reminder_visible=${expected}`,
     },
   );
+}
+
+async function waitForSearchInputFocus(timeoutMs = t(15_000)): Promise<void> {
+  const searchInput = await $(SEARCH_INPUT_SELECTOR);
+  await searchInput.waitForDisplayed({ timeout: timeoutMs });
+
+  await browser.waitUntil(
+    async () =>
+      (await browser.execute(() => {
+        const active = document.activeElement;
+        return active instanceof HTMLInputElement && active.placeholder.toLowerCase().includes("search memory");
+      })) as boolean,
+    {
+      timeout: timeoutMs,
+      interval: 250,
+      timeoutMsg: "Search input did not receive focus after opening from the shortcut reminder",
+    },
+  );
+}
+
+async function expectChatComposerAcceptsTyping(message: string): Promise<void> {
+  const composer = await $("form textarea");
+  await composer.waitForDisplayed({ timeout: t(20_000) });
+  await composer.click();
+  await composer.setValue(message);
+  expect(await composer.getValue()).toContain(message);
+}
+
+async function waitForAnyMainWindowHandle(timeoutMs = t(20_000)): Promise<MainWindowLabel> {
+  const deadline = Date.now() + timeoutMs;
+
+  while (Date.now() < deadline) {
+    const handles = await browser.getWindowHandles();
+    for (const label of MAIN_WINDOW_LABELS) {
+      if (handles.includes(label)) return label;
+    }
+    await browser.pause(t(250));
+  }
+
+  throw new Error(`Main window handle did not appear (${MAIN_WINDOW_LABELS.join(", ")})`);
 }
 
 async function expectCurrentSettingsSection(section: string, timeoutMs = t(15_000)): Promise<void> {
@@ -564,6 +606,73 @@ describe("Windows user journey", function () {
 
       const reminderScreenshot = await saveScreenshot("windows-user-journey-shortcut-reminder");
       expect(existsSync(reminderScreenshot)).toBe(true);
+
+      const openSearchButton = await $('button[title="Open search"]');
+      await openSearchButton.waitForDisplayed({ timeout: t(10_000) });
+      await openSearchButton.click();
+
+      await waitForWindowHandle("search", t(20_000));
+      await browser.switchToWindow("search");
+      await waitForSearchInputFocus(t(20_000));
+
+      const searchFromReminderScreenshot = await saveScreenshot("windows-user-journey-shortcut-reminder-search");
+      expect(existsSync(searchFromReminderScreenshot)).toBe(true);
+
+      if ((await browser.getWindowHandles()).includes("home")) {
+        await browser.switchToWindow("home").catch(() => {});
+        await closeWindow({ Search: { query: null } }).catch(() => {});
+      }
+
+      await browser.switchToWindow("shortcut-reminder");
+      const openChatButton = await $('button[title="Open chat"]');
+      await openChatButton.waitForDisplayed({ timeout: t(10_000) });
+      await openChatButton.click();
+
+      await waitForWindowHandle("chat", t(20_000));
+      await browser.switchToWindow("chat");
+      await waitForWindowUrl("/chat", undefined, t(20_000));
+      await expectChatComposerAcceptsTyping(`shortcut reminder chat ${Date.now()}`);
+
+      const chatFromReminderScreenshot = await saveScreenshot("windows-user-journey-shortcut-reminder-chat");
+      expect(existsSync(chatFromReminderScreenshot)).toBe(true);
+
+      if ((await browser.getWindowHandles()).includes("home")) {
+        await browser.switchToWindow("home").catch(() => {});
+        await closeWindow("Chat").catch(() => {});
+      }
+
+      await browser.switchToWindow("shortcut-reminder");
+      const openTimelineButton = await $('button[title="Open timeline"]');
+      await openTimelineButton.waitForDisplayed({ timeout: t(10_000) });
+      await openTimelineButton.click();
+
+      const mainWindowLabel = await waitForAnyMainWindowHandle(t(20_000));
+      await browser.switchToWindow(mainWindowLabel);
+      await waitForWindowUrl("/overlay", undefined, t(20_000));
+
+      const timelineFromReminderScreenshot = await saveScreenshot("windows-user-journey-shortcut-reminder-timeline");
+      expect(existsSync(timelineFromReminderScreenshot)).toBe(true);
+
+      if ((await browser.getWindowHandles()).includes("home")) {
+        await browser.switchToWindow("home").catch(() => {});
+        await closeWindow("Main").catch(() => {});
+      }
+
+      await browser.switchToWindow("shortcut-reminder");
+      const hideReminderButton = await $('button[title="Hide shortcut reminder"]');
+      await hideReminderButton.waitForDisplayed({ timeout: t(10_000) });
+      await hideReminderButton.click();
+
+      await expectShortcutReminderVisible(false, t(20_000));
+      await browser.switchToWindow("home");
+      await browser.waitUntil(
+        async () => !(await switchIsChecked(shortcutReminderSelector)),
+        {
+          timeout: t(15_000),
+          interval: 250,
+          timeoutMsg: "Display settings did not reflect hiding the shortcut reminder from the overlay",
+        },
+      );
     } finally {
       if ((await browser.getWindowHandles()).includes("home")) {
         await browser.switchToWindow("home").catch(() => {});
@@ -668,6 +777,38 @@ describe("Windows user journey", function () {
 
       const settingsScreenshot = await saveScreenshot("windows-user-journey-notification-settings");
       expect(existsSync(settingsScreenshot)).toBe(true);
+
+      const backToApp = await $('//button[.//span[normalize-space(.)="Back to app"]]');
+      await backToApp.waitForDisplayed({ timeout: t(10_000) });
+      await backToApp.click();
+
+      const homeSection = await $('[data-testid="section-home"]');
+      await homeSection.waitForExist({ timeout: t(20_000) });
+
+      const reopenedBell = await $(bellSelector);
+      await reopenedBell.waitForDisplayed({ timeout: t(20_000) });
+      await reopenedBell.click();
+
+      const reopenedItem = await $(itemSelector);
+      await reopenedItem.waitForDisplayed({ timeout: t(20_000) });
+      await reopenedItem.moveTo();
+      await reopenedItem.click();
+
+      const dismissButton = await $(`[data-testid="notification-bell-dismiss-${notificationId}"]`);
+      await dismissButton.waitForDisplayed({ timeout: t(10_000) });
+      await dismissButton.click();
+
+      await browser.waitUntil(
+        async () => !(await $(itemSelector).isExisting().catch(() => false)),
+        {
+          timeout: t(10_000),
+          interval: 250,
+          timeoutMsg: "Notification bell row stayed visible after clicking dismiss",
+        },
+      );
+
+      const dismissedScreenshot = await saveScreenshot("windows-user-journey-notification-dismissed");
+      expect(existsSync(dismissedScreenshot)).toBe(true);
     } finally {
       if (initialDisplayChanges !== null) {
         await setSwitchChecked(displayChangesSelector, initialDisplayChanges).catch(() => {});
