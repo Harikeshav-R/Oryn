@@ -46,8 +46,9 @@ import { commands } from "@/lib/utils/tauri";
 import { emit } from "@tauri-apps/api/event";
 import { useChatConversations } from "@/components/hooks/use-chat-conversations";
 import { useChatStore } from "@/lib/stores/chat-store";
+import { useFeedbackStore } from "@/lib/stores/feedback-store";
 import { statusForEvent } from "@/lib/stores/pi-event-router";
-import { stripPromptPlumbing } from "@/lib/utils/chat-title";
+import { deriveFallbackConversationTitle } from "@/lib/utils/chat-title";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { getCurrentWebview } from "@tauri-apps/api/webview";
 import { usePlatform } from "@/lib/hooks/use-platform";
@@ -62,9 +63,11 @@ import {
   normalizeAppTag,
   formatShortcutDisplay,
   extractConversationHistorySyncUserText,
+  isInjectedTitleSourcePrompt,
   isConversationHistorySyncPrompt,
   type ChatLoadConversationPayload,
   shouldHandleChatLoadConversationForWindow,
+  shouldHandleChatPrefillForWindow,
 } from "@/lib/chat-utils";
 import { sanitizeToolCallXml } from "@/lib/utils/sanitize-tool-call-xml";
 import { useAutoSuggestions, type Suggestion } from "@/lib/hooks/use-auto-suggestions";
@@ -1310,7 +1313,7 @@ function classifyCurl(cmd: string): CurlPresentation | null {
     return { label: `Pipe ${name}` };
   }
 
-  if (path === "/frames/export") return { label: "Exported video" };
+  if (path === "/export") return { label: "Exported video" };
   if (path === "/health") return { label: "Health check" };
   if (path === "/list-monitors") return { label: "Listed monitors" };
   if (path === "/list-audio-devices") return { label: "Listed audio devices" };
@@ -2442,9 +2445,18 @@ function MessageContent({
     <SourceCitationFooter citations={sourceCitations} />
   ) : null;
 
+  const openFeedback = useFeedbackStore((s) => s.openFeedback);
+  const isErrorMessage = !isUser && (
+    !!message.retryPrompt ||
+    message.content.startsWith("Error:") ||
+    message.content.includes("Something went wrong") ||
+    message.content.includes("crashed") ||
+    message.content.includes("failed after retries")
+  );
+
   // Retry CTA — shown at the bottom of error messages that have a retryPrompt
   const retryCta = !isUser && message.retryPrompt ? (
-    <div className="mt-3 pt-3 border-t border-border/40 flex items-center gap-3">
+    <div className="mt-3 pt-3 border-t border-border/40 flex items-center gap-3 flex-wrap">
       <button
         type="button"
         onClick={() => onRetry?.(message.retryPrompt!)}
@@ -2454,6 +2466,24 @@ function MessageContent({
         Try again
       </button>
       <span className="text-xs text-muted-foreground">or edit your message above</span>
+      <button
+        type="button"
+        onClick={() => openFeedback(`AI error in chat: ${message.content.slice(0, 300)}`)}
+        className="ml-auto flex items-center gap-1 text-xs text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+      >
+        report issue
+      </button>
+    </div>
+  ) : isErrorMessage ? (
+    <div className="mt-2 flex items-center gap-1.5">
+      <span className="text-xs text-destructive/60">still happening?</span>
+      <button
+        type="button"
+        onClick={() => openFeedback(`AI error in chat: ${message.content.slice(0, 300)}`)}
+        className="text-xs text-muted-foreground hover:text-foreground transition-colors underline underline-offset-2"
+      >
+        report issue
+      </button>
     </div>
   ) : null;
 
@@ -2538,10 +2568,15 @@ function MessageContent({
       </div>
     );
   }
+  // Strip raw "Error:" prefix that leaks from backend — show only the human part
+  const displayText = !isUser && message.content.startsWith("Error: ")
+    ? message.content.slice("Error: ".length)
+    : message.content;
+
   return (
     <div className="space-y-2">
       {imageThumbs}
-      <MarkdownBlock text={message.content} isUser={isUser} />
+      <MarkdownBlock text={displayText} isUser={isUser} />
       {sourceFooter}
       {retryCta}
     </div>
@@ -2553,6 +2588,12 @@ function getMessageIntentLabel(message: Message): string | null {
     return "Steered conversation";
   }
   return null;
+}
+
+function isPlaceholderConversationTitle(value?: string | null): boolean {
+  if (!value) return true;
+  const normalized = value.trim().toLowerCase();
+  return normalized === "" || normalized === "new chat" || normalized === "untitled";
 }
 
 function isSteeredAssistantMessage(message: Message): boolean {
@@ -2805,17 +2846,16 @@ function ChatTitleMenu({
   );
   const isPinned = session?.pinned ?? false;
   const firstUserMsg = messages.find(
-    (m) => m.role === "user" && !isConversationHistorySyncPrompt(m.content)
+    (m) => m.role === "user" && !isInjectedTitleSourcePrompt(m.content)
   );
-  const derivedTitle = firstUserMsg?.content
-    ? stripPromptPlumbing(firstUserMsg.content).slice(0, 50).trim()
+  const derivedTitle = firstUserMsg
+    ? deriveFallbackConversationTitle(firstUserMsg)
     : undefined;
   const hasMessages = messages.length > 0;
   const title =
     streamingTitle ||
     (storeTitle &&
-      storeTitle !== "new chat" &&
-      storeTitle !== "untitled" &&
+      !isPlaceholderConversationTitle(storeTitle) &&
       !isConversationHistorySyncPrompt(storeTitle)
         ? storeTitle
         : derivedTitle || (hasMessages ? "untitled" : ""));
@@ -3647,8 +3687,15 @@ export function StandaloneChat({
       sessionStorage.removeItem("pendingChatPrefill");
       try {
         const data = JSON.parse(pending);
+        // Stamp targetWindow so an autoSend prefill is claimed by THIS window
+        // only. sessionStorage is per-window, so the window that stored the
+        // pending prefill (and navigated here) is the correct target. Without
+        // this, pipe-store / pipes-section store the prefill with no target,
+        // and the untargeted re-emit fires in BOTH windows → duplicate chat.
+        // An explicit targetWindow in `data` still wins (spread comes last).
+        const prefillData = { targetWindow: getCurrentWindow().label, ...data };
         // Small delay to let the chat fully initialize without showing setup flashes.
-        setTimeout(() => emit("chat-prefill", data), 120);
+        setTimeout(() => emit("chat-prefill", prefillData), 120);
       } catch {
         setIsPreparingPrefill(false);
       }
@@ -3733,11 +3780,14 @@ export function StandaloneChat({
 
   // Listen for chat-prefill events from search modal and pipe creation
   useEffect(() => {
-    const unlisten = listen<{ context: string; prompt?: string; frameId?: number; autoSend?: boolean; source?: string; targetWindow?: string }>("chat-prefill", (event) => {
-      const { context, prompt, frameId, autoSend, source, targetWindow } = event.payload;
+    const unlisten = listen<{ context: string; prompt?: string; displayLabel?: string; frameId?: number; autoSend?: boolean; source?: string; targetWindow?: string }>("chat-prefill", (event) => {
+      const { context, prompt, displayLabel, frameId, autoSend, source, targetWindow } = event.payload;
 
-      // Only process if this window is the intended target (or no target for backwards compat)
-      if (targetWindow && getCurrentWindow().label !== targetWindow) return;
+      // Route to exactly one window. An autoSend prefill with no targetWindow
+      // would otherwise be claimed by BOTH the home and overlay panels — each
+      // mints its own session id and sends, producing a duplicate conversation.
+      // shouldHandleChatPrefillForWindow pins an untargeted autoSend to home.
+      if (!shouldHandleChatPrefillForWindow({ targetWindow, autoSend }, getCurrentWindow().label)) return;
 
       if (autoSend && prompt) {
         // Deduplicate: skip if another listener instance is already handling this
@@ -3781,7 +3831,7 @@ export function StandaloneChat({
             autoSendBypassRef.current = true;
             await new Promise(r => setTimeout(r, 200));
             if (sendMessageRef.current) {
-              await sendMessageRef.current(fullMessage);
+              await sendMessageRef.current(fullMessage, displayLabel);
               setInput("");
               if (inputRef.current) inputRef.current.style.height = "auto";
             }
@@ -5446,7 +5496,7 @@ export function StandaloneChat({
               }
             }
 
-            // Surface credits_exhausted / rate limit errors from agent_end
+            // Surface credits_exhausted / rate limit / connection errors from agent_end
             if (agentEndError && !content) {
               const errStr = agentEndError;
               const quotaErrorType = classifyQuotaError(errStr);
@@ -5456,9 +5506,11 @@ export function StandaloneChat({
                     } catch {}
                                   content = buildDailyLimitMessage(errStr);
               } else if (quotaErrorType === "rate") {
-                  content = buildRateLimitMessage(errStr);
+                content = buildRateLimitMessage(errStr);
+              } else if (errStr.includes("model_not_allowed")) {
+                content = "This model requires an upgrade.";
               } else {
-                content = `Error: ${errStr}`;
+                content = errStr;
               }
             }
 
@@ -6576,6 +6628,10 @@ export function StandaloneChat({
         });
       }
       storeState.actions.appendMessage(sidNow, newUserMessage as any);
+      const currentTitle = useChatStore.getState().sessions[sidNow]?.title;
+      if (displayLabel && isPlaceholderConversationTitle(currentTitle)) {
+        storeState.actions.patch(sidNow, { title: displayLabel });
+      }
       storeState.actions.appendMessage(sidNow, {
         id: assistantMessageId,
         role: "assistant",
@@ -6778,7 +6834,7 @@ export function StandaloneChat({
         } else if (rawError.includes("Broken pipe") || rawError.includes("not running") || rawError.includes("has died") || rawError.includes("Pi not initialized")) {
           const provider = activePreset?.provider;
           errorMsg = provider === "native-ollama"
-            ? "Ollama is not running. Start it with: `ollama serve`"
+            ? "Ollama isn't running. Start it with: `ollama serve`"
             : "AI agent crashed — restarting automatically...";
           retryPrompt = userMessage;
         } else if (rawError.includes("not found")) {
