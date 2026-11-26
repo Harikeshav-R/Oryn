@@ -250,13 +250,17 @@ export const ORYN_SYSTEM_HINT = `You have oryn skills. At the start of every con
 
 /** Prepend a oryn system hint if no system message already mentions oryn */
 export function ensureOrynHint(body: RequestBody): RequestBody {
-  const hasOrynContext = body.messages.some(
+  // ORYN-AI-PROXY-1Q: body.messages can be undefined on malformed requests;
+  // treat a missing list as empty instead of throwing
+  // "Cannot read properties of undefined (reading 'some')".
+  const messages = Array.isArray(body.messages) ? body.messages : [];
+  const hasOrynContext = messages.some(
     (m) => m.role === 'system' && typeof m.content === 'string' && m.content.toLowerCase().includes('oryn')
   );
   if (hasOrynContext) return body;
   return {
     ...body,
-    messages: [{ role: 'system', content: ORYN_SYSTEM_HINT }, ...body.messages],
+    messages: [{ role: 'system', content: ORYN_SYSTEM_HINT }, ...messages],
   };
 }
 

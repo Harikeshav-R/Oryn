@@ -185,17 +185,22 @@ let config = OrynClient.Configuration(
 let client = try OrynClient(configuration: config)
 ```
 
-**Tauri** (the webview wrapper taps the plugin's event channel):
+**Tauri** — reporting happens natively in the Rust plugin (no webview
+`fetch`, so no Content-Security-Policy to configure). The JS client forwards
+the identity to the plugin via `oryn_identify` on creation:
 
 ```ts
 const client = createOrynTauriClient({ userId: currentUser.id });
 ```
 
-Tauri note: the webview sends via `fetch`. If your app sets a strict
-Content-Security-Policy, allow `connect-src` to the PostHog and Sentry hosts
-(or set `telemetry: false`); a blocking CSP silently disables telemetry. The
-native-Rust plugin itself does not emit telemetry; reporting is done from the
-webview.
+You can also set it (or a Rust-side default) when registering the plugin:
+
+```rust
+tauri::Builder::default()
+    .plugin(oryn_tauri::init(
+        oryn_tauri::OrynConfig::default().user_id("user-123"),
+    ))
+```
 
 ## Development
 

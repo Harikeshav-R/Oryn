@@ -12,6 +12,7 @@ Allows every oryn plugin command — recorder lifecycle, snapshots, reveal, and 
 - `allow-oryn-reveal`
 - `allow-oryn-dispose`
 - `allow-oryn-events`
+- `allow-oryn-identify`
 
 ## Permission Table
 
@@ -70,6 +71,32 @@ Enables the oryn_events command without any pre-configured scope.
 <td>
 
 Denies the oryn_events command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`oryn-tauri:allow-oryn-identify`
+
+</td>
+<td>
+
+Enables the oryn_identify command without any pre-configured scope.
+
+</td>
+</tr>
+
+<tr>
+<td>
+
+`oryn-tauri:deny-oryn-identify`
+
+</td>
+<td>
+
+Denies the oryn_identify command without any pre-configured scope.
 
 </td>
 </tr>

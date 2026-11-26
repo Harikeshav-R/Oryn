@@ -17,6 +17,7 @@ const COMMANDS: &[&str] = &[
     "oryn_reveal",
     "oryn_dispose",
     "oryn_events",
+    "oryn_identify",
 ];
 
 fn main() {

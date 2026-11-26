@@ -1,0 +1,13 @@
+# Automatically generated - DO NOT EDIT!
+
+"$schema" = "../../schemas/schema.json"
+
+[[permission]]
+identifier = "allow-oryn-identify"
+description = "Enables the oryn_identify command without any pre-configured scope."
+commands.allow = ["oryn_identify"]
+
+[[permission]]
+identifier = "deny-oryn-identify"
+description = "Denies the oryn_identify command without any pre-configured scope."
+commands.deny = ["oryn_identify"]
