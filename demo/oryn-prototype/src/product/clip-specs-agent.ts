@@ -89,7 +89,7 @@ const HK_H4D: ClipSpec = {
     place(165, centre(S['ladder-stage-3'])),
     // H-083 Human evidence: the pointer travels to the 5/5 row and opens its provenance (pop-card at +300 ms).
     place(182, [900, 520]),
-    go(183, 11, centre(S['gate-examples']), 'gate-examples', [{ type: 'OPEN_DRAWER', drawer: 'examples' }]),
+    go(183, 11, centre(S['gate-examples']), undefined, [{ type: 'OPEN_DRAWER', drawer: 'examples' }]),
   ],
   actions: [cut(0, OPEN('SC17')), cut(H_DONE, SET_INTENT, CREATE_AGENT), cut(120, OPEN('SC18'))],
   types: [H_TYPE],
@@ -147,7 +147,7 @@ const LK_L7: ClipSpec = {
     // L-080 Unverified branch: the pointer points at the branch in 500 ms.
     go(150, 15, centre(F['unverified-branch']), 'unverified-branch'),
     // L-081 Resolve branch: the pointer presses `Review evidence` in 467 ms and the source drawer opens.
-    go(180, 14, centre(F['branch-evidence']), 'branch-evidence', [{ type: 'OPEN_DRAWER', drawer: 'AP-RULE-009' }]),
+    go(180, 14, centre(F['branch-evidence']), undefined, [{ type: 'OPEN_DRAWER', drawer: 'AP-RULE-009' }]),
     // L-082 Scope: hard cut to SC18; the pointer hovers the scope boundary, no click.
     place(210, [780, 430]),
     go(211, 15, centre(S['scope']), 'scope'),

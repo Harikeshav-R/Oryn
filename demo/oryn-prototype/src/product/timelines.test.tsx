@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { anchorHidden, authorClip, formatTimeline } from '../../scripts/author-product-clips'
+import { anchorHidden, authorClip, formatTimeline, occludedAnchors } from '../../scripts/author-product-clips'
 import { CLIPS, startFrameOf } from '../../scripts/clips'
 import { buildSidecar, parseTimeline, resolveFrame, validateTimeline } from '@/film'
 import type { ResolvedFrame, Timeline } from '@/film'
@@ -17,6 +17,17 @@ const fileOf = (spec: ClipSpec): string => path.join(FILM, spec.cut, `${spec.cli
 const specOf = (clipId: string): ClipSpec => CLIP_SPECS.find((spec) => spec.clipId === clipId) as ClipSpec
 const load = (spec: ClipSpec): Timeline => parseTimeline(JSON.parse(readFileSync(fileOf(spec), 'utf8')))
 const markup = (resolved: ResolvedFrame): string => renderToStaticMarkup(createElement(ProductFilmSurface, { resolved }))
+
+test('modal drawers hide mostly covered background anchors but not their own children', () => {
+  const html = '<div data-film-anchor="under"></div><div data-film-anchor="partial"></div><section role="dialog" aria-modal="true" data-film-anchor="drawer"><button data-film-anchor="inside"></button></section>'
+  const rects = {
+    under: { x: 90, y: 0, width: 20, height: 20 },
+    partial: { x: 75, y: 0, width: 30, height: 20 },
+    drawer: { x: 100, y: 0, width: 100, height: 100 },
+    inside: { x: 110, y: 0, width: 20, height: 20 },
+  }
+  expect([...occludedAnchors(html, rects)]).toEqual(['under'])
+})
 const at = (timeline: Timeline, frame: number): ResolvedFrame => resolveFrame(timeline, frame)
 
 const HK = specOf('hk-h4a-enroll')
@@ -80,9 +91,10 @@ describe('the sidecar hides exactly what the screen hides, on every frame', () =
       for (let frame = 0; frame < timeline.durationFrames; frame += 1) {
         const resolved = at(timeline, frame)
         const html = markup(resolved)
+        const occluded = occludedAnchors(html, spec.anchors)
         for (const name of Object.keys(timeline.anchors)) {
           const sample = sidecar.anchors[name]?.[frame]
-          expect(sample?.visible).toBe(!anchorHidden(html, name))
+          expect(sample?.visible).toBe(!anchorHidden(html, name) && !occluded.has(name))
           expect(sample?.rect === null).toBe(!sample?.visible)
         }
         // Passive observation is never the execution cyan; only a running evaluation (BOB-08), a running job (BOB-09) or a running regression (BOB-10) draws it.
@@ -91,10 +103,10 @@ describe('the sidecar hides exactly what the screen hides, on every frame', () =
     }, 120_000)
   }
 
-  test('the hackathon pointer is hidden for H-061 (frames 120-149) and shown again at H-062', () => {
+  test('the hackathon pointer is hidden at frames 121-149 and shown again at H-062', () => {
     const { cursor } = buildSidecar(hk)
-    expect(cursor.slice(120, 150).every((sample) => !sample.visible && sample.x === null)).toBe(true)
-    expect(cursor[119]?.visible).toBe(true)
+    expect(cursor.slice(121, 150).every((sample) => !sample.visible && sample.x === null)).toBe(true)
+    expect(cursor[120]?.visible).toBe(true)
     expect(cursor[150]).toMatchObject({ visible: true, x: 1000, y: 24 })
   })
 })
@@ -111,9 +123,9 @@ describe('accepted path (hackathon)', () => {
     expect(observationActive(chosen, 'priya')).toBe(false)
   })
 
-  test('observation starts only when enrollment finishes at frame 90, and sharing stays off to the end', () => {
-    expect(observationActive(at(hk, 89).state, 'priya')).toBe(false)
-    const done = at(hk, 90).state
+  test('observation starts only when enrollment finishes at frame 91, and sharing stays off to the end', () => {
+    expect(observationActive(at(hk, 90).state, 'priya')).toBe(false)
+    const done = at(hk, 91).state
     expect(done.phase).toBe('ST02')
     expect(done.route).toBe('SC12')
     const last = at(hk, 179).state
@@ -134,32 +146,32 @@ describe('accepted path (hackathon)', () => {
   })
 
   test('the protected fields are masked from the first frame that shows them', () => {
-    const html = markup(at(hk, 105))
+    const html = markup(at(hk, 107))
     for (const label of ['BANK ACCT', 'TAX ID', 'CARD']) expect(html).toContain(`aria-label="${label}: masked"`)
     expect(html).not.toMatch(/\d{4}[ -]\d{4}/)
   })
 
-  test('CAP-02 H-060: the My Privacy panel enters f105-f109 from the press, its anchors held on their resting boxes', () => {
-    const pressed = markup(at(hk, 105))
-    expect(at(hk, 105).state.route).toBe('SC03')
+  test('CAP-02 H-060: the My Privacy panel enters f107-f111 from the press, its anchors held on their resting boxes', () => {
+    const pressed = markup(at(hk, 107))
+    expect(at(hk, 107).state.route).toBe('SC03')
     expect(pressed).toContain('translateX(16.000px)')
     expect(pressed).toMatch(/<div data-film-anchor="masked-fields" aria-hidden="true"/)
-    expect(markup(at(hk, 108))).toMatch(/translateX\(0\.\d+px\)/)
-    expect(markup(at(hk, 109))).not.toMatch(/translateX\(\d/)
-    for (const name of ['exclusions', 'masked-fields', 'privacy-pause', 'delete-local-history']) expect(at(hk, 105).view.anchors[name]?.visible).toBe(true)
+    expect(markup(at(hk, 110))).toMatch(/translateX\(0\.\d+px\)/)
+    expect(markup(at(hk, 111))).not.toMatch(/translateX\(\d/)
+    for (const name of ['exclusions', 'masked-fields', 'privacy-pause', 'delete-local-history']) expect(at(hk, 107).view.anchors[name]?.visible).toBe(true)
   })
 
-  test('CAP-02 H-061: the masks are opaque from f105 and the hatch sweeps in from f120, rows 2 frames apart, over 12 frames', () => {
+  test('CAP-02 H-061: the masks are opaque from f107 and the hatch sweeps in from f121, rows 2 frames apart, over 12 frames', () => {
     const opaque = (frame: number): number => markup(at(hk, frame)).split('data-mask="opaque"').length - 1
     const hatched = (frame: number): number => markup(at(hk, frame)).split('data-hatch="theme"').length - 1
     const clipped = (frame: number): number => markup(at(hk, frame)).split('clip-path:inset(').length - 1
-    for (const frame of [105, 110, 119, 120]) expect([opaque(frame), hatched(frame)]).toEqual([3, 0])
-    expect([opaque(121), clipped(121)]).toEqual([3, 1])
-    expect([opaque(123), clipped(123)]).toEqual([3, 2])
-    expect([opaque(125), clipped(125)]).toEqual([3, 3])
-    expect([opaque(131), clipped(131), hatched(131)]).toEqual([2, 2, 3])
-    expect([opaque(135), clipped(135), hatched(135)]).toEqual([0, 0, 3])
-    for (let frame = 105; frame < 150; frame += 1) {
+    for (const frame of [107, 110, 120, 121]) expect([opaque(frame), hatched(frame)]).toEqual([3, 0])
+    expect([opaque(122), clipped(122)]).toEqual([3, 1])
+    expect([opaque(124), clipped(124)]).toEqual([3, 2])
+    expect([opaque(126), clipped(126)]).toEqual([3, 3])
+    expect([opaque(132), clipped(132), hatched(132)]).toEqual([2, 2, 3])
+    expect([opaque(136), clipped(136), hatched(136)]).toEqual([0, 0, 3])
+    for (let frame = 107; frame < 150; frame += 1) {
       const html = markup(at(hk, frame))
       for (const label of ['BANK ACCT', 'TAX ID', 'CARD']) expect(html).toContain(`aria-label="${label}: masked"`)
       expect(html).not.toMatch(/\d{4}[ -]\d{4}/)
@@ -170,10 +182,10 @@ describe('accepted path (hackathon)', () => {
 describe('pause and resume (launch)', () => {
   const stateAt = (frame: number) => at(lk, frame).state.consent.priya
   test('pause is one click and resume only an explicit later click', () => {
-    expect(stateAt(106).paused).toBe(false)
-    expect(stateAt(107).paused).toBe(true)
-    expect(stateAt(129).paused).toBe(true)
-    expect(stateAt(130).paused).toBe(false)
+    expect(stateAt(117).paused).toBe(false)
+    expect(stateAt(118).paused).toBe(true)
+    expect(stateAt(133).paused).toBe(true)
+    expect(stateAt(134).paused).toBe(false)
   })
 
   test('the menu reads differently when paused and screen resume leaves meeting capture alone', () => {

@@ -57,6 +57,13 @@ export function containsPoint(rect: Rect, x: number, y: number): boolean {
   return x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height
 }
 
+/** A modal obscures an anchor when it covers at least half of its area. */
+export function mostlyCovered(rect: Rect, cover: Rect): boolean {
+  const width = Math.max(0, Math.min(rect.x + rect.width, cover.x + cover.width) - Math.max(rect.x, cover.x))
+  const height = Math.max(0, Math.min(rect.y + rect.height, cover.y + cover.height) - Math.max(rect.y, cover.y))
+  return width * height >= rect.width * rect.height / 2
+}
+
 export const grow = (rect: Rect, by: number): Rect => ({ x: rect.x - by, y: rect.y - by, width: rect.width + 2 * by, height: rect.height + 2 * by })
 
 /** Overlay visibility at `frame`: the last event for each id wins. Ids never mentioned are absent. */

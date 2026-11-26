@@ -33,8 +33,9 @@ export function AppView(props: ProductProps) {
       id={`app-view-${tab}`}
       role="tabpanel"
       data-app-view={tab}
+      data-theme="light"
       aria-label={`${meta.title} view`}
-      className="relative w-[1280px] overflow-hidden bg-background"
+      className="relative w-[1280px] overflow-hidden bg-background text-foreground"
       style={{ height: APP_VIEW_HEIGHT }}
     >
       <Real {...props} />

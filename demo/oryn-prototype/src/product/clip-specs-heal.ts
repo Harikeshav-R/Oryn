@@ -4,7 +4,7 @@ import { INCIDENT } from '@/data/incident'
 import type { Action } from '@/state'
 import { ERP_ANCHOR_RECTS } from './apps/erp-layout'
 import { GMAIL_ANCHOR_RECTS } from './apps/gmail-layout'
-import { OPEN, centre, cut, entryEvery, go, named, place } from './clip-spec-kit'
+import { OPEN, centre, inset, cut, entryEvery, go, named, place } from './clip-spec-kit'
 import type { ClipSpec } from './clip-specs'
 import { INCIDENT_ANCHOR_RECTS } from './incident-layout'
 import { RELEASE_ANCHOR_RECTS } from './release-layout'
@@ -28,18 +28,17 @@ import { VERSIONS_ANCHOR_RECTS } from './versions-layout'
  *   draft (answer, rule) and its explicit save (`TEACH`), the scope validation and proposal (Marcus), the regression run and its
  *   completion, the limited release (Marcus), each independent cohort readback, the expansion and the closure.
  * - Cyan only while `running.regression` (the regression run): the progress bar under `Running · N executed` fills linearly,
- *   then disappears with the completion. The theme returns to light at the hackathon limited release
- *   (storyboard H-114 `hard cut back to light UI`); the launch closure keeps the dark incident theme (L-144), so a
- *   `SET_THEME dark` lands with the release press there. The hypothesis stays unconfirmed on every frame.
+ *   then disappears with the completion. Both cuts keep the dark incident theme through limited release and closure.
+ *   The hypothesis stays unconfirmed on every frame.
  *
  * CAP-08 product beats (hackathon), all drawn by the product, 150 ms = frames 0 to 4 after the landing:
  * - H-103: the linked purchase order card (PO-1051, $4,175.00) enters beside the paper at f3 (`SET_LINKED_PO`).
  * - H-106: SC26 shows the expected and actual columns from f90, 60 frames after the incident arrives.
  * - H-107 / H-108: the Teach drawer enters with its opening press (f135); the question and `Yes` reveal over 300 ms
  *   from f150, 15 frames after it.
- * - H-109 to H-111: the evidence chip (f195), the `Scope validated` badge (f224) and the diff rows (f253) follow their presses.
+ * - H-109 to H-111: the evidence chip (f195), the `Scope validated` badge (f227) and the diff rows (f253) follow their presses.
  * - H-114 to H-116: the approval's state, watch panel and rows rise 6 px from f345; the Oryn ring (decision 2) closes over
- *   400 ms from the 3/3 readback (f372 to f383); Expand (f401) and Close (f413) each change their status over 150 ms.
+ *   400 ms from the 3/3 readback (f372 to f383); Expand (f401) and Close (f417) each change their status over 150 ms.
  */
 
 const GMAIL = GMAIL_ANCHOR_RECTS
@@ -93,14 +92,14 @@ export const HK_H4G: ClipSpec = {
     go(90, 15, centre(I['incident-hypothesis']), 'incident-hypothesis'),
     // H-107 Manual correction: Elena's completed INV-48231 in the original ERP; the pointer travels from (890,580) to `Teach Oryn What Changed` and presses it (500 ms, f135). No target: the control disappears with the press.
     place(120, [890, 580]),
-    go(121, 14, centre(ERP['teach-correction']), undefined, [OPEN('SC27')]),
+    go(121, 14, inset(ERP['teach-correction']), undefined, [OPEN('SC27')]),
     // H-108 Focused question: select `Yes` (f168).
     go(153, 15, centre(T['teach-yes']), 'teach-yes', [{ type: 'SET_TEACH_ANSWER', answer: 'yes' }]),
-    // H-109 Source and scope: link AP-RULE-017 (f195), then the explicit save (f207).
-    go(180, 15, centre(T['link-rule']), 'link-rule', [{ type: 'LINK_TEACH_RULE', linked: true }]),
-    go(196, 11, centre(T['save-correction']), 'save-correction', [{ type: 'TEACH' }]),
-    // H-110 Not policy: Marcus confirms the bounded scope (f224).
-    go(210, 14, centre(R['validate-scope']), 'validate-scope', [{ type: 'VALIDATE_SCOPE', scope: 'Kestrel Components layout v2 only' }]),
+    // H-109 Source and scope: link AP-RULE-017 (f195), then the explicit save (f211).
+    go(180, 15, inset(T['link-rule']), 'link-rule', [{ type: 'LINK_TEACH_RULE', linked: true }]),
+    go(200, 11, inset(T['save-correction']), 'save-correction', [{ type: 'TEACH' }]),
+    // H-110 Not policy: Marcus confirms the bounded scope (f227).
+    go(216, 11, centre(R['validate-scope']), 'validate-scope', [{ type: 'VALIDATE_SCOPE', scope: 'Kestrel Components layout v2 only' }]),
     // H-111 Bounded change: the pointer opens the diff, which proposes the repair (f253).
     go(240, 13, centre(R['open-repair-diff']), undefined, [{ type: 'PROPOSE_REPAIR' }]),
     // H-112 Regression: `Run regression` lands f281; the 34 scenarios execute for 18 frames (600 ms).
@@ -109,11 +108,11 @@ export const HK_H4G: ClipSpec = {
     place(300, [640, 360]),
     // H-114 Limited release: Marcus presses the authorized limited release (500 ms, f345).
     place(330, [700, 420]),
-    go(331, 14, centre(L['approve-limited-release']), undefined, [{ type: 'LIMITED_RELEASE' }]),
+    go(331, 14, centre(L['approve-limited-release']), undefined, [{ type: 'LIMITED_RELEASE' }, { type: 'SET_THEME', theme: 'dark' }]),
     // H-115 Watch: the pointer hovers the verified outcomes.
     go(360, 15, centre(L['verified-three']), 'verified-three'),
-    // H-116 Expand and close: Expand (f401), then Close incident (f413), two separate owner decisions.
-    go(390, 11, centre(L['expand-release']), 'expand-release', [{ type: 'EXPAND_RELEASE' }]),
+    // H-116 Expand and close: Expand (f401), then Close incident (f417), two separate owner decisions.
+    go(386, 11, centre(L['expand-release']), 'expand-release', [{ type: 'EXPAND_RELEASE' }]),
     go(402, 11, centre(L['close-incident']), undefined, [{ type: 'CLOSE_INCIDENT' }]),
   ],
   actions: [
@@ -127,12 +126,12 @@ export const HK_H4G: ClipSpec = {
     cut(119, as('elena'), MANUAL),
     cut(120, OPEN('SC06'), { type: 'OPEN_BILL', record: 'INV-48231' }),
     // H-110: Marcus reviews the bounded repair.
-    cut(210, as('marcus'), OPEN('SC28')),
+    cut(216, as('marcus'), OPEN('SC28')),
     cut(240, runFrames(18)),
     // H-113: the evidence of the completed 34-scenario run.
     cut(300, COMPLETE),
-    // H-114: hard cut back to the light product surface, owner review of the release.
-    cut(330, { type: 'SET_THEME', theme: 'light' }, OPEN('SC29')),
+    // H-114: owner review of the release in the dark incident theme.
+    cut(330, { type: 'SET_THEME', theme: 'dark' }, OPEN('SC29')),
     // H-115: three independent readbacks, 100 ms (3 frames) apart.
     cut(366, verify(0)),
     cut(369, verify(1)),
@@ -176,15 +175,15 @@ export const LK_L10: ClipSpec = {
     // L-130 Hypothesis: hover, no selection.
     go(105, 15, centre(I['incident-hypothesis']), 'incident-hypothesis'),
     // L-131 Human resolution: Elena's completed INV-48231; the pointer presses `Teach Oryn What Changed` (500 ms, f150). No target: the control disappears with the press.
-    go(135, 15, centre(ERP['teach-correction']), undefined, [OPEN('SC27')]),
+    go(135, 15, inset(ERP['teach-correction']), undefined, [OPEN('SC27')]),
     // L-132 Focused question: the pointer focuses the question and its answer.
     go(165, 12, centre(T['teach-question']), 'teach-question'),
-    // L-133 Expert answer: `Yes` (f197), the linked rule (f209) and the explicit save (f221).
+    // L-133 Expert answer: `Yes` (f197), the linked rule (f213) and the explicit save (f229).
     go(186, 11, centre(T['teach-yes']), 'teach-yes', [{ type: 'SET_TEACH_ANSWER', answer: 'yes' }]),
-    go(198, 11, centre(T['link-rule']), 'link-rule', [{ type: 'LINK_TEACH_RULE', linked: true }]),
-    go(210, 11, centre(T['save-correction']), 'save-correction', [{ type: 'TEACH' }]),
-    // L-134 Scope validation: Marcus validates the Kestrel layout v2 scope (500 ms, f240).
-    go(225, 15, centre(R['validate-scope']), 'validate-scope', [{ type: 'VALIDATE_SCOPE', scope: 'Kestrel Components layout v2 only' }]),
+    go(202, 11, inset(T['link-rule']), 'link-rule', [{ type: 'LINK_TEACH_RULE', linked: true }]),
+    go(218, 11, inset(T['save-correction']), 'save-correction', [{ type: 'TEACH' }]),
+    // L-134 Scope validation: Marcus validates the Kestrel layout v2 scope (f245).
+    go(234, 11, centre(R['validate-scope']), 'validate-scope', [{ type: 'VALIDATE_SCOPE', scope: 'Kestrel Components layout v2 only' }]),
     // L-135 Proposal: the pointer opens the diff (f267).
     go(255, 12, centre(R['open-repair-diff']), undefined, [{ type: 'PROPOSE_REPAIR' }]),
     // L-136 Regression additions: hover the six new cases.
@@ -204,7 +203,7 @@ export const LK_L10: ClipSpec = {
     // L-144 Close incident: `Close incident` (500 ms, f540), a separate owner decision.
     go(526, 14, centre(L['close-incident']), undefined, [{ type: 'CLOSE_INCIDENT' }]),
     // L-145 Version history (02:22): the pointer hovers `Restore previous approved version`, no press. L-146 keeps it there.
-    go(556, 15, centre(VERSIONS_ANCHOR_RECTS['restore-previous']), 'restore-previous'),
+    go(556, 15, inset(VERSIONS_ANCHOR_RECTS['restore-previous']), 'restore-previous'),
   ],
   actions: [
     // L-126: prerequisites as cuts, then the incident is open and the screen shows its light pre-containment state.
@@ -215,7 +214,7 @@ export const LK_L10: ClipSpec = {
     cut(134, as('elena'), MANUAL),
     cut(135, OPEN('SC06'), { type: 'OPEN_BILL', record: 'INV-48231' }),
     // L-134: Marcus reviews the bounded repair.
-    cut(225, as('marcus'), OPEN('SC28')),
+    cut(234, as('marcus'), OPEN('SC28')),
     cut(300, runFrames(15)),
     // L-138: the completed 34-scenario run.
     cut(345, COMPLETE),

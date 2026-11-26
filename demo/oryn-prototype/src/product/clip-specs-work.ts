@@ -9,7 +9,7 @@ import { ZOOM_ANCHOR_RECTS } from './apps/zoom-layout'
 import type { ClipSpec, TypeSpec } from './clip-specs'
 import { MEETING_REVIEW_ANCHOR_RECTS } from './meeting-review-layout'
 import { DISCOVERY_ANCHOR_RECTS } from './discovery-layout'
-import { OPEN, centre, cut, entryEvery, go, named, place } from './clip-spec-kit'
+import { OPEN, centre, inset, cut, entryEvery, go, named, place } from './clip-spec-kit'
 
 /**
  * BOB-05 clip specs (hk-h2-problem, hk-h4b-observe, lk-l2-chaos, lk-l5-observe): what each work
@@ -91,9 +91,9 @@ const HK_H2: ClipSpec = {
     // H-014 Inbox: the pointer travels to the INV-48210 attachment; clicking it opens the document.
     go(0, 18, ATTACHMENT_POINT, 'attachment', [{ type: 'OPEN_ATTACHMENT' }]),
     // H-015 Cross-app work: the cut to NetSuite releases the attachment target; the pointer holds.
-    place(60, ATTACHMENT_POINT),
+    place(60, inset(ERP['erp-po'])),
     // H-016 Messages: the tracker is already on screen (H-015's sliver); the pointer returns at its start point and hovers the INV-48210 row. No click.
-    place(120, [780, 350]),
+    go(93, 27, [780, 350]),
     go(121, 17, H2_ROW_POINT, 'tracker-row-inv-48210'),
     place(150, H2_ROW_POINT),
     // H-021 False confidence: the pointer is back for one illustrative click on an ERP control (inert: no transaction).
@@ -311,10 +311,10 @@ const LK_L5: ClipSpec = {
   moves: [
     // L-047 First demonstration: the pointer clicks the D1 inbox row (no target: the list hides once the message opens), then the attachment.
     go(0, 11, L5_ROW_POINT, undefined, [MESSAGE('INV-48203')]),
-    go(11, 15, ATTACHMENT_POINT, 'attachment', [{ type: 'OPEN_ATTACHMENT' }]),
+    go(16, 11, ATTACHMENT_POINT, undefined, [{ type: 'OPEN_ATTACHMENT' }]),
     // L-048 Match: invoice field to PO field in 700 ms. No click.
-    place(30, centre(ERP['erp-invoice-total'])),
-    go(31, 21, PO_POINT, 'erp-po'),
+    place(32, centre(ERP['erp-invoice-total'])),
+    go(33, 19, PO_POINT, 'erp-po'),
     // L-049 Tracker: the pointer selects the D1 invoice cell.
     place(60, [700, 330]),
     go(61, 14, centre(TRACKER['tracker-cell-inv-48203']), 'tracker-cell-inv-48203', [{ type: 'FOCUS_TRACKER_CELL', invoice: 'INV-48203', column: 'invoice' }]),
@@ -339,7 +339,7 @@ const LK_L5: ClipSpec = {
   actions: [
     // The inbox opens with the D1 row current, so the click reads as choosing the message that is already highlighted.
     cut(0, ...ENROLL, OPEN('SC05'), MESSAGE('INV-48203'), { type: 'CLOSE_MESSAGE' }),
-    cut(30, OPEN('SC06')),
+    cut(32, OPEN('SC06')),
     cut(60, OPEN('SC07')),
     cut(90, OPEN('SC09')),
     cut(120, { type: 'SHOW_MEETING_QUOTE', speaker: 'dana' }),

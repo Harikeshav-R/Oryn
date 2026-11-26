@@ -60,14 +60,14 @@ export function RepairScreen(props: ProductProps) {
       })}
     </div>
     {proposed && <div style={at({ x: 784, y: 355, width: 432, height: 150 })} className="type-data">
-      <p>{view.summary.passed} Passed · {view.summary.safeEscalation} Passed — Expected Safe Escalation · {view.summary.failed} Failed · {view.summary.notRun} Not Run</p>
+      <p><span className="whitespace-nowrap">{view.summary.passed} Passed</span> · <span className="whitespace-nowrap">{view.summary.safeEscalation} Passed — Expected Safe Escalation</span> · <span className="whitespace-nowrap">{view.summary.failed} Failed</span> · <span className="whitespace-nowrap">{view.summary.notRun} Not Run</span></p>
       <p>{state.running.regression ? `Running · ${view.executed} executed` : view.run?.status === 'cancelled' ? `Incomplete · ${view.executed} executed` : view.run?.status === 'complete' ? 'Completed' : 'Not Run'}</p>
       {state.running.regression && <Progress value={view.position} max={ids.length} label="Regression execution progress" valueText={`${view.executed} of ${ids.length} scenarios run`} executing />}
       {state.selectedScenario && <p>Evidence: {state.selectedScenario} · {SCENARIOS.find((scenario) => scenario.id === state.selectedScenario)?.name ?? REGRESSION_CASES.find((scenario) => scenario.id === state.selectedScenario)?.description}</p>}
       {releaseBlock && <p className="type-micro text-muted-foreground">{releaseBlock}</p>}
     </div>}
     <Button {...anchored('run-regression', R['run-regression'], proposed)} aria-disabled={!!runBlock} title={runBlock ?? undefined} className="transition-none" onClick={() => !runBlock && act(props, { type: 'RUN_REGRESSION' })}>Run regression</Button>
-    {state.running.regression && <Button variant="outline" style={at({ x: 784, y: 550, width: 150, height: 40 })} className="transition-none" onClick={() => act(props, { type: 'CANCEL_REGRESSION' })}>Cancel</Button>}
+    {state.running.regression && <Button variant="outline" style={at({ x: 784, y: 526, width: 150, height: 40 })} className="transition-none" onClick={() => act(props, { type: 'CANCEL_REGRESSION' })}>Cancel</Button>}
     <Button {...anchored('request-release', R['request-release'], proposed)} aria-disabled={!!releaseBlock} title={releaseBlock ?? undefined} className="transition-none" onClick={() => !releaseBlock && act(props, { type: 'OPEN_SCREEN', screen: 'SC29' })}>Request release</Button>
   </>
 }

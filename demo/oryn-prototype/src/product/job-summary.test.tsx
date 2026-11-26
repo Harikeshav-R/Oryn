@@ -218,23 +218,18 @@ describe('SC25 film', () => {
     }
   })
 
-  test('the card set and label fade together over 150 ms from 9 frames after the readback, with no intermediate number', () => {
+  test('the card set and label swap at full opacity after readback without intermediate numbers', () => {
     const landed = { VERIFY_READBACK: 20 }
-    expect(opacityOf(html(verified, filmAt(29, landed)), 'summary-verified')).toBe(0)
-    const mid = html(verified, filmAt(31, landed))
-    const partial = [...CARDS, 'summary-snapshot'].map((name) => opacityOf(mid, name))
-    expect(new Set(partial).size).toBe(1)
-    expect(partial[0]).toBeGreaterThan(0)
-    expect(partial[0]).toBeLessThan(1)
-    expect(CARDS.map((name) => textOf(mid, name))).toEqual(['8 Verified Complete', '2 Escalated', '0 Approval Required', '1 Outcome Unknown'])
-    const done = html(verified, filmAt(34, landed))
-    for (const name of [...CARDS, 'summary-snapshot']) expect(opacityOf(done, name)).toBe(1)
+    for (const frame of [29, 31, 34]) {
+      const markup = html(verified, filmAt(frame, landed))
+      for (const name of [...CARDS, 'summary-snapshot']) expect(opacityOf(markup, name)).toBe(1)
+      expect(CARDS.map((name) => textOf(markup, name))).toEqual(['8 Verified Complete', '2 Escalated', '0 Approval Required', '1 Outcome Unknown'])
+    }
   })
 
-  test('a switch to the current snapshot fades from the later of the two landings', () => {
+  test('a switch to the current snapshot remains fully visible', () => {
     const applied = { VERIFY_READBACK: 20, SET_JOB_VIEW: 60 }
-    expect(opacityOf(html(verified, filmAt(62, applied)), 'summary-verified')).toBeLessThan(1)
-    expect(opacityOf(html(verified, filmAt(66, applied)), 'summary-verified')).toBe(1)
+    for (const frame of [60, 62, 66]) expect(opacityOf(html(verified, filmAt(frame, applied)), 'summary-verified')).toBe(1)
   })
 
   test('the stored preapproval snapshot is an entry, fully visible on its first frame', () => {
@@ -247,11 +242,10 @@ describe('SC25 film', () => {
     expect(opacityOf(html(preApproval, filmAt(10)), 'summary-unknown')).toBe(1)
   })
 
-  test('in the clickable build the snapshot swap is a 150 ms CSS fade; a film never uses it', () => {
-    const FADE = 'animate-in fade-in duration-150 motion-reduce:animate-none'
+  test('the clickable snapshot does not fade on replacement', () => {
     for (const state of [preApproval, verified, earlier]) {
       const live = html(state)
-      for (const name of [...CARDS, 'summary-snapshot']) expect(openingTag(live, name)).toContain(FADE)
+      for (const name of [...CARDS, 'summary-snapshot']) expect(openingTag(live, name)).not.toContain('fade-in')
       expect(html(state, filmAt(10))).not.toContain('animate-in')
     }
   })

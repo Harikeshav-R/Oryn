@@ -143,6 +143,28 @@ describe('click and reducer action coincide (FRT-01)', () => {
     const move = sample.events.find((e): e is CursorEvent => e.type === 'cursor' && e.frame === 12) as CursorEvent
     const patch = (change: Partial<CursorEvent>): Timeline => withEvents(sample.events.map((e) => (e === move ? { ...move, ...change } : e)))
 
+    test('a click requires five frames before the next pointer move', () => {
+      const next: CursorEvent = { ...move, frame: 34, seq: 0, from: move.to, click: false, target: undefined }
+      expectProblem(withEvents([move, next]), 'dwell')
+      expect(validateTimeline(withEvents([move, { ...next, frame: 35 }])).some((problem) => problem.includes('dwell'))).toBe(false)
+    })
+
+    test('cursor fades at visibility boundaries independently of seek order', () => {
+      const events: FilmEvent[] = [
+        { ...move, frame: 12, click: false, target: undefined },
+        { type: 'overlay', frame: 25, seq: 0, id: 'cursor', visible: false },
+        { type: 'overlay', frame: 35, seq: 0, id: 'cursor', visible: true },
+      ]
+      const timeline = withEvents(events)
+      const alpha = (frame: number, reducedMotion = false) => sampleGeometry(timeline, frame, { reducedMotion }).cursor.alpha
+      expect([alpha(12), alpha(17), alpha(19), alpha(24), alpha(25), alpha(35), alpha(40)]).toEqual([0, 1, 1, 0, 0, 0, 1])
+      expect(alpha(36)).toBeCloseTo(0.2)
+      expect(alpha(20)).toBeCloseTo(0.8)
+      expect(alpha(12, true)).toBe(1)
+      expect(alpha(25, true)).toBe(0)
+      expect(alpha(36)).toBeCloseTo(0.2)
+    })
+
     test('a click with no reducer action at its landing frame is rejected unless inert', () => {
       expectProblem(withEvents(sample.events.filter((e) => !(e.type === 'action' && e.frame === 30))), 'needs a reducer action at its landing frame 30')
     })

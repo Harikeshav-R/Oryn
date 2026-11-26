@@ -31,7 +31,7 @@ function Arrow({ cursor }: { cursor: CursorView }) {
       width={20}
       height={24}
       viewBox="0 0 20 24"
-      style={{ position: 'absolute', left: cursor.x ?? 0, top: cursor.y ?? 0, overflow: 'visible', zIndex: 70, transform: `scale(${cursor.pressScale})`, transformOrigin: '0 0' }}
+      style={{ position: 'absolute', left: cursor.x ?? 0, top: cursor.y ?? 0, overflow: 'visible', zIndex: 70, opacity: cursor.alpha, transform: `scale(${cursor.pressScale})`, transformOrigin: '0 0' }}
     >
       <path d="M0 0 V17.5 L4.4 13.6 L7.4 20.6 L10.4 19.3 L7.5 12.4 L13.6 12.4 Z" fill="#000" stroke="#fff" strokeWidth={2} strokeLinejoin="round" paintOrder="stroke" />
     </svg>
@@ -53,6 +53,7 @@ function Ring({ cursor }: { cursor: CursorView }) {
         boxSizing: 'border-box',
         borderRadius: '50%',
         border: `1.5px solid ${ringInk(alpha)}`,
+        opacity: cursor.alpha,
         zIndex: 70,
       }}
     />

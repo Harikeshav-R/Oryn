@@ -64,6 +64,15 @@ const paused = run(active, { type: 'PAUSE_OBSERVATION' })
 const filmAt = (frame: number): FilmContext => ({ frame: frame + 1, reducedMotion: false, lastApplied: (type) => (type === 'SET_OVERLAY' ? 1 : null) })
 
 describe('desktop anchors', () => {
+  test('host app content keeps light tokens without changing browser chrome', () => {
+    for (const tab of ['gmail', 'netsuite', 'zoom'] as const) {
+      const state = run(initial, { type: 'SELECT_APP_TAB', tab })
+      const markup = renderToStaticMarkup(<div data-theme="dark"><DesktopScreen state={state} /></div>)
+      expect(markup).toMatch(new RegExp(`data-app-view="${tab}" data-theme="light"`))
+      expect(markup).toMatch(/data-browser-frame[^>]*>/)
+      expect(markup).not.toMatch(/data-theme="light"[^>]*data-browser-frame/)
+    }
+  })
   test('exports the fourteen anchors in the authored order', () => {
     expect([...DESKTOP_ANCHORS]).toEqual([
       'browser-tabs',

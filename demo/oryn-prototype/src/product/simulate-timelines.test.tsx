@@ -4,7 +4,7 @@ import path from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { CLIPS, startFrameOf } from '../../scripts/clips'
-import { authorClip, formatTimeline } from '../../scripts/author-product-clips'
+import { authorClip, formatTimeline, occludedAnchors } from '../../scripts/author-product-clips'
 import { buildSidecar, parseTimeline, resolveFrame, validateTimeline } from '@/film'
 import type { ResolvedFrame, Timeline } from '@/film'
 import { gateChecks, runSummary } from '@/state'
@@ -317,9 +317,9 @@ describe('lk-l8-simulate: the run continues from lk-l7-create, fails at 2.00%, i
     expect(rows(360)).toMatchObject({ examples: true, scenarios: true, edgeCases: true, ownerApproval: false })
     expect(rows(404)).toMatchObject({ ownerApproval: false })
     expect(rows(405)).toMatchObject({ ownerApproval: true })
-    expect(at(lk, 416).state.agent.scopeConfirmed).toBe(false)
-    expect(at(lk, 417).state.agent.scopeConfirmed).toBe(true)
-    for (const frame of [420, 449]) {
+    expect(at(lk, 420).state.agent.scopeConfirmed).toBe(false)
+    expect(at(lk, 421).state.agent.scopeConfirmed).toBe(true)
+    for (const frame of [426, 449]) {
       expect(at(lk, frame).state.route).toBe('SC18')
       expect(at(lk, frame).view.cursor.visible).toBe(false)
     }
@@ -434,11 +434,12 @@ describe('seeking: original, reversed and direct seeks give the same frame and t
         const route = resolved.state.route
         const compare = resolved.state.ui.simulator.compare
         const drawer = resolved.state.ui.discovery.drawer
+        const occluded = occludedAnchors(html(timeline, frame), timeline.clipId === HK_SPEC.clipId ? HK_SPEC.anchors : LK_SPEC.anchors)
         expect(sidecar.anchors['scenario-grid']?.[frame]?.visible).toBe(route === 'SC19')
         expect(sidecar.anchors['run-scenarios']?.[frame]?.visible).toBe(route === 'SC19')
         expect(sidecar.anchors['failed-scenario']?.[frame]?.visible).toBe(route === 'SC20')
-        expect(sidecar.anchors['results']?.[frame]?.visible).toBe(route === 'SC20' && !compare)
-        expect(sidecar.anchors['version-compare']?.[frame]?.visible).toBe(route === 'SC20' && compare)
+        expect(sidecar.anchors['results']?.[frame]?.visible).toBe(route === 'SC20' && !compare && !occluded.has('results'))
+        expect(sidecar.anchors['version-compare']?.[frame]?.visible).toBe(route === 'SC20' && compare && !occluded.has('version-compare'))
         expect(sidecar.anchors['replay']?.[frame]?.visible).toBe(route === 'SC20' && drawer === 'replay')
         expect(sidecar.anchors['rule-drawer']?.[frame]?.visible).toBe(drawer !== null && drawer !== 'replay')
         expect(sidecar.anchors['deploy']?.[frame]?.visible).toBe(route === 'SC18')

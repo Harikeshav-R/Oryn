@@ -7,6 +7,7 @@ import { ProductFilmSurface } from '@/product/FilmProduct'
 import { CLIP_SPECS } from '@/product/clip-specs'
 import type { ClipSpec } from '@/product/clip-specs'
 import { landingFrame, parseTimeline, resolveFrame, validateTimeline } from '@/film'
+import { mostlyCovered } from '@/film/geometry'
 import type { CursorEvent, FilmEvent, OverlayEvent, Timeline, Vec2 } from '@/film'
 
 const FILM_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'film')
@@ -118,14 +119,49 @@ export function anchorHidden(markup: string, name: string): boolean {
   return /display:\s*none/.test(tag[0])
 }
 
+/** Compute modal occlusion using the same authored boxes as the sidecar. */
+export function occludedAnchors(markup: string, anchors: ClipSpec['anchors']): ReadonlySet<string> {
+  const stack: { hidden: boolean; dialog: number | null }[] = []
+  const elements = new Map<string, { hidden: boolean; dialog: number | null }>()
+  const dialogs: { id: number; rect: NonNullable<ClipSpec['anchors'][string]> }[] = []
+  const voidTags = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr'])
+  for (const match of markup.matchAll(/<\/?([a-zA-Z][\w:-]*)\b[^>]*>/g)) {
+    const tag = match[0]
+    if (tag.startsWith('</')) {
+      stack.pop()
+      continue
+    }
+    const parent = stack[stack.length - 1]
+    const hidden = parent?.hidden === true || /display:\s*none/.test(tag)
+    const name = /data-film-anchor="([^"]+)"/.exec(tag)?.[1]
+    let dialog = parent?.dialog ?? null
+    if (!hidden && /role="dialog"/.test(tag) && /aria-modal="true"/.test(tag)) {
+      const rect = name ? anchors[name] : undefined
+      if (rect) {
+        dialog = dialogs.length
+        dialogs.push({ id: dialog, rect })
+      }
+    }
+    if (name && !elements.has(name)) elements.set(name, { hidden, dialog })
+    if (!tag.endsWith('/>') && !voidTags.has(match[1]?.toLowerCase() ?? '')) stack.push({ hidden, dialog })
+  }
+  const result = new Set<string>()
+  for (const [name, element] of elements) {
+    const rect = anchors[name]
+    if (!element.hidden && rect && dialogs.some((dialog) => element.dialog !== dialog.id && mostlyCovered(rect, dialog.rect))) result.add(name)
+  }
+  return result
+}
+
 /** `anchor:<name>` overlay events wherever the rendered element hides or shows, from frame 0. */
 export function visibilityEvents(spec: ClipSpec, timeline: Timeline): OverlayEvent[] {
   const overlays: OverlayEvent[] = []
   const hidden = new Map<string, boolean>(Object.keys(spec.anchors).map((name) => [name, false]))
   for (let frame = 0; frame < spec.durationFrames; frame += 1) {
     const markup = renderToStaticMarkup(createElement(ProductFilmSurface, { resolved: resolveFrame(timeline, frame) }))
+    const occluded = occludedAnchors(markup, spec.anchors)
     for (const name of Object.keys(spec.anchors)) {
-      const now = anchorHidden(markup, name)
+      const now = anchorHidden(markup, name) || occluded.has(name)
       if (now === hidden.get(name)) continue
       hidden.set(name, now)
       overlays.push({ frame, seq: 100 + overlays.filter((event) => event.frame === frame).length, entry: entryOf(spec, frame), type: 'overlay', id: `anchor:${name}`, visible: !now })

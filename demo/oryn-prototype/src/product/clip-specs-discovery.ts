@@ -90,9 +90,9 @@ const HK_H4C: ClipSpec = {
     go(60, 15, centre(C['evidence-link-d1']), 'evidence-link-d1'),
     // H-073 Owner review: the sidebar selector opens, then Marcus Webb is chosen (the menu closes, so the option names no target).
     go(90, 14, centre(ROLE_SELECTOR), 'role-selector', [{ type: 'SET_OVERLAY', overlay: 'role' }]),
-    go(105, 11, centre(ROLE_OPTION_MARCUS), undefined, [{ type: 'SELECT_ACTOR', personId: 'marcus' }, { type: 'SET_OVERLAY', overlay: null }]),
-    // H-074 SME check: the rule evidence opens AP-RULE-009 in the drawer after 500 ms.
-    go(120, 15, centre(C['rule-link']), 'rule-link', [{ type: 'OPEN_DRAWER', drawer: 'AP-RULE-009' }]),
+    go(109, 11, centre(ROLE_OPTION_MARCUS), undefined, [{ type: 'SELECT_ACTOR', personId: 'marcus' }, { type: 'SET_OVERLAY', overlay: null }]),
+    // H-074 SME check: the rule evidence opens AP-RULE-009 in the drawer.
+    go(125, 11, centre(C['rule-link']), undefined, [{ type: 'OPEN_DRAWER', drawer: 'AP-RULE-009' }]),
     // H-075 Publish: hard cut to the playbook; the pointer is placed below the publication card and clicks Publish (tick-click at 550 ms).
     place(150, [1000, 530]),
     go(151, 15, centre(P['publish']), 'publish', [{ type: 'PUBLISH' }]),

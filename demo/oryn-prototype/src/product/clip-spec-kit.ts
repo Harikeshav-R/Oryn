@@ -5,6 +5,7 @@ import type { Cut, Move } from './clip-specs'
 /** Small builders shared by the BOB-05 and BOB-06 clip specs (`clip-specs-work.ts`, `clip-specs-discovery.ts`). */
 
 export const centre = (rect: Rect): Vec2 => [Math.round(rect.x + rect.width / 2), Math.round(rect.y + rect.height / 2)]
+export const inset = (rect: Rect, fx = 0.86, fy = 0.72): Vec2 => [Math.round(rect.x + rect.width * fx), Math.round(rect.y + rect.height * fy)]
 
 export function named<K extends string>(rects: Readonly<Record<K, Rect>>, names: readonly K[]): Readonly<Record<string, Rect>> {
   const picked: Record<string, Rect> = {}

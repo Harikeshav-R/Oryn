@@ -6,7 +6,6 @@ import type { JobCounts } from '@/data/approval'
 import { JOB_ID } from '@/data/invoices'
 import { STATUS_META } from '@/data/status'
 import type { StatusId } from '@/data/status'
-import { sampleMotion } from '@/film'
 import type { JobFilter, State } from '@/state'
 import { cn } from '@/lib/utils'
 import { act } from './contract'
@@ -76,21 +75,6 @@ function sinceReadback(film: FilmContext | undefined): number | null {
   return film && landed !== null && landed > 0 ? film.frame - landed : null
 }
 
-/**
- * Opacity of the snapshot (label and cards): 0 to 1 over 150 ms from the later of the readback's replacement start and the
- * snapshot switch; 1 before that start and outside a film. The stored preapproval snapshot is an entry, not a replacement,
- * so it is fully visible on its first frame.
- */
-function swapOpacity(film: FilmContext | undefined, historical: boolean): number {
-  if (!film || historical) return 1
-  const since = sinceReadback(film)
-  const landed = [since === null ? null : film.frame - since + SNAPSHOT_SWAP_AFTER_FRAMES, film.lastApplied('SET_JOB_VIEW')].filter((frame): frame is number => frame !== null)
-  if (landed.length === 0) return 1
-  const start = Math.max(...landed)
-  if (film.frame < start) return 1
-  return sampleMotion(start, 4.5, 'product')(film).progress
-}
-
 const heldLine = `${UNKNOWN_INVOICE.invoice} remains ${STATUS_META.unknown.label} \u00b7 ${UNKNOWN_FACTS.hold} \u00b7 ${UNKNOWN_FACTS.custody}`
 
 export function JobSummaryScreen(props: ProductProps) {
@@ -120,11 +104,6 @@ export function JobSummaryScreen(props: ProductProps) {
   const snapshotState: State = settling ? { ...state, ui: { ...state.ui, job: { ...state.ui.job, snapshot: 'before' } } } : state
   const cards = summaryCards(snapshotState)
   const historical = historicalSnapshot(state)
-  const opacity = swapOpacity(props.film, historical)
-  const swap = opacity < 1 ? { opacity } : {}
-  // Outside a film the same 150 ms replacement is a CSS fade: the snapshot is the element's key, so a swap remounts it and the fade runs once. No counter, no timer (decision 10).
-  const snapshotKey = historical ? 'earlier' : 'current'
-  const liveFade = props.film ? undefined : 'animate-in fade-in duration-150 motion-reduce:animate-none'
 
   const open = (filter: JobFilter, screen: 'SC22' | 'SC24') => {
     act(props, { type: 'SET_JOB_FILTER', filter })
@@ -138,7 +117,7 @@ export function JobSummaryScreen(props: ProductProps) {
       <h1 {...anchored('summary-status', SUMMARY_STATUS)} className="type-section m-0 flex items-center overflow-hidden whitespace-nowrap">
         {jobLabel(state)}
       </h1>
-      <p key={`snapshot-${snapshotKey}`} {...anchored('summary-snapshot', SUMMARY_SNAPSHOT)} style={{ ...at(SUMMARY_SNAPSHOT), ...swap }} className={cn('m-0 flex items-center gap-2 overflow-hidden whitespace-nowrap', liveFade)} aria-live="polite">
+      <p {...anchored('summary-snapshot', SUMMARY_SNAPSHOT)} className="m-0 flex items-center gap-2 overflow-hidden whitespace-nowrap" aria-live="polite">
         <span className="type-data">{snapshotLabel(snapshotState)}</span> <span className="type-micro truncate text-muted-foreground">{historical ? EARLIER_SNAPSHOT : SNAPSHOT_CURRENT}</span>
       </p>
 
@@ -146,11 +125,10 @@ export function JobSummaryScreen(props: ProductProps) {
         const unknown = card.category === 'unknown'
         return (
           <button
-            key={`${card.category}-${snapshotKey}`}
+            key={card.category}
             type="button"
             {...anchored(ANCHOR_OF[card.category], summaryCard(index))}
-            style={{ ...at(summaryCard(index)), ...swap }}
-            className={cn('box-border flex flex-col items-start overflow-hidden rounded-lg bg-surface text-left hover:bg-surface-2', unknown ? 'border-2 border-foreground p-[14px]' : 'border p-[15px]', flat, focusRing, liveFade)}
+            className={cn('box-border flex flex-col items-start overflow-hidden rounded-lg bg-surface text-left hover:bg-surface-2', unknown ? 'border-2 border-foreground p-[14px]' : 'border p-[15px]', flat, focusRing)}
             onClick={() => (unknown ? open('unknown', 'SC24') : open(card.category, 'SC22'))}
           >
             <span className="block font-sans text-[28px] font-bold leading-[34px] tabular-nums">{card.count}</span>{' '}

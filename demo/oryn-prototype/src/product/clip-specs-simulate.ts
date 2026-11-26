@@ -1,6 +1,6 @@
 import type { Rect } from '@/film'
 import type { Action } from '@/state'
-import { OPEN, centre, cut, entryEvery, go, place } from './clip-spec-kit'
+import { OPEN, centre, inset, cut, entryEvery, go, place } from './clip-spec-kit'
 import type { ClipSpec } from './clip-specs'
 import { JOBS_ANCHOR_RECTS } from './job-layout'
 import { SCOPE_ANCHOR_RECTS } from './scope-layout'
@@ -80,7 +80,7 @@ const HK_H4E: ClipSpec = {
     // H-087 Rule: the pointer opens the source while the selected replay remains visible on the left.
     go(90, 15, centre(R['replay-rule-link']), undefined, [RULE]),
     // H-088 Fix version: the drawer has closed (a cut); the pointer presses `Compare versions`.
-    go(120, 15, centre(R['compare-versions']), 'compare-versions', [COMPARE_ON]),
+    go(120, 15, inset(R['compare-versions']), 'compare-versions', [COMPARE_ON]),
     // H-089 Rerun: SC19 is bound to v0.2; the pointer presses `Run scenarios`.
     go(150, 15, RUN, 'run-scenarios', [FIX_AND_RUN]),
     // H-090 Passing suite: no pointer.
@@ -88,7 +88,7 @@ const HK_H4E: ClipSpec = {
     // H-091 Stage 3 satisfied: Marcus approves the release, then presses `Deploy` on the last frame. No target: the press opens
     // the queue on its landing frame, so the gate (and its `deploy` anchor) is replaced there, as the rule link's drawer is at f105.
     place(210, [900, 470]),
-    go(211, 11, centre(S['approve-release']), 'approve-release', [{ type: 'APPROVE_RELEASE' }]),
+    go(211, 11, inset(S['approve-release']), 'approve-release', [{ type: 'APPROVE_RELEASE' }]),
     go(228, 11, centre(S.deploy), undefined, [OPEN('SC21')]),
   ],
   actions: [
@@ -139,7 +139,7 @@ const LK_L8: ClipSpec = {
     // L-095 Failed case: the pointer travels to the failed scenario (900 ms) and presses it at f90, which opens the replay.
     go(63, 27, FAILED_TILE, 'failed-scenario', [SELECT_FAILED, REPLAY]),
     // L-096 Expected versus actual: the pointer points at the divergence, the actual column.
-    go(91, 15, [1152, 160], 'replay'),
+    go(95, 15, [1152, 160], 'replay'),
     // L-097 Rule: the pointer travels to the replay's rule link and presses it. No target: the replay is replaced by the rule.
     go(120, 15, centre(R['replay-rule-link']), undefined, [RULE]),
     // L-098 Safe stop: the drawer closes; the pointer selects the missing-PO safe escalation.
@@ -147,21 +147,21 @@ const LK_L8: ClipSpec = {
     // L-099 Not a failure, L-100 Six safety cases: no pointer.
     place(180, centre(R['safe-result-scn-023'])),
     // L-101 Fix candidate: the pointer presses `Compare versions`.
-    go(240, 15, centre(R['compare-versions']), 'compare-versions', [COMPARE_ON]),
+    go(240, 15, inset(R['compare-versions']), 'compare-versions', [COMPARE_ON]),
     // L-102 Re-evaluate: SC19 is bound to v0.2 and the pointer presses `Run Evaluation`.
     go(270, 14, RUN, 'run-scenarios', [FIX_AND_RUN]),
     // L-103 Corrected result: no pointer.
     place(300, RUN),
     // L-104 Compare: the pointer presses `Compare versions`, then points at the aligned equality row.
-    go(330, 11, centre(R['compare-versions']), 'compare-versions', [COMPARE_ON]),
-    go(342, 17, centre(R['equality-row']), 'equality-row'),
+    go(330, 11, inset(R['compare-versions']), 'compare-versions', [COMPARE_ON]),
+    go(346, 13, centre(R['equality-row']), 'equality-row'),
     // L-105 Gate satisfied: no pointer.
     place(360, centre(R['equality-row'])),
     // L-106 Owner approval: Marcus presses `Approve release`, then `Confirm scope`.
-    go(390, 15, centre(S['approve-release']), 'approve-release', [{ type: 'APPROVE_RELEASE' }]),
-    go(406, 11, centre(S['confirm-scope']), 'confirm-scope', [{ type: 'CONFIRM_SCOPE' }]),
+    go(390, 15, inset(S['approve-release']), 'approve-release', [{ type: 'APPROVE_RELEASE' }]),
+    go(410, 11, centre(S['confirm-scope']), 'confirm-scope', [{ type: 'CONFIRM_SCOPE' }]),
     // L-107 Released: no pointer, SC18 held.
-    place(420, centre(S['confirm-scope'])),
+    place(426, centre(S['confirm-scope'])),
     // L-108 Choose batch: SC21 opens and the pointer travels from where it rested to `Confirm 11 invoices`; the press lands at f465 and confirms the selection only.
     go(450, 15, centre(JOBS_ANCHOR_RECTS['confirm-selection']), 'confirm-selection', [{ type: 'CONFIRM_SELECTION' }]),
   ],
@@ -184,7 +184,7 @@ const LK_L8: ClipSpec = {
     { frame: 330, visible: true },
     { frame: 360, visible: false },
     { frame: 390, visible: true },
-    { frame: 420, visible: false },
+    { frame: 426, visible: false },
     // L-108 the pointer returns at its rest point and travels to the selection button.
     { frame: 450, visible: true },
   ],

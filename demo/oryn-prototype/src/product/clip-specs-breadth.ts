@@ -4,7 +4,7 @@ import { ERP_ANCHOR_RECTS } from './apps/erp-layout'
 import { HUBSPOT_ANCHOR_RECTS } from './apps/hubspot-layout'
 import { AUDIT_ANCHOR_RECTS } from './audit-layout'
 import { CAPABILITY_ANCHOR_RECTS } from './capabilities-layout'
-import { OPEN, centre, cut, entryEvery, go, named, place } from './clip-spec-kit'
+import { OPEN, centre, inset, cut, entryEvery, go, named, place } from './clip-spec-kit'
 import type { ClipSpec } from './clip-specs'
 import { COMMAND_ANCHOR_RECTS } from './command-layout'
 import { MAP_ANCHOR_RECTS } from './map-layout'
@@ -113,7 +113,7 @@ export const HK_H4H: ClipSpec = {
     go(241, 15, centre(C['cc-exceptions']), 'cc-exceptions'),
     // H-126 Audit: the pointer opens the export drawer (it only previews the scope; no download).
     place(270, [900, 300]),
-    go(271, 14, centre(A['audit-export']), 'audit-export', [DRAWER]),
+    go(271, 14, inset(A['audit-export']), 'audit-export', [DRAWER]),
     // H-127 Notifications: the pointer opens the notification center from the bell (it is already the open route).
     place(300, [1000, 200]),
     go(301, 12, centre(BELL), 'bell', [OPEN('SC35')]),
@@ -199,7 +199,7 @@ export const LK_L11: ClipSpec = {
     go(271, 12, centre(C['cc-tab-xray']), 'cc-tab-xray', [XRAY]),
     // L-157 Audit: the pointer selects Export audit pack (500 ms, f315).
     place(300, [900, 300]),
-    go(301, 14, centre(A['audit-export']), 'audit-export', [DRAWER]),
+    go(301, 14, inset(A['audit-export']), 'audit-export', [DRAWER]),
     // L-158 Notification center: the pointer opens it from the bell (400 ms, f343).
     place(330, [1000, 200]),
     go(331, 12, centre(BELL), 'bell', [OPEN('SC35')]),

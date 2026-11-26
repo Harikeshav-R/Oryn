@@ -1,6 +1,7 @@
 import type { Rect, Vec2 } from '@/film'
 import type { Action, StateId } from '@/state'
 import { ENROLLMENT_ANCHOR_RECTS } from './enrollment-layout'
+import { inset } from './clip-spec-kit'
 import { AGENT_CLIP_SPECS } from './clip-specs-agent'
 import { DISCOVERY_CLIP_SPECS } from './clip-specs-discovery'
 import { WORK_CLIP_SPECS } from './clip-specs-work'
@@ -101,8 +102,8 @@ const privacy = PRIVACY_ANCHOR_RECTS
 
 const REVIEW: Vec2 = [440, 282]
 const UNDERSTAND: Vec2 = [700, 464]
-const CONTINUE: Vec2 = [848, 572]
-const CONTINUE_AGAIN: Vec2 = [860, 576]
+const CONTINUE: Vec2 = inset(enrollment.continue)
+const CONTINUE_AGAIN: Vec2 = inset(enrollment.continue, 0.8, 0.7)
 const WORK_APPS: Vec2 = [500, 276]
 
 const HACKATHON: ClipSpec = {
@@ -132,31 +133,30 @@ const HACKATHON: ClipSpec = {
   },
   moves: [
     // H-057 Enrollment notice: Review notice opens the disclosure. Acknowledging is a separate click.
-    { frame: 0, duration: 13, to: REVIEW, target: 'review-notice', click: [{ type: 'SET_NOTICE_EXPANDED', expanded: true }] },
+    { frame: 0, duration: 11, to: REVIEW, target: 'review-notice', click: [{ type: 'SET_NOTICE_EXPANDED', expanded: true }] },
     // H-058 Choice: I understand, then Accept and continue. Neither grants capture or sharing.
-    { frame: 30, duration: 16, to: UNDERSTAND, target: 'understand', click: [{ type: 'ACKNOWLEDGE_NOTICE' }] },
-    { frame: 46, duration: 11, to: CONTINUE, target: 'continue', click: [{ type: 'WIZARD_NEXT' }] },
+    { frame: 16, duration: 11, to: UNDERSTAND, target: 'understand', click: [{ type: 'ACKNOWLEDGE_NOTICE' }] },
+    { frame: 32, duration: 11, to: CONTINUE, target: 'continue', click: [{ type: 'WIZARD_NEXT' }] },
     // H-059 Scope: work applications only. Organizational contribution stays off.
-    { frame: 57, duration: 11, to: WORK_APPS, target: 'work-applications', click: [{ type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true }] },
-    { frame: 68, duration: 11, to: CONTINUE, target: 'continue', click: [{ type: 'WIZARD_NEXT' }] },
-    { frame: 79, duration: 11, to: CONTINUE_AGAIN, target: 'continue', click: [{ type: 'CONSENT' }] },
-    // H-060 Privacy: the shell opens on Home; My Privacy is chosen from the navigation and its panel enters f105-f109.
-    { frame: 90, duration: 15, to: [130, 186], target: 'nav-my-privacy', click: [{ type: 'OPEN_SCREEN', screen: 'SC03' }] },
-    // H-061 has no pointer; it travels unseen to the menu bar and is shown again at H-062. The masks are opaque from
-    // f105; the hatch sweeps over them from f120 (CAP-02).
-    { frame: 120, duration: 27, to: [1000, 24] },
+    { frame: 48, duration: 11, to: WORK_APPS, target: 'work-applications', click: [{ type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true }] },
+    { frame: 64, duration: 11, to: CONTINUE, target: 'continue', click: [{ type: 'WIZARD_NEXT' }] },
+    { frame: 80, duration: 11, to: CONTINUE_AGAIN, click: [{ type: 'CONSENT' }] },
+    // H-060 Privacy: the shell opens on Home; My Privacy is chosen from the navigation and its panel enters f107-f111.
+    { frame: 96, duration: 11, to: [130, 186], target: 'nav-my-privacy', click: [{ type: 'OPEN_SCREEN', screen: 'SC03' }] },
+    // H-061 has no pointer; it travels unseen to the menu bar and is shown again at H-062.
+    { frame: 121, duration: 26, to: [1000, 24] },
     // H-062 Visible capture control: tray icon opens the menu; the pointer hovers Pause and does not click it.
     { frame: 150, duration: 12, to: [1100, 14], target: 'tray-icon', click: [{ type: 'SET_OVERLAY', overlay: 'companion' }] },
-    { frame: 162, duration: 14, to: [1060, 112], target: 'pause-observation' },
+    { frame: 167, duration: 12, to: [1060, 112], target: 'pause-observation' },
   ],
   actions: [
     // The hatch is held (the masks stay opaque blocks) until H-061 sweeps it in.
-    { frame: 90, actions: [{ type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SET_MASK_HATCH', shown: false }] },
-    { frame: 120, actions: [{ type: 'SET_MASK_HATCH', shown: true }] },
+    { frame: 91, actions: [{ type: 'OPEN_SCREEN', screen: 'SC12' }, { type: 'SET_MASK_HATCH', shown: false }] },
+    { frame: 121, actions: [{ type: 'SET_MASK_HATCH', shown: true }] },
     { frame: 150, actions: [{ type: 'OPEN_SCREEN', screen: 'SC01' }] },
   ],
   pointer: [
-    { frame: 120, visible: false },
+    { frame: 121, visible: false },
     { frame: 150, visible: true },
   ],
   entryAt: entry('H', 57),
@@ -190,29 +190,28 @@ const LAUNCH: ClipSpec = {
   },
   moves: [
     // L-035 Notice: I understand. Nothing else is chosen yet.
-    { frame: 0, duration: 16, to: UNDERSTAND, target: 'understand', click: [{ type: 'ACKNOWLEDGE_NOTICE' }] },
+    { frame: 0, duration: 11, to: UNDERSTAND, target: 'understand', click: [{ type: 'ACKNOWLEDGE_NOTICE' }] },
     { frame: 16, duration: 11, to: CONTINUE, target: 'continue', click: [{ type: 'WIZARD_NEXT' }] },
     // L-036 Scope: permitted work observation is enabled; the sharing control is never touched.
-    { frame: 27, duration: 11, to: WORK_APPS, target: 'work-applications', click: [{ type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true }] },
-    { frame: 38, duration: 11, to: CONTINUE, target: 'continue', click: [{ type: 'WIZARD_NEXT' }] },
-    { frame: 49, duration: 11, to: CONTINUE_AGAIN, target: 'continue', click: [{ type: 'CONSENT' }, { type: 'OPEN_SCREEN', screen: 'SC03' }] },
+    { frame: 32, duration: 11, to: WORK_APPS, target: 'work-applications', click: [{ type: 'SET_CAPTURE_CATEGORY', category: 'workApplications', enabled: true }] },
+    { frame: 48, duration: 11, to: CONTINUE, target: 'continue', click: [{ type: 'WIZARD_NEXT' }] },
+    { frame: 64, duration: 11, to: CONTINUE_AGAIN, click: [{ type: 'CONSENT' }, { type: 'OPEN_SCREEN', screen: 'SC03' }] },
     // L-037 Exclusions: the pointer points at the list and does not click.
-    { frame: 60, duration: 11, to: [500, 260], target: 'exclusions' },
+    { frame: 80, duration: 11, to: [500, 260] },
     // L-038 Pause: the pointer crosses to the menu bar, opens the tray menu, then Pause observation.
-    { frame: 71, duration: 14, to: [1010, 60] },
-    { frame: 85, duration: 11, to: [1100, 14], target: 'tray-icon', click: [{ type: 'SET_OVERLAY', overlay: 'companion' }] },
-    { frame: 96, duration: 11, to: [1060, 112], target: 'pause-observation', click: [{ type: 'PAUSE_OBSERVATION' }] },
+    { frame: 91, duration: 11, to: [1100, 14], click: [{ type: 'SET_OVERLAY', overlay: 'companion' }] },
+    { frame: 107, duration: 11, to: [1060, 112], target: 'pause-observation', click: [{ type: 'PAUSE_OBSERVATION' }] },
     // L-039 Resume only by an explicit click on the same row.
-    { frame: 119, duration: 11, to: [1140, 112], target: 'pause-observation', click: [{ type: 'RESUME_OBSERVATION' }] },
+    { frame: 123, duration: 11, to: [1140, 112], target: 'pause-observation', click: [{ type: 'RESUME_OBSERVATION' }] },
     // L-040: My Privacy opens from the menu. The pointer is hidden for L-040 to L-042.
-    { frame: 130, duration: 15, to: [1100, 160], target: 'my-privacy-link', click: [{ type: 'OPEN_SCREEN', screen: 'SC03' }, { type: 'SET_OVERLAY', overlay: null }] },
-    { frame: 145, duration: 27, to: [900, 420] },
+    { frame: 139, duration: 15, to: [1100, 160], click: [{ type: 'OPEN_SCREEN', screen: 'SC03' }, { type: 'SET_OVERLAY', overlay: null }] },
+    { frame: 159, duration: 27, to: [900, 420] },
     // L-043 Retention: hover Delete local history. No activation.
     { frame: 216, duration: 24, to: [580, 548], target: 'delete-local-history' },
   ],
   actions: [{ frame: 90, actions: [{ type: 'OPEN_SCREEN', screen: 'SC01' }] }],
   pointer: [
-    { frame: 154, visible: false },
+    { frame: 164, visible: false },
     { frame: 216, visible: true },
   ],
   entryAt: entry('L', 35),
@@ -257,15 +256,15 @@ const SHELL_TOUR: ClipSpec = {
   },
   moves: [
     { frame: 0, duration: 14, to: [120, 56], target: 'role-selector', click: [{ type: 'SET_OVERLAY', overlay: 'role' }] },
-    { frame: 20, duration: 14, to: [150, 237], target: 'role-option-marcus', click: [{ type: 'SELECT_ACTOR', personId: 'marcus' }, { type: 'SET_OVERLAY', overlay: null }] },
-    { frame: 34, duration: 14, to: [620, 28], target: 'search', click: [{ type: 'SET_OVERLAY', overlay: 'search' }] },
+    { frame: 20, duration: 14, to: [150, 237], click: [{ type: 'SELECT_ACTOR', personId: 'marcus' }, { type: 'SET_OVERLAY', overlay: null }] },
+    { frame: 39, duration: 14, to: [620, 28], target: 'search', click: [{ type: 'SET_OVERLAY', overlay: 'search' }] },
     { frame: 96, duration: 16, to: [504, 218], target: 'card-approvals', click: [{ type: 'OPEN_SCREEN', screen: 'SC23' }], rejected: true },
     { frame: 120, duration: 14, to: [240, 40], target: 'tab-netsuite', click: [{ type: 'SELECT_APP_TAB', tab: 'netsuite' }] },
-    { frame: 134, duration: 11, to: [400, 40], target: 'tab-tracker', click: [{ type: 'SELECT_APP_TAB', tab: 'tracker' }] },
-    { frame: 145, duration: 11, to: [560, 40], target: 'tab-slack', click: [{ type: 'SELECT_APP_TAB', tab: 'slack' }] },
-    { frame: 156, duration: 11, to: [720, 40], target: 'tab-zoom', click: [{ type: 'SELECT_APP_TAB', tab: 'zoom' }] },
-    { frame: 167, duration: 11, to: [880, 40], target: 'tab-hubspot', click: [{ type: 'SELECT_APP_TAB', tab: 'hubspot' }] },
-    { frame: 178, duration: 14, to: [80, 40], target: 'tab-gmail', click: [{ type: 'SELECT_APP_TAB', tab: 'gmail' }] },
+    { frame: 139, duration: 11, to: [400, 40], target: 'tab-tracker', click: [{ type: 'SELECT_APP_TAB', tab: 'tracker' }] },
+    { frame: 155, duration: 11, to: [560, 40], target: 'tab-slack', click: [{ type: 'SELECT_APP_TAB', tab: 'slack' }] },
+    { frame: 171, duration: 11, to: [720, 40], target: 'tab-zoom', click: [{ type: 'SELECT_APP_TAB', tab: 'zoom' }] },
+    { frame: 187, duration: 11, to: [880, 40], target: 'tab-hubspot', click: [{ type: 'SELECT_APP_TAB', tab: 'hubspot' }] },
+    { frame: 203, duration: 11, to: [80, 40], target: 'tab-gmail', click: [{ type: 'SELECT_APP_TAB', tab: 'gmail' }] },
   ],
   actions: [
     { frame: 0, actions: [{ type: 'OPEN_SCREEN', screen: 'SC12' }] },

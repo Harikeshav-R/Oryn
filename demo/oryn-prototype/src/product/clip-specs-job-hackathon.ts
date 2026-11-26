@@ -76,9 +76,9 @@ export const HK_H4F: ClipSpec = {
   start: centre(SCOPE_ANCHOR_RECTS.deploy),
   anchors: RECTS,
   moves: [
-    // H-092: scope opens first; `Start job` lands on the earliest legal frame after it (f23), inside the Queue second.
+    // H-092: scope opens first; `Start job` lands on the earliest legal frame after the click dwell (f27).
     go(0, 11, [1110, 170], undefined, [{ type: 'OPEN_JOB_SCOPE' }]),
-    go(12, 11, START_JOB_POINT, undefined, [{ type: 'RELEASE_AND_START' }]),
+    go(16, 11, START_JOB_POINT, undefined, [{ type: 'RELEASE_AND_START' }]),
     go(35, 15, rowPoint('case-row-inv-48210'), 'case-row-inv-48210'),
     // H-094 Verified: the pointer holds on the first verified row (no pointer event: the previous target holds).
     // H-095 Exceptions: the pointer travels to the first escalated row.

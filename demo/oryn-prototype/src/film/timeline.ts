@@ -3,6 +3,8 @@ import { TYPE_MAX_CPS, TYPE_MIN_CPS } from '@/lib/typing'
 import { createInitialState, isRunning, reconstruct, transition, isStateId } from '@/state'
 import type { Action, Rejection, State } from '@/state'
 import {
+  CURSOR_FADE_FRAMES,
+  DWELL_FRAMES,
   TRAVEL_MAX_FRAMES,
   TRAVEL_MIN_FRAMES,
   OVERSHOOT_PEAK,
@@ -124,10 +126,28 @@ export function sampleGeometry(timeline: Timeline, frame: number, options: Resol
 }
 
 function geometryAt(timeline: Timeline, sorted: readonly FilmEvent[], frame: number, reduced: boolean): GeometryView & { readonly overlays: Readonly<Record<string, boolean>> } {
-  const overlays = overlaysAt(ofType(sorted, 'overlay'), frame)
+  const overlayEvents = ofType(sorted, 'overlay')
+  const overlays = overlaysAt(overlayEvents, frame)
   const camera = cameraAt(ofType(sorted, 'camera'), frame, reduced)
-  const cursor = timeline.liveFootage ? cursorAt([], timeline.seed, frame, reduced, false) : cursorAt(ofType(sorted, 'cursor'), timeline.seed, frame, reduced, overlays.cursor !== false)
-  return { camera, cursor, anchors: anchorsAt(timeline.anchors, camera, overlays), overlays }
+  const cursorEvents = ofType(sorted, 'cursor')
+  const cursor = timeline.liveFootage ? cursorAt([], timeline.seed, frame, reduced, false) : cursorAt(cursorEvents, timeline.seed, frame, reduced, overlays.cursor !== false)
+  if (!cursor.visible || reduced) return { camera, cursor, anchors: anchorsAt(timeline.anchors, camera, overlays), overlays }
+  const first = cursorEvents[0]?.frame ?? 0
+  let visible = true
+  let since = first
+  let until = Infinity
+  for (const event of overlayEvents) {
+    if (event.id !== 'cursor') continue
+    if (event.frame <= frame) {
+      if (event.visible && !visible) since = Math.max(first, event.frame)
+      visible = event.visible
+    } else if (!event.visible && visible) {
+      until = event.frame
+      break
+    }
+  }
+  const alpha = Math.max(0, Math.min(1, (frame - since) / (CURSOR_FADE_FRAMES - 1), (until - frame - 1) / (CURSOR_FADE_FRAMES - 1)))
+  return { camera, cursor: { ...cursor, alpha }, anchors: anchorsAt(timeline.anchors, camera, overlays), overlays }
 }
 
 /**
@@ -249,6 +269,7 @@ export function validateTimeline(timeline: Timeline): readonly string[] {
     if (landing > timeline.durationFrames - 1) add(`${label}: lands after the last frame.`)
     const next = cursorEvents[i + 1]
     if (next && next.frame < landing) add(`${label}: the next pointer move starts before this one lands.`)
+    if (event.click && next && next.frame < landing + DWELL_FRAMES) add(`${label}: click dwell must be at least ${DWELL_FRAMES} frames after landing.`)
     // A placed pointer (duration 0) is a hard-cut jump to a new spot, so only travelling moves must continue from where the last one ended.
     if (next && next.duration !== 0 && (next.from[0] !== event.to[0] || next.from[1] !== event.to[1])) add(`${label}: the next pointer move must start where this one ended, at ${event.to[0]},${event.to[1]}.`)
     if (event.click && event.inert !== true && !actionFrames.has(landing)) add(`${label}: a click needs a reducer action at its landing frame ${landing}, or inert: true.`)

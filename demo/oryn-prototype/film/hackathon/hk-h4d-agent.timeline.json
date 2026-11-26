@@ -158,9 +158,21 @@
     {"frame":165,"seq":63,"entry":"H-082","type":"outline","target":null,"mode":"selected"},
     {"frame":182,"seq":0,"entry":"H-083","type":"cursor","from":[900,520],"c1":[900,520],"c2":[900,520],"to":[900,520],"duration":0,"click":false},
     {"frame":182,"seq":53,"entry":"H-083","type":"overlay","id":"cursor","visible":true},
-    {"frame":183,"seq":0,"entry":"H-083","type":"cursor","from":[900,520],"c1":[917.8,460.8],"c2":[979.9,392.3],"to":[1000,346],"duration":11,"click":true,"target":"gate-examples"},
+    {"frame":183,"seq":0,"entry":"H-083","type":"cursor","from":[900,520],"c1":[917.8,460.8],"c2":[979.9,392.3],"to":[1000,346],"duration":11,"click":true},
     {"frame":194,"seq":1,"entry":"H-083","type":"action","action":{"type":"OPEN_DRAWER","drawer":"examples"}},
     {"frame":194,"seq":100,"entry":"H-083","type":"overlay","id":"anchor:rule-drawer","visible":true},
-    {"frame":194,"seq":101,"entry":"H-083","type":"overlay","id":"anchor:drawer-close","visible":true}
+    {"frame":194,"seq":101,"entry":"H-083","type":"overlay","id":"anchor:drawer-close","visible":true},
+    {"frame":194,"seq":102,"entry":"H-083","type":"overlay","id":"anchor:risk","visible":false},
+    {"frame":194,"seq":103,"entry":"H-083","type":"overlay","id":"anchor:risk-tier","visible":false},
+    {"frame":194,"seq":104,"entry":"H-083","type":"overlay","id":"anchor:tier-4","visible":false},
+    {"frame":194,"seq":105,"entry":"H-083","type":"overlay","id":"anchor:gate","visible":false},
+    {"frame":194,"seq":106,"entry":"H-083","type":"overlay","id":"anchor:gate-examples","visible":false},
+    {"frame":194,"seq":107,"entry":"H-083","type":"overlay","id":"anchor:gate-scenarios","visible":false},
+    {"frame":194,"seq":108,"entry":"H-083","type":"overlay","id":"anchor:gate-edge","visible":false},
+    {"frame":194,"seq":109,"entry":"H-083","type":"overlay","id":"anchor:gate-owner","visible":false},
+    {"frame":194,"seq":110,"entry":"H-083","type":"overlay","id":"anchor:gate-provenance","visible":false},
+    {"frame":194,"seq":111,"entry":"H-083","type":"overlay","id":"anchor:approve-release","visible":false},
+    {"frame":194,"seq":112,"entry":"H-083","type":"overlay","id":"anchor:open-simulator","visible":false},
+    {"frame":194,"seq":113,"entry":"H-083","type":"overlay","id":"anchor:deploy","visible":false}
   ]
 }

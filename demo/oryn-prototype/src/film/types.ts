@@ -151,6 +151,7 @@ export interface ClickRing {
 
 export interface CursorView {
   readonly visible: boolean
+  readonly alpha: number
   readonly phase: CursorPhase
   /** Hot spot (the arrow tip) in CSS viewport pixels, or null while hidden. */
   readonly x: number | null

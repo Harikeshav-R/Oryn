@@ -114,7 +114,7 @@ export function ReleaseScreen(props: ProductProps) {
         {!review && !closed && <p className="type-micro m-0 text-muted-foreground" style={{ ...at({ x: 792, y: 536, width: 416, height: 40 }), ...(expanded ? fade(expandProgress) : undefined) }}>{expanded ? 'Owner decision recorded' : expandReason}</p>}
         <Button {...anchored('close-incident', R['close-incident'], !review && !closed)} variant="outline" disabled={!!closeReason} disabledReason={closeReason ?? undefined} className="transition-none" onClick={() => act(props, { type: 'CLOSE_INCIDENT' })}>Close incident</Button>
       </div>
-      {closed && <div style={{ ...at({ x: 792, y: 500, width: 416, height: 100 }), ...rise(closeProgress) }}><p className="type-data font-semibold">INC-0042 · Closed</p><p className="type-data"><StatusGlyph status="verified" /> {state.incident.disposition}</p><p className="type-micro">Owner decision recorded</p></div>}
+      {closed && <div style={{ ...at({ x: 792, y: 500, width: 416, height: 100 }), ...rise(closeProgress) }}><p className="type-data font-semibold">INC-0042 · Closed</p><p className="type-data flex items-center gap-2"><StatusGlyph status="verified" /> {state.incident.disposition}</p><p className="type-micro">Owner decision recorded</p></div>}
       {closed && <span className="sr-only">{INCIDENT.id}</span>}
     </>
   )

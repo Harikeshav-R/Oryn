@@ -33,7 +33,7 @@ export function AuditScreen(props: ProductProps) {
   const close = () => act(props, { type: 'SET_AUDIT_EXPORT', step: 'closed' })
   return <>
     <div style={at({ x: 264, y: 112, width: 700, height: 56 })}><h1 className="type-title m-0">Audit &amp; Export</h1><p className="type-data m-0 text-muted-foreground">Immutable change history</p></div>
-    <Button {...anchored('audit-export', R['audit-export'])} className="transition-none" disabled={!!reason} disabledReason={reason ?? undefined} onClick={() => act(props, { type: 'SET_AUDIT_EXPORT', step: 'drawer' })}><Download size={16} /> Export audit pack</Button>
+    <Button {...anchored('audit-export', R['audit-export'])} icon={<Download size={16} />} className="transition-none" disabled={!!reason} disabledReason={reason ?? undefined} onClick={() => act(props, { type: 'SET_AUDIT_EXPORT', step: 'drawer' })}>Export audit pack</Button>
     {reason && !completed && <p className="type-micro text-muted-foreground" style={at({ x: 720, y: 145, width: 300, height: 28 })}>{reason}</p>}
     <section {...anchored('audit-table', R['audit-table'])} className="box-border rounded-lg border bg-surface p-2">
       <table className="w-full table-fixed border-collapse text-left type-micro">

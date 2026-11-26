@@ -5,6 +5,7 @@ import { reconstruct } from '@/state'
 import { act } from '@/state/test-helpers'
 import { VersionsScreen } from './VersionsScreen'
 import { FocusOnOpen } from './focus-on-open'
+import { VERSIONS_ANCHOR_RECTS } from './versions-layout'
 
 const state = act(reconstruct('ST21'), { type: 'OPEN_SCREEN', screen: 'SC30' })
 const html = (s: typeof state) => renderToStaticMarkup(<VersionsScreen state={s} />).replaceAll('<!-- -->', '')
@@ -24,6 +25,14 @@ function click(s: typeof state, name: string): typeof state {
   return next
 }
 describe('version history', () => {
+  test('restore shares the compare control row and has room for its label', () => {
+    const restore = VERSIONS_ANCHOR_RECTS['restore-previous']
+    const compare = VERSIONS_ANCHOR_RECTS['version-compare-evaluation']
+    expect(restore.y).toBe(compare.y)
+    expect(restore.width).toBeGreaterThanOrEqual(300)
+    expect(restore.x + restore.width).toBeLessThan(compare.x)
+    expect(html(state)).not.toContain('whitespace-normal')
+  })
   test('retains all version evidence including the failure', () => {
     const output = html(state)
     for (const text of ['Playbook v1.0 · Approved for Guidance', 'Agent v0.1 · Candidate', 'Agent v0.2 · Candidate', 'Agent v1.0 · Released · Stage 3', 'Agent v1.1 · Repair', '21 Passed', '1 Failed', '28 Passed', 'SIM-AP-RECON-34']) expect(output).toContain(text)

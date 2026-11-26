@@ -52,7 +52,7 @@ export function MapScreen(props: ProductProps) {
       return <svg key={edge.id} {...anchored(name, R[name], graph)} viewBox="0 0 992 560" className="pointer-events-none text-foreground" aria-hidden="true">
         <defs><marker id={`arrow-${edge.id}`} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="currentColor" /></marker></defs>
         <path d={paths[edge.id]} fill="none" stroke="currentColor" strokeWidth={highlighted ? 2 : 1.5} strokeDasharray={edge.status === 'candidate' ? '5 3' : undefined} opacity={highlighted ? 0.65 + 0.35 * progress : 0.55} markerEnd={`url(#arrow-${edge.id})`} />
-        <text x={labelAt[edge.id]?.[0]} y={labelAt[edge.id]?.[1]} textAnchor="middle" fontSize="11" className="fill-current font-mono">{edge.name}</text>
+        <text x={labelAt[edge.id]?.[0]} y={labelAt[edge.id]?.[1]} textAnchor="middle" fontSize="11" className="fill-current stroke-surface font-mono" strokeWidth="4" strokeLinejoin="round" paintOrder="stroke">{edge.name}</text>
       </svg>
     })}
     {OPERATIONS_NODES.map((node) => {

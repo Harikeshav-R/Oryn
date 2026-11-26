@@ -4,7 +4,7 @@ import path from 'node:path'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { CLIPS, startFrameOf } from '../../scripts/clips'
-import { authorClip, formatTimeline } from '../../scripts/author-product-clips'
+import { authorClip, formatTimeline, occludedAnchors } from '../../scripts/author-product-clips'
 import { AGENT_DEFINITION } from '@/data/versions'
 import { buildSidecar, parseTimeline, resolveFrame, typingCompleteFrame, validateTimeline } from '@/film'
 import type { ResolvedFrame, Timeline, TypeEvent } from '@/film'
@@ -243,7 +243,7 @@ describe('SC18 in the clips: the gate is pending until its own events', () => {
     expect(at(hk, 193).state.ui.discovery.drawer).toBeNull()
     expect(at(hk, 194).state.ui.discovery.drawer).toBe('examples')
     expect(at(hk, 209).state.ui.discovery.drawer).toBe('examples')
-    expect(at(hk, 209).view.cursor.target).toBe('gate-examples')
+    expect(at(hk, 209).view.anchors['gate-examples']?.visible).toBe(false)
     const page = plain(html(hk, 209))
     expect(page).toContain('3 observed this week + 2 SME-verified archived cases')
     expect(page).toContain('No archived case identities are shown.')
@@ -298,8 +298,10 @@ describe('seeking: original, reversed and direct seeks give the same frame and t
       const factory = ['intent', 'continue']
       for (const frame of sampled(timeline)) {
         const route = at(timeline, frame).state.route
-        for (const name of scope) expect(sidecar.anchors[name]?.[frame]?.visible).toBe(route === 'SC18')
-        for (const name of factory) expect(sidecar.anchors[name]?.[frame]?.visible).toBe(route === 'SC17')
+        const spec = timeline.clipId === HK.clipId ? HK : LK
+        const occluded = occludedAnchors(html(timeline, frame), spec.anchors)
+        for (const name of scope) expect(sidecar.anchors[name]?.[frame]?.visible).toBe(route === 'SC18' && !occluded.has(name))
+        for (const name of factory) expect(sidecar.anchors[name]?.[frame]?.visible).toBe(route === 'SC17' && !occluded.has(name))
       }
     })
   }

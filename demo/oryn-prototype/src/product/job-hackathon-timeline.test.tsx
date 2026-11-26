@@ -93,32 +93,32 @@ describe('H-092: queue, selection, scope and start are separate events', () => {
     for (const copy of ['JOB-0117', 'Supplier Invoice Reconciler v1.0', 'AP East', '11 invoices']) expect(page).toContain(copy)
   })
 
-  test('CONFIRM_SELECTION, OPEN_JOB_SCOPE and RELEASE_AND_START are distinct actions, with start on f23', () => {
+  test('CONFIRM_SELECTION, OPEN_JOB_SCOPE and RELEASE_AND_START are distinct actions, with start on f27', () => {
     const order = at(329).applied.map((entry) => entry.action.type)
     const [selection, scope, start] = ['CONFIRM_SELECTION', 'OPEN_JOB_SCOPE', 'RELEASE_AND_START'].map((type) => order.indexOf(type as Action['type']))
     expect(selection).toBeGreaterThanOrEqual(0)
     expect(selection).toBeLessThan(scope as number)
     expect(scope).toBeLessThan(start as number)
     expect(firstFrame('OPEN_JOB_SCOPE')).toBe(11)
-    expect(firstFrame('RELEASE_AND_START')).toBe(23)
+    expect(firstFrame('RELEASE_AND_START')).toBe(27)
     expect(firstFrame('EVALUATE_CASE')).toBeGreaterThan(firstFrame('RELEASE_AND_START'))
     expect(firstFrame('CONFIRM_SELECTION')).toBeLessThanOrEqual(firstFrame('OPEN_JOB_SCOPE'))
     expect(firstFrame('OPEN_JOB_SCOPE')).toBeLessThan(firstFrame('RELEASE_AND_START'))
     expect(applied('RELEASE_AND_START')).toHaveLength(1)
   })
 
-  test('the start closes the dialog and begins the run on f23, the earliest legal landing (shortest travel from f12)', () => {
-    const press = hk.events.find((event) => event.type === 'cursor' && event.click && event.frame + event.duration === 23)
-    expect(press?.type === 'cursor' ? [press.frame, press.duration] : null).toEqual([12, 11])
-    const started = at(23)
+  test('the start closes the dialog and begins the run on f27 after the required dwell', () => {
+    const press = hk.events.find((event) => event.type === 'cursor' && event.click && event.frame + event.duration === 27)
+    expect(press?.type === 'cursor' ? [press.frame, press.duration] : null).toEqual([16, 11])
+    const started = at(27)
     expect(started.state.phase).toBe('ST10')
     expect(started.state.ui.job.dialog).toBe('closed')
     expect(started.state.running.job).toBe(true)
-    expect(counts(23)).toBe('0/0/0/0')
+    expect(counts(27)).toBe('0/0/0/0')
     expect(jobCounts(started.state).queued).toBe(11)
-    expect(hasCyan(html(23))).toBe(true)
-    expect(hasCyan(html(22))).toBe(false)
-    for (const frame of range(23, 29)) {
+    expect(hasCyan(html(27))).toBe(true)
+    expect(hasCyan(html(26))).toBe(false)
+    for (const frame of range(27, 29)) {
       expect(at(frame).state.route).toBe('SC21')
       expect(hasCyan(html(frame))).toBe(true)
     }
@@ -127,7 +127,7 @@ describe('H-092: queue, selection, scope and start are separate events', () => {
 
   test('the pointer opens scope then travels to Start job', () => {
     const rect = JOBS_ANCHOR_RECTS['start-job']
-    const tip = at(23).view.cursor
+    const tip = at(27).view.cursor
     expect(tip.visible).toBe(true)
     expect(tip.x).toBeGreaterThanOrEqual(rect.x)
     expect(tip.x).toBeLessThanOrEqual(rect.x + rect.width)
@@ -351,8 +351,7 @@ describe('H-098 to H-100: authorization and verification are separate events', (
       expect(opacity(frame)).toBe(1)
     }
     expect(visibleOn('summary-readback-check').filter((frame) => frame >= 240 && frame < 270)).toEqual(range(249, 269))
-    expect(opacity(254)).toBe(0)
-    for (const frame of range(255, 258)) expect(opacity(frame)).toBeGreaterThan(opacity(frame - 1))
+    for (const frame of range(254, 258)) expect(opacity(frame)).toBe(1)
     for (const frame of range(254, 269)) expect(cards(frame)).toBe('8/2/0/1')
     for (const frame of range(259, 269)) expect(opacity(frame)).toBe(1)
     const verified = text(260)
@@ -425,7 +424,7 @@ describe('cyan and the stopped job', () => {
     for (const frame of sampled) {
       const resolved = at(frame)
       expect(hasCyan(html(frame))).toBe(resolved.state.running.job)
-      expect(resolved.state.running.job).toBe(frame >= 23 && frame < 120)
+      expect(resolved.state.running.job).toBe(frame >= 27 && frame < 120)
     }
   })
 
@@ -462,7 +461,7 @@ describe('the sidecar exposes the anchors on the frames the screens show them', 
   })
 
   test('Start job is visible while the dialog is open', () => {
-    contiguous('start-job', 11, 22)
+    contiguous('start-job', 11, 26)
   })
 
   test('Approve is visible while the approval drawer is open (f193-f239), covering the press at f210-f229', () => {

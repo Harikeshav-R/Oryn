@@ -6,6 +6,7 @@ import { act } from '@/state/test-helpers'
 import { RepairScreen } from './RepairScreen'
 import { regressionView } from './repair'
 import { refusal } from './discovery'
+import { REPAIR_ANCHOR_RECTS } from './repair-layout'
 
 const start = reconstruct('ST14')
 const running = act(start, { type: 'RUN_REGRESSION' })
@@ -13,6 +14,15 @@ const complete = act(running, { type: 'COMPLETE_REGRESSION', results: REGRESSION
 const html = (state: typeof start) => renderToStaticMarkup(<RepairScreen state={state} />)
 
 describe('SC28 regression', () => {
+  test('footer controls stay inside the regression card with bottom padding', () => {
+    const card = REPAIR_ANCHOR_RECTS['regression-results']
+    for (const name of ['run-regression', 'request-release'] as const) {
+      const button = REPAIR_ANCHOR_RECTS[name]
+      expect(button.y + button.height).toBeLessThanOrEqual(card.y + card.height - 16)
+      expect(button.x).toBeGreaterThanOrEqual(card.x)
+      expect(button.x + button.width).toBeLessThanOrEqual(card.x + card.width)
+    }
+  })
   test('reports 34 outcomes only after completion', () => {
     const before = regressionView({ state: running, runFrame: 10 })
     expect(before.summary.passed + before.summary.safeEscalation + before.summary.failed + before.summary.notRun).toBe(34)

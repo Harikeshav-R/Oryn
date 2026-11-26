@@ -7,6 +7,8 @@ export const TRAVEL_MIN_FRAMES = Math.ceil(msToFrames(350))
 export const TRAVEL_MAX_FRAMES = Math.floor(msToFrames(900))
 /** Press 90 ms at scale .97. */
 export const PRESS_FRAMES = Math.round(msToFrames(90))
+export const DWELL_FRAMES = PRESS_FRAMES + 2
+export const CURSOR_FADE_FRAMES = 6
 export const PRESS_SCALE = 0.97
 /** Click ring 260 ms, expanding and fading. */
 export const RING_FRAMES = msToFrames(260)
@@ -75,6 +77,7 @@ export const ringInk = (alpha: number): string => `color-mix(in srgb, var(--fore
 
 export const HIDDEN_CURSOR: CursorView = Object.freeze({
   visible: false,
+  alpha: 0,
   phase: 'hidden',
   x: null,
   y: null,
@@ -134,5 +137,5 @@ export function cursorAt(
       if (candidate) ring = candidate
     }
   }
-  return { visible: true, phase, x, y, pressScale, ring, target }
+  return { visible: true, alpha: 1, phase, x, y, pressScale, ring, target }
 }

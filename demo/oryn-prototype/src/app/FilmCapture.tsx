@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { FilmClockProvider, FilmOverlays, parseTimeline, resolveFrame } from '@/film'
 import type { AnchorMeasure, FilmCaptureApi, LoadReport, SeekResult } from '@/film/capture-api'
 import type { Rect, Timeline } from '@/film'
+import { mostlyCovered } from '@/film/geometry'
 import { FILM_SURFACES } from './film-surfaces'
 
 /**
@@ -69,11 +70,17 @@ async function decodedFailures(): Promise<string[]> {
 
 function measureAnchors(timeline: Timeline): Record<string, AnchorMeasure> {
   const measured: Record<string, AnchorMeasure> = {}
+  const dialogs = [...document.querySelectorAll<HTMLElement>('[role="dialog"][aria-modal="true"]')]
+    .filter((dialog) => dialog.getClientRects().length > 0)
   for (const name of Object.keys(timeline.anchors)) {
     const element = document.querySelector<HTMLElement>(`[data-film-anchor="${CSS.escape(name)}"]`)
-    measured[name] = !element
-      ? { found: false, rect: null }
-      : { found: true, rect: getComputedStyle(element).display === 'none' ? null : toRect(element.getBoundingClientRect()) }
+    if (!element) {
+      measured[name] = { found: false, rect: null }
+      continue
+    }
+    const box = element.getBoundingClientRect()
+    const occluded = dialogs.some((dialog) => !dialog.contains(element) && mostlyCovered(box, dialog.getBoundingClientRect()))
+    measured[name] = { found: true, rect: getComputedStyle(element).display === 'none' || occluded ? null : toRect(box) }
   }
   return measured
 }

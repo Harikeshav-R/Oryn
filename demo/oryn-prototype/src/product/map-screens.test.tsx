@@ -17,6 +17,9 @@ describe('Operations Map', () => {
     expect(markup).toContain('stroke-dasharray="5 3"')
     expect(markup).not.toContain('text-arc')
   })
+  test('relationship labels knock out the edge under their text', () => {
+    expect(html(base).match(/paint-order="stroke"/g)?.length).toBe(OPERATIONS_RELATIONS.length)
+  })
   test('selects agent and cites distinct rule and incident evidence', () => {
     const markup = html(act(base, { type: 'SELECT_MAP_NODE', node: 'agent' }))
     expect(markup).toContain('AP-RULE-009')
