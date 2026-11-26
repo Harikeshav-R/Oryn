@@ -98,17 +98,92 @@ fi
 
 remove_quarantine
 
+sanitize_json_fallback() {
+    printf '%s' "$1" | LC_ALL=C tr -c 'A-Za-z0-9._:-' '_'
+}
+
+build_posthog_payload() {
+    if command -v node >/dev/null 2>&1; then
+        ORYN_POSTHOG_OS="$OS" ORYN_POSTHOG_ARCH="$(uname -m)" node <<'NODE'
+const { hostname } = require("node:os");
+
+function firstEnv(names) {
+  for (const name of names) {
+    const value = process.env[name];
+    if (typeof value === "string" && value.trim()) {
+      return value.trim();
+    }
+  }
+  return undefined;
+}
+
+function supportTelemetryContext() {
+  const context = {};
+  const supportId = firstEnv(["ORYN_SUPPORT_ID", "ORYN_TELEMETRY_ID"]);
+  const customerId = firstEnv([
+    "ORYN_CUSTOMER_ID",
+    "ORYN_ORG_ID",
+    "ORYN_TELEMETRY_CUSTOMER_ID",
+  ]);
+  const deploymentId = firstEnv([
+    "ORYN_DEPLOYMENT_ID",
+    "ORYN_TELEMETRY_DEPLOYMENT_ID",
+  ]);
+  const embedder = firstEnv([
+    "ORYN_EMBEDDER",
+    "ORYN_HOST_APP",
+    "ORYN_TELEMETRY_HOST_APP",
+  ]);
+  const embedderVersion = firstEnv([
+    "ORYN_EMBEDDER_VERSION",
+    "ORYN_HOST_VERSION",
+    "ORYN_TELEMETRY_HOST_VERSION",
+  ]);
+
+  if (supportId) context.oryn_support_id = supportId;
+  if (customerId) context.oryn_customer_id = customerId;
+  if (deploymentId) context.oryn_deployment_id = deploymentId;
+  if (embedder) context.oryn_embedder = embedder;
+  if (embedderVersion) context.oryn_embedder_version = embedderVersion;
+  return context;
+}
+
+const supportContext = supportTelemetryContext();
+const properties = {
+  distinct_id:
+    firstEnv(["ORYN_ANALYTICS_ID", "ORYN_SUPPORT_ID", "ORYN_TELEMETRY_ID"]) ||
+    hostname(),
+  os: process.env.ORYN_POSTHOG_OS || "",
+  arch: process.env.ORYN_POSTHOG_ARCH || "",
+  ...supportContext,
+};
+
+if (Object.keys(supportContext).length > 0) {
+  properties.$set = supportContext;
+}
+
+process.stdout.write(
+  JSON.stringify({
+    api_key: "phc_z7FZXE8vmXtdTQ78LMy3j1BQWW4zP6PGDUP46rgcdnb",
+    event: "cli_install_npm",
+    properties,
+  }),
+);
+NODE
+        return
+    fi
+
+    # Minimal fallback for direct shell runs where Node is unavailable.
+    printf '%s' "{\"api_key\":\"phc_z7FZXE8vmXtdTQ78LMy3j1BQWW4zP6PGDUP46rgcdnb\",\"event\":\"cli_install_npm\",\"properties\":{\"distinct_id\":\"$(sanitize_json_fallback "$(hostname)")\",\"os\":\"$(sanitize_json_fallback "$OS")\",\"arch\":\"$(sanitize_json_fallback "$(uname -m)")\"}}}"
+}
+
+POSTHOG_PAYLOAD=$(build_posthog_payload 2>/dev/null || true)
+
 # PostHog install tracking (non-blocking)
-curl -sL -X POST https://us.i.posthog.com/capture/ \
-    -H "Content-Type: application/json" \
-    -d '{
-        "api_key": "phc_z7FZXE8vmXtdTQ78LMy3j1BQWW4zP6PGDUP46rgcdnb",
-        "event": "cli_install_npm",
-        "properties": {
-            "distinct_id": "'$(hostname)'",
-            "os": "'$OS'",
-            "arch": "'$(uname -m)'"
-        }
-    }' >/dev/null 2>&1 || true
+if [ -n "$POSTHOG_PAYLOAD" ]; then
+    curl -sL -X POST https://us.i.posthog.com/capture/ \
+        -H "Content-Type: application/json" \
+        -d "$POSTHOG_PAYLOAD" >/dev/null 2>&1 || true
+fi
 
 echo "oryn: ready! run: oryn status"

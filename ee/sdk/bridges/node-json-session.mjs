@@ -14,7 +14,13 @@ const { createOrynSession, ORYN_EVENTS } = requireFromSdk("./session");
 
 const outputDir = process.env.ORYN_OUTPUT_DIR || undefined;
 const permissionTimeoutMs = Number(process.env.ORYN_PERMISSION_TIMEOUT_MS || 0) || undefined;
-const session = createOrynSession({ outputDir, permissionTimeoutMs });
+// Telemetry identification — Swift/Tauri-native hosts pass these via env
+// when spawning the bridge. `userId` tags this user in oryn's
+// Sentry/PostHog; opt-out rides on ORYN_SDK_TELEMETRY (read inside
+// the session's telemetry layer).
+const userId = process.env.ORYN_SDK_USER_ID || undefined;
+const appName = process.env.ORYN_SDK_APP_NAME || undefined;
+const session = createOrynSession({ outputDir, permissionTimeoutMs, userId, appName });
 
 function write(message) {
   process.stdout.write(`${JSON.stringify(message)}\n`);

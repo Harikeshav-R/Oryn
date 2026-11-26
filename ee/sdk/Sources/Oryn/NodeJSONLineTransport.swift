@@ -216,6 +216,18 @@ final class NodeJSONLineTransport: OrynTransport, @unchecked Sendable {
     if let outputDirectory = configuration.outputDirectory {
       environment["ORYN_OUTPUT_DIR"] = outputDirectory.path
     }
+    // Telemetry identification — the bridge reads these and passes them to
+    // createOrynSession so this user shows up in oryn's Sentry
+    // and PostHog. Opt-out flips ORYN_SDK_TELEMETRY off.
+    if let userId = configuration.userId, !userId.isEmpty {
+      environment["ORYN_SDK_USER_ID"] = userId
+    }
+    if let appName = configuration.appName, !appName.isEmpty {
+      environment["ORYN_SDK_APP_NAME"] = appName
+    }
+    if !configuration.telemetryEnabled {
+      environment["ORYN_SDK_TELEMETRY"] = "0"
+    }
     return environment
   }
 

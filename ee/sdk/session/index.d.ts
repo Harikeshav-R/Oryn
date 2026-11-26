@@ -115,6 +115,13 @@ export type OrynEventIntervals = {
 
 export const DEFAULT_EVENT_INTERVALS: Required<OrynEventIntervals>;
 
+export type OrynTelemetryPayload = {
+  kind: "posthog" | "sentry";
+  url: string;
+  headers: Record<string, string>;
+  body: unknown;
+};
+
 export type OrynSessionOptions = {
   app?: { getPath(name: string): string };
   shell?: { showItemInFolder(file: string): void };
@@ -123,6 +130,30 @@ export type OrynSessionOptions = {
   permissionTimeoutMs?: number;
   recorderOptions?: Partial<RecorderOptions>;
   onEvent?: (event: OrynEventName, payload: OrynEventPayload) => void;
+  /**
+   * Stable identifier for the end user of YOUR app. When set, the SDK tags
+   * its telemetry — crash reports (Sentry) and usage events (PostHog) — with
+   * this id, so a specific user can be identified in oryn's dashboards.
+   * Omit and events fall back to a per-session anonymous id.
+   */
+  userId?: string;
+  /**
+   * Master switch for SDK telemetry. Defaults to `true`: the SDK reports a
+   * small, PII-scrubbed set of crash + usage events to oryn. Set to
+   * `false` — or set env `ORYN_SDK_TELEMETRY=0` / `DO_NOT_TRACK=1` /
+   * `ORYN_DISABLE_ANALYTICS=1` — to disable it entirely.
+   */
+  telemetry?: boolean;
+  /** Optional app name attached to telemetry for segmentation. */
+  appName?: string;
+  /** Optional release/version string attached to telemetry. */
+  release?: string;
+  /**
+   * Internal / testing hook: replace the telemetry network transport.
+   * Receives each event payload instead of it being POSTed. May return a
+   * Promise (awaited by `dispose()`'s flush).
+   */
+  telemetryTransport?: (payload: OrynTelemetryPayload) => void | Promise<void>;
   /**
    * Override one or more polling cadences. Unspecified keys fall back
    * to `DEFAULT_EVENT_INTERVALS`.
