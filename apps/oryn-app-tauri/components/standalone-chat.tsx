@@ -2500,6 +2500,7 @@ function ChatTitleMenu({
 export function StandaloneChat({
   className,
   hideInlineHistory,
+  sidebarCollapsed,
 }: {
   className?: string;
   /** When true, the in-panel History button + slide-in panel are hidden.
@@ -2508,6 +2509,9 @@ export function StandaloneChat({
    *  chat at `/chat` leaves it false so users still have a history
    *  affordance in the floating window — that window has no AppSidebar. */
   hideInlineHistory?: boolean;
+  /** When true, the app sidebar is collapsed — used to apply traffic-light
+   *  padding on the chat header since the sidebar no longer covers them. */
+  sidebarCollapsed?: boolean;
 } = {}) {
   const { settings, updateSettings, isSettingsLoaded, reloadStore } = useSettings();
   const { isMac, isWindows, isLoading: isPlatformLoading } = usePlatform();
@@ -3963,6 +3967,26 @@ export function StandaloneChat({
       unlisten.then((fn) => fn()).catch(() => {});
     };
   }, []);
+
+  // Listen for preset restore events when switching chats.
+  // This ensures the model selector reflects the preset used in the
+  // conversation being loaded, preventing model bleed across chats.
+  useEffect(() => {
+    const unlisten = listen<{ presetId: string }>(
+      "chat-preset-restore",
+      (event) => {
+        const { presetId } = event.payload;
+        if (!presetId || !settings?.aiPresets) return;
+        const match = settings.aiPresets.find((p: any) => p.id === presetId);
+        if (match) {
+          setActivePreset(match);
+        }
+      },
+    );
+    return () => {
+      unlisten.then((fn) => fn()).catch(() => {});
+    };
+  }, [settings?.aiPresets]);
 
   // Component-lifetime guard for bus handlers that fire across the
   // longer-lived useEffects (terminated, foreground registrations).
@@ -5505,6 +5529,15 @@ export function StandaloneChat({
           // When watching a pipe, agent_end fires before pipe_done — don't
           // clear pipe refs here, let pipe_done handle cleanup instead.
           const isPipeWatch = piMessageIdRef.current?.startsWith("pipe-");
+          
+          // Always clear loading/streaming state on agent_end, even if piMessageIdRef is null
+          // This fixes the "stuck loading" bug when the ref was cleared prematurely
+          if (!isPipeWatch) {
+            setIsLoading(false);
+            setIsStreaming(false);
+            emitSessionActivity({ status: "idle" });
+          }
+          
           if (piMessageIdRef.current && !isPipeWatch) {
             const msgId = piMessageIdRef.current;
             // Use streamed text if available, otherwise extract from agent_end messages
@@ -6698,6 +6731,10 @@ export function StandaloneChat({
       // activity (text_delta, agent_end) does NOT bump this; the
       // sidebar order is otherwise stable.
       storeState.actions.patch(sidNow, { lastUserMessageAt: Date.now() });
+      // Clear the draft flag so the chat appears in the sidebar immediately.
+      // Without this, navigating away before the assistant responds leaves
+      // the session hidden (draft:true) even though there's a user message.
+      storeState.actions.patch(sidNow, { draft: false });
     }
 
     posthog.capture("chat_message_sent", {
@@ -8227,9 +8264,11 @@ export function StandaloneChat({
       {/* Add left padding on macOS to avoid traffic light overlap (standalone only) */}
       <div
         className={cn(
-          "relative flex items-center gap-3 px-4 py-3 border-b border-border/50 bg-gradient-to-r from-background to-muted/30",
+          "relative flex items-center gap-3 px-4 py-3.5 border-b border-border/50 bg-gradient-to-r from-background to-muted/30",
           !className && "cursor-grab active:cursor-grabbing",
-          isMac && !className && !isFullscreen && "pl-[72px]"
+          conversationId && messages.length > 0 && "py-0.5",
+          sidebarCollapsed && conversationId && messages.length > 0 && "!pl-[58px]",
+          sidebarCollapsed && isMac && !isFullscreen && "!pl-[128px]"
         )}
         onMouseDown={async (e) => {
           if (className) return; // embedded — don't drag
