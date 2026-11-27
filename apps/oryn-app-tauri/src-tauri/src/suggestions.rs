@@ -1467,6 +1467,8 @@ async fn generate_ai_suggestions(
         client
             .post(format!("{}/chat/completions", ORYN_CLOUD_API))
             .header("Authorization", format!("Bearer {}", config.token))
+            // Suggestions run in the background (no user waiting) → flex tier.
+            .header("x-oryn-latency", "background")
             .json(&serde_json::json!({
                 "model": "auto",
                 "messages": [

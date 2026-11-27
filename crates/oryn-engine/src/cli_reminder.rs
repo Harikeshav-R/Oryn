@@ -15,7 +15,7 @@ use std::time::Duration;
 
 const REMINDER_INTERVAL: Duration = Duration::from_secs(5 * 60);
 const DESKTOP_APP_URL: &str = "https://oryn.app";
-const SURVEY_URL: &str = "https://oryn.app/survey";
+const SURVEY_URL: &str = "https://oryn.app/survey/cli";
 const NPM_LATEST_URL: &str = "https://registry.npmjs.org/oryn/latest";
 
 /// Spawn the background reminder loop. Safe to call once at CLI startup.
@@ -158,7 +158,7 @@ fn print_login_tip() {
 fn print_survey_tip() {
     eprintln!();
     eprintln!(
-        "  {} tell us what you think of oryn:",
+        "  {} help shape the oryn CLI. what do you use it for? (60s)",
         "survey:".cyan().bold(),
     );
     eprintln!("       {}", "npx oryn survey".green().bold());
