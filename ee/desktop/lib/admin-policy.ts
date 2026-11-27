@@ -1,5 +1,5 @@
 // Oryn Enterprise Edition
-// Licensed under the Oryn Enterprise License (see ee/LICENSE)
+// Licensed under the Oryn Commercial License (see LICENSE.md)
 
 /**
  * Enterprise admin policy.

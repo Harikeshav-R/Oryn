@@ -1,5 +1,5 @@
 // Oryn Enterprise Edition
-// Licensed under the Oryn Enterprise License (see ee/LICENSE)
+// Licensed under the Oryn Commercial License (see LICENSE.md)
 
 export { useEnterprise } from "./hooks/use-enterprise";
 export type { EnterpriseState } from "./hooks/use-enterprise";
