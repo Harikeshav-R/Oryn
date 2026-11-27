@@ -8127,6 +8127,7 @@ dependencies = [
  "parking_lot",
  "regex",
  "rusqlite",
+ "oryn-config",
  "oryn-core",
  "oryn-db",
  "serde",
