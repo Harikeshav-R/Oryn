@@ -17,7 +17,11 @@ const params = {
 
 export default function (pi: ExtensionAPI) {
   pi.registerTool({
-    name: "web_search",
+    // "sp_" prefix: a generic name like "web_search" collides with the user's
+    // global pi packages (e.g. pi-web-access registers "web_search") and a
+    // tool-name conflict aborts non-interactive pi runs
+    // (https://github.com/Harikeshav-R/Oryn/issues/3812).
+    name: "sp_web_search",
     label: "Web Search",
     description:
       "Search the public internet via Google Search. Use ONLY for public, external information the user explicitly asks about — current events, news, public people or companies, or public product documentation. Do NOT use it for the user's own oryn data (recordings, meetings, activity) or the local oryn API at localhost:3030 — that data is private and not on the web; use your oryn skills and the local tools for it. When unsure, do not search. Returns search results with sources.",

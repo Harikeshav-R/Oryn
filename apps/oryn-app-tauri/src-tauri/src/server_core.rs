@@ -292,6 +292,9 @@ impl ServerCore {
             })
             .unwrap_or_default();
         let power_manager = start_power_manager_with_pref(initial_power_pref);
+        if let Err(e) = oryn_engine::power::set_keep_awake(config.keep_computer_awake) {
+            warn!("failed to apply keep-awake setting: {}", e);
+        }
 
         let manual_meeting = Arc::new(tokio::sync::RwLock::new(None::<i64>));
 
@@ -488,7 +491,7 @@ impl ServerCore {
                     }
                     analytics::capture_event_nonblocking("pipe_scheduled_run", props);
 
-                    // Auto-register pipe outputs to ~/.oryn/outputs/
+                    // Auto-register pipe artifacts to ~/.oryn/outputs/
                     if success {
                         let db = db_for_cb.clone();
                         let dir = oryn_dir_for_cb.clone();
@@ -500,7 +503,7 @@ impl ServerCore {
                                 let mgr = pm.lock().await;
                                 let all = mgr
                                     .list_artifact_declarations(
-                                        oryn_engine::pipes_api::ARTIFACT_FALLBACK_CAP,
+                                        oryn_engine::routes::artifacts::ARTIFACT_FALLBACK_CAP,
                                     )
                                     .await;
                                 all.into_iter()
@@ -509,7 +512,7 @@ impl ServerCore {
                                     .unwrap_or_default()
                             };
                             if !items.is_empty() {
-                                oryn_engine::routes::outputs::auto_register_pipe_outputs(
+                                oryn_engine::routes::artifacts::auto_register_pipe_artifacts(
                                     &db, items, &name, &dir,
                                 )
                                 .await;
