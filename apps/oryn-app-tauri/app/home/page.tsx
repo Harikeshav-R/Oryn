@@ -857,10 +857,10 @@ function HomeContent() {
     // The first nav item doubles as "go to chat view + start a fresh
     // conversation". Each click allocates a new session id (empty
     // rows are not reused — that felt like opening an old recent).
-    { id: "home", label: "New chat", icon: <Plus className="h-3.5 w-3.5" /> },
+    { id: "home", label: "Chat", icon: <Plus className="h-3.5 w-3.5" /> },
     { id: "pipes", label: "Pipes", icon: <Workflow className="h-3.5 w-3.5" /> },
     { id: "timeline", label: "Timeline", icon: <Clock className="h-3.5 w-3.5" /> },
-    { id: "meetings", label: "Meeting notes", icon: <NotebookPen className="h-3.5 w-3.5" /> },
+    { id: "meetings", label: "Meetings", icon: <NotebookPen className="h-3.5 w-3.5" /> },
     { id: "brain", label: "Brain", icon: <Brain className="h-3.5 w-3.5" /> },
     { id: "connections", label: "Connections", icon: <Plug className="h-3.5 w-3.5" /> },
   ]
@@ -891,7 +891,8 @@ function HomeContent() {
     activeSection === "home" ||
     activeSection === "timeline" ||
     activeSection === "meetings" ||
-    activeSection === "history";
+    activeSection === "history" ||
+    activeSection === "brain";
 
   return (
     <div className={cn("bg-transparent", isFullHeight ? "h-screen overflow-hidden" : "min-h-screen")} data-testid="home-page">
@@ -1166,8 +1167,13 @@ function HomeContent() {
           )}
           </TooltipProvider>
 
-          {/* Content */}
-          <div className={cn("flex-1 flex flex-col h-full bg-background min-h-0 relative", isTranslucent ? "rounded-none" : "rounded-tr-lg")}>
+          {/* Content.
+              min-w-0 matters: without it this flex item refuses to shrink
+              below its content's min-content width (truncate spans are
+              nowrap, so that's the FULL untruncated text width), and in a
+              narrow window with the sidebar open the whole pane gets
+              clipped at the right window edge instead of truncating. */}
+          <div className={cn("flex-1 min-w-0 flex flex-col h-full bg-background min-h-0 relative", isTranslucent ? "rounded-none" : "rounded-tr-lg")}>
             {/* ALWAYS-MOUNTED chat layer.
                 Hidden via CSS (display:none) when the user is on a non-chat
                 section, so the StandaloneChat component never unmounts. This
