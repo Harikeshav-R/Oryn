@@ -119,7 +119,7 @@ bun x oryn@latest connection test telegram
 bun x oryn@latest connection list
 ```
 
-Connection IDs: `telegram`, `slack`, `discord`, `email`, `todoist`, `teams`, `google-calendar`, `apple-intelligence`, `openclaw`
+Connection IDs: `telegram`, `slack`, `discord`, `email`, `todoist`, `teams`, `google-calendar`, `openclaw`
 
 Credentials are stored locally at `~/.oryn/connections.json`.
 

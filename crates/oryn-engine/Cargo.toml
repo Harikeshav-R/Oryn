@@ -23,7 +23,6 @@ oryn-db = { path = "../oryn-db" }
 oryn-redact = { path = "../oryn-redact", features = ["opf-text"] }
 oryn-a11y = { path = "../oryn-a11y", features = ["db"] }
 oryn-capture = { path = "../oryn-capture" }
-oryn-apple-intelligence = { path = "../oryn-apple-intelligence", optional = true }
 oryn-config = { path = "../oryn-config" }
 oryn-connect = { path = "../oryn-connect" }
 oryn-vault = { path = "../oryn-vault" }
@@ -54,7 +53,6 @@ sentry = { workspace = true }
 axum = { workspace = true }
 http-body-util = "0.1"
 tokio = { workspace = true }
-tokio-stream = { workspace = true }
 tower-http = { version = "0.5.2", features = ["cors", "trace"] }
 
 # Log
@@ -159,7 +157,6 @@ directml = ["oryn-audio/directml"]
 vulkan = ["oryn-audio/vulkan"]
 debug-console = ["console-subscriber"]
 pulseaudio = ["oryn-audio/pulseaudio"]
-apple-intelligence = ["dep:oryn-apple-intelligence"]
 qwen3-asr = ["oryn-audio/qwen3-asr"]
 parakeet = ["oryn-audio/parakeet"]
 parakeet-mlx = ["oryn-audio/parakeet-mlx"]
