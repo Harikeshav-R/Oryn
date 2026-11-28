@@ -1,0 +1,23 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2026-11-10/server.schema.json",
+  "name": "io.github.oryn/oryn-mcp",
+  "title": "oryn",
+  "description": "Search your local screen recordings, audio transcripts, and computer activity from oryn.",
+  "repository": {
+    "url": "https://github.com/Harikeshav-R/Oryn",
+    "source": "github",
+    "subfolder": "packages/oryn-mcp"
+  },
+  "version": "0.18.12",
+  "packages": [
+    {
+      "registryType": "npm",
+      "registryBaseUrl": "https://registry.npmjs.org",
+      "identifier": "oryn-mcp",
+      "version": "0.18.12",
+      "transport": {
+        "type": "stdio"
+      }
+    }
+  ]
+}

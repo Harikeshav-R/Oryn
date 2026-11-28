@@ -221,8 +221,9 @@ captures is retained according to your Oryn storage configuration
 and is deletable at any time (`rm -rf ~/.oryn` removes everything).
 
 ### Source code
-The Oryn MCP server is MIT-licensed and the entire source is
-public at <https://github.com/Harikeshav-R/Oryn/tree/main/packages/oryn-mcp>.
+The Oryn MCP server is source-available under the Oryn
+Commercial License and the entire source is public at
+<https://github.com/Harikeshav-R/Oryn/tree/main/packages/oryn-mcp>.
 Every line is auditable.
 
 ### Contact
