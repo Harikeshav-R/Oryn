@@ -145,3 +145,89 @@ export function RetentionModePreview({
     </div>
   );
 }
+
+// ── shared: a 5-segment geometric meter ──────────────────────────────
+// Filled segments = level (0–5). Black-on-grey, sharp — brand house style.
+function SegMeter({ label, level }: { label: string; level: number }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="w-[5.5rem] shrink-0 text-[10px] text-muted-foreground">
+        {label}
+      </span>
+      <span className="flex flex-1 gap-[3px]">
+        {Array.from({ length: 5 }).map((_, i) => (
+          <span
+            key={i}
+            className={cn(
+              "h-1.5 flex-1 rounded-[1px]",
+              i < level ? "bg-foreground" : "bg-foreground/15",
+            )}
+          />
+        ))}
+      </span>
+    </div>
+  );
+}
+
+// ── Power mode ───────────────────────────────────────────────────────
+// Three meters (cadence / quality / battery) that re-balance per profile,
+// so the tradeoff each mode makes is visible at a glance.
+const POWER_PROFILE: Record<
+  "auto" | "performance" | "battery_saver",
+  { meters: [number, number, number]; caption: string }
+> = {
+  performance: {
+    meters: [5, 5, 1],
+    caption: "full cadence & quality — ignores battery",
+  },
+  auto: {
+    meters: [3, 3, 3],
+    caption: "adapts to whether you're plugged in",
+  },
+  battery_saver: {
+    meters: [1, 2, 5],
+    caption: "slows capture & trims quality to stretch battery",
+  },
+};
+
+export function PowerModePreview({
+  mode,
+}: {
+  mode: "auto" | "performance" | "battery_saver";
+}) {
+  const p = POWER_PROFILE[mode] ?? POWER_PROFILE.auto;
+  return (
+    <div className="mt-3 space-y-1.5 rounded-md border border-border bg-muted/40 px-2.5 py-2">
+      <SegMeter label="capture cadence" level={p.meters[0]} />
+      <SegMeter label="capture quality" level={p.meters[1]} />
+      <SegMeter label="battery life" level={p.meters[2]} />
+      <p className="pt-0.5 text-[10px] text-muted-foreground">{p.caption}</p>
+    </div>
+  );
+}
+
+// ── Notifications ────────────────────────────────────────────────────
+// A sample of the actual notification, so the toggles aren't abstract.
+export function NotificationSamplePreview() {
+  return (
+    <div className="mb-4 rounded-lg border border-border bg-card px-3 py-2.5">
+      <p className="mb-2 text-[10px] uppercase tracking-wider text-muted-foreground">
+        what these look like
+      </p>
+      <div className="flex items-start gap-2.5 rounded-md border border-border bg-background px-2.5 py-2">
+        <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-[6px] bg-foreground">
+          <span className="h-2.5 w-2.5 rounded-[2px] bg-background" />
+        </span>
+        <div className="min-w-0 flex-1">
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-xs font-medium text-foreground">oryn</span>
+            <span className="text-[10px] text-muted-foreground">now</span>
+          </div>
+          <p className="truncate text-xs text-muted-foreground">
+            Audio capture recovered — recording is healthy again.
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
