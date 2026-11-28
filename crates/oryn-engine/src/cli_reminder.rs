@@ -14,8 +14,8 @@ use std::env;
 use std::time::Duration;
 
 const REMINDER_INTERVAL: Duration = Duration::from_secs(5 * 60);
-const DESKTOP_APP_URL: &str = "https://oryn.app";
-const SURVEY_URL: &str = "https://oryn.app/survey/cli";
+const DESKTOP_APP_URL: &str = "https://oryn.dev";
+const SURVEY_URL: &str = "https://oryn.dev/survey/cli";
 const NPM_LATEST_URL: &str = "https://registry.npmjs.org/oryn/latest";
 
 /// Spawn the background reminder loop. Safe to call once at CLI startup.
@@ -138,7 +138,7 @@ fn print_install_bundle_tip() {
     );
     eprintln!(
         "       {}",
-        "npx oryn install https://oryn.app/start.json"
+        "npx oryn install https://oryn.dev/start.json"
             .green()
             .bold(),
     );
