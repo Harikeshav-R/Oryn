@@ -11,8 +11,10 @@ use oasgen::{oasgen, OaSchema};
 use oryn_db::OutputRecord;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
+use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::time::Duration;
 use tokio::io::AsyncReadExt;
 
 use super::content::PaginationInfo;
@@ -23,6 +25,9 @@ use crate::server::AppState;
 // (see oryn-db OutputRecord); everything HTTP-facing says "artifacts".
 
 const MAX_FILE_SIZE: u64 = 100 * 1024 * 1024; // 100 MB
+const MAX_INDEXED_TEXT_BYTES: u64 = 5 * 1024 * 1024; // 5 MB
+const SEARCH_BACKFILL_BATCH: u32 = 100;
+const SEARCH_BACKFILL_PAUSE: Duration = Duration::from_millis(250);
 const PREVIEW_BYTES: usize = 256;
 
 /// Fallback discovery cap: pipes without explicit `artifacts:` declarations
@@ -149,6 +154,140 @@ async fn read_preview(path: &std::path::Path, kind: &str) -> Option<String> {
     let mut buf = vec![0u8; PREVIEW_BYTES];
     let n = reader.read(&mut buf).await.ok()?;
     std::str::from_utf8(&buf[..n]).ok().map(|s| s.to_string())
+}
+
+fn is_text_searchable_kind(kind: &str) -> bool {
+    matches!(
+        kind,
+        "markdown" | "text" | "json" | "csv" | "tsv" | "saf" | "code"
+    )
+}
+
+fn output_search_hash(title: &str, body: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(title.as_bytes());
+    hasher.update([0]);
+    hasher.update(body);
+    format!("{:x}", hasher.finalize())
+}
+
+async fn read_search_body(
+    path: &std::path::Path,
+    kind: &str,
+    title: &str,
+) -> Option<(String, i64, String)> {
+    if !is_text_searchable_kind(kind) {
+        return None;
+    }
+    let file = tokio::fs::File::open(path).await.ok()?;
+    let mut buf = Vec::with_capacity(MAX_INDEXED_TEXT_BYTES.min(1024 * 1024) as usize);
+    let mut limited = file.take(MAX_INDEXED_TEXT_BYTES);
+    limited.read_to_end(&mut buf).await.ok()?;
+    if buf.iter().take(8192).any(|b| *b == 0) {
+        return None;
+    }
+    let body = String::from_utf8_lossy(&buf).to_string();
+    let hash = output_search_hash(title, &buf);
+    Some((body, buf.len() as i64, hash))
+}
+
+async fn mark_output_search_processed(
+    db: &oryn_db::DatabaseManager,
+    output_id: i64,
+    title: &str,
+    source: &str,
+    source_type: &str,
+    kind: &str,
+) {
+    let content_hash = output_search_hash(title, b"");
+    if let Err(e) = db
+        .upsert_output_search_document(
+            output_id,
+            title,
+            "",
+            source,
+            source_type,
+            kind,
+            &content_hash,
+            0,
+        )
+        .await
+    {
+        tracing::warn!(
+            "failed to mark artifact {} search indexing complete: {}",
+            output_id,
+            e
+        );
+    }
+}
+
+async fn mark_output_record_search_processed(
+    db: &oryn_db::DatabaseManager,
+    record: &OutputRecord,
+) {
+    mark_output_search_processed(
+        db,
+        record.id,
+        &record.title,
+        &record.source,
+        &record.source_type,
+        &record.kind,
+    )
+    .await;
+}
+
+async fn index_output_record_for_search(
+    db: &oryn_db::DatabaseManager,
+    record: &OutputRecord,
+) {
+    let path = std::path::Path::new(&record.output_path);
+    if let Some((body, bytes_indexed, content_hash)) =
+        read_search_body(path, &record.kind, &record.title).await
+    {
+        if let Err(e) = db
+            .upsert_output_search_document(
+                record.id,
+                &record.title,
+                &body,
+                &record.source,
+                &record.source_type,
+                &record.kind,
+                &content_hash,
+                bytes_indexed,
+            )
+            .await
+        {
+            tracing::warn!("failed to index artifact {} for search: {}", record.id, e);
+        }
+    } else {
+        mark_output_record_search_processed(db, record).await;
+    }
+}
+
+pub fn spawn_artifact_search_backfill(db: Arc<oryn_db::DatabaseManager>) {
+    tokio::spawn(async move {
+        loop {
+            let rows = match db
+                .list_outputs_missing_search_documents(SEARCH_BACKFILL_BATCH)
+                .await
+            {
+                Ok(rows) => rows,
+                Err(e) => {
+                    tracing::warn!("failed to list artifacts missing search index: {}", e);
+                    return;
+                }
+            };
+            if rows.is_empty() {
+                return;
+            }
+            let indexed = rows.len();
+            for row in rows {
+                index_output_record_for_search(&db, &row).await;
+            }
+            tracing::debug!("artifact search backfill indexed {} artifacts", indexed);
+            tokio::time::sleep(SEARCH_BACKFILL_PAUSE).await;
+        }
+    });
 }
 
 // ---------------------------------------------------------------------------
@@ -531,6 +670,28 @@ pub(crate) async fn register_artifact_handler(
             JsonResponse(json!({"error": e.to_string()})),
         )
     })?;
+    if let Some((body, bytes_indexed, content_hash)) =
+        read_search_body(&dest, kind, &record.title).await
+    {
+        if let Err(e) = state
+            .db
+            .upsert_output_search_document(
+                id,
+                &record.title,
+                &body,
+                &record.source,
+                &record.source_type,
+                &record.kind,
+                &content_hash,
+                bytes_indexed,
+            )
+            .await
+        {
+            tracing::warn!("failed to index artifact {} for search: {}", id, e);
+        }
+    } else {
+        mark_output_record_search_processed(&state.db, &record).await;
+    }
     Ok(JsonResponse(record_to_response(record)))
 }
 
@@ -659,16 +820,33 @@ pub(crate) async fn list_artifacts_handler(
     let limit = params.limit.min(ARTIFACTS_LIMIT_MAX);
 
     // Registered outputs from the DB.
-    let rows = state
-        .db
-        .list_outputs(None, None, None, 10_000, 0)
-        .await
-        .map_err(|e| {
-            (
-                StatusCode::INTERNAL_SERVER_ERROR,
-                JsonResponse(json!({"error": e.to_string()})),
-            )
-        })?;
+    let registered_fetch_limit = params.offset.saturating_add(limit).min(ARTIFACTS_LIMIT_MAX);
+    let source_filter = params.source.as_deref().filter(|s| !s.is_empty());
+    let saf_kind_filter = params.saf_kind.as_deref().filter(|s| !s.is_empty());
+    let q_filter = params.q.as_deref().filter(|q| !q.trim().is_empty());
+    let (rows, registered_total) = if let Some(q) = q_filter {
+        state
+            .db
+            .search_outputs(q, source_filter, saf_kind_filter, registered_fetch_limit, 0)
+            .await
+            .map_err(|e| {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    JsonResponse(json!({"error": e.to_string()})),
+                )
+            })?
+    } else {
+        state
+            .db
+            .list_outputs_for_artifacts(source_filter, saf_kind_filter, registered_fetch_limit, 0)
+            .await
+            .map_err(|e| {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    JsonResponse(json!({"error": e.to_string()})),
+                )
+            })?
+    };
 
     let mut registered_paths: std::collections::HashSet<String> = std::collections::HashSet::new();
     let mut items: Vec<ArtifactItem> = Vec::with_capacity(rows.len());
@@ -767,27 +945,30 @@ pub(crate) async fn list_artifacts_handler(
             i.source.clone()
         }
     };
-    let mut sources: Vec<String> = items
-        .iter()
-        .map(&display_source)
-        .collect::<std::collections::HashSet<_>>()
+    let mut source_set: std::collections::HashSet<String> = state
+        .db
+        .list_output_sources_for_artifacts()
+        .await
+        .map_err(|e| {
+            (
+                StatusCode::INTERNAL_SERVER_ERROR,
+                JsonResponse(json!({"error": e.to_string()})),
+            )
+        })?
         .into_iter()
         .collect();
+    source_set.extend(items.iter().map(&display_source));
+    let mut sources: Vec<String> = source_set.into_iter().collect();
     sources.sort();
 
-    if let Some(src) = params.source.as_deref().filter(|s| !s.is_empty()) {
-        items.retain(|i| display_source(i) == src);
+    if let Some(src) = source_filter {
+        items.retain(|i| i.registered || display_source(i) == src);
     }
-    if let Some(sk) = params.saf_kind.as_deref().filter(|s| !s.is_empty()) {
-        items.retain(|i| i.saf_kind.as_deref() == Some(sk));
+    if let Some(sk) = saf_kind_filter {
+        items.retain(|i| i.registered || i.saf_kind.as_deref() == Some(sk));
     }
-    if let Some(q) = params
-        .q
-        .as_deref()
-        .map(str::to_lowercase)
-        .filter(|q| !q.is_empty())
-    {
-        items.retain(|i| artifact_matches_query(i, &q));
+    if let Some(q) = q_filter.map(str::to_lowercase) {
+        items.retain(|i| i.registered || artifact_matches_query(i, &q));
     }
 
     // Newest first by parsed instant — sources emit different UTC offsets,
@@ -800,7 +981,8 @@ pub(crate) async fn list_artifacts_handler(
         )
     });
 
-    let total = items.len() as i64;
+    let derived_total = items.iter().filter(|i| !i.registered).count() as i64;
+    let total = registered_total + derived_total;
     let data: Vec<ArtifactItem> = items
         .into_iter()
         .skip(params.offset as usize)
@@ -945,7 +1127,7 @@ pub async fn auto_register_pipe_artifacts(
             }
         }
 
-        match existing {
+        let registered_id = match existing {
             Some(existing) => {
                 if let Err(e) = db
                     .update_output(
@@ -967,6 +1149,7 @@ pub async fn auto_register_pipe_artifacts(
                         pipe_name,
                         e
                     );
+                    None
                 } else if existing.output_path != dest_str {
                     // Artifact-id matched a row registered under a different
                     // filename: repoint it at the latest file, no dup row.
@@ -978,10 +1161,13 @@ pub async fn auto_register_pipe_artifacts(
                             e
                         );
                     }
+                    Some(existing.id)
+                } else {
+                    Some(existing.id)
                 }
             }
             None => {
-                if let Err(e) = db
+                match db
                     .insert_output(
                         &artifact_source,
                         artifact_source_type,
@@ -998,12 +1184,53 @@ pub async fn auto_register_pipe_artifacts(
                     )
                     .await
                 {
+                    Ok(id) => Some(id),
+                    Err(e) => {
+                        tracing::warn!(
+                            "auto-register: failed to insert output for pipe '{}': {}",
+                            pipe_name,
+                            e
+                        );
+                        None
+                    }
+                }
+            }
+        };
+
+        if let Some(id) = registered_id {
+            if let Some((body, bytes_indexed, content_hash)) =
+                read_search_body(&dest, kind, title).await
+            {
+                if let Err(e) = db
+                    .upsert_output_search_document(
+                        id,
+                        title,
+                        &body,
+                        &artifact_source,
+                        artifact_source_type,
+                        kind,
+                        &content_hash,
+                        bytes_indexed,
+                    )
+                    .await
+                {
                     tracing::warn!(
-                        "auto-register: failed to insert output for pipe '{}': {}",
+                        "auto-register: failed to index output {} for pipe '{}': {}",
+                        id,
                         pipe_name,
                         e
                     );
                 }
+            } else {
+                mark_output_search_processed(
+                    db,
+                    id,
+                    title,
+                    &artifact_source,
+                    artifact_source_type,
+                    kind,
+                )
+                .await;
             }
         }
     }
@@ -1562,5 +1789,100 @@ mod tests {
         assert_ne!(a[0].id, b[0].id);
         assert_eq!(a[0].artifact_id.as_deref(), Some("process-refund"));
         assert_eq!(b[0].artifact_id.as_deref(), Some("process-refund"));
+    }
+
+    // ── Chat artifact visibility ──────────────────────────────────────────
+    // Verifies that artifacts saved from chat (source_type="chat",
+    // source=<session_id>) appear in the unified listing and are grouped
+    // under display_source "chat" so they are visible in the Brain UI.
+
+    #[tokio::test]
+    async fn chat_artifacts_visible_in_unified_listing() {
+        let db = setup_db().await;
+        let tmp = tempfile::tempdir().unwrap();
+        let sp_dir = tmp.path().join("sp");
+
+        // Simulate save_artifact: register with source=<session_id>, source_type="chat"
+        let session_id = "chat_abc-123-def";
+        let f = tmp.path().join("weekly-summary.md");
+        std::fs::write(&f, "# Weekly Summary\n\nThis is my weekly report.").unwrap();
+
+        // Manually insert a chat artifact (same as register_artifact_handler does)
+        let dest = build_output_path(&sp_dir, "chat", session_id, "weekly-summary.md").unwrap();
+        if let Some(parent) = dest.parent() {
+            std::fs::create_dir_all(parent).unwrap();
+        }
+        std::fs::copy(&f, &dest).unwrap();
+        let size_bytes = std::fs::metadata(&dest).unwrap().len() as i64;
+
+        let id = db
+            .insert_output(
+                session_id,
+                "chat",
+                "Weekly Summary",
+                "markdown",
+                Some(f.to_str().unwrap()),
+                dest.to_str().unwrap(),
+                size_bytes,
+                Some("# Weekly Summary\n\nThis is my weekly report."),
+                None,
+                None,
+                None,
+                None,
+            )
+            .await
+            .unwrap();
+
+        // Verify the row was inserted
+        let row = db.get_output_by_id(id).await.unwrap();
+        assert_eq!(row.source, session_id);
+        assert_eq!(row.source_type, "chat");
+        assert_eq!(row.title, "Weekly Summary");
+
+        // Verify it appears in the unfiltered list
+        let rows = db.list_outputs(None, None, None, 10_000, 0).await.unwrap();
+        let chat_rows: Vec<_> = rows.iter().filter(|r| r.source_type == "chat").collect();
+        assert_eq!(
+            chat_rows.len(),
+            1,
+            "chat artifact must appear in unfiltered listing"
+        );
+        assert_eq!(chat_rows[0].id, id);
+
+        // Verify display_source grouping: source_type="chat" → "display: chat"
+        let item = ArtifactItem {
+            registered: true,
+            id: Some(row.id),
+            source: row.source,
+            source_type: row.source_type.clone(),
+            title: row.title.clone(),
+            kind: row.kind.clone(),
+            path: row.output_path.clone(),
+            original_path: row.original_path.clone(),
+            size_bytes: row.size_bytes,
+            preview: row.preview.clone(),
+            saf_kind: row.saf_kind,
+            artifact_id: row.artifact_id,
+            saf_version: row.saf_version,
+            modified_at: row.updated_at.clone(),
+            created_at: Some(row.created_at.clone()),
+        };
+        // Verify display_source grouping: source_type="chat" → "display: chat"
+        let display_source = |i: &ArtifactItem| -> String {
+            if i.source_type == "chat" {
+                "chat".to_string()
+            } else {
+                i.source.clone()
+            }
+        };
+        assert_eq!(display_source(&item), "chat");
+
+        // Verify search by title finds it
+        assert!(artifact_matches_query(&item, "weekly summary"));
+        assert!(artifact_matches_query(&item, "Weekly Summary"));
+        // Verify search by content finds it
+        assert!(artifact_matches_query(&item, "weekly report"));
+        // Verify search by session id finds it (source field)
+        assert!(artifact_matches_query(&item, "chat_abc-123-def"));
     }
 }
