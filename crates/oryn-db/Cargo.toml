@@ -36,6 +36,8 @@ once_cell = { workspace = true }
 
 [dev-dependencies]
 oryn-core = { path = "../oryn-core" }
+oryn-secrets = { path = "../oryn-secrets" }
+tempfile = { workspace = true }
 
 [[bench]]
 name = "db_benchmarks"
