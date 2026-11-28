@@ -120,7 +120,7 @@ function ReferralSection() {
     if (!inviteEmail || !referralLink || sending) return;
     setSending(true);
     try {
-      const res = await fetch("https://oryn.app/api/referral/invite", {
+      const res = await fetch("https://oryn.dev/api/referral/invite", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

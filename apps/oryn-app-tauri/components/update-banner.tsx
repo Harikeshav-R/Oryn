@@ -109,7 +109,7 @@ export function UpdateBanner({ className, compact = false, variant = "default" }
         if (!update) {
           const cpuArch = arch();
           update = await check({ endpoints: [
-            `https://oryn.app/api/app-update/stable/windows-${cpuArch}/{{current_version}}`,
+            `https://oryn.dev/api/app-update/stable/windows-${cpuArch}/{{current_version}}`,
           ] } as any);
         }
 

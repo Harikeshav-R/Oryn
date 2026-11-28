@@ -20,7 +20,7 @@ interface ChangelogEntry {
   commitCount: number;
 }
 
-const CHANGELOG_API = "https://oryn.app/api/changelog?limit=50";
+const CHANGELOG_API = "https://oryn.dev/api/changelog?limit=50";
 
 async function fetchRemote(): Promise<ChangelogEntry[] | null> {
   try {

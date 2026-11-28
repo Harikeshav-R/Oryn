@@ -345,7 +345,7 @@ pub fn remove_imported_skill(name: String) -> Result<(), String> {
 fn http_client() -> Result<reqwest::Client, String> {
     reqwest::Client::builder()
         // GitHub rejects API requests without a User-Agent.
-        .user_agent("oryn-app (+https://oryn.app)")
+        .user_agent("oryn-app (+https://oryn.dev)")
         .build()
         .map_err(|e| format!("failed to build http client: {e}"))
 }

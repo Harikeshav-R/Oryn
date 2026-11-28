@@ -678,8 +678,8 @@ mod tests {
 
     fn direct_cfg() -> DirectUploadConfig {
         DirectUploadConfig {
-            ticket_url: "https://oryn.app/api/enterprise/upload-ticket".to_string(),
-            complete_url: "https://oryn.app/api/enterprise/upload-complete".to_string(),
+            ticket_url: "https://oryn.dev/api/enterprise/upload-ticket".to_string(),
+            complete_url: "https://oryn.dev/api/enterprise/upload-complete".to_string(),
             recipients: vec![
                 DirectUploadKeyRecipientConfig {
                     purpose: "primary".to_string(),
@@ -702,7 +702,7 @@ mod tests {
             license_key: "sek_test".to_string(),
             device_id: "dev-1".to_string(),
             device_label: "host".to_string(),
-            ingest_url: "https://oryn.app/api/enterprise/ingest".to_string(),
+            ingest_url: "https://oryn.dev/api/enterprise/ingest".to_string(),
             cursor_path: std::path::PathBuf::from("/tmp/nope"),
             upload_mode: EnterpriseUploadMode::HostedIngest,
         }
@@ -712,10 +712,10 @@ mod tests {
     fn sibling_urls_are_derived_from_ingest_url() {
         assert_eq!(
             sibling_enterprise_endpoint(
-                "https://oryn.app/api/enterprise/ingest",
+                "https://oryn.dev/api/enterprise/ingest",
                 "upload-ticket"
             ),
-            "https://oryn.app/api/enterprise/upload-ticket"
+            "https://oryn.dev/api/enterprise/upload-ticket"
         );
         assert_eq!(
             sibling_enterprise_endpoint("https://host/custom", "upload-ticket"),

@@ -1531,7 +1531,7 @@ export function PrivacySection() {
  * `team_api_token` is per-admin and grants the `read:devices` /
  * `read:search` / `read:records` scopes that the `oryn-team` pi
  * skill calls v1 endpoints with. An admin mints one at
- * https://oryn.app/enterprise?tab=tokens, pastes it here, and the
+ * https://oryn.dev/enterprise?tab=tokens, pastes it here, and the
  * desktop persists it to ~/.oryn/enterprise.json. Every new pi
  * chat reads that file at boot and (un)installs the skill accordingly —
  * no app restart needed, just open a new chat. Revoke from the same
@@ -1639,10 +1639,10 @@ function AdminTeamTokenCard() {
                 <button
                   className="underline text-foreground hover:text-foreground/80"
                   onClick={() =>
-                    openUrl("https://oryn.app/enterprise?tab=tokens")
+                    openUrl("https://oryn.dev/enterprise?tab=tokens")
                   }
                 >
-                  oryn.app/enterprise → api tokens
+                  oryn.dev/enterprise → api tokens
                 </button>
                 .
               </p>

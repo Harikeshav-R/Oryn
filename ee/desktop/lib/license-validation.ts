@@ -29,7 +29,7 @@ export async function validateLicense(
   licenseKey: string
 ): Promise<{ ok: true; license: LicenseInfo } | { ok: false; error: LicenseError }> {
   try {
-    const res = await fetch("https://oryn.app/api/license/validate", {
+    const res = await fetch("https://oryn.dev/api/license/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ license_key: licenseKey }),

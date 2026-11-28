@@ -191,7 +191,7 @@ export function ArchiveSettings() {
     }
     try {
       const response = await fetch(
-        "https://oryn.app/api/cloud-sync/checkout",
+        "https://oryn.dev/api/cloud-sync/checkout",
         {
           method: "POST",
           headers: {

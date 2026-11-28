@@ -4,7 +4,7 @@
         "macOS": {
             "entitlements": "entitlements.plist",
             "hardenedRuntime": true,
-            "exceptionDomain": "oryn.app",
+            "exceptionDomain": "oryn.dev",
             "provisioningProfile": null,
             "dmg": {
                 "background": "assets/dmg-background.png"

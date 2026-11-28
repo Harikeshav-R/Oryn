@@ -961,7 +961,7 @@ export function SyncSettings() {
       }
 
       const email = settings.user?.email || "";
-      const response = await fetch(`https://oryn.app/api/cloud-sync/subscription?userId=${userId}&email=${encodeURIComponent(email)}`, {
+      const response = await fetch(`https://oryn.dev/api/cloud-sync/subscription?userId=${userId}&email=${encodeURIComponent(email)}`, {
         headers: {
           "Authorization": `Bearer ${token}`,
         },
@@ -1054,7 +1054,7 @@ export function SyncSettings() {
         return;
       }
 
-      const response = await fetch("https://oryn.app/api/cloud-sync/checkout", {
+      const response = await fetch("https://oryn.dev/api/cloud-sync/checkout", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

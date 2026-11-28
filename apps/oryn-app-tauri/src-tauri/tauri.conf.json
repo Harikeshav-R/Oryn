@@ -58,43 +58,43 @@
       },
       "mobile": [
         {
-          "host": "oryn.app",
+          "host": "oryn.dev",
           "pathPrefix": [
             "/auth"
           ]
         },
         {
-          "host": "oryn.app",
+          "host": "oryn.dev",
           "pathPrefix": [
             "/stripe-connect"
           ]
         },
         {
-          "host": "oryn.app",
+          "host": "oryn.dev",
           "pathPrefix": [
             "/purchase-successful"
           ]
         },
         {
-          "host": "oryn.app",
+          "host": "oryn.dev",
           "pathPrefix": [
             "/settings"
           ]
         },
         {
-          "host": "oryn.app",
+          "host": "oryn.dev",
           "pathPrefix": [
             "/changelog"
           ]
         },
         {
-          "host": "oryn.app",
+          "host": "oryn.dev",
           "pathPrefix": [
             "/onboarding"
           ]
         },
         {
-          "host": "oryn.app",
+          "host": "oryn.dev",
           "pathPrefix": [
             "/status"
           ]

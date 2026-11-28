@@ -14,7 +14,7 @@ import {
 } from "../team-crypto";
 import { encodePlainConfig, parsePlainConfigValue } from "../team-pipes";
 
-const API = "https://oryn.app/api/team";
+const API = "https://oryn.dev/api/team";
 
 // key stored under "team_key_<team_id>" in ~/.oryn/store.bin
 // this is the same Tauri secure store used for settings, auth tokens, etc.

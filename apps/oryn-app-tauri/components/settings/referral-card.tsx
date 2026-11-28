@@ -36,7 +36,7 @@ export function ReferralCard() {
       setLoading(true);
       try {
         const res = await fetch(
-          `https://oryn.app/api/referral?email=${encodeURIComponent(settings.user!.email!)}`
+          `https://oryn.dev/api/referral?email=${encodeURIComponent(settings.user!.email!)}`
         );
         if (res.status === 404) {
           setNoCode(true);
@@ -78,7 +78,7 @@ export function ReferralCard() {
     if (!email || !referral || sending) return;
     setSending(true);
     try {
-      const res = await fetch("https://oryn.app/api/referral/invite", {
+      const res = await fetch("https://oryn.dev/api/referral/invite", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

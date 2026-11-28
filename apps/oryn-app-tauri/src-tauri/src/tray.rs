@@ -1247,7 +1247,7 @@ fn handle_menu_event(app_handle: &AppHandle, event: tauri::menu::MenuEvent) {
             let _ = app_handle.run_on_main_thread(move || {
                 let _ = app
                     .opener()
-                    .open_url("https://oryn.app/changelog", None::<&str>);
+                    .open_url("https://oryn.dev/changelog", None::<&str>);
             });
         }
         "update_now" => {
@@ -1276,7 +1276,7 @@ fn handle_menu_event(app_handle: &AppHandle, event: tauri::menu::MenuEvent) {
                             if clicked_download {
                                 let _ = app
                                     .opener()
-                                    .open_url("https://oryn.app/download", None::<&str>);
+                                    .open_url("https://oryn.dev/download", None::<&str>);
                             } else {
                                 let _ = app.opener().open_url(
                                     "https://github.com/Harikeshav-R/Oryn/releases",

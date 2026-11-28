@@ -1515,7 +1515,7 @@ pub fn deep_link_scheme() -> &'static str {
     }
 }
 
-/// Open the oryn.app login page.
+/// Open the oryn.dev login page.
 /// Windows: system browser + registered deep-link scheme handles the redirect.
 /// macOS: ASWebAuthenticationSession (system-managed sheet, forwards callback).
 /// Linux: in-app WebView that intercepts the oryn:// redirect.

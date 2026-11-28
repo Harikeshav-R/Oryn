@@ -1113,7 +1113,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 		};
 	}, []);
 
-	// Install global fetch interceptor to catch 401s from oryn.app
+	// Install global fetch interceptor to catch 401s from oryn.dev
 	const settingsRef = useRef(settings);
 	settingsRef.current = settings;
 
@@ -1351,8 +1351,9 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 		// signs out while this fetch is in flight, the generation changes and we
 		// abort the write below instead of resurrecting the cleared session.
 		const generation = authGenerationRef.current;
+		const startingToken = settingsRef.current.user?.token ?? null;
 		try {
-			const response = await fetch(orynWebUrl("/api/user", "https://oryn.app"), {
+			const response = await fetch(orynWebUrl("/api/user", "https://oryn.dev"), {
 				method: "POST",
 				headers: {
 					"Content-Type": "application/json",
@@ -1374,7 +1375,10 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 			// The user signed out while this request was in flight — writing
 			// userData now would resurrect the cleared session (the "logout needs
 			// two clicks" bug). Abort silently; the sign-out already won.
-			if (authGenerationRef.current !== generation) {
+			if (
+				authGenerationRef.current !== generation ||
+				(startingToken !== null && settingsRef.current.user?.token !== token)
+			) {
 				console.log("loadUser: sign-out during fetch — not restoring session");
 				return;
 			}

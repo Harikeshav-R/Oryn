@@ -349,7 +349,7 @@ function GoogleCalendarConnect({
             <Lock className="h-3.5 w-3.5" />pro required
           </Button>
           <button
-            onClick={() => openUrl("https://oryn.app/onboarding")}
+            onClick={() => openUrl("https://oryn.dev/onboarding")}
             className="text-xs text-muted-foreground hover:text-foreground underline self-start"
           >
             upgrade to pro to connect

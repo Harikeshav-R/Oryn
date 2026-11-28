@@ -164,7 +164,7 @@ export const ShareLogsButton = ({
 
     setIsSending(true);
     try {
-      const BASE_URL = "https://oryn.app";
+      const BASE_URL = "https://oryn.dev";
       const identifier = settings.user?.id || machineId;
       const type = settings.user?.id ? "user" : "machine";
 

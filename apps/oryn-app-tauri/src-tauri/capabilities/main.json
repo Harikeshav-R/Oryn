@@ -11,7 +11,6 @@
       "https://api.openai.com/*",
       "https://*.openai.com/*",
       "https://api.oryn.dev/*",
-      "https://api.oryn.app/*",
       "https://*.anthropic.com/*",
       "https://*.ollama.ai/*",
       "https://*"

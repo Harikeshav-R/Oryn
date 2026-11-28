@@ -66,7 +66,7 @@ const RETRY_AFTER_AUTH_FAIL: Duration = Duration::from_secs(60 * 60);
 
 /// Default endpoint. Overridable via `ORYN_ENTERPRISE_INGEST_URL` for
 /// staging / on-prem.
-pub const DEFAULT_INGEST_URL: &str = "https://oryn.app/api/enterprise/ingest";
+pub const DEFAULT_INGEST_URL: &str = "https://oryn.dev/api/enterprise/ingest";
 
 /// Cursor file in app data dir.
 pub const CURSOR_FILENAME: &str = "enterprise_sync_cursor.json";
@@ -874,7 +874,7 @@ pub const FRAME_MAX_WIDTH: u32 = 1280;
 const FRAME_JPEG_QUALITY: u8 = 70;
 const FRAME_JPEG_QUALITY_FALLBACK: u8 = 50;
 
-/// Derive the control-plane base (e.g. `https://oryn.app`) from the
+/// Derive the control-plane base (e.g. `https://oryn.dev`) from the
 /// configured ingest URL, so staging / on-prem `ORYN_ENTERPRISE_INGEST_URL`
 /// overrides keep working without a second env var.
 pub fn control_plane_base(ingest_url: &str) -> Option<String> {
@@ -2515,8 +2515,8 @@ mod tests {
     #[test]
     fn control_plane_base_derives_from_ingest_url() {
         assert_eq!(
-            control_plane_base("https://oryn.app/api/enterprise/ingest").as_deref(),
-            Some("https://oryn.app")
+            control_plane_base("https://oryn.dev/api/enterprise/ingest").as_deref(),
+            Some("https://oryn.dev")
         );
         assert_eq!(
             control_plane_base("https://staging.oryn.app:8443/api/enterprise/ingest")

@@ -40,7 +40,7 @@ describe("team API contract", () => {
         });
       });
 
-      await mockFetch("https://oryn.app/api/team/create", {
+      await mockFetch("https://oryn.dev/api/team/create", {
         method: "POST",
         headers: {
           Authorization: `Bearer ${MOCK_TOKEN}`,

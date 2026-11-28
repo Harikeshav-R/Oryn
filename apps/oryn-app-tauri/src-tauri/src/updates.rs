@@ -34,7 +34,7 @@ use tokio::time::interval;
 pub async fn install_specific_version(app: &tauri::AppHandle, version: &str) -> Result<(), String> {
     let target_arch = get_target_arch();
     let rollback_url = format!(
-        "https://oryn.app/api/app-update/rollback/{}/{}",
+        "https://oryn.dev/api/app-update/rollback/{}/{}",
         target_arch, version
     );
 
@@ -873,7 +873,7 @@ impl UpdatesManager {
             let _ = self
                 .app
                 .opener()
-                .open_url("https://oryn.app/download", None::<&str>);
+                .open_url("https://oryn.dev/download", None::<&str>);
         } else {
             // Open GitHub releases
             let _ = self.app.opener().open_url(
@@ -966,7 +966,7 @@ fn check_whats_new(app: &tauri::AppHandle) {
 
         let body = if release_notes.is_empty() {
             format!(
-                "oryn updated to **v{}**! check the [changelog](https://oryn.app/changelog) for details.",
+                "oryn updated to **v{}**! check the [changelog](https://oryn.dev/changelog) for details.",
                 current_version
             )
         } else {
@@ -978,7 +978,7 @@ fn check_whats_new(app: &tauri::AppHandle) {
                 release_notes
             };
             format!(
-                "oryn updated to **v{}**!\n\n{}\n\n[full changelog](https://oryn.app/changelog)",
+                "oryn updated to **v{}**!\n\n{}\n\n[full changelog](https://oryn.dev/changelog)",
                 current_version, truncated
             )
         };

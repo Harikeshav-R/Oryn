@@ -83,7 +83,7 @@ impl AnalyticsManager {
 
         match self
             .client
-            .get("https://oryn.app/api/attribution")
+            .get("https://oryn.dev/api/attribution")
             .timeout(Duration::from_secs(5))
             .send()
             .await
