@@ -375,6 +375,23 @@ async e2eMainOverlayVisible() : Promise<boolean> {
     return await TAURI_INVOKE("e2e_main_overlay_visible");
 },
 /**
+ * E2E-only: detach and close the owned-browser child webview, resetting the
+ * singleton to its "no child attached" state. Lets
+ * `zzz-owned-browser-headless.spec.ts` establish a deterministic baseline so it
+ * can prove that a *fresh* background (headless) eval actually creates a
+ * working webview — not merely reuse one a prior spec left attached. Mirrors
+ * `e2e_owned_browser_visible`'s gating: a no-op in production binaries, only
+ * active under the `e2e` feature.
+ */
+async e2eOwnedBrowserDetach() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("e2e_owned_browser_detach") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * E2E-only probe: whether the owned-browser native webview is currently shown.
  * Mirrors `e2e_main_overlay_visible` — internal visibility state stays hidden
  * in production binaries and is only exposed under the `e2e` feature. Used by
@@ -2748,6 +2765,19 @@ piiBackend?: string;
  * Addresses, Sensitive) as opt-in checkboxes.
  */
 piiRedactionLabels?: string[];
+/**
+ * Render redacted PII as **consistent pseudonyms** instead of static
+ * `[LABEL]` tags when `asyncPiiRedaction` is on. Same value → same
+ * stable token (e.g. `[PERSON_1a2b3c4d5e6f]`), so the timeline stays
+ * correlatable without exposing the value. Irreversible: a one-way
+ * keyed hash with a random per-install key, no `token -> value`
+ * store. Applies to newly-redacted rows only — rows already redacted
+ * keep their existing tags (the worker redacts each row once).
+ * Ignored for the Tinfoil backend (the enclave returns no spans to
+ * tokenize). Off by default. See issue #4206 and `oryn-redact`'s
+ * `Pseudonymizer`.
+ */
+piiRedactionPseudonyms?: boolean;
 /**
  * Oryn cloud user ID. Empty string means not logged in.
  * Kept as String (not Option) to match existing store.bin schema.
