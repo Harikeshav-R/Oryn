@@ -56,4 +56,41 @@ curl "http://localhost:3030/search?content_type=audio&limit=20"
 - Obsidian with Copilot plugin (for MCP integration)
 - Node.js >= 18.0.0
 
+## troubleshooting
+
+### Copilot plugin can't connect to oryn
+
+1. verify oryn is running: `oryn health`
+2. check it's accessible: `curl http://localhost:3030/health`
+3. verify MCP command: `npx oryn-mcp --help`
+4. if using CLI, set API key: `oryn auth`
+5. restart Obsidian
+
+### Queries return no results
+
+- oryn hasn't indexed yet (wait 30+ seconds)
+- recording is paused — check Settings → Recording
+- try broad queries first: "what did I do today?"
+
+### Sync pipe fails to write
+
+1. verify vault path in pipe settings
+2. check oryn has file permissions to vault folder
+3. restart both apps
+4. check logs: `ORYN_LOG=debug oryn`
+
+### "Unauthorized" error from Copilot
+
+oryn API requires authentication. Add to MCP settings:
+
+```json
+{
+  "oryn": {
+    "command": "npx",
+    "args": ["-y", "oryn-mcp"],
+    "env": {"ORYN_LOCAL_API_KEY": "your_key_from_oryn_auth"}
+  }
+}
+```
+
 need help? [join our discord](https://discord.gg/oryn).
