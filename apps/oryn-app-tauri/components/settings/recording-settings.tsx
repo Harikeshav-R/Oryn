@@ -8,6 +8,7 @@ const DEFAULT_OPENAI_COMPATIBLE_ENDPOINT = "http://127.0.0.1:8080";
 
 import React, { useEffect, useState, useMemo, useCallback } from "react";
 import { useSettingsIndexDriftCheck, type SettingsField } from "./settings-search";
+import { CaptureFrequencyPreview, AudioCaptureModePreview } from "./setting-previews";
 
 /** Settings search index for this section. Co-located with the component so adding a field here means updating one file. See `SettingsField` in `./settings-search` for the schema. */
 export const searchIndex: SettingsField[] = [
@@ -28,6 +29,8 @@ export const searchIndex: SettingsField[] = [
   { label: "Screen recording", keywords: ["screen", "video"] },
   { label: "Use all monitors", keywords: ["monitor", "display"] },
   { label: "Recording quality", keywords: ["fps", "quality"] },
+  // conditional: hidden when screen recording is off (same gate as Recording quality).
+  { label: "Capture frequency", keywords: ["screenshot", "interval", "idle", "cadence", "every", "minimum"], conditional: true },
   // conditional: monitor picker only renders when "Use all monitors" is off.
   { label: "Monitors", conditional: true },
   { label: "HD recording for meetings", keywords: ["hd", "meeting"] },
@@ -2637,6 +2640,7 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                 </SelectContent>
               </Select>
             </div>
+            <AudioCaptureModePreview mode={settings.audioCaptureMode ?? "always"} />
           </CardContent>
         </Card>
         )}
@@ -3079,9 +3083,9 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                   <div>
                     <h3 className="text-sm font-medium text-foreground flex items-center gap-1.5">
                       Batch Transcription
-                      <HelpTooltip text="Accumulates longer audio chunks (30s-5min) using silence-gap detection before sending to Whisper. Gives the model more context for better transcription quality and speaker diarization." />
+                      <HelpTooltip text="Groups audio into longer stretches (30s–5min) before transcribing. More context means more accurate transcripts and a better job telling speakers apart." />
                     </h3>
-                    <p className="text-xs text-muted-foreground">Longer audio chunks for better transcription quality</p>
+                    <p className="text-xs text-muted-foreground">Group audio into longer stretches for more accurate transcripts</p>
                   </div>
                 </div>
                 <Switch
@@ -3098,7 +3102,7 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs text-muted-foreground flex items-center gap-1.5">
                       Max batch duration
-                      <HelpTooltip text="Maximum audio to batch before transcribing. Depends on your endpoint's file size limit. 0 = auto (~50min). Audio is compressed to MP3 before upload." />
+                      <HelpTooltip text="The most audio to group together before transcribing. Set 0 for automatic (~50min). Going higher needs a provider that accepts bigger uploads." />
                     </span>
                     <span className="text-xs font-mono text-foreground">
                       {(settings.batchMaxDurationSecs ?? 0) === 0
@@ -3136,7 +3140,7 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                   <div>
                     <h3 className="text-sm font-medium text-foreground flex items-center gap-1.5">
                       Filter Music
-                      <HelpTooltip text="Detect and filter out music-dominant audio (e.g. Spotify, YouTube) before transcription using spectral analysis. Reduces garbage transcriptions from background music." />
+                      <HelpTooltip text="Skips audio that's mostly music (e.g. Spotify, YouTube) so it isn't transcribed. Cuts the gibberish background music tends to produce." />
                     </h3>
                     <p className="text-xs text-muted-foreground">Remove background music from transcriptions</p>
                   </div>
@@ -3257,7 +3261,7 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                 <div>
                   <h3 className="text-sm font-medium text-foreground flex items-center gap-1.5">
                     Automatic meeting detection
-                    <HelpTooltip text="Detects meeting apps (Zoom, Teams, Meet, Discord calls, etc.) to start/stop meetings and live notes. Turn off if it triggers spuriously and split meetings manually. CLI equivalent: --disable-meeting-detector." />
+                    <HelpTooltip text="Detects meeting apps (Zoom, Teams, Meet, Discord calls, etc.) to start and stop meetings and live notes automatically. Turn off if it starts meetings when it shouldn't, and start them yourself instead." />
                   </h3>
                   <p className="text-xs text-muted-foreground">Auto-start meetings when a call app is detected</p>
                 </div>
@@ -3717,6 +3721,62 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
             </CardContent>
           </Card>
         )}
+
+        {/* Capture frequency — guaranteed screenshot cadence. Capture is
+            event-driven (clicks, typing, app/window switches, visual change),
+            so a screen that sits still can go uncaptured for the power
+            profile's idle floor (30s on AC, longer on battery). This pins a
+            hard "always capture at least every N seconds" floor for users who
+            feel capture is too sparse. Backed by `idleCaptureIntervalMs`
+            (null = follow the power profile). Needs a recording restart to
+            take effect, hence handleSettingsChange(..., true). */}
+        {!settings.disableVision && (() => {
+          const idleMs = settings.idleCaptureIntervalMs ?? null;
+          const seconds = idleMs == null ? 0 : Math.round(idleMs / 1000);
+          return (
+            <Card className="border-border bg-card">
+              <CardContent className="px-3 py-2.5">
+                <div className="flex items-center space-x-2.5 mb-2">
+                  <Monitor className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-medium text-foreground">Capture frequency</h3>
+                    <p className="text-xs text-muted-foreground">
+                      Always take a screenshot at least this often, even when the screen
+                      isn&apos;t changing. Lower = fewer missed moments + more disk used.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-xs text-muted-foreground">Minimum interval</span>
+                  <span className="text-xs font-mono text-foreground">
+                    {seconds === 0 ? "auto (power profile)" : `every ${seconds}s`}
+                  </span>
+                </div>
+                <Slider
+                  value={[seconds]}
+                  onValueChange={([value]) =>
+                    handleSettingsChange(
+                      {
+                        idleCaptureIntervalMs:
+                          (value ?? 0) === 0 ? null : (value as number) * 1000,
+                      },
+                      true,
+                    )
+                  }
+                  min={0}
+                  max={10}
+                  step={1}
+                  className="w-full"
+                />
+                <div className="flex justify-between text-[10px] text-muted-foreground mt-0.5">
+                  <span>auto</span>
+                  <span>every 10s</span>
+                </div>
+                <CaptureFrequencyPreview seconds={seconds} />
+              </CardContent>
+            </Card>
+          );
+        })()}
 
         {/* HD recording — bound sessions only (meeting or timer; no
             indefinite mode). The controller lives in the engine and is
