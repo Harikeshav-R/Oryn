@@ -35,7 +35,7 @@ vi.mock("@/components/ui/use-toast", () => ({ toast: mocks.toast }));
 vi.mock("@/components/ui/toast", () => ({ ToastAction: () => null }));
 vi.mock("@/lib/web-url", () => ({ orynWebUrl: () => "https://oryn.dev/login" }));
 
-import { AuthGuard, shouldReverifyOnFocus } from "./auth-guard";
+import { AuthGuard, isOrynApi, shouldReverifyOnFocus } from "./auth-guard";
 
 const LOGGED_IN = { token: "tok-123", cloud_subscribed: false };
 
@@ -65,6 +65,39 @@ afterEach(() => {
   vi.clearAllMocks();
   mocks.loadUser.mockResolvedValue(undefined);
   mocks.state.user = null;
+});
+
+describe("isOrynApi", () => {
+  it("matches the cloud API host and its subdomains", () => {
+    expect(isOrynApi("https://oryn.dev/api/user")).toBe(true);
+    expect(isOrynApi("https://oryn.app/api/oauth/exchange")).toBe(true);
+    expect(isOrynApi("https://api.oryn.dev/v1/chat/completions")).toBe(true);
+    expect(isOrynApi("https://clerk.oryn.dev/")).toBe(true);
+  });
+
+  it("does NOT match the local engine when a oryn-domain email rides in the query", () => {
+    // regression: a connected account on the oryn.app domain made the local
+    // engine's 401 look like a cloud session expiry and signed the user out.
+    expect(
+      isOrynApi(
+        "http://localhost:3030/connections/google-calendar/events?hours_back=0&instance=member%40oryn.app"
+      )
+    ).toBe(false);
+    expect(
+      isOrynApi("http://127.0.0.1:3030/connections/gmail?instance=x@oryn.dev")
+    ).toBe(false);
+  });
+
+  it("does NOT match a third-party host that merely mentions the domain in path/query", () => {
+    expect(isOrynApi("https://evil.example.com/?ref=oryn.app")).toBe(false);
+    // not a subdomain — must not match on a bare suffix
+    expect(isOrynApi("https://notoryn.dev/api")).toBe(false);
+    expect(isOrynApi("https://oryn.dev.evil.com/api")).toBe(false);
+  });
+
+  it("returns false for an unparseable url", () => {
+    expect(isOrynApi("::::")).toBe(false);
+  });
 });
 
 describe("shouldReverifyOnFocus", () => {
