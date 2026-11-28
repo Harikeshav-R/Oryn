@@ -185,7 +185,12 @@ const TOOLS = [
 // ── Tool handlers ───────────────────────────────────────────────────────
 
 function makeFetchAPI(orynPort: number) {
-  const base = `http://localhost:${orynPort}`;
+  // Honor ORYN_API_URL so the HTTP MCP can also front a remote oryn
+  // (set by `oryn agent setup --api-url`); falls back to the local port.
+  const base = (process.env.ORYN_API_URL || `http://localhost:${orynPort}`).replace(
+    /\/+$/,
+    "",
+  );
   return async (endpoint: string, options: RequestInit = {}): Promise<Response> =>
     fetch(`${base}${endpoint}`, {
       ...options,
