@@ -86,7 +86,7 @@ oryn turns your computer into a personal AI that knows everything you've done. r
 
 ## install
 
-[download the desktop app](https://oryn.app/onboarding) — one-time purchase, all features, auto-updates
+[download the desktop app](https://oryn.app/onboarding) — all features, auto-updates
 
 or run the CLI:
 

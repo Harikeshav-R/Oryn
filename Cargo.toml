@@ -6,6 +6,7 @@ exclude = [
     "apps/oryn-app-tauri/src-tauri",
     "crates/oryn-integrations",
     "ee/sdk",
+    "ci/ort-smoke",
 ]
 resolver = "2"
 

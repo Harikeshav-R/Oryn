@@ -23,8 +23,8 @@ use crate::{
             stop_audio, stop_audio_device,
         },
         content::{
-            add_tags, add_to_database, execute_raw_sql, get_tags_batch, merge_frames_handler,
-            remove_tags, validate_media_handler,
+            add_tags, add_to_database, autocomplete_tags, execute_raw_sql, get_tags_batch,
+            merge_frames_handler, remove_tags, validate_media_handler,
         },
         data::{
             backup_handler, checkpoint_handler, delete_device_data_handler,
@@ -492,6 +492,7 @@ impl SCServer {
                                 "chunks_received": snap.chunks_received,
                                 "chunks_channel_full": snap.chunks_channel_full,
                                 "stream_timeouts": snap.stream_timeouts,
+                                "chunks_lagged": snap.chunks_lagged,
                                 "process_errors": snap.process_errors,
                                 "vad_passed": snap.vad_passed,
                                 "vad_rejected": snap.vad_rejected,
@@ -651,6 +652,7 @@ impl SCServer {
             .get("/search", search)
             .get("/audio/list", api_list_audio_devices)
             .get("/vision/list", api_list_monitors)
+            .get("/tags/autocomplete", autocomplete_tags)
             .post("/tags/vision/batch", get_tags_batch)
             .post("/tags/:content_type/:id", add_tags)
             .delete("/tags/:content_type/:id", remove_tags)
