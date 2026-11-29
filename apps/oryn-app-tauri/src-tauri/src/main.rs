@@ -1218,6 +1218,11 @@ async fn main() {
             // sidecar inherits this env).
             std::env::set_var("ORYN_DATA_DIR", &data_dir);
 
+            // Enterprise builds can identify org/device health in Sentry and
+            // PostHog without sending the raw license key. No-op on consumer
+            // builds; explicit MDM/support env vars still win when provided.
+            enterprise_sync::configure_telemetry_context(&app_handle);
+
             if data_dir_fell_back {
                 let app_handle_fb = app_handle.clone();
                 tauri::async_runtime::spawn(async move {
@@ -1315,6 +1320,12 @@ async fn main() {
                     // Determine which whisper model the user's config needs
                     let engine = match store_for_download.recording.audio_transcription_engine.as_str() {
                         "deepgram" | "oryn-cloud" => None, // Cloud engines don't need local model
+                        // Non-whisper local engines (parakeet MLX, qwen3) download their own
+                        // models at load time — don't fetch the 834MB whisper file for them.
+                        // If the user later switches to a whisper engine, TranscriptionEngine::new
+                        // downloads it in the background ("will retry at server start").
+                        "disabled" | "parakeet" | "parakeet-tdt-0.6b-v2" | "parakeet-mlx"
+                        | "qwen3-asr" => None,
                         _ => {
                             use oryn_audio::core::engine::AudioTranscriptionEngine;
                             Some(std::sync::Arc::new(match store_for_download.recording.audio_transcription_engine.as_str() {
