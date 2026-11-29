@@ -9,6 +9,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Check, Calendar, ChevronDown, ChevronRight, ChevronUp, Plug, RefreshCw } from "lucide-react";
 import { SourceCitationFooter } from "@/components/chat/source-citation-footer";
 import { MarkdownBlock } from "@/components/chat/markdown-block";
+import { AskUserToolCard, isAskUserToolCall } from "@/components/chat/standalone/ask-user-tool-card";
 import { getFaviconUrl } from "@/components/rewind/timeline/favicon-utils";
 import { IntegrationIcon } from "@/components/settings/connections-section";
 import { useFeedbackStore } from "@/lib/stores/feedback-store";
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils";
 import type { Message, ToolCall, ContentBlock } from "@/lib/chat/types";
 import type { ConnectionListItem } from "@/lib/chat/connection-suggestions";
 import type { InlineConnectStatus } from "@/lib/connections/inline-connect";
-import { formatDurationParts, formatStoppedWorkDuration, formatWorkDuration } from "@/lib/chat/message-rendering";
+import { formatDurationParts, formatStoppedWorkDuration, formatWorkDuration, hasAssistantToolWorkBody } from "@/lib/chat/message-rendering";
 import {
   classifyCurl,
   endpointFamily,
@@ -179,6 +180,7 @@ function extractWebTargetFromToolCall(toolCall: ToolCall): WebTargetPresentation
 // Human-friendly label for a tool call (no JSON, no raw paths)
 function friendlyToolLabel(toolCall: ToolCall): string {
   const fileName = (p: string) => p.split("/").pop() || p;
+  if (isAskUserToolCall(toolCall)) return "Asked for input";
   switch (toolCall.toolName) {
     case "bash": {
       const cmd = String(toolCall.args.command ?? "");
@@ -434,12 +436,21 @@ function FriendlyToolDetails({ toolCall }: { toolCall: ToolCall }) {
 }
 
 // Single tool call row in the progress rail
-function ToolCallRailItem({ toolCall, isLast }: { toolCall: ToolCall; isLast: boolean }) {
+function ToolCallRailItem({
+  toolCall,
+  isLast,
+  onAskUserReply,
+}: {
+  toolCall: ToolCall;
+  isLast: boolean;
+  onAskUserReply?: (reply: string, displayLabel: string) => void | Promise<void>;
+}) {
   const [expanded, setExpanded] = useState(false);
   const label = friendlyToolLabel(toolCall);
   const appName = extractAppFromToolCall(toolCall);
   const connectionIconName = extractConnectionIconFromToolCall(toolCall);
   const webTarget = extractWebTargetFromToolCall(toolCall);
+  const isAskUser = isAskUserToolCall(toolCall);
 
   return (
     <div className="relative flex min-w-0">
@@ -477,24 +488,28 @@ function ToolCallRailItem({ toolCall, isLast }: { toolCall: ToolCall; isLast: bo
 
       {/* Content */}
       <div className="flex-1 min-w-0 pb-2">
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="w-full flex items-center gap-1.5 text-left min-w-0 group py-0.5"
-        >
-          {webTarget ? (
-            <WebTargetIcon target={webTarget} sizeClass="w-3.5 h-3.5" letterClass="text-[8px]" />
-          ) : appName && !connectionIconName && (
-            <AppIcon name={appName} sizeClass="w-3.5 h-3.5" letterClass="text-[8px]" />
-          )}
-          <span className="truncate flex-1 text-xs font-mono text-foreground/70 group-hover:text-foreground transition-colors duration-150">
-            {label}
-          </span>
-          <span className="text-foreground/30 flex-shrink-0 text-[10px] font-mono group-hover:text-foreground/60 transition-colors duration-150">
-            {expanded ? "−" : "+"}
-          </span>
-        </button>
+        {isAskUser ? (
+          <AskUserToolCard toolCall={toolCall} onSubmit={onAskUserReply} />
+        ) : (
+          <button
+            onClick={() => setExpanded(!expanded)}
+            className="w-full flex items-center gap-1.5 text-left min-w-0 group py-0.5"
+          >
+            {webTarget ? (
+              <WebTargetIcon target={webTarget} sizeClass="w-3.5 h-3.5" letterClass="text-[8px]" />
+            ) : appName && !connectionIconName && (
+              <AppIcon name={appName} sizeClass="w-3.5 h-3.5" letterClass="text-[8px]" />
+            )}
+            <span className="truncate flex-1 text-xs font-mono text-foreground/70 group-hover:text-foreground transition-colors duration-150">
+              {label}
+            </span>
+            <span className="text-foreground/30 flex-shrink-0 text-[10px] font-mono group-hover:text-foreground/60 transition-colors duration-150">
+              {expanded ? "−" : "+"}
+            </span>
+          </button>
+        )}
         <AnimatePresence>
-          {expanded && (
+          {!isAskUser && expanded && (
             <motion.div
               initial={{ height: 0, opacity: 0 }}
               animate={{ height: "auto", opacity: 1 }}
@@ -1082,17 +1097,6 @@ function WorkSummaryText({
   );
 }
 
-function WorkStatusHeader({ label }: { label: string }) {
-  return (
-    <div className="w-full min-w-0">
-      <div className="py-1 text-xs font-mono text-foreground/50">
-        {label}
-      </div>
-      <div className="w-full min-w-full border-t border-border/50" />
-    </div>
-  );
-}
-
 function ToolCallGroup({
   toolCalls,
   defaultExpanded = false,
@@ -1100,6 +1104,9 @@ function ToolCallGroup({
   preferSummaryOverride = false,
   summaryOverride,
   workStartedAtMs,
+  hideSummary = false,
+  forceCollapsed = false,
+  onAskUserReply,
 }: {
   toolCalls: ToolCall[];
   defaultExpanded?: boolean;
@@ -1107,6 +1114,9 @@ function ToolCallGroup({
   preferSummaryOverride?: boolean;
   summaryOverride?: string;
   workStartedAtMs?: number;
+  hideSummary?: boolean;
+  forceCollapsed?: boolean;
+  onAskUserReply?: (reply: string, displayLabel: string) => void | Promise<void>;
 }) {
   const [manualExpand, setManualExpand] = useState<boolean | null>(null);
   const [runningSummary, setRunningSummary] = useState("Working");
@@ -1161,40 +1171,46 @@ function ToolCallGroup({
   // When done → auto-collapse (user can re-expand). `defaultExpanded`
   // keeps it open even when done for messages whose entire output is
   // tool calls (typical pipe-runs without a final prose response).
-  const isExpanded = isWorking
-    ? true
-    : manualExpand !== null ? manualExpand : defaultExpanded;
+  const isExpanded = forceCollapsed
+    ? false
+    : hideSummary
+      ? true
+      : isWorking
+        ? true
+        : manualExpand !== null ? manualExpand : defaultExpanded;
 
   return (
     <div className="w-full min-w-0 self-stretch">
-      <div className="mb-2 w-full min-w-full">
-        {/* Header — plain text while working, clickable with chevron when done */}
-        {isWorking ? (
-          <div className="w-full flex items-center gap-1.5 py-1 text-left min-w-0">
-            <span className="truncate text-xs font-mono text-foreground/50">
-              <WorkSummaryText text={runningSummary} animateRunningDuration />
-            </span>
-          </div>
-        ) : (
-          <button
-            onClick={() => setManualExpand(isExpanded ? false : true)}
-            className="w-full flex items-center gap-1.5 py-1 text-left min-w-0 group cursor-pointer"
-          >
-            <span className="truncate text-xs font-mono text-foreground/50 group-hover:text-foreground/80 transition-colors duration-150">
-              <WorkSummaryText text={summary || `${total} steps`} animateRunningDuration={false} />
-              {hasError && (
-                <span className="ml-1.5 text-foreground/30">· {toolCalls.filter(tc => tc.isError).length} failed</span>
+      {!hideSummary && (
+        <div className="mb-2 w-full min-w-full">
+          {/* Header — plain text while working, clickable with chevron when done */}
+          {isWorking ? (
+            <div className="w-full flex items-center gap-1.5 py-1 text-left min-w-0">
+              <span className="truncate text-xs font-mono text-foreground/50">
+                <WorkSummaryText text={runningSummary} animateRunningDuration />
+              </span>
+            </div>
+          ) : (
+            <button
+              onClick={() => setManualExpand(isExpanded ? false : true)}
+              className="w-full flex items-center gap-1.5 py-1 text-left min-w-0 group cursor-pointer"
+            >
+              <span className="truncate text-xs font-mono text-foreground/50 group-hover:text-foreground/80 transition-colors duration-150">
+                <WorkSummaryText text={summary || `${total} steps`} animateRunningDuration={false} />
+                {hasError && (
+                  <span className="ml-1.5 text-foreground/30">· {toolCalls.filter(tc => tc.isError).length} failed</span>
+                )}
+              </span>
+              {isExpanded ? (
+                <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-foreground/30 group-hover:text-foreground/60 transition-colors duration-150" />
+              ) : (
+                <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-foreground/30 group-hover:text-foreground/60 transition-colors duration-150" />
               )}
-            </span>
-            {isExpanded ? (
-              <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 text-foreground/30 group-hover:text-foreground/60 transition-colors duration-150" />
-            ) : (
-              <ChevronRight className="h-3.5 w-3.5 flex-shrink-0 text-foreground/30 group-hover:text-foreground/60 transition-colors duration-150" />
-            )}
-          </button>
-        )}
-        <div className="w-full min-w-full border-t border-border/50" />
-      </div>
+            </button>
+          )}
+          <div className="w-full min-w-full border-t border-border/50" />
+        </div>
+      )}
 
       {/* Expanded rail view */}
       <AnimatePresence>
@@ -1217,6 +1233,7 @@ function ToolCallGroup({
                   <ToolCallRailItem
                     toolCall={tc}
                     isLast={i === toolCalls.length - 1}
+                    onAskUserReply={onAskUserReply}
                   />
                 </motion.div>
               ))}
@@ -1233,6 +1250,8 @@ export function MessageContent({
   message,
   isGenerating = false,
   deferSourceFooter = false,
+  hideToolSummary = false,
+  forceCollapseTools = false,
   connectionItems = [],
   onImageClick,
   onRetry,
@@ -1241,10 +1260,13 @@ export function MessageContent({
   onConnectConnectionAction,
   onContinueConnectionAction,
   onDismissConnectionAction,
+  onAskUserReply,
 }: {
   message: Message;
   isGenerating?: boolean;
   deferSourceFooter?: boolean;
+  hideToolSummary?: boolean;
+  forceCollapseTools?: boolean;
   connectionItems?: ConnectionListItem[];
   onImageClick?: (images: string[], index: number) => void;
   onRetry?: (prompt: string) => void;
@@ -1253,6 +1275,7 @@ export function MessageContent({
   onConnectConnectionAction?: (connectionId: string, block?: Extract<ContentBlock, { type: "connection_action" }>) => Promise<InlineConnectStatus | void> | InlineConnectStatus | void;
   onContinueConnectionAction?: (prompt: string, label?: string) => void | Promise<void>;
   onDismissConnectionAction?: (messageId: string, connectionId: string) => void;
+  onAskUserReply?: (reply: string, displayLabel: string) => void | Promise<void>;
 }) {
   const isUser = message.role === "user";
   const sourceCitations = isUser ? [] : sourceCitationsFromMessage(message);
@@ -1384,35 +1407,20 @@ export function MessageContent({
     const collapsed = collapseHiddenWorkGroups(grouped);
     const displayGroups = mergeWorkAndIntermediateText(collapsed);
 
-    // If all blocks were absorbed (e.g. thinking-only message with no tool
-    // calls), show a "Thought for Xs" header so the bubble isn't blank.
-    // Skip while still generating — the loader handles that state.
-    if (displayGroups.length === 0 && !isGenerating) {
-      const thinkingMs = grouped
-        .filter((g): g is Extract<GroupedBlock, { type: "thinking" }> => g.type === "thinking")
-        .reduce((sum, g) => sum + (g.durationMs ?? 0), 0);
-      const fallbackLabel = thinkingMs > 0
-        ? formatWorkDuration(thinkingMs)
-        : message.workDurationMs
-          ? formatWorkDuration(message.workDurationMs)
-          : "thought";
-      return (
-        <div className="space-y-2 min-w-0 w-full overflow-hidden">
-          <WorkStatusHeader label={fallbackLabel} />
-          {sourceFooter}
-          {retryCta}
-        </div>
-      );
+    // If all blocks were absorbed (for example, thinking-only output with no
+    // visible text or tool work), render nothing. The loader covers the active
+    // case and an empty stopped turn should not invent a finished state.
+    if (displayGroups.length === 0 && !isGenerating && !sourceFooter && !retryCta) {
+      return null;
     }
 
-    const hasText = grouped.some((g) => g.type === "text");
-    const stoppedSummary = message.stoppedByUser
+    const hasFinalText = displayGroups.some((g) => g.type === "text");
+    const hasToolWorkGroup = hasAssistantToolWorkBody(message);
+    const stoppedSummary = message.stoppedByUser && hasToolWorkGroup
       ? formatStoppedWorkDuration(message.workDurationMs)
       : undefined;
-    const hasWorkStatusGroup = displayGroups.some((g) => g.type === "tool-group" || g.type === "work-group");
     return (
       <div className="space-y-2 min-w-0 w-full overflow-hidden">
-        {stoppedSummary && !hasWorkStatusGroup ? <WorkStatusHeader label={stoppedSummary} /> : null}
         {displayGroups.map((group) => {
           if (group.type === "text") {
             return (
@@ -1462,11 +1470,14 @@ export function MessageContent({
               <ToolCallGroup
                 key={`tools-${group.key}`}
                 toolCalls={group.toolCalls}
-                defaultExpanded={!hasText}
+                defaultExpanded={!hasFinalText}
                 isGenerating={isGenerating && !message.workDurationMs}
                 preferSummaryOverride={Boolean(stoppedSummary)}
                 summaryOverride={stoppedSummary || (message.workDurationMs ? formatWorkDuration(message.workDurationMs) : undefined)}
                 workStartedAtMs={message.timestamp}
+                hideSummary={hideToolSummary}
+                forceCollapsed={forceCollapseTools}
+                onAskUserReply={onAskUserReply}
               />
             );
           }
@@ -1480,11 +1491,14 @@ export function MessageContent({
               <ToolCallGroup
                 key={`work-${group.key}`}
                 toolCalls={group.toolCalls}
-                defaultExpanded={!hasText}
+                defaultExpanded={!hasFinalText}
                 isGenerating={isGenerating && !message.workDurationMs}
                 preferSummaryOverride={Boolean(stoppedSummary)}
                 summaryOverride={stoppedSummary || formatWorkDuration(durationMs)}
                 workStartedAtMs={message.timestamp}
+                hideSummary={hideToolSummary}
+                forceCollapsed={forceCollapseTools}
+                onAskUserReply={onAskUserReply}
               />
             );
           }
@@ -1503,14 +1517,15 @@ export function MessageContent({
   const displayText = !isUser && message.content.startsWith("Error: ")
     ? message.content.slice("Error: ".length)
     : message.content;
-  const stoppedSummary = !isUser && message.stoppedByUser
-    ? formatStoppedWorkDuration(message.workDurationMs)
-    : undefined;
+  const hasMeaningfulText = Boolean(displayText && displayText !== "Processing...");
+
+  if (!isUser && !hasMeaningfulText && !attachmentsRow && !sourceFooter && !retryCta) {
+    return null;
+  }
 
   return (
     <div className="space-y-2 min-w-0 w-full">
       {attachmentsRow}
-      {stoppedSummary ? <WorkStatusHeader label={stoppedSummary} /> : null}
       {displayText ? (
         <MarkdownBlock
           text={displayText}
