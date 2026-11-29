@@ -30,7 +30,7 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use oryn_a11y::tree::{create_tree_walker, TreeWalkResult, TreeWalkerConfig};
-use oryn_engine::meeting_detector::{
+use oryn_engine::meeting_watcher::{
     load_detection_profiles, MeetingDetectionProfile, MeetingUiScanner,
 };
 

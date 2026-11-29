@@ -300,6 +300,10 @@ export type Settings = SettingsStore & {
 	windowsInputAecEnabled?: boolean;
 	/** Experimental: request Apple VoiceProcessingIO AEC on the default macOS microphone. */
 	macosInputVpioEnabled?: boolean;
+	/** Request Oryn's software Acoustic Echo Cancellation (via sonora WebRTC AEC3). */
+	orynAecEnabled?: boolean;
+	/** Selected echo cancellation engine. Missing values default to off. */
+	aecMode?: "off" | "oryn" | "macos" | "windows";
 	/** Continue recording audio when the screen is locked (default: false) */
 	recordWhileLocked?: boolean;
 	/** Auto-delete local data older than retention days (free alternative to cloud archive) */
@@ -671,6 +675,8 @@ let DEFAULT_SETTINGS: Settings = {
 			experimentalCoreaudioSystemAudio: false,
 			windowsInputAecEnabled: false,
 			macosInputVpioEnabled: false,
+			orynAecEnabled: false,
+			aecMode: "off",
 			recordWhileLocked: false,
 			localRetentionEnabled: false,
 			localRetentionDays: 14,
