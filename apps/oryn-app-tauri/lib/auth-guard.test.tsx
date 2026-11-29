@@ -84,7 +84,7 @@ describe("isOrynApi", () => {
       )
     ).toBe(false);
     expect(
-      isOrynApi("http://127.0.0.1:3030/connections/gmail?instance=x@oryn.dev")
+      isOrynApi("http://127.0.0.1:3030/connections/google-calendar?instance=x@oryn.dev")
     ).toBe(false);
   });
 

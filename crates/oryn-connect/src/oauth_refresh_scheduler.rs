@@ -528,8 +528,8 @@ mod tests {
     #[test]
     fn parse_key_instance() {
         assert_eq!(
-            parse_oauth_key("oauth:gmail:louis@oryn.app"),
-            Some(("gmail", Some("louis@oryn.app")))
+            parse_oauth_key("oauth:google-calendar:louis@oryn.app"),
+            Some(("google-calendar", Some("louis@oryn.app")))
         );
     }
 
