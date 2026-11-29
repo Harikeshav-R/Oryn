@@ -506,18 +506,20 @@ pub struct RecordArgs {
     /// keys; orthogonal to --pii-redaction-labels which picks categories).
     /// Keys: accessibility_text, accessibility_tree, window_name,
     /// browser_url, audio_transcription, ui_text_content, ui_element_value,
-    /// ui_window_title, ui_element_name, ui_element_description, element_text,
-    /// element_properties, a11y_url_field. The list is exact (key present →
-    /// on, absent → off); `full_text` is always redacted, and so is
-    /// `frames.text_json` (the per-word OCR boxes — a structured copy of the
-    /// same on-screen text, scrubbed alongside full_text, issue #4117). Default
-    /// scrubs the clear surfaces plus element_properties (form-field values —
-    /// the real PII surface); leaves browser_url / ui_element_name /
-    /// ui_element_description / a11y_url_field OFF (opt-in).
+    /// ui_window_title, ui_element_name, ui_element_description,
+    /// ui_element_ancestors, element_text, element_properties,
+    /// a11y_url_field. The list is exact (key present → on, absent → off);
+    /// `full_text` is always redacted, and so is `frames.text_json` (the
+    /// per-word OCR boxes — a structured copy of the same on-screen text,
+    /// scrubbed alongside full_text, issue #4117). Default scrubs the clear
+    /// surfaces plus element_properties (form-field values — the real PII
+    /// surface) and ui_element_ancestors (hop names carry window titles);
+    /// leaves browser_url / ui_element_name / ui_element_description /
+    /// a11y_url_field OFF (opt-in).
     #[arg(
         long,
         value_delimiter = ',',
-        default_value = "accessibility_text,accessibility_tree,window_name,audio_transcription,ui_text_content,ui_element_value,ui_window_title,element_text,element_properties"
+        default_value = "accessibility_text,accessibility_tree,window_name,audio_transcription,ui_text_content,ui_element_value,ui_window_title,ui_element_ancestors,element_text,element_properties"
     )]
     pub pii_redaction_columns: Vec<String>,
 
@@ -733,8 +735,10 @@ pub struct RecordArgs {
     pub encrypt_secrets: bool,
 
     /// Local data retention in days. Old screen/audio data is auto-deleted after this period.
-    /// Set to 0 to disable retention (keep data forever).
-    #[arg(long, default_value_t = 14)]
+    /// Disabled by default (0 = keep data forever); set a positive number of days to opt in.
+    /// CLI deployments must never silently delete data — the desktop app opts new users in
+    /// through its own onboarding default instead.
+    #[arg(long, default_value_t = 0)]
     pub retention_days: u32,
 
     /// What gets cleaned up past the retention cutoff.
