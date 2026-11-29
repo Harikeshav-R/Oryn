@@ -25,6 +25,15 @@ pub struct NotificationHistoryEntry {
     pub source_url: Option<String>,
     pub timestamp: String,
     pub read: bool,
+    /// Action buttons carried by the notification (pipe / api / deeplink /
+    /// dismiss …). Persisted so the notification bell can re-offer the same
+    /// actions as the transient toast — a user who misses the ~20s toast can
+    /// still act from the center (e.g. approve an agent's "share this data?"
+    /// prompt, which fires the target pipe). `#[serde(default)]` keeps entries
+    /// written before this field shipped readable (they decode to an empty
+    /// list).
+    #[serde(default)]
+    pub actions: Vec<serde_json::Value>,
 }
 
 fn path() -> PathBuf {
@@ -57,6 +66,21 @@ pub fn mark_all_read() {
         entry.read = true;
     }
     write_all(&history);
+}
+
+pub fn mark_read_by_id(id: &str) -> bool {
+    let mut history = read_all();
+    let mut changed = false;
+    for entry in &mut history {
+        if entry.id == id && !entry.read {
+            entry.read = true;
+            changed = true;
+        }
+    }
+    if changed {
+        write_all(&history);
+    }
+    changed
 }
 
 pub fn remove_by_id(id: &str) -> bool {

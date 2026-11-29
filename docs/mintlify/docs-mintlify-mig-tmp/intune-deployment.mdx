@@ -79,7 +79,7 @@ pick **Manually configure detection rules**. for first-time installs, a file-exi
 |---|---|
 | rule type | File |
 | path | `%ProgramFiles%\oryn` |
-| file or folder | `oryn.exe` |
+| file or folder | `oryn-app.exe` |
 | detection method | File or folder exists |
 | associated with a 32-bit app on 64-bit clients | No |
 
@@ -146,7 +146,7 @@ oryn needs the license key to enable enterprise mode (centralized telemetry, pol
 ## verifying the deployment
 
 - in the Intune admin center: **Apps → oryn → Device install status** shows per-device install state
-- on the device: `C:\Program Files\oryn\oryn.exe` exists, oryn icon appears in the system tray after first user sign-in
+- on the device: `C:\Program Files\oryn\oryn-app.exe` exists, oryn icon appears in the system tray after first user sign-in
 - in the [enterprise dashboard](https://oryn.app/enterprise) → **devices** tab: each installed device starts heartbeating within minutes of launch, scoped to your license
 
 ## troubleshooting
