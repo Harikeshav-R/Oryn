@@ -1140,6 +1140,7 @@ impl AudioManager {
             TranscriptionMode::Batch => "background",
         };
         let use_pii_removal = options.use_pii_removal;
+        let output_path = options.output_path.clone();
         drop(options); // Release lock before spawning
         let metrics = self.metrics.clone();
         let on_insert = self.on_transcription_insert.clone();
@@ -1151,6 +1152,7 @@ impl AudioManager {
             use_pii_removal,
             metrics,
             on_insert,
+            output_path,
         )))
     }
 
@@ -1197,6 +1199,15 @@ impl AudioManager {
             .try_read()
             .ok()
             .map(|o| o.transcription_mode.clone())
+    }
+
+    /// Non-blocking read of the configured transcription engine. Returns `None`
+    /// if the options lock is momentarily contended so `/health` can stay fast.
+    pub fn configured_transcription_engine(&self) -> Option<AudioTranscriptionEngine> {
+        self.options
+            .try_read()
+            .ok()
+            .map(|o| o.transcription_engine.as_ref().clone())
     }
 
     pub async fn enabled_devices(&self) -> HashSet<String> {

@@ -20,7 +20,9 @@ import {
   isSteeredAssistantMessage,
 } from "@/lib/chat/message-rendering";
 import { cn } from "@/lib/utils";
-import type { Message } from "@/lib/chat/types";
+import type { ContentBlock, Message } from "@/lib/chat/types";
+import type { ConnectionListItem } from "@/lib/chat/connection-suggestions";
+import type { InlineConnectStatus } from "@/lib/connections/inline-connect";
 import type { MarkdownCitationPlan } from "@/lib/chat/markdown-export";
 
 export interface ChatMessageListProps {
@@ -53,6 +55,11 @@ export interface ChatMessageListProps {
   sendMessage: (message: string, displayLabel?: string, imageDataUrls?: string[]) => Promise<void>;
   openFilePreview: (path: string) => void;
   branchConversation: (messageId: string) => Promise<void> | void;
+  connectionItems?: ConnectionListItem[];
+  onOpenConnectionSetup?: (connectionId: string) => void | Promise<void>;
+  onConnectConnectionAction?: (connectionId: string, block?: Extract<ContentBlock, { type: "connection_action" }>) => Promise<InlineConnectStatus | void> | InlineConnectStatus | void;
+  onContinueConnectionAction?: (prompt: string, label?: string) => void | Promise<void>;
+  onDismissConnectionAction?: (messageId: string, connectionId: string) => void;
   suppressSourceFooters?: boolean;
 }
 
@@ -86,6 +93,11 @@ export function ChatMessageList({
   sendMessage,
   openFilePreview,
   branchConversation,
+  connectionItems = [],
+  onOpenConnectionSetup,
+  onConnectConnectionAction,
+  onContinueConnectionAction,
+  onDismissConnectionAction,
   suppressSourceFooters = false,
 }: ChatMessageListProps) {
   return (
@@ -102,9 +114,22 @@ export function ChatMessageList({
           const renderItems = buildCollapsedSteerRenderItems(visibleMessages, {
             canCollapseSteerWork: !isLoading && !isStreaming && !activeSourceFooterMessageId,
           });
+          // Fall back to the newest visible assistant message — but only when
+          // it is also the newest assistant message overall. Right after a
+          // send, the fresh assistant row is still the invisible
+          // "Processing..." placeholder (filtered above), so the newest
+          // *visible* assistant is the previous turn's completed answer;
+          // marking that one live would hide its action bar and tick a bogus
+          // "Working for …" header on it until the first token arrives.
+          const lastVisibleAssistantId = [...visibleMessages]
+            .reverse()
+            .find((candidate) => candidate.role === "assistant")?.id;
+          const lastAssistantId = [...messages]
+            .reverse()
+            .find((candidate) => candidate.role === "assistant")?.id;
           const activeAssistantMessageId =
             activeSourceFooterMessageId ??
-            [...visibleMessages].reverse().find((candidate) => candidate.role === "assistant")?.id;
+            (lastVisibleAssistantId === lastAssistantId ? lastVisibleAssistantId : undefined);
 
           return renderItems.map((item) => {
             if (item.type === "collapsed-steer-work") {
@@ -276,6 +301,11 @@ export function ChatMessageList({
                           onImageClick={onOpenImageViewer}
                           onRetry={(prompt) => sendMessage(prompt)}
                           onOpenViewerPath={openFilePreview}
+                          connectionItems={connectionItems}
+                          onOpenConnectionSetup={onOpenConnectionSetup}
+                          onConnectConnectionAction={onConnectConnectionAction}
+                          onContinueConnectionAction={onContinueConnectionAction}
+                          onDismissConnectionAction={onDismissConnectionAction}
                         />
                       )}
                     </div>
