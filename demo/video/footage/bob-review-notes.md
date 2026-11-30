@@ -64,5 +64,5 @@ All three are 1784x1114, 30 fps, silent H.264. The originals (t-rec at 15 fps, n
 
 ## Unresolved
 
-- Whether the stage narration for H-048–H-050 is reworded to match the above (owner decision).
+- Owner decision 2026-11-30: the H3 narration keeps the script's wording, including that Bob was used to build as well as review. The recording still shows verification and review only; this note is kept so the gap between the wording and the footage stays on record.
 - The cost figures on screen (3.07 and 11.74) are Bob's own counters; their unit is not shown, so they are not used.
