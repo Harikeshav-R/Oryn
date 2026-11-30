@@ -503,12 +503,15 @@ fn persist_enterprise_hide_app(hidden: bool) {
 /// fetched policy via `set_enterprise_policy`, so the moment an admin turns on
 /// "hide app", the windows already on screen are retracted and the dock icon
 /// drops — without waiting for a restart. Best-effort: never returns an error.
+/// Returns the resolved visibility so onboarding can stop after permissions
+/// instead of entering UI-only setup steps on a managed-background device.
 #[tauri::command]
 #[specta::specta]
-pub fn apply_enterprise_ui_visibility(app: tauri::AppHandle) {
+pub fn apply_enterprise_ui_visibility(app: tauri::AppHandle) -> bool {
     let hidden = crate::enterprise_policy::is_app_ui_hidden();
     persist_enterprise_hide_app(hidden);
     crate::window::enforce_enterprise_ui_visibility(&app);
+    hidden
 }
 
 /// Read the enterprise admin API token (`team_api_token`) from
@@ -964,6 +967,42 @@ pub fn e2e_main_overlay_visible(app_handle: tauri::AppHandle) -> bool {
     }
 }
 
+/// E2E helper: drive the health-to-native-tray status transition.
+#[tauri::command]
+#[specta::specta]
+pub async fn e2e_set_tray_recording_status(
+    app_handle: tauri::AppHandle,
+    status: String,
+) -> Result<(), String> {
+    if !cfg!(feature = "e2e") {
+        return Err("E2E feature is disabled".to_string());
+    }
+
+    let status = match status.as_str() {
+        "starting" => crate::health::RecordingStatus::Starting,
+        "recording" => crate::health::RecordingStatus::Recording,
+        "paused" => crate::health::RecordingStatus::Paused,
+        "stopped" => crate::health::RecordingStatus::Stopped,
+        "error" => crate::health::RecordingStatus::Error,
+        other => return Err(format!("unsupported E2E tray status: {other}")),
+    };
+
+    crate::tray::set_tray_recording_status_for_e2e(&app_handle, status)
+        .await
+        .map_err(|e| e.to_string())
+}
+
+/// E2E helper: read the status text from the menu that was successfully
+/// installed into the native tray, not merely the desired health state.
+#[tauri::command]
+#[specta::specta]
+pub fn e2e_installed_tray_recording_status() -> Result<Option<String>, String> {
+    if !cfg!(feature = "e2e") {
+        return Err("E2E feature is disabled".to_string());
+    }
+    crate::tray::installed_recording_status_text().map_err(|e| e.to_string())
+}
+
 /// E2E helper: report whether the shortcut reminder overlay is visibly shown.
 ///
 /// The reminder window is hidden rather than destroyed, so WebDriver can keep a
@@ -1055,6 +1094,69 @@ pub async fn e2e_emit_agent_stream(
         emitted_deltas: delta_count,
         emit_ms: start.elapsed().as_millis().min(u128::from(u64::MAX)) as u64,
     })
+}
+
+/// E2E helper for an extension-triggered turn that begins after the original
+/// assistant response has settled. This matches pi-subagents async completion:
+/// Pi persists a visible custom message, then `triggerTurn: true` starts a new
+/// assistant turn without a new user `message_start` event.
+#[tauri::command]
+#[specta::specta]
+pub async fn e2e_emit_settled_agent_follow_up(
+    app_handle: tauri::AppHandle,
+    session_id: String,
+) -> Result<(), String> {
+    if !cfg!(feature = "e2e") {
+        return Err("e2e_emit_settled_agent_follow_up is only available in e2e builds".to_string());
+    }
+
+    let emit_event = |event: serde_json::Value| -> Result<(), String> {
+        app_handle
+            .emit(
+                "agent_event",
+                serde_json::json!({
+                    "source": "pi",
+                    "sessionId": &session_id,
+                    "event": event,
+                }),
+            )
+            .map_err(|e| e.to_string())
+    };
+
+    emit_event(serde_json::json!({
+        "type": "message_start",
+        "message": { "role": "assistant" },
+    }))?;
+    emit_event(serde_json::json!({
+        "type": "message_update",
+        "assistantMessageEvent": {
+            "type": "text_delta",
+            "delta": "INITIAL_RESPONSE_SETTLED",
+        },
+    }))?;
+    emit_event(serde_json::json!({ "type": "agent_end" }))?;
+
+    tokio::time::sleep(std::time::Duration::from_millis(500)).await;
+    emit_event(serde_json::json!({
+        "type": "custom_message",
+        "customType": "subagent-notify",
+        "content": "Background task completed: scout",
+        "display": true,
+    }))?;
+    emit_event(serde_json::json!({ "type": "agent_start" }))?;
+    emit_event(serde_json::json!({
+        "type": "message_start",
+        "message": { "role": "assistant" },
+    }))?;
+    emit_event(serde_json::json!({
+        "type": "message_update",
+        "assistantMessageEvent": {
+            "type": "text_delta",
+            "delta": "SUBAGENT_FOLLOW_UP_VISIBLE",
+        },
+    }))?;
+    emit_event(serde_json::json!({ "type": "agent_end" }))?;
+    Ok(())
 }
 
 /// E2E helper for the scheduled-pipe path: feed synthetic pipe stdout
