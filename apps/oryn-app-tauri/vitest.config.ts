@@ -60,7 +60,6 @@ export default defineConfig({
 	resolve: {
 		alias: {
 			"@": path.resolve(__dirname, "./"),
-			"@ee": path.resolve(__dirname, "../../ee/desktop"),
 			"@oryn-ext": path.resolve(__dirname, "../../crates/oryn-core/assets/extensions"),
 		},
 	},
