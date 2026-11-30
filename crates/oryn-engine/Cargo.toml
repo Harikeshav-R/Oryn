@@ -21,6 +21,7 @@ oryn-audio = { path = "../oryn-audio" }
 oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync", "secrets"] }
 oryn-db = { path = "../oryn-db" }
 oryn-redact = { path = "../oryn-redact", features = ["opf-text"] }
+oryn-resource = { path = "../oryn-resource" }
 oryn-a11y = { path = "../oryn-a11y", features = ["db"] }
 oryn-capture = { path = "../oryn-capture" }
 oryn-config = { path = "../oryn-config" }

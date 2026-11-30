@@ -11309,6 +11309,7 @@ dependencies = [
  "oryn-db",
  "oryn-events",
  "oryn-redact",
+ "oryn-resource",
  "oryn-screen",
  "oryn-secrets",
  "oryn-vault",
@@ -11371,6 +11372,7 @@ dependencies = [
  "rand 0.9.2",
  "regex",
  "reqwest 0.13.3",
+ "oryn-resource",
  "oryn-rfdetr-mlx",
  "serde",
  "serde_json",
@@ -11383,6 +11385,15 @@ dependencies = [
  "tokio",
  "tracing",
  "zeroize",
+]
+
+[[package]]
+name = "oryn-resource"
+version = "0.4.25"
+dependencies = [
+ "serde",
+ "sysinfo",
+ "tokio",
 ]
 
 [[package]]

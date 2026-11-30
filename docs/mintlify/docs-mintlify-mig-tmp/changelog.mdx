@@ -11,6 +11,12 @@ icon: "newspaper"
 
 ## week of nov 20, 2026
 
+### bug fixes
+
+- **streaming capture keeps running over RDP** — the SDK's streaming capture path could stop delivering frames when the desktop app was accessed over a Remote Desktop (RDP) session, because RDP swaps the active session's graphics stack out from under the capture stream. Streaming now survives the session transition and keeps producing frames while you're connected over RDP. See [for developers](/for-developers).
+
+## week of nov 20, 2026
+
 ### updates
 
 - **faster, broader browser URL detection** — capturing the URL of the active browser tab no longer shells out to AppleScript on every walk of the accessibility tree. oryn now reads the URL directly from the browser's web area, dropping per-check cost from ~150–200 ms to ~2 ms and cutting background CPU during recording. The new path also covers every Chromium-family browser (Chrome, Edge, Brave, Vivaldi, Opera, Arc) and Electron apps, not just Arc. Non-web schemes like `chrome://` and `arc://` are filtered out so they no longer pollute your browsing history. See [search screen history](/search-screen-history).
