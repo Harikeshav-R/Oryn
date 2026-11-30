@@ -25,3 +25,5 @@ cpal = { git = "https://github.com/Harikeshav-R/cpal.git", rev = "01b68e60c80a59
 
 [dev-dependencies]
 chrono = { workspace = true }
+oryn-sqlite-coordinator = { path = "../../../crates/oryn-sqlite-coordinator" }
+tempfile = { workspace = true }

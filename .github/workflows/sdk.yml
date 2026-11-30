@@ -12,10 +12,36 @@ on:
     branches: [main]
     paths:
       - "ee/sdk/**"
+      - "Cargo.toml"
+      - "rust-toolchain.toml"
+      - "crates/oryn-a11y/**"
+      - "crates/oryn-capture/**"
+      - "crates/oryn-config/**"
+      - "crates/oryn-connect/**"
+      - "crates/oryn-core/**"
+      - "crates/oryn-db/**"
+      - "crates/oryn-events/**"
+      - "crates/oryn-screen/**"
+      - "crates/oryn-secrets/**"
+      - "crates/oryn-sqlite-coordinator/**"
+      - "crates/oryn-vault/**"
       - ".github/workflows/sdk.yml"
   pull_request:
     paths:
       - "ee/sdk/**"
+      - "Cargo.toml"
+      - "rust-toolchain.toml"
+      - "crates/oryn-a11y/**"
+      - "crates/oryn-capture/**"
+      - "crates/oryn-config/**"
+      - "crates/oryn-connect/**"
+      - "crates/oryn-core/**"
+      - "crates/oryn-db/**"
+      - "crates/oryn-events/**"
+      - "crates/oryn-screen/**"
+      - "crates/oryn-secrets/**"
+      - "crates/oryn-sqlite-coordinator/**"
+      - "crates/oryn-vault/**"
       - ".github/workflows/sdk.yml"
   workflow_dispatch:
 
@@ -59,7 +85,9 @@ jobs:
           workspaces: ee/sdk -> target
           cache-bin: false
       - name: Test Rust library
-        run: cargo test --lib --target ${{ matrix.settings.target }}
+        run: cargo test --locked --workspace --lib --target ${{ matrix.settings.target }}
+      - name: Test SQLite runtime and coordinator
+        run: cargo test --locked -p oryn-recorder --test sqlite_coordinator --target ${{ matrix.settings.target }}
 
   build:
     name: build ${{ matrix.settings.target }}
@@ -101,7 +129,7 @@ jobs:
       - name: Install deps
         run: bun install --frozen-lockfile
       - name: Build
-        run: bun run build --target ${{ matrix.settings.target }}
+        run: bun run build --target ${{ matrix.settings.target }} --cargo-flags="--locked"
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
