@@ -182,6 +182,8 @@ import {
   getCursorMcpConfigPath,
   getGrokConfigPath,
   getInstalledMcpVersion,
+  getInstalledClaudeOrynEntry,
+  isStaleClaudeOrynEntry,
   isCodexMcpInstalled,
   isCursorMcpInstalled,
   isGrokMcpInstalled,
@@ -416,6 +418,11 @@ async function buildMcpConfig(opts?: { forceNpx?: boolean }): Promise<McpCommand
       return { command: res.data.path, args: ["x", "oryn-mcp@latest"], env };
     }
   } catch { /* fall through to npx */ }
+  // Unintended fallback: the desktop app should always ship a bundled `bun`, so
+  // reaching here means bun couldn't be resolved. The npx config needs Node,
+  // which many users don't have — don't fail silently. Callers writing an app
+  // config surface this to the user; see handleConnect.
+  console.warn("[mcp] bundled bun not found — falling back to npx (requires Node). MCP setup may not work without Node installed.");
   return { command: "npx", args: ["-y", "oryn-mcp@latest"], env };
 }
 
@@ -1150,7 +1157,25 @@ function ClaudePanel({ onConnected, onDisconnected }: { onConnected?: () => void
   const [claudeAppInstalled, setClaudeAppInstalled] = useState<boolean | null>(null);
 
   useEffect(() => {
-    getInstalledMcpVersion().then(v => { if (v) { setState("connected"); onConnected?.(); } }).catch(() => {});
+    getInstalledClaudeOrynEntry().then(async (entry) => {
+      if (!entry) return;
+      setState("connected");
+      onConnected?.();
+      // Auto-repair legacy/keyless configs (older builds, hand-authored npx
+      // snippets) so they hit the MCP's fast env-key path instead of the slow
+      // discovery ladder that can stall Claude Desktop's attach. Idempotent:
+      // a config that already carries the key is left untouched.
+      if (isStaleClaudeOrynEntry(entry)) {
+        try {
+          const next = await buildMcpConfig();
+          if (next.env?.ORYN_LOCAL_API_KEY) {
+            await writeClaudeOrynConfig();
+          }
+        } catch (e) {
+          console.warn("claude mcp auto-repair skipped:", e);
+        }
+      }
+    }).catch(() => {});
     const os = platform();
     if (os === "windows") {
       // Check for MSIX package folder first, then fall back to traditional exe search
@@ -1170,19 +1195,37 @@ function ClaudePanel({ onConnected, onDisconnected }: { onConnected?: () => void
     }
   }, []);
 
+  // Write the oryn entry into Claude's config with the reliable, current
+  // shape (bundled-bun path + injected key). Used by both the explicit connect
+  // action and the on-mount auto-repair of stale/keyless configs.
+  const writeClaudeOrynConfig = async (): Promise<McpCommand> => {
+    const configPath = await getClaudeConfigPath();
+    if (!configPath) throw new Error("unsupported platform");
+    let config: Record<string, unknown> = {};
+    try { config = JSON.parse(await readTextFile(configPath)); } catch { /* fresh */ }
+    if (!config.mcpServers || typeof config.mcpServers !== "object") config.mcpServers = {};
+    const mcp = await buildMcpConfig();
+    (config.mcpServers as Record<string, unknown>).oryn = mcp;
+    await mkdir(await dirname(configPath), { recursive: true });
+    await writeFile(configPath, new TextEncoder().encode(JSON.stringify(config, null, 2)));
+    return mcp;
+  };
+
   const handleConnect = async () => {
     try {
       setState("connecting");
-      const configPath = await getClaudeConfigPath();
-      if (!configPath) throw new Error("unsupported platform");
-      let config: Record<string, unknown> = {};
-      try { config = JSON.parse(await readTextFile(configPath)); } catch { /* fresh */ }
-      if (!config.mcpServers || typeof config.mcpServers !== "object") config.mcpServers = {};
-      (config.mcpServers as Record<string, unknown>).oryn = await buildMcpConfig();
-      await mkdir(await dirname(configPath), { recursive: true });
-      await writeFile(configPath, new TextEncoder().encode(JSON.stringify(config, null, 2)));
+      const mcp = await writeClaudeOrynConfig();
       setState("connected");
       onConnected?.();
+      // The desktop app ships a bundled `bun`, so an npx fallback here means bun
+      // couldn't be resolved — that config needs Node, which many users lack.
+      // Warn instead of leaving the user with a silently-broken setup.
+      if (mcp.command === "npx") {
+        await message(
+          "connected, but oryn couldn't find its bundled runtime, so it wrote a config that needs Node.js installed.\n\nif Claude can't start oryn, install Node (https://nodejs.org) or reinstall the oryn app, then reconnect.",
+          { title: "claude mcp setup", kind: "warning" }
+        );
+      }
     } catch (error) {
       console.error("failed to install claude mcp:", error instanceof Error ? error.message : String(error));
       await message(
