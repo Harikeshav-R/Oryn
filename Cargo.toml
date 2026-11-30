@@ -5,6 +5,7 @@ members = [
 exclude = [
     "apps/oryn-app-tauri/src-tauri",
     "crates/oryn-integrations",
+    "crates/oryn-rfdetr-mlx",
     "ee/sdk",
     ".github/ci/ort-smoke",
 ]
