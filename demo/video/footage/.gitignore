@@ -1,0 +1,3 @@
+# Untouched camera originals and synced audio working files are large; keep them out of git.
+originals/
+work/sync/
