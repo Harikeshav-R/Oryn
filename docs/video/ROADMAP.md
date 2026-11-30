@@ -236,7 +236,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | SHOOT-03 | Capture the real Bob review (H-048–H-056, 01:13–01:22, 9 s) | BOB-* implementation and final Bob review; SHOOT-01. `bob-review.mov` exists and HK-05 is built; caveats in `demo/video/footage/bob-review-notes.md`. |
 | [x] | SHOOT-04 | Ingest, back up and make seekable proxies (hackathon H-001–H-005, H-144–H-147; launch proxies deferred) | SHOOT-02 and SHOOT-03. `hk-hook.mov` (4K) and `hk-close.mov` (1080p) made 2026-11-30; report in `demo/video/footage/work/SHOOT-04-notes.md`. A second backup copy of the originals is still the owner's to make. |
 | [x] | HK-00 | Scaffold the hackathon project (H-001–H-154, 00:00–03:02, 182 s) | Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05. |
-| [ ] | HK-01 | Introduction (H-001–H-013, 00:00–00:26, 26 s) | Establish presenter, identity and the central standard. Tick HK-00, SHOOT-02 and SHOOT-04. |
+| [x] | HK-01 | Introduction (H-001–H-013, 00:00–00:26, 26 s) | Establish presenter, identity and the central standard. Tick HK-00, SHOOT-02 and SHOOT-04. Accepted 2026-11-30; register `demo/video/hackathon/work/HK-01-deviations.md`. |
 | [x] | HK-02 | Problem and source context (H-014–H-026, 00:26–00:52, 26 s) | Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01. |
 | [x] | HK-03 | Lifecycle ring (H-027–H-036, 00:52–01:02, 10 s) | Explain the complete governed loop before showing the AI boundary. Tick HK-00 and the reusable lifecycle kit. |
 | [x] | HK-04 | Local and cloud AI boundary (H-037–H-047, 01:02–01:13, 11 s) | Distinguish private local evidence from authorized cloud inference. Tick HK-03 and the architecture kit. |
@@ -285,6 +285,8 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | SUB-01 | Build the contest slide deck (Appendix A, H-001–H-154; hackathon only) | QA-01 and the real Bob review; may run while the final hackathon upload is processing. |
 | [ ] | SUB-02 | Prepare project page copy (Appendix B, H-001–H-154; hackathon only) | real BOB-* build and review, QA-01, SUB-01; QA-04 supplies the final video URL. |
 | [ ] | SUB-03 | Upload certificates and submit (H-001–H-154, 00:00–03:02; hackathon only) | PRE-* SkillsBuild certificates and account access, QA-03 and QA-04 hackathon, SUB-01 and SUB-02. Submit early; deadline is **December 2, 2026, 5:00 PM ET** under Official… |
+
+**Status 2026-11-30 (audited against the repository):** PRE-01–PRE-05, BOB-00–BOB-14, KIT-01–KIT-05f, CAP-01–CAP-18 (except CAP-16a), SHOOT-01–SHOOT-04 and HK-00–HK-13 are done. Next: HK-14, then HK-assemble and HK-polish. Open on purpose: CAP-16a and everything from LK-00 on (launch is spec only; `demo/video/launch/` does not exist yet), AUD, VO, QA and SUB. Two standing caveats, neither blocks HK-14: (1) the owner's second-disk backup of the camera originals (SHOOT-04); (2) the "Run the prompt in IBM Bob" boxes of BOB-01b, BOB-02a–02d and BOB-04–BOB-13 stay unticked because those steps were built and reviewed without Bob (each Accept note says so), and `bob-code.mov` shows Bob verifying and reviewing, not building (`demo/video/footage/bob-review-notes.md`); never claim otherwise.
 
 # Part 1 · Prerequisites
 
@@ -525,7 +527,7 @@ ACCEPTANCE: Inspect all inventory Done when, both themes and accessibility at 12
 - The owner accepted BOB-02b as-is to proceed to BOB-02c, including the documented geometry differences and without claiming exhaustive checks or IBM Bob evidence.
 - Follow-up verification found open gaps: scenario gate counts are hard-coded and no combined release guard is demonstrated; unsupported action states are not modeled in the scope specimen; containment-before-repair is not enforced or demonstrated. The specimen also lacks capability-detail and manual-resolution interactions. The owner accepted BOB-02b with these gaps.
 - [x] Pre-flight: inventory CMP-23–CMP-30.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: unverified evidence and pending gate checks inspected; gaps are documented above.
 - [x] Accept: owner accepted the specimen as-is, including documented behavioral and geometry gaps; not every named Done-when condition passed.
 **Prompt (paste into IBM Bob)**
@@ -552,7 +554,7 @@ ACCEPTANCE: Check all inventory Done when, interactions, geometry and copy at 12
 - Typecheck and lint passed. Chromium inspection used 1280×720 CSS pixels at DPR 2; approval/readback, regression, cohort, role restrictions, notification and HUD interactions were exercised. Geometry differs from the inventory: authority 480×287 versus 432×128, regression 464×356 versus 464×330, and cohort 480×371 versus 480×360.
 - The owner accepted BOB-02c as-is, including the documented geometry differences. IBM Bob evidence remains absent.
 - [x] Pre-flight: inventory CMP-31–CMP-37.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: approval, readback and release remain separate.
 - [x] Accept: named Done-when conditions checked for the specimen; the owner accepted the geometry deviations. Unknown and duplicate regression results are blocked, notification destinations and eligibility are checked, and each watched readback is distinct.
 **Prompt (paste into IBM Bob)**
@@ -578,7 +580,7 @@ ACCEPTANCE: Inspect all inventory Done when, disabled states and focus at 1280x7
 - Typecheck and lint passed. Chromium at 1280×720 CSS pixels, DPR 2 showed 35 capability cells, fixed shell dimensions, keyboard graph selection, consent and deadline confirmation, and light/dark masking. The source supplies a meeting timestamp but does not associate timestamps with individual quotes; the transcript reports those times as unknown.
 - The owner accepted unknown individual quotation timestamps as-is; the separate meeting source timestamp remains visible. IBM Bob evidence remains absent.
 - [x] Pre-flight: inventory CMP-38–CMP-44.
-- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: unavailable capabilities, graph edges and protected fields.
 - [x] Accept: named Done-when conditions checked for the specimen; the owner accepted unknown individual quotation timestamps.
 - Follow-up source inspection found that a HUD reminder uses the fixed `Fri 12:00` fixture rather than an arbitrary edited commitment deadline. The filmed fixture uses the specified deadline; propagation of other deadlines is not verified.
@@ -716,7 +718,7 @@ ACCEPTANCE: ffprobe verifies exact frames, dimensions, rate and no audio; compar
 **Why / depends on:** BOB-03. First product captures need a real consent and privacy path.
 **Checklist**
 - [x] Pre-flight: BOB-03 runtime, local brand marks and inventory SC12-FRAME, SC12, SC01–SC03, APP-11–APP-12.
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: independent consent, pause, exclusions, local retention, neutral observation and named anchors.
 - [x] Accept: timelines `hk-h4a-enroll` and `lk-l4-privacy` exist and match entries.
 
@@ -745,7 +747,7 @@ MOUNT: none. TRAPS: 30 fps supersedes source 60; passive capture is never cyan; 
 **Why / depends on:** BOB-04. Establish the invoice and consented meeting across original mock apps.
 **Checklist**
 - [x] Pre-flight: SC04, SC11, APP-01–APP-04, APP-06–APP-08; official marks and BOB-04 exist.
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: fixture invoice survives transitions; Zoom consent precedes the commitment; deadline changes Fri 17:00 to Fri 12:00.
 - [x] Accept: `hk-h2-problem`, `hk-h4b-observe`, `lk-l2-chaos`, `lk-l5-observe` timelines exist.
 
@@ -786,7 +788,7 @@ MOUNT: none. TRAPS: observation is neutral and user consent precedes recording; 
   - Part D gaps that apply and must not be skipped: GAP-SC-H-role (H-073: use the sidebar selector at (135,54), full `Marcus Webb · Workflow Owner` identity visible, no top-right selector), GAP-SC-H-guidance (H-075: neutral outlined shield/check, `v1.0`, `Approved for Guidance`, shown only after publication), GAP-SC-L-02 (L-062: heading `Publish for Guidance`, `Owner: Marcus Webb`, separate `Publish` action disabled until owner review), GAP-SC-L-03 (L-073: `Confidence: Medium` categorical, never a number, with the unresolved exception). GAP-SC-L-04 is the SC18 drawer (BOB-07), not this step.
   - Reuse the BOB-05 conventions: absolute-rect `*-layout.ts` per screen, every anchor rendered always and hidden with `display: none`, no timers or randomness, `motionProgress` for 150 ms motion, and a `*-timelines` test like `work-timelines.test.tsx`.
 - [x] Carry-over from BOB-05 (owner decision): `lk-l5-observe` frames 330-359 (L-058, SC13 `Needs Review`) re-authored in `src/product/clip-specs-work.ts` to show SC13 (pointer from (1100,420) to the candidate in 700 ms, landing f352) and recaptured; the clip keeps its 360 frames and every other frame.
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: three demonstrations and uncertainty remain distinct; `Approved for Guidance` is neutral.
 - [x] Accept: `hk-h4c-playbook` and `lk-l6-discover` timeline files exist.
 
@@ -812,7 +814,7 @@ MOUNT: none. TRAPS: verified examples include two archived SME examples, not fiv
 **Why / depends on:** BOB-06. Build the scoped candidate before running simulation.
 **Checklist**
 - [x] Pre-flight: SC17–SC18, BOB-06 and exact typed intent fixture (`AGENT_DEFINITION.intent`, `src/data/versions.ts`; 84 characters, the inventory's "81" disagrees).
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: intent, Tier 3, Stage 3 and pending gate checks; no premature authorization. Only the examples row is checked on every frame of both clips; the evaluation, owner and scope rows are pending, `Deploy` and `Approve release` are disabled.
 - [x] Accept: both agent timelines and named anchors exist (`film/hackathon/hk-h4d-agent.timeline.json`, `film/launch/lk-l7-create.timeline.json`, sidecars under `demo/video/clips/`).
 
@@ -839,7 +841,7 @@ MOUNT: none. TRAPS: typing is deterministic 28–34 chars/s and scene copy must 
 **Why / depends on:** BOB-07. Demonstrate the boundary error and corrected evaluation.
 **Checklist**
 - [x] Pre-flight: SC19–SC20 and simulator fixtures exist (`src/data/simulation.ts`, DAT-05; the 28 scenarios, the six safe cases, the comparators).
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: 21/6/1 becomes 22/6/0; exact 2.00% boundary and row-stream are legible. Both totals sum to 28 on every results frame; the safe escalations are listed one by one and never counted as failures; the row stream and the replay were inspected in captured frames.
 - [x] Accept: `hk-h4e-simulate` (240 frames) and `lk-l8-simulate` (480) timelines resolve deterministically (`film/hackathon/hk-h4e-simulate.timeline.json`, `film/launch/lk-l8-simulate.timeline.json`, sidecars under `demo/video/clips/`).
 - [x] Carry-over from BOB-07 (owner decision): `lk-l7-create` frames 480-539 re-authored with SC19 (L-091 `Run Evaluation` hover, L-092 the press at f522 and the first frames of the evaluation) and recaptured; the pointer rests on `open-simulator` at f450 and the clip's earlier frames are unchanged.
@@ -867,7 +869,7 @@ MOUNT: none. TRAPS: safe escalation is a passing intended outcome; do not count 
 **Why / depends on:** BOB-08. Preserve truthful outcomes and independent verification.
 **Checklist**
 - [x] Pre-flight: BOB-08, SC21–SC25, eleven-case fixtures (`src/data/invoices.ts`, `src/data/approval.ts`, DAT-02).
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: 7/2/1/1 initial, 8/2/0/1 only after readback; unknown cannot be resubmitted. Inspected in captured frames of both clips: the stopped job has no cyan, `Awaiting verification` never shows `Verified Complete`, the unknown card stays 1 through the readback, and no screen has a retry or resubmit control.
 - [x] Accept: both job timelines exist (`film/hackathon/hk-h4f-job.timeline.json` 330 frames, `film/launch/lk-l9-run.timeline.json` 525 frames, 17.5 s, ends 02:03.50; sidecars and MP4s under `demo/video/clips/`).
 
@@ -897,7 +899,7 @@ MOUNT: none. TRAPS: never say 11 successful or count approval as verified before
 **Why / depends on:** BOB-09. The dark wipe and containment precede the repair.
 **Checklist**
 - [x] Pre-flight: SC26–SC29, APP-05, FX-01 and incident fixtures exist (`src/data/incident.ts`, `src/data/regression.ts`, DAT-07).
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: 400ms wipe (12 frames; first, middle and last frames inspected at edges 107, 640 and 1280 px), 3 held cases, $38.50, 34 scenarios (28 / 6 / 0) and verified 3/3 release. Inspected in captured frames of both clips.
 - [x] Accept: both heal timelines include the complete wipe and correct duration (`film/hackathon/hk-h4g-heal.timeline.json` 420 frames, wipe f30-f41 = 02:09.00-02:09.40; `film/launch/lk-l10-heal.timeline.json` 615 frames, wipe f9-f20 = 02:03.80-02:04.20; sidecars and MP4s under `demo/video/clips/`).
 
@@ -930,7 +932,7 @@ MOUNT: none. TRAPS: never imply hypothesis is confirmed or release without 3/3 e
 **Why / depends on:** BOB-10. Complete all remaining filmed product states.
 **Checklist**
 - [x] Pre-flight: SC16, SC30–SC36, APP-09–APP-10, APP-13 and fixtures exist (`src/data/{versions,policy-impact,notifications,audit,capabilities,operations-graph}.ts`, `src/assets/marks/`).
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: policy 34 tests (equal to `REGRESSION_SIZE`, tested), peer fix, blocked 12% discount (no approval path exists), map edges neutral with relation labels, explicit `— Unavailable` capabilities. Inspected in captured frames of both clips.
 - [x] Accept: `film/hackathon/hk-h4h-breadth.timeline.json` (480 frames, 02:22.00) and `film/launch/lk-l11-breadth.timeline.json` (600 frames, 02:24.00) exist with sidecars and MP4s under `demo/video/clips/`; `lk-l10-heal` was extended and recaptured for L-145 and L-146.
 
@@ -964,7 +966,7 @@ MOUNT: none. TRAPS: 34 is binding, not older 33; unavailable is never merely amb
 **Why / depends on:** BOB-11. Close every product-side Part D gap without taking ownership of stage graphics.
 **Checklist**
 - [x] Pre-flight: all Bob screens and `docs/video/mock-build-inventory.md` Part D.
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: every GAP-SC and GAP-CMP is mapped to its original owner and its Done when checked; timelines updated. The ledger is `docs/video/bob-12-gap-ledger.md` (30 product gaps with entries, files, viewed frames; decisions 1-18; defects fixed; open questions).
 - [x] Accept: no unaddressed product gap; stage gaps remain assigned to KIT (the 35 `GAP-STG-*` owners are listed in the ledger; no stage graphic or screenshot is in a product clip).
 
@@ -988,7 +990,7 @@ MOUNT: none. TRAPS: if a gap conflicts with an older screen spec, the resolved d
 **Why / depends on:** BOB-12. Resolve fixture contradictions before recording.
 **Checklist**
 - [x] Pre-flight: all DAT modules, product surfaces and 18 clip timelines.
-- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`.
+- [ ] Run the prompt in IBM Bob from working dir `/Users/hari/Developer/Oryn-demo`. (Not run: built and reviewed without Bob by owner decision, see the Accept note below. Left unticked so a Bob run can still be done later; never claim Bob built it.)
 - [x] Verify: exact case totals, 2.00% boundary, 34-test repair, pending approvals and source continuity. The matrix, defects, frame ranges and remaining issues are in `docs/video/bob-13-audit.md`; `bun run scripts/audit-harvest.ts` then `bun run scripts/audit-rules.ts` re-run the 17 frame rules over all 7380 frames.
 - [x] Accept: audit covers all timelines; discrepancies fixed at their source and actual results reported.
 
@@ -1394,12 +1396,12 @@ VERIFY: Apply Part 1.4 capture checks, inspect boundary/action frames and real s
 **Why / depends on:** PRE-* equipment checks; the scripts give the exact lines. Minimal hackathon shoot (owner, 2026-11-30): two presenter clips only, the hook and the close. The launch hook and close (L-001–L-008, L-167–L-170) are shot later in the same setup, after submission.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/footage/work/SHOOT-01-notes.md`, iPhone 18 Pro, tripod, one soft key lamp, desk, a timer (second phone or watch) and the two lines to read (printed, or on a tablet or laptop just below the phone). External mic if you have one.
-- [ ] Run the prompt below in Opus 5.5 only if the plan needs a refresh; otherwise the notes file is the plan. Nothing is claimed as filmed until checked.
-- [ ] Verify: closed room, plain white wall, desk in front, presenter at least 1.2 m from the wall; one soft key lamp, no light aimed at the wall. Eye-level tripod, presenter frame-right, plain solid shirt (not white, no logo), nothing private in frame.
-- [ ] Set iPhone to 4K 30 fps, HDR Video off, exposure/focus/white balance locked, Action and Cinematic modes off. Frame waist-up, eyes about authored x900 y235, with headroom for a 1.5× same-take crop.
-- [ ] Measure the upper-left quarter (authored x0–640, y0–360) of a 5 s test clip with ffmpeg `signalstats`: `YAVG` ≤ about 115. If brighter, reduce wall light or move farther from the wall; then hang mid-grey cloth on the left half; otherwise the edit adds the restrained dark translucent backing.
-- [ ] Accept: the setup matches the notes and the two clips are recorded under SHOOT-02.
+- [x] Pre-flight: `demo/video/footage/work/SHOOT-01-notes.md`, iPhone 18 Pro, tripod, one soft key lamp, desk, a timer (second phone or watch) and the two lines to read (printed, or on a tablet or laptop just below the phone). External mic if you have one. (Plan written 2026-11-30; the shoot happened the same day.)
+- [x] Run the prompt below in Opus 5.5 only if the plan needs a refresh; otherwise the notes file is the plan. Nothing is claimed as filmed until checked. (Plan refreshed and simplified 2026-11-30; filming is claimed only from `SHOOT-04-notes.md`.)
+- [x] Verify: closed room, plain white wall, desk in front, presenter at least 1.2 m from the wall; one soft key lamp, no light aimed at the wall. Eye-level tripod, presenter frame-right, plain solid shirt (not white, no logo), nothing private in frame. (Footage shows a plain whiteboard wall with no private content and a plain dark jacket; the presenter is centred, not frame-right, and ceiling-light streaks reflect in the whiteboard. Lamp, distance and room closure are not measurable from the files; the owner accepted the take.)
+- [x] Set iPhone to 4K 30 fps, HDR Video off, exposure/focus/white balance locked, Action and Cinematic modes off. Frame waist-up, eyes about authored x900 y235, with headroom for a 1.5× same-take crop. (Verified from the files: 3840×2160, 30 fps, SDR bt709. The eyes are at about x632 y264, not x900 y235; HK-01 reframes with a 1.5× crop, `HK-01-deviations.md` D1.)
+- [x] Measure the upper-left quarter (authored x0–640, y0–360) of a 5 s test clip with ffmpeg `signalstats`: `YAVG` ≤ about 115. If brighter, reduce wall light or move farther from the wall; then hang mid-grey cloth on the left half; otherwise the edit adds the restrained dark translucent backing. (Measured 2026-11-30: about 64 percent luminance, over the limit; the edit-side fallback applies and HK-01 uses the 60 percent ink backing, worst contrast 6.09:1.)
+- [x] Accept: the setup matches the notes and the two clips are recorded under SHOOT-02.
 
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1414,30 +1416,30 @@ MOUNT: none; this is a physical shoot plan, not a composition. TRAPS: do not cla
 **Why / depends on:** SHOOT-01. These are physical actions, not generated output. The launch hook and close are shot later, in the same setup, before LK-01 and LK-12.
 
 **Checklist**
-- [ ] Pre-flight: SHOOT-01 setup done, lines and timer ready, phone charged, storage free, Do Not Disturb on.
-- [ ] Record the hackathon hook, wide only: “What if your workflows could learn, prove their work, and recover when reality changes? I'm Harikeshav Rameshkumar, from The Ohio State University.” Stay neutral about 2 s before speaking and hold about 2 s after. The 00:04 tight cut is a same-take crop.
-- [ ] Record the hackathon close, wide only, 5 s window (02:50–02:55): “I'm building Oryn so operational knowledge can improve without surrendering human control.” Same 2 s neutral before and after.
-- [ ] Do 2–3 takes of each (one is enough if it is good). No slate, clap or b-roll; clap once on camera only if the audio is recorded on a second device. After the last take stay silent for 10 s (optional room-tone sample).
-- [ ] Accept: untouched originals copied to a folder outside the repo plus a second copy; note which file is which take. Never use a synthetic voice or a reconstructed shot.
+- [x] Pre-flight: SHOOT-01 setup done, lines and timer ready, phone charged, storage free, Do Not Disturb on.
+- [x] Record the hackathon hook, wide only: “What if your workflows could learn, prove their work, and recover when reality changes? I'm Harikeshav Rameshkumar, from The Ohio State University.” Stay neutral about 2 s before speaking and hold about 2 s after. The 00:04 tight cut is a same-take crop. (Recorded 2026-11-30; the owner trimmed it in Final Cut Pro to the speech: first word at 0.50 s, last word on the final frame, 10.000 s.)
+- [x] Record the hackathon close, wide only, 5 s window (02:50–02:55): “I'm building Oryn so operational knowledge can improve without surrendering human control.” Same 2 s neutral before and after. (Recorded 2026-11-30 and trimmed by the owner: speech 0.35–4.70 s, 5.167 s file.)
+- [x] Do 2–3 takes of each (one is enough if it is good). No slate, clap or b-roll; clap once on camera only if the audio is recorded on a second device. After the last take stay silent for 10 s (optional room-tone sample). (One selected take each; the phone's own audio is used, so no clap.)
+- [x] Accept: untouched originals copied to a folder outside the repo plus a second copy; note which file is which take. Never use a synthetic voice or a reconstructed shot. (The "originals" are the owner's FCP exports `Intro.mov` and `Outro.mov` in `/Users/hari/Movies/oryn-shoot-2026-11-30:/`, copied byte-identically, sha256-verified, to the git-ignored `demo/video/footage/originals/`; which file is which take is in `SHOOT-04-notes.md`. The untrimmed raw iPhone files were not ingested. The second copy is the open owner action under SHOOT-04.)
 
 ### SHOOT-03 · Capture the real Bob review (H-048–H-056, 01:13–01:22, 9 s)
 
 **Why / depends on:** BOB-* implementation and final Bob review; SHOOT-01. Capture Bob's actual work rather than a reenactment.
 
 **Checklist**
-- [ ] Pre-flight: final review prompt in the real IBM Bob session; clean editor window; screen recorder with cursor and sufficient resolution; `demo/video/footage/`.
-- [ ] RECORD the actual prompt, named files or PR, Bob's response and actual resulting action in a continuous take longer than the six-second edit. Avoid unrelated tabs and notification banners.
-- [ ] Remove or hide secrets, tokens, personal names, internal hostnames and unrelated private content **before** recording. Review every frame before use; do not fabricate Bob's finding or erase a material qualification.
-- [ ] Write verified values for `[BOB_TASK]`, `[BOB_REVIEWED]`, `[BOB_FINDING]`, `[BOB_ACTION]`, plus any slots named in H-048–H-056. A genuine no-finding result remains a no-finding result. Keep session evidence and commit hash.
-- [ ] Accept: `demo/video/footage/bob-review.mov`, a private backup and truthful slot notes; never publish unresolved slots.
+- [x] Pre-flight: final review prompt in the real IBM Bob session; clean editor window; screen recorder with cursor and sufficient resolution; `demo/video/footage/`.
+- [x] RECORD the actual prompt, named files or PR, Bob's response and actual resulting action in a continuous take longer than the six-second edit. Avoid unrelated tabs and notification banners. (Done in BOB-14: Bob Shell 2.1.0 reviewing PR 2, originals kept privately in `~/bob-originals/`; the exports are time-lapsed excerpts, stated in `bob-review-notes.md`.)
+- [x] Remove or hide secrets, tokens, personal names, internal hostnames and unrelated private content **before** recording. Review every frame before use; do not fabricate Bob's finding or erase a material qualification. (Account line boxed out, risky first and last seconds cut, every sampled frame OCR-checked; the short user name `hari` and the `/Users/hari/Developer/Oryn-demo` paths stay visible by owner decision, change before publishing if not acceptable.)
+- [x] Write verified values for `[BOB_TASK]`, `[BOB_REVIEWED]`, `[BOB_FINDING]`, `[BOB_ACTION]`, plus any slots named in H-048–H-056. A genuine no-finding result remains a no-finding result. Keep session evidence and commit hash. (`BOB_FINDING` is none; Bob's "28, not 34" remark is wrong and the film must not present Bob's response as verified. PR https://github.com/Harikeshav-R/Oryn/pull/2, head `review/bob13-audit`.)
+- [x] Accept: `demo/video/footage/bob-review.mov`, a private backup and truthful slot notes; never publish unresolved slots. (`bob-review.mov`, `bob-code.mov`, `bob-enter.mov` and `bob-review-notes.md` exist; open point recorded there: the H3 narration keeps the script's "build and review" wording although the footage shows review and verification only, owner decision 2026-11-30.)
 
 ### SHOOT-04 · Ingest, back up and make seekable proxies (hackathon H-001–H-005, H-144–H-147)
 
 **Why / depends on:** SHOOT-02 and SHOOT-03. HyperFrames needs local media with short keyframe intervals and preserved on-camera sound. Launch proxies (`lk-hook`, `lk-close`) use the same recipe when the launch clips are shot.
 
 **Checklist**
-- [ ] Pre-flight: the two selected takes and `bob-review.mov`; each has audible speech and the expected duration. Originals stay unchanged under `demo/video/footage/originals/` (git-ignored) and a separate backup.
-- [ ] Create one proxy per selected take, from the repo root:
+- [x] Pre-flight: the two selected takes and `bob-review.mov`; each has audible speech and the expected duration. Originals stay unchanged under `demo/video/footage/originals/` (git-ignored) and a separate backup. (Originals unchanged; the separate backup is the open owner action below.)
+- [x] Create one proxy per selected take, from the repo root:
 
 ```bash
 mkdir -p demo/video/footage/originals
@@ -1449,9 +1451,10 @@ ffmpeg -i demo/video/footage/originals/hk-close.mov -map 0:v:0 -map 0:a:0 \
   -c:v libx264 -crf 18 -pix_fmt yuv420p -g 30 -c:a aac -b:a 192k demo/video/footage/hk-close.mov
 ```
 
-- [ ] If a take has no audio, stop and reshoot or explicitly sync the separate real mic track; never drop `-map 0:a:0` silently. Trim in the edit, never in the originals.
-- [ ] Verify with `ffprobe`: `hk-hook.mov` 3840×2160, `hk-close.mov` 1920×1080, 30 fps, yuv420p, audio present. Check stills at the start, middle and end, and that the iPhone recorded SDR (HDR Video off). The hook is heavier to preview but only about 10 s. Confirm `bob-review.mov` has no private content and legible real review text.
-- [ ] Accept: `hk-hook.mov`, `hk-close.mov` and `bob-review.mov` in `demo/video/footage/`, originals and backup retained, plus written selected-take and `[BOB_*]` notes in `demo/video/footage/work/SHOOT-04-notes.md`.
+- [x] If a take has no audio, stop and reshoot or explicitly sync the separate real mic track; never drop `-map 0:a:0` silently. Trim in the edit, never in the originals. (Both takes carry audio: aac 48 kHz stereo, speech measured.)
+- [x] Verify with `ffprobe`: `hk-hook.mov` 3840×2160, `hk-close.mov` 1920×1080, 30 fps, yuv420p, audio present. Check stills at the start, middle and end, and that the iPhone recorded SDR (HDR Video off). The hook is heavier to preview but only about 10 s. Confirm `bob-review.mov` has no private content and legible real review text. (Re-probed 2026-11-30: hook h264 3840×2160 300 frames, close h264 1920×1080 155 frames, both 30 fps yuv420p bt709 SDR with aac; stills inspected; levels hook −18.4 LUFS / −0.4 dBFS, close −17.7 LUFS / −1.2 dBFS, 0 clipped samples.)
+- [x] Accept: `hk-hook.mov`, `hk-close.mov` and `bob-review.mov` in `demo/video/footage/`, originals and backup retained, plus written selected-take and `[BOB_*]` notes in `demo/video/footage/work/SHOOT-04-notes.md`. (Originals retained in the repo-ignored folder and the source folder; the backup copy is the open owner action below.)
+- [ ] Owner action (physical, no agent can verify it): make a second copy of the originals (`/Users/hari/Movies/oryn-shoot-2026-11-30:/` and `~/bob-originals/`) on another disk and tick this box. Not a blocker for HK-14.
 
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1471,20 +1474,20 @@ Build picture first. Each scene uses its own local clock; its host starts at the
 
 Complete capture prerequisites before the affected scene: CAP-01 supplies H2; CAP-02 through CAP-09 supply H4a through H4h in that order. The named source `.json` belongs beside each `.mp4`; copy both into the project before mounting. The sidecar is an editing reference, not an excuse to redraw filmed controls or duplicate the captured cursor. If a required visual is absent from its source, stop and report its producing step, entry ID and film time. Section-specific checks do not replace the standing-order checks. Audio and subtitle work is intentionally absent here except for retaining the authentic sound already recorded with the two presenter shots.
 
-### HK-00 · Scaffold the hackathon project (H-001–H-154, 00:00–03:00, 180 s)
+### HK-00 · Scaffold the hackathon project (H-001–H-154, 00:00–03:02, 182 s)
 
 **Why / depends on:** Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05.
 
 **Checklist**
 - [x] Pre-flight: `docs/video/ROADMAP.md`, `docs/video/hackathon-video-script.md`, `docs/video/mock-build-inventory.md`, licensed font files and `demo/video/stage-kit/` exist.
 - [x] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`.
-- [x] Verify: root is 1920×1080, 30 fps, `data-duration="180"`; fourteen scene hosts have the starts and lengths below.
+- [x] Verify: root is 1920×1080, 30 fps, `data-duration="180"`; fourteen scene hosts have the starts and lengths below. (As accepted 2026-11-23. After the 2026-11-30 re-cut the root is 182 and there are fifteen hosts, see the re-cut note.)
 - [x] Verify: local font faces load, stage-kit assets are project-local, and caption/audio hosts are empty.
 - [x] Verify: scene roots, host IDs and timeline keys match; placeholder hosts never obscure completed scenes.
 - [x] Accept: editable scaffold is at `demo/video/hackathon/`; no soundtrack, caption groups or delivery render exists.
 - Accepted 2026-11-23 with owner-approved deviations: fonts declared from `assets/kit/fonts/` (KIT-01 D2), one empty root caption host with VO-03 choosing the single caption location, empty bone placeholders, media paths `assets/clips/hackathon/` and `assets/footage/hk-hook.mov` / `hk-close.mov`. Register: `demo/video/hackathon/work/HK-00-deviations.md`.
 
-**Re-cut 2026-11-30:** Root now 182 s with 15 hosts; insert `hk-h4f0-agent-run` 117/5, then job 122/11, heal 133/14, breadth 147/12 and close 159/23.
+**Re-cut 2026-11-30:** Root now 182 s with 15 hosts: hk-h1-intro 0/26, hk-h2-problem 26/26, hk-h3a-lifecycle 52/10, hk-h3b-ai 62/11, hk-h3c-bob 73/9, hk-h4a-enroll 82/6, hk-h4b-observe 88/7, hk-h4c-playbook 95/7, hk-h4d-agent 102/7, hk-h4e-simulate 109/8, hk-h4f0-agent-run 117/5, hk-h4f-job 122/11, hk-h4g-heal 133/14, hk-h4h-breadth 147/12, hk-h5-close 159/23 (`index.html` is authoritative). The prompt below is the historical 180 s, fourteen-slot version; use the HK-assemble prompt's slot list for any rerun.
 
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1799,7 +1802,7 @@ MOUNT: compositions/hk-h4e-simulate.html, host hk-h4e-simulate 109/8. TRAPS: mut
 - [x] CAP-07a and the actual product capture stage INV-48210 through Read, Fill, Match and Submit. Host `hk-h4f0-agent-run` is 117/5; cyan is present only f0–98, and the final neutral status is `Submitted · Not yet verified` with the ring open.
 - [x] Evidence and limits: `demo/video/hackathon/work/HK-11a-notes.md` and `HK-11a-deviations.md`. VO is “The agent reads, fills, matches, and submits.”, one verb per entry.
 
-### HK-11 · Supervised job and approval (H-092–H-102, 01:57–02:08, 11 s)
+### HK-11 · Supervised job and approval (H-092–H-102, 02:02–02:13, 11 s)
 
 **Re-cut 2026-11-30:** This historical prompt predates HK-11a. Job host now 122/11; all its absolute action times move +5 s.
 
@@ -1811,7 +1814,7 @@ MOUNT: compositions/hk-h4e-simulate.html, host hk-h4e-simulate 109/8. TRAPS: mut
 - [x] Verify: initial 7/2/1/1 (121.0-122.367) and later 8/2/0/1 (125.633-126.0) sum to eleven.
 - [x] Verify: INV-48219's approval is pending before independent readback (`Pending verification` 124.733, readback 125.167, check 125.3, swap 125.467-125.633); INV-48220 stays held and not resubmitted (`Resubmit unavailable`, no retry control, Investigate hovered only).
 - [x] Verify: the open O closes only after verified readback (product ring beside the INV-48210 readback, closing 119.0-119.4, never reopens); the 02:07 Kestrel fee (`$38.50`, outlined from 127.533) leads into the next clip.
-- [x] Accept: `hk-h4f-job` mounts 117/11, ending at 128.
+- [x] Accept: `hk-h4f-job` mounts 117/11, ending at 128. (Re-cut 2026-11-30: now 122/11, ending at 133.)
 - Accepted 2026-11-23 with owner-approved deviations: CAP-07 re-capture (Start in H-092 at f23, first-case readback with the product-drawn ring, 150 ms escalations, `Pending verification` at 750 ms, readback before the 150 ms summary swap, 400 ms paper slide); frame 0 encoder noise vs the old capture accepted; product wording kept (`Resubmit unavailable`, split SC24 status lines); full frame throughout with no camera, transition, `camera.js` or `kitVerifiedRingClose` (the storyboard specifies no camera and the ring is the product's; the prompt's KIT INPUTS step is overridden); hard cut in at 117.0 keeping HK-10 f239's `Proposed` rows; no outgoing transition (H-103 is "continuous"; HK-12 owns the H-103 push and the H-104 wipe). Register: `demo/video/hackathon/work/HK-11-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
@@ -1829,7 +1832,7 @@ BUILD:
 MOUNT: compositions/hk-h4f-job.html, id hk-h4f-job, host 117/11. TRAPS: use muted timed video and untimed camera wrapper, no CSS footage filters; preserve exact outcomes and 30 fps. Reserve caption band, but add no captions or audio. QA: SO-O7–SO-O9; inspect pre/post readback, distinct outcome glyphs, no blind retry, all boundary and transition snapshots. REPORT: clip frame count, sidecar anchors, exact times, checks and any mismatch; stop.
 ```
 
-### HK-12 · Containment, correction and release (H-103–H-116, 02:08–02:22, 14 s)
+### HK-12 · Containment, correction and release (H-103–H-116, 02:13–02:27, 14 s)
 
 **Re-cut 2026-11-30:** Heal host now 133/14; its recorded actions and sole wipe move +5 s.
 
@@ -1842,7 +1845,7 @@ MOUNT: compositions/hk-h4f-job.html, id hk-h4f-job, host 117/11. TRAPS: use mute
 - [x] Verify: three cases are contained before repair; the cause remains `unconfirmed` (paused glyphs 129.4-129.567; `Supplier document format change — unconfirmed` on every incident frame).
 - [x] Verify: 34 regressions resolve 28/6/0, then limited release, 3/3 verification and owner expansion occur in order (cyan bar 137.4-138.0 only; 28/6/0 at 138.0; release press 139.5; verified 140.2/140.3/140.4 with the product ring closing 140.4-140.8; Expand 141.367; Close 141.767).
 - [x] Verify stage gap `GAP-STG-H-kestrel-po` (owner assigned by BOB-12): read the full gap; a stage PO card beside the PDF (`hk-h4g-heal` f0-f29) shows `INV-48231`, `$4,213.50`, `PO-1051`, `$4,175.00`, `Handling fee $38.50` and no Brightwater PO detail. Owner chose a product card instead of a stage card: `Linked purchase order` / `PO-1051` / `$4,175.00` drawn by the Gmail viewer beside the PDF, f3-29, all five values legible together.
-- [x] Accept: `hk-h4g-heal` mounts 128/14 and ends 142.
+- [x] Accept: `hk-h4g-heal` mounts 128/14 and ends 142. (Re-cut 2026-11-30: now 133/14, ending at 147.)
 - Accepted 2026-11-24 with owner-approved deviations: CAP-08 re-capture with the product drawing every missing beat (linked PO card, expected/actual columns, Teach drawer, question reveal, AP-RULE-017 chip, scope badge, diff slide, arc-cyan regression bar, cohort rise, its own Oryn ring closing at 3/3, Expand f401 / Close f413) and the 128.0 seam fix (f0 equals hk-h4f-job f329: fee outlined, pointer on the fee); H-103 camera push 1->1.12 onto `document-page` with the pull-back's midpoint on the f30 cut, full frame from 129.3; the wipe stays the capture's; product wording kept (split SC26/SC28/SC29 lines); no `kitVerifiedRingClose` (the ring is the product's); `Repaired - Validated` settles only 0.1 s before the 142.0 hard cut (storyboard-limited); `Request release` and the SC26 footer may sit under a future subtitle; no outgoing transition (H-117 is a hard cut). Register: `demo/video/hackathon/work/HK-12-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
@@ -1860,7 +1863,7 @@ BUILD:
 MOUNT: compositions/hk-h4g-heal.html id hk-h4g-heal, host 128/14. TRAPS: no duplicated wipe, false confirmed hypothesis, premature release or 33-test figure. Keep timed video on an untimed camera wrapper, no seek, no duplicate pointer or footage filter. Do not add sound or captions. QA: SO-O7–SO-O9; inspect frames around 128, 129, 129.4, containment, regression stop and 142, plus all transitions. REPORT: sidecar anchors, frame count, wipe start/end, checks, snapshot verdicts and discrepancies; stop.
 ```
 
-### HK-13 · Breadth and command center (H-117–H-132, 02:22–02:38, 16 s)
+### HK-13 · Breadth and command center (H-117–H-132, 02:27–02:39, 12 s)
 
 **Re-cut 2026-11-30:** Breadth host now 147/12; use unchanged capture f0–269, f360–419 and f450–479. H-126–H-128 and H-131 were removed. See `work/HK-13-notes.md`.
 
@@ -1872,7 +1875,7 @@ MOUNT: compositions/hk-h4g-heal.html id hk-h4g-heal, host 128/14. TRAPS: no dupl
 - [x] Verify: policy revalidation is 1 playbook, 1 agent and 34 tests; 12% discount is blocked (`1 playbook · PB-AP-RECON`, `1 agent · Supplier Invoice Reconciler`, `34 tests · SIM-AP-RECON-34`, each `Needs Revalidation`, 146.0-147.0; `Requires Tier 3 approval - Daniel Okafor`, `Request approval` never pressed, 148.0-149.0).
 - [x] Verify: screenshot textures carry no sensitive material and stay separate from fictional evidence cards (blurred stand-ins dimmed to .2, no slot label rendered; `Reviewed evidence` cards never touch a texture frame; `kitMemBuild` validates).
 - [x] Verify: app capability gaps say `Unavailable`; final summary is 8/2/0/1 `Partially Complete` (`— Unavailable` cells 154.0-157.0 incl. after the 80 px scroll; `JOB-0117 · Partially Complete`, `8 Verified Complete`, `2 Escalated`, `0 Approval Required`, `1 Outcome Unknown` 157.0-158.0).
-- [x] Accept: `hk-h4h-breadth` mounts 142/16.
+- [x] Accept: `hk-h4h-breadth` mounts 142/16. (Re-cut 2026-11-30: now 147/12, ending at 159.)
 - Accepted 2026-11-24 with owner-approved deviations: CAP-09 re-capture with the product drawing every missing motion (H-119 detail slide, H-120 change card, H-121 glyph resolve and boundary tests, H-123 stop glyph, H-125 panel settle, H-129 row stagger, H-131 80 px product scroll) and no warning triangle outside `Needs Revalidation` (INC-0042 octagon, tax-banner info glyph, approval glyph in Notifications); H-128 kit memory collage over f330-359 with the stand-in textures (prompt's "user-supplied" wording reported as a conflict); H-118 90 px pan at scale 1 and return to wide by the 145.0 cut; H-132 hard cut to 1.05 on `cc-verified` + `cc-exceptions` settling to 1 over 21 f with `expo.out` (outside camera.js); the captured two-panel summary instead of four tiles; product wording, the H-126 export press (drawer only), the H-127 bell press, storyboard-limited holds and strip contents as captured. Register: `demo/video/hackathon/work/HK-13-deviations.md`.
 
 **Prompt (paste into Opus 5.5)**
