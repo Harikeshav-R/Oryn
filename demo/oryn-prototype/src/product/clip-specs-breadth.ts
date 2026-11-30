@@ -13,7 +13,7 @@ import { POLICY_ANCHOR_RECTS } from './policy-layout'
 import { VERSIONS_ANCHOR_RECTS } from './versions-layout'
 
 /**
- * BOB-11 clip specs: the breadth act. `hk-h4h-breadth` (H-117 to H-132, 02:22 to 02:38, 480 frames, film frame 4260) and
+ * BOB-11 clip specs: the breadth act. `hk-h4h-breadth` (H-117 to H-132, source clip begins 02:27, 480 frames, film frame 4410) and
  * `lk-l11-breadth` (L-147 to L-166, 02:24 to 02:44, 600 frames, film frame 4320). Declared once;
  * `scripts/author-product-clips.ts` turns each spec into its timeline and adds the `anchor:<name>` overlays. Read the
  * conventions in `clip-specs.ts` and `clip-specs-heal.ts` first.
@@ -83,7 +83,7 @@ export const HK_H4H: ClipSpec = {
   cut: 'hackathon',
   clipId: 'hk-h4h-breadth',
   scene: 'H4h',
-  filmStartFrame: 142 * 30,
+  filmStartFrame: 147 * 30,
   durationFrames: 480,
   seed: 20261216,
   startAt: 'ST17',

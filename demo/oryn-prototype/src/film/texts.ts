@@ -12,6 +12,7 @@ export const typingStartFrame = (event: TypeEvent): number => event.frame + (eve
 
 /** Frame on which the last character is shown. */
 export function typingCompleteFrame(event: TypeEvent): number {
+  if (event.durationFrames !== undefined) return typingStartFrame(event) + event.durationFrames - 1
   const schedule = typingSchedule(event.text, event.seed, event.target, event.charsPerSecond)
   const last = schedule[schedule.length - 1] ?? 0
   return typingStartFrame(event) + Math.ceil(last * FPS)
@@ -25,7 +26,10 @@ export function typingCompleteFrame(event: TypeEvent): number {
 export function typedViewAt(event: TypeEvent, overlays: Readonly<Record<string, boolean>>, frame: number, reducedMotion: boolean): TypedView {
   const chars = Array.from(event.text)
   const start = typingStartFrame(event)
-  const schedule = typingSchedule(event.text, event.seed, event.target, event.charsPerSecond)
+  const duration = event.durationFrames
+  const schedule = duration === undefined
+    ? typingSchedule(event.text, event.seed, event.target, event.charsPerSecond)
+    : chars.map((_, index) => chars.length === 1 ? 0 : index * (duration - 1) / (chars.length - 1) / FPS)
   const count = reducedMotion ? chars.length : typedCount(schedule, (frame - start) / FPS)
   const complete = count === chars.length
   const selected = !reducedMotion && event.before !== undefined && count === 0 && frame < start + (schedule[0] ?? 0) * FPS

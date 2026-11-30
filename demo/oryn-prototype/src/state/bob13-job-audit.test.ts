@@ -6,7 +6,7 @@ import { exceedsThreshold, jobCounts, jobLabel, reconstruct, unknownCase, type A
 import { act, expectRejected } from '@/state/test-helpers'
 
 const expected = [
-  ['INV-48210', 'Brightwater Industrial', 624000, 'PO-1031', null, 'verified'],
+  ['INV-48210', 'Brightwater Industrial', 624000, 'PO-1031', 624000, 'verified'],
   ['INV-48211', 'Copperline Cables', 311840, 'PO-1032', null, 'verified'],
   ['INV-48212', 'Northgate Pallets', 190500, 'PO-1034', null, 'verified'],
   ['INV-48213', 'Orchard Lane Foods', 1248000, 'PO-1036', null, 'verified'],

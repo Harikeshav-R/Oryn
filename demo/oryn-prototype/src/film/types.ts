@@ -76,6 +76,8 @@ export interface TypeEvent extends EventBase {
   readonly text: string
   readonly charsPerSecond: number
   readonly seed: number
+  /** Explicit inclusive frame span for deterministic agent typing. */
+  readonly durationFrames?: number
   /** Existing field text, shown selected until the first replacement character. */
   readonly before?: string
   /** Frames the selection is shown before typing starts. Default 9 with `before`, else 0. */

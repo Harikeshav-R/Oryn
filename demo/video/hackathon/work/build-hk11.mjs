@@ -1,4 +1,4 @@
-// HK-11 scene builder: writes compositions/hk-h4f-job.html (H-092-H-102, host 117/11, scene-local 0-11). Copies the
+// HK-11 scene builder: writes compositions/hk-h4f-job.html (H-092-H-102, host 122/11, scene-local 0-11). Copies the
 // kit stage block (style + script) from assets/kit/snippets/ (synced, never edited), replaces the SCENE- prefix with
 // hk-h4f-job-, and mounts the real CAP-07 clip hk-h4f-job.mp4 (330 frames, silent, 30 fps; re-captured 2026-11-23
 // during HK-11, owner: Start job pressed inside H-092, INV-48210 independent readback with the product's own Oryn ring
@@ -19,7 +19,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ID = 'hk-h4f-job';
 const P = `${ID}-`;
-const FPS = 30, SCENE_DUR = 11, FRAMES = 330, FILM0 = 117;
+const FPS = 30, SCENE_DUR = 11, FRAMES = 330, FILM0 = 122;
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const block = (text, name) => {
   const m = text.match(new RegExp(`<!-- kit:begin ${name} -->\\n([\\s\\S]*?)\\n<!-- kit:end ${name} -->`));
@@ -183,9 +183,9 @@ const body = `
 const CALLS = `
     var tl = gsap.timeline({ paused: true });
 
-    /* H-092 (0-1, film 117.0, hard cut in from HK-10's Deploy press): SC21 Jobs, JOB-0117 Supplier Invoice Reconciler v1.0
+    /* H-092 (0-1, film 122.0, hard cut in from the agent-run): SC21 Jobs, JOB-0117 Supplier Invoice Reconciler v1.0
        AP East 11 invoices, Selection fixed; recorded pointer from (1190,606) presses Confirm job scope f11 (scope dialog
-       f12-22) and Start job f23 (117.767): queue running, cyan from f23. H-093 (1-2): f30 cut to SC22, INV-48210
+       f12-22) and Start job f23 (122.767): queue running, cyan from f23. H-093 (1-2): f30 cut to SC22, INV-48210
        Brightwater $6,240.00 PO-1031 first row running, others Queued; pointer hovers the first row f50-89.
        H-094 (2-3): f50 INV-48210 Verified Complete with its Independent NetSuite readback line and the product's open Oryn
        ring; ring closes f60-72 (119.0-119.4) and stays closed; six more verified f62-72 (7 Verified Complete).
@@ -197,7 +197,7 @@ const CALLS = `
        readback line f245, check f249, snapshot swap f254-259 to 8/2/0/1, no pointer. H-101 (9-10): f270 SC24 again, Held ·
        Reconciliation required · Not resubmitted, Investigate hovered f286, never pressed. H-102 (10-11): f300 cut to Gmail,
        Kestrel INV-48231 paper slides f300-311, pointer to the $38.50 handling fee f316, outline from f316. Camera wide
-       throughout; the scene appends no tween. H-103 (HK-12) continues at 128.0 on its own clip (TRANSITION "continuous"). */
+       throughout; the scene appends no tween. H-103 (HK-12) continues at 133.0 on its own clip (TRANSITION "continuous"). */
 
     /* Build-time facts for QA (read by work/qa-hk11.js); no playback logic reads them. */
     window.__hk11 = { cuts: ${JSON.stringify(F.cuts)}, cyan: ${JSON.stringify(CYAN)}, ring: ${JSON.stringify(F.ringClose)}, pointer: ${JSON.stringify(clickView)} };

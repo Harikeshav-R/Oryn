@@ -66,6 +66,7 @@ export function createInitialState(options: InitialOptions = {}): State {
         attachment: false,
         documentView: 'single',
         linkedPo: false,
+        agentRun: { active: false, running: false, poOpen: false, status: 'draft', step: 0 },
         erp: 'bill',
         vendor: null,
         trackerFocus: null,

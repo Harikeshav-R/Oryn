@@ -4,6 +4,7 @@ import { CAPTURE_BLOCK_TEXT, captureBlock } from '@/data/consent'
 import { cn } from '@/lib/utils'
 import { isEmployee, observationActive, type EmployeeId, type MeetingConsent } from '@/state'
 import { BrowserFrame } from './BrowserFrame'
+import { AgentRunBar } from './AgentRunBar'
 import { DESKTOP, act, filmAnchor, motionProgress, type ProductProps } from './contract'
 import { EXCLUDED } from './desktop-data'
 
@@ -329,6 +330,7 @@ export function DesktopScreen(props: ProductProps) {
     <section aria-label="Desktop" data-screen="desktop" onKeyDown={onKeyDown} className="relative h-[720px] w-[1280px] overflow-hidden bg-background text-foreground">
       <Wallpaper />
       <BrowserFrame {...props} />
+      <AgentRunBar {...props} />
       <ExcludedWindow shown={state.ui.foreground === 'excluded'} />
       <Dock />
       <MenuBar props={props} kind={observation?.kind ?? 'off'} open={open} />

@@ -5,7 +5,7 @@
   "cut": "hackathon",
   "clipId": "hk-h4g-heal",
   "scene": "H4g",
-  "filmStartFrame": 3840,
+  "filmStartFrame": 3990,
   "startAt": "ST11",
   "anchors": {
     "handling-fee": {"rect":{"x":812,"y":452,"width":376,"height":28}},

@@ -25,7 +25,7 @@ export const JOB_NAME = 'Supplier Invoice Reconciler v1.0'
 export const JOB_TEAM = TEAM
 
 export const INVOICE_CASES: readonly InvoiceCase[] = [
-  { invoice: 'INV-48210', supplierId: 'brightwater', supplier: supplierName('brightwater'), amountCents: 624000, po: 'PO-1031', poAmountCents: null, outcome: 'verified' },
+  { invoice: 'INV-48210', supplierId: 'brightwater', supplier: supplierName('brightwater'), amountCents: 624000, po: 'PO-1031', poAmountCents: 624000, outcome: 'verified' },
   { invoice: 'INV-48211', supplierId: 'copperline', supplier: supplierName('copperline'), amountCents: 311840, po: 'PO-1032', poAmountCents: null, outcome: 'verified' },
   { invoice: 'INV-48212', supplierId: 'northgate', supplier: supplierName('northgate'), amountCents: 190500, po: 'PO-1034', poAmountCents: null, outcome: 'verified' },
   { invoice: 'INV-48213', supplierId: 'orchard-lane', supplier: supplierName('orchard-lane'), amountCents: 1248000, po: 'PO-1036', poAmountCents: null, outcome: 'verified' },

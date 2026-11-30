@@ -14,6 +14,7 @@ export const FILM_SURFACES: Readonly<Record<string, FilmSurface>> = {
   'hackathon/hk-h4c-playbook': ProductFilmSurface,
   'hackathon/hk-h4d-agent': ProductFilmSurface,
   'hackathon/hk-h4e-simulate': ProductFilmSurface,
+  'hackathon/hk-h4f0-agent-run': ProductFilmSurface,
   'hackathon/hk-h4f-job': ProductFilmSurface,
   'hackathon/hk-h4g-heal': ProductFilmSurface,
   'hackathon/hk-h4h-breadth': ProductFilmSurface,

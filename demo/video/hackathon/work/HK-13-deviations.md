@@ -147,3 +147,6 @@ No VO captions, SFX, music or render. `lk-l11-breadth` was regenerated but not r
 - **VO-03 / VO-04:** H-117-H-125 voiced, H-126-H-132 silent. Never caption the blocked discount as requested or approved, the export as completed, rollback as undoing past work, the stand-in textures as screenshots or evidence, or the matrix as permission.
 - **Accepted deviations a future change must keep (owner):** the CAP-09 re-sequence (D2), the stand-in collage over f330-359 (D3), the H-118 pan/return (D4), the H-132 cut + settle (D5), the two-panel summary (D6). Changing any reopens it with the owner.
 - When real user screenshots arrive (PRE-04), replace the files in `assets/kit/textures/` in place (same aspect), update `slots.json` and sync; `kitMemBuild` re-validates. Never render the slot labels.
+
+## D16. Owner-approved agent-run recut (2026-11-30)
+The five-second agent-run insert adds one second overall: film length 181 seconds. Cut H-126 audit, H-127 notifications, H-128 memory collage and H-131 consent and gaps. HK-13 now occupies film 147–159, with hard cuts from CAP-09 source f269 to f360 and from f419 to f450. The scene no longer uses STG-13 or memory-slot textures. Earlier entries describe the original edit and are historical where they conflict with this decision.

@@ -5,7 +5,7 @@
   "cut": "hackathon",
   "clipId": "hk-h4h-breadth",
   "scene": "H4h",
-  "filmStartFrame": 4260,
+  "filmStartFrame": 4410,
   "startAt": "ST17",
   "anchors": {
     "map-graph": {"rect":{"x":264,"y":112,"width":992,"height":560}},

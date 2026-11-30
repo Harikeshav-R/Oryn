@@ -13,7 +13,7 @@ import { TEACH_ANCHOR_RECTS } from './teach-layout'
 import { VERSIONS_ANCHOR_RECTS } from './versions-layout'
 
 /**
- * BOB-10 clip specs: the self-heal act. `hk-h4g-heal` (H-103 to H-116, 02:08 to 02:22, 420 frames, film frame 3840) and
+ * BOB-10 clip specs: the self-heal act. `hk-h4g-heal` (H-103 to H-116, 02:13 to 02:27, 420 frames, film frame 3990) and
  * `lk-l10-heal` (L-126 to L-144 and the hold to 02:24, 02:03.50 to 02:24, 615 frames, film frame 3705). Declared once;
  * `scripts/author-product-clips.ts` turns each spec into its timeline and adds the `anchor:<name>` overlays. Read the
  * conventions in `clip-specs.ts` and `clip-specs-job-hackathon.ts` first.
@@ -73,7 +73,7 @@ export const HK_H4G: ClipSpec = {
   cut: 'hackathon',
   clipId: 'hk-h4g-heal',
   scene: 'H4g',
-  filmStartFrame: 128 * 30,
+  filmStartFrame: 133 * 30,
   durationFrames: 420,
   seed: 20261214,
   startAt: 'ST11',

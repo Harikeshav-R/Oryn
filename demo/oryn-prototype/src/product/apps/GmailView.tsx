@@ -155,7 +155,8 @@ function AttachmentCard({ props, record, open, shown }: { props: ProductProps; r
       aria-controls="gmail-document-viewer"
       aria-expanded={open}
       onClick={() => act(props, { type: 'OPEN_ATTACHMENT' })}
-      {...anchorIn('attachment', PANE, ATTACHMENT, shown)}
+      {...anchorIn('attachment', PANE, props.state.ui.app.agentRun.active ? { x: 700, y: 260, width: 160, height: 72 } : ATTACHMENT, shown)}
+      style={props.state.ui.app.agentRun.active ? { ...anchorIn('attachment', PANE, { x: 700, y: 260, width: 160, height: 72 }, shown).style, zIndex: 10 } : anchorIn('attachment', PANE, ATTACHMENT, shown).style}
       className={cn('box-border flex flex-col justify-center overflow-hidden rounded border bg-surface px-3 text-left hover:bg-surface-2', focusRing)}
     >
       <span className="type-data flex h-[18px] items-center gap-2 whitespace-nowrap font-medium">

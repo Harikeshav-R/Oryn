@@ -10,7 +10,7 @@ import { supplierName, type SupplierId } from './people'
  * screen can never show one identity beside another record's evidence.
  *
  * Amounts are integer cents; an amount the source does not state is `null` and is never inferred
- * (INV-48203 has no total and no PO, INV-48210 has no PO amount). Cases keep their canonical
+ * (INV-48203 has no total and no PO). Cases keep their canonical
  * numbers: INV-48219 and INV-48210 come from DAT-02, INV-48231 from DAT-07.
  */
 export type RecordKind = 'hero' | 'problem' | 'demonstration' | 'incident'

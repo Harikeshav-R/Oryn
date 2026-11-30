@@ -1,15 +1,5 @@
-// HK-13 scene builder: writes compositions/hk-h4h-breadth.html (H-117-H-132, host 142/16, scene-local 0-16). Copies the
-// kit stage block (style + script), camera.js, montage.html's style and memory-slot-1 / memory-slot-2 texture elements and
-// evidence.html's style, script and memory-collage group from assets/kit/snippets/ (synced, never edited), replaces the
-// SCENE- prefix with hk-h4h-breadth-, and mounts the real CAP-09 clip hk-h4h-breadth.mp4 (480 frames, silent, 30 fps;
-// re-captured 2026-11-24 during HK-13, owner: the product draws every storyboard motion the first capture lacked and no
-// warning triangle outside Needs Revalidation) once, full frame from scene time 0 with data-media-start 0.
-// Camera (owner, HK-13 D4/D6): H-118 pans 90 px toward the selected Reconciler at scale 1 (f30-48), holds, and returns to
-// the full frame f72-90 so the f90 hard cut is wide; H-132 hard-cuts to 1.05 on the outcome panels and settles to 1 over
-// 700 ms with expo.out (the storyboard's cubic-bezier(.16,1,.3,1)), a seek-safe world fromTo outside camera.js (camera.js
-// eases power2.inOut only and cannot cut into a pose). H-128 is the one stage beat: the kit memory collage (two dimmed
-// texture frames, two `Reviewed evidence` cards, kitMemDrift) covers f330-359 with hard cuts both sides. Nothing else is
-// drawn over the capture; the recorded pointer is the only pointer.
+// HK-13: three unchanged CAP-09 media segments, film 147-159, local frames 0-359.
+// H-118 pans and returns; H-132 cuts to 1.05 and settles to wide.
 //   node work/build-hk13.mjs            (run from demo/video/hackathon/)
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -19,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ID = 'hk-h4h-breadth';
 const P = `${ID}-`;
-const FPS = 30, F = 1 / 30, SCENE_DUR = 16, FRAMES = 480, FILM0 = 142;
+const FPS = 30, F = 1 / 30, SCENE_DUR = 12, FRAMES = 360, FILM0 = 147;
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const block = (text, name) => {
   const m = text.match(new RegExp(`<!-- kit:begin ${name} -->\\n([\\s\\S]*?)\\n<!-- kit:end ${name} -->`));
@@ -36,8 +26,6 @@ const r3 = (n) => Math.round(n * 1000) / 1000;
 const stage = read('assets/kit/snippets/stage.html');
 const fonts = read('assets/kit/snippets/fonts.css');
 const camera = read('assets/kit/snippets/camera.js');
-const montage = read('assets/kit/snippets/montage.html');
-const evidence = read('assets/kit/snippets/evidence.html');
 
 // ------------------------------------------------------------------ the real capture (CAP-09), copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4h-breadth.mp4';
@@ -50,9 +38,17 @@ for (const rel of [CLIP, SIDE]) {
   if (sha(join(ROOT, rel)) !== SHA[rel]) throw new Error(`${rel} is not the CAP-09 capture this scene was built and measured on; re-run the analysis`);
 }
 const sidecar = JSON.parse(read(SIDE));
-if (sidecar.fps !== FPS || sidecar.frameCount !== FRAMES || sidecar.durationSeconds !== SCENE_DUR || sidecar.coordinateSpace !== 'authored-css-1280x720') {
+if (sidecar.fps !== FPS || sidecar.frameCount !== 480 || sidecar.durationSeconds !== 16 || sidecar.coordinateSpace !== 'authored-css-1280x720') {
   throw new Error('sidecar is not the 480-frame 30 fps authored-css-1280x720 capture the slot expects');
 }
+const sourceFrame = (f) => f < 270 ? f : f < 330 ? f + 90 : f + 120;
+sidecar.cursor = Array.from({ length: FRAMES }, (_, f) => ({ ...sidecar.cursor[sourceFrame(f)], frame: f }));
+for (const name of Object.keys(sidecar.anchors)) {
+  const original = sidecar.anchors[name];
+  sidecar.anchors[name] = Array.from({ length: FRAMES }, (_, f) => ({ ...original[sourceFrame(f)], frame: f }));
+}
+sidecar.frameCount = FRAMES;
+sidecar.durationSeconds = SCENE_DUR;
 const rectAt = (name, f) => {
   if (!sidecar.anchors[name]) throw new Error(`anchor ${name} is not in the sidecar`);
   const s = sidecar.anchors[name][f];
@@ -89,23 +85,13 @@ const F_ = {
   hubCut: 180, stopGlyph: [180, 184], blockedHover: 195,
   versionCut: 210, comparePress: 224, diff: [224, 228],
   ccCut: 240, panels: [240, 251], exceptionsHover: 256,
-  auditCut: 270, exportPress: 285, drawer: [285, 289],
-  notifyCut: 300, toast: [306, 329], bellPress: 313,
-  collage: [330, 359],
-  matrixCut: 360, rows: [360, 377], rowHover: 406, scroll: [420, 438],
-  summaryCut: 450,
-  // Frames where the decoded picture changes beyond the pointer (screen and product state changes); media seeks are
-  // checked at +-1 f around each.
-  cuts: [14, 66, 67, 90, 92, 102, 120, 121, 150, 151, 165, 180, 181, 210, 224, 240, 242, 252, 270, 285, 300, 306, 330, 360, 361, 378, 406, 420, 421, 439, 450],
-  // Capture cyan (r<140, g>150, b>190) at the identity pose: browser-chrome tab icons f150-209 (y32-98; product chrome,
-  // HK-07 D11) and the app brand marks in the matrix rows f362-449 (x289-304; Google Sheets / Zoom / Chrome marks).
-  // 0 px on every other frame; nothing in the scene executes here.
-  cyan: [[150, 209], [362, 449]],
+  matrixCut: 270, rows: [270, 287], rowHover: 316,
+  summaryCut: 330,
+  cuts: [14, 66, 67, 90, 92, 102, 120, 121, 150, 151, 165, 180, 181, 210, 224, 240, 242, 252, 270, 271, 288, 316, 330],
+  // Nominative browser and application icons, not execution indicators.
+  cyan: [[150, 209], [272, 329]],
   // Ink boxes measured on the decoded frames (authored px) where a relied sidecar anchor is a panel reaching the strip.
   measured: {
-    // After the product's 80 px scroll the row anchors are hidden (CAP-09); the Zoom / HubSpot / Chrome rows' ink box on the
-    // settled frames f439-449 (decoded f445): rows y334-496, label column to the last capability column.
-    'SC36 Zoom / HubSpot / Chrome rows (scrolled)': { rect: { x: 280, y: 334, width: 920, height: 162 }, frames: [[439, 449]] },
     // `map-detail` [920,480,304,172] is the card, whose bottom border reaches y652; its text (Supplier Invoice Reconciler,
     // AP-RULE-009 · Evidence, INC-0042 · Evidence, Close) is ink y501-603 (decoded f80).
     'SC16 detail card text': { rect: { x: 934, y: 498, width: 228, height: 108 }, frames: [[70, 89]] },
@@ -113,23 +99,22 @@ const F_ = {
     // population` ink y478-549; Release state `v1.1 · Expanded` / `Repaired - Validated` ink y487-541. On f450-452 of the
     // 1.05 cut (owner: centred on cc-verified + cc-exceptions) the Incidents third line dips up to 7 px into the strip;
     // H-132 has no subtitle ("TEXT: ... no subtitle"), so these two boxes are guarded on screen only (strip: false; logged).
-    'SC33 Incidents text': { rect: { x: 303, y: 476, width: 200, height: 76 }, frames: [[450, 479]], strip: false },
-    'SC33 Release state text': { rect: { x: 792, y: 485, width: 146, height: 59 }, frames: [[450, 479]], strip: false },
+    'SC33 Incidents text': { rect: { x: 303, y: 476, width: 200, height: 76 }, frames: [[330, 359]], strip: false },
+    'SC33 Release state text': { rect: { x: 792, y: 485, width: 146, height: 59 }, frames: [[330, 359]], strip: false },
   },
   // Recorded presses (first frame) and hovers whose view position is guarded.
-  pointer: [14, 75, 89, 103, 136, 165, 195, 224, 256, 285, 313, 406],
+  pointer: [14, 75, 89, 103, 136, 165, 195, 224, 256, 316],
 };
 const MAP = ['map-workflow', 'map-rule-009', 'map-rule-017', 'map-agent', 'map-incident'];
 const POLICY = ['policy-diff', 'policy-effective', 'impact-playbook', 'impact-agent', 'impact-tests', 'review-boundary-tests'];
 const VERSIONS = ['version-playbook', 'version-v01', 'version-v02', 'version-v10', 'version-v11', 'version-compare-evaluation', 'version-compare-repair', 'restore-previous'];
 const CC = ['cc-verified', 'cc-exceptions', 'cc-incidents', 'cc-release'];
-const NOTICES = ['notice-N-01', 'notice-N-02', 'notice-N-03', 'notice-N-04', 'notice-N-05'];
 const ROWS = ['cap-row-gmail', 'cap-row-netsuite', 'cap-row-google-sheets', 'cap-row-slack', 'cap-row-zoom', 'cap-row-hubspot', 'cap-row-chrome'];
 // Allowed presses (first frame of each press) and the anchor each must land on (rect of the frame before when the
 // landing changes the screen). Request approval, Submit and Restore are never pressed.
 const PRESSES = [
   [F_.selectPress, 'map-agent'], [F_.guidePress, 'guide-me', F_.guidePress - 1], [F_.comparePress, 'version-compare-evaluation'],
-  [F_.exportPress, 'audit-export', F_.exportPress - 1], [F_.bellPress, 'bell'],
+  
 ];
 const BEATS = {
   'H-117 Operations Map: workflow, rules, agent, incident f0-89; Reconciler selected at f14': () => MAP.every((a) => visibleOn(a, 0, 89)) && pressAt(F_.selectPress, 'map-agent'),
@@ -145,15 +130,11 @@ const BEATS = {
   'H-124 five version records, v0.1 vs v0.2 compared, rollback control': () => VERSIONS.every((a) => visibleOn(a, F_.versionCut, 239)) && visibleOn('version-comparison', F_.diff[1], 239)
     && hiddenOn('version-restore-dialog', 0, FRAMES - 1),
   'H-125 four command-center panels; exceptions hovered': () => CC.every((a) => visibleOn(a, F_.ccCut, 269)) && hoverOn('cc-exceptions', F_.exceptionsHover, 269),
-  'H-126 audit history and export drawer, nothing exported': () => ['audit-export', 'audit-table'].every((a) => visibleOn(a, F_.auditCut, F_.exportPress - 1))
-    && visibleOn('audit-drawer', F_.drawer[1], 299) && hiddenOn('audit-complete', 0, FRAMES - 1) && hiddenOn('audit-confirm', 0, FRAMES - 1),
-  'H-127 notification centre, one toast': () => [...NOTICES, 'notifications'].every((a) => visibleOn(a, F_.notifyCut, 329)) && visibleOn('notification-toast', F_.toast[0], F_.toast[1]),
-  'H-128 no recorded pointer under the stage collage': () => noPointer(F_.collage[0], F_.collage[1]),
-  // Row anchors are hidden from the product's scroll (f420): their boxes would move; the scrolled rows are MEASURED instead.
-  'H-129-H-131 capability matrix f360-449, rows assembled by f377 and scrolled by f420-438; NetSuite row hovered; no pointer after f420': () =>
-    ['capability-matrix', 'cap-headers', 'cap-extras'].every((a) => visibleOn(a, F_.rows[1], 449)) && ROWS.every((a) => visibleOn(a, F_.rows[1], F_.scroll[0] - 1) && hiddenOn(a, F_.scroll[0], 449))
-    && ROWS.every((a, i) => hiddenOn(a, 0, F_.matrixCut + 2 * i - 1)) && hoverOn('cap-row-netsuite', F_.rowHover, 419) && noPointer(420, 449),
-  'H-132 command center again f450-479, settled, no pointer': () => CC.every((a) => visibleOn(a, F_.summaryCut, FRAMES - 1)) && noPointer(F_.summaryCut, FRAMES - 1),
+  'H-129-H-130 matrix assembled and NetSuite row hovered': () =>
+    ['capability-matrix', 'cap-headers', 'cap-extras'].every((a) => visibleOn(a, F_.rows[1], 329))
+    && ROWS.every((a) => visibleOn(a, F_.rows[1], 329))
+    && hoverOn('cap-row-netsuite', F_.rowHover, 329),
+  'H-132 command center settled, no pointer': () => CC.every((a) => visibleOn(a, F_.summaryCut, FRAMES - 1)) && noPointer(F_.summaryCut, FRAMES - 1),
   'presses only where the storyboard allows, on their anchors': () => PRESSES.every(([f, a, rf]) => pressAt(f, a, rf ?? f))
     && sidecar.cursor.every((c) => c.phase !== 'press' || PRESSES.some(([p]) => c.frame >= p && c.frame <= p + 2)),
 };
@@ -251,11 +232,7 @@ const RELIED = [
   { frames: [F_.versionCut, 239], anchors: VERSIONS },
   { frames: [F_.diff[1], 239], anchors: ['version-comparison'] },
   { frames: [F_.panels[1], 269], anchors: CC },
-  { frames: [F_.auditCut, 299], anchors: ['audit-export', 'audit-table'] },
-  { frames: [F_.notifyCut, 329], anchors: [...NOTICES, 'filter-all', 'filter-approvals', 'filter-incidents', 'filter-reminders'] },
-  { frames: [F_.toast[0] + 4, F_.toast[1]], anchors: ['notification-toast'] },
-  { frames: [F_.rows[1], F_.scroll[0] - 1], anchors: ['cap-headers', ...ROWS.slice(0, 4)] },
-  { frames: [F_.scroll[1], 449], anchors: ['cap-headers'] },
+  { frames: [F_.rows[1], 329], anchors: ['cap-headers', ...ROWS.slice(0, 4)] },
   // At the 1.05 cut the lower panels' boxes reach y704; their text is guarded through MEASURED.
   { frames: [F_.summaryCut, FRAMES - 1], anchors: ['cc-verified', 'cc-exceptions'] },
 ];
@@ -301,22 +278,6 @@ const SIDECAR = {
   anchors: Object.fromEntries(USED.map((a) => [a, sidecar.anchors[a]])),
 };
 
-// ------------------------------------------------------------------ H-128 stage collage (GAP-STG-H-memory, STG-13)
-// The kit group, unchanged, with montage.html's memory-slot-1 / memory-slot-2 `.kit-texture` elements pasted into the frame
-// bodies (KIT-05d D2 geometry: --kit-x:0; --kit-y:0; --kit-w:496px; --kit-h:256px; opacity .2). The textures are the
-// owner-accepted blurred stand-ins (KIT-01 D1; slots.json `accepted-standin-final`): not user screenshots, never evidence,
-// no slot label rendered (the labels stay in data-kit-slot attributes). It sits in a timed full-frame wrapper above the
-// clip from f330 to f359 (hard cut in at 153.0, hard cut out at 154.0) with its own bone grid; the camera is wide there.
-const texture = (n) => {
-  const m = block(montage, `memory-slot-${n}`).match(new RegExp(`<div id="SCENE-memory-${n}" class="kit-texture"[^>]*>[\\s\\S]*?</div>`));
-  if (!m) throw new Error(`montage memory-slot-${n} texture element not found`);
-  return m[0].replace(/style="[^"]*"/, 'style="--kit-x:0px; --kit-y:0px; --kit-w:496px; --kit-h:256px; --kit-texture-opacity:.2;"');
-};
-const mem = block(evidence, 'memory-collage')
-  .replace('<!-- montage memory-slot-1 .kit-texture -->', texture(1))
-  .replace('<!-- montage memory-slot-2 .kit-texture -->', texture(2));
-if (/<!-- montage/.test(mem)) throw new Error('texture slots not pasted');
-const H128 = { start: F_.collage[0] * F, dur: (F_.collage[1] - F_.collage[0] + 1) * F, drift: { at: (F_.collage[0] + 3) * F, duration: 18 * F, distance: 20 } };
 
 // ------------------------------------------------------------------ markup
 const GRID = '<div class="kit-grid" aria-hidden="true" data-layout-ignore data-layout-allow-overflow></div>';
@@ -324,11 +285,9 @@ const body = `
   <div id="SCENE-stage" class="kit-stage" data-kit-state="${ID}">
     <div id="SCENE-world" class="kit-world">
       ${GRID}
-      <video id="SCENE-clip" class="clip hk13-clip" data-start="0" data-duration="16" data-media-start="0" data-track-index="1" data-var-src="clip-h4h-breadth" src="${CLIP}" muted playsinline></video>
-      <div id="SCENE-h128" class="clip hk13-h128" data-start="${r3(H128.start)}" data-duration="${r3(H128.dur)}" data-track-index="2" data-layout-allow-overlap>
-        ${GRID}
-${mem.split('\n').map((l) => `        ${l}`).join('\n')}
-      </div>
+      <video id="SCENE-clip" class="clip hk13-clip" data-start="0" data-duration="9" data-media-start="0" data-track-index="1" data-var-src="clip-h4h-breadth" src="${CLIP}" muted playsinline></video>
+      <video id="SCENE-clip-matrix" class="clip hk13-clip" data-start="9" data-duration="2" data-media-start="12" data-track-index="1" data-var-src="clip-h4h-breadth" src="${CLIP}" muted playsinline></video>
+      <video id="SCENE-clip-summary" class="clip hk13-clip" data-start="11" data-duration="1" data-media-start="15" data-track-index="1" data-var-src="clip-h4h-breadth" src="${CLIP}" muted playsinline></video>
     </div>
   </div>`;
 
@@ -345,7 +304,7 @@ const CALLS = `
     var F = 1 / 30; /* 600 ms -> 18 f, 700 ms -> 21 f */
     var W = "#SCENE-world", out = { camera: [] };
 
-    /* H-117 (0-1, film 142.0, hard cut from HK-12's last frame): the Operations Map, workflow, AP-RULE-009 / AP-RULE-017,
+    /* H-117 (0-1, film 147.0, hard cut from HK-12): Operations Map,
        Supplier Invoice Reconciler and INC-0042; the recorded pointer selects the Reconciler at f14 and the product darkens
        its edges over 150 ms (neutral ink, no cyan). */
 
@@ -357,21 +316,9 @@ const CALLS = `
        links; the recorded pointer runs along the highlighted edge. Back to the full frame, landing on the f90 cut. */
     ${call(plan[1])}
 
-    /* H-120-H-127 (3-11): full frame; every motion is the product's (change card 400 ms, glyph resolve 150 ms, HUD 150 ms,
-       stop glyph 150 ms, diff 150 ms, panels settle 400 ms, audit drawer 150 ms, one toast 150 ms). */
-
-    /* H-128 (11-12): the stage memory collage (#SCENE-h128, timed f330-359): two dimmed texture frames drift 20 px apart on
-       separate planes over 600 ms; two separate fictional \`Reviewed evidence\` cards. */
-    out.mem = kitMemDrift(tl, "#SCENE-mem", { at: ${Math.round(H128.drift.at * FPS)} * F, duration: ${Math.round(H128.drift.duration * FPS)} * F, distance: ${H128.drift.distance} });
-
-    /* H-129-H-131 (12-15): full frame; the product assembles the matrix rows (70 ms stagger), outlines the hovered NetSuite
-       row and scrolls the matrix up 80 px over 600 ms. */
-
-    /* H-132 (15-16): hard cut back to the Command Center (JOB-0117 · Partially Complete, 8 Verified Complete · 2 Escalated ·
-       0 Approval Required · 1 Outcome Unknown). The camera cuts to 1.05 centred on the outcome panels and settles to 1 over
-       700 ms with expo.out: an instant fromTo (wide -> 1.05) then the settle, both explicit, after camera.js's wide hold at 0.
-       Seek-safe: no tl.set, both ends written, nothing at exactly 0, the two changes of the transform on f450 are one instant
-       change and one tween starting from its end state. */
+    /* H-120-H-125 (3-9): full frame; all motion is product-drawn.
+       H-129-H-130 (9-11): matrix rows assemble and NetSuite row is hovered.
+       H-132 (11-12): hard cut to 1.05, then settle to wide over 21 frames. */
     var SR = kitCameraPose((function (a, b) {
       var x0 = Math.min(a.x, b.x), y0 = Math.min(a.y, b.y), x1 = Math.max(a.x + a.width, b.x + b.width), y1 = Math.max(a.y + a.height, b.y + b.height);
       return { x: x0, y: y0, width: x1 - x0, height: y1 - y0 };
@@ -386,7 +333,6 @@ const CALLS = `
     out.sidecar = SIDECAR;
     out.cuts = ${JSON.stringify(F_.cuts)};
     out.cyan = ${JSON.stringify(F_.cyan)};
-    out.collage = ${JSON.stringify(F_.collage)};
     out.pointer = ${JSON.stringify(clickView)};
     window.__hk13 = out;
     window.__timelines["${ID}"] = tl;`;
@@ -395,30 +341,21 @@ const CALLS = `
 const HK13_STYLE = `
     #root { position: absolute; inset: 0; overflow: hidden; background: #F6F6F3; }
     /* The capture at full frame (2560x1440 -> 1280x720 authored). */
-    .hk13-clip { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: contain; display: block; margin: 0; }
-    /* H-128 stage collage: a full-frame bone field above the clip (its own grid, aligned with the world grid). */
-    .hk13-h128 { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; z-index: 2; }`;
+    .hk13-clip { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: contain; display: block; margin: 0; }`;
 
 const vars = [
   { id: 'clip-h4h-breadth', type: 'string', label: 'Clip hk-h4h-breadth (480 frames)', default: CLIP },
-  { id: 'memory-1', type: 'image', label: 'Texture slot 1', default: 'assets/kit/textures/texture-1-work-app.png' },
-  { id: 'memory-2', type: 'image', label: 'Texture slot 2', default: 'assets/kit/textures/texture-2-grid.png' },
-  { id: 'memory-label', type: 'string', label: 'Memory card label', default: 'Reviewed evidence' },
 ];
 const index = read('index.html');
-for (const v of vars.slice(0, 3)) {
+for (const v of vars) {
   if (!index.includes(JSON.stringify(v))) throw new Error(`root ${v.id} default differs; scene and root defaults must match (HK-00 D5)`);
 }
-for (const n of [1, 2]) if (!existsSync(join(ROOT, vars[n].default))) throw new Error(`missing texture ${vars[n].default} (KIT-01)`);
 
 const header = `<!--
-  ${ID} (HK-13): H4 breadth montage and command center, H-117-H-132, film 02:22-02:38, host 142/16, local 0-16.
-  GENERATED by work/build-hk13.mjs from assets/kit/snippets/ (stage, camera.js, montage, evidence); edit the builder and
-  re-run it rather than this file. Clip: ${CLIP} (480 frames, CAP-09 re-capture, copied unchanged, mounted once from
-  frame 0). Camera: H-118 pan 90 px at scale 1 (f30-48), return wide f72-90; H-132 cut to 1.05 on the outcome panels,
-  settle to 1 over 21 f (expo.out). H-128 (f330-359) is the kit memory collage over the capture (owner-accepted stand-in
-  textures, never evidence). Every other motion is the product's; the only pointer is the recorded one. No cyan, no audio,
-  no captions. Sidecar anchors inlined: ${USED.join(', ')}. Decisions: work/HK-13-notes.md, work/HK-13-deviations.md.
+  ${ID} (HK-13): film 02:27-02:39, host 147/12, local 0-12.
+  GENERATED by work/build-hk13.mjs. CAP-09 source frames 0-269, 360-419, 450-479.
+  Camera: H-118 pan and return; H-132 cut to 1.05 and settle to wide.
+  No scene-painted pointer, cyan, audio or captions.
 -->`;
 
 let file = `${header}
@@ -427,15 +364,12 @@ let file = `${header}
 ${HK13_STYLE}
 ${fonts}
 ${styleBody(block(stage, 'style'))}
-${styleBody(block(montage, 'style'))}
-${styleBody(block(evidence, 'style'))}
   </style>
   <div id="root" data-composition-id="${ID}" data-width="1920" data-height="1080" data-composition-variables='${JSON.stringify(vars)}'>${body}
   </div>
   <script>
 ${scriptBody(block(stage, 'script'))}
 ${camera}
-${scriptBody(block(evidence, 'script'))}
     var SIDECAR = ${JSON.stringify(SIDECAR)};
 ${CALLS}
   </script>
@@ -446,20 +380,15 @@ file = file.replaceAll('SCENE-', P);
 // ------------------------------------------------------------------ static guards
 for (const m of file.matchAll(/data-(start|duration|media-start)="([^"]+)"/g)) if (!onGrid(+m[2])) throw new Error(`data-${m[1]}="${m[2]}" is not a multiple of 1/30 s`);
 const media = [...body.matchAll(/<(video|audio|canvas)\b[^>]*>/g)].map((m) => m[0]);
-if (media.length !== 1 || !/^<video/.test(media[0])) throw new Error('exactly one moving medium: the capture');
-const imgs = [...body.matchAll(/<img\b[^>]*>/g)].map((m) => m[0]);
-if (imgs.length !== 2 || !imgs.every((i) => /data-var-src="memory-[12]"/.test(i) && /alt=""/.test(i) && /role="presentation"/.test(i))) throw new Error('exactly the two memory textures as images (alt "", presentation)');
-const v = media[0];
-if (!/\sid="/.test(v) || !/class="clip/.test(v) || !/\smuted[\s>]/.test(v) || !/\splaysinline[\s>]/.test(v)) throw new Error('video needs id, class clip, muted, playsinline');
-if (/data-has-audio|autoplay|\sloop|controls|data-playback-rate|filter/.test(v)) throw new Error('video carries audio, playback control or a filter');
-if (!/data-start="0" data-duration="16" data-media-start="0"/.test(v) || !/data-var-src="clip-h4h-breadth"/.test(v)) throw new Error('the clip plays frame-exact from frame 0 for the whole slot');
+if (media.length !== 3 || !media.every((v) => /^<video/.test(v) && /\sid="/.test(v) && /class="clip/.test(v) && /\smuted[\s>]/.test(v) && /\splaysinline[\s>]/.test(v))) throw new Error('three muted video segments required');
+if (media.some((v) => /data-has-audio|autoplay|\sloop|controls|data-playback-rate|filter/.test(v))) throw new Error('video carries audio, playback control or a filter');
+for (const [i, timing] of ['data-start="0" data-duration="9" data-media-start="0"', 'data-start="9" data-duration="2" data-media-start="12"', 'data-start="11" data-duration="1" data-media-start="15"'].entries()) {
+  if (!media[i].includes(timing)) throw new Error(`incorrect media segment ${i}`);
+}
+if (/<img|kit-card|kit-mem/.test(body)) throw new Error('scene must not draw textures or cards');
 if (/kit-world[^"]*" data-start/.test(body) || /kit-stage[^"]*" data-start/.test(body)) throw new Error('timed wrapper around media');
-// The only text the scene draws: the two `Reviewed evidence` labels inside the H-128 collage.
 const texts = [...body.matchAll(/>([^<>]+)</g)].map((m) => m[1].trim()).filter(Boolean);
-if (texts.length !== 2 || !texts.every((t) => t === 'Reviewed evidence')) throw new Error(`the scene draws only the two \`Reviewed evidence\` labels; found ${JSON.stringify(texts)}`);
-if (/USER SCREENSHOT/.test(body.replace(/data-kit-slot="[^"]*"/g, ''))) throw new Error('slot labels are never rendered');
-const outside = body.replace(/<div id="SCENE-h128"[\s\S]*$/, '');
-if (/kit-card|kit-mem|<img/.test(outside)) throw new Error('stage cards and textures live only inside the H-128 wrapper');
+if (texts.length) throw new Error('scene must not draw text');
 const banned = stripComments(file).match(/setTimeout|setInterval|Date\.now|Math\.random|requestAnimationFrame|fetch\(|\.play\(|\.pause\(|\.currentTime\s*=|playbackRate\s*=|repeat:\s*-1|onUpdate/g)
   || stripComments(CALLS).match(/tl\.set\(|gsap\.set\(|reduced:\s*true|tl\.(?:to|from)\(|kitVerifiedRingClose|kitTransition/g);
 if (banned) throw new Error(`banned API ${banned[0]}`);

@@ -262,7 +262,8 @@ export function validateTimeline(timeline: Timeline): readonly string[] {
     const label = `cursor @ ${event.frame}/${event.seq}`
     const landing = landingFrame(event)
     const placed = event.duration === 0
-    if (!Number.isInteger(event.duration) || !(placed || (event.duration >= TRAVEL_MIN_FRAMES && event.duration <= TRAVEL_MAX_FRAMES))) {
+    const agentPointer = ofType(sorted, 'overlay').some((overlay) => overlay.id === 'agent:pointer' && overlay.visible && overlay.frame <= event.frame)
+    if (!Number.isInteger(event.duration) || !(placed || (event.duration >= (agentPointer ? 6 : TRAVEL_MIN_FRAMES) && event.duration <= TRAVEL_MAX_FRAMES))) {
       add(`${label}: travel must be 0 (placed) or ${TRAVEL_MIN_FRAMES}-${TRAVEL_MAX_FRAMES} frames (350-900 ms), got ${event.duration}.`)
     }
     if (placed && (event.from[0] !== event.to[0] || event.from[1] !== event.to[1] || event.click)) add(`${label}: a placed pointer needs from = to and no click.`)
@@ -296,6 +297,7 @@ export function validateTimeline(timeline: Timeline): readonly string[] {
     const label = `type ${event.target} @ ${event.frame}/${event.seq}`
     if (event.text.length === 0) add(`${label}: text is empty.`)
     if (!(event.charsPerSecond >= TYPE_MIN_CPS && event.charsPerSecond <= TYPE_MAX_CPS)) add(`${label}: charsPerSecond must be ${TYPE_MIN_CPS}-${TYPE_MAX_CPS}.`)
+    if (event.durationFrames !== undefined && (!Number.isInteger(event.durationFrames) || event.durationFrames < 1)) add(`${label}: durationFrames must be a positive integer.`)
     if (!Number.isInteger(event.seed) || event.seed < 0 || event.seed > UINT32_MAX) add(`${label}: seed must be an unsigned 32-bit integer.`)
   }
   for (const event of ofType(sorted, 'outline')) {
@@ -375,6 +377,7 @@ function parseEvent(value: unknown, path: string): FilmEvent {
         charsPerSecond: num(value.charsPerSecond, `${path}.charsPerSecond`),
         seed: num(value.seed, `${path}.seed`),
         ...(value.before === undefined ? {} : { before: str(value.before, `${path}.before`) }),
+        ...(value.durationFrames === undefined ? {} : { durationFrames: num(value.durationFrames, `${path}.durationFrames`) }),
         ...(value.selectHoldFrames === undefined ? {} : { selectHoldFrames: num(value.selectHoldFrames, `${path}.selectHoldFrames`) }),
       }
     case 'overlay':

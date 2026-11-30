@@ -1,4 +1,5 @@
 import type { AppTabId, ScreenId, State } from '@/state'
+import { AGENT_BAR_ANCHORS } from './agent-run-layout'
 import { ERP_ANCHORS } from './apps/erp-layout'
 import { GMAIL_ANCHORS } from './apps/gmail-layout'
 import { SLACK_ANCHORS } from './apps/slack-layout'
@@ -65,6 +66,7 @@ export const ENROLLMENT_ANCHORS = [
 export const PRIVACY_ANCHORS = ['exclusions', 'retention', 'masked-fields', 'privacy-pause', 'delete-local-history', 'delete-dialog', 'delete-confirm', 'delete-cancel'] as const
 
 export const DESKTOP_ANCHORS = [
+  ...AGENT_BAR_ANCHORS,
   'browser-tabs',
   'tab-gmail',
   'tab-netsuite',

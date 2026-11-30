@@ -73,8 +73,13 @@ describe('desktop anchors', () => {
       expect(markup).not.toMatch(/data-theme="light"[^>]*data-browser-frame/)
     }
   })
-  test('exports the fourteen anchors in the authored order', () => {
+  test('exports the desktop anchors in the authored order', () => {
     expect([...DESKTOP_ANCHORS]).toEqual([
+      'agent-bar',
+      'agent-chip-1',
+      'agent-chip-2',
+      'agent-chip-3',
+      'agent-chip-4',
       'browser-tabs',
       'tab-gmail',
       'tab-netsuite',

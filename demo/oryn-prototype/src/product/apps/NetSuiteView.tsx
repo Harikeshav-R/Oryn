@@ -29,6 +29,7 @@ import {
 } from './erp-layout'
 import { Hud } from './Hud'
 import { HiddenAnchors } from '../settings-frame'
+import { AgentBill } from './AgentBill'
 import { appAnchored, appAt, inside } from './frame'
 
 /**
@@ -373,7 +374,7 @@ export function NetSuiteView(props: ProductProps) {
           Vendors
         </button>
       </nav>
-      <BillView props={props} visible={bill && !manual && !peer && !timeout} />
+      {props.state.ui.app.agentRun.active && bill ? <AgentBill {...props} /> : <><BillView props={props} visible={bill && !manual && !peer && !timeout} /><HiddenAnchors names={['erp-invoice-field', 'erp-total-field', 'erp-submit']} /></>}
       <VendorList props={props} visible={erp === 'vendors'} />
       <VendorRecord props={props} visible={erp === 'vendor'} />
       <ExceptionViews props={props} manual={manual} peer={peer} timeout={timeout} />

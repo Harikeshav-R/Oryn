@@ -184,7 +184,7 @@ export function InvoiceDocument({ record, view, shown, film }: InvoiceDocumentPr
             </Row>
             <Row rect={DOC.total} anchor={{ name: 'invoice-total', visible: shown }}>
               <dt className={LABEL}>{doc.totalLabel}</dt>
-              <dd className="type-section text-[#0a0a0a]">{centsOrDash(doc.totalCents)}</dd>
+              <dd className="type-section text-[#0a0a0a]" style={film?.lastApplied('AGENT_RUN_BEGIN') !== null && film?.lastApplied('AGENT_RUN_BEGIN') !== undefined && film.frame >= 22 ? { outline: '1px solid #0A0A0A' } : undefined}>{centsOrDash(doc.totalCents)}</dd>
             </Row>
           </dl>
         </div>

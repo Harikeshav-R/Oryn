@@ -39,8 +39,8 @@ const cases = [
   {
     spec: HK_H4H,
     duration: 480,
-    start: 4260,
-    seconds: 142,
+    start: 4410,
+    seconds: 147,
     beats: [
       { frame: 20, phase: 'ST17', route: 'SC16', text: ['Operations Map', 'AP-RULE-009 Variance threshold', 'AP-RULE-017 Supplier handling fees', 'Supplier Invoice Reconciler', 'INC-0042', 'Workflow', 'Rule', 'Agent', 'Incident'], shown: ['map-agent'] },
       { frame: 80, phase: 'ST17', route: 'SC16', text: ['AP-RULE-009 Variance threshold', 'INC-0042', 'Evidence'], shown: ['map-agent', 'map-detail'] },

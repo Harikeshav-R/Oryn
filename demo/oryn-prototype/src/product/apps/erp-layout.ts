@@ -11,6 +11,16 @@ import type { HudPlacement } from '@/state'
 
 const r = (x: number, y: number, width: number, height: number): Rect => ({ x, y, width, height })
 
+export const AGENT_ERP_RECTS = {
+  'erp-bill': { x: 240, y: 152, width: 464, height: 420 },
+  'erp-invoice-field': { x: 256, y: 220, width: 432, height: 40 },
+  'erp-total-field': { x: 256, y: 276, width: 432, height: 40 },
+  'erp-match-action': { x: 744, y: 354, width: 184, height: 40 },
+  'erp-po': { x: 728, y: 152, width: 456, height: 180 },
+  'erp-status': { x: 256, y: 450, width: 432, height: 52 },
+  'erp-submit': { x: 944, y: 354, width: 128, height: 40 },
+} as const satisfies Readonly<Record<string, Rect>>
+
 export const ERP_ANCHORS = [
   'erp-bill',
   'erp-po',
@@ -19,6 +29,9 @@ export const ERP_ANCHORS = [
   'erp-variance',
   'erp-status',
   'erp-match-action',
+  'erp-invoice-field',
+  'erp-total-field',
+  'erp-submit',
   'erp-stage',
   'vendor-list',
   'vendor-row-kestrel',
@@ -173,6 +186,9 @@ export const ERP_ANCHOR_RECTS: Readonly<Record<ERPAnchor, Rect>> = Object.freeze
   'erp-variance': BILL_FIELDS.variance,
   'erp-status': BILL_FIELDS.status,
   'erp-match-action': ERP_ACTIONS.match,
+  'erp-invoice-field': BILL_FIELDS.invoice,
+  'erp-total-field': BILL_FIELDS.total,
+  'erp-submit': ERP_ACTIONS.stage,
   'erp-stage': ERP_ACTIONS.stage,
   'vendor-list': VENDOR_CARD,
   'vendor-row-kestrel': vendorRowRectOf('kestrel'),

@@ -1,4 +1,4 @@
-// HK-12 scene builder: writes compositions/hk-h4g-heal.html (H-103-H-116, host 128/14, scene-local 0-14). Copies the
+// HK-12 scene builder: writes compositions/hk-h4g-heal.html (H-103-H-116, host 133/14, scene-local 0-14). Copies the
 // kit stage block (style + script) and camera.js from assets/kit/snippets/ (synced, never edited), replaces the SCENE-
 // prefix with hk-h4g-heal-, and mounts the real CAP-08 clip hk-h4g-heal.mp4 (420 frames, silent, 30 fps; re-captured
 // 2026-11-23 during HK-12, owner: the product draws the linked PO-1051 card, every 150/300 ms storyboard motion, the
@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const ID = 'hk-h4g-heal';
 const P = `${ID}-`;
-const FPS = 30, F = 1 / 30, SCENE_DUR = 14, FRAMES = 420, FILM0 = 128;
+const FPS = 30, F = 1 / 30, SCENE_DUR = 14, FRAMES = 420, FILM0 = 133;
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
 const block = (text, name) => {
   const m = text.match(new RegExp(`<!-- kit:begin ${name} -->\\n([\\s\\S]*?)\\n<!-- kit:end ${name} -->`));
@@ -138,7 +138,7 @@ const BEATS = {
 for (const [k, ok] of Object.entries(BEATS)) if (!ok()) throw new Error(`capture lacks the storyboard beat "${k}" (CAP-08): stop and ask`);
 for (const f of [...F_.wipe, ...F_.columns, ...F_.drawer, ...F_.question, ...F_.badge, ...F_.ringClose]) if (!Number.isInteger(f)) throw new Error('frame table');
 
-// ------------------------------------------------------------------ camera plan (scene-local s; 0 = film 128.0)
+// ------------------------------------------------------------------ camera plan (scene-local s; 0 = film 133.0)
 // Storyboard ms as whole frames (HK-03 D8): 600 ms -> 18 f. camera.js: power2.inOut, 0.6-1.1 s, scale 1.0-1.8, first call
 // sets the wide pose at 0, moves never overlap, no clamp, never reduced (KIT-02 D6-D9 owner). H-103: push 1 -> 1.12 onto
 // `document-page` f1-19 (owner: the PDF page with the fee, the total and the PO lines; 291 authored px of dot grid on the
@@ -265,7 +265,7 @@ const CALLS = `
     var F = 1 / 30; /* 600 ms -> 18 f */
     var W = "#SCENE-world", out = { camera: [] };
 
-    /* H-103 (0-1, film 128.0, "continuous" from HK-11's last frame f329): Gmail, Kestrel INV-48231 PDF with PO-1051,
+    /* H-103 (0-1, film 133.0, "continuous" from HK-11's last frame f329): Gmail, Kestrel INV-48231 PDF with PO-1051,
        $4,175.00 subtotal, Handling fee $38.50 outlined, Total $4,213.50; the product's linked PO-1051 $4,175.00 card enters
        beside the page; recorded pointer travels from (750,380) and hovers the fee. Camera pushes 1 -> 1.12 onto the PDF page. */
     ${call(plan[0])}

@@ -7,7 +7,7 @@ import { JOBS_ANCHOR_RECTS, JOB_ANCHOR_RECTS, JOB_SUMMARY_ANCHOR_RECTS } from '.
 import { SCOPE_ANCHOR_RECTS } from './scope-layout'
 
 /**
- * BOB-09 clip spec (hk-h4f-job, H-092 to H-102, 01:57 to 02:08, 330 frames): the queue is started, the eleven
+ * BOB-09 clip spec (hk-h4f-job, H-092 to H-102, 02:02 to 02:13, 330 frames): the queue is started, the eleven
  * cases are evaluated independently, the job stops as `Partially Complete` with 7 / 2 / 1 / 1, the unknown case
  * is shown held, Daniel decides the one approval, the independent readback lands as a separate later event
  * (8 / 2 / 0 / 1), the unknown stays held with no retry, and the next supplier layout opens. Declared once;
@@ -69,7 +69,7 @@ export const HK_H4F: ClipSpec = {
   cut: 'hackathon',
   clipId: 'hk-h4f-job',
   scene: 'H4f',
-  filmStartFrame: 117 * 30,
+  filmStartFrame: 122 * 30,
   durationFrames: 330,
   seed: 20261212,
   startAt: 'ST09',

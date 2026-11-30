@@ -19,7 +19,7 @@ export interface ClipSpec {
   readonly entry: RegExp
 }
 
-const H = /^H-\d{3}$/
+const H = /^H-\d{3}[A-Z]?$/
 const L = /^L-\d{3}$/
 
 const hackathon = (clipId: string, startSeconds: number, frames: number): ClipSpec => ({ cut: 'hackathon', clipId, startSeconds, frames, entry: H })
@@ -32,9 +32,10 @@ export const CLIPS: readonly ClipSpec[] = [
   hackathon('hk-h4c-playbook', 95, 210),
   hackathon('hk-h4d-agent', 102, 210),
   hackathon('hk-h4e-simulate', 109, 240),
-  hackathon('hk-h4f-job', 117, 330),
-  hackathon('hk-h4g-heal', 128, 420),
-  hackathon('hk-h4h-breadth', 142, 480),
+  hackathon('hk-h4f0-agent-run', 117, 150),
+  hackathon('hk-h4f-job', 122, 330),
+  hackathon('hk-h4g-heal', 133, 420),
+  hackathon('hk-h4h-breadth', 147, 480),
   launch('lk-l2-chaos', 10, 360),
   launch('lk-l4-privacy', 32, 360),
   launch('lk-l5-observe', 44, 360),

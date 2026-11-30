@@ -19,6 +19,7 @@
     {"id":"clip-h4c-playbook","type":"string","label":"Clip hk-h4c-playbook (210 frames)","default":"assets/clips/hackathon/hk-h4c-playbook.mp4"},
     {"id":"clip-h4d-agent","type":"string","label":"Clip hk-h4d-agent (210 frames)","default":"assets/clips/hackathon/hk-h4d-agent.mp4"},
     {"id":"clip-h4e-simulate","type":"string","label":"Clip hk-h4e-simulate (240 frames)","default":"assets/clips/hackathon/hk-h4e-simulate.mp4"},
+    {"id":"clip-h4f0-agent-run","type":"string","label":"Clip hk-h4f0-agent-run (150 frames)","default":"assets/clips/hackathon/hk-h4f0-agent-run.mp4"},
     {"id":"clip-h4f-job","type":"string","label":"Clip hk-h4f-job (330 frames)","default":"assets/clips/hackathon/hk-h4f-job.mp4"},
     {"id":"clip-h4g-heal","type":"string","label":"Clip hk-h4g-heal (420 frames)","default":"assets/clips/hackathon/hk-h4g-heal.mp4"},
     {"id":"clip-h4h-breadth","type":"string","label":"Clip hk-h4h-breadth (480 frames)","default":"assets/clips/hackathon/hk-h4h-breadth.mp4"},
@@ -85,8 +86,8 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="180" data-fps="30" data-width="1920" data-height="1080">
-      <!-- Fourteen contiguous section hosts at absolute film time (ROADMAP HK-00 step 4). Host id = scene root id = timeline key.
+    <div id="root" data-composition-id="main" data-start="0" data-duration="182" data-fps="30" data-width="1920" data-height="1080">
+      <!-- Fifteen contiguous section hosts at absolute film time (ROADMAP HK-00 step 4). Host id = scene root id = timeline key.
            Scene-local time starts at 0 at each host's data-start. Scenes author on 1280x720 and scale 1.5 (.kit-stage). -->
       <!-- H1 Introduction 00:00-00:26 -->
       <div id="hk-h1-intro" data-composition-id="hk-h1-intro" data-composition-src="compositions/hk-h1-intro.html"
@@ -101,7 +102,7 @@
         data-start="62" data-duration="11" data-track-index="4" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="hk-h3c-bob" data-composition-id="hk-h3c-bob" data-composition-src="compositions/hk-h3c-bob.html"
         data-start="73" data-duration="9" data-track-index="5" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <!-- H4 Demonstration 01:22-02:38 -->
+      <!-- H4 Demonstration 01:22-02:39 -->
       <div id="hk-h4a-enroll" data-composition-id="hk-h4a-enroll" data-composition-src="compositions/hk-h4a-enroll.html"
         data-start="82" data-duration="6" data-track-index="6" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="hk-h4b-observe" data-composition-id="hk-h4b-observe" data-composition-src="compositions/hk-h4b-observe.html"
@@ -112,18 +113,20 @@
         data-start="102" data-duration="7" data-track-index="9" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="hk-h4e-simulate" data-composition-id="hk-h4e-simulate" data-composition-src="compositions/hk-h4e-simulate.html"
         data-start="109" data-duration="8" data-track-index="10" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <div id="hk-h4f0-agent-run" data-composition-id="hk-h4f0-agent-run" data-composition-src="compositions/hk-h4f0-agent-run.html"
+        data-start="117" data-duration="5" data-track-index="16" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="hk-h4f-job" data-composition-id="hk-h4f-job" data-composition-src="compositions/hk-h4f-job.html"
-        data-start="117" data-duration="11" data-track-index="11" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+        data-start="122" data-duration="11" data-track-index="11" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="hk-h4g-heal" data-composition-id="hk-h4g-heal" data-composition-src="compositions/hk-h4g-heal.html"
-        data-start="128" data-duration="14" data-track-index="12" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+        data-start="133" data-duration="14" data-track-index="12" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
       <div id="hk-h4h-breadth" data-composition-id="hk-h4h-breadth" data-composition-src="compositions/hk-h4h-breadth.html"
-        data-start="142" data-duration="16" data-track-index="13" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
-      <!-- H5 Impact and next steps 02:38-03:00 -->
+        data-start="147" data-duration="12" data-track-index="13" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+      <!-- H5 Impact and next steps 02:39-03:02 -->
       <div id="hk-h5-close" data-composition-id="hk-h5-close" data-composition-src="compositions/hk-h5-close.html"
-        data-start="158" data-duration="22" data-track-index="14" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
+        data-start="159" data-duration="23" data-track-index="14" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
 
       <!-- Single captions-track host for the whole film: empty until VO-03 / VO-04 deliver approved word timings. -->
-      <div id="hk-captions" class="clip" data-start="0" data-duration="180" data-track-index="15" data-track-kind="captions"
+      <div id="hk-captions" class="clip" data-start="0" data-duration="182" data-track-index="15" data-track-kind="captions"
         data-layout-allow-caption-zone aria-hidden="true"></div>
 
       <!-- Audio host: no clips yet (VO-01..VO-04, AUD-01). Presenter takes keep their own sound later with

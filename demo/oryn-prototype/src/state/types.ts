@@ -315,6 +315,8 @@ export interface AppUiState {
   readonly documentView: DocumentView
   /** H-103: the linked purchase order card beside the open document (records with a stated PO amount only). */
   readonly linkedPo: boolean
+  /** Presentation of one supervised agent execution; it never changes a job outcome. */
+  readonly agentRun: { readonly active: boolean; readonly running: boolean; readonly poOpen: boolean; readonly status: 'draft' | 'matched' | 'submitted'; readonly step: 0 | 1 | 2 | 3 | 4 }
   readonly erp: ErpView
   /** Vendor record open in NetSuite; null unless `erp` is `vendor`. */
   readonly vendor: SupplierId | null
@@ -535,6 +537,12 @@ export interface State {
 
 export type Action =
   // Presentation: work applications (APP-01 to APP-08) and the SC04 card. Never change business state.
+  | { readonly type: 'AGENT_RUN_BEGIN' }
+  | { readonly type: 'AGENT_RUN_END' }
+  | { readonly type: 'AGENT_RUN_STEP'; readonly step: 1 | 2 | 3 | 4 }
+  | { readonly type: 'OPEN_AGENT_PO' }
+  | { readonly type: 'MATCH_PO' }
+  | { readonly type: 'AGENT_SUBMIT' }
   | { readonly type: 'OPEN_MESSAGE'; readonly record: RecordId }
   | { readonly type: 'CLOSE_MESSAGE' }
   | { readonly type: 'OPEN_ATTACHMENT' }

@@ -5,7 +5,7 @@
   "cut": "hackathon",
   "clipId": "hk-h4f-job",
   "scene": "H4f",
-  "filmStartFrame": 3510,
+  "filmStartFrame": 3660,
   "startAt": "ST09",
   "anchors": {
     "jobs-queue": {"rect":{"x":264,"y":216,"width":640,"height":384}},

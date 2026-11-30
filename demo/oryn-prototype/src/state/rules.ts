@@ -489,6 +489,36 @@ export const RULES: RuleMap = {
   },
 
   // -- presentation: work applications and the SC04 card (never business state) ---------------
+  AGENT_RUN_BEGIN: {
+    from: ['ST09'],
+    guard: (state) => state.ui.app.agentRun.active ? fail('run', 'An agent run is already shown.') : state.ui.app.record !== 'INV-48210' ? fail('record', 'This run requires INV-48210.') : null,
+    apply: (state) => patchApp(state, { agentRun: { active: true, running: true, poOpen: false, status: 'draft', step: 0 } }),
+  },
+  AGENT_RUN_END: {
+    from: ['ST09'],
+    guard: (state) => state.ui.app.agentRun.running ? null : fail('run', 'No agent run is executing.'),
+    apply: (state) => patchApp(state, { agentRun: { ...state.ui.app.agentRun, running: false } }),
+  },
+  AGENT_RUN_STEP: {
+    from: ['ST09'],
+    guard: (state, { step }) => state.ui.app.agentRun.active && step === state.ui.app.agentRun.step + 1 ? null : fail('run', 'Agent steps must complete in order.'),
+    apply: (state, { step }) => patchApp(state, { agentRun: { ...state.ui.app.agentRun, step } }),
+  },
+  OPEN_AGENT_PO: {
+    from: ['ST09'],
+    guard: (state) => state.ui.app.agentRun.running ? null : fail('run', 'No agent run is executing.'),
+    apply: (state) => patchApp(state, { agentRun: { ...state.ui.app.agentRun, poOpen: true } }),
+  },
+  MATCH_PO: {
+    from: ['ST09'],
+    guard: (state) => state.ui.app.agentRun.running && state.ui.app.agentRun.poOpen && state.ui.app.agentRun.status === 'draft' ? null : fail('run', 'No agent bill is ready to match.'),
+    apply: (state) => patchApp(state, { agentRun: { ...state.ui.app.agentRun, status: 'matched' } }),
+  },
+  AGENT_SUBMIT: {
+    from: ['ST09'],
+    guard: (state) => state.ui.app.agentRun.running && state.ui.app.agentRun.status === 'matched' ? null : fail('run', 'The agent bill must be matched before submission.'),
+    apply: (state) => patchApp(state, { agentRun: { ...state.ui.app.agentRun, status: 'submitted' } }),
+  },
   OPEN_MESSAGE: {
     from: ANY,
     guard: (_state, { record }) => ((RECORD_IDS as readonly string[]).includes(record) ? null : fail('record', `${String(record)} is not a known record.`)),

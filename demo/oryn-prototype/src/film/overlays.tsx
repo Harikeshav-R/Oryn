@@ -38,6 +38,17 @@ function Arrow({ cursor }: { cursor: CursorView }) {
   )
 }
 
+function AgentPointer({ cursor, running }: { cursor: CursorView; running: boolean }) {
+  const color = running ? '#2FD8FF' : '#0A0A0A'
+  return (
+    <svg data-film-cursor={cursor.phase} data-pointer-style="agent" width={20} height={24} viewBox="0 0 20 24" style={{ position: 'absolute', left: cursor.x ?? 0, top: cursor.y ?? 0, overflow: 'visible', zIndex: 70, opacity: running ? 1 : cursor.alpha }}>
+      <circle cx={7} cy={7} r={cursor.phase === 'press' ? 4.5 : 6} fill="#F6F6F3" stroke={color} strokeWidth={1.5} />
+      <rect x={15} y={52} width={66} height={18} rx={4} fill="#F6F6F3" stroke={color} strokeWidth={1} />
+      <text x={19} y={64} fontFamily="IBM Plex Mono" fontSize={8} fill="#0A0A0A">Oryn agent</text>
+    </svg>
+  )
+}
+
 function Ring({ cursor }: { cursor: CursorView }) {
   if (!cursor.ring || cursor.x === null || cursor.y === null) return null
   const { radius, alpha, progress } = cursor.ring
@@ -71,12 +82,14 @@ export function FilmOverlays({ view }: { view: FrameView }) {
       {view.outlines.map((outline) => (
         <Outline key={`${outline.kind}:${outline.anchor}`} outline={outline} />
       ))}
-      {view.cursor.visible && (
+      {view.cursor.visible && (view.overlays['agent:pointer'] ? (
+        <AgentPointer cursor={view.cursor} running={view.overlays['agent:running'] === true} />
+      ) : (
         <>
           <Ring cursor={view.cursor} />
           <Arrow cursor={view.cursor} />
         </>
-      )}
+      ))}
     </div>
   )
 }

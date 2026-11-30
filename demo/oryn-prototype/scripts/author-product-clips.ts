@@ -88,6 +88,7 @@ export function buildEvents(spec: ClipSpec): FilmEvent[] {
       text: typed.text,
       charsPerSecond: typed.charsPerSecond,
       seed: typed.seed,
+      ...(typed.durationFrames !== undefined ? { durationFrames: typed.durationFrames } : {}),
       ...(typed.before !== undefined ? { before: typed.before } : {}),
       ...(typed.selectHoldFrames !== undefined ? { selectHoldFrames: typed.selectHoldFrames } : {}),
     }),

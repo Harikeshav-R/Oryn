@@ -15,7 +15,7 @@ import { CONTAINMENT_WIPE_FRAMES, wipeEdge } from './incident'
 import { regressionView } from './repair'
 
 const cases = [
-  { spec: HK_H4G, duration: 420, start: 3840, seconds: 128, landing: 30, manual: 120, teachScreen: 135, repairScreen: 216, complete: 300, releaseScreen: 330, verified: 372, close: 417 },
+  { spec: HK_H4G, duration: 420, start: 3990, seconds: 133, landing: 30, manual: 120, teachScreen: 135, repairScreen: 216, complete: 300, releaseScreen: 330, verified: 372, close: 417 },
   { spec: LK_L10, duration: 615, start: 3705, seconds: 123.5, landing: 9, manual: 135, teachScreen: 150, repairScreen: 234, complete: 345, releaseScreen: 375, verified: 471, close: 540 },
 ] as const
 
@@ -33,9 +33,9 @@ describe('heal timelines', () => {
     expect(3705 / 30).toBe(123.5)
     expect((3705 + 9) / 30).toBe(123.8)
     expect((3705 + 20 + 1) / 30).toBe(124.2)
-    expect(3840 / 30).toBe(128)
-    expect((3840 + 30) / 30).toBe(129)
-    expect((3840 + 30) / 30).toBeGreaterThanOrEqual(128 + 0.3)
+    expect(3990 / 30).toBe(133)
+    expect((3990 + 30) / 30).toBe(134)
+    expect((3990 + 30) / 30).toBeGreaterThanOrEqual(133 + 0.3)
   })
 
   for (const c of cases) {

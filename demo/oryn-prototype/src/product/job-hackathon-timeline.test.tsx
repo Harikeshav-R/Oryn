@@ -13,7 +13,7 @@ import { HK_H4F } from './clip-specs-job-hackathon'
 import { ProductFilmSurface } from './FilmProduct'
 import { JOB_ANCHOR_RECTS, JOB_SUMMARY_ANCHOR_RECTS, JOBS_ANCHOR_RECTS } from './job-layout'
 
-/** BOB-09 hackathon clip: hk-h4f-job (H-092 to H-102, 01:57 to 02:08): start, eleven cases, 7/2/1/1, approval, readback, held unknown, next cycle. */
+/** BOB-09 hackathon clip: hk-h4f-job (H-092 to H-102, 02:02 to 02:13): start, eleven cases, 7/2/1/1, approval, readback, held unknown, next cycle. */
 
 const FILE = path.resolve(import.meta.dir, '../../film', HK_H4F.cut, `${HK_H4F.clipId}.timeline.json`)
 const hk: Timeline = parseTimeline(JSON.parse(readFileSync(FILE, 'utf8')))
@@ -56,7 +56,7 @@ describe('hk-h4f-job matches the roadmap table and the storyboard entries', () =
     expect(clip?.frames).toBe(330)
     expect(hk.durationFrames).toBe(330)
     expect(hk.filmStartFrame).toBe(clip ? startFrameOf(clip) : undefined)
-    expect(hk.filmStartFrame).toBe(3510)
+    expect(hk.filmStartFrame).toBe(3660)
     expect(hk.startAt).toBe('ST09')
     for (const event of hk.events) {
       expect(event.entry).toMatch(clip?.entry ?? /^$/)

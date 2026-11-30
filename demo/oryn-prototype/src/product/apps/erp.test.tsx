@@ -162,14 +162,13 @@ describe('APP-03 vendor bill and purchase order', () => {
     expect(markup).not.toContain(APPROVAL_AFTER)
   })
 
-  test('INV-48210 shows its total and PO, states no PO total and has no variance block', () => {
+  test('INV-48210 shows its matching total and PO without a variance block', () => {
     const markup = render(openBill('INV-48210'))
     const readableText = text(markup)
     expect(readableText).toContain('INV-48210')
     expect(readableText).toContain('Invoice total $6,240.00')
     expect(readableText).toContain('PO-1031')
-    expect(readableText).toContain('PO total \u2014')
-    expect(readableText).toContain('PO total not stated in this record')
+    expect(readableText).toContain('PO total $6,240.00')
     expect(readableText).not.toContain('Variance')
     expect(readableText).not.toContain('%')
     expect(hidden(markup, 'erp-variance')).toBe(true)
