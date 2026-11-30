@@ -137,7 +137,7 @@ Viewers could not see the agent acting, so both cuts now show its Gmail → NetS
 
 Owner approved +2 s hackathon and +2 s launch, with PO-1031 total `$6,240.00` added to Part B fixtures. Launch keeps its 195 words: “Seven verified.” precedes the silent proof, then “Two escalated.” The acting sets up, rather than replaces, the concept that the most arresting moment is an agent refusing to guess.
 
-**Shoot decisions 2026-11-30:** Use one iPhone 18 Pro on a tripod in a closed room with a plain white wall and desk. Record one 4K SDR wide take per line, three takes each; derive hook punch-ins from the same take. H-147 now holds two seconds, giving the hackathon close five seconds.
+**Shoot decisions 2026-11-30:** Use one iPhone 18 Pro on a tripod in a closed room with a plain white wall and desk. Minimal hackathon shoot: only two presenter clips, the hook and the close, 2–3 takes each, no slate, clap or b-roll (a clap only if audio is recorded on a second device). Record 4K SDR wide; derive the hook punch-in from the same take. The launch hook and close are shot later in the same setup, after submission. H-147 now holds two seconds, giving the hackathon close five seconds.
 
 ## 0.7 Calendar and contingency
 
@@ -231,10 +231,10 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | CAP-16a | Capture `lk-l9a-agent-run` (L-109A–D, 01:47–01:51, 120 frames). | CAP-16 and the hackathon agent-run BOB work; see Part 1.4. |
 | [x] | CAP-17 | Capture and verify `lk-l10-heal` as specified above. | BOB capture prerequisites (see Part 1.4) |
 | [x] | CAP-18 | Capture and verify `lk-l11-breadth` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | SHOOT-01 | Prepare the room and frame (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170; hook 00:00–00:10; closes 02:50–02:55 / 02:46–02:54) | PRE-* worktree and equipment checks; scripts provide the exact lines. Capture all four presenter shots on one day with matching setup. |
-| [ ] | SHOOT-02 | Record the four presenter shots (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170) | SHOOT-01. These are physical actions, not generated output. Use the storyboard entries to settle any discrepancy in exact take boundaries. |
+| [ ] | SHOOT-01 | Prepare the room and frame (hackathon H-001–H-005, H-144–H-147; hook 00:00–00:10, close 02:50–02:55; launch lines deferred) | PRE-* equipment checks; the scripts provide the exact lines. Minimal shoot: two clips, one setup. |
+| [ ] | SHOOT-02 | Record the two hackathon presenter clips (H-001–H-005, H-144–H-147) | SHOOT-01. Physical actions, not generated output. Launch hook and close are shot later (before LK-01 and LK-12). |
 | [ ] | SHOOT-03 | Capture the real Bob review (H-048–H-056, 01:13–01:22, 9 s) | BOB-* implementation and final Bob review; SHOOT-01. Capture Bob's actual work rather than a reenactment. |
-| [ ] | SHOOT-04 | Ingest, back up and make seekable proxies (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170) | SHOOT-02 and SHOOT-03. HyperFrames needs local media with short keyframe intervals and preserved on-camera sound. |
+| [ ] | SHOOT-04 | Ingest, back up and make seekable proxies (hackathon H-001–H-005, H-144–H-147; launch proxies deferred) | SHOOT-02 and SHOOT-03. HyperFrames needs local media with short keyframe intervals and preserved on-camera sound. |
 | [x] | HK-00 | Scaffold the hackathon project (H-001–H-154, 00:00–03:02, 182 s) | Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05. |
 | [ ] | HK-01 | Introduction (H-001–H-013, 00:00–00:26, 26 s) | Establish presenter, identity and the central standard. Tick HK-00, SHOOT-02 and SHOOT-04. |
 | [x] | HK-02 | Problem and source context (H-014–H-026, 00:26–00:52, 26 s) | Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01. |
@@ -1389,40 +1389,36 @@ VERIFY: Apply Part 1.4 capture checks, inspect boundary/action frames and real s
 
 ## 2.1 Shoot day
 
-### SHOOT-01 · Prepare the room and frame (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170; hook 00:00–00:10; closes 02:50–02:55 / 02:46–02:54)
+### SHOOT-01 · Prepare the room and frame (hackathon H-001–H-005, H-144–H-147; hook 00:00–00:10, close 02:50–02:55)
 
-**Why / depends on:** PRE-* worktree and equipment checks; scripts provide the exact lines. Capture all four presenter shots on one day with matching setup.
+**Why / depends on:** PRE-* equipment checks; the scripts give the exact lines. Minimal hackathon shoot (owner, 2026-11-30): two presenter clips only, the hook and the close. The launch hook and close (L-001–L-008, L-167–L-170) are shot later in the same setup, after submission.
 
 **Checklist**
-- [ ] Pre-flight: both scripts, iPhone 18 Pro, tripod, external microphone and headphones, charged batteries, storage, one soft key lamp, desk, optional closed laptop, teleprompter and visible timer outside the lens frame.
-- [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`; then set up and shoot yourself. Opus must not claim the shoot happened.
-- [ ] Verify: closed room with plain white wall, desk in front, presenter at least 1.2 m from wall; one soft key lamp, no light aimed at the wall. Eye-level tripod; presenter frame-right; subtitle band x128–1152/y630–688 and lower-third clear of the face.
-- [ ] Set iPhone to 4K 30 fps SDR, HDR Video off, exposure/focus/white balance locked, Action mode and Cinematic mode off. Record one waist-up wide 16:9 take per line; position eyes around authored x900 y235 with headroom for up to 1.5× same-take punch-ins. Plain wardrobe, no logos or tight patterns; no sensitive material.
-- [ ] Measure upper-left authored x0–640/y0–360 in a test clip: ffmpeg `signalstats` quadrant `YAVG` ≤ approximately 115 (about 45% luminance). If brighter, reduce wall light or increase distance; then hang mid-grey cloth on the left half; otherwise add restrained dark translucent backing behind white type.
-- [ ] Accept: documented setup and four spoken shots recorded under SHOOT-02, with clean sound and room tone.
+- [ ] Pre-flight: `demo/video/footage/work/SHOOT-01-notes.md`, iPhone 18 Pro, tripod, one soft key lamp, desk, a timer (second phone or watch) and the two lines to read (printed, or on a tablet or laptop just below the phone). External mic if you have one.
+- [ ] Run the prompt below in Opus 5.5 only if the plan needs a refresh; otherwise the notes file is the plan. Nothing is claimed as filmed until checked.
+- [ ] Verify: closed room, plain white wall, desk in front, presenter at least 1.2 m from the wall; one soft key lamp, no light aimed at the wall. Eye-level tripod, presenter frame-right, plain solid shirt (not white, no logo), nothing private in frame.
+- [ ] Set iPhone to 4K 30 fps, HDR Video off, exposure/focus/white balance locked, Action and Cinematic modes off. Frame waist-up, eyes about authored x900 y235, with headroom for a 1.5× same-take crop.
+- [ ] Measure the upper-left quarter (authored x0–640, y0–360) of a 5 s test clip with ffmpeg `signalstats`: `YAVG` ≤ about 115. If brighter, reduce wall light or move farther from the wall; then hang mid-grey cloth on the left half; otherwise the edit adds the restrained dark translucent backing.
+- [ ] Accept: the setup matches the notes and the two clips are recorded under SHOOT-02.
 
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: SHOOT-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: section 0.4, including hyperframes, hyperframes-cli, brag-slim and media-use; read hyperframes references/overlays.md and captions.md. GOAL: prepare a real shoot, not generate a presenter or fabricate any footage. SOURCE OF TRUTH: docs/video/hackathon-video-script.md H-001–H-005 and H-143–H-147 and Shoot list; docs/video/launch-video-script.md L-001–L-008 and L-167–L-170 and Shoot list. Read each named entry, VO and timing. INPUTS: these scripts and the operator's physical camera, microphone and room.
-
-BUILD: 1. Create a concise shoot plan in demo/video/footage/work/SHOOT-01-notes.md for the closed room: iPhone 18 Pro on an eye-level tripod, white wall, desk, optional closed laptop, subject at least 1.2 m from the wall, one soft key lamp and no light aimed at the wall. Keep private material out of frame. Set 4K 30 fps SDR, HDR Video off; lock exposure, focus and white balance; disable Action mode and Cinematic mode. 2. Frame one waist-up wide take per line, eyes around authored x900 y235 and headroom for up to 1.5× crops. Tight and closer shots are lip-synced scale crops of that same 4K take, never separate takes. Reserve authored x128–1152/y630–688 for captions and keep lower-third above it and off the face; use a plain non-patterned shirt. 3. Measure a test clip's upper-left authored x0–640/y0–360 using ffmpeg signalstats: YAVG ≤ approximately 115 (about 45% luminance). If brighter, reduce wall light or increase distance, then hang mid-grey cloth on the left half, else use restrained dark translucent backing behind white type. 4. Prepare exact four-line teleprompter copy and visible timers; rehearse naturally, slate and clap each take, monitor sound and retain room tone. Never claim a take or setting was captured until checked.
-
-MOUNT: none; this is a physical shoot plan, not a composition. TRAPS: do not generate video, invent completion, perform a remote shoot, expose personal data, or edit other steps' compositions. Use the storyboard's exact words, not paraphrases. QA: verify time windows against each entry; list gear and four shots, check the safe-area math and readable prompter copy. Apply section 0.4 quality checks to any project files actually edited; if no HyperFrames project exists, report that gate not applicable instead of claiming it passed. REPORT: output path, shot/timer list, checks actually made, missing gear and open questions; stop.
+STEP: SHOOT-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 (media-use). GOAL: prepare a real, minimal hackathon shoot; do not generate a presenter or fabricate any footage. SOURCE OF TRUTH: docs/video/hackathon-video-script.md H-001–H-005 and H-144–H-147; demo/video/footage/work/SHOOT-01-notes.md. INPUTS: the operator's iPhone, tripod, lamp and room.
+BUILD: Check the notes file against the two entries' exact words and windows (hook 22 words in 10.0 s; close 12 words in 5.0 s, 02:50–02:55), the safe-area table and the white-wall luminance rule; correct only real errors. Do not add launch material, b-roll, slates or claps.
+MOUNT: none; this is a physical shoot plan, not a composition. TRAPS: do not claim anything was filmed; use the scripts' exact words. QA: verify word counts and windows against the entries. REPORT: path, changes made, checks actually made, open questions; stop.
 ```
 
-### SHOOT-02 · Record the four presenter shots (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170)
+### SHOOT-02 · Record the two hackathon presenter clips (H-001–H-005, H-144–H-147)
 
-**Why / depends on:** SHOOT-01. These are physical actions, not generated output. Use the storyboard entries to settle any discrepancy in exact take boundaries.
+**Why / depends on:** SHOOT-01. These are physical actions, not generated output. The launch hook and close are shot later, in the same setup, before LK-01 and LK-12.
 
 **Checklist**
-- [ ] Pre-flight: SHOOT-01 plan, scripts, working camera, sound monitor, teleprompter and visible timer; target `demo/video/footage/`.
-- [ ] Record hackathon hook, wide only: “What if your workflows could learn, prove their work, and recover when reality changes? I'm Harikeshav Rameshkumar, from The Ohio State University.” The 00:04 tight cut is a same-take crop.
-- [ ] Record hackathon close, wide only, 02:50–02:55 (5 s): “I'm building Oryn so operational knowledge can improve without surrendering human control.” Hold neutral before speech and two seconds after.
-- [ ] Record launch hook, wide only: “What if your workflows could learn from your people, prove their results, and recover from change?” Tight and closer cuts are same-take crops.
-- [ ] Record launch close, wide only, 02:46–02:54 (8 s): “Build workflows that learn, agents that prove, and operations that recover. This is Oryn.”
-- [ ] Record three complete takes per shot: four lines × three = 12 takes. Slate and sync clap each; record 10 seconds of room tone and usable handles; monitor clipped peaks, noise and focus. Capture clean neutral b-roll of hands, desk and optional laptop, with no private content.
-- [ ] Accept: originals and backups under `demo/video/footage/originals/`; select actual recordings, not synthetic voices or reconstructed shots. Note take names and any reshoot needs.
+- [ ] Pre-flight: SHOOT-01 setup done, lines and timer ready, phone charged, storage free, Do Not Disturb on.
+- [ ] Record the hackathon hook, wide only: “What if your workflows could learn, prove their work, and recover when reality changes? I'm Harikeshav Rameshkumar, from The Ohio State University.” Stay neutral about 2 s before speaking and hold about 2 s after. The 00:04 tight cut is a same-take crop.
+- [ ] Record the hackathon close, wide only, 5 s window (02:50–02:55): “I'm building Oryn so operational knowledge can improve without surrendering human control.” Same 2 s neutral before and after.
+- [ ] Do 2–3 takes of each (one is enough if it is good). No slate, clap or b-roll; clap once on camera only if the audio is recorded on a second device. After the last take stay silent for 10 s (optional room-tone sample).
+- [ ] Accept: untouched originals copied to a folder outside the repo plus a second copy; note which file is which take. Never use a synthetic voice or a reconstructed shot.
 
 ### SHOOT-03 · Capture the real Bob review (H-048–H-056, 01:13–01:22, 9 s)
 
@@ -1435,33 +1431,35 @@ MOUNT: none; this is a physical shoot plan, not a composition. TRAPS: do not gen
 - [ ] Write verified values for `[BOB_TASK]`, `[BOB_REVIEWED]`, `[BOB_FINDING]`, `[BOB_ACTION]`, plus any slots named in H-048–H-056. A genuine no-finding result remains a no-finding result. Keep session evidence and commit hash.
 - [ ] Accept: `demo/video/footage/bob-review.mov`, a private backup and truthful slot notes; never publish unresolved slots.
 
-### SHOOT-04 · Ingest, back up and make seekable proxies (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170)
+### SHOOT-04 · Ingest, back up and make seekable proxies (hackathon H-001–H-005, H-144–H-147)
 
-**Why / depends on:** SHOOT-02 and SHOOT-03. HyperFrames needs local media with short keyframe intervals and preserved on-camera sound.
+**Why / depends on:** SHOOT-02 and SHOOT-03. HyperFrames needs local media with short keyframe intervals and preserved on-camera sound. Launch proxies (`lk-hook`, `lk-close`) use the same recipe when the launch clips are shot.
 
 **Checklist**
-- [ ] Pre-flight: selected source takes and `bob-review.mov`; verify file duration and an audible, synced slate. Preserve originals unchanged under `demo/video/footage/originals/` and a separate backup.
-- [ ] Create one proxy per selected take. Replace the example source names with real selected files; run from `/Users/hari/Developer/Oryn-demo`:
+- [ ] Pre-flight: the two selected takes and `bob-review.mov`; each has audible speech and the expected duration. Originals stay unchanged under `demo/video/footage/originals/` (git-ignored) and a separate backup.
+- [ ] Create one proxy per selected take, from the repo root:
 
 ```bash
-mkdir -p demo/video/footage/originals demo/video/footage/proxies
-for name in hk-hook lk-hook; do
-  ffmpeg -i "demo/video/footage/originals/${name}.mov" -map 0:v:0 -map 0:a:0 \
-    -vf 'fps=30,scale=3840:2160:force_original_aspect_ratio=decrease,pad=3840:2160:(ow-iw)/2:(oh-ih)/2' \
-    -c:v libx264 -crf 18 -pix_fmt yuv420p -g 30 -c:a aac -b:a 192k \
-    "demo/video/footage/${name}.mov"
-done
-for name in hk-close lk-close; do
-  ffmpeg -i "demo/video/footage/originals/${name}.mov" -map 0:v:0 -map 0:a:0 \
-    -vf 'fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2' \
-    -c:v libx264 -crf 18 -pix_fmt yuv420p -g 30 -c:a aac -b:a 192k \
-    "demo/video/footage/${name}.mov"
-done
+mkdir -p demo/video/footage/originals
+ffmpeg -i demo/video/footage/originals/hk-hook.mov -map 0:v:0 -map 0:a:0 \
+  -vf 'fps=30,scale=3840:2160:force_original_aspect_ratio=decrease,pad=3840:2160:(ow-iw)/2:(oh-ih)/2' \
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -g 30 -c:a aac -b:a 192k demo/video/footage/hk-hook.mov
+ffmpeg -i demo/video/footage/originals/hk-close.mov -map 0:v:0 -map 0:a:0 \
+  -vf 'fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2' \
+  -c:v libx264 -crf 18 -pix_fmt yuv420p -g 30 -c:a aac -b:a 192k demo/video/footage/hk-close.mov
 ```
 
-- [ ] If a selected take has no audio, stop and recapture or explicitly sync its separate real microphone track; do not silently drop `-map 0:a:0`. Preserve slates and source handles; trim during edit, not by overwriting originals.
-- [ ] Verify each proxy with `ffprobe`: hooks 3840×2160, closes 1920×1080, 30 fps and audio present. Hooks retain 1:1 delivery resolution at 1.5× crop; they are heavier to preview but each is about 10 seconds. Play first, middle and last seconds and listen for sync. Confirm iPhone source was recorded SDR with HDR Video off, and Bob recording contains no private content and has legible real review text.
-- [ ] Accept: the four named proxies and `bob-review.mov` in `demo/video/footage/`, originals and external backup retained, plus written selected-take and `[BOB_*]` notes.
+- [ ] If a take has no audio, stop and reshoot or explicitly sync the separate real mic track; never drop `-map 0:a:0` silently. Trim in the edit, never in the originals.
+- [ ] Verify with `ffprobe`: `hk-hook.mov` 3840×2160, `hk-close.mov` 1920×1080, 30 fps, yuv420p, audio present. Check stills at the start, middle and end, and that the iPhone recorded SDR (HDR Video off). The hook is heavier to preview but only about 10 s. Confirm `bob-review.mov` has no private content and legible real review text.
+- [ ] Accept: `hk-hook.mov`, `hk-close.mov` and `bob-review.mov` in `demo/video/footage/`, originals and backup retained, plus written selected-take and `[BOB_*]` notes in `demo/video/footage/work/SHOOT-04-notes.md`.
+
+**Prompt (paste into Opus 5.5)**
+```text
+Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: SHOOT-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 (media-use). GOAL: ingest the two real hackathon presenter takes, back them up and make seekable proxies. Do not edit any composition, script or scene. SOURCE OF TRUTH: ROADMAP.md SHOOT-04 and section 0.6; demo/video/footage/work/SHOOT-01-notes.md; docs/video/hackathon-video-script.md H-001–H-005 and H-144–H-147. INPUTS (owner fills): ORIGINALS = [absolute folder with the untouched iPhone files]; hook = [filename]; close = [filename]; optional separate audio file per take = [filename or none]. Stop and name any missing input; never invent or substitute footage.
+BUILD: 1. Copy every file in ORIGINALS into demo/video/footage/originals/ (originals are git-ignored), then copy the two selected takes as originals/hk-hook.mov and originals/hk-close.mov; verify sha256 of every copy; write the manifest (name, sha256, size, ffprobe duration, codec, resolution, fps, transfer, rotation, audio streams) to demo/video/footage/work/SHOOT-04-notes.md. 2. Probe each take: 3840x2160 landscape (apply rotation metadata), fps, SDR not HDR (an HDR transfer such as arib-std-b67 or smpte2084 means HDR Video was left on: stop and tell the owner), audio present. Find the first and last spoken word of each take. 3. If a separate audio file exists, align it to the clap in the video and use it; otherwise keep the phone audio. Report, do not repair, peaks, noise and echo. 4. Make the two proxies with exactly the ffmpeg commands in ROADMAP SHOOT-04 (hk-hook 3840x2160, hk-close 1920x1080) into demo/video/footage/. 5. Verify with ffprobe (resolution, 30/1, yuv420p, keyframe interval 30, aac present, duration within one frame of source); view stills at the start, 4.0 s and 8.0 s of the hook and at the start, middle and end of the close; check face inside x700–1100 and eyes near x900 y235 of the 1280x720 frame, nothing in the caption strip y630–688; measure the upper-left quarter luminance of the hook with `ffmpeg -vf "crop=iw/2:ih/2:0:0,signalstats,metadata=print:key=lavfi.signalstats.YAVG" -f null -` and report which fallback from SHOOT-01-notes.md applies if it exceeds about 115; render a 1.5x crop about the eyes at 1920x1080 and report its sharpness. 6. Transcribe each take with media-use and diff it against its exact script line, reporting any dropped, added or changed word and the line's duration against its window (hook 10.0 s, close 5.0 s). 7. Confirm bob-review.mov exists with legible real review text and no private content (list what you checked); do not write or alter any [BOB_*] value not visibly in the recording.
+MOUNT: none; this step produces media and notes, not a composition. TRAPS: never overwrite or edit an original; never claim a backup or take you did not see; never accept an HDR or silent take; never speed up, trim syllables or time-stretch audio; do not commit; do not touch compositions/, scripts or index.html. QA: show the ffprobe table, stills and numbers. REPORT: files created, sha256 manifest, chosen take for each name and why, every probe/sync/luminance/transcript result, retakes needed, anything missing; stop.
+```
 
 ## 2.2 Product capture
 
