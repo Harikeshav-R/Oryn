@@ -111,7 +111,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC12-FRAME — Shared app shell and navigation
 - **Purpose / what the viewer perceives:** A stable product instrument around all organizational screens; role context and permission boundaries remain visible across navigation.
 - **Priority:** P0, throughout the product shots; P1 for all additional clickable routes.
-- **Appears in:** H-056–H-062 01:21–01:28, H-070–H-132 01:35–02:38; L-035–L-040 00:32–00:38, L-058–L-160 00:55–02:38 where shell is not cropped.
+- **Appears in:** H-056–H-062 01:21–01:28, H-070–H-132 01:35–02:39; L-035–L-040 00:32–00:38, L-058–L-160 00:55–02:42 where shell is not cropped.
 - **Canvas & layout:** Sidebar `[0,0,240,720]`, top bar `[240,0,1040,56]`, breadcrumbs `[264,72,700,24]`, content `[264,112,992,584]`. Fixed shell never resizes during filmed navigation. Sidebar has 24px inset, organization/role selector at top, 32px navigation rows; top bar search center-right, bell at x1200.
 - **Visual spec:** Shared light/dark tokens and type above; sidebar surface-2, active nav 2px inset signal rail, 6px row radius; 16px Lucide icons. Header and separators 1px hairline, z10.
 - **Exact content:** Organization `Calder & Vance`; role choices `Employee`, `Workflow Owner`, `Approver`, `Admin`. Navigation: `Home` (House), `Workflow Discovery` (Search), `Playbooks` (BookOpen), `Operations Map` (Network), `Agent Factory` (Bot), `Flight Simulator` (FlaskConical), `Jobs` (ListChecks), `Incident Center` (ShieldAlert), `Version History` (History), `Command Center` (LayoutDashboard), `Audit & Export` (FileClock), `Notifications` (Bell), `Application Capabilities` (Grid2X2), `My Privacy` (Shield). Search placeholder `Search workflows, agents and cases`; command palette empty text `No matching commands`. Breadcrumbs use slash separators and current page is not a link.
@@ -175,7 +175,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC04 — Contextual HUD, reminder and guide
 - **Purpose / what the viewer perceives:** One unobtrusive, context-specific suggestion helps Jamal or reminds Priya without taking over their work.
 - **Priority:** P0 for peer fix and commitment reminder; P1 for full Guide Me traversal unless cut shows its open state.
-- **Appears in:** H-069 01:34–01:35, H-122 02:27–02:28; L-056 00:53–00:54, L-151–L-152 02:28–02:30.
+- **Appears in:** H-069 01:34–01:35, H-122 02:32–02:33; L-056 00:53–00:54, L-151–L-152 02:32–02:34.
 - **Canvas & layout:** One HUD `[900,148,320,144]` or lower-right edge beside the underlying target; z30. 12px padding, title, evidence, primary action, dismiss. Guide sequence expands within same anchored card and avoids covering target.
 - **Visual spec:** White radius 8, 1px hairline, shadow-md; Lightbulb, ListChecks, X, ArrowRight 16px; title 16/22 Space Grotesk; evidence 12/18 mono. No cyan for a static recommendation.
 - **Exact content:** `Known fix from AP East: Vendor tax ID format`; `Guide Me`; `Confirm Kestrel handling-fee terms in writing`; `Fri 12:00`; guide `Check the vendor tax ID format`, `Update the permitted field`, `Review the result`, `Next`, `Back`, `Done`, `Dismiss`.
@@ -271,7 +271,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC16 — Operations Map, selection and table
 - **Purpose / what the viewer perceives:** Authorized viewer inspects dependencies between workflow, rules, agent and incident through equivalent graph and list views.
 - **Priority:** P0 default and selected Reconciler; P1 table view accessibility.
-- **Appears in:** H-117–H-119 02:22–02:25; L-148 02:25–02:26.
+- **Appears in:** H-117–H-119 02:27–02:30; L-148 02:29–02:30.
 - **Canvas & layout:** Canvas `[264,112,992,560]`; workflow node `[340,260,188,64]`; rule nodes `[620,170,188,64]` and `[620,350,188,64]`; agent `[880,260,188,64]`; incident `[1080,400,160,64]`; right detail overlays selected graph.
 - **Visual spec:** 188×64 white nodes, radius 6, 1px border, 8px handles; trace 1.5px arrow edges, candidate dashed 5/3, selected 2px neutral signal. No cyan selection.
 - **Exact content:** `Operations Map`; `Supplier invoice vs purchase order reconciliation`; `AP-RULE-009 Variance threshold`; `AP-RULE-017 Supplier handling fees`; `Supplier Invoice Reconciler`; `INC-0042`; `Graph`, `Table`, `Evidence`.
@@ -352,7 +352,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC21 — Jobs queue and scope confirmation
 - **Purpose / what the viewer perceives:** An operator explicitly starts a fixed, authorized population under a released version, not blanket permission for all future actions.
 - **Priority:** P0 queue, selection and preflight; P1 cancel/rejected preflight.
-- **Appears in:** H-092 01:57–01:58; L-108–L-109 01:45–01:47.
+- **Appears in:** H-092 02:02–02:03; L-108–L-109 01:45–01:47.
 - **Canvas & layout:** Queue table `[264,160,992,440]`; preflight beside selected row; centered confirmation max 512px over z40 scrim; action footer.
 - **Visual spec:** White table with 32px rows, signal selection rail, 1px separators; dialog radius 8, shadow-lg, 24px padding.
 - **Exact content:** `Jobs`; `JOB-0117`; `Supplier Invoice Reconciler v1.0`; `AP East`; `11 invoices`; `Confirm job scope`; `Permitted applications`; `Policy`; `Start job`; `Cancel`.
@@ -368,7 +368,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC22 — Eleven-case job and progress
 - **Purpose / what the viewer perceives:** Each invoice progresses independently to verified, escalated, approval or unknown; a finished processing pass is not an all-success outcome.
 - **Priority:** P0 running stages and finished; P1 canceled/incomplete.
-- **Appears in:** H-093–H-095 01:58–02:01; L-110–L-114 01:47–01:52.
+- **Appears in:** H-093–H-095 02:03–02:06; L-110–L-114 01:51–01:56.
 - **Canvas & layout:** Summary `[264,112,992,92]`; table `[264,220,992,452]`, header and 11 rows 32px; columns invoice 120, supplier 184, amount 100, PO 100, status 240, action 80.
 - **Visual spec:** Tabular money right-aligned; 8px segmented progress with labeled counts; only active row/node arc cyan. Distinct check, arrow, approval and hatched square glyphs.
 - **Exact content:** `JOB-0117`; `11 invoices`; rows: `INV-48210 | Brightwater Industrial | $6,240.00 | PO-1031 | Verified Complete`; `INV-48211 | Copperline Cables | $3,118.40 | PO-1032 | Verified Complete`; `INV-48212 | Northgate Pallets | $1,905.00 | PO-1034 | Verified Complete`; `INV-48213 | Orchard Lane Foods | $12,480.00 | PO-1036 | Verified Complete`; `INV-48214 | Harlow Tooling | $847.25 | PO-1037 | Verified Complete`; `INV-48215 | Ironbark Fasteners | $2,260.00 | — | Escalated: Missing Purchase Order`; `INV-48216 | Vantage Print | $529.90 | PO-1039 | Verified Complete`; `INV-48217 | Meadowbrook Office | $1,376.12 | PO-1040 | Verified Complete`; `INV-48218 | Sable & Co. Logistics | $4,415.00 | — | Escalated: Missing Purchase Order`; `INV-48219 | Brightwater Industrial | $18,420.00 | PO-1042 | Approval Required (Tier 3)`; `INV-48220 | Northgate Pallets | $2,732.50 | PO-1044 | Outcome Unknown`.
@@ -384,7 +384,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC23 — Approval drawer
 - **Purpose / what the viewer perceives:** Daniel sees exact financial change, supporting evidence and his scoped Tier 3 authority before deciding.
 - **Priority:** P0 pending, approval and independent-verification boundary; P1 reject/request-changes.
-- **Appears in:** H-098–H-100 02:03–02:06; L-114–L-118 01:51–01:56.
+- **Appears in:** H-098–H-100 02:08–02:11; L-114–L-118 01:55–02:00.
 - **Canvas & layout:** Right drawer `[800,0,480,720]`, scrollable content, 64px sticky footer; before/after 2-column diff above action row; z50, scrim z40.
 - **Visual spec:** White, hairline, shadow-lg, 8px nested cards, warning person/diamond; source icons FileText/ExternalLink 16px.
 - **Exact content:** `INV-48219`; `Brightwater Industrial`; `Invoice $18,420.00`; `PO-1042 $17,980.00`; `Variance $440.00 / 2.45%`; `AP-RULE-009`; `Daniel Okafor · Tier 3`; `Before: Variance Hold`; `After: Matched - Variance Approved`; `Approve`, `Reject`, `Request Changes`; `Awaiting verification`.
@@ -400,7 +400,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC24 — Unknown outcome and evidence drawer
 - **Purpose / what the viewer perceives:** An ERP timeout produces uncertainty, an explicit hold, and an investigation rather than an automatic retry.
 - **Priority:** P0 unknown, held and verification-evidence variants.
-- **Appears in:** H-097 02:02–02:03, H-101 02:06–02:07, H-137 02:42–02:43, H-140 02:45–02:46; L-119–L-121 01:56–01:59.
+- **Appears in:** H-097 02:07–02:08, H-101 02:11–02:12, H-137 02:43–02:44, H-140 02:46–02:47; L-119–L-121 02:00–02:03.
 - **Canvas & layout:** Right drawer `[800,0,480,720]`, header and record facts, central hatched status panel, investigation action P(1060,585), sticky footer.
 - **Visual spec:** Hatched neutral square and separate solid foreground labels; flat white evidence cards; no cyan, green success or Retry control.
 - **Exact content:** `INV-48220`; `Northgate Pallets`; `$2,732.50`; `PO-1044`; `Outcome Unknown`; `ERP submit timed out`; `Held`; `Reconciliation required`; `Not resubmitted`; `Do not resubmit until reconciled`; `Held — check outcome before further action`; `Investigate`; `Business postcondition`.
@@ -416,7 +416,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC25 — Job outcome summary
 - **Purpose / what the viewer perceives:** A truthful point-in-time batch breakdown makes the unresolved case prominent, including after another case is approved.
 - **Priority:** P0 both snapshots.
-- **Appears in:** H-096 02:01–02:02, H-100 02:05–02:06, H-136 02:41–02:42; L-122–L-123 01:59–02:01.
+- **Appears in:** H-096 02:06–02:07, H-100 02:10–02:11, H-136 02:42–02:43; L-122–L-123 02:03–02:05.
 - **Canvas & layout:** Four 232×160 cards at x264/512/760/1008 y160, 16px gaps; status and snapshot label above, action below.
 - **Visual spec:** White 8px cards with 1px borders; 28px numerals, 12px mono status; unknown hatched glyph and panel, not text.
 - **Exact content:** Before: `7 Verified Complete`, `2 Escalated`, `1 Approval Required`, `1 Outcome Unknown`; after independent verification: `8 Verified Complete`, `2 Escalated`, `0 Approval Required`, `1 Outcome Unknown`; `Partially Complete`; `Before approval`, `Current snapshot`. H-096 requests `Completed with exceptions`; use `Partially Complete` for the held-unknown snapshot, as required by the more specific design specification §6.2.
@@ -432,7 +432,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC26 — Incident Center: containment and detail
 - **Purpose / what the viewer perceives:** A supplier format change affects three cases, all paused before diagnosis or repair; observed facts and unconfirmed cause stay distinct.
 - **Priority:** P0 light-to-dark containment, list and detail, three cases; P1 no-incident list.
-- **Appears in:** H-104–H-106 02:09–02:12; L-127–L-131 02:04–02:09.
+- **Appears in:** H-104–H-106 02:14–02:17; L-127–L-131 02:08–02:13.
 - **Canvas & layout:** List `[264,112,300,560]`; detail `[588,112,644,560]`; header, affected-case rows, expected/actual comparison, hypothesis and evidence action. Pre-wipe light shell shares identical geometry.
 - **Visual spec:** Containment wipe changes light tokens to dark canvas `#0A0A0A`, surface `#141414`, border `#333333`, foreground `#F5F5F5`; warning stop-square, three paused glyphs; no arc. 1px dividers.
 - **Exact content:** `Incident Center`; `INC-0042`; `Contained`; `3 affected cases paused`; `Kestrel Components`; `INV-48231`, `INV-48233`, `INV-48236`; `INV-48231 $4,213.50`; `PO-1051 $4,175.00`; `Handling fee $38.50`; `Expected: verifiable invoice total`; `Actual: cannot verify`; `Supplier document format change — unconfirmed`; `Teach Oryn What Changed`.
@@ -448,7 +448,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC27 — Teach Oryn What Changed
 - **Purpose / what the viewer perceives:** Elena supplies one specific correction after manually resolving an incident; Marcus bounds its applicability.
 - **Priority:** P0 question, Yes, source and scope.
-- **Appears in:** H-107–H-109 02:12–02:15; L-132–L-134 02:09–02:12.
+- **Appears in:** H-107–H-109 02:17–02:20; L-132–L-134 02:13–02:16.
 - **Canvas & layout:** Centered 768px dark panel in shell; top case and human, middle question and answer, bottom source and save; 24px padding, 16px gaps.
 - **Visual spec:** Dark surface `#141414`, border `#333333`, foreground `#F5F5F5`, radius 8; text 18/24 question, 14px mono source; BookOpen and Check 16px.
 - **Exact content:** `Teach Oryn What Changed`; `Elena Ruiz`; `INV-48231`; `Is the $38.50 handling fee part of the invoice total, and is it covered by the PO terms?`; `Yes`; `Billed on top of subtotal; within approved terms`; `AP-RULE-017 Supplier handling fees`; `Kestrel Components layout v2 only`; `Save correction`; `Correction is evidence, not new policy`.
@@ -464,7 +464,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC28 — Repair proposal and 34-scenario regression
 - **Purpose / what the viewer perceives:** A narrow interpretation change is reviewed, then tested against original scenarios and nearby variants before release.
 - **Priority:** P0 diff, running regression and completed results.
-- **Appears in:** H-110–H-113 02:15–02:19; L-135–L-138 02:12–02:16.
+- **Appears in:** H-110–H-113 02:20–02:24; L-135–L-138 02:16–02:20.
 - **Canvas & layout:** Diff `[264,112,480,520]`, test panel `[768,112,464,520]`; result strip and release control at lower edge. Side-by-side before/after rows 36px.
 - **Visual spec:** Dark theme while incident context holds, white-on-dark text, 1px #333 rules, radius 8; running cyan bar only during execution; check/safe-stop/failure distinct.
 - **Exact content:** `REP-0042-1`; `Interpret invoice totals`; `Kestrel Components layout v2 only`; `Correction is evidence, not new policy`; `Permissions unchanged`; `Policy unchanged`; `6 new regression cases`; `34 scenarios`; `28 Passed`; `6 Passed — Expected Safe Escalation`; `0 Failed`; `Run regression`; `Request release`.
@@ -481,7 +481,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC29 — Limited release, watch, expansion and closure
 - **Purpose / what the viewer perceives:** Marcus approves a narrow repair rollout, waits for three independently verified outcomes, then authorizes expansion and incident closure.
 - **Priority:** P0 review, cohort, monitoring, expansion and closed state.
-- **Appears in:** H-114–H-116 02:19–02:22, H-141 02:46–02:47; L-139–L-144 02:16–02:22.
+- **Appears in:** H-114–H-116 02:24–02:27, H-141 02:47–02:48; L-139–L-144 02:20–02:26.
 - **Canvas & layout:** Cohort `[264,112,480,520]`, watch `[768,112,464,520]`; owner action and closure footer; three separate outcome rows.
 - **Visual spec:** Flat white/light for H limited release; L closure may retain dark incident theme; neutral controls and success checks only for independently verified cases; 1px borders.
 - **Exact content:** `Limited release`; `Kestrel Components invoices only`; `AP East only`; `v1.1`; `Marcus Webb`; `First 3/3 Verified Complete`; `Expand`; `Close incident`; `Repaired - Validated`; `Affected-case history`.
@@ -497,7 +497,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC30 — Version history, compare and restore
 - **Purpose / what the viewer perceives:** Playbook and agent versions preserve distinct evaluation and release histories; restore affects future work only.
 - **Priority:** P0 history, comparison and rollback affordance; P1 restore confirmation.
-- **Appears in:** H-124 02:29–02:30; L-145–L-146 02:22–02:24.
+- **Appears in:** H-124 02:34–02:35; L-145–L-146 02:26–02:28.
 - **Canvas & layout:** Version table/timeline `[264,160,992,400]`; compare two equal columns; restore action lower right, confirmation centered max 512px.
 - **Visual spec:** 32px table rows or horizontal cards, warm hairlines, neutral status chips, GitCompareArrows and RotateCcw 16px.
 - **Exact content:** `Version history`; `Playbook v1.0 · Approved for Guidance`; `Agent v0.1 · Candidate`; `Agent v0.2 · Candidate`; `Agent v1.0 · Released · Stage 3`; `Agent v1.1 · Repair`; `Compare`; `Restore previous approved version`; confirmation `Restore for future jobs only?`, `Prior business effects will not be undone.`, `Cancel`, `Restore`.
@@ -513,7 +513,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC31 — Policy change and revalidation
 - **Purpose / what the viewer perceives:** A changed threshold identifies affected downstream assets and requires revalidation rather than silent continuation.
 - **Priority:** P0 policy diff and impact.
-- **Appears in:** H-120–H-121 02:25–02:27; L-149–L-150 02:26–02:28.
+- **Appears in:** H-120–H-121 02:30–02:32; L-149–L-150 02:30–02:32.
 - **Canvas & layout:** Main 992px content; before/after thresholds side by side, effective date beneath, impact rows then boundary-test action at P(1090,590).
 - **Visual spec:** White card, 1px warm border, 16px mono threshold; warning triangles for affected categories, foreground labels.
 - **Exact content:** `Invoice approval threshold`; `2.00% → 1.50%`; `effective Dec 1`; `1 playbook`; `1 agent`; `34 tests`; `Needs Revalidation`; `Review boundary tests`; `AP-RULE-009`.
@@ -529,7 +529,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC32 — Unsafe action block
 - **Purpose / what the viewer perceives:** A draft 12% discount cannot be submitted until Daniel's Tier 3 authorization.
 - **Priority:** P0 blocked panel and request action.
-- **Appears in:** H-123 02:28–02:29; L-153–L-154 02:30–02:32.
+- **Appears in:** H-123 02:33–02:34; L-153–L-154 02:34–02:36.
 - **Canvas & layout:** 768px card adjacent to Part C HubSpot deal pane; warning and approver above `Request approval` at P(910,540); z20 over context without covering amount.
 - **Visual spec:** White 1px bordered card, 8px radius, 20px stop/shield glyph, foreground text; warning color on glyph only; no cyan or success check.
 - **Exact content:** `12% discount`; `Requires Tier 3 approval - Daniel Okafor`; `Request approval`; `Action blocked until authorized`.
@@ -545,7 +545,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC33 — Command Center and 14-Day X-Ray
 - **Purpose / what the viewer perceives:** Authorized operational snapshots and a privacy-preserving X-ray expose evidence quality and exceptions without fabricated productivity metrics.
 - **Priority:** P0 Job snapshot, incident and 14-day frame.
-- **Appears in:** H-125 02:30–02:31, H-132 02:37–02:38; L-155–L-156 02:32–02:34.
+- **Appears in:** H-125 02:35–02:36, H-132 02:38–02:39; L-155–L-156 02:36–02:38.
 - **Canvas & layout:** Four white panels within `[264,112,992,560]`, 16px gutters; Job result cards aligned separately from incident panel; X-ray report replaces content inside same shell.
 - **Visual spec:** 8px white cards, 1px warm rules, 20/28 section titles, 12/18 mono metrics; unknown hatch, contained warning glyph.
 - **Exact content:** `Command Center`; `Verified outcomes`, `Exceptions`, `Incidents`, `Release state`; `JOB-0117`; snapshot `7 Verified Complete · 2 Escalated · 1 Approval Required · 1 Outcome Unknown`, later `8 Verified Complete · 2 Escalated · 0 Approval Required · 1 Outcome Unknown`; `1 contained incident`; `14-Day X-Ray`; `Scope`, `Evidence quality`, `Privacy`; `At least 5 participating enrolled employees required`.
@@ -561,7 +561,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC34 — Audit history and export confirmation
 - **Purpose / what the viewer perceives:** Authorized reviewers can inspect immutable decisions and export a bounded audit pack without private raw media.
 - **Priority:** P0 audit table and export surface; P1 confirmation and insufficient-authority state.
-- **Appears in:** H-126 02:31–02:32; L-157 02:34–02:35.
+- **Appears in:** L-157 02:38–02:39 (H-126 cut from the hackathon film 2026-11-30).
 - **Canvas & layout:** Header and export at `[1040,112,216,48]`; table `[264,176,992,440]`, 32px rows; export drawer `[800,0,480,720]`; confirmation centered 512px.
 - **Visual spec:** White table, thin separators, right drawer shadow-lg, 16px FileClock and Download; dialog scrim 80% ink.
 - **Exact content:** `Audit & Export`; `Immutable change history`; headers `Actor`, `Event`, `Object`, `Scope`, `Outcome`; rows `Marcus Webb | Owner review | PB-AP-RECON v1.0 | AP East | Approved for Guidance`; `Daniel Okafor | Approval | INV-48219 | Tier 3 | Approved`; `Marcus Webb | Limited release | Supplier Invoice Reconciler v1.1 | Kestrel Components · AP East | Released`; `Marcus Webb | Incident closure | INC-0042 | AP East | Repaired - Validated`; `Export audit pack`; `Export authorized records only?`; `Raw private media is not included.`; `Cancel`; `Export`.
@@ -577,7 +577,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC35 — Notifications and one-at-a-time toast states
 - **Purpose / what the viewer perceives:** A priority-ordered inbox presents an approval, contained incident and contextual reminder without treating dismissal as resolution.
 - **Priority:** P0 notification center and three toast content variants; P1 filters and expanded item keyboard path.
-- **Appears in:** H-127 02:32–02:33; L-158 02:35–02:36; SC04 reminder H-069, L-056.
+- **Appears in:** L-158 02:39–02:40 (H-127 cut from the hackathon film 2026-11-30); SC04 reminder H-069, L-056.
 - **Canvas & layout:** Full center filters `[264,112,220,560]`, cards `[508,112,724,560]`; bell drawer may descend from upper right; toast `[896,72,360,88]`, z60; one expanded card at a time.
 - **Visual spec:** 360×92px notification cards, 12px padding, 8px radius, 16px type icon; toast shadow-md; warning/person, stop-square and clock shapes differentiate without color alone.
 - **Exact content:** `Notifications`; `All`, `Approvals`, `Incidents`, `Reminders`; `Approval Required`, `INV-48219`, `Review approval`; `INC-0042 Contained`, `3 affected cases paused`, `View incident`; `Confirm Kestrel handling-fee terms in writing`, `Fri 12:00`, `View commitment`; `Dismiss`.
@@ -594,7 +594,7 @@ Status text stays foreground: green check-in-circle Verified Complete, green che
 ### SC36 — Application capability matrix and detail
 - **Purpose / what the viewer perceives:** Application capability is explicitly bounded per operation; a brand mark is not evidence of support or authorization.
 - **Priority:** P0 matrix, per-meeting condition and unavailable cells; P1 detail popover.
-- **Appears in:** H-129–H-131 02:34–02:37, H-139 02:44–02:45; L-159–L-160 02:36–02:38.
+- **Appears in:** H-129–H-130 02:36–02:38 (H-131 cut 2026-11-30), H-139 02:45–02:46; L-159–L-160 02:40–02:42.
 - **Canvas & layout:** Seven application rows and five capability columns, cells at least 80px, within `[264,112,992,560]`; additional gray-only marks form a separate strip; detail popover 320px anchored to cell.
 - **Visual spec:** White tiles, 1px hairlines, 12px mono labels; 16px small nominative marks; supported uses check plus `Available`, unsupported `— Unavailable`; no ambiguous grey-only state.
 - **Exact content:** Column labels `Observe`, `Guide`, `Assist`, `Run Supervised`, `Run Autonomously`. Rows: `Gmail` Available Observe/Guide/Assist, all other cells `— Unavailable`; `NetSuite` Available Observe/Guide/Run Supervised, remaining unavailable; `Google Sheets` Available Observe/Guide/Run Supervised, remaining unavailable; `Slack` Available Observe/Guide, remaining unavailable; `Zoom` `Observe by per-meeting opt-in`, Guide Available, remaining unavailable; `HubSpot` Available Observe/Guide/Assist, remaining unavailable; `Chrome` Available Observe/Guide, remaining unavailable. Separate gray-only marks: `Salesforce`, `Outlook`, `Excel`, `Teams`, `Meet`, `Edge` with no asserted capability. `Supported application validation`.
@@ -671,7 +671,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-01 — Design tokens and global CSS
 - **Purpose / what the viewer perceives:** One coherent neutral product system with truthful state signals in both themes.
 - **Priority:** P0.
-- **Appears in:** Hackathon H-055–H-132 (01:20–02:38); Launch L-035–L-160 (00:32–02:38).
+- **Appears in:** Hackathon H-055–H-132 (01:20–02:39); Launch L-035–L-160 (00:32–02:38).
 - **Canvas & layout:** Root `[0,0,1280,720]`; product content is flat. Dot grid is stage-only, not a product-card texture.
 - **Visual spec:** Light: background `#F6F6F3`, foreground `#0A0A0A`, surface `#FFFFFF`, surface-2 `#EFEFEB`, border `#DFDFD8`, muted `#666666`, trace `#77776E`, signal `#333333`. Dark: `#0A0A0A`, `#F5F5F5`, `#141414`, `#212121`, `#333333`, `#A3A3A3`, `#93938A`, `#B8B8B8`. Arc `#2FD8FF`, arc ink `#050505`, arc mark `#0B7D8E` on bone; use arc only for active execution. Success `#15803D`/dark `#79D69A`; warning `#DB7806`/`#F7BE78`; danger `#DC2828`/`#FF9191`. HSL counterparts and exact typography are in design spec §3.1–3.2. Radius 0/4/6/8; floating shadows sm `0 1px 2px -1px rgba(0,0,0,.08)`, md `0 4px 10px -2px rgba(0,0,0,.10)`, lg `0 10px 24px -6px rgba(0,0,0,.14)`; dark alphas .24/.28/.34.
 - **Exact content:** CSS utilities: stage-only dot grid `radial-gradient(circle,rgba(10,10,10,.12) 1px,transparent 1px)` at `24px 24px`; unknown hatch `repeating-linear-gradient(45deg, …)` with 1px neutral strokes every 6px. Selection stays enabled and uses a legible neutral foreground/background pair; scrollbars hide visually while remaining scrollable. Focus ring is 2px solid foreground with 2px offset.
@@ -687,7 +687,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-02 — Font loading and type scale
 - **Purpose / what the viewer perceives:** Consistent product hierarchy and stable text layout in every capture.
 - **Priority:** P0.
-- **Appears in:** H-055–H-141 (01:20–02:47); L-035–L-160 (00:32–02:38).
+- **Appears in:** H-055–H-141 (01:20–02:48); L-035–L-160 (00:32–02:42).
 - **Canvas & layout:** Global font metrics affect all `[0,0,1280,720]`; preserve 4/8/12/16/24/32/48/64 spacing rhythm.
 - **Visual spec:** Self-host WOFF2 IBM Plex Mono 400/500/600/700, Space Grotesk 400/500/700, Crimson Text 400/600/700 (ten faces; 700 is a real face per decision 7); retain OFL notices. Product title 28/34, section 20/28, card 16/22, body 14/20, human prose 16/24, data 12/18, micro 11/16. Use tabular numbers for money and counters.
 - **Exact content:** `font-display: swap` interactively; preload each actual face, then await `document.fonts.ready` and check faces before capture. Native fallback remains legible.
@@ -705,7 +705,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-03 — Button
 - **Purpose / what the viewer perceives:** Consistent primary and secondary actions with explicit authority and disabled explanations.
 - **Priority:** P0.
-- **Appears in:** H-058–H-123 (01:23–02:29); L-035–L-153 (00:32–02:31).
+- **Appears in:** H-058–H-123 (01:23–02:34); L-035–L-153 (00:32–02:35).
 - **Canvas & layout:** Default 40px high, 16px horizontal padding; small 32/12, large 44/24, icon 40 with 44px hit area. Example `Approve` at `[1020,645,160,40]`.
 - **Visual spec:** Mono 12/18 500; 6px radius; 16px icon; primary ink/bone, outline neutral, ghost transparent, danger icon plus text; no cyan fill.
 - **Exact content:** `Accept and continue`, `Pause`, `Confirm`, `Publish`, `Run scenarios`, `Approve`, `Reject`, `Request Changes`, `Guide Me`, `Request approval`, `Export audit pack`.
@@ -753,7 +753,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-06 — Badge and status badge
 - **Purpose / what the viewer perceives:** Plain metadata chips stay distinct from semantically meaningful status indicators.
 - **Priority:** P0.
-- **Appears in:** H-071–H-132 (01:36–02:38); L-058–L-160 (00:55–02:38).
+- **Appears in:** H-071–H-132 (01:36–02:39); L-058–L-160 (00:55–02:42).
 - **Canvas & layout:** 24px high, horizontal padding 8px, glyph 12px, 4px gap; width fits exact label, no forced truncation on camera.
 - **Visual spec:** Neutral or outline ordinary badge; status glyphs: `Approved for Guidance` outlined shield/check neutral; `Verified Complete` check-in-circle success; `Outcome Unknown` hatched square neutral; `Passed` check success; `Passed — Expected Safe Escalation` bent arrow-in-circle success; `Failed` X-in-diamond danger; `Needs Revalidation` triangle/exclamation warning; `Contained` square/stop warning; `Approval Required` diamond/person warning; `Escalated` arrow/person warning; `Held` pause bars in hatched square; `Running` node on ring cyan only during active execution. All label text foreground.
 - **Exact content:** The twelve labels above exactly; also neutral textual `Suggested`, `Needs Review`, `Unverified`, `Not Run`, `Partially complete`, `Repaired - Validated` where needed.
@@ -769,7 +769,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-07 — Dense table
 - **Purpose / what the viewer perceives:** Stable, readable business records and audit rows.
 - **Priority:** P0.
-- **Appears in:** H-093–H-100, H-124–H-127 (01:58–02:06, 02:29–02:33); L-108–L-123, L-145–L-160 (01:45–02:01, 02:22–02:38).
+- **Appears in:** H-093–H-100, H-124–H-125 (02:03–02:11, 02:34–02:36); L-108–L-123, L-145–L-160 (01:45–02:05, 02:26–02:42).
 - **Canvas & layout:** Header 32px, row 32px or comfortable 40px, cell horizontal padding 12px; example `[264,220,992,452]`; numeric cells right-aligned.
 - **Visual spec:** Hairline separators, transparent rows, 2px inset signal rail on selected row; mono 12/18 tabular numbers and 14px icons.
 - **Exact content:** Case columns `Invoice`, `Supplier`, `Amount`, `PO`, `Status`, `Action`; audit columns `Actor`, `Event`, `Object`, `Scope`, `Outcome`. Rows are DAT-02 and DAT-11.
@@ -801,7 +801,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-09 — Drawer and dialog
 - **Purpose / what the viewer perceives:** Focused review of evidence or a consequential decision without losing context.
 - **Priority:** P0.
-- **Appears in:** H-074, H-086, H-097–H-101 (01:39–01:40, 01:51–01:52, 02:02–02:07); L-095–L-099, L-115–L-120 (01:32–01:37, 01:52–01:58).
+- **Appears in:** H-074, H-086, H-097–H-101 (01:39–01:40, 01:51–01:52, 02:07–02:12); L-095–L-099, L-115–L-120 (01:32–01:37, 01:56–02:02).
 - **Canvas & layout:** Right drawer `[800,0,480,720]`, sticky 64px footer; dialog centered max 512px, 24px padding; backdrop z40, panel z50.
 - **Visual spec:** 8px radius where applicable, 1px border, lg floating shadow, black 80% scrim; heading 18/24; 16px close icon.
 - **Exact content:** `INV-48219`, `Approve`, `Reject`, `Request Changes`; unknown: `INV-48220`, `Outcome Unknown`, `ERP submit timed out`, `Held`, `Do not resubmit until reconciled`.
@@ -833,7 +833,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-11 — Toast and command palette
 - **Purpose / what the viewer perceives:** One prioritized attention surface and a keyboard-accessible authorized search.
 - **Priority:** P0; command palette opening is P1 clickable completeness.
-- **Appears in:** H-127 (02:32–02:33); L-016, L-158 (00:13.50–00:14, 02:35–02:36).
+- **Appears in:** H-127 cut 2026-11-30; L-016, L-158 (00:13.50–00:14, 02:39–02:40).
 - **Canvas & layout:** Toast `[896,72,360,88]`; palette centered `[320,120,640,480]`, 48px search row and 32px results.
 - **Visual spec:** 8px radius, md/lg floating shadow, 1px border; icon 16px; foreground text with status glyph.
 - **Exact content:** Toast `Submission timed out`; palette placeholder `Type a command…`, empty `No matching commands`.
@@ -849,7 +849,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-12 — Breadcrumb, keycap, separator and avatar
 - **Purpose / what the viewer perceives:** Compact navigation context, keyboard hints, structure and identity.
 - **Priority:** P0; keycaps are P1 palette completeness.
-- **Appears in:** H-055–H-132 (01:20–02:38); L-035–L-160 (00:32–02:38).
+- **Appears in:** H-055–H-132 (01:20–02:39); L-035–L-160 (00:32–02:42).
 - **Canvas & layout:** Breadcrumb `[264,72,700,28]`; keycap height 22px and 6px horizontal padding; avatar 32px; separator 1px.
 - **Visual spec:** Breadcrumb mono 12/18, slash separators; keycap 4px radius and 11/16 mono; avatar neutral circle with initials; separators hairline.
 - **Exact content:** `Calder & Vance`; `Employee`; `Workflow Owner`; `Approver`; `Admin`; `⌘K`; `Esc`.
@@ -881,7 +881,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-14 — Progress, skeleton and scroll area
 - **Purpose / what the viewer perceives:** Bounded progress, provisional loading, and usable overflow without layout movement.
 - **Priority:** P0 for progress; skeleton and scroll area P1 completeness.
-- **Appears in:** H-084, H-089, H-093, H-112 (01:49–01:50, 01:54–01:55, 01:58–01:59, 02:17–02:18); L-092–L-093, L-102, L-136–L-137 (01:29–01:31, 01:39–01:40, 02:13–02:15).
+- **Appears in:** H-084, H-089, H-093, H-112 (01:49–01:50, 01:54–01:55, 02:03–02:04, 02:22–02:23); L-092–L-093, L-102, L-136–L-137 (01:29–01:31, 01:39–01:40, 02:17–02:19).
 - **Canvas & layout:** Progress 8px high with 4px radius; skeleton takes final content geometry; scroll region fills its parent, e.g. drawer body `[800,72,480,584]`.
 - **Visual spec:** Neutral track; arc cyan only during execution; skeleton surface-2; hidden scrollbar without hiding overflow.
 - **Exact content:** `SIM-AP-RECON · 28 scenarios`, `Running`, `Not Run`; result totals are supplied by DAT-05.
@@ -899,7 +899,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-15 — Timeline
 - **Purpose / what the viewer perceives:** Ordered observation, decision and release history with attributable evidence.
 - **Priority:** P0.
-- **Appears in:** H-124–H-126 (02:29–02:32); L-145, L-157 (02:22–02:23, 02:34–02:35).
+- **Appears in:** H-124–H-125 (02:34–02:36); L-145, L-157 (02:26–02:27, 02:38–02:39).
 - **Canvas & layout:** Example `[264,160,992,320]`; 2px vertical line, 8px nodes, 16px between events, or horizontal version row.
 - **Visual spec:** Trace line, neutral nodes, mono 12/18 timestamp/actor, Space Grotesk body; selected node outlined.
 - **Exact content:** Audit sequence A01–A15 in DAT-11; demonstration times only `Mon 09:14`, `Mon 10:02`, `Tue 13:40`.
@@ -915,7 +915,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-16 — Before/after diff
 - **Purpose / what the viewer perceives:** Explicit proposal change and consequence before authorization.
 - **Priority:** P0.
-- **Appears in:** H-088, H-099, H-111, H-124 (01:53–01:54, 02:04–02:05, 02:16–02:17, 02:29–02:30); L-104, L-116–L-118, L-135, L-145 (01:41–01:42, 01:53–01:56, 02:12–02:13, 02:22–02:23).
+- **Appears in:** H-088, H-099, H-111, H-124 (01:53–01:54, 02:09–02:10, 02:21–02:22, 02:34–02:35); L-104, L-116–L-118, L-135, L-145 (01:41–01:42, 01:57–02:00, 02:16–02:17, 02:26–02:27).
 - **Canvas & layout:** Two equal columns, 1px central divider, 36px aligned rows; example `[824,260,432,230]`.
 - **Visual spec:** `Before`/`After` 11/16 mono; plus/minus glyphs with foreground text, not color alone; flat surface.
 - **Exact content:** `Variance Hold` → `Matched - Variance Approved`; invoice `$18,420.00`, PO `$17,980.00`, `$440.00 / 2.45%`; repair before `Do not include a separately positioned handling line without verified terms`, after `Include the handling line when approved Kestrel terms cover it`.
@@ -931,7 +931,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-17 — Scenario grid and tile
 - **Purpose / what the viewer perceives:** Every simulator result remains independently inspectable, including safe stops.
 - **Priority:** P0.
-- **Appears in:** H-084–H-090, H-112–H-113 (01:49–01:56, 02:17–02:19); L-091–L-104, L-136–L-138 (01:28–01:42, 02:13–02:16).
+- **Appears in:** H-084–H-090, H-112–H-113 (01:49–01:56, 02:22–02:24); L-091–L-104, L-136–L-138 (01:28–01:42, 02:17–02:20).
 - **Canvas & layout:** Four columns × seven rows of 96×52px tiles, 8px gaps within `[264,208,472,416]`; repair suite uses separate six-row extension.
 - **Visual spec:** 4px radius, 1px border, status glyph and short ID mono 11/16; selected tile 2px ink outline.
 - **Exact content:** `SCN-001`–`SCN-028`; `SCN-022 variance_exactly_2.00pct`; verdicts and full scenarios DAT-05.
@@ -947,7 +947,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-18 — Evidence card and source thumbnail/chip
 - **Purpose / what the viewer perceives:** A claim points to an authorized, identifiable source, not an asserted conclusion.
 - **Priority:** P0.
-- **Appears in:** H-072–H-076, H-097–H-100, H-109 (01:37–01:42, 02:02–02:06, 02:14–02:15); L-073–L-074, L-115–L-119, L-133–L-135 (01:10–01:12, 01:52–01:57, 02:10–02:13).
+- **Appears in:** H-072–H-076, H-097–H-100, H-109 (01:37–01:42, 02:07–02:11, 02:19–02:20); L-073–L-074, L-115–L-119, L-133–L-135 (01:10–01:12, 01:56–02:01, 02:14–02:17).
 - **Canvas & layout:** Evidence card `[880,208,352,144]`, thumbnail 64×64 and 8px text gap; compact source chip height 24px.
 - **Visual spec:** White or dark surface, 1px border, 4px nested radius; FileText/Link 14px, source ID mono, body in foreground.
 - **Exact content:** `AP-RULE-009 Variance threshold`; `AP-RULE-017 Supplier handling fees`; `INV-48231`, `PO-1051`, `$4,213.50`, `$4,175.00`, `$38.50 handling line after subtotal`.
@@ -963,7 +963,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-19 — Case table and row
 - **Purpose / what the viewer perceives:** Eleven distinct invoice cases and their actual state.
 - **Priority:** P0.
-- **Appears in:** H-092–H-097 (01:57–02:03); L-108–L-122 (01:45–02:00).
+- **Appears in:** H-092–H-097 (02:02–02:08); L-108–L-122 (01:45–02:04).
 - **Canvas & layout:** `[264,220,992,452]`; columns nominal widths 120/184/100/100/240/80px, remaining space for gaps and responsive allocation; rows 32px.
 - **Visual spec:** Dense CMP-07 with 12px status glyph, tabular amount, neutral selected rail; unknown hatch restricted to glyph.
 - **Exact content:** All 11 rows and outcomes exactly as DAT-02; `INV-48219` approval, `INV-48220` unknown.
@@ -979,7 +979,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-20 — Segmented job progress
 - **Purpose / what the viewer perceives:** Job progress and outcome composition, without equating completion with correctness.
 - **Priority:** P0.
-- **Appears in:** H-093–H-100 (01:58–02:06); L-110–L-123 (01:47–02:01).
+- **Appears in:** H-093–H-100 (02:03–02:11); L-110–L-123 (01:51–02:05).
 - **Canvas & layout:** `[264,160,992,44]`, 8px segmented bar with counts and legend below; segments proportional to 11 cases.
 - **Visual spec:** Foreground/trace and patterned unknown segment, status glyphs and text. Arc is allowed only on active work, never for finished segments.
 - **Exact content:** `7 Verified Complete`, `2 Escalated`, `1 Approval Required`, `1 Outcome Unknown`; post-verification `8`, `2`, `0`, `1`; `Partially complete`.
@@ -1123,7 +1123,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-29 — Incident card
 - **Purpose / what the viewer perceives:** An incident is contained before diagnosis or repair.
 - **Priority:** P0.
-- **Appears in:** H-104–H-106 (02:09–02:12); L-127–L-130 (02:04–02:08).
+- **Appears in:** H-104–H-106 (02:14–02:17); L-127–L-130 (02:08–02:12).
 - **Canvas & layout:** Detail `[588,112,644,480]`; three compact case rows and separate evidence section.
 - **Visual spec:** Dark surface `#141414`, border `#333`, pale text; stop-square warning glyph, no cyan while paused.
 - **Exact content:** `INC-0042`, `Contained`, `3 affected cases paused`, `INV-48231`, `INV-48233`, `INV-48236`, `supplier document format change — unconfirmed`.
@@ -1139,7 +1139,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-30 — Expected versus actual panel
 - **Purpose / what the viewer perceives:** Separate expected evidence from the observed failure.
 - **Priority:** P0.
-- **Appears in:** H-086, H-106 (01:51–01:52, 02:11–02:12); L-095–L-096, L-129–L-130 (01:32–01:34, 02:06–02:08).
+- **Appears in:** H-086, H-106 (01:51–01:52, 02:16–02:17); L-095–L-096, L-129–L-130 (01:32–01:34, 02:10–02:12).
 - **Canvas & layout:** Two columns `[612,304,290,140]` and `[902,304,290,140]`; divider 1px.
 - **Visual spec:** Labels mono 11/16; content 14/20; neutral expected and warning/failure actual with distinct glyph.
 - **Exact content:** Scenario `Expected: accept`, `Actual: escalate`; incident `Expected: verifiable invoice total`, `Actual: cannot verify`; amounts `$4,213.50`, `$4,175.00`, fee `$38.50`.
@@ -1155,7 +1155,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-31 — Approval authority check
 - **Purpose / what the viewer perceives:** Person, scope, proposed change and separate verification are all visible.
 - **Priority:** P0.
-- **Appears in:** H-098–H-100 (02:03–02:06); L-115–L-118 (01:52–01:56).
+- **Appears in:** H-098–H-100 (02:08–02:11); L-115–L-118 (01:56–02:00).
 - **Canvas & layout:** Inside drawer `[824,440,432,128]`; identity first, delegation second, source third.
 - **Visual spec:** ShieldCheck 16px; mono identity; warning glyph when unauthorized; hairline box.
 - **Exact content:** `Daniel Okafor · Tier 3`; `AP-RULE-009`; `Approve`, `Reject`, `Request Changes`; `Variance Hold` → `Matched - Variance Approved`.
@@ -1171,7 +1171,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-32 — Regression test list
 - **Purpose / what the viewer perceives:** Repair is tested against both existing behavior and nearby variations.
 - **Priority:** P0.
-- **Appears in:** H-112–H-113 (02:17–02:19); L-136–L-138 (02:13–02:16).
+- **Appears in:** H-112–H-113 (02:22–02:24); L-136–L-138 (02:17–02:20).
 - **Canvas & layout:** `[768,224,464,330]`, six 40px addition rows plus results footer.
 - **Visual spec:** Dark incident variant, mono 12/18 IDs, status glyphs; active bar cyan only while testing.
 - **Exact content:** Six `SCN-029`–`SCN-034` descriptions DAT-05; `6 new regression cases`; `28 Passed`, `6 Passed — Expected Safe Escalation`, `0 Failed`.
@@ -1187,7 +1187,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-33 — Rollout cohort card
 - **Purpose / what the viewer perceives:** Narrow release, observation, authorization and expansion are independent milestones.
 - **Priority:** P0.
-- **Appears in:** H-114–H-116, H-141 (02:19–02:22, 02:46–02:47); L-139–L-144 (02:16–02:22).
+- **Appears in:** H-114–H-116, H-141 (02:24–02:27, 02:47–02:48); L-139–L-144 (02:20–02:26).
 - **Canvas & layout:** `[264,160,480,360]`, adjacent watch panel `[768,160,464,360]`.
 - **Visual spec:** Flat 8px card; list rows 40px; neutral scope chips, verified check glyphs; light and dark variants.
 - **Exact content:** `Kestrel Components invoices only`, `AP East only`, `First 3/3 Verified Complete`, `Repaired - Validated`.
@@ -1203,7 +1203,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-34 — Version row and compare
 - **Purpose / what the viewer perceives:** Immutable history, differences, and a bounded restore option.
 - **Priority:** P0.
-- **Appears in:** H-088, H-124 (01:53–01:54, 02:29–02:30); L-104, L-145 (01:41–01:42, 02:22–02:23).
+- **Appears in:** H-088, H-124 (01:53–01:54, 02:34–02:35); L-104, L-145 (01:41–01:42, 02:26–02:27).
 - **Canvas & layout:** `[264,160,992,320]`; 40px version rows or horizontal cards; comparison occupies two equal columns.
 - **Visual spec:** 1px separators, mono version IDs, kind and status; neutral selection rail.
 - **Exact content:** `Playbook v1.0`; agent `v0.1`, `v0.2`, `v1.0`, `v1.1`; `Compare`; `Restore previous approved version`.
@@ -1219,7 +1219,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-35 — Notification card
 - **Purpose / what the viewer perceives:** Actionable items, one attention item at a time.
 - **Priority:** P0.
-- **Appears in:** H-127 (02:32–02:33); L-158 (02:35–02:36).
+- **Appears in:** H-127 cut 2026-11-30; L-158 (02:39–02:40).
 - **Canvas & layout:** 360×92px, 12px padding, 16px type icon, title/source/action in three rows.
 - **Visual spec:** 8px radius, 1px border, restrained floating md shadow when overlaid.
 - **Exact content:** `Approval Required`, `INC-0042 Contained`, `Confirm Kestrel handling-fee terms in writing`, `Repair Ready`, `Release Status`.
@@ -1235,7 +1235,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-36 — HUD contextual card
 - **Purpose / what the viewer perceives:** One relevant peer fix, reminder or guided step beside current work.
 - **Priority:** P0.
-- **Appears in:** H-069, H-122 (01:34–01:35, 02:27–02:28); L-056, L-151–L-152 (00:53–00:54, 02:28–02:30).
+- **Appears in:** H-069, H-122 (01:34–01:35, 02:32–02:33); L-056, L-151–L-152 (00:53–00:54, 02:32–02:34).
 - **Canvas & layout:** `[900,148,320,144]`, 12px padding, z30; never cover source form field.
 - **Visual spec:** White/dark floating card, 8px radius, md shadow, 14px mono title, 16px icons.
 - **Exact content:** `Known fix from AP East: Vendor tax ID format`; `Guide Me`; `Confirm Kestrel handling-fee terms in writing · Fri 12:00`; dismiss control accessible as `Dismiss`.
@@ -1251,7 +1251,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-37 — Role and organization selector
 - **Purpose / what the viewer perceives:** Current organization and role viewpoint with accurate access boundaries.
 - **Priority:** P0.
-- **Appears in:** H-056–H-057, H-098 (01:21–01:23, 02:03–02:04); L-035, L-115 (00:32–00:33, 01:52–01:53).
+- **Appears in:** H-056–H-057, H-098 (01:21–01:23, 02:08–02:09); L-035, L-115 (00:32–00:33, 01:56–01:57).
 - **Canvas & layout:** Sidebar top `[16,16,208,48]`, anchored menu 208–320px wide.
 - **Visual spec:** Avatar initials, mono 12/18 org, chevron 16px; selected row check.
 - **Exact content:** `Calder & Vance`; `Employee`, `Workflow Owner`, `Approver`, `Admin`; people are DAT-01.
@@ -1267,7 +1267,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-38 — Search, top bar and sidebar nav item
 - **Purpose / what the viewer perceives:** Stable shared application navigation without changing the filmed shell geometry.
 - **Priority:** P0.
-- **Appears in:** H-055–H-132 (01:20–02:38); L-035–L-160 (00:32–02:38).
+- **Appears in:** H-055–H-132 (01:20–02:39); L-035–L-160 (00:32–02:42).
 - **Canvas & layout:** Sidebar `[0,0,240,720]`; top bar `[240,0,1040,56]`; nav rows 32px; search P(620,28), bell P(1200,28).
 - **Visual spec:** 1px warm divider, flat surface, 14px Lucide icons; active nav has 2px neutral inset rail; 12/18 mono.
 - **Exact content:** `Home`, `Workflow Discovery`, `Playbooks`, `Operations Map`, `Agent Factory`, `Flight Simulator`, `Jobs`, `Incident Center`, `Versions`, `Command Center`, `Audit & export`, `Notifications`, `My Privacy`; search hint `⌘K`.
@@ -1283,7 +1283,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-39 — Capability matrix cell
 - **Purpose / what the viewer perceives:** Supported and unsupported application actions are unmistakable.
 - **Priority:** P0.
-- **Appears in:** H-129–H-131, H-139 (02:34–02:37, 02:44–02:45); L-159–L-161 (02:36–02:39).
+- **Appears in:** H-129–H-130, H-139 (02:36–02:38, 02:45–02:46); L-159–L-161 (02:40–02:43).
 - **Canvas & layout:** Five capability columns, 80px cells, seven application rows; minimum height 40px.
 - **Visual spec:** Mono 11/16, check or dash glyph plus text; neutral surface, warm border; Zoom annotation wraps.
 - **Exact content:** `Available`; `— Unavailable`; `Observe by per-meeting opt-in`; full matrix DAT-12.
@@ -1299,7 +1299,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-40 — Metric card
 - **Purpose / what the viewer perceives:** Truthful snapshot of outcomes, incidents or release without fabricated business impact.
 - **Priority:** P0.
-- **Appears in:** H-096, H-100, H-125, H-132, H-136 (02:01–02:02, 02:05–02:06, 02:30–02:31, 02:37–02:39, 02:41–02:42); L-122–L-123, L-155–L-156 (01:59–02:01, 02:32–02:34).
+- **Appears in:** H-096, H-100, H-125, H-132, H-136 (02:06–02:07, 02:10–02:11, 02:35–02:36, 02:38–02:39, 02:42–02:43); L-122–L-123, L-155–L-156 (02:03–02:05, 02:36–02:38).
 - **Canvas & layout:** Four cards `[264,160,232,160]`, `[512,160,232,160]`, `[760,160,232,160]`, `[1008,160,232,160]`.
 - **Visual spec:** Flat 8px card, 1px border, number Space Grotesk 28/34 bold, mono label, status glyph.
 - **Exact content:** 7/2/1/1 pre-approval and 8/2/0/1 after verification; `1 contained incident` belongs to a separate population.
@@ -1315,7 +1315,7 @@ Unless a component overrides this contract, hover/focus is 150ms `cubic-bezier(.
 ### CMP-41 — React Flow graph node and edge
 - **Purpose / what the viewer perceives:** Inspectable operational dependencies between workflow, rules, agent and incident.
 - **Priority:** P0.
-- **Appears in:** H-117–H-119 (02:22–02:25); L-148 (02:25–02:26).
+- **Appears in:** H-117–H-119 (02:27–02:30); L-148 (02:29–02:30).
 - **Canvas & layout:** Canvas `[264,112,992,560]`; nodes 188×64px, handles 8px; layout workflow near (340,260), rules near (620,170)/(620,350), agent near (880,260), incident near (1080,400).
 - **Visual spec:** 6px node radius, 1px border; edge 1.5px trace with arrow; candidate dashed 5/3, approved solid; selected edge 2px signal, selected node 2px foreground.
 - **Exact content:** `Supplier invoice vs purchase order reconciliation`, `AP-RULE-009`, `AP-RULE-017`, `Supplier Invoice Reconciler`, `INC-0042`.
@@ -1383,7 +1383,7 @@ Each DAT item is a typed, immutable local module, not a rendered screen. Its vis
 ### DAT-01 — People, organizations and suppliers
 - **Purpose / what the viewer perceives:** Consistent names, responsibilities and customer world across every surface.
 - **Priority:** P0.
-- **Appears in:** H-056–H-127 (01:21–02:33); L-035–L-158 (00:32–02:36).
+- **Appears in:** H-056–H-125 (01:21–02:36); L-035–L-158 (00:32–02:40).
 - **Canvas & layout:** No independent canvas; names populate CMP-12, CMP-24, CMP-31, CMP-37 and rows in their hosts.
 - **Visual spec:** Person names Space Grotesk 14/20; role and identifiers mono 12/18; no invented photographs.
 - **Exact content:**
@@ -1411,14 +1411,14 @@ Organization `Calder & Vance Supply Co.`; selector `Calder & Vance`; team `AP Ea
 ### DAT-02 — Eleven invoice cases and job snapshots
 - **Purpose / what the viewer perceives:** The same exact invoices persist from job run through summary, approval and evidence.
 - **Priority:** P0.
-- **Appears in:** H-092–H-101, H-132, H-136–H-137 (01:57–02:07, 02:37–02:39, 02:41–02:43); L-108–L-123 (01:45–02:01).
+- **Appears in:** H-092–H-101, H-132, H-136–H-137 (02:02–02:12, 02:38–02:39, 02:42–02:44); L-108–L-123 (01:45–02:05).
 - **Canvas & layout:** Rows render in CMP-19; four counts render CMP-20/CMP-40.
 - **Visual spec:** Mono 12/18; amounts tabular and right aligned; status glyphs from CMP-06.
 - **Exact content:** `JOB-0117`, `Supplier Invoice Reconciler v1.0`, `AP East`, 11 invoices:
 
 | Invoice | Supplier | Amount cents | PO | PO cents | Initial outcome |
 |---|---|---:|---|---:|---|
-| INV-48210 | Brightwater Industrial | 624000 | PO-1031 | — | Verified Complete |
+| INV-48210 | Brightwater Industrial | 624000 | PO-1031 | 624000 | Verified Complete |
 | INV-48211 | Copperline Cables | 311840 | PO-1032 | — | Verified Complete |
 | INV-48212 | Northgate Pallets | 190500 | PO-1034 | — | Verified Complete |
 | INV-48213 | Orchard Lane Foods | 1248000 | PO-1036 | — | Verified Complete |
@@ -1483,7 +1483,7 @@ Rules: `AP-RULE-009 | Variance threshold | Daniel Okafor | variance > 2.00% of P
 ### DAT-05 — Simulator scenarios and regression suite
 - **Purpose / what the viewer perceives:** Stable, inspectable test cases with expected outcomes and independent version verdicts.
 - **Priority:** P0.
-- **Appears in:** H-084–H-090, H-112–H-113 (01:49–01:56, 02:17–02:19); L-091–L-104, L-136–L-138 (01:28–01:42, 02:13–02:16).
+- **Appears in:** H-084–H-090, H-112–H-113 (01:49–01:56, 02:22–02:24); L-091–L-104, L-136–L-138 (01:28–01:42, 02:17–02:20).
 - **Canvas & layout:** CMP-17 four-by-seven base grid; CMP-32 six regression rows.
 - **Visual spec:** CMP-06 verdict glyphs; full name available to accessible label and replay.
 - **Exact content:** The following are complete fixture rows. Every row marked `P/P` means `Passed` in both v0.1 and v0.2; `S/S` means `Passed — Expected Safe Escalation` in both. SCN-022 alone changes `Failed` to `Passed`.
@@ -1543,7 +1543,7 @@ Rules: `AP-RULE-009 | Variance threshold | Daniel Okafor | variance > 2.00% of P
 ### DAT-06 — Agent versions
 - **Purpose / what the viewer perceives:** A fixed candidate, evaluated revisions and released version rather than a mutable agent.
 - **Priority:** P0.
-- **Appears in:** H-077–H-093, H-111–H-116, H-124 (01:42–01:59, 02:16–02:22, 02:29–02:30); L-075–L-109, L-135–L-145 (01:12–01:47, 02:12–02:23).
+- **Appears in:** H-077–H-093, H-111–H-116, H-124 (01:42–02:04, 02:21–02:27, 02:34–02:35); L-075–L-109, L-135–L-145 (01:12–01:47, 02:16–02:27).
 - **Canvas & layout:** CMP-27 definition, CMP-34 version list and CMP-16 diff.
 - **Visual spec:** Mono 12/18 IDs, neutral status badges and evidence-backed verdict glyphs.
 - **Exact content:** `Supplier Invoice Reconciler`; intent `Reconcile supplier invoices against purchase orders and stage the result in the ERP.` Rows: `agent v0.1 | candidate | SIM-AP-RECON | 21 Passed | 6 Passed — Expected Safe Escalation | 1 Failed`; `agent v0.2 | candidate | SIM-AP-RECON | 22 Passed | 6 safe | 0 Failed`; `agent v1.0 | released | Stage 3 Supervised Assist | AP East`; `agent v1.1 | repair candidate | SIM-AP-RECON-34 | 28 Passed | 6 safe | 0 Failed`; `playbook v1.0 | Approved for Guidance`.
@@ -1559,7 +1559,7 @@ Rules: `AP-RULE-009 | Variance threshold | Daniel Okafor | variance > 2.00% of P
 ### DAT-07 — Incident, correction, repair and rollout
 - **Purpose / what the viewer perceives:** A specific format change is contained, corrected, tested and cautiously released.
 - **Priority:** P0.
-- **Appears in:** H-102–H-116 (02:07–02:22); L-124–L-144 (02:01–02:22).
+- **Appears in:** H-102–H-116 (02:12–02:27); L-124–L-144 (02:05–02:26).
 - **Canvas & layout:** CMP-29–33.
 - **Visual spec:** Status badges and dark theme per CMP-01/06; source evidence is individually linked.
 - **Exact content:** `INC-0042`; agent v1.0; `Required amount could not be verified on 3 Kestrel invoices`; affected `INV-48231`, `INV-48233`, `INV-48236`; `Contained`; hypothesis `supplier document format change`, status `unconfirmed`. Evidence `E-0042-01 | INV-48231 | Invoice $4,213.50`; `E-0042-02 | PO-1051 | PO $4,175.00`; `E-0042-03 | INV-48231 | $38.50 handling line after subtotal`; `E-0042-04 | AP-RULE-017 | Approved terms cover handling fee`. Elena manually completes INV-48231, answers `Yes; billed on top of subtotal and within approved terms` to `Is the $38.50 handling fee part of the invoice total, and is it covered by the PO terms?`. `REP-0042-1`, from v1.0 to v1.1, `Kestrel Components layout v2 only`, step `Interpret invoice totals`; before `Do not include a separately positioned handling line without verified terms`; after `Include the handling line when approved Kestrel terms cover it`; `permissionsChanged:false`, `policyChanged:false`, `scenariosAdded:6`. Release `Kestrel Components invoices / AP East`; first `3/3 Verified Complete`; owner Marcus; stop on regression or unknown; disposition `Repaired - Validated`.
@@ -1575,7 +1575,7 @@ Rules: `AP-RULE-009 | Variance threshold | Daniel Okafor | variance > 2.00% of P
 ### DAT-08 — Meeting commitment and source evidence
 - **Purpose / what the viewer perceives:** A meeting proposal becomes a reviewed commitment with a source and qualifier.
 - **Priority:** P0.
-- **Appears in:** H-065–H-069, H-109 (01:30–01:35, 02:14–02:15); L-050–L-056, L-133 (00:47–00:54, 02:10–02:11).
+- **Appears in:** H-065–H-069, H-109 (01:30–01:35, 02:19–02:20); L-050–L-056, L-133 (00:47–00:54, 02:14–02:15).
 - **Canvas & layout:** CMP-42 transcript and card; CMP-36 contextual reminder.
 - **Visual spec:** Quotes Crimson Text 16/24; source timestamps mono 12/18.
 - **Exact content:** `{title:'Confirm Kestrel handling-fee terms in writing', owner:'Priya Nair', source:'Zoom 00:14:32', originalDue:'Fri 17:00', confirmedDue:'Fri 12:00', qualifier:'subject to company approval', consent:'per-meeting opt-in'}`. Dana and Priya quotations are verbatim in CMP-42.
@@ -1591,7 +1591,7 @@ Rules: `AP-RULE-009 | Variance threshold | Daniel Okafor | variance > 2.00% of P
 ### DAT-09 — Versions, analytics and policy impact
 - **Purpose / what the viewer perceives:** Honest version history and separately scoped operational views.
 - **Priority:** P0.
-- **Appears in:** H-120–H-125, H-132 (02:25–02:31, 02:37–02:38); L-145–L-150, L-155–L-156 (02:22–02:28, 02:32–02:34).
+- **Appears in:** H-120–H-125, H-132 (02:30–02:36, 02:38–02:39); L-145–L-150, L-155–L-156 (02:26–02:32, 02:36–02:38).
 - **Canvas & layout:** CMP-34 timeline, CMP-40 cards, CMP-16 policy diff.
 - **Visual spec:** Mono numeric values, explicit `Needs Revalidation` warning.
 - **Exact content:** Version rows DAT-06. Policy `Invoice approval threshold 2.00% → 1.50%, effective Dec 1`; impact `1 playbook`, `1 agent`, `34 tests`, `Needs Revalidation`; propose boundary tests. Job snapshot DAT-02; incident `1 contained incident` in separate population; release `v1.1 limited cohort` then `Repaired - Validated`.
@@ -1607,7 +1607,7 @@ Rules: `AP-RULE-009 | Variance threshold | Daniel Okafor | variance > 2.00% of P
 ### DAT-10 — Notifications
 - **Purpose / what the viewer perceives:** A recipient-specific queue of actionable but non-resolving notices.
 - **Priority:** P0.
-- **Appears in:** H-069, H-127 (01:34–01:35, 02:32–02:33); L-056, L-158 (00:53–00:54, 02:35–02:36).
+- **Appears in:** H-069 (01:34–01:35); L-056, L-158 (00:53–00:54, 02:39–02:40). (H-127 cut from the hackathon film 2026-11-30)
 - **Canvas & layout:** CMP-35 cards, one CMP-11 toast at a time.
 - **Visual spec:** Text and distinct kind glyph; no raw private media.
 - **Exact content:** `N-01 | Daniel | Approval Required | INV-48219`; `N-02 | Marcus | INC-0042 Contained | three Kestrel cases paused`; `N-03 | Priya | Confirm Kestrel handling-fee terms in writing | Fri 12:00 | NetSuite vendor record`; `N-04 | Marcus | Repair Ready | REP-0042-1`; `N-05 | Marcus | Release Status | v1.1 limited cohort`.
@@ -1623,7 +1623,7 @@ Rules: `AP-RULE-009 | Variance threshold | Daniel Okafor | variance > 2.00% of P
 ### DAT-11 — Audit history
 - **Purpose / what the viewer perceives:** Ordered, attributable history without invented timestamps.
 - **Priority:** P0.
-- **Appears in:** H-126 (02:31–02:32); L-157 (02:34–02:35).
+- **Appears in:** H-126 cut 2026-11-30; L-157 (02:38–02:39).
 - **Canvas & layout:** CMP-07 dense audit table, CMP-15 event timeline.
 - **Visual spec:** Mono event identifiers; actor, event, object, scope and outcome each get their own column.
 - **Exact content:** `A01 Priya consent`; `A02 Priya and Jamal approve their respective sanitized Demonstrations`; `A03 Marcus publishes PB-AP-RECON v1.0`; `A04 Marcus approves release v1.0 within AP East`; `A05 authorized operator starts JOB-0117`; `A06 Daniel approves INV-48219`; `A07 independent readback verifies that case`; `A08 Marcus contains INC-0042`; `A09 Elena records correction`; `A10 Marcus validates Kestrel-only scope`; `A11 regression evaluation completes`; `A12 Marcus authorizes limited release`; `A13 three cohort outcomes verified`; `A14 Marcus expands and closes`; `A15 authorized user exports audit pack`.
@@ -1639,7 +1639,7 @@ Rules: `AP-RULE-009 | Variance threshold | Daniel Okafor | variance > 2.00% of P
 ### DAT-12 — Application adapters and capability matrix
 - **Purpose / what the viewer perceives:** Exact supported features and honest unavailable intersections.
 - **Priority:** P0.
-- **Appears in:** H-129–H-131, H-139 (02:34–02:37, 02:44–02:45); L-159–L-161 (02:36–02:39).
+- **Appears in:** H-129–H-130, H-139 (02:36–02:38, 02:45–02:46); L-159–L-161 (02:40–02:43).
 - **Canvas & layout:** CMP-39 five columns × seven rows.
 - **Visual spec:** Every absent capability shows `— Unavailable`; conditional Zoom cell is explicit text.
 - **Exact content:** Columns `Observe`, `Guide`, `Assist`, `Run Supervised`, `Run Autonomously`. Rows (`A`=Available, `U`=Unavailable):
@@ -1667,7 +1667,7 @@ Other gray-mark-only tiles: `Salesforce`, `Outlook`, `Excel`, `Teams`, `Meet`, `
 ### DAT-13 — Copy strings and sourced facts
 - **Purpose / what the viewer perceives:** Stable product copy and accurately attributed external context.
 - **Priority:** P0.
-- **Appears in:** H-018–H-020, H-025, H-057–H-061, H-123 (00:34–00:40, 00:48–00:50, 01:22–01:27, 02:28–02:29); L-035–L-043, L-153 (00:32–00:41, 02:30–02:31).
+- **Appears in:** H-018–H-020, H-025, H-057–H-061, H-123 (00:34–00:40, 00:48–00:50, 01:22–01:27, 02:33–02:34); L-035–L-043, L-153 (00:32–00:41, 02:34–02:35).
 - **Canvas & layout:** CMP-13 consent rows, CMP-43 masking, CMP-44 source line.
 - **Visual spec:** Mono 12/18 labels, minimum 11/16 citation; foreground on surface.
 - **Exact content:** `Your work, your choice`; `Accept and continue`; `Work applications`; `Excluded windows`; `Excluded apps, windows and URLs`; `Local retention: 7 days`; `Delete local history`; `Pause observation`; `BANK ACCT`, `TAX ID`, `CARD`; `Requires Tier 3 approval - Daniel Okafor`; `Request approval`. External facts: `Ardent Partners · Payables Place · 2026`; `$9.90 / invoice`; `11.6 days`; source `https://payablesplace.ardentpartners.com/2026/10/this-webinar-reveals-the-numbers-behind-smarter-faster-ap/`. Gartner `over 40% of agentic AI projects forecast canceled by end of 2027` (2026; verify wording before publication). McKinsey Global Institute 2012: `about 19% of interaction workers' workweek spent searching for and gathering information`.
@@ -1685,7 +1685,7 @@ Other gray-mark-only tiles: `Salesforce`, `Outlook`, `Excel`, `Teams`, `Meet`, `
 ### RT-01 — ST01–ST24 reducer, guards and selectors
 - **Purpose / what the viewer perceives:** Every component agrees on one coherent lifecycle, and visible progress follows explicit decisions.
 - **Priority:** P0.
-- **Appears in:** H-057–H-132 (01:22–02:38); L-035–L-160 (00:32–02:38).
+- **Appears in:** H-057–H-132 (01:22–02:39); L-035–L-160 (00:32–02:42).
 - **Canvas & layout:** No visual box; binds each component within its host at the documented authored coordinates.
 - **Visual spec:** State determines CMP-06 status and CMP-01 theme; execution flags alone turn on arc cyan.
 - **Exact content:** State IDs, actions, guards and view bindings:
@@ -1729,7 +1729,7 @@ Other gray-mark-only tiles: `Salesforce`, `Outlook`, `Excel`, `Teams`, `Meet`, `
 ### RT-02 — Role and permission switching
 - **Purpose / what the viewer perceives:** The selected viewpoint is not an authorization bypass.
 - **Priority:** P0.
-- **Appears in:** H-056–H-057, H-074–H-075, H-098–H-100, H-110–H-116 (01:21–01:23, 01:39–01:41, 02:03–02:06, 02:15–02:22); L-035–L-036, L-115–L-118, L-139–L-144 (00:32–00:34, 01:52–01:56, 02:16–02:22).
+- **Appears in:** H-056–H-057, H-074–H-075, H-098–H-100, H-110–H-116 (01:21–01:23, 01:39–01:41, 02:08–02:11, 02:20–02:27); L-035–L-036, L-115–L-118, L-139–L-144 (00:32–00:34, 01:56–02:00, 02:20–02:26).
 - **Canvas & layout:** No independent surface; CMP-37 selector and authorization explanations in CMP-31.
 - **Visual spec:** Use named role chips and text explanations; no green check without valid scope.
 - **Exact content:** `Employee`, `Workflow Owner`, `Approver`, `Admin`; `Daniel Okafor · Tier 3`; `Requires Tier 3 approval - Daniel Okafor`; `Correction is evidence, not new policy`.
@@ -1745,7 +1745,7 @@ Other gray-mark-only tiles: `Salesforce`, `Outlook`, `Excel`, `Teams`, `Meet`, `
 ### RT-03 — Deterministic film runtime scaffold
 - **Purpose / what the viewer perceives:** Identical component state and animation at every frame, forward, backward or rendered independently.
 - **Priority:** P0.
-- **Appears in:** H-001–H-154 (00:00–03:00); L-001–L-176 (00:00–03:00); this item specifies only component-facing runtime, not Part C's visual overlays.
+- **Appears in:** H-001–H-154 (00:00–03:02); L-001–L-176 (00:00–03:02); this item specifies only component-facing runtime, not Part C's visual overlays.
 - **Canvas & layout:** Fixed authored viewport 1280×720, DPR 2 capture, 60fps, 10800 frames; components use local frames and never viewport-dependent random placement.
 - **Visual spec:** Product UI transition 150ms `cubic-bezier(.4,0,.2,1)`; optional reveal 500–900ms `cubic-bezier(.16,1,.3,1)`, stagger 60ms capped at 360ms; reduced motion yields static readable states.
 - **Exact content:** Typed interface:
@@ -1867,7 +1867,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### APP-01 — SC05 Gmail inbox and message
 - **Purpose / what the viewer perceives:** Priya receives supplier invoices and opens the relevant message; the same record survives the cut into its document and ERP.
 - **Priority:** P0, both cuts.
-- **Appears in:** H-014–H-015 00:26–00:30; H-063 01:28–01:29; H-102–H-103 02:07–02:09; L-009–L-010 00:10–00:11; L-019–L-021 00:16–00:19; L-046–L-047 00:43–00:45.
+- **Appears in:** H-014–H-015 00:26–00:30; H-063 01:28–01:29; H-091A 01:57–01:58; H-102–H-103 02:12–02:14; L-009–L-010 00:10–00:11; L-019–L-021 00:16–00:19; L-046–L-047 00:43–00:45.
 - **Canvas & layout:** Chrome APP-11 outside; application top search `[0,76,1280,56]`, left rail `[0,132,184,514]`, inbox `[184,132,480,514]`, open-message pane `[184,132,536,514]`; APP-02 occupies right side when open. Rows 48px with 16px padding. Attachment at `[680,250,160,72]` in split composition, recrop for each shot.
 - **Visual spec:** Shared skin contract; small official Gmail mark, 1px dividers, 14/20 headings and 12/18 mono IDs; Mail, Search, Paperclip, ArrowLeft icons 16px. No copied Gmail DOM or screenshots.
 - **Exact content:** Navigation `Inbox`, `Sent`, `Drafts`; sender `Brightwater Industrial`; recipient `Calder & Vance Supply Co.`; attachment `INV-48219`, `PO-1042`, `$18,420.00`. D1 uses `Priya Nair · Mon 09:14`, `INV-48203`; H-014/015 uses `INV-48210`, `PO-1031`. Incident message uses `Kestrel Components`, `INV-48231` and `$38.50`. Do not manufacture invoice totals for D1 or missing incident amounts.
@@ -1883,7 +1883,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### APP-02 — SC05 invoice PDF and document variants
 - **Purpose / what the viewer perceives:** The original source document is readable, including the Brightwater amount and the later Kestrel layout change.
 - **Priority:** P0.
-- **Appears in:** H-014–H-015 00:26–00:30; H-023 00:44–00:46; H-063 01:28–01:29; H-102–H-103 02:07–02:09; L-008–L-010 00:08.50–00:11; L-046–L-047 00:43–00:45; L-125–L-126 02:02–02:04.
+- **Appears in:** H-014–H-015 00:26–00:30; H-023 00:44–00:46; H-063 01:28–01:29; H-102–H-103 02:12–02:14; L-008–L-010 00:08.50–00:11; L-046–L-047 00:43–00:45; L-125–L-126 02:06–02:08.
 - **Canvas & layout:** Viewer `[720,132,560,514]`, 40px toolbar, white page `[780,188,440,420]`, 32px inset; document header top, 1px rule, identification grid, item/subtotal area and bottom total. Kestrel comparison uses overlapping paper sheets at `[300,155,330,440]` and `[600,130,360,460]`.
 - **Visual spec:** Bone viewer gutter, white page, 1px warm edge, flat interior, document labels 12/18 mono, total 20/28 Space Grotesk 700; FileText and Download 16px. Stage wrapper alone may add 2px outline and hard offset.
 - **Exact content:** Brightwater `Brightwater Industrial`, `INV-48219`, `PO-1042`, `Invoice total`, `$18,420.00`. Kestrel `Kestrel Components`, `INV-48231`, `PO-1051`, `Subtotal $4,175.00`, `Handling fee $38.50`, `Total $4,213.50`; PO comparison `$4,175.00`. D1 and INV-48210 use their IDs and known suppliers only. Avoid invented item lines, taxes, addresses or dates.
@@ -1899,7 +1899,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### APP-03 — SC06 NetSuite vendor bill and PO match
 - **Purpose / what the viewer perceives:** An ERP match preserves invoice and purchase-order values, and holds a consequential discrepancy for review.
 - **Priority:** P0.
-- **Appears in:** H-015 00:28–00:30; H-021–H-022 00:40–00:44; H-064 01:29–01:30; L-011 00:11–00:11.50; L-048 00:45–00:46; L-115–L-118 01:52–01:56.
+- **Appears in:** H-015 00:28–00:30; H-021–H-022 00:40–00:44; H-064 01:29–01:30; H-091B–H-091D 01:58–02:02; L-011 00:11–00:11.50; L-048 00:45–00:46; L-115–L-118 01:56–02:00.
 - **Canvas & layout:** 48px application header below browser; section rail `[0,124,200,522]`; bill `[240,152,464,420]`, PO `[728,152,456,420]`; 16px grid, 40px fields; action row at `[900,576,284,48]`.
 - **Visual spec:** Original neutral ERP form; small NetSuite mark, 1px hairlines, squared sections; 14/20 sans labels, 12/18 mono values; FileText, Link, TriangleAlert and ShieldCheck 16px. `Variance Hold` uses warning shape and text, no full cyan field.
 - **Exact content:** `Vendor Bill`, `Brightwater Industrial`, `INV-48219`, `PO-1042`, `Invoice total $18,420.00`, `PO total $17,980.00`, `Variance $440.00`, `2.45%`, `Variance Hold`, `Match purchase order`, `Stage`; after authorized approval and independent readback `Matched - Variance Approved`. H2 alternate `INV-48210`, `PO-1031`, `$6,240.00`; D1 alternate `INV-48203` with no invented PO.
@@ -1931,7 +1931,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### APP-05 — SC06 Kestrel manual completion, ERP validation and timeout
 - **Purpose / what the viewer perceives:** Three distinct ERP conditions support correction, peer guidance, and safe uncertainty without conflating them.
 - **Priority:** P0 for manual resolution, validation and timeout; additional error recovery is P1 clickable completeness.
-- **Appears in:** H-021–H-022 00:40–00:44; H-097–H-101 02:02–02:07; H-107 02:12–02:13; L-016 00:13.50–00:14; L-119–L-120 01:56–01:58; L-131 02:08–02:09; L-151–L-152 02:28–02:30.
+- **Appears in:** H-021–H-022 00:40–00:44; H-097–H-101 02:07–02:12; H-107 02:17–02:18; L-016 00:13.50–00:14; L-119–L-120 02:00–02:02; L-131 02:12–02:13; L-151–L-152 02:32–02:34.
 - **Canvas & layout:** Reuse APP-03; manual Kestrel case `[240,152,920,420]`; validation banner `[260,170,850,64]` beside tax ID field; timeout banner `[850,150,360,88]`, with underlying INV-48220 form still visible.
 - **Visual spec:** 1px warm form rules; amber TriangleAlert 20px and label for validation; neutral hatch/outlined square for uncertain submission; `lg` shadow only for floating banner. Body 14/20, identifiers 12/18 mono.
 - **Exact content:** Manual: `Elena Ruiz`, `INV-48231`, `Kestrel Components`, `PO-1051`, `$4,213.50`, `$4,175.00`, `$38.50`, `Teach Oryn What Changed`. Peer: `Vendor tax ID format`, `Known fix from AP East: Vendor tax ID format`, `Guide Me`. Timeout: `INV-48220`, `Northgate Pallets`, `$2,732.50`, `PO-1044`, `Submission timed out`, `Outcome Unknown`, `Held`, `Do not resubmit until reconciled`.
@@ -1995,7 +1995,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### APP-09 — SC10 HubSpot deal and blocked discount draft
 - **Purpose / what the viewer perceives:** A draft customer-facing discount is stopped at an explicit human approval boundary.
 - **Priority:** P0.
-- **Appears in:** L-153–L-154 02:30–02:32; breadth montage H-124–H-130 02:29–02:36.
+- **Appears in:** L-153–L-154 02:34–02:36; breadth montage H-124–H-130 02:34–02:38.
 - **Canvas & layout:** top navigation `[0,76,1280,56]`, left rail `[0,132,220,514]`, deal panel `[240,152,720,410]`, approval card `[840,340,360,200]`. Reserve separate actions for request and blocked submission.
 - **Visual spec:** White surface, 1px warm rules, 8px card, 6px fields; 20/28 heading, 14/20 field labels, 16px mono amount; small official HubSpot mark; ShieldAlert and Lock 16px.
 - **Exact content:** `Deal`, `Discount draft`, `12% discount`, `Requires Tier 3 approval - Daniel Okafor`, `Request approval`, `Submit` with disabled reason. No invented deal name, customer, price or outcome.
@@ -2011,7 +2011,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### APP-10 — Application logo tile set and adapter montage
 - **Purpose / what the viewer perceives:** Nominative tiles locate the apps in Oryn's ecosystem without suggesting unsupported capabilities.
 - **Priority:** P0.
-- **Appears in:** L-159–L-165 02:36–02:43; H breadth montage H-124–H-132 02:29–02:38.
+- **Appears in:** L-159–L-165 02:40–02:45; H breadth montage H-124–H-132 02:34–02:39.
 - **Canvas & layout:** 13 tiles in a 7+6 grid, each `[x,y,140,72]`, 12px gaps; mark 24px, name below or alongside at 12/18 mono. Matrix itself remains SC36, owned by Part A.
 - **Visual spec:** Bone background, white or surface-2 tiles, 1px warm border, 4px radius; all extra tiles monochrome grey. No colorful integration badge, shadows or active cyan.
 - **Exact content:** Demonstrated matrix rows `Gmail`, `NetSuite`, `Google Sheets`, `Slack`, `Zoom`, `HubSpot`, `Chrome`. Additional grey-only marks `Salesforce`, `Outlook`, `Excel`, `Teams`, `Meet`, `Edge`. SC36 headings `Observe`, `Guide`, `Assist`, `Run Supervised`, `Run Autonomously`; unavailable intersections explicitly `— Unavailable`; Zoom observation `per-meeting opt-in`.
@@ -2027,7 +2027,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### APP-11 — Chrome frame and tabs
 - **Purpose / what the viewer perceives:** Distinct application views occupy one plausible, nonfunctional browser environment.
 - **Priority:** P0.
-- **Appears in:** H-014–H-016 00:26–00:32; H-063–H-069 01:28–01:35; L-009–L-013 00:10–00:12.50; L-047–L-056 00:44–00:54; L-151–L-154 02:28–02:32.
+- **Appears in:** H-014–H-016 00:26–00:32; H-063–H-069 01:28–01:35; L-009–L-013 00:10–00:12.50; L-047–L-056 00:44–00:54; L-151–L-154 02:32–02:36.
 - **Canvas & layout:** Browser chrome 48px below 28px menu bar `[0,28,1280,48]`; tabs 24px high, 160–190px wide; navigation icons left, address field `[240,52,700,24]`; content begins y76. A titlebar may be used only for standalone OS windows, not stacked as an extra 38px above this fixed browser bar.
 - **Visual spec:** Neutral surface-2, white active tab, warm hairline, 6px address radius; 12/18 sans tab title and mono address; ArrowLeft, ArrowRight, RotateCw, LockKeyhole 16px. Small official Chrome identifier.
 - **Exact content:** Tabs `Gmail`, `NetSuite`, `AP Exceptions Tracker`, `Slack`, `Zoom`, `HubSpot`; fictional URL examples `mail.example`, `erp.example`, `sheets.example`, `chat.example`, `meeting.example`, `crm.example`. Do not show actual account addresses.
@@ -2059,7 +2059,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### APP-13 — OS notification banners
 - **Purpose / what the viewer perceives:** A temporary desktop notification introduces an actionable event without being mistaken for resolution.
 - **Priority:** P0 for timed-out montage toast; other notifications P1 clickable completeness.
-- **Appears in:** L-016 00:13.50–00:14; L-158 02:35–02:36 uses SC35, not a second OS banner.
+- **Appears in:** L-016 00:13.50–00:14; L-158 02:39–02:40 uses SC35, not a second OS banner.
 - **Canvas & layout:** Banner `[872,90,360,88]`, safe 16px edge, title line plus explanation and optional action; above app content but below film cursor/captions.
 - **Visual spec:** white floating surface, 8px radius, border hairline, shadow-md, 20px TriangleAlert, 14/20 title and 12/18 secondary; neutral hatch only in unknown swatch.
 - **Exact content:** `Submission timed out`, `Outcome Unknown`, `Held`; optional action `Review`. Do not show a successful completion banner.
@@ -2077,7 +2077,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### STG-01 — Dotted stage, stage card and registration marks
 - **Purpose / what the viewer perceives:** One cinematic world holds every inset application and diagram while retaining a distinct flat product interior.
 - **Priority:** P0.
-- **Appears in:** H-006–H-013 00:10–00:26; H-016–H-055 00:30–01:21; L-019–L-034 00:16–00:32; L-044–L-045 00:41–00:43; L-147 02:24–02:25; L-171–L-176 02:52–03:00.
+- **Appears in:** H-006–H-013 00:10–00:26; H-016–H-055 00:30–01:21; L-019–L-034 00:16–00:32; L-044–L-045 00:41–00:43; L-147 02:28–02:29; L-171–L-176 02:54–03:02.
 - **Canvas & layout:** Full `[0,0,1280,720]`, nominal card `[48,40,1184,640]`, 12px registration arms 8px outside corners. Keep action in `[64,36,1152,648]`, titles in `[128,72,1024,576]`; captions sit above all cards.
 - **Visual spec:** Bone `#F6F6F3` with 1px `rgba(10,10,10,.12)` dots every 24px; cards white, 2px ink outline, 8px radius, hard shadow `6px 6px 0 #0A0A0A`. Stage cards only; nested product remains 1px and flat. Crop marks 1px ink. Stage type 48/52 mono 600, eyebrow 14/20 tracking .12em.
 - **Exact content:** No default text; content belongs to individual stage compositions. Crop marks contain no labels, registration numbers or fake branding.
@@ -2093,7 +2093,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### STG-02 — SC37 orbit identity and agent chips
 - **Purpose / what the viewer perceives:** Five bounded examples compress into the original Oryn open-ring identity and return as an end card.
 - **Priority:** P0.
-- **Appears in:** H-006–H-011 00:10–00:22; L-023–L-034 00:20–00:32; L-165–L-166 02:42–02:44; L-171–L-176 02:52–03:00.
+- **Appears in:** H-006–H-011 00:10–00:22; L-023–L-034 00:20–00:32; L-165–L-166 02:44–02:46; L-171–L-176 02:54–03:02.
 - **Canvas & layout:** Ring around `(640,330)` on reveal; end-card mark around `(480,285)` with wordmark right; five chips surround center at y180–440, roughly 220×48 each; line below y350; URL pill `[300,470,680,52]`.
 - **Visual spec:** Original vector concentric radii 18/31/44 per 100 units, 1.5-unit strokes and 4-unit node; wordmark Space Grotesk 700, −.04em, `O` open 32° near one o'clock, 0.11em stroke. Stage chips white, 2px ink and 6px hard offset, IBM Plex Mono 13/18.
 - **Exact content:** `Supplier Invoice Reconciler`, `Order Status Sync`, `Support Exception Triage`, `Policy Watcher`, `Peer Fix Guide`, `Governed agent`, `Test`, `Supervise`, `Improve`, `Oryn`, `Introducing Oryn`, `Verified`, `IBM AI Builders Challenge, North America`, `AI for Business`.
@@ -2109,7 +2109,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### STG-03 — Fourteen-node lifecycle ring
 - **Purpose / what the viewer perceives:** A legible closed loop distinguishes understanding, human authorization, independent verification, correction and scoped release.
 - **Priority:** P0.
-- **Appears in:** H-027–H-036 00:52–01:02; L-059–L-072 00:56–01:10; L-165 02:42–02:43.
+- **Appears in:** H-027–H-036 00:52–01:02; L-059–L-072 00:56–01:10; L-165 02:44–02:45.
 - **Canvas & layout:** Center `(640,330)`, ring radius 230px, 14 nodes evenly spaced clockwise, labels around perimeter with outside padding and no intersections; overlay variant `[930,100,260,260]` accompanies product frames. Gate icons and miniature cards sit outside ring when needed.
 - **Visual spec:** 2px ink circle, 18px neutral nodes, IBM Plex Mono 14/20 labels, white 2px stage cards with 6px offset. Ink remains default; arc `#2FD8FF` only current executing node, never all prior nodes.
 - **Exact content:** `CLOSED LIFECYCLE`; clockwise `Observe`, `Understand`, `Review`, `Publish`, `Compile`, `Simulate`, `Authorize`, `Execute`, `Verify`, `Diagnose`, `Correct`, `Repair`, `Re-evaluate`, `Release`; microcards `Suggested`, `Owner approval`, `Independent readback`, `Human correction`, `Bounded change`, `Regression suite`.
@@ -2125,7 +2125,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### STG-04 — Live-action typography and presenter lower-third
 - **Purpose / what the viewer perceives:** Harikeshav's face anchors both films while typography carries the hook and close without covering him.
 - **Priority:** P0.
-- **Appears in:** H-001–H-005 00:00–00:10; H-143–H-149 02:48–02:55; L-001–L-008 00:00–00:10; L-167–L-170 02:44–02:52.
+- **Appears in:** H-001–H-005 00:00–00:10; H-143–H-149 02:49–02:57; L-001–L-008 00:00–00:10; L-167–L-170 02:46–02:54.
 - **Canvas & layout:** Real live footage `[0,0,1280,720]`, face in x700–1100, overlay type `[80,150,540,300]`, lower-third `[64,506,506,84]` hackathon / `[84,516,506,84]` launch. Caption z80 below safe content.
 - **Visual spec:** White IBM Plex Mono 44–48/52 weight 400→700, subtle ink translucent backing, stage lower-third white, 2px ink, 6px offset. Name Space Grotesk 22/26 700; school 14/20 mono; no borrowed third-party lower-third art.
 - **Exact content:** Hackathon `What if`, `LEARN`, `PROVE`, `RECOVER WHEN REALITY CHANGES?`, `Harikeshav Rameshkumar`, `The Ohio State University`; launch `What if your workflows`, `could learn`, `from your people,`, `prove their results,`, `recover from change?`; closing text follows exact corresponding script entries and never invents credits.
@@ -2141,7 +2141,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### STG-05 — Kinetic type, typewriter and scramble
 - **Purpose / what the viewer perceives:** Short phrases emphasize causality and uncertainty; type remains readable and deterministic.
 - **Priority:** P0 for type-on and weight swap; P1 for scramble/asterisk variant because neither current storyboard requires it.
-- **Appears in:** H-001–H-003 00:00–00:06; H-012–H-013 00:22–00:26; L-001–L-007 00:00–00:08.50; L-099 01:36–01:37; L-121 01:58–01:59.
+- **Appears in:** H-001–H-003 00:00–00:06; H-012–H-013 00:22–00:26; L-001–L-007 00:00–00:08.50; L-099 01:36–01:37; L-109A–L-109D 01:47–01:51; L-121 02:02–02:03.
 - **Canvas & layout:** Typical text block `[80,150,560,320]`; large statement `[100,160,720,180]`; align to 4px grid and preserve caption region.
 - **Visual spec:** IBM Plex Mono 48/52 or emphasis 56/60, weight 400/600 or actual 700 if loaded, −.025em; ink on bone or white over dark-backed footage. No cyan as emphasis.
 - **Exact content:** `Clicks complete ≠ verified outcome`, `Business result?`, `STOPPING CAN BE CORRECT`, `UNKNOWN ≠ COMPLETE`; hook phrases as STG-04. P1 mask test resolves `BANK ACCT` → `*********`, `TAX ID` → `******`, `CARD` → `****` without exposing original values.
@@ -2157,7 +2157,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### STG-06 — External problem-stat and affected-role cards
 - **Purpose / what the viewer perceives:** Sourced invoice-processing context and named affected roles establish stakes without attributing market numbers to Oryn.
 - **Priority:** P0.
-- **Appears in:** H-017–H-020 00:32–00:40; H-025–H-026 00:48–00:52; H-133–H-138 02:38–02:44.
+- **Appears in:** H-017–H-020 00:32–00:40; H-025–H-026 00:48–00:52; H-133–H-138 02:39–02:45.
 - **Canvas & layout:** Role cards `[180,220,300,160]`, `[810,220,300,160]`; statistic card `[280,180,720,330]`, two equal columns for cost/time; source line inset 24px at bottom.
 - **Visual spec:** White stage cards 2px ink and 6px hard shadow, 8px radius; stat Space Grotesk 56–64/1.1 700, role names 24/30, source IBM Plex Mono 11/16; warning glyph outlined 16px.
 - **Exact content:** `Priya Nair · AP Specialist`, `Marcus Webb · AP Manager`, `$9.90 / invoice`, `11.6 days`, `Average processing cost and time per invoice`, `Ardent Partners · Payables Place · 2026`, `Why?`, `Investigation required`. Conditional source lines: `Gartner, 2026: over 40% of agentic AI projects forecast canceled by end of 2027`; `McKinsey Global Institute, 2012: about 19% of interaction workers' workweek spent searching for and gathering information`.
@@ -2221,7 +2221,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### STG-10 — Dark knowledge collage and source-evidence ribbons
 - **Purpose / what the viewer perceives:** Relevant published rules, confirmed commitments, peer guidance and incident evidence form an operational knowledge picture, not private surveillance.
 - **Priority:** P0.
-- **Appears in:** L-057 00:54–00:55; L-059–L-061 00:56–00:59; L-147 02:24–02:25; H-070–H-076 01:35–01:42.
+- **Appears in:** L-057 00:54–00:55; L-059–L-061 00:56–00:59; L-147 02:28–02:29; H-070–H-076 01:35–01:42.
 - **Canvas & layout:** Dark collage background `[0,0,1280,720]`; cards `[120,130,250,120]`, `[420,220,260,120]`, `[720,120,250,120]`, `[930,350,250,120]`; source thumbnails `[160,180,230,115]`, `[160,310,230,115]`, `[160,440,230,115]` for D1–D3.
 - **Visual spec:** Near-black `#0A0A0A` field, white and grey cards with 2px edges and stage hard offsets; labels 12/18 mono, evidence connectors 1px trace; 14/20 heading. No 3D rotation or bright cyan.
 - **Exact content:** `AP-RULE-009`, `Confirm Kestrel handling-fee terms in writing`, `Known fix from AP East: Vendor tax ID format`, `INC-0042`, `Evidence`, `Candidate workflow`; D1 `Priya Nair · Mon 09:14 · INV-48203 · Brightwater Industrial`, D2 `Priya Nair · Mon 10:02 · INV-48204 · Copperline Cables`, D3 `Jamal Carter · Tue 13:40 · INV-48207 · Harlow Tooling`.
@@ -2301,7 +2301,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### STG-15 — End card, GitHub URL and impact/next-step cards
 - **Purpose / what the viewer perceives:** Film closes with attainable product direction and a memorable project address, without invented impact claims.
 - **Priority:** P0.
-- **Appears in:** H-133–H-154 02:38–03:00; L-171–L-176 02:52–03:00.
+- **Appears in:** H-133–H-154 02:39–03:02; L-171–L-176 02:54–03:02.
 - **Canvas & layout:** Impact cards `[150,170,460,300]` and `[670,170,460,300]`; end mark around `(480,285)`, credit at y370, URL pill `[300,470,680,52]`; subtitle below.
 - **Visual spec:** STG-01 bone dot grid and stage cards; Space Grotesk 700 wordmark; 15/20 mono credit and URL; 2px ink pill border, 6px offset; Link 16px optional.
 - **Exact content:** `Oryn`, `IBM AI Builders Challenge · AI for Business`, `https://github.com/Harikeshav-R/Oryn`; impact `Fewer repeated investigations`, `Clearer, verifiable decisions`; next steps `Application-specific validation`, `Evidence-backed verification`, `Controlled releases`, `Optional on-device inference` (future). Final script's wording governs exact timed captions.
@@ -2317,7 +2317,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### STG-16 — Shoot-day framing and graphics
 - **Purpose / what the viewer perceives:** Consistent live-action takes allow hook, close, and pickups to fit the same typographic frame.
 - **Priority:** P0 for H1/H5/L1/L12 takes; P1 for slate and optional b-roll overlays, which do not appear in the finished cut.
-- **Appears in:** H-001–H-005 00:00–00:10; H-143–H-149 02:48–02:55; L-001–L-007 00:00–00:08.50; L-167–L-170 02:44–02:52.
+- **Appears in:** H-001–H-005 00:00–00:10; H-143–H-149 02:49–02:57; L-001–L-007 00:00–00:08.50; L-167–L-170 02:46–02:54.
 - **Canvas & layout:** 16:9 subject right `[700,80,400,500]`, clear left third `[80,110,520,360]`; slate outside usable take. 4K source cropped to 1280×720 composition.
 - **Visual spec:** Bright neutral room, diffuse 45° key, soft background at 1–2m separation; no artificial portrait cutout; neutral wardrobe, no large marks. Overlay is STG-04, not part of footage.
 - **Exact content:** Slate metadata `H1-A`, `H1-B`, `H5-A`, `L1-A`, `L1-B`, `L12-A`, take number; spoken lines exactly as corresponding script. Slate is removed from final film.
@@ -2335,7 +2335,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### FX-01 — SC26 light-to-dark containment wipe
 - **Purpose / what the viewer perceives:** Containment changes the visual atmosphere at the exact incident boundary, without suggesting a user clicked a theme toggle.
 - **Priority:** P0.
-- **Appears in:** H-104 02:09–02:10; L-127 02:04–02:05.
+- **Appears in:** H-104 02:14–02:15; L-127 02:08–02:09.
 - **Canvas & layout:** Full frame `[0,0,1280,720]`, moving vertical wipe from x0 to x1280, captions above wipe; incident product content remains aligned.
 - **Visual spec:** Ink wipe; destination background `#0A0A0A`, surface `#141414`, surface-2 `#212121`, border `#333`, foreground `#F5F5F5`; warning stop icon and `Contained` label.
 - **Exact content:** `INC-0042`, `Contained`, `3 cases paused`, `INV-48231`, `INV-48233`, `INV-48236`.
@@ -2367,7 +2367,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### FX-03 — Card growth and shape morph
 - **Purpose / what the viewer perceives:** Small evidence or intent becomes a larger artifact and chips resolve into the brand mark.
 - **Priority:** P0.
-- **Appears in:** H-007–H-010 00:12–00:20; L-029–L-031 00:26–00:29; L-053 00:50–00:51; L-079 01:16–01:17; L-165 02:42–02:43.
+- **Appears in:** H-007–H-010 00:12–00:20; L-029–L-031 00:26–00:29; L-053 00:50–00:51; L-079 01:16–01:17; L-165 02:44–02:45.
 - **Canvas & layout:** Source and destination retain world coordinates; converge at `(640,330)`; clip paths stay inside stage frame, never deform product text.
 - **Visual spec:** Ink outline and white fill interpolate only as stage layers; content fades before overlap; no cyan.
 - **Exact content:** `Supplier Invoice Reconciler`, remaining four STG-02 chips; `Oryn`; `Confirmed Commitment`; intent text from STG-14.
@@ -2399,7 +2399,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### FX-05 — Verified ring-close and glitch
 - **Purpose / what the viewer perceives:** The ring briefly closes at a verified milestone; glitch marks failure, not a success cue.
 - **Priority:** P0 ring-close and glitch-short; P1 text scramble variant.
-- **Appears in:** L-032–L-033 00:29–00:31; L-142 02:19–02:20; H-021–H-024 00:40–00:48; H-090 01:55–01:56.
+- **Appears in:** L-032–L-033 00:29–00:31; L-142 02:23–02:24; H-021–H-024 00:40–00:48; H-090 01:55–01:56.
 - **Canvas & layout:** O gap on STG-02 at 1 o'clock; glitch localized to affected card or line, never full-frame captions.
 - **Visual spec:** 0.11em ink arc completing O, no cyan; glitch uses brief ink/trace displacement and opacity, no color-channel flash.
 - **Exact content:** `Verified` only alongside an explicit verification event; glitch preserves labels `Business result: mismatch`, `Result not verified`; optional asterisks from STG-05.
@@ -2415,7 +2415,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### FRT-01 — Film cursor, click ring and hover highlight
 - **Purpose / what the viewer perceives:** A consistent, readable pointer demonstrates deliberate actions instead of teleporting between controls.
 - **Priority:** P0.
-- **Appears in:** H-014–H-015 00:26–00:30; H-057–H-130 01:22–02:36; L-017 00:14–00:15; L-035–L-164 00:32–02:42 wherever entries specify a cursor.
+- **Appears in:** H-014–H-015 00:26–00:30; H-057–H-130 01:22–02:38; L-017 00:14–00:15; L-035–L-163 00:32–02:44 wherever entries specify a cursor.
 - **Canvas & layout:** 20×24px arrow with hotspot at upper-left tip; overlay z70 above app and below captions; per-shot paths use script coordinates.
 - **Visual spec:** Black arrow with 1px white outline; neutral 2px hover outline; ink-alpha expanding ring and click press scale .97. Pointer never uses cyan.
 - **Exact content:** None; target labels belong to underlying screen.
@@ -2447,7 +2447,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### FRT-03 — Typing caret and deterministic text reveal
 - **Purpose / what the viewer perceives:** Typed intent, date edit and URL appear to be entered at a consistent human-readable speed.
 - **Priority:** P0.
-- **Appears in:** H-068 01:33–01:34; H-078 01:43–01:44; L-052 00:49–00:50; L-054 00:51–00:52; L-076–L-078 01:13–01:16; L-173–L-174 02:54–02:56.
+- **Appears in:** H-068 01:33–01:34; H-078 01:43–01:44; L-052 00:49–00:50; L-054 00:51–00:52; L-076–L-078 01:13–01:16; L-173–L-174 02:56–02:58.
 - **Canvas & layout:** 1–2px caret at current baseline and text advance inside focused input; clip to pill or field rectangle.
 - **Visual spec:** Ink caret, 16/24 IBM Plex Mono for prompts and URL; 14/20 for deadline; no cyan.
 - **Exact content:** `Fri 17:00` → `Fri 12:00`; `Reconcile supplier invoices against purchase orders and stage the result in the ERP.`; `https://github.com/Harikeshav-R/Oryn`.
@@ -2463,7 +2463,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### FRT-04 — Infinite-canvas camera and safe-area guides
 - **Purpose / what the viewer perceives:** A 2D camera moves between related product cards without cropping names, captions or critical controls.
 - **Priority:** P0 camera; P1 guide overlay for editor.
-- **Appears in:** H-003–H-055 00:04–01:21; L-008–L-176 00:08.50–03:00 where motion is specified.
+- **Appears in:** H-003–H-055 00:04–01:21; L-008–L-176 00:08.50–03:02 where motion is specified.
 - **Canvas & layout:** World-space camera viewport `[0,0,1280,720]`; action-safe `[64,36,1152,648]`; title-safe `[128,72,1024,576]`; editor guides sit outside final export.
 - **Visual spec:** In preview, 1px dashed neutral guide outlines and 11/16 mono labels `ACTION SAFE`, `TITLE SAFE`; guides not included in delivered video. Product and stage colors remain unchanged.
 - **Exact content:** Editor only `ACTION SAFE`, `TITLE SAFE`, optional `1280 × 720`, `60 fps`; no guide labels in capture.
@@ -2479,7 +2479,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### FRT-05 — Timeline preview player and scrubber
 - **Purpose / what the viewer perceives:** Builder can inspect either cut at an exact frame without relying on real time or recording prior frames.
 - **Priority:** P1: preview/capture tooling only; never appears in either delivered cut.
-- **Appears in:** No H/L entry; supports H-001–H-154 and L-001–L-176, 00:00–03:00.
+- **Appears in:** No H/L entry; supports H-001–H-154 and L-001–L-176 (hackathon 00:00–03:02, launch 00:00–03:02).
 - **Canvas & layout:** Separate editor below a scaled 16:9 player; toolbar `[0,0,1280,48]`, viewport `[160,64,960,540]`, timeline `[80,620,1120,72]`; export clean viewport only.
 - **Visual spec:** Bone panel, 1px hairlines, 6px buttons, 12/18 mono frame readout, 16px Play, Pause, SkipBack, SkipForward icons; visible focus.
 - **Exact content:** `Hackathon`, `Launch`, `Play`, `Pause`, `Frame`, `00:00.00 / 03:00.00`, `Safe areas`, `Capture frame`; frame range `0–10799`.
@@ -2495,7 +2495,7 @@ This part specifies the original application skins, desktop surroundings, montag
 ### FRT-06 — Subtitle strip and accessible caption system
 - **Purpose / what the viewer perceives:** Spoken narration is transcribed on a stable high-contrast strip independent of stage motion.
 - **Priority:** P0.
-- **Appears in:** H-001–H-154 and L-001–L-176 00:00–03:00; silent entries retain blank strip.
+- **Appears in:** H-001–H-154 and L-001–L-176 00:00–03:02; silent entries retain blank strip.
 - **Canvas & layout:** Use `[128,630,1024,58]` as design-spec baseline, with max two centered lines and 8px vertical/12px horizontal padding; reposition per shot before it covers essential UI. Strip remains viewport-fixed at z80.
 - **Visual spec:** Ink `#0A0A0A`, bone text IBM Plex Mono 600, 13–15/20 authored; 1.5× delivery yields 19.5–22.5px. No shadow, cyan or animated karaoke emphasis.
 - **Exact content:** The current entry's verbatim VO, per the scripts' caption indices; silence is empty, not `—`. Example H-001 `What if your workflows`; L-001 `What if`; no fabricated offscreen speech.
@@ -2531,7 +2531,7 @@ The first and last cited entries delimit uses; see each item for disjoint interv
 | STG-02 | SC37 brand and agent chips | P0 | L | STG-01, FX-03, FX-05 | H-006–H-011; L-023–L-176 | [ ] |
 | STG-03 | Fourteen-node lifecycle | P0 | L | STG-01, STG-02 | H-027–H-036; L-059–L-165 | [ ] |
 | STG-04 | Live-action type and lower third | P0 | M | STG-16, FRT-06 | H-001–H-149; L-001–L-170 | [ ] |
-| STG-05 | Kinetic type and scramble | P0/P1 | M | STG-01, FRT-03 | H-001–H-013; L-001–L-121 | [ ] |
+| STG-05 | Kinetic type and scramble | P0/P1 | M | STG-01, FRT-03 | H-001–H-013; L-001–L-121, L-109A–L-109D | [ ] |
 | STG-06 | Problem stats and role cards | P0 | M | STG-01, STG-07 | H-017–H-138 | [ ] |
 | STG-07 | Failure visualizations | P0 | M | APP-02, APP-03, FRT-01 | H-012–H-024; L-016–L-022 | [ ] |
 | STG-08 | Local and cloud architecture | P0 | L | STG-01, STG-11 | H-037–H-047; L-042–L-045 | [ ] |
@@ -2672,69 +2672,73 @@ Every H-001–H-154 and L-001–L-176 storyboard interval is listed once, includ
 | H-089 | 01:54–01:55 | P; v0.2 rerun, six named safe scenarios and running indicator | SC19, CMP-14, FRT-01 | — |
 | H-090 | 01:55–01:56 | P; stopped 22 pass/6 safe/0 fail, 28/28 correct | SC20, CMP-06 | — |
 | H-091 | 01:56–01:57 | P; satisfied example/test/owner gates; v1.0 Stage 3 deploy | SC18, FRT-01 | — |
-| H-092 | 01:57–01:58 | P; JOB-0117, 11 invoices, v1.0/AP East; start and cyan | SC21, CMP-09, FRT-01 | GAP-SC-H-preflight |
-| H-093 | 01:58–01:59 | P; live job table first INV-48210/$6240/PO-1031 | SC22, CMP-07, CMP-14, FRT-01 | — |
-| H-094 | 01:59–02:00 | P; same table, seven verified checks; exceptions distinct | SC22, CMP-06, FRT-01 | — |
-| H-095 | 02:00–02:01 | P; separate INV-48215/48218 missing-PO escalations | SC22, CMP-06, FRT-01 | GAP-SC-H-escalation |
-| H-096 | 02:01–02:02 | P; 7/2/1/1 outcome summary, job stops | SC25, CMP-06 | GAP-SC-H-summary |
-| H-097 | 02:02–02:03 | P; INV-48220 timeout/unknown/held evidence drawer | SC24, CMP-09, FRT-01 | — |
-| H-098 | 02:03–02:04 | P; INV-48219 approval drawer, amounts and Tier 3 | SC23, CMP-09, CMP-16, FRT-01 | — |
-| H-099 | 02:04–02:05 | P; same approval drawer, before/after, Daniel and evidence | SC23, CMP-16, FRT-01 | GAP-SC-H-approve |
-| H-100 | 02:05–02:06 | P; post-readback 8/2/0/1 summary | SC25, CMP-06 | GAP-SC-H-approve |
-| H-101 | 02:06–02:07 | P; INV-48220 held/reconciliation/no retry | SC24, CMP-09, FRT-01 | — |
-| H-102 | 02:07–02:08 | Gmail Kestrel v2 PDF, outlined $38.50 handling line | APP-01, APP-02, FRT-01 | — |
-| H-103 | 02:08–02:09 | Same PDF; INV-48231 $4213.50, PO-1051 $4175, fee | APP-02, APP-03, FRT-01 | GAP-STG-H-kestrel-po |
-| H-104 | 02:09–02:10 | P; Incident Center INC-0042 wipes light to dark | SC26, FX-01 | — |
-| H-105 | 02:10–02:11 | P dark; contained three individually paused case IDs | SC26, CMP-06, FRT-01 | — |
-| H-106 | 02:11–02:12 | P dark; expected/actual and unconfirmed format-change hypothesis | SC26, FRT-01 | — |
-| H-107 | 02:12–02:13 | P dark; Elena manual completion then Teach control | SC27, SC26, APP-05, FRT-01 | GAP-SC-H-manual |
-| H-108 | 02:13–02:14 | P dark; fee/PO-terms question and Yes | SC27, CMP-04, FRT-01 | — |
-| H-109 | 02:14–02:15 | P dark; answer, AP-RULE-017 evidence, Marcus scope | SC27, CMP-18, FRT-01 | — |
-| H-110 | 02:15–02:16 | P dark; Kestrel layout v2 scope, correction not policy | SC28, FRT-01 | — |
-| H-111 | 02:16–02:17 | P dark; REP-0042-1 before/after for Interpret invoice totals | SC28, CMP-16, FRT-01 | — |
-| H-112 | 02:17–02:18 | P dark; six added cases, 34 total, active regression cyan | SC28, CMP-14, CMP-17, FRT-01 | — |
-| H-113 | 02:18–02:19 | P dark; v1.1 28 pass/6 safe/0 fail, cyan stops | SC28, CMP-06 | — |
-| H-114 | 02:19–02:20 | P light; authorized Kestrel/AP East limited release | SC29, FRT-01 | — |
-| H-115 | 02:20–02:21 | P light; same cohort, three separate verified outcomes | SC29, CMP-06, FRT-01 | — |
-| H-116 | 02:21–02:22 | P light; owner expands, closes Repaired - Validated | SC29, FRT-01 | — |
-| H-117 | 02:22–02:23 | P; Operations Map workflow, rule, agent, incident and selected edges | SC16, FRT-01 | — |
-| H-118 | 02:23–02:24 | P; same selected graph, neutral edge emphasis and pan | SC16, FRT-01 | — |
-| H-119 | 02:24–02:25 | P; same graph, rule/incident evidence detail overlay | SC16, CMP-09, FRT-01 | — |
-| H-120 | 02:25–02:26 | P; threshold 2→1.5%, Dec 1 change card | SC31, CMP-16, FRT-01 | — |
-| H-121 | 02:26–02:27 | P; same policy change, 1 playbook/1 agent/34 tests revalidation | SC31, CMP-06, FRT-01 | — |
-| H-122 | 02:27–02:28 | Jamal NetSuite form, one peer-fix HUD and Guide Me | APP-05, SC04, FRT-01 | — |
-| H-123 | 02:28–02:29 | HubSpot 12% draft, Tier 3 blocked panel and request | APP-09, SC32, FRT-01 | — |
-| H-124 | 02:29–02:30 | P; five version records, horizontal timeline, diff/rollback | SC30, CMP-15, CMP-16, FRT-01 | — |
-| H-125 | 02:30–02:31 | P; command center outcomes/exceptions/incidents/release | SC33, FRT-01 | — |
-| H-126 | 02:31–02:32 | P; immutable audit rows and export drawer | SC34, CMP-09, CMP-07, FRT-01 | — |
-| H-127 | 02:32–02:33 | P; approval/incident/reminder notifications, one toast | SC35, CMP-11, FRT-01 | — |
-| H-128 | 02:33–02:34 | S; two real redacted work screenshot textures behind Reviewed evidence cards | STG-13 | GAP-STG-H-memory |
-| H-129 | 02:34–02:35 | P; seven app tiles and explicit capability availability | SC36, APP-10 | — |
-| H-130 | 02:35–02:36 | P; same matrix Gmail/NetSuite/Sheets/Slack capabilities | SC36, APP-10, FRT-01 | — |
-| H-131 | 02:36–02:37 | P; same matrix scrolls Zoom conditional, HubSpot, Chrome | SC36, APP-10 | — |
-| H-132 | 02:37–02:38 | P; post-approval 8/2/0/1 and separate repaired incident | SC33, SC25 | — |
-| H-133 | 02:38–02:39 | S; Knowledge stays attached to evidence stage card | STG-15 | GAP-STG-H-impact |
-| H-134 | 02:39–02:40 | S; three evidence cards converge on reviewed procedure | STG-15 | GAP-STG-H-impact |
-| H-135 | 02:40–02:41 | S; Evidence → Decision, human approval glyph | STG-15 | GAP-STG-H-impact |
-| H-136 | 02:41–02:42 | P; post-approval four status tiles, unknown hatch | SC25, CMP-06 | — |
-| H-137 | 02:42–02:43 | P; unknown/held evidence drawer and push | SC24, CMP-09 | GAP-SC-H-hatch |
-| H-138 | 02:43–02:44 | S; 19.9% manual exception statistic and Ardent source | STG-06 | GAP-STG-H-stat |
-| H-139 | 02:44–02:45 | P; Supported application validation and unavailable cell | SC36, APP-10, FRT-01 | — |
-| H-140 | 02:45–02:46 | P; independently sourced evidence and Business postcondition connector | SC24, CMP-18, FRT-01 | GAP-SC-H-postcondition |
-| H-141 | 02:46–02:47 | P; limited cohort, owner approval, monitoring | SC29 | — |
-| H-142 | 02:47–02:48 | S; architecture device/cloud plus detached future local-inference card | STG-08, STG-15 | GAP-STG-H-future |
-| H-143 | 02:48–02:49 | S; same device, authorization gate/cloud and future card; v1.0 label | STG-08, STG-15 | GAP-STG-H-future |
-| H-144 | 02:49–02:50 | Presenter close, bright room and clear left third | STG-04, STG-16 | — |
-| H-145 | 02:50–02:51 | Same presenter; OPERATIONAL KNOWLEDGE types on | STG-04, STG-05, STG-16 | GAP-STG-H-closecopy |
-| H-146 | 02:51–02:52 | Same presenter; OPERATIONAL KNOWLEDGE plus CAN IMPROVE | STG-04, STG-16 | GAP-STG-H-closecopy, GAP-CMP-H-font |
-| H-147 | 02:52–02:53 | Same presenter; three-line stack adds HUMAN CONTROL | STG-04, STG-16 | GAP-STG-H-closecopy |
-| H-148 | 02:53–02:54 | S; centered open Oryn wordmark and crop marks | STG-02, STG-15 | — |
-| H-149 | 02:54–02:55 | S; wordmark holds, 2px shadowed URL pill grows, caret | STG-02, STG-15, FRT-03 | — |
-| H-150 | 02:55–02:56 | S; same mark/pill, types https://github.com/ | STG-02, STG-15, FRT-03 | GAP-STG-H-url |
-| H-151 | 02:56–02:57 | S; same mark/pill, extends prefix through Harikeshav-R/ | STG-02, STG-15, FRT-03 | GAP-STG-H-url |
-| H-152 | 02:57–02:58 | S; same mark/pill, complete URL and caret | STG-02, STG-15, FRT-03 | GAP-STG-H-url |
-| H-153 | 02:58–02:59 | S; complete mark/URL and North America challenge credit | STG-02, STG-15 | GAP-STG-H-credit |
-| H-154 | 02:59–03:00 | S; final mark, full URL and challenge credit hold, no caret | STG-02, STG-15, FRT-03 | GAP-STG-H-credit |
+| H-091A | 01:57–01:58 | P; agent bar running, agent pointer opens INV-48210 attachment, $6,240.00 outlined | SC05, APP-01, APP-02, FRT-01 | — |
+| H-091B | 01:58–01:59 | P; agent types INV-48210 and $6,240.00 into the NetSuite Vendor Bill | SC06, APP-03, FRT-01 | — |
+| H-091C | 01:59–02:00 | P; agent presses Match purchase order, PO-1031 Matched | SC06, APP-03, FRT-01 | — |
+| H-091D | 02:00–02:02 | P; agent presses Submit bill, neutral Submitted · Not yet verified, agent stops | SC06, APP-03, FRT-01 | — |
+| H-092 | 02:02–02:03 | P; JOB-0117, 11 invoices, v1.0/AP East; start and cyan | SC21, CMP-09, FRT-01 | GAP-SC-H-preflight |
+| H-093 | 02:03–02:04 | P; live job table first INV-48210/$6240/PO-1031 | SC22, CMP-07, CMP-14, FRT-01 | — |
+| H-094 | 02:04–02:05 | P; same table, seven verified checks; exceptions distinct | SC22, CMP-06, FRT-01 | — |
+| H-095 | 02:05–02:06 | P; separate INV-48215/48218 missing-PO escalations | SC22, CMP-06, FRT-01 | GAP-SC-H-escalation |
+| H-096 | 02:06–02:07 | P; 7/2/1/1 outcome summary, job stops | SC25, CMP-06 | GAP-SC-H-summary |
+| H-097 | 02:07–02:08 | P; INV-48220 timeout/unknown/held evidence drawer | SC24, CMP-09, FRT-01 | — |
+| H-098 | 02:08–02:09 | P; INV-48219 approval drawer, amounts and Tier 3 | SC23, CMP-09, CMP-16, FRT-01 | — |
+| H-099 | 02:09–02:10 | P; same approval drawer, before/after, Daniel and evidence | SC23, CMP-16, FRT-01 | GAP-SC-H-approve |
+| H-100 | 02:10–02:11 | P; post-readback 8/2/0/1 summary | SC25, CMP-06 | GAP-SC-H-approve |
+| H-101 | 02:11–02:12 | P; INV-48220 held/reconciliation/no retry | SC24, CMP-09, FRT-01 | — |
+| H-102 | 02:12–02:13 | Gmail Kestrel v2 PDF, outlined $38.50 handling line | APP-01, APP-02, FRT-01 | — |
+| H-103 | 02:13–02:14 | Same PDF; INV-48231 $4213.50, PO-1051 $4175, fee | APP-02, APP-03, FRT-01 | GAP-STG-H-kestrel-po |
+| H-104 | 02:14–02:15 | P; Incident Center INC-0042 wipes light to dark | SC26, FX-01 | — |
+| H-105 | 02:15–02:16 | P dark; contained three individually paused case IDs | SC26, CMP-06, FRT-01 | — |
+| H-106 | 02:16–02:17 | P dark; expected/actual and unconfirmed format-change hypothesis | SC26, FRT-01 | — |
+| H-107 | 02:17–02:18 | P dark; Elena manual completion then Teach control | SC27, SC26, APP-05, FRT-01 | GAP-SC-H-manual |
+| H-108 | 02:18–02:19 | P dark; fee/PO-terms question and Yes | SC27, CMP-04, FRT-01 | — |
+| H-109 | 02:19–02:20 | P dark; answer, AP-RULE-017 evidence, Marcus scope | SC27, CMP-18, FRT-01 | — |
+| H-110 | 02:20–02:21 | P dark; Kestrel layout v2 scope, correction not policy | SC28, FRT-01 | — |
+| H-111 | 02:21–02:22 | P dark; REP-0042-1 before/after for Interpret invoice totals | SC28, CMP-16, FRT-01 | — |
+| H-112 | 02:22–02:23 | P dark; six added cases, 34 total, active regression cyan | SC28, CMP-14, CMP-17, FRT-01 | — |
+| H-113 | 02:23–02:24 | P dark; v1.1 28 pass/6 safe/0 fail, cyan stops | SC28, CMP-06 | — |
+| H-114 | 02:24–02:25 | P light; authorized Kestrel/AP East limited release | SC29, FRT-01 | — |
+| H-115 | 02:25–02:26 | P light; same cohort, three separate verified outcomes | SC29, CMP-06, FRT-01 | — |
+| H-116 | 02:26–02:27 | P light; owner expands, closes Repaired - Validated | SC29, FRT-01 | — |
+| H-117 | 02:27–02:28 | P; Operations Map workflow, rule, agent, incident and selected edges | SC16, FRT-01 | — |
+| H-118 | 02:28–02:29 | P; same selected graph, neutral edge emphasis and pan | SC16, FRT-01 | — |
+| H-119 | 02:29–02:30 | P; same graph, rule/incident evidence detail overlay | SC16, CMP-09, FRT-01 | — |
+| H-120 | 02:30–02:31 | P; threshold 2→1.5%, Dec 1 change card | SC31, CMP-16, FRT-01 | — |
+| H-121 | 02:31–02:32 | P; same policy change, 1 playbook/1 agent/34 tests revalidation | SC31, CMP-06, FRT-01 | — |
+| H-122 | 02:32–02:33 | Jamal NetSuite form, one peer-fix HUD and Guide Me | APP-05, SC04, FRT-01 | — |
+| H-123 | 02:33–02:34 | HubSpot 12% draft, Tier 3 blocked panel and request | APP-09, SC32, FRT-01 | — |
+| H-124 | 02:34–02:35 | P; five version records, horizontal timeline, diff/rollback | SC30, CMP-15, CMP-16, FRT-01 | — |
+| H-125 | 02:35–02:36 | P; command center outcomes/exceptions/incidents/release | SC33, FRT-01 | — |
+| H-126 | 02:31–02:32 | cut 2026-11-30 (agent-run re-cut); was P; immutable audit rows and export drawer | SC34, CMP-09, CMP-07, FRT-01 | — |
+| H-127 | 02:32–02:33 | cut 2026-11-30 (agent-run re-cut); was P; approval/incident/reminder notifications, one toast | SC35, CMP-11, FRT-01 | — |
+| H-128 | 02:33–02:34 | cut 2026-11-30 (agent-run re-cut); was S; two real redacted work screenshot textures behind Reviewed evidence cards | STG-13 | GAP-STG-H-memory |
+| H-129 | 02:36–02:37 | P; seven app tiles and explicit capability availability | SC36, APP-10 | — |
+| H-130 | 02:37–02:38 | P; same matrix Gmail/NetSuite/Sheets/Slack capabilities | SC36, APP-10, FRT-01 | — |
+| H-131 | 02:36–02:37 | cut 2026-11-30 (agent-run re-cut); was P; same matrix scrolls Zoom conditional, HubSpot, Chrome | SC36, APP-10 | — |
+| H-132 | 02:38–02:39 | P; post-approval 8/2/0/1 and separate repaired incident | SC33, SC25 | — |
+| H-133 | 02:39–02:40 | S; Knowledge stays attached to evidence stage card | STG-15 | GAP-STG-H-impact |
+| H-134 | 02:40–02:41 | S; three evidence cards converge on reviewed procedure | STG-15 | GAP-STG-H-impact |
+| H-135 | 02:41–02:42 | S; Evidence → Decision, human approval glyph | STG-15 | GAP-STG-H-impact |
+| H-136 | 02:42–02:43 | P; post-approval four status tiles, unknown hatch | SC25, CMP-06 | — |
+| H-137 | 02:43–02:44 | P; unknown/held evidence drawer and push | SC24, CMP-09 | GAP-SC-H-hatch |
+| H-138 | 02:44–02:45 | S; 19.9% manual exception statistic and Ardent source | STG-06 | GAP-STG-H-stat |
+| H-139 | 02:45–02:46 | P; Supported application validation and unavailable cell | SC36, APP-10, FRT-01 | — |
+| H-140 | 02:46–02:47 | P; independently sourced evidence and Business postcondition connector | SC24, CMP-18, FRT-01 | GAP-SC-H-postcondition |
+| H-141 | 02:47–02:48 | P; limited cohort, owner approval, monitoring | SC29 | — |
+| H-142 | 02:48–02:49 | S; architecture device/cloud plus detached future local-inference card | STG-08, STG-15 | GAP-STG-H-future |
+| H-143 | 02:49–02:50 | S; same device, authorization gate/cloud and future card; v1.0 label | STG-08, STG-15 | GAP-STG-H-future |
+| H-144 | 02:50–02:51 | Presenter close, bright room and clear left third | STG-04, STG-16 | — |
+| H-145 | 02:51–02:52 | Same presenter; OPERATIONAL KNOWLEDGE types on | STG-04, STG-05, STG-16 | GAP-STG-H-closecopy |
+| H-146 | 02:52–02:53 | Same presenter; OPERATIONAL KNOWLEDGE plus CAN IMPROVE | STG-04, STG-16 | GAP-STG-H-closecopy, GAP-CMP-H-font |
+| H-147 | 02:53–02:55 | Same presenter; three-line stack adds HUMAN CONTROL | STG-04, STG-16 | GAP-STG-H-closecopy |
+| H-148 | 02:55–02:56 | S; centered open Oryn wordmark and crop marks | STG-02, STG-15 | — |
+| H-149 | 02:56–02:57 | S; wordmark holds, 2px shadowed URL pill grows, caret | STG-02, STG-15, FRT-03 | — |
+| H-150 | 02:57–02:58 | S; same mark/pill, types https://github.com/ | STG-02, STG-15, FRT-03 | GAP-STG-H-url |
+| H-151 | 02:58–02:59 | S; same mark/pill, extends prefix through Harikeshav-R/ | STG-02, STG-15, FRT-03 | GAP-STG-H-url |
+| H-152 | 02:59–03:00 | S; same mark/pill, complete URL and caret | STG-02, STG-15, FRT-03 | GAP-STG-H-url |
+| H-153 | 03:00–03:01 | S; complete mark/URL and North America challenge credit | STG-02, STG-15 | GAP-STG-H-credit |
+| H-154 | 03:01–03:02 | S; final mark, full URL and challenge credit hold, no caret | STG-02, STG-15, FRT-03 | GAP-STG-H-credit |
 | L-001 | 00:00.00–00:01.00 | Presenter, table/laptop, typed What if, locked cut | STG-04, STG-05, STG-16 | GAP-CMP-L-01 |
 | L-002 | 00:01.00–00:02.00 | Same presenter, question expands, workflows bold | STG-04, STG-05, STG-16 | GAP-CMP-L-01 |
 | L-003 | 00:02.00–00:03.00 | Tight presenter crop, could learn, beat cut | STG-04, STG-05, STG-16 | GAP-CMP-L-01 |
@@ -2844,73 +2848,77 @@ Every H-001–H-154 and L-001–L-176 storyboard interval is listed once, includ
 | L-107 | 01:44.00–01:45.00 | Released v1.0, Stage 3, AP East | SC18, CMP-28 | — |
 | L-108 | 01:45.00–01:46.00 | JOB-0117 fixed 11 selected invoices, growing card | SC21, SC22, CMP-19, FX-03 | GAP-SC-L-08 |
 | L-109 | 01:46.00–01:47.00 | Preflight scope/version and start | SC21 | — |
-| L-110 | 01:47.00–01:48.00 | First two independently verified invoice rows | SC22, CMP-19 | — |
-| L-111 | 01:48.00–01:49.00 | Next three verified rows, fixed Job header | SC22, CMP-19 | — |
-| L-112 | 01:49.00–01:50.00 | Two distinct missing-PO escalations | SC22, CMP-19 | — |
-| L-113 | 01:50.00–01:51.00 | Final two ordinary verified cases | SC22, CMP-19 | — |
-| L-114 | 01:51.00–01:52.00 | Brightwater variance row opens approval drawer | SC22, SC23, CMP-09 | — |
-| L-115 | 01:52.00–01:53.00 | Continued approval, Daniel authority and invoice/PO sources | SC23, CMP-18, CMP-31 | — |
-| L-116 | 01:53.00–01:54.00 | Continued approval, before/after status and amounts | SC23, CMP-16 | — |
-| L-117 | 01:54.00–01:55.00 | Continued drawer, approval pending verification | SC23, CMP-31 | — |
-| L-118 | 01:55.00–01:56.00 | Independent ERP readback, Verified Complete | APP-03, SC23 | — |
-| L-119 | 01:56.00–01:57.00 | INV-48220 unknown drawer, hatched timeout | SC24, FX-04 | — |
-| L-120 | 01:57.00–01:58.00 | Same unknown drawer, held, unavailable resubmit tooltip | SC24, CMP-10 | GAP-SC-L-09 |
-| L-121 | 01:58.00–01:59.00 | Hatched case and UNKNOWN ≠ COMPLETE stage headline | SC24, STG-05, STG-01 | — |
-| L-122 | 01:59.00–02:00.00 | Before-approval 7/2/1/1 snapshot | SC25, CMP-40 | — |
-| L-123 | 02:00.00–02:01.00 | After verification 8/2/0/1 counter change | SC25, CMP-40 | GAP-SC-L-10 |
-| L-124 | 02:01.00–02:02.00 | Continued summary, JOB-0117 11 cases, partial | SC25, CMP-20 | — |
-| L-125 | 02:02.00–02:03.00 | Kestrel fee-after-subtotal invoice crosses summary | APP-02, SC25, STG-01 | — |
-| L-126 | 02:03.00–02:04.00 | Three Kestrel case cards, verification unavailable, wipe begins | SC26, CMP-29, FX-01 | GAP-STG-L-11 |
-| L-127 | 02:04.00–02:05.00 | Dark containment wipe, INC-0042, three paused | SC26, FX-01 | GAP-STG-L-11 |
-| L-128 | 02:05.00–02:06.00 | Same dark incident, three individually paused rows | SC26, CMP-29 | — |
-| L-129 | 02:06.00–02:07.00 | Invoice/PO/fee expected-versus-actual comparison | SC26, CMP-30 | — |
-| L-130 | 02:07.00–02:08.00 | Same incident, separate unconfirmed hypothesis | SC26, CMP-29, CMP-30 | — |
-| L-131 | 02:08.00–02:09.00 | Elena manual completion and Teach action | APP-05, SC26 | — |
-| L-132 | 02:09.00–02:10.00 | Dark teaching question dialog expands | SC27, FX-03 | — |
-| L-133 | 02:10.00–02:11.00 | Same dialog, yes answer and AP-RULE-017 link | SC27, CMP-18 | — |
-| L-134 | 02:11.00–02:12.00 | Marcus validates layout-v2 scope; not new policy | SC27 | — |
-| L-135 | 02:12.00–02:13.00 | REP-0042-1 single-step diff, unchanged policy | SC28, CMP-16 | — |
-| L-136 | 02:13.00–02:14.00 | Six added regression cards and 34 total | SC28, CMP-32 | GAP-SC-L-11 |
-| L-137 | 02:14.00–02:15.00 | v1.1 34-scenario regression running | SC28, CMP-14, CMP-32 | — |
-| L-138 | 02:15.00–02:16.00 | Regression result 28/6/0, cyan off | SC28, CMP-32 | — |
-| L-139 | 02:16.00–02:17.00 | Marcus limited release, diff and passing suite | SC29, CMP-33 | — |
-| L-140 | 02:17.00–02:18.00 | Same release, Kestrel/AP East/Stage 3 boundary | SC29, CMP-33 | — |
-| L-141 | 02:18.00–02:19.00 | Three separate cohort cases undergoing readback | SC29, CMP-33 | — |
-| L-142 | 02:19.00–02:20.00 | Same cohort 3/3 verified; stage ring closes | SC29, CMP-33, STG-02, FX-05 | GAP-STG-L-12 |
-| L-143 | 02:20.00–02:21.00 | Same evidence, explicit Marcus expansion | SC29, CMP-33 | — |
-| L-144 | 02:21.00–02:22.00 | Incident closed Repaired - Validated, history | SC29, SC26 | — |
-| L-145 | 02:22.00–02:23.00 | Horizontal five-version history, compare/restore | SC30, CMP-34, CMP-15 | — |
-| L-146 | 02:23.00–02:24.00 | Continued version timeline, restore future-only tooltip | SC30, CMP-10 | GAP-SC-L-12 |
-| L-147 | 02:24.00–02:25.00 | Dark four-card knowledge collage | STG-10, STG-01 | — |
-| L-148 | 02:25.00–02:26.00 | Operations Map selected dependencies via collage zoom | SC16, CMP-41, STG-10, FX-02 | — |
-| L-149 | 02:26.00–02:27.00 | Policy 2.00% to 1.50%, Dec 1 | SC31, CMP-16 | — |
-| L-150 | 02:27.00–02:28.00 | Same policy, 1 playbook/1 agent/34 tests revalidation | SC31 | GAP-SC-L-13 |
-| L-151 | 02:28.00–02:29.00 | Jamal ERP validation and one peer-fix HUD | APP-05, SC04, CMP-36 | — |
-| L-152 | 02:29.00–02:30.00 | Same ERP and HUD, first guide instruction | APP-05, SC04, CMP-36 | GAP-SC-L-14 |
-| L-153 | 02:30.00–02:31.00 | HubSpot 12% discount blocked, Daniel approval | APP-09, SC32 | — |
-| L-154 | 02:31.00–02:32.00 | Same blocked draft, request approval hover | APP-09, SC32 | — |
-| L-155 | 02:32.00–02:33.00 | Command Center 8/2/1, closed incident, expanded v1.1 | SC33, CMP-40 | GAP-SC-L-15 |
-| L-156 | 02:33.00–02:34.00 | X-ray scope, evidence quality, privacy limitations | SC33 | — |
-| L-157 | 02:34.00–02:35.00 | Audit history and authorized export drawer | SC34, CMP-07, CMP-09 | GAP-SC-L-16 |
-| L-158 | 02:35.00–02:36.00 | Bell drawer, approval/incident/reminder, one expanded | SC35, CMP-35 | — |
-| L-159 | 02:36.00–02:37.00 | Thirteen app marks in four-column grey tile grid | APP-10, SC36 | GAP-STG-L-13 |
-| L-160 | 02:37.00–02:38.00 | Capability matrix five headers, explicit unavailable | SC36, CMP-39 | — |
-| L-161 | 02:38.00–02:39.00 | Gmail/NetSuite capability rows, other cells unavailable | SC36, CMP-39 | — |
-| L-162 | 02:39.00–02:40.00 | Sheets/Slack rows, other cells unavailable | SC36, CMP-39 | — |
-| L-163 | 02:40.00–02:41.00 | Zoom conditional observation and Guide | SC36, CMP-39 | — |
-| L-164 | 02:41.00–02:42.00 | HubSpot/Chrome rows, other cells unavailable | SC36, CMP-39 | — |
-| L-165 | 02:42.00–02:43.00 | Logo grid collapses to node and neutral lifecycle | APP-10, STG-03, FX-03 | — |
-| L-166 | 02:43.00–02:44.00 | Ring zoom-through to opening live-action workspace | STG-02, STG-04, STG-16, FX-02 | — |
-| L-167 | 02:44.00–02:46.00 | Presenter close, workflows that learn type | STG-04, STG-05, STG-16 | — |
-| L-168 | 02:46.00–02:48.00 | Same presenter, first line rises; agents that prove | STG-04, STG-05, STG-16 | GAP-CMP-L-01 |
-| L-169 | 02:48.00–02:50.00 | Same presenter, operations that recover | STG-04, STG-05, STG-16 | — |
-| L-170 | 02:50.00–02:52.00 | Same presenter, type clears, final spoken name | STG-04, STG-16 | — |
-| L-171 | 02:52.00–02:53.00 | Open orbit, Oryn wordmark, dotted end card | STG-01, STG-02, STG-15 | — |
-| L-172 | 02:53.00–02:54.00 | Same card, challenge credit fades in | STG-02, STG-15 | — |
-| L-173 | 02:54.00–02:55.00 | Same card/credit, growing URL pill and partial URL | STG-15, FRT-03 | GAP-STG-L-14 |
-| L-174 | 02:55.00–02:56.00 | Same card, full URL and stopped caret | STG-15, FRT-03 | GAP-STG-L-14 |
-| L-175 | 02:56.00–02:58.00 | Complete mark, credit and URL hold | STG-01, STG-02, STG-15 | — |
-| L-176 | 02:58.00–03:00.00 | Same final frame, blank subtitle, no black slate | STG-01, STG-02, STG-15 | — |
+| L-109A | 01:47.00–01:48.00 | Agent reads: SC05 Gmail INV-48210, agent pointer opens attachment, $6,240.00 outlined, kinetic READ | SC05, APP-01, APP-02, STG-01, STG-05, FRT-04 | — |
+| L-109B | 01:48.00–01:49.00 | Agent fills: SC06 NetSuite Vendor Bill typed INV-48210 and $6,240.00, kinetic FILL | SC06, APP-03, STG-01, STG-05, FRT-04 | — |
+| L-109C | 01:49.00–01:50.00 | Agent matches: Match purchase order, PO-1031 Matched, kinetic MATCH | SC06, APP-03, STG-01, STG-05, FRT-04 | — |
+| L-109D | 01:50.00–01:51.00 | Agent submits: neutral Submitted · Not yet verified, agent stops, kinetic SUBMITTED ≠ VERIFIED | SC06, APP-03, STG-01, STG-05, FRT-04 | — |
+| L-110 | 01:51.00–01:52.00 | First two independently verified invoice rows | SC22, CMP-19 | — |
+| L-111 | 01:52.00–01:53.00 | Next three verified rows, fixed Job header | SC22, CMP-19 | — |
+| L-112 | 01:53.00–01:54.00 | Two distinct missing-PO escalations | SC22, CMP-19 | — |
+| L-113 | 01:54.00–01:55.00 | Final two ordinary verified cases | SC22, CMP-19 | — |
+| L-114 | 01:55.00–01:56.00 | Brightwater variance row opens approval drawer | SC22, SC23, CMP-09 | — |
+| L-115 | 01:56.00–01:57.00 | Continued approval, Daniel authority and invoice/PO sources | SC23, CMP-18, CMP-31 | — |
+| L-116 | 01:57.00–01:58.00 | Continued approval, before/after status and amounts | SC23, CMP-16 | — |
+| L-117 | 01:58.00–01:59.00 | Continued drawer, approval pending verification | SC23, CMP-31 | — |
+| L-118 | 01:59.00–02:00.00 | Independent ERP readback, Verified Complete | APP-03, SC23 | — |
+| L-119 | 02:00.00–02:01.00 | INV-48220 unknown drawer, hatched timeout | SC24, FX-04 | — |
+| L-120 | 02:01.00–02:02.00 | Same unknown drawer, held, unavailable resubmit tooltip | SC24, CMP-10 | GAP-SC-L-09 |
+| L-121 | 02:02.00–02:03.00 | Hatched case and UNKNOWN ≠ COMPLETE stage headline | SC24, STG-05, STG-01 | — |
+| L-122 | 02:03.00–02:04.00 | Before-approval 7/2/1/1 snapshot | SC25, CMP-40 | — |
+| L-123 | 02:04.00–02:05.00 | After verification 8/2/0/1 counter change | SC25, CMP-40 | GAP-SC-L-10 |
+| L-124 | 02:05.00–02:06.00 | Continued summary, JOB-0117 11 cases, partial | SC25, CMP-20 | — |
+| L-125 | 02:06.00–02:07.00 | Kestrel fee-after-subtotal invoice crosses summary | APP-02, SC25, STG-01 | — |
+| L-126 | 02:07.00–02:08.00 | Three Kestrel case cards, verification unavailable, wipe begins | SC26, CMP-29, FX-01 | GAP-STG-L-11 |
+| L-127 | 02:08.00–02:09.00 | Dark containment wipe, INC-0042, three paused | SC26, FX-01 | GAP-STG-L-11 |
+| L-128 | 02:09.00–02:10.00 | Same dark incident, three individually paused rows | SC26, CMP-29 | — |
+| L-129 | 02:10.00–02:11.00 | Invoice/PO/fee expected-versus-actual comparison | SC26, CMP-30 | — |
+| L-130 | 02:11.00–02:12.00 | Same incident, separate unconfirmed hypothesis | SC26, CMP-29, CMP-30 | — |
+| L-131 | 02:12.00–02:13.00 | Elena manual completion and Teach action | APP-05, SC26 | — |
+| L-132 | 02:13.00–02:14.00 | Dark teaching question dialog expands | SC27, FX-03 | — |
+| L-133 | 02:14.00–02:15.00 | Same dialog, yes answer and AP-RULE-017 link | SC27, CMP-18 | — |
+| L-134 | 02:15.00–02:16.00 | Marcus validates layout-v2 scope; not new policy | SC27 | — |
+| L-135 | 02:16.00–02:17.00 | REP-0042-1 single-step diff, unchanged policy | SC28, CMP-16 | — |
+| L-136 | 02:17.00–02:18.00 | Six added regression cards and 34 total | SC28, CMP-32 | GAP-SC-L-11 |
+| L-137 | 02:18.00–02:19.00 | v1.1 34-scenario regression running | SC28, CMP-14, CMP-32 | — |
+| L-138 | 02:19.00–02:20.00 | Regression result 28/6/0, cyan off | SC28, CMP-32 | — |
+| L-139 | 02:20.00–02:21.00 | Marcus limited release, diff and passing suite | SC29, CMP-33 | — |
+| L-140 | 02:21.00–02:22.00 | Same release, Kestrel/AP East/Stage 3 boundary | SC29, CMP-33 | — |
+| L-141 | 02:22.00–02:23.00 | Three separate cohort cases undergoing readback | SC29, CMP-33 | — |
+| L-142 | 02:23.00–02:24.00 | Same cohort 3/3 verified; stage ring closes | SC29, CMP-33, STG-02, FX-05 | GAP-STG-L-12 |
+| L-143 | 02:24.00–02:25.00 | Same evidence, explicit Marcus expansion | SC29, CMP-33 | — |
+| L-144 | 02:25.00–02:26.00 | Incident closed Repaired - Validated, history | SC29, SC26 | — |
+| L-145 | 02:26.00–02:27.00 | Horizontal five-version history, compare/restore | SC30, CMP-34, CMP-15 | — |
+| L-146 | 02:27.00–02:28.00 | Continued version timeline, restore future-only tooltip | SC30, CMP-10 | GAP-SC-L-12 |
+| L-147 | 02:28.00–02:29.00 | Dark four-card knowledge collage | STG-10, STG-01 | — |
+| L-148 | 02:29.00–02:30.00 | Operations Map selected dependencies via collage zoom | SC16, CMP-41, STG-10, FX-02 | — |
+| L-149 | 02:30.00–02:31.00 | Policy 2.00% to 1.50%, Dec 1 | SC31, CMP-16 | — |
+| L-150 | 02:31.00–02:32.00 | Same policy, 1 playbook/1 agent/34 tests revalidation | SC31 | GAP-SC-L-13 |
+| L-151 | 02:32.00–02:33.00 | Jamal ERP validation and one peer-fix HUD | APP-05, SC04, CMP-36 | — |
+| L-152 | 02:33.00–02:34.00 | Same ERP and HUD, first guide instruction | APP-05, SC04, CMP-36 | GAP-SC-L-14 |
+| L-153 | 02:34.00–02:35.00 | HubSpot 12% discount blocked, Daniel approval | APP-09, SC32 | — |
+| L-154 | 02:35.00–02:36.00 | Same blocked draft, request approval hover | APP-09, SC32 | — |
+| L-155 | 02:36.00–02:37.00 | Command Center 8/2/1, closed incident, expanded v1.1 | SC33, CMP-40 | GAP-SC-L-15 |
+| L-156 | 02:37.00–02:38.00 | X-ray scope, evidence quality, privacy limitations | SC33 | — |
+| L-157 | 02:38.00–02:39.00 | Audit history and authorized export drawer | SC34, CMP-07, CMP-09 | GAP-SC-L-16 |
+| L-158 | 02:39.00–02:40.00 | Bell drawer, approval/incident/reminder, one expanded | SC35, CMP-35 | — |
+| L-159 | 02:40.00–02:41.00 | Thirteen app marks in four-column grey tile grid | APP-10, SC36 | GAP-STG-L-13 |
+| L-160 | 02:41.00–02:42.00 | Capability matrix five headers, explicit unavailable | SC36, CMP-39 | — |
+| L-161 | 02:42.00–02:43.00 | Gmail/NetSuite capability rows, other cells unavailable | SC36, CMP-39 | — |
+| L-162 | 02:39.00–02:40.00 | cut 2026-11-30 (agent-run re-cut); was Sheets/Slack rows, other cells unavailable | SC36, CMP-39 | — |
+| L-163 | 02:43.00–02:44.00 | Zoom conditional observation and Guide | SC36, CMP-39 | — |
+| L-164 | 02:41.00–02:42.00 | cut 2026-11-30 (agent-run re-cut); was HubSpot/Chrome rows, other cells unavailable | SC36, CMP-39 | — |
+| L-165 | 02:44.00–02:45.00 | Logo grid collapses to node and neutral lifecycle | APP-10, STG-03, FX-03 | — |
+| L-166 | 02:45.00–02:46.00 | Ring zoom-through to opening live-action workspace | STG-02, STG-04, STG-16, FX-02 | — |
+| L-167 | 02:46.00–02:48.00 | Presenter close, workflows that learn type | STG-04, STG-05, STG-16 | — |
+| L-168 | 02:48.00–02:50.00 | Same presenter, first line rises; agents that prove | STG-04, STG-05, STG-16 | GAP-CMP-L-01 |
+| L-169 | 02:50.00–02:52.00 | Same presenter, operations that recover | STG-04, STG-05, STG-16 | — |
+| L-170 | 02:52.00–02:54.00 | Same presenter, type clears, final spoken name | STG-04, STG-16 | — |
+| L-171 | 02:54.00–02:55.00 | Open orbit, Oryn wordmark, dotted end card | STG-01, STG-02, STG-15 | — |
+| L-172 | 02:55.00–02:56.00 | Same card, challenge credit fades in | STG-02, STG-15 | — |
+| L-173 | 02:56.00–02:57.00 | Same card/credit, growing URL pill and partial URL | STG-15, FRT-03 | GAP-STG-L-14 |
+| L-174 | 02:57.00–02:58.00 | Same card, full URL and stopped caret | STG-15, FRT-03 | GAP-STG-L-14 |
+| L-175 | 02:58.00–03:00.00 | Complete mark, credit and URL hold | STG-01, STG-02, STG-15 | — |
+| L-176 | 03:00.00–03:02.00 | Same final frame, blank subtitle, no black slate | STG-01, STG-02, STG-15 | — |
 
 ## Full gap item specifications
 
@@ -2921,7 +2929,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-CMP-H-font — Authentic mono bold face
 - **Purpose / what the viewer perceives:** Bold kinetic emphasis matches the photographed hook and closing without a synthetic font weight.
 - **Priority:** P0; production capture prerequisite.
-- **Appears in:** H-002–003 00:02–00:06; H-146 02:51–02:52.
+- **Appears in:** H-002–003 00:02–00:06; H-146 02:52–02:53.
 - **Canvas & layout:** STG-04's left text region `[80,150,540,300]`; retain face and caption clearance.
 - **Visual spec:** Actual IBM Plex Mono 700 WOFF2 alongside CMP-02's 400/500/600, with OFL notice; `font-synthesis: none`. H-002 white emphasis; H-003 white 44px; H-146 white bold.
 - **Exact content:** `LEARN`, `PROVE`, `RECOVER` in `RECOVER WHEN REALITY CHANGES?`, `CAN IMPROVE`.
@@ -3241,7 +3249,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-SC-H-escalation — Distinct missing-PO outcomes
 - **Purpose / what the viewer perceives:** Two different invoices are escalated separately for missing purchase orders.
 - **Priority:** P0.
-- **Appears in:** H-095 02:00–02:01.
+- **Appears in:** H-095 02:05–02:06.
 - **Canvas & layout:** SC22 11-row table `[264,220,992,452]`, individual rows for each case.
 - **Visual spec:** Warning arrow/person glyph with foreground `Escalated` text; no warning triangle, which belongs to `Needs Revalidation`.
 - **Exact content:** `INV-48215 · Escalated: Missing Purchase Order`; `INV-48218 · Escalated: Missing Purchase Order`.
@@ -3257,7 +3265,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-SC-H-summary — Honest partially complete batch
 - **Purpose / what the viewer perceives:** The stopped job has exceptions and one unresolved held outcome, not a fully completed result.
 - **Priority:** P0.
-- **Appears in:** H-096 02:01–02:02.
+- **Appears in:** H-096 02:06–02:07.
 - **Canvas & layout:** SC25 four 232×160 cards at x264/512/760/1008, y160.
 - **Visual spec:** 1px bordered white product cards, 28px numerals, 12px mono labels; hatch confined to unknown glyph or background, not text.
 - **Exact content:** `Partially Complete`; `7 Verified Complete`; `2 Escalated`; `1 Approval Required`; `1 Outcome Unknown`.
@@ -3289,7 +3297,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-STG-H-kestrel-po — Linked purchase order comparison
 - **Purpose / what the viewer perceives:** Invoice total differs from linked PO by a visible handling fee without invented purchase-order detail.
 - **Priority:** P0.
-- **Appears in:** H-103 02:08–02:09.
+- **Appears in:** H-103 02:13–02:14.
 - **Canvas & layout:** Kestrel v2 PDF on left; small adjacent PO card at right without covering fee line or subtitles.
 - **Visual spec:** White card, 2px ink frame and 6px stage shadow outside the PDF; outlined fee line, no cyan.
 - **Exact content:** `INV-48231`; `$4,213.50`; `PO-1051`; `$4,175.00`; `Handling fee $38.50`.
@@ -3305,7 +3313,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-SC-H-manual — Attributable completed case before Teach
 - **Purpose / what the viewer perceives:** Elena already completed a case manually before contributing a correction.
 - **Priority:** P0.
-- **Appears in:** H-107 02:12–02:13.
+- **Appears in:** H-107 02:17–02:18.
 - **Canvas & layout:** SC27/APP-05 case panel with attributable completion state visible above the `Teach` control, then transition into teaching.
 - **Visual spec:** Dark incident product theme, flat 1px panels; neutral completed-state text with source link, not an approval badge.
 - **Exact content:** `Elena`; `Teach`; use the existing APP-05 case identifier and recorded manual completion evidence verbatim.
@@ -3353,7 +3361,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-SC-H-hatch — Unknown status text remains solid
 - **Purpose / what the viewer perceives:** Unknown and held remain legible as separate unresolved statuses.
 - **Priority:** P0.
-- **Appears in:** H-137 02:42–02:43.
+- **Appears in:** H-137 02:43–02:44.
 - **Canvas & layout:** SC24 right drawer `[800,0,480,720]`; crop unrelated navigation while preserving status and evidence link.
 - **Visual spec:** 45° neutral 1px hatch at 6px spacing clipped to status glyph or separate background panel; solid foreground text outside hatch.
 - **Exact content:** `Outcome Unknown · Held`; evidence link and missing-readback state.
@@ -3369,7 +3377,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-STG-H-stat — Manual exception context
 - **Purpose / what the viewer perceives:** A sourced industry statistic establishes context, not a measured Oryn result.
 - **Priority:** P0.
-- **Appears in:** H-138 02:43–02:44.
+- **Appears in:** H-138 02:44–02:45.
 - **Canvas & layout:** Center white statistic card `[280,180,720,330]`, source inset 24px at bottom.
 - **Visual spec:** 32px Space Grotesk headline, 11/16 IBM Plex Mono citation, 2px ink border and 6px shadow.
 - **Exact content:** `19.9% of invoices require manual exception handling`; `Ardent Partners · Payables Place · 2026`.
@@ -3385,7 +3393,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-SC-H-postcondition — Independent evidence connector
 - **Purpose / what the viewer perceives:** Verification compares a business postcondition with evidence from an independent authorized source, without resolving an unknown case by assertion.
 - **Priority:** P0.
-- **Appears in:** H-140 02:45–02:46.
+- **Appears in:** H-140 02:46–02:47.
 - **Canvas & layout:** Two flat product cards side by side inside SC24 content, one source card and one `Business postcondition` card, thin connector between; preserve held-case status.
 - **Visual spec:** White panels, 1px warm borders, 8px radius, outlined document glyph, thin ink connector; no green success or cyan.
 - **Exact content:** `Business postcondition`; `Evidence`; `INV-48220`; `Outcome Unknown`; `Held`; `ERP submit timed out`; `Reconciliation required`; `Independent readback unavailable`.
@@ -3417,7 +3425,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-STG-H-closecopy — Presenter closing stack
 - **Purpose / what the viewer perceives:** The founder's final message builds three lines while his face and hands stay visible.
 - **Priority:** P0.
-- **Appears in:** H-145–147 02:50–02:53.
+- **Appears in:** H-145–147 02:51–02:55.
 - **Canvas & layout:** Real close take B occupies full frame; left-aligned text at `(80,160)` within left third, face frame-right, separate subtitle strip.
 - **Visual spec:** White 44px IBM Plex Mono with restrained translucent dark backing; `CAN IMPROVE` actual licensed 700.
 - **Exact content:** `OPERATIONAL KNOWLEDGE`; `CAN IMPROVE`; `HUMAN CONTROL`.
@@ -3433,7 +3441,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-STG-H-url — Deterministic end-card address
 - **Purpose / what the viewer perceives:** A real GitHub address types into a white pill and resolves exactly at the authored cue boundaries.
 - **Priority:** P0.
-- **Appears in:** H-149–152 02:54–02:58.
+- **Appears in:** H-149–152 02:56–03:00.
 - **Canvas & layout:** STG-15 white stage URL field `[300,470,680,52]`; keep wordmark above and sufficient horizontal padding. Use this canonical field position rather than the contradictory script caret y410.
 - **Visual spec:** 18px IBM Plex Mono ink, 2px border, 6px shadow, deterministic caret.
 - **Exact content:** H-149 empty; H-150 `https://github.com/`; H-151 `https://github.com/Harikeshav-R/`; H-152 `https://github.com/Harikeshav-R/Oryn`.
@@ -3449,7 +3457,7 @@ All coordinates use the 1280×720 authored canvas. Product interiors inherit Par
 ### GAP-STG-H-credit — Full challenge credit below URL
 - **Purpose / what the viewer perceives:** Final identity credits the precise challenge and track without competing with the project address.
 - **Priority:** P0.
-- **Appears in:** H-153–154 02:58–03:00.
+- **Appears in:** H-153–154 03:00–03:02.
 - **Canvas & layout:** Center full credit beneath canonical URL pill `[300,470,680,52]`, baseline around y558 and within title-safe area; wordmark remains above.
 - **Visual spec:** 13px IBM Plex Mono ink on dotted bone; URL retains 2px border and 6px shadow; no badge or traction line.
 - **Exact content:** `IBM AI Builders Challenge, North America · AI for Business`; `Oryn`; `https://github.com/Harikeshav-R/Oryn`.
@@ -3484,7 +3492,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-CMP-L-01 — Actual IBM Plex Mono bold face
 - **Purpose / what the viewer perceives:** Hook and closing emphasis changes genuine font weight without shape distortion.
 - **Priority:** P0.
-- **Appears in:** L-002–L-005 00:01–00:05 and L-168 02:46–02:48.
+- **Appears in:** L-002–L-005 00:01–00:05 and L-168 02:48–02:50.
 - **Canvas & layout:** STG-04 type at x85, y150, face clear in x700–1100; existing closing layout retained.
 - **Visual spec:** Licensed IBM Plex Mono 700 WOFF2, 48px hook, true 400→700 swap; no synthesized bold.
 - **Exact content:** Emphasized `workflows`, `learn`, `prove`, and closing `agents that prove` per launch script.
@@ -3708,7 +3716,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-SC-L-09 — Resubmit unavailable status
 - **Purpose / what the viewer perceives:** An unknown ERP outcome is held; the system cannot blindly resubmit it.
 - **Priority:** P0.
-- **Appears in:** L-120 01:57–01:58.
+- **Appears in:** L-120 02:01–02:02.
 - **Canvas & layout:** SC24 drawer [800,0,480,720], static availability text beside investigation area, tooltip anchored to that text.
 - **Visual spec:** Neutral disabled-looking status text and information icon, hatched uncertainty panel; not an actionable retry button.
 - **Exact content:** `INV-48220`, `Outcome Unknown`, `Held`, `Resubmit unavailable`, `Do not resubmit until reconciled`, `Investigate`.
@@ -3724,7 +3732,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-SC-L-10 — Verified summary film transition
 - **Purpose / what the viewer perceives:** Independent readback moves one case from approval required to verified while the unknown stays held.
 - **Priority:** P0.
-- **Appears in:** L-122–L-123 01:59–02:01.
+- **Appears in:** L-122–L-123 02:03–02:05.
 - **Canvas & layout:** Four SC25 cards 232×160 at x264/512/760/1008, y160; snapshot label above.
 - **Visual spec:** White cards, 28px tabular counts, 12px mono labels; hatched unknown glyph.
 - **Exact content:** `Before approval`: `7 Verified Complete`, `2 Escalated`, `1 Approval Required`, `1 Outcome Unknown`; `After approval and verification`: `8 Verified Complete`, `2 Escalated`, `0 Approval Required`, `1 Outcome Unknown`; `Partially Complete`.
@@ -3740,7 +3748,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-SC-L-11 — Six regression cards
 - **Purpose / what the viewer perceives:** One original failure and five nearby variants extend the prior suite to 34.
 - **Priority:** P0.
-- **Appears in:** L-136 02:13–02:14.
+- **Appears in:** L-136 02:17–02:18.
 - **Canvas & layout:** Six horizontally fanned nonrotating outlined cards in stage composition adjacent to SC28 test panel [768,112,464,520], clipped within safe area.
 - **Visual spec:** Bone field, white 2px ink-outlined stage cards, 6px offset shadows; card labels in mono.
 - **Exact content:** `Original failure + 5 nearby variants`; `34 scenarios`; SCN-029 original Kestrel layout v2; SCN-030 spacing; SCN-031 handling before total; SCN-032 zero handling; SCN-033 capitalization; SCN-034 separating rule.
@@ -3756,7 +3764,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-SC-L-12 — Future-only restore explanation
 - **Purpose / what the viewer perceives:** Restore affects future eligible work, never prior business effects.
 - **Priority:** P0.
-- **Appears in:** L-146 02:23–02:24.
+- **Appears in:** L-146 02:27–02:28.
 - **Canvas & layout:** SC30 timeline [264,160,992,400]; dark popover adjacent to restore control at lower right, kept above subtitle strip.
 - **Visual spec:** Ink surface, white 12/18 mono text, 4px radius; no stage shadow inside product.
 - **Exact content:** `Restore affects future eligible work, not prior business effects`.
@@ -3772,7 +3780,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-SC-L-13 — Policy impact total reconciliation
 - **Purpose / what the viewer perceives:** A policy revision identifies the exact impacted suite without silently deploying changes.
 - **Priority:** P0 editorial and data consistency correction.
-- **Appears in:** L-136 and L-149–L-150 02:13–02:14, 02:26–02:28.
+- **Appears in:** L-136 and L-149–L-150 02:30–02:32, 02:26–02:28.
 - **Canvas & layout:** SC31 threshold diff across main 992px content; impact rows beneath effective date.
 - **Visual spec:** White card, warm 1px border, mono values and neutral warning triangles.
 - **Exact content:** `Invoice approval threshold`, `2.00% → 1.50%`, `effective Dec 1`, `1 playbook`, `1 agent`, `34 tests`, `Needs Revalidation`.
@@ -3788,7 +3796,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-SC-L-14 — Exact guide step
 - **Purpose / what the viewer perceives:** Jamal receives one manual, contextual peer-fix instruction.
 - **Priority:** P0.
-- **Appears in:** L-151–L-152 02:28–02:30.
+- **Appears in:** L-151–L-152 02:32–02:34.
 - **Canvas & layout:** SC04 HUD [900,148,320,144] or lower-right adjacent to ERP field without covering it; z30.
 - **Visual spec:** White radius 8, warm 1px border, shadow-md, 12px padding and 16px icons.
 - **Exact content:** `Known fix from AP East: Vendor tax ID format`; `Guide Me`; step `Check the vendor tax ID format`; `Next`, `Back`, `Done`, `Dismiss`.
@@ -3804,7 +3812,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-SC-L-15 — Closed incident and expanded release dashboard
 - **Purpose / what the viewer perceives:** A historical job snapshot, separately closed incident and expanded release coexist without merging populations.
 - **Priority:** P0.
-- **Appears in:** L-155 02:32–02:33.
+- **Appears in:** L-155 02:36–02:37.
 - **Canvas & layout:** SC33 four panels inside [264,112,992,560], 16px gutters; Job counts separate from incident and release panels.
 - **Visual spec:** White 8px cards, 1px warm rules, 12/18 mono metrics and hatched unknown glyph.
 - **Exact content:** `JOB-0117`, `8 Verified Complete · 2 Escalated · 0 Approval Required · 1 Outcome Unknown`, `INC-0042 · Closed`, `v1.1 · Expanded`.
@@ -3820,7 +3828,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-SC-L-16 — Evaluation in immutable audit history
 - **Purpose / what the viewer perceives:** Completed evaluation is traceable alongside human approval and release.
 - **Priority:** P0.
-- **Appears in:** L-157 02:34–02:35.
+- **Appears in:** L-157 02:38–02:39.
 - **Canvas & layout:** SC34 audit table [264,176,992,440], 32px rows; export drawer [800,0,480,720].
 - **Visual spec:** White flat table, warm dividers, mono labels and authorized export drawer.
 - **Exact content:** Headers `Actor`, `Event`, `Object`, `Scope`, `Outcome`; evaluation row `Actor: not recorded | Evaluation | SIM-AP-RECON v0.2 | 28 scenarios | 22 Passed · 6 Passed — Expected Safe Escalation · 0 Failed`; export copy `Export authorized records only?`, `Raw private media is not included.`
@@ -3900,7 +3908,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-STG-L-11 — Continuous containment wipe
 - **Purpose / what the viewer perceives:** Three related cases are contained before any repair and one uninterrupted wipe changes the scene.
 - **Priority:** P0 editorial timing correction.
-- **Appears in:** L-126–L-127 02:03–02:05.
+- **Appears in:** L-126–L-127 02:07–02:09.
 - **Canvas & layout:** Full frame [0,0,1280,720]; vertical leading edge moves left→right; fixed captions above wipe.
 - **Visual spec:** Ink wipe to #0A0A0A background, #141414 surfaces, #333 rules, #F5F5F5 text; no switch UI.
 - **Exact content:** `INV-48231`, `INV-48233`, `INV-48236`, `Verification unavailable`, then `INC-0042`, `Contained`, `3 cases paused`.
@@ -3916,7 +3924,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-STG-L-12 — Verified release ring
 - **Purpose / what the viewer perceives:** Three independently read-back cohort outcomes justify a single ink ring closure.
 - **Priority:** P0.
-- **Appears in:** L-142–L-143 02:19–02:21.
+- **Appears in:** L-142–L-143 02:23–02:25.
 - **Canvas & layout:** SC29 cohort records remain visible; independent STG-02 ring outside product status, open gap at one o'clock.
 - **Visual spec:** Three green checks with adjacent text; ink ring only, no cyan closure.
 - **Exact content:** `3/3 Verified Complete` and three distinct cohort case readbacks.
@@ -3932,7 +3940,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-STG-L-13 — Four-column adapter grid
 - **Purpose / what the viewer perceives:** A broad app montage stays distinct from actual capability claims.
 - **Priority:** P0.
-- **Appears in:** L-159 02:36–02:37; collapse reused at L-165.
+- **Appears in:** L-159 02:40–02:41; collapse reused at L-165.
 - **Canvas & layout:** Four columns, four rows of 140×72px tiles with 12px gaps, starting (342,188); last row contains one left-aligned tile; camera pan 80px with crop safe for captions.
 - **Visual spec:** Bone field, flat white/grey tiles, 1px warm border, 4px radius, 24px marks and 12/18 mono labels; extra apps grey only, no cyan.
 - **Exact content:** `Gmail`, `NetSuite`, `Google Sheets`, `Slack`, `Zoom`, `HubSpot`, `Chrome`, `Salesforce`, `Outlook`, `Excel`, `Teams`, `Meet`, `Edge`.
@@ -3948,7 +3956,7 @@ All coordinates are authored 1280×720, origin top-left. These entries add launc
 ### GAP-STG-L-14 — End-card URL timing
 - **Purpose / what the viewer perceives:** Project URL appears legibly at consistent typing speed and holds through the end.
 - **Priority:** P0 editorial timing correction.
-- **Appears in:** L-173–L-176 02:54–03:00.
+- **Appears in:** L-173–L-176 02:56–03:02.
 - **Canvas & layout:** URL pill centered at [330,470,620,52] after growing from 240px; 2px ink outline, 6px offset; mono text and caret clipped to inner field.
 - **Visual spec:** White fill, ink IBM Plex Mono 15/20, ink 1–2px caret; credit above, bone dotted field.
 - **Exact content:** `IBM AI Builders Challenge · AI for Business`; `https://github.com/Harikeshav-R/Oryn`.

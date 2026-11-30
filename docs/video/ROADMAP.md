@@ -14,7 +14,7 @@ Work in `/Users/hari/Developer/Oryn-demo`, branch `demo/video`; never write to t
 
 **Settled pipeline.** Bob builds `demo/oryn-prototype/` primarily, including a deterministic, scrubbable film runtime. Silent frame-exact product captures and their sidecars go to `demo/video/clips/`; Opus uses HyperFrames for the editable stage, camera, type, graphics, footage, sound and captions. Each three-minute cut is a separate project with one scene sub-composition per storyboard section. Build hackathon first, then launch.
 
-**Clock.** Author at 1280×720 CSS pixels; capture at DPR 2, 2560×1440; deliver 1920×1080, 30 fps. This 30 fps decision supersedes the 60 fps text in both scripts and the older design notes. Absolute storyboard times map to local scene time by subtracting the host start. A film is 180 seconds and 5,400 frames. The beat grid is 120 BPM, 4/4, A minor, from frame 0. Where a cue sheet specifies off-grid offsets, align beat-synced hits to the nearest appropriate half-second without moving the story action; document conflicts and review sound-picture sync. The launch chaos montage expressly uses 0.25–0.5 s cuts; quantize quarter-seconds to the nearest 30 fps frame and report the exception rather than falsifying frame alignment.
+**Clock.** Author at 1280×720 CSS pixels; capture at DPR 2, 2560×1440; deliver 1920×1080, 30 fps. This 30 fps decision supersedes the 60 fps text in both scripts and the older design notes. Absolute storyboard times map to local scene time by subtracting the host start. Hackathon is 182 seconds / 5,460 frames; launch is 182 seconds / 5,460 frames. The beat grid is 120 BPM, 4/4, A minor, from frame 0. Where a cue sheet specifies off-grid offsets, align beat-synced hits to the nearest appropriate half-second without moving the story action; document conflicts and review sound-picture sync. The launch chaos montage expressly uses 0.25–0.5 s cuts; quantize quarter-seconds to the nearest 30 fps frame and report the exception rather than falsifying frame alignment.
 
 **Editorial order.** Lock picture and music/SFX to the storyboard; make a guide track; record the owner's voice last against that picture. On-camera hook and close are recorded at the shoot to script timing with their own usable audio. Transcribe the finished speech, then conform minor slips through timeline edits and holds, never time-stretch speech. No on-screen disclosure tags. The represented third-party interfaces are independently built mocks; do not claim production use, customers, traction or invented Bob findings. The owner speaks all narration. Arc cyan means executing now, not a success color; the ring closes only on verified readback.
 
@@ -36,7 +36,7 @@ demo/video/launch/                     separate HyperFrames project, same struct
 demo/video/renders/                    draft and delivery MP4s
 ```
 
-Each project has one root `index.html`, `data-duration="180"`, and section hosts at absolute film times. Scene source is `compositions/<section-id>.html`; scene-local time starts at zero. Sync the kit into each project's `assets/kit/` and `compositions/`. Copy media into the project's `assets/` and use project-relative `assets/...` URLs, never source paths outside that project in HTML. A stage host, scene root and registered timeline must share the composition ID. Name stems and review artifacts with `hackathon` or `launch` so they cannot overwrite each other.
+Each project has one root `index.html`, `data-duration="182"` for both cuts, and section hosts at absolute film times. Scene source is `compositions/<section-id>.html`; scene-local time starts at zero. Sync the kit into each project's `assets/kit/` and `compositions/`. Copy media into the project's `assets/` and use project-relative `assets/...` URLs, never source paths outside that project in HTML. A stage host, scene root and registered timeline must share the composition ID. Name stems and review artifacts with `hackathon` or `launch` so they cannot overwrite each other.
 
 | Cut | Clip ID | Film interval | Seconds | Frames |
 |---|---|---:|---:|---:|
@@ -46,18 +46,20 @@ Each project has one root `index.html`, `data-duration="180"`, and section hosts
 | hackathon | hk-h4c-playbook | 01:35–01:42 | 7 | 210 |
 | hackathon | hk-h4d-agent | 01:42–01:49 | 7 | 210 |
 | hackathon | hk-h4e-simulate | 01:49–01:57 | 8 | 240 |
-| hackathon | hk-h4f-job | 01:57–02:08 | 11 | 330 |
-| hackathon | hk-h4g-heal | 02:08–02:22 | 14 | 420 |
-| hackathon | hk-h4h-breadth | 02:22–02:38 | 16 | 480 |
+| hackathon | hk-h4f0-agent-run | 01:57–02:02 | 5 | 150 |
+| hackathon | hk-h4f-job | 02:02–02:13 | 11 | 330 |
+| hackathon | hk-h4g-heal | 02:13–02:27 | 14 | 420 |
+| hackathon | hk-h4h-breadth | 02:27–02:39 | 12 | 360 (capture 480; f0–269, f360–419, f450–479) |
 | launch | lk-l2-chaos | 00:10–00:22 | 12 | 360 |
 | launch | lk-l4-privacy | 00:32–00:44 | 12 | 360 |
 | launch | lk-l5-observe | 00:44–00:56 | 12 | 360 |
 | launch | lk-l6-discover | 00:56–01:12 | 16 | 480 |
 | launch | lk-l7-create | 01:12–01:30 | 18 | 540 |
 | launch | lk-l8-simulate | 01:30–01:46 | 16 | 480 |
-| launch | lk-l9-run | 01:46–02:03.50 | 17.5 | 525 |
-| launch | lk-l10-heal | 02:03.50–02:24 | 20.5 | 615 |
-| launch | lk-l11-breadth | 02:24–02:44 | 20 | 600 |
+| launch | lk-l9-run | 01:46–02:07.50, split around insert | 17.5 | 525 |
+| launch | lk-l9a-agent-run | 01:47–01:51 | 4 | 120 |
+| launch | lk-l10-heal | 02:07.50–02:28 | 20.5 | 615 |
+| launch | lk-l11-breadth | 02:28–02:46 | 18 | 540 (capture 600; f0–449, f480–509, f540–599) |
 
 The two heal clips already contain FX-01, the light-to-dark wipe; do not apply it again in HyperFrames. H1, H3, H5, L1, L3 and L12 are footage/stage scenes, not product captures. H3 includes H-027–H-036 lifecycle, H-037–H-047 AI boundary and H-048–H-056 actual Bob review. Camera footage is `footage/hk-hook.mov`, `hk-close.mov`, `lk-hook.mov`, `lk-close.mov`; actual Bob review is `footage/bob-review.mov`.
 
@@ -91,8 +93,8 @@ Actual cursor entries cover every captured frame; anchor samples cover each chan
 | beat 3 | 1.0 | 30 |
 | beat 4 | 1.5 | 45 |
 | beat 1, bar 2 | 2.0 | 60 |
-| last half-second boundary | 179.5 | 5385 |
-| exclusive end | 180.0 | 5400 |
+| hackathon last half-second / exclusive end | 181.5 / 182.0 | 5445 / 5460 |
+| launch last half-second / exclusive end | 181.5 / 182.0 | 5445 / 5460 |
 
 Compute each beat from its index rather than accumulating rounding. 1 frame = 1/30 s; 1 beat = 15 frames; 1 bar = 60 frames. A source cue may be off-grid; do not silently change a visible action or pretend an off-grid SFX is on-grid.
 
@@ -124,7 +126,23 @@ Every Bob prompt begins with `Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).` The
 - **SO-B7 Evidence for the contest.** Keep the Bob session transcript/screenshots for each prompt and note the commit hash. Do not claim in any file what Bob did beyond what happened.
 - **SO-B8 Report.** End with: items completed (IDs), files added/changed, commands run and results, deviations from the inventory with reasons, and open questions.
 
-## 0.6 Calendar and contingency
+## 0.6 Re-cut addendum (2026-11-30)
+
+Viewers could not see the agent acting, so both cuts now show its Gmail → NetSuite work before the job ledger. Storyboard script times win over any older absolute time quoted in a completed or pending prompt.
+
+| Cut | Insert | Silent trims | Retime / end |
+|---|---|---|---|
+| Hackathon | H-091A–D, 01:57–02:02, 5 s; spoken “The agent reads, fills, matches, and submits.” | H-126–H-128, H-131 | H-092–H-125 +5 s; H-129–H-130 +2 s; H-132 and H-133–H-147 start +1 s; widen H-147 by 1 s; H-148–H-154 +2 s. Net +2 s: 03:02 / 182 s / 5,460 frames. |
+| Launch | L-109A–D, 01:47–01:51, 4 s, silent, after L-109 | L-162, L-164 | L-110–L-161 +4 s; L-163 +3 s; L-165–L-176 +2 s. 03:02 / 182 s / 5,460 frames. |
+
+Owner approved +2 s hackathon and +2 s launch, with PO-1031 total `$6,240.00` added to Part B fixtures. Launch keeps its 195 words: “Seven verified.” precedes the silent proof, then “Two escalated.” The acting sets up, rather than replaces, the concept that the most arresting moment is an agent refusing to guess.
+
+**Shoot decisions 2026-11-30:** Use one iPhone 18 Pro on a tripod in a closed room with a plain white wall and desk. Record one 4K SDR wide take per line, three takes each; derive hook punch-ins from the same take. H-147 now holds two seconds, giving the hackathon close five seconds.
+
+## 0.7 Calendar and contingency
+
+The section numbers below retain their historical labels; this addendum takes precedence for re-cut timing.
+
 
 Days are local Eastern dates. Work in dependency order even when a task slips to a later day. The deadline is Wednesday, December 2, 2026, at 5:00 PM ET; aim to submit at least one day early. Leave the launch cut until the hackathon submission is secure if time becomes tight.
 
@@ -148,7 +166,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 
 **If behind, cut in this order, never by falsifying the demo:** (1) optional 15-second and 30-second launch cut-downs; (2) launch-only polish and nonessential b-roll; (3) defer the entire launch cut until after contest submission; (4) simplify stage decoration and nonessential transition variety while preserving readable story and actual evidence; (5) simplify nonessential breadth presentation without removing required hackathon problem, solution, AI, Bob, demonstration, impact or next steps. Never cut the Bob-primary build, actual Bob evidence, spoken narration, certificates, truthful outcomes, legibility, audio and link checks, slides, project page or deadline buffer. If a required item cannot be done, explicitly report the missing requirement instead of calling the package complete.
 
-## 0.7 Master step index
+## 0.8 Master step index
 
 | Done | Step | Title (entries, film time) | Why / depends on |
 |---|---|---|---|
@@ -200,6 +218,7 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | CAP-05 | Capture and verify `hk-h4d-agent` as specified above. | BOB capture prerequisites (see Part 1.4) |
 | [x] | CAP-06 | Capture and verify `hk-h4e-simulate` as specified above. | BOB capture prerequisites (see Part 1.4) |
 | [x] | CAP-07 | Capture and verify `hk-h4f-job` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [x] | CAP-07a | Capture `hk-h4f0-agent-run` (H-091A–D, 01:57–02:02, 150 frames). | Agent-run product actions; see Part 1.4 and HK-11a evidence. |
 | [x] | CAP-08 | Capture and verify `hk-h4g-heal` as specified above. | BOB capture prerequisites (see Part 1.4) |
 | [x] | CAP-09 | Capture and verify `hk-h4h-breadth` as specified above. | BOB capture prerequisites (see Part 1.4) |
 | [x] | CAP-10 | Capture and verify `lk-l2-chaos` as specified above. | BOB capture prerequisites (see Part 1.4) |
@@ -209,13 +228,14 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | CAP-14 | Capture and verify `lk-l7-create` as specified above. | BOB capture prerequisites (see Part 1.4) |
 | [x] | CAP-15 | Capture and verify `lk-l8-simulate` as specified above. | BOB capture prerequisites (see Part 1.4) |
 | [x] | CAP-16 | Capture and verify `lk-l9-run` as specified above. | BOB capture prerequisites (see Part 1.4) |
+| [ ] | CAP-16a | Capture `lk-l9a-agent-run` (L-109A–D, 01:47–01:51, 120 frames). | CAP-16 and the hackathon agent-run BOB work; see Part 1.4. |
 | [x] | CAP-17 | Capture and verify `lk-l10-heal` as specified above. | BOB capture prerequisites (see Part 1.4) |
 | [x] | CAP-18 | Capture and verify `lk-l11-breadth` as specified above. | BOB capture prerequisites (see Part 1.4) |
-| [ ] | SHOOT-01 | Prepare the room and frame (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170; 00:00–00:10 and 02:44–02:53) | PRE-* worktree and equipment checks; scripts provide the exact lines. Capture all four presenter shots on one day with matching setup. |
+| [ ] | SHOOT-01 | Prepare the room and frame (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170; hook 00:00–00:10; closes 02:50–02:55 / 02:46–02:54) | PRE-* worktree and equipment checks; scripts provide the exact lines. Capture all four presenter shots on one day with matching setup. |
 | [ ] | SHOOT-02 | Record the four presenter shots (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170) | SHOOT-01. These are physical actions, not generated output. Use the storyboard entries to settle any discrepancy in exact take boundaries. |
 | [ ] | SHOOT-03 | Capture the real Bob review (H-048–H-056, 01:13–01:22, 9 s) | BOB-* implementation and final Bob review; SHOOT-01. Capture Bob's actual work rather than a reenactment. |
 | [ ] | SHOOT-04 | Ingest, back up and make seekable proxies (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170) | SHOOT-02 and SHOOT-03. HyperFrames needs local media with short keyframe intervals and preserved on-camera sound. |
-| [x] | HK-00 | Scaffold the hackathon project (H-001–H-154, 00:00–03:00, 180 s) | Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05. |
+| [x] | HK-00 | Scaffold the hackathon project (H-001–H-154, 00:00–03:02, 182 s) | Establish the single project and its shared stage kit before building any scene. Tick PRE-02 and KIT-01–KIT-05. |
 | [ ] | HK-01 | Introduction (H-001–H-013, 00:00–00:26, 26 s) | Establish presenter, identity and the central standard. Tick HK-00, SHOOT-02 and SHOOT-04. |
 | [x] | HK-02 | Problem and source context (H-014–H-026, 00:26–00:52, 26 s) | Show affected people, sourced costs and the verification gap. Tick HK-00 and CAP-01. |
 | [x] | HK-03 | Lifecycle ring (H-027–H-036, 00:52–01:02, 10 s) | Explain the complete governed loop before showing the AI boundary. Tick HK-00 and the reusable lifecycle kit. |
@@ -226,13 +246,14 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [x] | HK-08 | Candidate and playbook (H-070–H-076, 01:35–01:42, 7 s) | Separate proposed workflow knowledge from approved guidance. Tick HK-07 and CAP-04. |
 | [x] | HK-09 | Agent definition and gates (H-077–H-083, 01:42–01:49, 7 s) | Show agent scope, risk and release gates before simulation. Tick HK-08 and CAP-05. |
 | [x] | HK-10 | Simulator and corrected boundary (H-084–H-091, 01:49–01:57, 8 s) | Demonstrate the failed boundary, correct it and satisfy the gate. Tick HK-09 and CAP-06. |
-| [x] | HK-11 | Supervised job and approval (H-092–H-102, 01:57–02:08, 11 s) | Demonstrate distinct outcomes and independent verification. Tick HK-10 and CAP-07. |
-| [x] | HK-12 | Containment, correction and release (H-103–H-116, 02:08–02:22, 14 s) | Contain before repair, test the bounded change and earn release. Tick HK-11 and CAP-08. |
-| [x] | HK-13 | Breadth and command center (H-117–H-132, 02:22–02:38, 16 s) | Show adjacent workflows without changing the hero's facts. Tick HK-12 and CAP-09. |
-| [ ] | HK-14 | Impact, next steps and close (H-133–H-154, 02:38–03:00, 22 s) | Finish with intended impact, honest next steps, the founder and project address. Tick HK-13, CAP-07–CAP-09, SHOOT-02 and SHOOT-04. |
-| [ ] | HK-assemble | Mount and check continuity (H-001–H-154, 00:00–03:00, 180 s) | Join every finished scene without changing its internal story. Tick HK-00–HK-14. |
-| [ ] | HK-polish | Picture and timing review (H-001–H-154, 00:00–03:00, 180 s) | Lock an intelligible picture before the separate sound and voice steps. Tick HK-assemble. |
-| [ ] | LK-00 | Scaffold the launch project (L-001–L-176, 00:00–03:00, 180 s) | Establish the single editable launch project after the stage kit, licensed fonts and hackathon assembly are accepted. Depends on HK-assemble, PRE-02 and KIT-01–KIT-05. |
+| [x] | HK-11a | Agent run (H-091A–D, 01:57–02:02, 5 s). | CAP-07a; evidence: `demo/video/hackathon/work/HK-11a-notes.md`. |
+| [x] | HK-11 | Supervised job and approval (H-092–H-102, 02:02–02:13, 11 s) | Demonstrate distinct outcomes and independent verification. Tick HK-10 and CAP-07. |
+| [x] | HK-12 | Containment, correction and release (H-103–H-116, 02:13–02:27, 14 s) | Contain before repair, test the bounded change and earn release. Tick HK-11 and CAP-08. |
+| [x] | HK-13 | Breadth and command center (H-117–H-132, 02:27–02:39, 12 s) | Show adjacent workflows without changing the hero's facts. Tick HK-12 and CAP-09. |
+| [ ] | HK-14 | Impact, next steps and close (H-133–H-154, 02:39–03:02, 23 s) | Finish with intended impact, honest next steps, the founder and project address. Tick HK-13, CAP-07–CAP-09, SHOOT-02 and SHOOT-04. |
+| [ ] | HK-assemble | Mount and check continuity (H-001–H-154, 00:00–03:02, 182 s) | Join every finished scene without changing its internal story. Tick HK-00–HK-14. |
+| [ ] | HK-polish | Picture and timing review (H-001–H-154, 00:00–03:02, 182 s) | Lock an intelligible picture before the separate sound and voice steps. Tick HK-assemble. |
+| [ ] | LK-00 | Scaffold the launch project (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s) | Establish the single editable launch project after the stage kit, licensed fonts and hackathon assembly are accepted. Depends on HK-assemble, PRE-02 and KIT-01–KIT-05. |
 | [ ] | LK-01 | Human hook (L-001–L-008, 00:00–00:10, 10 s) | Establish the speaker and question before the first product crop. Depends on LK-00, SHOOT-02 and SHOOT-04. |
 | [ ] | LK-02 | Chaos montage (L-009–L-024, 00:10–00:22, 12 s) | Show fragmented work and distinguish a click from an outcome. Depends on LK-01 and CAP-10. |
 | [ ] | LK-03 | Reveal Oryn (L-025–L-034, 00:22–00:32, 10 s) | Resolve the chaos into the open brand mark. Depends on LK-02 and KIT-01–KIT-05. |
@@ -241,29 +262,29 @@ Days are local Eastern dates. Work in dependency order even when a task slips to
 | [ ] | LK-06 | Discover and lifecycle overview (L-059–L-074, 00:56–01:12, 16 s) | Introduce the complete lifecycle as an overview while preserving the evidence and policy boundary. Depends on LK-05, CAP-13 and KIT-01–KIT-05. |
 | [ ] | LK-07 | Create an agent (L-075–L-092, 01:12–01:30, 18 s) | Turn the reviewed playbook into a scoped candidate with visible pending gates. Depends on LK-06 and CAP-14. |
 | [ ] | LK-08 | Simulate and approve (L-093–L-108, 01:30–01:46, 16 s) | Demonstrate the boundary failure, safe escalation and a reviewed release. Depends on LK-07 and CAP-15. |
-| [ ] | LK-09 | Run, approve and hold (L-109–L-126, 01:46–02:04, 18 s) | Preserve the mixed Job outcomes and independent readback before the incident. Depends on LK-08, CAP-16 and CAP-17. |
-| [ ] | LK-10 | Contain, repair and verify (L-127–L-146, 02:04–02:24, 20 s) | Show containment before correction and limited release before expansion. Depends on LK-09 and CAP-17. |
-| [ ] | LK-11 | Breadth montage (L-147–L-166, 02:24–02:44, 20 s) | Show the adjacent workflows and honest capability boundaries. Depends on LK-10 and CAP-18. |
-| [ ] | LK-12 | Human close and end card (L-167–L-176, 02:44–03:00, 16 s) | Return to the person, then hold the project URL and challenge credit. Depends on LK-11, SHOOT-02 and SHOOT-04. |
-| [ ] | LK-assemble | Assemble launch picture (L-001–L-176, 00:00–03:00, 180 s) | Integrate all twelve accepted compositions without moving their story events. Depends on LK-01–LK-12. |
-| [ ] | LK-polish | Picture continuity and readability (L-001–L-176, 00:00–03:00, 180 s) | Check the assembled picture before the audio and VO pipeline. Depends on LK-assemble. |
+| [ ] | LK-09 | Run, approve and hold (L-109–L-126 plus L-109A–D, 01:46–02:08, 22 s) | Preserve the mixed Job outcomes and independent readback before the incident. Depends on LK-08, CAP-16, CAP-16a and CAP-17. |
+| [ ] | LK-10 | Contain, repair and verify (L-127–L-146, 02:08–02:28, 20 s) | Show containment before correction and limited release before expansion. Depends on LK-09 and CAP-17. |
+| [ ] | LK-11 | Breadth montage (L-147–L-166, 02:28–02:46, 18 s) | Show the adjacent workflows and honest capability boundaries. Depends on LK-10 and CAP-18. |
+| [ ] | LK-12 | Human close and end card (L-167–L-176, 02:46–03:02, 16 s) | Return to the person, then hold the project URL and challenge credit. Depends on LK-11, SHOOT-02 and SHOOT-04. |
+| [ ] | LK-assemble | Assemble launch picture (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s) | Integrate all twelve accepted compositions without moving their story events. Depends on LK-01–LK-12. |
+| [ ] | LK-polish | Picture continuity and readability (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s) | Check the assembled picture before the audio and VO pipeline. Depends on LK-assemble. |
 | [ ] | LK-15 | Optional 15-second cut-down (L-001–L-006, L-030–L-031, L-094–L-099, L-119–L-121, L-127, L-138, L-142, L-174–L-176; 00:00–00:15, 15 s) | Produce an independent short edit only after picture, audio and spoken narration are accepted. Depends on LK-polish, AUD-02, VO-02, VO-04, VO-05, AUD-03 and QA-02; run th… |
 | [ ] | LK-30 | Optional 30-second cut-down (L-001–L-006, L-009–L-018, L-030–L-031, L-035–L-041, L-059–L-062, L-074, L-094, L-096, L-099, L-103, L-114–L-121, L-127, L-132–L-135, L-138, L-140–L-144, L-170, L-172, L-174–L-176; 00:00–00:30, 30 s) | Make a longer independent short retaining privacy and the human repair. Depends on LK-polish, AUD-02, VO-02, VO-04, VO-05, AUD-03 and QA-02; run this cut's own audio, cap… |
-| [ ] | AUD-01 | Hackathon music, effects and guide (H-001–H-154, 00:00–03:00, 180 s; hackathon only) | SHOOT-04, all CAP-* hackathon clips, HK-assemble and HK-polish. The picture is the timing authority; VO is recorded after this pass. |
-| [ ] | AUD-02 | Launch music, effects and guide (L-001–L-176, 00:00–03:00, 180 s) | SHOOT-04, launch CAP-* clips, LK-assemble and LK-polish; AUD-01 establishes shared sound language. |
-| [ ] | AUD-03 | Final mix and loudness (H-001–H-154 and L-001–L-176, each 00:00–03:00) | For hackathon, AUD-01, VO-01, VO-03 and VO-05; for launch, AUD-02, VO-02, VO-04 and VO-05. Run separately after the selected cut's narration is placed. Hackathon may fini… |
-| [ ] | VO-01 | Record hackathon narration (H-001–H-154, 00:00–03:00, 180 s; hackathon only) | HK-polish and AUD-01; picture and guide are locked. Record the voice last, except the actual on-camera takes already recorded at SHOOT-02. |
-| [ ] | VO-02 | Record launch narration (L-001–L-176, 00:00–03:00, 180 s) | LK-polish, AUD-02 and SHOOT-02. Same real speaker, room and picture-lock rule as VO-01. |
-| [ ] | VO-03 | Hackathon transcript and captions (H-001–H-154, 00:00–03:00, 180 s; hackathon only) | VO-01, AUD-01 and HK-assemble. Transcribe the actual full speech reference, including the camera clips. |
-| [ ] | VO-04 | Launch transcript and captions (L-001–L-176, 00:00–03:00, 180 s) | VO-02, AUD-02 and LK-assemble. |
-| [ ] | VO-05 | Conform picture to narration (H-001–H-154 or L-001–L-176, each 00:00–03:00) | VO-03 for hackathon or VO-04 for launch. Run once per cut before its AUD-03 final mix. |
-| [ ] | QA-01 | Hackathon full review (H-001–H-154, 00:00–03:00, 180 s; hackathon only) | VO-05 for hackathon and its AUD-03 mix, HK-polish; all real Bob facts and footage must exist. |
-| [ ] | QA-02 | Launch full review (L-001–L-176, 00:00–03:00, 180 s) | VO-05 for launch, AUD-03 for launch and LK-polish. |
-| [ ] | QA-03 | Render and inspect both deliveries (H-001–H-154 and L-001–L-176, each 00:00–03:00) | QA-01 for the hackathon or QA-02 for launch, plus human preview and audio approval. Run hackathon first; launch may follow after submission. |
-| [ ] | QA-04 | Upload, thumbnail and logged-out viewing (H-001–H-154 or L-001–L-176, each 00:00–03:00) | QA-03 for the relevant cut. Hackathon upload is required for SUB-03; launch upload is separate. |
+| [ ] | AUD-01 | Hackathon music, effects and guide (H-001–H-154, 00:00–03:02, 182 s; hackathon only) | SHOOT-04, all CAP-* hackathon clips, HK-assemble and HK-polish. The picture is the timing authority; VO is recorded after this pass. |
+| [ ] | AUD-02 | Launch music, effects and guide (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s) | SHOOT-04, launch CAP-* clips, LK-assemble and LK-polish; AUD-01 establishes shared sound language. |
+| [ ] | AUD-03 | Final mix and loudness (H-001–H-154 and L-001–L-176, hackathon 00:00–03:02; launch 00:00–03:02) | For hackathon, AUD-01, VO-01, VO-03 and VO-05; for launch, AUD-02, VO-02, VO-04 and VO-05. Run separately after the selected cut's narration is placed. Hackathon may fini… |
+| [ ] | VO-01 | Record hackathon narration (H-001–H-154, 00:00–03:02, 182 s; hackathon only) | HK-polish and AUD-01; picture and guide are locked. Record the voice last, except the actual on-camera takes already recorded at SHOOT-02. |
+| [ ] | VO-02 | Record launch narration (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s) | LK-polish, AUD-02 and SHOOT-02. Same real speaker, room and picture-lock rule as VO-01. |
+| [ ] | VO-03 | Hackathon transcript and captions (H-001–H-154, 00:00–03:02, 182 s; hackathon only) | VO-01, AUD-01 and HK-assemble. Transcribe the actual full speech reference, including the camera clips. |
+| [ ] | VO-04 | Launch transcript and captions (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s) | VO-02, AUD-02 and LK-assemble. |
+| [ ] | VO-05 | Conform picture to narration (H-001–H-154 or L-001–L-176, hackathon 00:00–03:02; launch 00:00–03:02) | VO-03 for hackathon or VO-04 for launch. Run once per cut before its AUD-03 final mix. |
+| [ ] | QA-01 | Hackathon full review (H-001–H-154, 00:00–03:02, 182 s; hackathon only) | VO-05 for hackathon and its AUD-03 mix, HK-polish; all real Bob facts and footage must exist. |
+| [ ] | QA-02 | Launch full review (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s) | VO-05 for launch, AUD-03 for launch and LK-polish. |
+| [ ] | QA-03 | Render and inspect both deliveries (H-001–H-154 and L-001–L-176, hackathon 00:00–03:02; launch 00:00–03:02) | QA-01 for the hackathon or QA-02 for launch, plus human preview and audio approval. Run hackathon first; launch may follow after submission. |
+| [ ] | QA-04 | Upload, thumbnail and logged-out viewing (H-001–H-154 or L-001–L-176, hackathon 00:00–03:02; launch 00:00–03:02) | QA-03 for the relevant cut. Hackathon upload is required for SUB-03; launch upload is separate. |
 | [ ] | SUB-01 | Build the contest slide deck (Appendix A, H-001–H-154; hackathon only) | QA-01 and the real Bob review; may run while the final hackathon upload is processing. |
 | [ ] | SUB-02 | Prepare project page copy (Appendix B, H-001–H-154; hackathon only) | real BOB-* build and review, QA-01, SUB-01; QA-04 supplies the final video URL. |
-| [ ] | SUB-03 | Upload certificates and submit (H-001–H-154, 00:00–03:00; hackathon only) | PRE-* SkillsBuild certificates and account access, QA-03 and QA-04 hackathon, SUB-01 and SUB-02. Submit early; deadline is **December 2, 2026, 5:00 PM ET** under Official… |
+| [ ] | SUB-03 | Upload certificates and submit (H-001–H-154, 00:00–03:02; hackathon only) | PRE-* SkillsBuild certificates and account access, QA-03 and QA-04 hackathon, SUB-01 and SUB-02. Submit early; deadline is **December 2, 2026, 5:00 PM ET** under Official… |
 
 # Part 1 · Prerequisites
 
@@ -1075,6 +1096,8 @@ BUILD:
 TRAPS: scene times are local; sidecar coordinates are authored pixels; guide overlays must not appear in delivery.
 MOUNT: kit-owned QA harness only, not a film scene. TRAPS: do not animate left/top/width/height or CSS-transform an element GSAP transforms; no extra captions. QA: SO-O7–SO-O9; compare target rectangles at frame zero, anchor change, first/last frame, reverse seek and midpoint. REPORT: helper names and inputs, snapshots, checks, missing clip or anchor, deviations and questions; stop.
 ```
+**Re-cut 2026-11-30:** The FRT-05 editor range may take the selected cut's length: hackathon 0–5459 and launch 0–5459. Do not change kit code solely for this note.
+
 
 ### KIT-03 · Captions, lower-thirds and type (H-001–H-013; L-001–L-009, 00:00–00:26 / 00:00–00:10)
 **Why / depends on:** KIT-01. Text must stay editable and legible.
@@ -1298,18 +1321,38 @@ Every CAP row requires all of these checks: timeline and capture script exist; r
 | CAP-04 | H-070–H-076, 01:35–01:42 | 7 s / 210 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4c-playbook` | Three examples and neutral `Approved for Guidance`. |
 | CAP-05 | H-077–H-083, 01:42–01:49 | 7 s / 210 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4d-agent` | Scoped Tier 3, pending gate checks. |
 | CAP-06 | H-084–H-091, 01:49–01:57 | 8 s / 240 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4e-simulate` | 21/6/1 then 22/6/0. |
-| CAP-07 | H-092–H-103, 01:57–02:08 | 11 s / 330 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4f-job` | 7/2/1/1 then 8/2/0/1 after readback; unknown held. |
-| CAP-08 | H-104–H-116, 02:08–02:22 | 14 s / 420 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4g-heal` | Inspect complete 400ms wipe and 34-case suite. If wipe begins before 02:08, move this boundary and CAP-07 end to at least 0.3s before wipe begins; recompute both frame counts and update both timelines. |
-| CAP-09 | H-117–H-132, 02:22–02:38 | 16 s / 480 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4h-breadth` | Policy 34 tests, blocked discount, capabilities. |
+| CAP-07a | H-091A–D, 01:57–02:02 | 5 s / 150 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4f0-agent-run` | Agent read, fill, match, submit; neutral unverified stop. |
+| CAP-07 | H-092–H-103, 02:02–02:13 | 11 s / 330 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4f-job` | 7/2/1/1 then 8/2/0/1 after readback; unknown held. |
+| CAP-08 | H-103–H-116, 02:13–02:27 | 14 s / 420 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4g-heal` | Complete 400ms wipe inside capture; 34-case suite. |
+| CAP-09 | H-117–H-132, 02:27–02:39 | capture 16 s / 480; edit 12 s / 360 | `bun run scripts/capture.ts --cut hackathon --clip hk-h4h-breadth` | Retain f0–269, f360–419, f450–479; policy 34 tests, blocked discount, capabilities. |
 | CAP-10 | L-010–L-022, 00:10–00:22 | 12 s / 360 | `bun run scripts/capture.ts --cut launch --clip lk-l2-chaos` | Mock crop montage and exact source states. |
 | CAP-11 | L-035–L-044, 00:32–00:44 | 12 s / 360 | `bun run scripts/capture.ts --cut launch --clip lk-l4-privacy` | Consent, masked BANK ACCT / TAX ID / CARD. |
 | CAP-12 | L-045–L-057, 00:44–00:56 | 12 s / 360 | `bun run scripts/capture.ts --cut launch --clip lk-l5-observe` | Consent before meeting, Fri 12:00. |
 | CAP-13 | L-058–L-074, 00:56–01:12 | 16 s / 480 | `bun run scripts/capture.ts --cut launch --clip lk-l6-discover` | Three demonstrations; neutral guidance. |
 | CAP-14 | L-075–L-090, 01:12–01:30 | 18 s / 540 | `bun run scripts/capture.ts --cut launch --clip lk-l7-create` | Intent exact text, Tier 3 and pending gate. |
 | CAP-15 | L-091–L-107, 01:30–01:46 | 16 s / 480 | `bun run scripts/capture.ts --cut launch --clip lk-l8-simulate` | 28 scenarios, 21/6/1 then 22/6/0. |
-| CAP-16 | L-108–L-126, 01:46–02:03.50 | 17.5 s / 525 | `bun run scripts/capture.ts --cut launch --clip lk-l9-run` | Correct partial boundary; no duplicate wipe. |
-| CAP-17 | L-124–L-144, 02:03.50–02:24 | 20.5 s / 615 | `bun run scripts/capture.ts --cut launch --clip lk-l10-heal` | Full 02:03.8–02:04.2 wipe inside clip; 34 scenarios, 3/3 readback. |
-| CAP-18 | L-145–L-160, 02:24–02:44 | 20 s / 600 | `bun run scripts/capture.ts --cut launch --clip lk-l11-breadth` | Map, revalidation, capabilities and evidence. |
+| CAP-16 | L-108–L-126, 01:46–02:07.50, split around insert | 17.5 s / 525 | `bun run scripts/capture.ts --cut launch --clip lk-l9-run` | f0–29 then f30–524 after CAP-16a; no duplicate wipe. |
+| CAP-16a | L-109A–D, 01:47–01:51 | 4 s / 120 | `bun run scripts/capture.ts --cut launch --clip lk-l9a-agent-run` | First 120 frames of hackathon agent-run actions; open ring and stopped pointer. |
+| CAP-17 | L-124–L-144, 02:07.50–02:28 | 20.5 s / 615 | `bun run scripts/capture.ts --cut launch --clip lk-l10-heal` | Full 02:07.80–02:08.20 wipe inside clip; 34 scenarios, 3/3 readback. |
+| CAP-18 | L-145–L-166, 02:28–02:46 | capture 20 s / 600; edit 18 s / 540 | `bun run scripts/capture.ts --cut launch --clip lk-l11-breadth` | Retain f0–449, f480–509, f540–599. |
+
+### CAP-07a · Hackathon agent-run capture
+
+- [x] Captured `hk-h4f0-agent-run`, 150 frames. MP4 SHA-256 `cf95dfdd319036ac458b9817509a2a382559015dd708fde182d926777c9b16a0`; JSON SHA-256 `2fc4e201deca3b82db5a728e3da61a829082b148db0745e75afd618a1892b54c`. Evidence: `demo/video/hackathon/work/HK-11a-notes.md` and `HK-11a-deviations.md`.
+
+### CAP-16a · Launch agent-run capture
+
+**Why / depends on:** CAP-16 and the BOB work that built the hackathon agent run. This launch capture is not yet built.
+
+- [ ] Capture the 120-frame launch variant and sidecar; inspect actions, anchors, stop state and SHA-256 for both files.
+
+**Prompt (paste into IBM Bob)**
+```text
+Obey ROADMAP.md section 0.5 (SO-B1 to SO-B8).
+STEP: CAP-16a. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype. GOAL: capture L-109A–D, 01:47–01:51, as lk-l9a-agent-run, 120 frames at 30 fps. SOURCE OF TRUTH: docs/video/launch-video-script.md L-109A–D, inventory Part B, and src/product/clip-specs-agent-run.ts HK_H4F0. INPUTS: CAP-16 and the existing hackathon agent-run actions, bar, pointer and capture runtime.
+BUILD: Reuse the first 120 frames of HK_H4F0 with a launch spec file or shared builder; register lk-l9a-agent-run in scripts/clips.ts with length 120. Run `bun run scripts/capture.ts --cut launch --clip lk-l9a-agent-run`. Read f0–29: attachment press f12–14, document f15–19, total outline f22, chip 1 f27. Fill f30–59: NetSuite cut f30, INV-48210 typed f33–44, $6,240.00 f45–57, chip 2 f57. Match f60–89: press f66–68, PO-1031 panel f69–74, Matched f75, chip 3 f78. Submit f90–119: press f93–95, neutral `Submitted · Not yet verified` f96, chip 4 and Stopped f99, pointer fades f99–104 and is hidden f105–119. Ring stays open; cyan ends at stop.
+VERIFY: Apply Part 1.4 capture checks, inspect boundary/action frames and real sidecar anchors, and report MP4 and JSON SHA-256. Preserve deterministic product actions, no fabricated check, no live or real-data claim. REPORT: SO-B8 and exact paths, hashes, frame count and any deviations.
+```
 
 - [x] CAP-01 · Capture and verify `hk-h2-problem` as specified above.
 - [x] CAP-02 · Capture and verify `hk-h4a-enroll` as specified above.
@@ -1346,15 +1389,16 @@ Every CAP row requires all of these checks: timeline and capture script exist; r
 
 ## 2.1 Shoot day
 
-### SHOOT-01 · Prepare the room and frame (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170; 00:00–00:10 and 02:44–02:53)
+### SHOOT-01 · Prepare the room and frame (H-001–H-005, H-143–H-147; L-001–L-008, L-167–L-170; hook 00:00–00:10; closes 02:50–02:55 / 02:46–02:54)
 
 **Why / depends on:** PRE-* worktree and equipment checks; scripts provide the exact lines. Capture all four presenter shots on one day with matching setup.
 
 **Checklist**
-- [ ] Pre-flight: `docs/video/hackathon-video-script.md`, `docs/video/launch-video-script.md`, camera or phone capable of 16:9, tripod, external microphone and headphones, charged batteries, storage, soft window or diffused key, neutral laptop, teleprompter and visible timer outside the lens frame.
+- [ ] Pre-flight: both scripts, iPhone 18 Pro, tripod, external microphone and headphones, charged batteries, storage, one soft key lamp, desk, optional closed laptop, teleprompter and visible timer outside the lens frame.
 - [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo`; then set up and shoot yourself. Opus must not claim the shoot happened.
-- [ ] Verify: quiet bright room; eye-level locked camera; presenter frame-right; upper-left third clear for white type; subtitle band x128–1152/y630–688 and lower-third do not cover the face.
-- [ ] Verify: 16:9 medium-wide and matching tighter framing, same eyeline and hand positions; wardrobe plain, no logos or tight patterns; no sensitive background material.
+- [ ] Verify: closed room with plain white wall, desk in front, presenter at least 1.2 m from wall; one soft key lamp, no light aimed at the wall. Eye-level tripod; presenter frame-right; subtitle band x128–1152/y630–688 and lower-third clear of the face.
+- [ ] Set iPhone to 4K 30 fps SDR, HDR Video off, exposure/focus/white balance locked, Action mode and Cinematic mode off. Record one waist-up wide 16:9 take per line; position eyes around authored x900 y235 with headroom for up to 1.5× same-take punch-ins. Plain wardrobe, no logos or tight patterns; no sensitive material.
+- [ ] Measure upper-left authored x0–640/y0–360 in a test clip: ffmpeg `signalstats` quadrant `YAVG` ≤ approximately 115 (about 45% luminance). If brighter, reduce wall light or increase distance; then hang mid-grey cloth on the left half; otherwise add restrained dark translucent backing behind white type.
 - [ ] Accept: documented setup and four spoken shots recorded under SHOOT-02, with clean sound and room tone.
 
 **Prompt (paste into Opus 5.5)**
@@ -1362,7 +1406,7 @@ Every CAP row requires all of these checks: timeline and capture script exist; r
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: SHOOT-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: section 0.4, including hyperframes, hyperframes-cli, brag-slim and media-use; read hyperframes references/overlays.md and captions.md. GOAL: prepare a real shoot, not generate a presenter or fabricate any footage. SOURCE OF TRUTH: docs/video/hackathon-video-script.md H-001–H-005 and H-143–H-147 and Shoot list; docs/video/launch-video-script.md L-001–L-008 and L-167–L-170 and Shoot list. Read each named entry, VO and timing. INPUTS: these scripts and the operator's physical camera, microphone and room.
 
-BUILD: 1. Create a concise shoot plan in demo/video/footage/work/SHOOT-01-notes.md, including a bright quiet room, eye-level locked 16:9 tripod, Harikeshav seated center-right at a warm table, neutral closed laptop at lower left, soft window light, no private information and enough depth to separate the background. Use 4K if available, never claim it was captured until checked. 2. Specify a medium-wide take and matching tighter shot, identical eyeline, light, wardrobe and hand placement, leaving upper left clear for white kinetic type. Reserve authored x128–1152, y630–688 for the caption strip, and keep the lower-third above it and away from the face. Use a plain non-patterned shirt; avoid logos. 3. Prepare a teleprompter displaying the exact four on-camera lines and a visible elapsed timer facing the speaker, both outside frame. Note the H1 00:00–00:10 and L1 00:00–00:10 windows and each actual H5/L12 line interval from the entries. Rehearse at conversational speed without cutting syllables or stretching audio. 4. Specify external mic near the mouth, headphone monitoring, manual exposure and white balance, clean recordings, clap in view for sync, and at least ten seconds room tone. Keep three complete takes per shot and a clean neutral hold. Record any setup limitations honestly.
+BUILD: 1. Create a concise shoot plan in demo/video/footage/work/SHOOT-01-notes.md for the closed room: iPhone 18 Pro on an eye-level tripod, white wall, desk, optional closed laptop, subject at least 1.2 m from the wall, one soft key lamp and no light aimed at the wall. Keep private material out of frame. Set 4K 30 fps SDR, HDR Video off; lock exposure, focus and white balance; disable Action mode and Cinematic mode. 2. Frame one waist-up wide take per line, eyes around authored x900 y235 and headroom for up to 1.5× crops. Tight and closer shots are lip-synced scale crops of that same 4K take, never separate takes. Reserve authored x128–1152/y630–688 for captions and keep lower-third above it and off the face; use a plain non-patterned shirt. 3. Measure a test clip's upper-left authored x0–640/y0–360 using ffmpeg signalstats: YAVG ≤ approximately 115 (about 45% luminance). If brighter, reduce wall light or increase distance, then hang mid-grey cloth on the left half, else use restrained dark translucent backing behind white type. 4. Prepare exact four-line teleprompter copy and visible timers; rehearse naturally, slate and clap each take, monitor sound and retain room tone. Never claim a take or setting was captured until checked.
 
 MOUNT: none; this is a physical shoot plan, not a composition. TRAPS: do not generate video, invent completion, perform a remote shoot, expose personal data, or edit other steps' compositions. Use the storyboard's exact words, not paraphrases. QA: verify time windows against each entry; list gear and four shots, check the safe-area math and readable prompter copy. Apply section 0.4 quality checks to any project files actually edited; if no HyperFrames project exists, report that gate not applicable instead of claiming it passed. REPORT: output path, shot/timer list, checks actually made, missing gear and open questions; stop.
 ```
@@ -1373,11 +1417,11 @@ MOUNT: none; this is a physical shoot plan, not a composition. TRAPS: do not gen
 
 **Checklist**
 - [ ] Pre-flight: SHOOT-01 plan, scripts, working camera, sound monitor, teleprompter and visible timer; target `demo/video/footage/`.
-- [ ] Record hackathon hook, wide and tight: “What if your workflows could learn, prove their work, and recover when reality changes? I'm Harikeshav Rameshkumar, from The Ohio State University.” Preserve hand position for the 00:04 cut.
-- [ ] Record hackathon close, wide and tight: “I'm building Oryn so operational knowledge can improve without surrendering human control.” Hold neutral before speech and two seconds after.
-- [ ] Record launch hook, wide and tight: “What if your workflows could learn from your people, prove their results, and recover from change?”
-- [ ] Record launch close, wide and tight: “Build workflows that learn, agents that prove, and operations that recover. This is Oryn.”
-- [ ] Record three complete takes per shot, sync clap, 10 seconds of room tone, and usable handles; monitor for clipped peaks, noise and focus errors. Capture clean neutral b-roll of hands, table and laptop, with no private content.
+- [ ] Record hackathon hook, wide only: “What if your workflows could learn, prove their work, and recover when reality changes? I'm Harikeshav Rameshkumar, from The Ohio State University.” The 00:04 tight cut is a same-take crop.
+- [ ] Record hackathon close, wide only, 02:50–02:55 (5 s): “I'm building Oryn so operational knowledge can improve without surrendering human control.” Hold neutral before speech and two seconds after.
+- [ ] Record launch hook, wide only: “What if your workflows could learn from your people, prove their results, and recover from change?” Tight and closer cuts are same-take crops.
+- [ ] Record launch close, wide only, 02:46–02:54 (8 s): “Build workflows that learn, agents that prove, and operations that recover. This is Oryn.”
+- [ ] Record three complete takes per shot: four lines × three = 12 takes. Slate and sync clap each; record 10 seconds of room tone and usable handles; monitor clipped peaks, noise and focus. Capture clean neutral b-roll of hands, desk and optional laptop, with no private content.
 - [ ] Accept: originals and backups under `demo/video/footage/originals/`; select actual recordings, not synthetic voices or reconstructed shots. Note take names and any reshoot needs.
 
 ### SHOOT-03 · Capture the real Bob review (H-048–H-056, 01:13–01:22, 9 s)
@@ -1401,7 +1445,13 @@ MOUNT: none; this is a physical shoot plan, not a composition. TRAPS: do not gen
 
 ```bash
 mkdir -p demo/video/footage/originals demo/video/footage/proxies
-for name in hk-hook hk-close lk-hook lk-close; do
+for name in hk-hook lk-hook; do
+  ffmpeg -i "demo/video/footage/originals/${name}.mov" -map 0:v:0 -map 0:a:0 \
+    -vf 'fps=30,scale=3840:2160:force_original_aspect_ratio=decrease,pad=3840:2160:(ow-iw)/2:(oh-ih)/2' \
+    -c:v libx264 -crf 18 -pix_fmt yuv420p -g 30 -c:a aac -b:a 192k \
+    "demo/video/footage/${name}.mov"
+done
+for name in hk-close lk-close; do
   ffmpeg -i "demo/video/footage/originals/${name}.mov" -map 0:v:0 -map 0:a:0 \
     -vf 'fps=30,scale=1920:1080:force_original_aspect_ratio=decrease,pad=1920:1080:(ow-iw)/2:(oh-ih)/2' \
     -c:v libx264 -crf 18 -pix_fmt yuv420p -g 30 -c:a aac -b:a 192k \
@@ -1410,7 +1460,7 @@ done
 ```
 
 - [ ] If a selected take has no audio, stop and recapture or explicitly sync its separate real microphone track; do not silently drop `-map 0:a:0`. Preserve slates and source handles; trim during edit, not by overwriting originals.
-- [ ] Verify each of `hk-hook.mov`, `hk-close.mov`, `lk-hook.mov`, `lk-close.mov` with `ffprobe`, then play the first, middle and last seconds and listen for sync. Confirm Bob recording contains no private content and has legible real review text.
+- [ ] Verify each proxy with `ffprobe`: hooks 3840×2160, closes 1920×1080, 30 fps and audio present. Hooks retain 1:1 delivery resolution at 1.5× crop; they are heavier to preview but each is about 10 seconds. Play first, middle and last seconds and listen for sync. Confirm iPhone source was recorded SDR with HDR Video off, and Bob recording contains no private content and has legible real review text.
 - [ ] Accept: the four named proxies and `bob-review.mov` in `demo/video/footage/`, originals and external backup retained, plus written selected-take and `[BOB_*]` notes.
 
 ## 2.2 Product capture
@@ -1435,6 +1485,8 @@ Complete capture prerequisites before the affected scene: CAP-01 supplies H2; CA
 - [x] Verify: scene roots, host IDs and timeline keys match; placeholder hosts never obscure completed scenes.
 - [x] Accept: editable scaffold is at `demo/video/hackathon/`; no soundtrack, caption groups or delivery render exists.
 - Accepted 2026-11-23 with owner-approved deviations: fonts declared from `assets/kit/fonts/` (KIT-01 D2), one empty root caption host with VO-03 choosing the single caption location, empty bone placeholders, media paths `assets/clips/hackathon/` and `assets/footage/hk-hook.mov` / `hk-close.mov`. Register: `demo/video/hackathon/work/HK-00-deviations.md`.
+
+**Re-cut 2026-11-30:** Root now 182 s with 15 hosts; insert `hk-h4f0-agent-run` 117/5, then job 122/11, heal 133/14, breadth 147/12 and close 159/23.
 
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1468,6 +1520,7 @@ MOUNT: main 0/180 with the fourteen slots above. TRAPS: no leading slash in asse
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: HK-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: SO-O1, including overlay and film references. GOAL: build the visual introduction and retain authentic on-camera sound. SOURCE OF TRUTH: ../../../docs/video/hackathon-video-script.md entries H-001–H-013; ../../../docs/video/mock-build-inventory.md STG-01, STG-02, STG-04, STG-05, FX-02, FX-03 and resolved decision 2. INPUTS: ../footage/hk-hook.mov and assets/kit/; stop if missing. Copy the source to assets/footage/hk-hook.mov or use a project-local proxy made from it; never link outside assets/ from HTML.
+The wide-to-tight cut at 4.0 seconds is a scale crop of the same 4K `hk-hook.mov` take, not separate footage.
 
 BUILD:
 0. KIT INPUTS: `assets/kit/snippets/stage.html`, `assets/kit/snippets/type.html`, `assets/kit/snippets/identity.html`, `assets/kit/snippets/transitions.js`. Copy required markup, styles and tweens into the scene template, prefix every ID `hk-h1-intro`, and append tweens to its single paused timeline. Bind `data-var-text="presenter-name"`, `presenter-school`, `presenter-credit`, `kinetic-text`, `wordmark`, `agent-chip-1` through `agent-chip-5`. Copy `kitTransition(tl, kind, targets, {at, duration})`, using `morph` and `zoom-through` on scene-local targets.
@@ -1738,7 +1791,14 @@ BUILD:
 MOUNT: compositions/hk-h4e-simulate.html, host hk-h4e-simulate 109/8. TRAPS: muted timed video within untimed scale/translate wrapper; do not seek media or add cursor. Retain action order, status text, 30 fps and end-of-run cyan-off frame. No soundtrack, captions or final render. QA: SO-O7–SO-O9, inspect failed and corrected counts, safe escalation glyphs, actual active intervals and all transitions; report any text that cannot meet the reading hold. REPORT: actual sidecar anchors, clip timing and frame count, snapshot verdicts, errors and unresolved issues; stop.
 ```
 
+### HK-11a · Agent run (H-091A–H-091D, 01:57–02:02, 5 s)
+
+- [x] CAP-07a and the actual product capture stage INV-48210 through Read, Fill, Match and Submit. Host `hk-h4f0-agent-run` is 117/5; cyan is present only f0–98, and the final neutral status is `Submitted · Not yet verified` with the ring open.
+- [x] Evidence and limits: `demo/video/hackathon/work/HK-11a-notes.md` and `HK-11a-deviations.md`. VO is “The agent reads, fills, matches, and submits.”, one verb per entry.
+
 ### HK-11 · Supervised job and approval (H-092–H-102, 01:57–02:08, 11 s)
+
+**Re-cut 2026-11-30:** This historical prompt predates HK-11a. Job host now 122/11; all its absolute action times move +5 s.
 
 **Why / depends on:** Demonstrate distinct outcomes and independent verification. Tick HK-10 and CAP-07.
 
@@ -1767,6 +1827,8 @@ MOUNT: compositions/hk-h4f-job.html, id hk-h4f-job, host 117/11. TRAPS: use mute
 ```
 
 ### HK-12 · Containment, correction and release (H-103–H-116, 02:08–02:22, 14 s)
+
+**Re-cut 2026-11-30:** Heal host now 133/14; its recorded actions and sole wipe move +5 s.
 
 **Why / depends on:** Contain before repair, test the bounded change and earn release. Tick HK-11 and CAP-08.
 
@@ -1797,6 +1859,8 @@ MOUNT: compositions/hk-h4g-heal.html id hk-h4g-heal, host 128/14. TRAPS: no dupl
 
 ### HK-13 · Breadth and command center (H-117–H-132, 02:22–02:38, 16 s)
 
+**Re-cut 2026-11-30:** Breadth host now 147/12; use unchanged capture f0–269, f360–419 and f450–479. H-126–H-128 and H-131 were removed. See `work/HK-13-notes.md`.
+
 **Why / depends on:** Show adjacent workflows without changing the hero's facts. Tick HK-12 and CAP-09.
 
 **Checklist**
@@ -1824,7 +1888,7 @@ BUILD:
 MOUNT: compositions/hk-h4h-breadth.html id hk-h4h-breadth, host 142/16. TRAPS: status and capability text must stay legible; do not invent dates, counts or content for source textures. No cyan on selected graph edges; no extra cursor, audio or captions. QA: SO-O7–SO-O9; check redaction, each cut, counts, source anchors and transition overlap. REPORT: anchor names, asset provenance and redaction confirmation, checks, all snapshot verdicts and any unresolved inputs; stop.
 ```
 
-### HK-14 · Impact, next steps and close (H-133–H-154, 02:38–03:00, 22 s)
+### HK-14 · Impact, next steps and close (H-133–H-154, 02:39–03:02, 23 s)
 
 **Why / depends on:** Finish with intended impact, honest next steps, the founder and project address. Tick HK-13, CAP-07–CAP-09, SHOOT-02 and SHOOT-04.
 
@@ -1834,7 +1898,7 @@ MOUNT: compositions/hk-h4h-breadth.html id hk-h4h-breadth, host 142/16. TRAPS: s
 - [ ] Verify: `19.9% of invoices require manual exception handling` retains its 2026 Ardent source.
 - [ ] Verify: future on-device inference is not connected to the v1.0 cloud path.
 - [ ] Verify: real presenter and exact GitHub URL appear; final credit and open-ring wordmark match H-153–H-154.
-- [ ] Accept: `hk-h5-close` mounts 158/22, with held final frame at 179+29/30.
+- [ ] Accept: `hk-h5-close` mounts 159/23, with held final frame at 181+29/30.
 
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -1843,47 +1907,47 @@ STEP: HK-14. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hacka
 
 BUILD:
 0. KIT INPUTS: `assets/kit/snippets/stage.html`, `assets/kit/snippets/type.html`, `assets/kit/snippets/identity.html`, `assets/kit/snippets/diagrams.html`, `assets/kit/snippets/end-card.html`, `assets/kit/snippets/camera.js`, `assets/kit/snippets/transitions.js`. Copy required markup, styles, helpers and tweens into this scene template; prefix IDs `hk-h5-close` and append to its one paused timeline. Bind `data-var-text="kinetic-text"`, `wordmark`, `stat-source`, `project-url`, `end-credit`. Use `kitCameraToAnchor(tl, wrapper, rect, {at, duration, scale, viewportWidth, viewportHeight})` for any sidecar-backed crop, and `kitTransition(tl, kind, targets, {at, duration})` only for storyboard transitions on scene-local targets. Never register a snippet timeline.
-1. Read H-133–H-154. At 158–161 use stage components for `Knowledge stays attached to evidence`, `Fewer repeated investigations`, and `Evidence → Decision`; show a human approval glyph, not automatic approval or a claimed improvement metric. At 161–163 use frames derived from the actual job capture: the post-approval four-category `Partially Complete` summary and `Outcome Unknown · Held` evidence. Extract the exact matching frames as still assets after inspecting the sidecar; if the needed state is absent stop, rather than fabricate UI.
-2. At 163–164 show `19.9% of invoices require manual exception handling` with `Ardent Partners · Payables Place · 2026`, sourced to https://payablesplace.ardentpartners.com/2026/10/this-webinar-reveals-the-numbers-behind-smarter-faster-ap/. This is external context, not an outcome claim. At 164–167 show `Supported application validation`, a genuinely unavailable matrix cell, `Business postcondition · Evidence`, and `Cohort · Approval · Monitor`, using suitable real capture stills from CAP-09, CAP-07 and CAP-08 where their states match. If the composition requires a state those captures do not contain, report exactly what source is needed.
-3. At 167–169 show separate `Later: optional on-device inference` and `v1.0: cloud inference via LiteLLM`; no current local-model arrow or invented date. At 169–173 use the actual hk-close.mov, keeping its recorded on-camera sound via data-has-audio=\"true\". Present the founder frame-right; at left add `OPERATIONAL KNOWLEDGE`, `CAN IMPROVE`, `HUMAN CONTROL`, with H-145–H-147 timing and restrained dark backing. Do not hide his face.
-4. At 173–180 show the open-ring `Oryn` wordmark, then the white outlined pill. At 174 it grows 180→620px over 500ms. From 175–177.4 reveal `https://github.com/Harikeshav-R/Oryn` in the H-150–H-152 segments; at 178 add `IBM AI Builders Challenge, North America · AI for Business`, and hold through the final frame. Use deterministic type-on and retain an open mark as H-148 and H-153 specify; no traction, customer logo or badge.
+1. Read H-133–H-154. At 159–162 use stage components for `Knowledge stays attached to evidence`, `Fewer repeated investigations`, and `Evidence → Decision`; show a human approval glyph, not automatic approval or a claimed improvement metric. At 162–164 use frames derived from the actual job capture: the post-approval four-category `Partially Complete` summary and `Outcome Unknown · Held` evidence. Extract the exact matching frames as still assets after inspecting the sidecar; if the needed state is absent stop, rather than fabricate UI.
+2. At 164–165 show `19.9% of invoices require manual exception handling` with `Ardent Partners · Payables Place · 2026`, sourced to https://payablesplace.ardentpartners.com/2026/10/this-webinar-reveals-the-numbers-behind-smarter-faster-ap/. This is external context, not an outcome claim. At 165–168 show `Supported application validation`, a genuinely unavailable matrix cell, `Business postcondition · Evidence`, and `Cohort · Approval · Monitor`, using suitable real capture stills from CAP-09, CAP-07 and CAP-08 where their states match. If the composition requires a state those captures do not contain, report exactly what source is needed.
+3. At 168–170 show separate `Later: optional on-device inference` and `v1.0: cloud inference via LiteLLM`; no current local-model arrow or invented date. At 170–175 use the actual hk-close.mov, keeping its recorded on-camera sound via data-has-audio=\"true\". Present the founder frame-right; at left add `OPERATIONAL KNOWLEDGE`, `CAN IMPROVE`, `HUMAN CONTROL`, with H-145–H-147 timing and restrained dark backing; H-144 170–171 “I’m building Oryn”, H-145 171–172 “so operational knowledge”, H-146 172–173 “can improve without”, H-147 173–175 “surrendering human control.” Hold the complete stack through 175. Do not hide his face.
+4. At 175–182 show the open-ring `Oryn` wordmark, then the white outlined pill. At 176 it grows 180→620px over 500ms. From 177–179.4 reveal `https://github.com/Harikeshav-R/Oryn` in the H-150–H-152 segments; at 180 add `IBM AI Builders Challenge, North America · AI for Business`, and hold through the final frame. Use deterministic type-on and retain an open mark as H-148 and H-153 specify; no traction, customer logo or badge.
 
-MOUNT: compositions/hk-h5-close.html id hk-h5-close, host 158/22. TRAPS: source captures are silent timed video or extracted stills, not manually sought media; show only states actually captured. Keep caption band clear, but add no captions, new VO, music or SFX. QA: SO-O7–SO-O9; review every section, sourced stat, long URL hold, both ends and all seam overlaps. REPORT: source frame timestamps, exact anchors, on-camera audio choice, paths, checks and snapshots; stop.
+MOUNT: compositions/hk-h5-close.html id hk-h5-close, host 159/23. TRAPS: source captures are silent timed video or extracted stills, not manually sought media; show only states actually captured. Keep caption band clear, but add no captions, new VO, music or SFX. QA: SO-O7–SO-O9; review every section, sourced stat, long URL hold, both ends and all seam overlaps. REPORT: source frame timestamps, exact anchors, on-camera audio choice, paths, checks and snapshots; stop.
 ```
 
-### HK-assemble · Mount and check continuity (H-001–H-154, 00:00–03:00, 180 s)
+### HK-assemble · Mount and check continuity (H-001–H-154, 00:00–03:02, 182 s)
 
 **Why / depends on:** Join every finished scene without changing its internal story. Tick HK-00–HK-14.
 
 **Checklist**
-- [ ] Pre-flight: all fourteen `demo/video/hackathon/compositions/hk-*.html` scene files and their local assets exist.
+- [ ] Pre-flight: all fifteen `demo/video/hackathon/compositions/hk-*.html` scene files and their local assets exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: every host appears once in order, no gaps or unwanted overlaps, root exactly 180 s at 30 fps.
-- [ ] Verify: first frame, every boundary and frame 5399 show correct scene and no blank placeholder.
+- [ ] Verify: every host appears once in order, no gaps or unwanted overlaps, root exactly 182 s at 30 fps.
+- [ ] Verify: first frame, every boundary and frame 5459 show correct scene and no blank placeholder.
 - [ ] Verify: clip continuity, single dark wipe and truthful 7/2/1/1 → 8/2/0/1 are intact.
 - [ ] Accept: assembled `demo/video/hackathon/index.html` previews and reports its timeline.
 
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: HK-assemble. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: SO-O1. GOAL: assemble all approved scene hosts into one gapless editable 180-second picture. SOURCE OF TRUTH: ../../../docs/video/hackathon-video-script.md H-001–H-154 and ROADMAP.md sections 0.3–0.4; ../../../docs/video/mock-build-inventory.md section 4. INPUTS: completed compositions/hk-h1-intro.html, hk-h2-problem.html, hk-h3a-lifecycle.html, hk-h3b-ai.html, hk-h3c-bob.html, hk-h4a-enroll.html through hk-h4h-breadth.html and hk-h5-close.html, plus their project-local assets. Stop and identify the missing HK step if any is absent.
+STEP: HK-assemble. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: SO-O1. GOAL: assemble all approved scene hosts into one gapless editable 182-second picture. SOURCE OF TRUTH: ../../../docs/video/hackathon-video-script.md H-001–H-154 and ROADMAP.md sections 0.3–0.4; ../../../docs/video/mock-build-inventory.md section 4. INPUTS: completed compositions/hk-h1-intro.html, hk-h2-problem.html, hk-h3a-lifecycle.html, hk-h3b-ai.html, hk-h3c-bob.html, hk-h4a-enroll.html through hk-h4h-breadth.html and hk-h5-close.html, plus their project-local assets. Stop and identify the missing HK step if any is absent.
 
 BUILD:
 0. KIT INPUTS: `assets/kit/snippets/transitions.js`. If a root-level handoff is required, copy `kitTransition(tl, kind, targets, {at, duration})` into the root script and append to the existing root paused timeline, targeting root-local elements only. Do not reach inside a subscene or register a second timeline; retain per-scene snippet copies and prefixed IDs.
-1. Read timeline JSON and history before editing. Mount existing scene files, without rebuilding their contents, at these absolute start/durations: hk-h1-intro 0/26, hk-h2-problem 26/26, hk-h3a-lifecycle 52/10, hk-h3b-ai 62/11, hk-h3c-bob 73/9, hk-h4a-enroll 82/6, hk-h4b-observe 88/7, hk-h4c-playbook 95/7, hk-h4d-agent 102/7, hk-h4e-simulate 109/8, hk-h4f-job 117/11, hk-h4g-heal 128/14, hk-h4h-breadth 142/16, hk-h5-close 158/22. Scene host ID, composition root ID and registered timeline key match exactly. Root is 1920×1080, 30 fps, data-duration 180.
+1. Read timeline JSON and history before editing. Mount existing scene files, without rebuilding their contents, at these absolute start/durations: hk-h1-intro 0/26, hk-h2-problem 26/26, hk-h3a-lifecycle 52/10, hk-h3b-ai 62/11, hk-h3c-bob 73/9, hk-h4a-enroll 82/6, hk-h4b-observe 88/7, hk-h4c-playbook 95/7, hk-h4d-agent 102/7, hk-h4e-simulate 109/8, hk-h4f0-agent-run 117/5, hk-h4f-job 122/11, hk-h4g-heal 133/14, hk-h4h-breadth 147/12, hk-h5-close 159/23. Scene host ID, composition root ID and registered timeline key match exactly. Root is 1920×1080, 30 fps, data-duration 182.
 2. Organize graphics hosts in sensible tracks with z-index determining paint order, and preserve empty audio and single captions host for later work. Do not attach subscene timelines to the root. Use actual timeline JSON to check each media element's absolute start/end, slot and source offset. Cut at scene boundaries unless the storyboard explicitly calls for a zoom-through, matched cut or card handoff. Implement any root-level transition only within the available existing slots; do not extend a capture, double a cursor or overlay two busy layouts. If an intended overlap needs unavailable frames, stop and report the precise conflict instead of shifting footage.
-3. Check the 26, 52, 62, 73, 82, 88, 95, 102, 109, 117, 128, 142 and 158 second joins. In particular, the H-104 wipe begins at 129, fully inside hk-h4g-heal, which starts 128; it is never re-created at 128. Check the first readback ring-close at 119, approval/readback ordering at 124–126, unknown remains held, and the final URL and challenge credit survive through the last frame.
+3. Check the 26, 52, 62, 73, 82, 88, 95, 102, 109, 117, 122, 133, 147 and 159 second joins. In particular, the H-104 wipe begins at 134, fully inside hk-h4g-heal, which starts 133; it is never re-created at 133. Check the first readback ring-close at 124, approval/readback ordering at 129–131, unknown remains held, and the final URL and challenge credit survive through the last frame.
 4. Do not add or edit soundtrack, VO, caption groups or a delivery file. Restrict changes to index.html and named mount configuration; if a scene itself needs repair, report its owner step and use that step's history rather than silently editing it here. Avoid replacing authentic on-camera audio.
 
-MOUNT: exactly the 14 slots above; their durations total 180 s or 5400 frames. QA: SO-O7–SO-O9, `npx hyperframes timeline --json`, first and last frames, all scene midpoints, one frame either side of all boundaries and actual exit/entry overlaps. Check no black gap, frozen capture, missing font or unsafe text; preview URL must answer 200. REPORT: timeline manifest, paths, check result, every snapshot verdict, deviations and open questions; stop.
+MOUNT: exactly the 15 slots above; their durations total 182 s or 5460 frames. QA: SO-O7–SO-O9, `npx hyperframes timeline --json`, first and last frames, all scene midpoints, one frame either side of all boundaries and actual exit/entry overlaps. Check no black gap, frozen capture, missing font or unsafe text; preview URL must answer 200. REPORT: timeline manifest, paths, check result, every snapshot verdict, deviations and open questions; stop.
 ```
 
-### HK-polish · Picture and timing review (H-001–H-154, 00:00–03:00, 180 s)
+### HK-polish · Picture and timing review (H-001–H-154, 00:00–03:02, 182 s)
 
 **Why / depends on:** Lock an intelligible picture before the separate sound and voice steps. Tick HK-assemble.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/hackathon/index.html`, all fourteen completed scenes, capture sidecars and a working preview exist.
+- [ ] Pre-flight: `demo/video/hackathon/index.html`, all fifteen completed scenes, capture sidecars and a working preview exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
 - [ ] Verify: all intended text has an adequate settled reading hold; no text or important control enters the future subtitle strip.
 - [ ] Verify: camera anchors, source citations, consent, pending states and both job summaries remain correct.
@@ -1893,43 +1957,44 @@ MOUNT: exactly the 14 slots above; their durations total 180 s or 5400 frames. Q
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: HK-polish. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: SO-O1, especially better-typography, motion, format and overlay references. GOAL: review and lock visual timing and legibility while preserving the storyboard, media and approved user edits. SOURCE OF TRUTH: ../../../docs/video/hackathon-video-script.md H-001–H-154; ../../../docs/video/mock-build-inventory.md section 4 and relevant scene items; ROADMAP.md sections 0.3–0.4. INPUTS: index.html, all fourteen scene files, their local media, capture sidecars, kit and fonts. Stop if any scene or capture is incomplete.
+STEP: HK-polish. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: SO-O1, especially better-typography, motion, format and overlay references. GOAL: review and lock visual timing and legibility while preserving the storyboard, media and approved user edits. SOURCE OF TRUTH: ../../../docs/video/hackathon-video-script.md H-001–H-154; ../../../docs/video/mock-build-inventory.md section 4 and relevant scene items; ROADMAP.md sections 0.3–0.4. INPUTS: index.html, all fifteen scene files, their local media, capture sidecars, kit and fonts. Stop if any scene or capture is incomplete.
 
 BUILD:
 0. KIT INPUTS: `assets/kit/snippets/stage.html`, `assets/kit/snippets/camera.js`, `assets/kit/snippets/type.html`, `assets/kit/snippets/identity.html`, `assets/kit/snippets/diagrams.html`, `assets/kit/snippets/evidence.html`, `assets/kit/snippets/end-card.html`, `assets/kit/snippets/transitions.js`. Preserve section 1.3: snippets are copied into their owning scene templates with IDs prefixed by scene ID and statements appended to the scene's single paused timeline. When adjusting anchor moves retain `kitCameraToAnchor(tl, wrapper, rect, {at, duration, scale, viewportWidth, viewportHeight})`; for eligible transitions retain `kitTransition(tl, kind, targets, {at, duration})`. Preserve `data-var-text` and `data-var-src` bindings; never introduce nested snippet timelines.
 1. Read history, `npx hyperframes timeline --json` and each storyboard entry alongside its actual scene. Inspect the visual story in order: human introduction; sourced AP problem; all fourteen lifecycle nodes; local/cloud authorization; real Bob evidence; privacy and meeting consent; reviewed playbook; unsatisfied then satisfied gate; failed then corrected simulation; truthful job and held unknown; containment then repair and narrow release; breadth; impact and closing card.
-2. Compare every intended reading line against its actual settled start and exit: about 0.3 s per word after the whole line settles. Retain source labels, relevant values and status glyphs. Preserve absolute section boundaries and 180-second total. If an exact storyboard entry gives too little time, use available internal holds, stagger or frame-exact trims without losing the referent or changing the real product state. If the problem cannot be solved inside the available slot, identify the conflicting entries and propose a human decision instead of silently dropping copy or extending the cut.
+2. Compare every intended reading line against its actual settled start and exit: about 0.3 s per word after the whole line settles. Retain source labels, relevant values and status glyphs. Preserve absolute section boundaries and 182-second total. If an exact storyboard entry gives too little time, use available internal holds, stagger or frame-exact trims without losing the referent or changing the real product state. If the problem cannot be solved inside the available slot, identify the conflicting entries and propose a human decision instead of silently dropping copy or extending the cut.
 3. Check 90% action-safe and 80% title-safe regions, reserve authored x128–1152 y630–688 for future captions, and make sure type never covers faces, controls, source lines or status glyphs. Inspect font loads and contrast at 1920×1080 delivery scale. Keep unknown hatch beside solid text, `Passed — Expected Safe Escalation` distinct from `Failed`, and cyan only while simulator, job or regression executes. Check the open intro mark and verified-only ring-close.
-4. Inspect actual motion and timeline-derived transition overlaps: stagger or dip through bone rather than crossfade busy views. Check the H-104 400ms wipe remains only inside hk-h4g-heal, beginning at 129 after its 128 start, and the 179+29/30 last frame holds the complete URL and contest credit. Adjust only the specific scene files and mount variables named in the report, retaining product footage, original pointers and timing semantics. Use history for each edit; do not change another section without naming it.
+4. Inspect actual motion and timeline-derived transition overlaps: stagger or dip through bone rather than crossfade busy views. Check the H-104 400ms wipe remains only inside hk-h4g-heal, beginning at 134 after its 133 start, and the 181+29/30 last frame holds the complete URL and contest credit. Adjust only the specific scene files and mount variables named in the report, retaining product footage, original pointers and timing semantics. Use history for each edit; do not change another section without naming it.
 5. Do not add music, SFX, narration, captions or a final render. Preserve real on-camera media audio; the later production steps own the audio mix and transcription.
 
-MOUNT: existing 14 hosts, 0–180 seconds, unchanged section slots. QA: SO-O7–SO-O9 plus an interval-by-interval reading-hold report, all section midpoints, first/last and one-frame-before/after every transitioned boundary; use actual exit/entry overlaps from timeline, not guessed times. Check preview HTTP 200 and inspect the PNGs. REPORT: files and IDs changed, all hold conflicts, exact check result, snapshot verdicts, deviations and open questions; stop.
+MOUNT: existing 15 hosts, 0–182 seconds, unchanged section slots. QA: SO-O7–SO-O9 plus an interval-by-interval reading-hold report, all section midpoints, first/last and one-frame-before/after every transitioned boundary; use actual exit/entry overlaps from timeline, not guessed times. Check preview HTTP 200 and inspect the PNGs. REPORT: files and IDs changed, all hold conflicts, exact check result, snapshot verdicts, deviations and open questions; stop.
 ```
 
 ## 2.4 Launch cut (LK-xx)
 
 Build after the hackathon picture is assembled and the prerequisite stage kit and launch captures are accepted. All paths below are relative to `/Users/hari/Developer/Oryn-demo` unless a prompt says otherwise. The launch source is `docs/video/launch-video-script.md`; the binding corrections are in `docs/video/mock-build-inventory.md` section 4. The 30 fps decision supersedes the script's 60 fps. Picture is locked before the separate audio and caption steps in sections 2.5–2.6. Keep the black subtitle-strip host empty until transcription; retain on-camera sound from the takes.
 
-The lifecycle signature is the overview in L-059–L-072, **all hosted in L6**, not a second ring scattered across later product scenes: Observe 00:56, Understand 00:57, Review 00:58, Publish 00:59, Compile 01:00, Simulate 01:01, Authorize 01:02, Execute 01:03, Verify 01:04, Diagnose 01:05, Correct 01:06, Repair 01:07, Re-evaluate 01:08, Release 01:09. In that overview use neutral nodes for passive observation and conceptual non-executing actions; cyan only during an actual simulator, Job or regression execution, then extinguish. The overview does not authorize the later agent. The ring returns neutral at L-165. The verified-release ring closes only on independent readback at L-142, 02:19.20–02:19.60, holds through 02:20.00, and may remain closed on the end card under inventory decision 2.
+The lifecycle signature is the overview in L-059–L-072, **all hosted in L6**, not a second ring scattered across later product scenes: Observe 00:56, Understand 00:57, Review 00:58, Publish 00:59, Compile 01:00, Simulate 01:01, Authorize 01:02, Execute 01:03, Verify 01:04, Diagnose 01:05, Correct 01:06, Repair 01:07, Re-evaluate 01:08, Release 01:09. In that overview use neutral nodes for passive observation and conceptual non-executing actions; cyan only during an actual simulator, Job or regression execution, then extinguish. The overview does not authorize the later agent. The ring returns neutral at L-165. The verified-release ring closes only on independent readback at L-142, 02:23.20–02:23.60, holds through 02:24.00, and may remain closed on the end card under inventory decision 2.
 
-The script requests a 400 ms wipe at 02:03.80–02:04.20. Keep it wholly inside the prototype's `lk-l10-heal` capture: `lk-l9-run` ends at 02:03.50, and `lk-l10-heal` starts at 02:03.50 and runs 20.5 seconds through 02:24. The last 0.5 seconds of L-126 are in the latter clip. Keep stage, music and captions at their absolute storyboard times; add no stage wipe or theme toggle.
+The script requests a 400 ms wipe at 02:07.80–02:08.20. Keep it wholly inside the prototype's `lk-l10-heal` capture: `lk-l9-run` ends at 02:07.50, and `lk-l10-heal` starts at 02:07.50 and runs 20.5 seconds through 02:28. The last 0.5 seconds of L-126 are in the latter clip. Keep stage, music and captions at their absolute storyboard times; add no stage wipe or theme toggle.
 
-### LK-00 · Scaffold the launch project (L-001–L-176, 00:00–03:00, 180 s)
+### LK-00 · Scaffold the launch project (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s)
 **Why / depends on:** Establish the single editable launch project after the stage kit, licensed fonts and hackathon assembly are accepted. Depends on HK-assemble, PRE-02 and KIT-01–KIT-05.
 **Checklist**
 - [ ] Pre-flight: `docs/video/ROADMAP.md`, `docs/video/launch-video-script.md`, `docs/video/mock-build-inventory.md`, `demo/video/stage-kit/` and licensed font files exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: root is 1920×1080, 30 fps and exactly 180 seconds; all 12 hosts have the times below; local fonts load; audio and captions hosts are empty.
+- [ ] Verify: root is 1920×1080, 30 fps and exactly 182 seconds; all 12 hosts have the times below; local fonts load; audio and captions hosts are empty.
 - [ ] Verify: synced kit is local and placeholder scenes do not fake completed product visuals.
 - [ ] Accept: `demo/video/launch/index.html`, `compositions/`, `assets/`, and `work/LK-00-notes.md` are ready for section steps.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: LK-00. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1, including launch, format, motion and runtime references. GOAL: scaffold the 180-second launch project, not its finished picture.
+STEP: LK-00. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1, including launch, format, motion and runtime references. GOAL: scaffold the 182-second launch project, not its finished picture.
 SOURCE OF TRUTH: docs/video/launch-video-script.md L-001–L-176 and its global continuity rules; docs/video/mock-build-inventory.md section 4; ROADMAP.md 0.2–0.4. The explicit 30 fps decision supersedes the older 60 fps in the script. INPUTS: demo/video/stage-kit/ and the licensed local font assets from Part 1; stop if missing and name the producing prerequisite.
 BUILD:
 1. Initialize with `npx hyperframes init demo/video/launch --skip-skills --skill=hyperframes`. Use history and catch-up as SO-O7 directs. Preserve existing user edits if the project already exists; do not overwrite them with a fresh init.
-2. Set a 1920×1080 root at 30 fps, data-start 0 and data-duration 180. Create 12 correctly sized, editable placeholder hosts with matching host/scene/timeline IDs: lk-l1-hook 0/10, lk-l2-chaos 10/12, lk-l3-reveal 22/10, lk-l4-privacy 32/12, lk-l5-observe 44/12, lk-l6-discover 56/16, lk-l7-create 72/18, lk-l8-simulate 90/16, lk-l9-run 106/18, lk-l10-heal 124/20, lk-l11-breadth 144/20, lk-l12-close 164/16. Scene-local time starts at zero. Product media split at 123.5 seconds is independent of the stage-host boundary at 124 seconds: L9 displays the first 0.5 seconds of lk-l10-heal media; L10 continues it at source offset 0.5 seconds. Do not prebuild later sections.
+2. Set a 1920×1080 root at 30 fps, data-start 0 and data-duration 182. Create 12 correctly sized, editable placeholder hosts with matching host/scene/timeline IDs: lk-l1-hook 0/10, lk-l2-chaos 10/12, lk-l3-reveal 22/10, lk-l4-privacy 32/12, lk-l5-observe 44/12, lk-l6-discover 56/16, lk-l7-create 72/18, lk-l8-simulate 90/16, lk-l9-run 106/22, lk-l10-heal 128/20, lk-l11-breadth 148/18, lk-l12-close 166/16. Scene-local time starts at zero. Product media split at 127.5 seconds is independent of the stage-host boundary at 128 seconds: L9 displays the first 0.5 seconds of lk-l10-heal media; L10 continues it at source offset 0.5 seconds. Do not prebuild later sections.
+The L9 scene splits `lk-l9-run` f0–29 at 106–107 and f30–524 at 111–127.5 around `lk-l9a-agent-run` f0–119 at 107–111. The insert spans two bars; later cuts remain on the half-second grid.
 3. Sync stage-kit source snippets into the project's assets/kit/ without overwriting scenes; they are not nested compositions. Supply local IBM Plex Mono 400/500/600/700, Space Grotesk 400/500/700 and Crimson Text 400/600/700 with licensed files and actual face weights. Declare editable copy, colour and media variables. Create empty audio and a single caption-track host; no music, voiceover or caption text yet. Reserve the subtitle strip at authored x128–1152, y630–688 scaled by 1.5, without obscuring scene actions.
 Run the KIT-01 sync script and verify `demo/video/launch/assets/kit/snippets/` exists and contains the synced kit files; stop if missing.
 4. Write work/LK-00-notes.md, at most 40 lines, covering 120 BPM, A minor, start/duration map and risks. Limit writes to demo/video/launch and the requested notes. Use template-wrapped scenes, one paused registered timeline per composition, stable IDs and self-contained assets/ paths. Do not nest scene timelines into root.
@@ -1950,7 +2015,7 @@ Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: LK-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1; also read references/overlays.md and film.md. GOAL: the live-action question, not a generated stand-in. SOURCE OF TRUTH: docs/video/launch-video-script.md L-001–L-008; open every entry including its SCREEN, MOTION and TRANSITION. INPUTS: demo/video/footage/lk-hook.mov, demo/video/launch/index.html, assets/fonts/ and the synced stage-kit lower-third and kinetic type. Stop if footage or kit is missing and identify the shoot or kit step.
 KIT INPUTS: `demo/video/launch/assets/kit/snippets/stage.html`, `type.html`, `transitions.js`. BUILD: copy required markup, styles and tween statements into this scene's `<template>`, prefix IDs `lk-l1-hook-`, and append to its one paused timeline. Bind actual markup using `data-var-text="presenter-name"`, `presenter-school`, and `kinetic-text`; call `kitTransition(tl, "zoom-through", targets, {at, duration})` on scene-local invoice targets.
 BUILD:
-1. Use the authentic recorded line: “What if your workflows could learn from your people, prove their results, and recover from change?” Keep the take's on-camera audio, with a timed video marked data-has-audio=true. Copy or sync the selected footage into launch/assets/footage/ and use an assets/... path. No TTS or invented speaker. Use the bright workspace, locked camera, presenter center-right, closed laptop lower left and generous left-side type space. Do not put text over the face or reserved subtitle zone.
+1. Use the authentic recorded line: “What if your workflows could learn from your people, prove their results, and recover from change?” Keep the take's on-camera audio, with a timed video marked data-has-audio=true. Copy the 4K `lk-hook.mov` proxy into launch/assets/footage/ and use an assets/... path. No TTS or invented speaker. The room has a plain white wall, desk, optional closed laptop and locked camera; presenter stays center-right. L-003 tight and L-005 closer cuts are scale crops of the same take, not separate footage. If the measured upper-left type-zone background exceeds about 45% luminance (quadrant signalstats YAVG ≈115), add the hackathon hook's restrained dark translucent backing behind white type and report the deviation. Do not put text over the face or reserved subtitle zone.
 2. L-001–L-004: at 00:00 type “What if” in white 48px authored mono; add “your workflows”, then tight-cut “could learn”, then “from your people,” with the named word-weight changes. Bring in the stage lower-third at authored x84 y516: “Harikeshav Rameshkumar” and “The Ohio State University”; its shadow also ends above y630. Make the label variable-bound, but retain these exact defaults.
 3. L-005–L-008: show “prove their results,” then “recover from change?”; hold the question 00:07–00:08.50, with the 500ms punctuation emphasis. At 00:08.50 use the specified 900ms 2D zoom-through from question mark to the corner of “INV-48219”; finish the hard cut at 00:10. Match the next scene without fabricating extra invoice data. The footage's audible sentence must not be split across takes.
 4. Use the reusable stage frame, kinetic type and lower-third. Keep the reserved black strip empty until VO/caption steps. Only touch compositions/lk-l1-hook.html, its own launch/assets/footage files, the lk-l1-hook host in index.html and work/LK-01-notes.md. No music, SFX, caption text or final render.
@@ -2115,51 +2180,53 @@ BUILD:
 MOUNT: lk-l8-simulate 90/16. QA: SO-O8; inspect every result transition, owner click, zoom-through midpoint and 01:46 boundary. REPORT: SO-O9 including arithmetic, actual camera anchors and verification status; end history and stop.
 ```
 
-### LK-09 · Run, approve and hold (L-109–L-126, 01:46–02:04, 18 s)
-**Why / depends on:** Preserve the mixed Job outcomes and independent readback before the incident. Depends on LK-08, CAP-16 and CAP-17.
+### LK-09 · Run, approve and hold (L-109–L-126, 01:46–02:08, 22 s)
+**Why / depends on:** Preserve the mixed Job outcomes and independent readback before the incident. Depends on LK-08, CAP-16, CAP-16a and CAP-17.
 **Checklist**
-- [ ] Pre-flight: `demo/video/clips/launch/lk-l9-run.mp4` and `.json`, `lk-l10-heal.mp4` and `.json`, project and kit exist.
+- [ ] Pre-flight: `demo/video/clips/launch/lk-l9-run.mp4` and `.json`, `lk-l9a-agent-run.mp4` and `.json`, `lk-l10-heal.mp4` and `.json`, project and kit exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: before/after counts are `7/2/1/1` and `8/2/0/1`; the unknown has no retry control.
-- [ ] Verify: first 0.5 seconds of the heal clip begin at 02:03.50; the prototype wipe starts 02:03.80, without an added stage wipe.
-- [ ] Accept: `demo/video/launch/compositions/lk-l9-run.html` mounts at 106/18.
+- [ ] Verify: first 0.5 seconds of the heal clip begin at 02:07.50; the prototype wipe starts 02:07.80, without an added stage wipe.
+- [ ] Accept: `demo/video/launch/compositions/lk-l9-run.html` mounts at 106/22.
+- [ ] Verify: the silent four-beat agent insert has cyan only while executing, no success check, and an open ring until independent readback.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: LK-09. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 and film.md. GOAL: show actual scoped execution, approval, readback and uncertainty. SOURCE OF TRUTH: docs/video/launch-video-script.md all entries L-109–L-126 and mock-build-inventory.md section 4 decisions 1, 2, 3, 9–12, Part B batch fixtures.
-INPUTS: demo/video/clips/launch/lk-l9-run.mp4 and .json from CAP-16, lk-l10-heal.mp4 and .json from CAP-17, launch project and stage kit. The former spans 106–123.5 seconds; the latter spans 123.5–144 seconds. Stop if either is missing or the FX-01 wipe isn't captured continuously. Copy to launch/assets/clips/launch/ and use actual sidecar names and cursor frame data for camera targets.
+INPUTS: `demo/video/clips/launch/lk-l9-run.mp4` and `.json` from CAP-16, `lk-l9a-agent-run.mp4` and `.json` from CAP-16a, `lk-l10-heal.mp4` and `.json` from CAP-17, launch project and stage kit. Job media is split at 107 around the insert, resuming at 111 and ending at 127.5; heal runs 127.5–148. Stop for missing media or an incomplete FX-01 wipe. Copy all pairs into launch/assets/clips/launch/ and use actual sidecar names and cursor frame data.
 KIT INPUTS: `demo/video/launch/assets/kit/snippets/stage.html`, `camera.js`, `identity.html`, `type.html`. BUILD: copy markup, styles and tweens inside this scene's `<template>`, prefix IDs `lk-l9-run-`, and append to its one paused timeline. Bind the headline with `data-var-text="kinetic-text"`; call `kitCameraToAnchor(tl, wrapper, rect, {at, duration, scale, viewportWidth, viewportHeight})` with actual sidecar rectangles, throwing if absent. If the first verified Job readback is staged with a mark, call `kitVerifiedRingClose(tl, ringPath, at)` exactly at verification; never instantiate the lifecycle overview here.
 BUILD:
+0. L-109A–D, 107–111: play job f0–29 at 106–107, agent-run f0–119 at 107–111, then job f30–524 at 111–127.5. In this scene build a dotted bone stage and a product window with 2px ink outline and 6px hard offset shadow. Follow the recorded agent pointer with `kitCameraToAnchor` and real sidecar anchors `agent-bar`, `agent-chip-1`–`agent-chip-4`, `attachment`, `invoice-total`, `erp-invoice-field`, `erp-total-field`, `erp-match-action`, `erp-po`, `erp-status`, `erp-submit`; do not invent missing anchors. Push 1.00→1.04 over four seconds; hard cuts in and out. Bind stacked mono READ / FILL / MATCH / SUBMIT using `data-var-text`, active verb weight 700 and others muted; final beat holds `SUBMITTED ≠ VERIFIED`. Leave subtitle strip empty and add no VO. Show INV-48210 · Brightwater Industrial · $6,240.00 · PO-1031, read, fill, match and submit; end with neutral `Submitted · Not yet verified`, no check, open ring and no pointer. Cyan only while executing including the submit press; dark from the stopped state. Independent readback at L-110/L-118 alone closes the ring.
 1. L-109–L-114: display “JOB-0117”, “v1.0 · Stage 3”, 11 selected invoices and only actual running cyan. Frame the seven verified cases from the fixture: INV-48210 $6,240.00 PO-1031; INV-48211 $3,118.40 PO-1032; INV-48212 $1,905.00 PO-1034; INV-48213 $12,480.00 PO-1036; INV-48214 $847.25 PO-1037; INV-48216 $529.90 PO-1039; INV-48217 $1,376.12 PO-1040. INV-48215 $2,260.00 and INV-48218 $4,415.00 each say “Escalated: Missing Purchase Order” with arrow/person glyph, not a warning triangle.
 2. L-114–L-118: focus INV-48219, $18,420.00, PO-1042 $17,980.00, $440.00 and 2.45%; “Approval Required (Tier 3)”. Daniel Okafor reviews AP-RULE-009 and the diff “Variance Hold” → “Matched - Variance Approved”. Approval yields “Approved · verification pending”; only independent NetSuite readback produces “Verified Complete”. Per decision 2, the first true Job verification may close the stage mark in ink over 400ms plus a 400ms hold; do not confuse approval with verification.
 3. L-119–L-124: INV-48220 $2,732.50 PO-1044 has “Outcome Unknown”; show “Held”, “Check outcome before further action”, “Resubmission unavailable” and “Investigate outcome”. There is no retry or resubmit control, and hatch is not behind text. Add stage type “UNKNOWN ≠ COMPLETE”. Display before snapshot 7 Verified Complete / 2 Escalated / 1 Approval Required / 1 Outcome Unknown; after independent readback replace the entire snapshot over 150ms with 8 / 2 / 0 / 1. Use binding exact status “Partially Complete”; the total remains 11.
-4. L-125–L-126: show Kestrel Components, INV-48231 and “Handling fee $38.50”, then INV-48231, INV-48233, INV-48236 and “Verification unavailable”. Time the first video until local 17.5, then a second muted timed video using lk-l10-heal source offset 0 for local 17.5–18; its prototype FX-01 starts at absolute 123.8. No stage wipe. L10 continues the same file at source offset .5. Preserve exact absolute stage timing despite the media split.
-MOUNT: lk-l9-run 106/18. Touch only compositions/lk-l9-run.html, the two named media copies, its host and work/LK-09-notes.md. QA: SO-O8, both sides of 123.5 and 124, wipe's timeline-derived midpoint, all counts, no false success. REPORT: SO-O9 and both capture anchors; end history and stop.
+4. L-125–L-126: show Kestrel Components, INV-48231 and “Handling fee $38.50”, then INV-48231, INV-48233, INV-48236 and “Verification unavailable”. Time the first video until local 21.5, then a second muted timed video using lk-l10-heal source offset 0 for local 21.5–22; its prototype FX-01 starts at absolute 127.8. No stage wipe. L10 continues the same file at source offset .5. Preserve exact absolute stage timing despite the media split.
+MOUNT: lk-l9-run 106/22. Touch only compositions/lk-l9-run.html, the three named media pairs, its host and work/LK-09-notes.md. QA: SO-O8, both sides of 107, 111, 127.5 and 128, wipe midpoint, all counts, cyan stop, open ring and no false success. REPORT: SO-O9 and actual capture anchors; end history and stop.
 ```
 
-### LK-10 · Contain, repair and verify (L-127–L-146, 02:04–02:24, 20 s)
+### LK-10 · Contain, repair and verify (L-127–L-146, 02:08–02:28, 20 s)
 **Why / depends on:** Show containment before correction and limited release before expansion. Depends on LK-09 and CAP-17.
 **Checklist**
 - [ ] Pre-flight: `demo/video/clips/launch/lk-l10-heal.mp4` and `.json`, project and stage kit exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: one continuous dark wipe completes at 02:04.20; three cases are paused before repair.
+- [ ] Verify: one continuous dark wipe completes at 02:08.20; three cases are paused before repair.
 - [ ] Verify: regression is `28 Passed`, `6 Passed — Expected Safe Escalation`, `0 Failed`, total 34; ring closes only on 3/3 readback.
-- [ ] Accept: `demo/video/launch/compositions/lk-l10-heal.html` mounts at 124/20.
+- [ ] Accept: `demo/video/launch/compositions/lk-l10-heal.html` mounts at 128/20.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: LK-10. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1. GOAL: retain the existing prototype wipe and show a bounded, human-authorized repair. SOURCE OF TRUTH: docs/video/launch-video-script.md every entry L-127–L-146, plus L-126 for the incoming wipe; mock-build-inventory.md section 4 decisions 2, 3, 8 and 12, SC26–SC30 and Part B incident fixtures.
-INPUTS: demo/video/clips/launch/lk-l10-heal.mp4 and .json from CAP-17, launch/index.html, synced camera and orbit kit. CAP-17 begins at absolute 123.5 and lasts 20.5 seconds. L9 already plays source 0–0.5; this scene plays the same captured video from data-media-start 0.5 for 20 seconds, no seek script. Stop if the sidecar, wipe or first half is missing. Use actual sidecar named anchors for the crop and preserve all recorded actions.
+INPUTS: demo/video/clips/launch/lk-l10-heal.mp4 and .json from CAP-17, launch/index.html, synced camera and orbit kit. CAP-17 begins at absolute 127.5 and lasts 20.5 seconds. L9 already plays source 0–0.5; this scene plays the same captured video from data-media-start 0.5 for 20 seconds, no seek script. Stop if the sidecar, wipe or first half is missing. Use actual sidecar named anchors for the crop and preserve all recorded actions.
 KIT INPUTS: `demo/video/launch/assets/kit/snippets/stage.html`, `camera.js`, `identity.html`. BUILD: copy required markup, styles and tweens into this scene's `<template>`, prefix IDs `lk-l10-heal-`, and append to its one paused timeline. Call `kitCameraToAnchor(tl, wrapper, rect, {at, duration, scale, viewportWidth, viewportHeight})` with sidecar rects, throwing if absent. At local 15.2 call `kitVerifiedRingClose(tl, ringPath, at)` on the scene's stage mark, yielding the 0.4-second close and 0.4-second hold; do not reproduce FX-01 or the lifecycle overview.
 BUILD:
-1. L-127–L-130: continue the same FX-01 wipe, begun at 123.8, through 124.2; do not add another wipe, an inversion filter, or a theme-toggle click. “INC-0042”, “Contained” and “3 cases paused” appear only after it completes. Show INV-48231, INV-48233 and INV-48236, then “Invoice $4,213.50”, “PO-1051 $4,175.00”, “Handling fee $38.50”. The “Possible cause: supplier document format change” is explicitly “Unconfirmed”.
+1. L-127–L-130: continue the same FX-01 wipe, begun at 127.8, through 128.2; do not add another wipe, an inversion filter, or a theme-toggle click. “INC-0042”, “Contained” and “3 cases paused” appear only after it completes. Show INV-48231, INV-48233 and INV-48236, then “Invoice $4,213.50”, “PO-1051 $4,175.00”, “Handling fee $38.50”. The “Possible cause: supplier document format change” is explicitly “Unconfirmed”.
 2. L-131–L-135: Elena Ruiz manually completes INV-48231 and selects “Teach Oryn What Changed”. Show the exact question “Is the $38.50 handling fee part of the invoice total, and is it covered by the PO terms?” Her answer is “Yes · billed on top of subtotal · within approved terms”; link “AP-RULE-017 Supplier handling fees”. Marcus validates “Kestrel Components · layout v2 only”; “Correction is evidence, not new policy”. Repair “REP-0042-1” touches “Interpret invoice totals” with “No policy or permission change”.
 3. L-136–L-140: 28 original scenarios plus “6 new regression cases”, “Original failure + 5 nearby variants”, total “34 scenarios”. Run v1.1 with cyan only while regression executes, then show “28 Passed”, “6 Passed — Expected Safe Escalation”, “0 Failed”. Marcus explicitly selects “Approve limited release”; display “Kestrel Components invoices only”, “AP East only”, “Stage 3 · Supervised Assist”. Never use obsolete 33.
-4. L-141–L-146: independent readback yields “3/3 Verified Complete” at 02:19.20; start the ink ring closure there, close over 400ms and hold closed for 400ms. Only then Marcus selects “Expand release”; “INC-0042 · Closed” and “Repaired - Validated” follow. Show Playbook v1.0 and Agent v0.1 → v0.2 → v1.0 → v1.1; “Restore affects future eligible work, not prior business effects”. Pull the dark canvas into L11 at 02:24. Edit only compositions/lk-l10-heal.html, required asset copies, host and work/LK-10-notes.md.
-MOUNT: lk-l10-heal 124/20, media offset .5. QA: SO-O8 including wipe seam, containment, 34-case arithmetic, 02:19.20 closure and 02:24 exit. REPORT: SO-O9, sidecar anchors, source offset and cyan intervals; end history and stop.
+4. L-141–L-146: independent readback yields “3/3 Verified Complete” at 02:23.20; start the ink ring closure there, close over 400ms and hold closed for 400ms. Only then Marcus selects “Expand release”; “INC-0042 · Closed” and “Repaired - Validated” follow. Show Playbook v1.0 and Agent v0.1 → v0.2 → v1.0 → v1.1; “Restore affects future eligible work, not prior business effects”. Pull the dark canvas into L11 at 02:28. Edit only compositions/lk-l10-heal.html, required asset copies, host and work/LK-10-notes.md.
+MOUNT: lk-l10-heal 128/20, media offset .5. QA: SO-O8 including wipe seam, containment, 34-case arithmetic, 02:23.20 closure and 02:28 exit. REPORT: SO-O9, sidecar anchors, source offset and cyan intervals; end history and stop.
 ```
 
-### LK-11 · Breadth montage (L-147–L-166, 02:24–02:44, 20 s)
+### LK-11 · Breadth montage (L-147–L-166, 02:28–02:46, 18 s)
 **Why / depends on:** Show the adjacent workflows and honest capability boundaries. Depends on LK-10 and CAP-18.
 **Checklist**
 - [ ] Pre-flight: `demo/video/clips/launch/lk-l11-breadth.mp4` and `.json`, launch project and kit exist.
@@ -2167,7 +2234,7 @@ MOUNT: lk-l10-heal 124/20, media offset .5. QA: SO-O8 including wipe seam, conta
 - [ ] Verify: policy impact is `1 playbook · 1 agent · 34 tests`; the 12% discount remains blocked.
 - [ ] Verify: matrix marks unavailable capabilities explicitly and Zoom requires per-meeting opt-in.
 - [ ] Verify stage gap `GAP-STG-L-13` (owner assigned by BOB-12): read the full gap; exactly 13 tiles in four columns, stage-side and decorative, apart from the product's own 7 + 6 tiles (`lk-l11-breadth` f360-f389) and the capability matrix.
-- [ ] Accept: `demo/video/launch/compositions/lk-l11-breadth.html` mounts at 144/20.
+- [ ] Accept: `demo/video/launch/compositions/lk-l11-breadth.html` mounts at 148/18.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -2175,21 +2242,22 @@ STEP: LK-11. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 a
 INPUTS: demo/video/clips/launch/lk-l11-breadth.mp4 and .json from CAP-18, demo/video/launch/index.html and synced collage, camera and ring kit. Stop if missing. Copy capture and sidecar into launch/assets/clips/launch/, inspect the actual rectangles and recorded cursor, and use those for every camera target; do not draw replacement product panels.
 KIT INPUTS: `demo/video/launch/assets/kit/snippets/stage.html`, `camera.js`, `evidence.html`, `identity.html`, `transitions.js`. BUILD: copy collage and neutral ring markup, styles and tweens into this scene's `<template>`, prefix IDs `lk-l11-breadth-`, and append to its one paused timeline; this is not a second lifecycle overview. Call `kitCameraToAnchor(tl, wrapper, rect, {at, duration, scale, viewportWidth, viewportHeight})` on sidecar rects, throwing if absent, and `kitTransition(tl, "zoom-through", targets, {at, duration})` for the collage-to-map and ring-to-person transitions.
 BUILD:
-1. L-147–L-150: begin on the dark knowledge collage “AP-RULE-009”, “Kestrel commitment”, “Peer fix”, “INC-0042”. At 02:25 zoom through a collage card into the Operations Map and select “Supplier Invoice Reconciler”, linking “AP-RULE-009” and “INC-0042” in neutral grey. Show “Invoice approval threshold”, “2.00% → 1.50%”, “Effective Dec 1”, “1 playbook · 1 agent · 34 tests”, “Needs Revalidation”, “Proposed boundary tests”. Warning triangles mean revalidation, not escalation.
+0. Use capture f0–449, f480–509 and f540–599, 540 frames total. Remove silent L-162 and L-164; L-163 is 02:43–02:44 and L-165 starts 02:44. Keep all remaining action and capability labels faithful to the retained frames.
+1. L-147–L-150: begin on the dark knowledge collage “AP-RULE-009”, “Kestrel commitment”, “Peer fix”, “INC-0042”. At 02:29 zoom through a collage card into the Operations Map and select “Supplier Invoice Reconciler”, linking “AP-RULE-009” and “INC-0042” in neutral grey. Show “Invoice approval threshold”, “2.00% → 1.50%”, “Effective Dec 1”, “1 playbook · 1 agent · 34 tests”, “Needs Revalidation”, “Proposed boundary tests”. Warning triangles mean revalidation, not escalation.
 2. L-151–L-158: show “Known fix from AP East: Vendor tax ID format”, “Guide Me” and “Check the vendor tax ID format”. In HubSpot show “12% discount”, “Requires Tier 3 approval - Daniel Okafor”, “Request approval” and “Blocked”; no external submission. Command Center shows “8 Verified Complete”, “2 Escalated”, “1 Outcome Unknown”, “INC-0042 · Closed”, “v1.1 · Expanded”; X-Ray shows scope, evidence quality and privacy limitations, no invented ROI. Include “Immutable change history”, “Export audit pack”, “Authorized scope”, “Approval request”, “Commitment reminder”.
 3. L-159–L-164: cut back to bone, not a second theme toggle. Include the exact five matrix columns “Observe”, “Guide”, “Assist”, “Run Supervised”, “Run Autonomously” and “— Unavailable” in unsupported cells. Gmail: Observe, Guide, Assist; NetSuite and Google Sheets: Observe, Guide, Run Supervised; Slack and Chrome: Observe, Guide; Zoom: Observe by per-meeting opt-in, Guide; HubSpot: Observe, Guide, Assist. Salesforce, Outlook, Excel, Teams, Meet and Edge are grey tiles only, not claims of support.
-4. L-165–L-166: collapse tiles to an ink node and a lifecycle ring with all nodes neutral. At 02:43–02:44 scale its open center 1→1.8 over 900ms to reveal the speaker; no cyan. Preserve the captured motion and crop rather than faking actions. Touch only compositions/lk-l11-breadth.html, its asset copies, root host and work/LK-11-notes.md; leave audio, captions and render to later steps.
-MOUNT: lk-l11-breadth 144/20. QA: SO-O8, inspect collage-to-map, policy totals, capability labels and ring zoom-through. REPORT: SO-O9 including source anchors and any correction to script conflicts; end history and stop.
+4. L-165–L-166: collapse tiles to an ink node and a lifecycle ring with all nodes neutral. At 02:45–02:46 scale its open center 1→1.8 over 900ms to reveal the speaker; no cyan. Preserve the captured motion and crop rather than faking actions. Touch only compositions/lk-l11-breadth.html, its asset copies, root host and work/LK-11-notes.md; leave audio, captions and render to later steps.
+MOUNT: lk-l11-breadth 148/18. QA: SO-O8, inspect collage-to-map, policy totals, capability labels and ring zoom-through. REPORT: SO-O9 including source anchors and any correction to script conflicts; end history and stop.
 ```
 
-### LK-12 · Human close and end card (L-167–L-176, 02:44–03:00, 16 s)
+### LK-12 · Human close and end card (L-167–L-176, 02:46–03:02, 16 s)
 **Why / depends on:** Return to the person, then hold the project URL and challenge credit. Depends on LK-11, SHOOT-02 and SHOOT-04.
 **Checklist**
 - [ ] Pre-flight: `demo/video/footage/lk-close.mov`, launch project, fonts and end-card kit exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: the genuine speaker's complete sentence is audible; overlays clear his face.
 - [ ] Verify: card has closed mark after verified release, exact challenge credit and full `https://github.com/Harikeshav-R/Oryn` through the final frame.
-- [ ] Accept: `demo/video/launch/compositions/lk-l12-close.html` mounts at 164/16.
+- [ ] Accept: `demo/video/launch/compositions/lk-l12-close.html` mounts at 166/16.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -2197,20 +2265,20 @@ STEP: LK-12. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1, 
 INPUTS: demo/video/footage/lk-close.mov, launch/index.html, synced end-card, orbit, kinetic type and URL-pill kit, local fonts. If any input is missing stop and name the producing shoot or KIT step. Copy the footage into launch/assets/footage/; keep the real sound with a timed video data-has-audio=true. Do not replace the person or record artificial narration.
 KIT INPUTS: `demo/video/launch/assets/kit/snippets/stage.html`, `type.html`, `identity.html`, `end-card.html`. BUILD: copy needed markup, styles and tweens into this scene's `<template>`, prefix IDs `lk-l12-close-`, and append to its one paused timeline. Bind actual elements with `data-var-text="kinetic-text"`, `wordmark`, `project-url`, and `end-credit`, providing corresponding scene variable values. The mark is already closed following verified readback; do not call a new closure animation or duplicate the lifecycle overview.
 BUILD:
-1. L-167–L-170: same bright room and eyeline as opening, Harikeshav right of frame, white 48px authored mono at x85 left. Keep the actual on-camera take: “Build workflows that learn, agents that prove, and operations that recover. This is Oryn.” At 02:44, 02:46 and 02:48 present “workflows that learn”, “agents that prove”, “operations that recover” respectively; perform the script's 700–900ms reveals and bold “prove”. Clear type before the 02:52 cut. Reserve the subtitle strip but do not write captions.
+1. L-167–L-170: same bright room and eyeline as opening, Harikeshav right of frame, white 48px authored mono at x85 left. Keep the actual on-camera take: “Build workflows that learn, agents that prove, and operations that recover. This is Oryn.” At 02:46, 02:48 and 02:50 present “workflows that learn”, “agents that prove”, “operations that recover” respectively; perform the script's 700–900ms reveals and bold “prove”. Clear type before the 02:54 cut. Reserve the subtitle strip but do not write captions.
 2. L-171–L-172: on the dotted bone stage assemble the ink mark and “Oryn” in Space Grotesk 700, x480 y285 in authored coordinates. Use the closed mark because L-142 already showed independent verified release; no cyan, no certification, no traction. Show exact credit “IBM AI Builders Challenge · AI for Business” in 15px mono. Do not trigger an additional ring-close at this unrelated end-card entry.
-3. L-173–L-176: grow a white 2px outlined pill with 6px stage shadow from 240 to 620 authored pixels, 500ms. Type `https://github.com/Harikeshav-R/Oryn` at 30 characters/s; use the script's partial text “https://github.com/Harikesh” before completion. Hold full URL, credit and wordmark from 02:56 through the final 03:00 frame, with the black strip empty until caption work. No black slate.
+3. L-173–L-176: grow a white 2px outlined pill with 6px stage shadow from 240 to 620 authored pixels, 500ms. Type `https://github.com/Harikeshav-R/Oryn` at 30 characters/s; use the script's partial text “https://github.com/Harikesh” before completion. Hold full URL, credit and wordmark from 02:58 through the final 03:02 frame, with the black strip empty until caption work. No black slate.
 4. Make text and asset sources editable variables, retain safe margins and allow no overlays on the speaker. Edit only compositions/lk-l12-close.html, its assets, root host and work/LK-12-notes.md; no new music, SFX or final render. Ensure the footage's source audio stays in sync.
-MOUNT: lk-l12-close at 164, duration 16. QA: SO-O8 including 02:52 cut, completed URL and last frame 179+29/30; note the intentional closed-mark decision as the script deviation. REPORT: SO-O9 with capture source, timestamps and checks; end history and stop.
+MOUNT: lk-l12-close at 166, duration 16. QA: SO-O8 including 02:54 cut, completed URL and last frame 181+29/30; note the intentional closed-mark decision as the script deviation. REPORT: SO-O9 with capture source, timestamps and checks; end history and stop.
 ```
 
-### LK-assemble · Assemble launch picture (L-001–L-176, 00:00–03:00, 180 s)
+### LK-assemble · Assemble launch picture (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s)
 **Why / depends on:** Integrate all twelve accepted compositions without moving their story events. Depends on LK-01–LK-12.
 **Checklist**
 - [ ] Pre-flight: `demo/video/launch/index.html`, all twelve `compositions/lk-l*.html`, their assets and sidecars exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: root duration is exactly 180 seconds; each host and timeline ID matches; no gaps, frozen scenes or missing fonts.
-- [ ] Verify: three set pieces, at 00:17–00:18, 00:31–00:32 and 02:43–02:44, land cleanly; 02:03.80–02:04.20 contains one uninterrupted prototype wipe.
+- [ ] Verify: root duration is exactly 182 seconds; each host and timeline ID matches; no gaps, frozen scenes or missing fonts.
+- [ ] Verify: three set pieces, at 00:17–00:18, 00:31–00:32 and 02:45–02:46, land cleanly; 02:07.80–02:08.20 contains one uninterrupted prototype wipe.
 - [ ] Accept: assembled launch preview and `work/LK-assemble-notes.md` exist; no final delivery render.
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -2218,20 +2286,20 @@ Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: LK-assemble. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1, launch, format, motion and film references. GOAL: assemble the accepted picture, retaining authored scene work and leaving audio and caption production to later steps. SOURCE OF TRUTH: docs/video/launch-video-script.md L-001–L-176 and the resolved decisions in docs/video/mock-build-inventory.md section 4.
 INPUTS: demo/video/launch/index.html, compositions/lk-l1-hook.html through lk-l12-close.html, all referenced launch/assets/ media, fonts and kit. Stop and identify LK-01–LK-12, CAP-10–CAP-18 or the shoot if any source is missing. Run history before editing; honor user changes.
 BUILD:
-1. In index.html confirm the 12 graphics hosts with matching IDs and timeline keys: lk-l1-hook 0/10, lk-l2-chaos 10/12, lk-l3-reveal 22/10, lk-l4-privacy 32/12, lk-l5-observe 44/12, lk-l6-discover 56/16, lk-l7-create 72/18, lk-l8-simulate 90/16, lk-l9-run 106/18, lk-l10-heal 124/20, lk-l11-breadth 144/20, lk-l12-close 164/16. Root is 1920×1080, 30 fps, start 0, duration exactly 180. Do not add child timelines to the root timeline.
-2. Use `npx hyperframes timeline --json` to inspect actual absolute starts, source offsets and overlap points. Check the 00:08.50–00:10 invoice zoom, 00:17–00:18 opposing slice, 00:26–00:28 chip morph, 00:31–00:32 enrollment zoom, 00:43–00:44 document zoom, 01:45–01:46 Job zoom and 02:43–02:44 ring-to-human zoom. Do not add a crossfade of busy UIs. If an individual composition needs a change outside this step's scope, report its owner and exact problem rather than changing it.
-3. Verify the media seam independently of the stage-host seam: lk-l9-run capture ends 123.5; lk-l10-heal starts 123.5 in the L9 composition for 0.5 seconds and continues from data-media-start .5 in L10 at absolute 124. The sole prototype FX-01 wipe spans 123.8–124.2 without a second wipe or a frame jump. Confirm containment precedes correction and the 02:19.20 verified ring closure precedes expansion.
+1. In index.html confirm the 12 graphics hosts with matching IDs and timeline keys: lk-l1-hook 0/10, lk-l2-chaos 10/12, lk-l3-reveal 22/10, lk-l4-privacy 32/12, lk-l5-observe 44/12, lk-l6-discover 56/16, lk-l7-create 72/18, lk-l8-simulate 90/16, lk-l9-run 106/22, lk-l10-heal 128/20, lk-l11-breadth 148/18, lk-l12-close 166/16. Root is 1920×1080, 30 fps, start 0, duration exactly 182. Do not add child timelines to the root timeline.
+2. Use `npx hyperframes timeline --json` to inspect actual absolute starts, source offsets and overlap points. Check the 00:08.50–00:10 invoice zoom, 00:17–00:18 opposing slice, 00:26–00:28 chip morph, 00:31–00:32 enrollment zoom, 00:43–00:44 document zoom, 01:45–01:46 Job zoom and 02:45–02:46 ring-to-human zoom. Do not add a crossfade of busy UIs. If an individual composition needs a change outside this step's scope, report its owner and exact problem rather than changing it.
+3. Verify the media seam independently of the stage-host seam: lk-l9-run capture ends 127.5; lk-l10-heal starts 127.5 in the L9 composition for 0.5 seconds and continues from data-media-start .5 in L10 at absolute 128. The sole prototype FX-01 wipe spans 127.8–128.2 without a second wipe or a frame jump. Confirm containment precedes correction and the 02:23.20 verified ring closure precedes expansion.
 4. Keep on-camera video audio intact; leave music, SFX, recorded VO and caption text to AUD/VO. Maintain a single empty captions-track host and correct paint order independent of track indices. Author only index.html, launch/assets/ needed for mounting and work/LK-assemble-notes.md. Do not edit another step's scene files; no final render.
-MOUNT: root `data-duration=180`; section host starts and durations above. QA: SO-O8 over the whole film, including every scene midpoint, first and last frames, each transition boundary ±1 frame and timeline-derived overlaps; report defects in out-of-scope scenes rather than hiding them. Preview and check HTTP 200. REPORT: SO-O9 with timeline, every seam verdict, source offsets and open blockers; end history and stop.
+MOUNT: root `data-duration=182`; section host starts and durations above. QA: SO-O8 over the whole film, including every scene midpoint, first and last frames, each transition boundary ±1 frame and timeline-derived overlaps; report defects in out-of-scope scenes rather than hiding them. Preview and check HTTP 200. REPORT: SO-O9 with timeline, every seam verdict, source offsets and open blockers; end history and stop.
 ```
 
-### LK-polish · Picture continuity and readability (L-001–L-176, 00:00–03:00, 180 s)
+### LK-polish · Picture continuity and readability (L-001–L-176 (plus L-109A–D), 00:00–03:02, 182 s)
 **Why / depends on:** Check the assembled picture before the audio and VO pipeline. Depends on LK-assemble.
 **Checklist**
 - [ ] Pre-flight: assembled `demo/video/launch/index.html`, twelve compositions and all referenced assets exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
-- [ ] Verify: full settled lines hold about 0.3 seconds per word, safe areas remain clear and no product window gains stage shadows.
-- [ ] Verify: no cyan remains after execution, no false completion appears, and the 180-second timeline is unchanged.
+- [ ] Verify: full settled lines hold about 0.3 seconds per word and safe areas remain clear; only the L9 agent-run stage window uses its specified outline and shadow.
+- [ ] Verify: no cyan remains after execution, no false completion appears, and the 182-second timeline is unchanged.
 - [ ] Accept: preview is picture-locked or the report names exact scene-specific repairs needed.
 **Prompt (paste into Opus 5.5)**
 ```text
@@ -2239,21 +2307,22 @@ Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: LK-polish. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1, launch, typography, motion and film references. GOAL: establish a picture lock without adding audio, captions or a final render. SOURCE OF TRUTH: docs/video/launch-video-script.md L-001–L-176, mock-build-inventory.md section 4, and the actual assembled timeline.
 INPUTS: demo/video/launch/index.html, all twelve accepted compositions, their assets, local font faces and stage kit. Stop and name LK-assemble or the owning scene step for missing inputs. Read the current history and timeline; retain user changes and do not rewrite the cut from scratch.
 BUILD:
-1. Audit timing at 30 fps against each storyboard entry and its 0.5-second beat grid. Hard cuts stay on beat, action starts and scene boundaries retain their absolute positions; do not speed up source product playback or silently shift the 180-second end. Confirm the pre-captured wipe is continuous from 123.8 to 124.2 and no stage overlay duplicates it.
+1. Audit timing at 30 fps against each storyboard entry and its 0.5-second beat grid. Hard cuts stay on beat, action starts and scene boundaries retain their absolute positions; do not speed up source product playback or silently shift the 182-second end. Confirm the pre-captured wipe is continuous from 127.8 to 128.2 and no stage overlay duplicates it.
 2. Audit text contrast and safety: title-safe 80%, action-safe 90%, subtitle strip authored x128–1152 y630–688 scaled 1.5, all labels above that zone. Give each full settled line approximately 0.3 seconds per word; check camera crop and actual source holds, not merely entry duration. Review stills on laptop and phone-scale; report irreconcilable density instead of changing a numeric label or shortening a mandatory action.
 3. Check visual continuity and claims: open reveal, neutral passive capture, sole executing cyan, no hatch behind text, correct authority and held-unknown sequence, 28/34 simulator arithmetic, 7/2/1/1 then 8/2/0/1 Job arithmetic, 3/3 independent verification before ring close and owner expansion. Ensure 34 impacted tests and explicit unavailable adapter cells. The end mark is closed per decision 2 after verified release.
 4. Scope changes to index.html, launch/assets/ and work/LK-polish-notes.md only. Do not edit another step's scene file or alter source media. For issues requiring scene edits, list the precise LK step, entry IDs, timestamps and required adjustment in the report. Keep existing on-camera audio; add no other audio, subtitle text or delivery render.
-MOUNT: preserve all LK-assemble starts, scene durations and 180-second root. QA: SO-O8 across all scenes, with actual transition overlap and ±1-frame boundary stills, and verify a responding preview URL. REPORT: SO-O9 with picture-lock verdict, readable holds, cyan intervals, arithmetic and every unresolved scene-specific repair. End history and stop.
+MOUNT: preserve all LK-assemble starts, scene durations and 182-second root. QA: SO-O8 across all scenes, with actual transition overlap and ±1-frame boundary stills, and verify a responding preview URL. REPORT: SO-O9 with picture-lock verdict, readable holds, cyan intervals, arithmetic and every unresolved scene-specific repair. End history and stop.
 ```
 
 ### LK-15 · Optional 15-second cut-down (L-001–L-006, L-030–L-031, L-094–L-099, L-119–L-121, L-127, L-138, L-142, L-174–L-176; 00:00–00:15, 15 s)
 **Why / depends on:** Produce an independent short edit only after picture, audio and spoken narration are accepted. Depends on LK-polish, AUD-02, VO-02, VO-04, VO-05, AUD-03 and QA-02; run this cut's own audio, captions and review gates.
+Times in this step refer to the independent 15-second cut, not absolute times in the main launch film.
 **Checklist**
 - [ ] Pre-flight: `demo/video/launch/index.html`, its picture and audio assets, `demo/video/footage/lk-hook.mov` and a fresh recorded 15-second hook take exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: fresh hook is intelligible; failure, held unknown and verified release remain distinct; `https://github.com/Harikeshav-R/Oryn` and credit hold.
 - [ ] Verify: exactly 15 seconds, 30 fps, no speed-ramped continuous chronology or music-only delivery.
-- [ ] Accept: independent `demo/video/launch-15/` preview; no change to the 180-second launch project.
+- [ ] Accept: independent `demo/video/launch-15/` preview; no change to the 182-second launch project.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -2270,12 +2339,13 @@ MOUNT: independent 15-second root, local scene clocks and matching timeline IDs.
 
 ### LK-30 · Optional 30-second cut-down (L-001–L-006, L-009–L-018, L-030–L-031, L-035–L-041, L-059–L-062, L-074, L-094, L-096, L-099, L-103, L-114–L-121, L-127, L-132–L-135, L-138, L-140–L-144, L-170, L-172, L-174–L-176; 00:00–00:30, 30 s)
 **Why / depends on:** Make a longer independent short retaining privacy and the human repair. Depends on LK-polish, AUD-02, VO-02, VO-04, VO-05, AUD-03 and QA-02; run this cut's own audio, captions and review gates.
+Times in this step refer to the independent 30-second cut, not absolute times in the main launch film.
 **Checklist**
 - [ ] Pre-flight: accepted `demo/video/launch/` sources, `demo/video/audio/` stems and a fresh on-camera 30-second hook take exist.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo`.
 - [ ] Verify: consent precedes capture; failed test precedes corrected result; approval precedes independent readback; containment precedes repair.
 - [ ] Verify: complete URL and credit remain legible; audible user narration is present; duration is exactly 30 seconds.
-- [ ] Accept: independent `demo/video/launch-30/` preview; original 180-second project remains unchanged.
+- [ ] Accept: independent `demo/video/launch-30/` preview; original 182-second project remains unchanged.
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -2294,9 +2364,9 @@ MOUNT: independent root 0/30; hosts tile without gaps. QA: SO-O8 for each retain
 
 ## 2.5 Audio
 
-The picture must be assembled and visually approved before the music/SFX pass. The on-camera takes retain their recorded voice. Each cut has separate 180-second stems. All SFX are motivated by actual visible actions; read the full per-entry SFX fields as well as each cue sheet. Storyboard offsets and the half-second music grid sometimes disagree: retain causal sync, use beat-aligned hits where possible, and report every intentional off-grid cue. Do not time-shift a click to make music fit.
+The picture must be assembled and visually approved before the music/SFX pass. The on-camera takes retain their recorded voice. Hackathon uses 182-second stems; launch uses 182-second stems. All SFX are motivated by actual visible actions; read the full per-entry SFX fields as well as each cue sheet. Storyboard offsets and the half-second music grid sometimes disagree: retain causal sync, use beat-aligned hits where possible, and report every intentional off-grid cue. Do not time-shift a click to make music fit.
 
-### AUD-01 · Hackathon music, effects and guide (H-001–H-154, 00:00–03:00, 180 s; hackathon only)
+### AUD-01 · Hackathon music, effects and guide (H-001–H-154, 00:00–03:02, 182 s; hackathon only)
 
 **Why / depends on:** SHOOT-04, all CAP-* hackathon clips, HK-assemble and HK-polish. The picture is the timing authority; VO is recorded after this pass.
 
@@ -2304,47 +2374,48 @@ The picture must be assembled and visually approved before the music/SFX pass. T
 - [ ] Pre-flight: `demo/video/hackathon/index.html`, its mounted scene files and assets, `demo/video/footage/hk-hook.mov`, `hk-close.mov`, `bob-review.mov`, and `docs/video/hackathon-video-script.md`.
 - [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
 - [ ] Verify: 120 BPM A minor, 0.5 s beats; audible on-camera lines; no execution hum outside running states; effects cause-matched and gentle.
-- [ ] Verify: guide beeps are on a separate stem, never in the final mix; stems and deterministic cue-assembly script exist and play for 180 s.
+- [ ] Verify: guide beeps are on a separate stem, never in the final mix; stems and deterministic cue-assembly script exist and play for 182 s.
 - [ ] Accept: picture-locked preview, stems under `demo/video/audio/`, copied project assets, `work/AUD-01-notes.md` and cue/timing report.
 
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: AUD-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: section 0.4; read hyperframes references/sound.md, film.md and media-use references/audio.md, local.md and mixing.md. GOAL: add a coherent music and SFX score plus a separate rehearsal guide to an already locked 180-second hackathon picture, before recording non-camera narration. SOURCE OF TRUTH: docs/video/hackathon-video-script.md H-001–H-154, clean read-aloud transcript and SFX cue sheet; docs/video/mock-build-inventory.md Part B. INPUTS: index.html, compositions/, assets/ from HK-assemble/HK-polish; selected hk-hook.mov, hk-close.mov and real bob-review.mov; real user-licensed or available instrumental/SFX assets. If any is missing stop and identify the producing step.
+STEP: AUD-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: section 0.4; read hyperframes references/sound.md, film.md and media-use references/audio.md, local.md and mixing.md. GOAL: add a coherent music and SFX score plus a separate rehearsal guide to an already locked 182-second hackathon picture, before recording non-camera narration. SOURCE OF TRUTH: docs/video/hackathon-video-script.md H-001–H-154, clean read-aloud transcript and SFX cue sheet; docs/video/mock-build-inventory.md Part B. INPUTS: index.html, compositions/, assets/ from HK-assemble/HK-polish; selected hk-hook.mov, hk-close.mov and real bob-review.mov; real user-licensed or available instrumental/SFX assets. If any is missing stop and identify the producing step.
 
-BUILD: 1. Read timeline --json and the script's per-entry SFX, not just the cue table. Build one coherent 120 BPM, 4/4, A minor score on beats 0, 0.5, 1.0 ... 179.5; confirm mood changes support problem, lifecycle, simulation, containment and release. Use approved nonvocal music with an actual source and rights record, or follow media-use's catalog/sign-in flow; do not invent a source, covertly install a model, or claim to have heard it. Effects sit softly under the bed, in the same acoustic space, and under the eventual speaker. No harsh peaks. Use real causal cues rather than random ticks. A specifically required cue like ring-close must reflect an actual verified readback; no ring-close at the reveal.
-2. Create separate `demo/video/audio/hackathon-music.wav`, `hackathon-sfx.wav`, `hackathon-guide.wav` and any licensed source ledger; retain a deterministic placement/mixing script in `work/AUD-01-assemble.mjs` and its source list. The guide is a rehearsal-only track with clearly separated short beeps preceding H1 00:00, H2 00:26, H3 00:52, H4 01:22 and H5 02:38 and entry-level speech cues derived from actual VO entries. Preserve three seconds of pre-roll outside the 180-second reference if recording equipment needs it, without moving film time. Do not add guide beeps to the project mix or delivery. Include an audio-free visual cue sheet keyed to entries.
-3. Place effects per H-001–H-154: room tone and hook typing at 00:00–00:10; paper, glitch and problem at 00:26–00:52; lifecycle and privacy at 00:52–01:13; actual Bob recording at 01:13–01:22; simulator 01:49–01:57; verified readback and ring-close at 01:59; approval, held unknown and containment 02:04–02:10; regression and release 02:17–02:22; final typed URL 02:54–02:57.40. Include the cue sheet's exact time offsets in a machine-readable ledger. Arc hum occurs only while the simulator, job or regression is executing and stops with that state; passive lifecycle has none. Do not fake audio from Bob or add it if its recording is silent.
+BUILD: 1. Read timeline --json and the script's per-entry SFX, not just the cue table. Build one coherent 120 BPM, 4/4, A minor score on beats 0, 0.5, 1.0 ... 181.5; confirm mood changes support problem, lifecycle, simulation, containment and release. Use approved nonvocal music with an actual source and rights record, or follow media-use's catalog/sign-in flow; do not invent a source, covertly install a model, or claim to have heard it. Effects sit softly under the bed, in the same acoustic space, and under the eventual speaker. No harsh peaks. Use real causal cues rather than random ticks. A specifically required cue like ring-close must reflect an actual verified readback; no ring-close at the reveal.
+2. Create separate `demo/video/audio/hackathon-music.wav`, `hackathon-sfx.wav`, `hackathon-guide.wav` and any licensed source ledger; retain a deterministic placement/mixing script in `work/AUD-01-assemble.mjs` and its source list. The guide is a rehearsal-only track with clearly separated short beeps preceding H1 00:00, H2 00:26, H3 00:52, H4 01:22 and H5 02:39 and entry-level speech cues derived from actual VO entries. Preserve three seconds of pre-roll outside the 182-second reference if recording equipment needs it, without moving film time. Do not add guide beeps to the project mix or delivery. Include an audio-free visual cue sheet keyed to entries.
+3. Place effects per H-001–H-154: room tone and hook typing at 00:00–00:10; paper, glitch and problem at 00:26–00:52; lifecycle and privacy at 00:52–01:13; actual Bob recording at 01:13–01:22; simulator 01:49–01:57; verified readback and ring-close at 02:04; approval, held unknown and containment 02:09–02:15; regression and release 02:22–02:27; final typed URL 02:56–02:59.40. Include the cue sheet's exact time offsets in a machine-readable ledger. Arc hum occurs only while the simulator, job or regression is executing and stops with that state; passive lifecycle has none. Do not fake audio from Bob or add it if its recording is silent.
 4. The 0.5 s beat grid and specified off-grid offsets cannot both be exact for every event: retain the picture action and choose the closest musically justified placement, logging original, placed time and reason. Never move dialogue to a beat. Keep music in a project-local assets path and mount uniquely identified timed audio clips; preserve selected on-camera sound exactly once, either on its source video with data-has-audio or as a linked audio clip, never double it.
 
-MOUNT: root's music/SFX hosts only, 0–180 seconds; do not edit scene compositions. TRAPS: never add captions or non-camera VO now, never play/seek media in code, never put guide on the final mix. QA: lint, check --json, beat analysis and section 0.4 snapshots; preview and inspect relevant audio waveforms. Report actual measured levels, source licenses, cue ledger, deviations and human listening still required. REPORT: files, audio ids and timings, checks, preview URL and open questions; stop without final render.
+MOUNT: root's music/SFX hosts only, 0–182 seconds; do not edit scene compositions. TRAPS: never add captions or non-camera VO now, never play/seek media in code, never put guide on the final mix. QA: lint, check --json, beat analysis and section 0.4 snapshots; preview and inspect relevant audio waveforms. Report actual measured levels, source licenses, cue ledger, deviations and human listening still required. REPORT: files, audio ids and timings, checks, preview URL and open questions; stop without final render.
 ```
 
-### AUD-02 · Launch music, effects and guide (L-001–L-176, 00:00–03:00, 180 s)
+### AUD-02 · Launch music, effects and guide (L-001–L-176, 00:00–03:02, 182 s)
 
 **Why / depends on:** SHOOT-04, launch CAP-* clips, LK-assemble and LK-polish; AUD-01 establishes shared sound language.
 
 **Checklist**
 - [ ] Pre-flight: `demo/video/launch/index.html`, mounted scenes, `lk-hook.mov`, `lk-close.mov`, launch script and licensed sound sources.
 - [ ] Run the prompt in Opus 5.5 from working dir `/Users/hari/Developer/Oryn-demo/demo/video/launch`.
-- [ ] Verify: launch stem lasts 180 s, 120 BPM in A minor, no repeated or fake sound from passive observation, no duplicated talking-head voice.
-- [ ] Verify: cue ledger covers all L-001–L-176, including open mark at 00:29–00:31, containment before repair and verified ring-close at 02:19.20.
+- [ ] Verify: launch stem lasts 182 s, 120 BPM in A minor, no repeated or fake sound from passive observation, no duplicated talking-head voice.
+- [ ] Verify: cue ledger covers all L-001–L-176, including open mark at 00:29–00:31, containment before repair and verified ring-close at 02:23.20.
 - [ ] Accept: `demo/video/audio/launch-music.wav`, `launch-sfx.wav`, `launch-guide.wav`, source ledger and reproducible project-local script.
 
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: AUD-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/launch. SKILLS: section 0.4, plus hyperframes references/sound.md and media-use references/audio.md, local.md, mixing.md. GOAL: score the locked 180-second launch picture and produce a separate spoken-cue guide without adding synthesized narration. SOURCE OF TRUTH: docs/video/launch-video-script.md L-001–L-176, its exact clean transcript, per-entry SFX lines and SFX cue sheet; docs/video/mock-build-inventory.md Part B. INPUTS: assembled launch index.html and scene files, local stage assets and clips, selected lk-hook.mov and lk-close.mov, AUD-01 licensed source ledger where reusable. Stop if missing.
+STEP: AUD-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/launch. SKILLS: section 0.4, plus hyperframes references/sound.md and media-use references/audio.md, local.md, mixing.md. GOAL: score the locked 182-second launch picture and produce a separate spoken-cue guide without adding synthesized narration. SOURCE OF TRUTH: docs/video/launch-video-script.md L-001–L-176, its exact clean transcript, per-entry SFX lines and SFX cue sheet; docs/video/mock-build-inventory.md Part B. INPUTS: assembled launch index.html and scene files, local stage assets and clips, selected lk-hook.mov and lk-close.mov, AUD-01 licensed source ledger where reusable. Stop if missing.
 
 BUILD: 1. Inspect timeline --json, the complete script and actual picture. Compose one coherent, nonvocal 120 BPM, 4/4, A minor score from a verified licensed source, using media-use as applicable. Reuse the approved hackathon palette where it fits, but let the launch film's story lead: warm pulse at 00:00, restrained percussion in the work montage, reduced texture under the open mark, precise pulse through discovery and simulation, silence or thinning for the held unknown, low impact at containment, restrained rebuild at regression and a resolved end. The owner remains the only voice. Effects blend softly beneath music and future VO; repeated effects vary naturally and cannot spike or cover speech.
-2. Deliver `demo/video/audio/launch-music.wav`, `launch-sfx.wav`, `launch-guide.wav`, source/rights ledger, and `work/AUD-02-assemble.mjs` that deterministically places the source recordings and writes the stems. The guide uses short pre-cues for L1 00:00, L2 00:10, L3 00:22, L4 00:32, L5 00:44, L6 00:56, L7 01:12, L8 01:30, L9 01:46, L10 02:04, L11 02:24 and L12 02:44, plus the actual speech entry cues. A recording pre-roll is outside film time. The guide is never placed in delivery audio. Do not substitute TTS for the speaker.
-3. Place exact events by reading L-001–L-176: 00:00 room tone and typing, 00:03 hit, 00:08.75 whoosh; 00:10–00:20 paper, click and glitch; 00:21–00:29 reveal; 00:29–00:31 the mark stays open; 00:32–00:43 privacy; 00:44–00:55 actual permitted work; 01:30–01:46 simulation; 01:46–02:04 job, verified outcomes and unknown; 02:03–02:04 containment; 02:09–02:20 human correction, regression and ring-close at 02:19.20; 02:44–03:00 on-camera close and URL. Cross-check individual entry offsets and include all cues, not only this summary.
+The file `demo/video/audio/music-bed-120bpm-180s.wav` is a 180-second placeholder, not a complete launch bed. Produce a 182-second bed. For L-109A–C use arc-hum fading when the agent stops, tick-click on each press and tick-key on typing; retain 01:47–01:51 without VO.
+2. Deliver `demo/video/audio/launch-music.wav`, `launch-sfx.wav`, `launch-guide.wav`, source/rights ledger, and `work/AUD-02-assemble.mjs` that deterministically places the source recordings and writes the stems. The guide uses short pre-cues for L1 00:00, L2 00:10, L3 00:22, L4 00:32, L5 00:44, L6 00:56, L7 01:12, L8 01:30, L9 01:46, L10 02:08, L11 02:28 and L12 02:46, plus the actual speech entry cues. A recording pre-roll is outside film time. The guide is never placed in delivery audio. Do not substitute TTS for the speaker.
+3. Place exact events by reading L-001–L-176: 00:00 room tone and typing, 00:03 hit, 00:08.75 whoosh; 00:10–00:20 paper, click and glitch; 00:21–00:29 reveal; 00:29–00:31 the mark stays open; 00:32–00:43 privacy; 00:44–00:55 actual permitted work; 01:30–01:46 simulation; 01:46–02:08 job, verified outcomes and unknown; 02:07–02:08 containment; 02:13–02:24 human correction, regression and ring-close at 02:23.20; 02:46–03:02 on-camera close and URL. Cross-check individual entry offsets and include all cues, not only this summary.
 4. Music is locked to 0.5 s beats from frame zero, while certain scripted actions/cues are off-grid and the montage has 0.25–0.5 s cuts. Keep causal sound-picture alignment, quantize only where it does not break it, and report exact offsets and reasons. Hum only while execution is actually running. Copy selected sources to project `assets/`, use uniquely identified timed audio elements and retain on-camera sound once, not twice.
 
-MOUNT: root music/SFX tracks only for 0–180 s. TRAPS: no caption or non-camera VO yet; no guide in delivery; no ring closure at the reveal; no fabricated sound or claims. QA: lint, check --json, beats and section 0.4 snapshots; verify the audio ledger against storyboard timing and report measured, not heard, audio. REPORT: files, ids/timings, rights, exceptions, preview URL, checks and open questions; stop.
+MOUNT: root music/SFX tracks only for 0–182 s. TRAPS: no caption or non-camera VO yet; no guide in delivery; no ring closure at the reveal; no fabricated sound or claims. QA: lint, check --json, beats and section 0.4 snapshots; verify the audio ledger against storyboard timing and report measured, not heard, audio. REPORT: files, ids/timings, rights, exceptions, preview URL, checks and open questions; stop.
 ```
 
-### AUD-03 · Final mix and loudness (H-001–H-154 and L-001–L-176, each 00:00–03:00)
+### AUD-03 · Final mix and loudness (H-001–H-154 and L-001–L-176, hackathon 00:00–03:02; launch 00:00–03:02)
 
 **Why / depends on:** For hackathon, AUD-01, VO-01, VO-03 and VO-05; for launch, AUD-02, VO-02, VO-04 and VO-05. Run separately after the selected cut's narration is placed. Hackathon may finish before launch starts.
 
@@ -2358,41 +2429,42 @@ MOUNT: root music/SFX tracks only for 0–180 s. TRAPS: no caption or non-camera
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: AUD-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/[CUT], where [CUT] is exactly hackathon or launch. SKILLS: section 0.4; read media-use references/mixing.md, local.md and audio.md, and hyperframes references/sound.md. GOAL: rebalance the real recorded speaker, on-camera sound, music and effects after the VO pass, without changing the 180 s picture or transcript. SOURCE OF TRUTH: the selected cut's docs/video/hackathon-video-script.md H-001–H-154 or launch-video-script.md L-001–L-176, actual narration recording, cue ledger from AUD-01 or AUD-02, and current timeline --json. INPUTS: index.html, all its mounted assets, demo/video/audio/[CUT]-music.wav, [CUT]-sfx.wav, [CUT]-vo.wav and the real selected on-camera takes. Stop for missing inputs.
+STEP: AUD-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/[CUT], where [CUT] is exactly hackathon or launch. SKILLS: section 0.4; read media-use references/mixing.md, local.md and audio.md, and hyperframes references/sound.md. GOAL: rebalance the real recorded speaker, on-camera sound, music and effects after the VO pass, without changing the selected cut’s picture or transcript. SOURCE OF TRUTH: the selected cut's docs/video/hackathon-video-script.md H-001–H-154 or launch-video-script.md L-001–L-176, actual narration recording, cue ledger from AUD-01 or AUD-02, and current timeline --json. INPUTS: index.html, all its mounted assets, demo/video/audio/[CUT]-music.wav, [CUT]-sfx.wav, [CUT]-vo.wav and the real selected on-camera takes. Stop for missing inputs.
 
-BUILD: 1. Inspect audio ownership, timing and source lengths. Check which video elements carry real on-camera voice and ensure it appears exactly once. Include the full actual spoken presentation, not merely music or a guide; no synthetic voice and no music-only cut. Respect all silent gaps in the launch transcript. 2. Place separately identifiable audio elements with local assets paths, IDs, start, duration and gain; preserve 180.0 s root duration. Set appropriate fades and automation to keep effects softly under music and music below speech; avoid compression pumping, sudden transients and clipped on-camera consonants. Retain room tone under dialogue joins. Do not include guide beeps in the final project. Do not time-stretch voice.
+BUILD: 1. Inspect audio ownership, timing and source lengths. Check which video elements carry real on-camera voice and ensure it appears exactly once. Include the full actual spoken presentation, not merely music or a guide; no synthetic voice and no music-only cut. Respect all silent gaps in the launch transcript. 2. Place separately identifiable audio elements with local assets paths, IDs, start, duration and gain; preserve selected cut’s root duration (182 s hackathon, 182 s launch). Set appropriate fades and automation to keep effects softly under music and music below speech; avoid compression pumping, sudden transients and clipped on-camera consonants. Retain room tone under dialogue joins. Do not include guide beeps in the final project. Do not time-stretch voice.
 3. Run `npx hyperframes normalize-audio --lufs=-16 --write` from the selected project. This adjusts placed HTML audio gain, not a guarantee of true-peak compliance; use appropriate measured limiting outside or in the existing audio workflow if required. Measure integrated mix loudness and true peak from a draft render using ffmpeg loudnorm/ebur128 or a compatible meter. Target −16 LUFS integrated and at most −1 dBTP; record actual measurements and any source treatment. Retain unmodified original takes and separate stems. If the meter or actual mix cannot meet these limits, stop and report rather than declaring success.
 4. Save the mix decisions and measurement command/output to `work/AUD-03-[CUT]-mix.txt`; list each real audio file and relative level. Do not claim subjective listening. Ask the human to check a full playthrough, headphones and phone speaker, especially clicks, the 02:03–02:10 containment section and the final spoken line. If they identify a problem, begin a new history turn and fix it.
 
-MOUNT: existing root audio lanes only; do not touch other steps' compositions. QA: obey section 0.4 lint, check and snapshot gates. If a temporary draft is needed for measurement, render draft first to `../renders/[CUT]-audio-draft.mp4`, ffprobe 180 s / 5400 frames and decode a known frame. REPORT: changed files, IDs, measurements, peak, exceptions, checks, listening not performed by the model, preview and open questions; stop.
+MOUNT: existing root audio lanes only; do not touch other steps' compositions. QA: obey section 0.4 lint, check and snapshot gates. If a temporary draft is needed for measurement, render draft first to `../renders/[CUT]-audio-draft.mp4`, ffprobe 182 s / 5460 frames for hackathon or 182 s / 5460 frames for launch and decode a known frame. REPORT: changed files, IDs, measurements, peak, exceptions, checks, listening not performed by the model, preview and open questions; stop.
 ```
 
 ## 2.6 Voiceover and captions
 
-### VO-01 · Record hackathon narration (H-001–H-154, 00:00–03:00, 180 s; hackathon only)
+### VO-01 · Record hackathon narration (H-001–H-154, 00:00–03:02, 182 s; hackathon only)
 
 **Why / depends on:** HK-polish and AUD-01; picture and guide are locked. Record the voice last, except the actual on-camera takes already recorded at SHOOT-02.
 
 **Checklist**
-- [ ] Pre-flight: `docs/video/hackathon-video-script.md` clean transcript and per-entry VO, approved 180 s picture, `demo/video/audio/hackathon-guide.wav`, real hook and close takes, microphone and headphones.
+- [ ] Pre-flight: `docs/video/hackathon-video-script.md` clean transcript and per-entry VO, approved 182 s picture, `demo/video/audio/hackathon-guide.wav`, real hook and close takes, microphone and headphones.
 - [ ] Record in a quiet, treated room, microphone 15–20 cm away and slightly off-axis, stable gain and posture. Monitor peaks below clipping, target approximately −12 dBFS peak, retain breaths and 10 seconds room tone; turn off noisy devices.
 - [ ] Play the locked picture and guide in headphones. Record complete sentences and three takes per section, leaving natural silence; use on-camera audio rather than doubling or replacing it. Do not stretch recordings.
 - [ ] Pickups: H1 H-001–H-013 identity and standard; H2 H-014–H-026 `$9.90`, `11.6 days` and brittle automation; H3 H-027–H-056 fourteen-stage loop, local/cloud boundary and true Bob statement; H4 H-057–H-132 consent, examples, `2.00%`, 28 scenarios, 7/2/1/1, held unknown and contained repair; H5 H-133–H-154 impact, next steps and close. Read each full sentence from the script, not this summary.
 - [ ] Verify: no line was invented, all names and figures are intelligible, H1/H5 on-camera words sync with lips, and no room noise or clipped syllables intrudes. Track take/time for every pickup.
-- [ ] Accept: original takes and `demo/video/audio/hackathon-vo.wav`, a 180 s film-aligned stem with silence where on-camera audio plays; retain a separate full speech reference for transcription, including the actual on-camera audio. Keep source takes untouched.
+- [ ] Accept: original takes and `demo/video/audio/hackathon-vo.wav`, a 182 s film-aligned stem with silence where on-camera audio plays; retain a separate full speech reference for transcription, including the actual on-camera audio. Keep source takes untouched.
 
-### VO-02 · Record launch narration (L-001–L-176, 00:00–03:00, 180 s)
+### VO-02 · Record launch narration (L-001–L-176, 00:00–03:02, 182 s)
 
 **Why / depends on:** LK-polish, AUD-02 and SHOOT-02. Same real speaker, room and picture-lock rule as VO-01.
 
 **Checklist**
 - [ ] Pre-flight: `docs/video/launch-video-script.md` clean transcript, locked picture, `demo/video/audio/launch-guide.wav`, selected hook/close takes, microphone and headphones.
 - [ ] Record three full-sentence takes with stable mic distance and measured peaks below clipping; record room tone and retain intentional silence. Never replace on-camera audio with TTS or stretch a take.
+- [ ] Keep “Seven verified.” on L-109, then four seconds without VO during L-109A–D, followed by “Two escalated.” Total launch transcript remains 195 words.
 - [ ] Pickups: L1 L-001–L-008 hook; L2 L-009–L-024 finished clicks; L3 L-025–L-034 “Introducing Oryn.”; L4 L-035–L-046 consent; L5 L-047–L-058 commitment; L6 L-059–L-074 candidate and playbook; L7 L-075–L-092 agent scope and gates; L8 L-093–L-108 boundary and safe escalation; L9 L-109–L-126 seven/two/one/one and held unknown; L10 L-127–L-146 contain, teach, regression and verified release; L11 L-147–L-166 capabilities; L12 L-167–L-176 closing sentence. Read the actual script verbatim.
 - [ ] Verify: Priya and Daniel names, “safe escalation,” “unknown,” “first,” and “verified outcomes” sound clear. Keep a clean pickup of each phrase; maintain on-camera lip sync and genuine silence.
 - [ ] Accept: originals, `demo/video/audio/launch-vo.wav` with on-camera gaps, and a separate film-aligned full speech reference including real on-camera audio.
 
-### VO-03 · Hackathon transcript and captions (H-001–H-154, 00:00–03:00, 180 s; hackathon only)
+### VO-03 · Hackathon transcript and captions (H-001–H-154, 00:00–03:02, 182 s; hackathon only)
 
 **Why / depends on:** VO-01, AUD-01 and HK-assemble. Transcribe the actual full speech reference, including the camera clips.
 
@@ -2406,16 +2478,16 @@ MOUNT: existing root audio lanes only; do not touch other steps' compositions. Q
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: VO-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: section 0.4; read hyperframes references/captions.md, format.md and media-use references/audio.md. GOAL: transcribe the actual 180-second hackathon speech and create editable one-line captions, preserving picture lock. SOURCE OF TRUTH: docs/video/hackathon-video-script.md H-001–H-154, clean transcript, actual selected takes and film-aligned speech reference from VO-01. INPUTS: index.html, existing caption host and local fonts, demo/video/audio/hackathon-vo.wav, the full speech reference with on-camera words and no music. Stop if missing.
+STEP: VO-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: section 0.4; read hyperframes references/captions.md, format.md and media-use references/audio.md. GOAL: transcribe the actual 182-second hackathon speech and create editable one-line captions, preserving picture lock. SOURCE OF TRUTH: docs/video/hackathon-video-script.md H-001–H-154, clean transcript, actual selected takes and film-aligned speech reference from VO-01. INPUTS: index.html, existing caption host and local fonts, demo/video/audio/hackathon-vo.wav, the full speech reference with on-camera words and no music. Stop if missing.
 
 BUILD: 1. Run `npx hyperframes transcribe <film-aligned-full-speech-reference> --json` with the actual path substituted. It writes `assets/transcript.json`; immediately save a named copy such as `assets/transcripts/hackathon.json` because another transcription overwrites the default. Preserve one word and start/end timestamp per entry. Examine nonsense, duplicated words and silence-tail hallucinations; compare by position and by listening with the user's help to actual speech, not by blindly forcing the clean transcript onto different audio. If transcription quality is poor, use an appropriate larger English model and report it. Do not invent missing words.
 2. Search the caption registry first, then construct `compositions/hk-captions.html` as a single caption sub-composition with one paused registered timeline and one caption host. Follow references/captions.md, but the storyboard's strip wins over generic caption placement: authored x128–1152, y630–688, one line IBM Plex Mono 600, 13–15px, white on #0A0A0A. At 1920×1080 multiply coordinates by 1.5. Host uses `data-track-kind=\"captions\"`; groups are timed clips with stable IDs and local start/duration. Open each group at or before its first word, end after its last; only one group at a time, and avoid stale groups. If required use a child for fade or instant state changes, never tween visibility on a clip. Respect the source sentence, punctuation and real speech; avoid a caption in silence.
-3. Match H1 through H5 speech and on-camera lines to H-001–H-154; maintain all existing UI labels and no on-screen disclosure. Keep the black strip while following the script's silent intervals. Fit the actual words inside one line without covering the presenter, lower-thirds or mandatory controls. Hold fully settled text as long as speech and readability permit; report impossible 0.3-second-per-word conflicts rather than trimming words or inventing speech. Preserve root duration 180 and its established assets.
+3. Match H1 through H5 speech and on-camera lines to H-001–H-154; maintain all existing UI labels and no on-screen disclosure. Keep the black strip while following the script's silent intervals. Fit the actual words inside one line without covering the presenter, lower-thirds or mandatory controls. Hold fully settled text as long as speech and readability permit; report impossible 0.3-second-per-word conflicts rather than trimming words or inventing speech. Preserve root duration 182 and its established assets.
 
-MOUNT: one root host `hk-captions` at data-start 0, data-duration 180, track kind captions; also copy the VO-01 film-aligned narration stem into `assets/audio/` and mount it as a uniquely identified timed audio element at 0–180, without duplicating on-camera dialogue. Do not edit other scene compositions. QA: lint, check --json and snapshots at all caption transitions and scene midpoints, plus human audio/text comparison of every phrase. REPORT: transcript and composition paths, host ID/timing, actual checks and human checks outstanding, corrections, conflicts, preview and open questions; stop.
+MOUNT: one root host `hk-captions` at data-start 0, data-duration 182, track kind captions; also copy the VO-01 film-aligned narration stem into `assets/audio/` and mount it as a uniquely identified timed audio element at 0–182, without duplicating on-camera dialogue. Do not edit other scene compositions. QA: lint, check --json and snapshots at all caption transitions and scene midpoints, plus human audio/text comparison of every phrase. REPORT: transcript and composition paths, host ID/timing, actual checks and human checks outstanding, corrections, conflicts, preview and open questions; stop.
 ```
 
-### VO-04 · Launch transcript and captions (L-001–L-176, 00:00–03:00, 180 s)
+### VO-04 · Launch transcript and captions (L-001–L-176, 00:00–03:02, 182 s)
 
 **Why / depends on:** VO-02, AUD-02 and LK-assemble.
 
@@ -2435,35 +2507,35 @@ BUILD: 1. Run `npx hyperframes transcribe <film-aligned-full-speech-reference> -
 2. Search the registry for a caption style, then build one `compositions/lk-captions.html` host using one paused timeline registered after tweens and stable IDs. The exact storyboard strip overrides generic caption style placement: x128–1152, y630–688 in 1280×720; 13–15px IBM Plex Mono 600, white on #0A0A0A, single line, scaled by 1.5 for 1920×1080. Time one group at a time using per-word starts and ends; retain black strip without glyphs during intentional silence. No overlap, stale captions, duplicate glyphs or invented speech. Animate children rather than tweening visibility on timed clips.
 3. Cross-check L1–L12, L-001–L-176, including “Introducing Oryn.”, “A safe escalation is a pass.”, the 7/2/1/1 spoken summary, “The unknown stays held, never blindly resubmitted.” and “Build workflows that learn, agents that prove, and operations that recover. This is Oryn.” The script totals 195 words; if the actual approved take differs, report the difference rather than silently altering it. Preserve real on-camera voice exactly once. Keep captions, lower-thirds and the face distinct, with legible settled holds and no on-screen disclosure.
 
-MOUNT: one root caption host `lk-captions`, start 0, duration 180, track kind captions; also copy the VO-02 film-aligned narration stem into `assets/audio/` and mount it as a uniquely identified timed audio element at 0–180, without duplicating on-camera dialogue. Leave the other scenes untouched. QA: lint, check --json, snapshots of all caption boundaries and midpoints; flag text whose reading hold conflicts with actual speech. REPORT: saved transcript, host ID and timing, checks, deviations, human listening outstanding and preview URL; stop.
+MOUNT: one root caption host `lk-captions`, start 0, duration 182, track kind captions; also copy the VO-02 film-aligned narration stem into `assets/audio/` and mount it as a uniquely identified timed audio element at 0–182, without duplicating on-camera dialogue. Leave the other scenes untouched. QA: lint, check --json, snapshots of all caption boundaries and midpoints; flag text whose reading hold conflicts with actual speech. REPORT: saved transcript, host ID and timing, checks, deviations, human listening outstanding and preview URL; stop.
 ```
 
-### VO-05 · Conform picture to narration (H-001–H-154 or L-001–L-176, each 00:00–03:00)
+### VO-05 · Conform picture to narration (H-001–H-154 or L-001–L-176, hackathon 00:00–03:02; launch 00:00–03:02)
 
 **Why / depends on:** VO-03 for hackathon or VO-04 for launch. Run once per cut before its AUD-03 final mix.
 
 **Checklist**
 - [ ] Pre-flight: selected project's complete `index.html`, captions, measured real speech reference and current `timeline --json`; actual picture lock notes.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/[CUT]`, setting `[CUT]` to `hackathon` or `launch`.
-- [ ] Verify: cue words and corresponding actions agree, no syllables cut, no change in speaker speed, no lost frame or duplicate clip; film remains 180 s and 5400 frames.
+- [ ] Verify: cue words and corresponding actions agree, no syllables cut, no change in speaker speed, no lost frame or duplicate clip; film remains 182 s / 5460 frames for hackathon or 182 s / 5460 frames for launch.
 - [ ] Verify: planned edits have receipts, caption boundaries follow actual audio and all modified transitions pass snapshots; listen for awkward seams.
 - [ ] Accept: updated timeline, preserved receipts, preview and a list of all timing deltas. Retake any line too long for a safe hold.
 
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: VO-05. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/[CUT], with [CUT] exactly hackathon or launch. SKILLS: section 0.4; read hyperframes-cli SKILL.md timeline commands, hyperframes references/captions.md, format.md and review.md. GOAL: conform only minor narration/picture timing slips after real recording and word-level captions, without changing spoken speed or extending the 180-second cut. SOURCE OF TRUTH: selected script's H-001–H-154 or L-001–L-176, actual film-aligned full speech recording, caption transcript and approved section timeline. INPUTS: current index.html, caption host, assets, VO-03 or VO-04 output and timeline --json.
+STEP: VO-05. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/[CUT], with [CUT] exactly hackathon or launch. SKILLS: section 0.4; read hyperframes-cli SKILL.md timeline commands, hyperframes references/captions.md, format.md and review.md. GOAL: conform only minor narration/picture timing slips after real recording and word-level captions, without changing spoken speed or extending the selected cut. SOURCE OF TRUTH: selected script's H-001–H-154 or L-001–L-176, actual film-aligned full speech recording, caption transcript and approved section timeline. INPUTS: current index.html, caption host, assets, VO-03 or VO-04 output and timeline --json.
 
 BUILD: 1. Begin history, inspect the person's changes and read `npx hyperframes timeline --json`, including absolute starts/ends, owning file and stable refs. Compare actual cue words against script entry IDs. Make a list of differences by film time and frame, marking which are safe short holds or trims and which require a retake. Keep on-camera mouth and source audio in sync; never separate linked clips or change speech playback rate. 2. For each minimal picture correction use `npx hyperframes timeline move|trim|split <ref> ... --plan --json` and inspect the plan before applying the documented command; save each receipt under `work/VO-05-[CUT]-receipts/`. Use a still exported from the correct source frame for a mid-source freeze if necessary. Do not fake a video seek in runtime. Keep the named subject visible, preserve state and evidence, and do not make an approval look like verification.
-3. Adjust caption group timing to the actual speech, not the other way around. Ensure one group at a time, one line and script-specific strip. Do not alter spoken wording, stretch or compress audio, or move dialogue merely to align beats. A hold may consume neighboring visual slack, never remove a mandatory state or conceal an important boundary. Keep 30 fps frame-aligned starts, root duration exactly 180 seconds and all existing music/SFX causal. If no safe slack exists or a change would affect another scene owned by another step, stop and request a pickup rather than forcing an overwrite.
+3. Adjust caption group timing to the actual speech, not the other way around. Ensure one group at a time, one line and script-specific strip. Do not alter spoken wording, stretch or compress audio, or move dialogue merely to align beats. A hold may consume neighboring visual slack, never remove a mandatory state or conceal an important boundary. Keep 30 fps frame-aligned starts, root duration exactly 182 seconds for hackathon or 182 seconds for launch and all existing music/SFX causal. If no safe slack exists or a change would affect another scene owned by another step, stop and request a pickup rather than forcing an overwrite.
 4. Save the before/after timeline and a concise list of modified refs, source entry IDs, old/new frame times, receipt paths and remaining retakes in `work/VO-05-[CUT]-conform.txt`. Do not edit an unrelated composition. Keep the actual on-camera tracks and transcript synchronized; return to AUD-03 to rebalance if timing moves.
 
-MOUNT: preserve existing scene and caption hosts; only explicitly identified affected timeline clips. QA: run lint and check --json; snapshot segment ends, every affected midpoint, both sides of each changed cut and timeline-derived overlap. Verify 180 s and no gap or unintended overlap. Ask for a human playthrough. REPORT: receipts, deltas, IDs and data-start/data-duration, checks, snapshots, deviations, preview and open questions; stop.
+MOUNT: preserve existing scene and caption hosts; only explicitly identified affected timeline clips. QA: run lint and check --json; snapshot segment ends, every affected midpoint, both sides of each changed cut and timeline-derived overlap. Verify the selected cut’s duration and no gap or unintended overlap. Ask for a human playthrough. REPORT: receipts, deltas, IDs and data-start/data-duration, checks, snapshots, deviations, preview and open questions; stop.
 ```
 
 ## 2.7 QA, render and submit
 
-### QA-01 · Hackathon full review (H-001–H-154, 00:00–03:00, 180 s; hackathon only)
+### QA-01 · Hackathon full review (H-001–H-154, 00:00–03:02, 182 s; hackathon only)
 
 **Why / depends on:** VO-05 for hackathon and its AUD-03 mix, HK-polish; all real Bob facts and footage must exist.
 
@@ -2471,31 +2543,32 @@ MOUNT: preserve existing scene and caption hosts; only explicitly identified aff
 - [ ] Pre-flight: complete `demo/video/hackathon/` project, hackathon script, `docs/video/mock-build-inventory.md` Part B and actual Bob evidence.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
 - [ ] Verify: all P0 issues fixed; review sheets readable at 1080p and 360px; every caption matches real speech and no private information appears.
-- [ ] Verify: exact fixture numbers, truthful Bob outcome, verified-versus-approved distinction, cyan only during execution, 180 s and 5400 frames.
+- [ ] Verify: exact fixture numbers, truthful Bob outcome, verified-versus-approved distinction, cyan only during execution, 182 s and 5460 frames.
 - [ ] Accept: `demo/video/hackathon/REVIEW.md`, check results, three reviewed contact sheets, timeline-derived transition stills and human audio review.
 
 **Prompt (paste into Opus 5.5)**
 ```text
 Obey ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
-STEP: QA-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: section 0.4; read hyperframes references/review.md, captions.md, sound.md and format.md, hyperframes-cli references/lint-validate-inspect.md and preview-render.md. GOAL: review the completed hackathon film as a first-time judge before delivery. SOURCE OF TRUTH: docs/video/hackathon-video-script.md H-001–H-154 and Appendix A/B, docs/video/mock-build-inventory.md Part B and resolved decisions, real selected VO and Bob review. INPUTS: complete 180 s index.html and mounted assets, captions, actual VO and mix, source/rights ledger, Bob slot notes and timeline.
+STEP: QA-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/hackathon. SKILLS: section 0.4; read hyperframes references/review.md, captions.md, sound.md and format.md, hyperframes-cli references/lint-validate-inspect.md and preview-render.md. GOAL: review the completed hackathon film as a first-time judge before delivery. SOURCE OF TRUTH: docs/video/hackathon-video-script.md H-001–H-154 and Appendix A/B, docs/video/mock-build-inventory.md Part B and resolved decisions, real selected VO and Bob review. INPUTS: complete 182 s index.html and mounted assets, captions, actual VO and mix, source/rights ledger, Bob slot notes and timeline.
 
 BUILD: 1. Run lint and `npx hyperframes check --json`, fix every error and account for warnings. Run `npx hyperframes snapshot --review` and open all three sheets: beats, cuts and phone-size. For hero and payoff take `snapshot --range ... --frames 8`; use timeline --json to calculate every exit/entry overlap and inspect that midpoint plus frames immediately before and after each relevant transition. Describe what a stranger sees, grade findings P0/P1/P2, and save concise timestamped fixes to `REVIEW.md`. Fix P0 and worthwhile P1 with history, without replacing real source footage.
 2. Audit every on-screen number and status against H-001–H-154 and Part B: `$9.90`, `11.6 days`, `19.9%` only as sourced external context; 5/5 examples, 28 scenarios with 21 passed + 6 expected safe escalations + 1 failed, then 22 + 6 + 0; eleven cases, 7 Verified Complete, 2 Escalated, 1 Approval Required and 1 Outcome Unknown, followed only after independent verification by 8/2/0/1; exactly 2.00% policy boundary; $38.50 fee and 3 contained cases. Read the actual fixture details rather than inferring absent invoice values. Check labels “Passed — Expected Safe Escalation”, “Outcome Unknown”, “Contained” and “Approved for Guidance”. Do not imply approval itself proves an outcome or an unknown was retried.
 3. Review every caption against actual speech and time, 0.3 s per settled word, 1080p and 360px readability, contrast and crop. Inspect both phases of every incident wipe; cyan only while simulator, job or regression executes, dark after stop. Check ring closure only after verified readback, local evidence versus authorized cloud inference, consent and meeting permissions. Check Bob footage is genuine and `[BOB_TASK]`, `[BOB_REVIEWED]`, `[BOB_FINDING]`, `[BOB_ACTION]` match evidence. No private data, fake facts, disclosure tags, invented credentials or unsupported claims. Verify spoken challenge, team, problem, solution, AI, Bob, demo, impact and next steps.
-4. Produce a draft only for review at `../renders/hackathon-review-draft.mp4`. Use ffprobe to check duration 180.0, 1920×1080, 30 fps and exactly 5400 video frames; decode a known frame. Measure audio integrated loudness and true peak, target −16 LUFS and ≤ −1 dBTP. Run `npx hyperframes audio ../renders/hackathon-review-draft.mp4 --json` and retain results. State measured rather than heard; require the human to listen to all 180 seconds and note issues. Do not claim compliance before human listening.
+4. Produce a draft only for review at `../renders/hackathon-review-draft.mp4`. Use ffprobe to check duration 182.0, 1920×1080, 30 fps and exactly 5460 video frames; decode a known frame. Measure audio integrated loudness and true peak, target −16 LUFS and ≤ −1 dBTP. Run `npx hyperframes audio ../renders/hackathon-review-draft.mp4 --json` and retain results. State measured rather than heard; require the human to listen to all 182 seconds and note issues. Do not claim compliance before human listening.
 
 MOUNT: preserve all hosts and their existing times; change only named defect locations with history and record each change. QA: rerun section 0.4 checks after edits and re-open affected frames. REPORT: `REVIEW.md`, findings and disposition, all checks/actual measured values, snapshot paths, human listening outstanding, deviations and open questions; stop before delivery render.
 ```
 
-### QA-02 · Launch full review (L-001–L-176, 00:00–03:00, 180 s)
+### QA-02 · Launch full review (L-001–L-176, 00:00–03:02, 182 s)
 
 **Why / depends on:** VO-05 for launch, AUD-03 for launch and LK-polish.
 
 **Checklist**
 - [ ] Pre-flight: complete launch project, launch script, `docs/video/mock-build-inventory.md` Part B, launch VO and licensed audio.
 - [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/launch`.
-- [ ] Verify: every P0 fixed, exact 180 s / 5400 frames, real speech and captions match, cyan is execution-only and no ring closure occurs at reveal.
+- [ ] Verify: every P0 fixed, exact 182 s / 5460 frames, real speech and captions match, cyan is execution-only and no ring closure occurs at reveal.
 - [ ] Verify: launch scene cuts, held unknown, contained incident, 34-scenario regression and verified release remain truthful and legible at full and phone size.
+- [ ] Inspect the agent-run insert and its cuts: correct invoice and PO, no success glyph, open ring, cyan only while acting, silent subtitles and independent verification afterward.
 - [ ] Accept: launch `REVIEW.md`, inspected review sheets, draft measurement report and human listening sign-off.
 
 **Prompt (paste into Opus 5.5)**
@@ -2505,20 +2578,20 @@ STEP: QA-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/launc
 
 BUILD: 1. Run lint, `npx hyperframes check --json`, `npx hyperframes snapshot --review`; open all three sheets including 360px and every cut strip. Read `timeline --json` to locate overlap midpoints and inspect both sides of all transitions. Sample eight frames around the three set pieces and wipe. Write each P0/P1/P2 as `t=... · where · problem → exact change · what stays` in `REVIEW.md`; fix P0 and justified P1, then review affected frames. Do not substitute invented UI or change product clip actions.
 2. Compare every number, label and factual claim against L-001–L-176 and Part B. Check 5/5 examples, 28 scenarios, 21 + 6 + 1 then 22 + 6 + 0; 11 invoices with 7 verified, 2 escalated, 1 approval required and 1 unknown; only after verified readback 8/2/0/1. Check exactly 2.00% auto-accepts, $38.50 handling fee, 3 contained cases and 34-scenario regression with 28 Passed, 6 Passed — Expected Safe Escalation and 0 Failed. The 6 new regression cases comprise the original failure plus 5 nearby variants; policy change affects 34 tests. Confirm the 12% unsafe discount is blocked, 1.50% is a later policy change, and no unsupported application capability is implied. Distinguish local masking/private evidence from authorized cloud inference. Do not introduce customers, production use, source-free statistics or Bob findings.
-3. Verify the open identity stays open at 00:22–00:32; ring closes only on verified readback around 02:19.20. Cyan means actively executing, not verified, not a CTA or decorative line. Inspect the light-to-dark wipe inside the heal clip without a duplicate stage wipe. Check actual VO and one-line subtitles at x128–1152/y630–688 in authored coordinates, no private data or disclosure tags, readable legal source lines and 0.3 seconds per settled word. Validate screenshot authorization and redaction. Include human listening as a separate gate.
-4. Render draft `../renders/launch-review-draft.mp4`, measure frame count using ffprobe, confirm exactly 5400 at 30 fps, 180 seconds and 1920×1080, and decode a known frame. Measure integrated loudness around −16 LUFS and true peak no higher than −1 dBTP; run `npx hyperframes audio ../renders/launch-review-draft.mp4 --json`. Record real values and limitations. The model must not say it heard audio; request full human listening.
+3. Verify the open identity stays open at 00:22–00:32; ring closes only on verified readback around 02:23.20. Cyan means actively executing, not verified, not a CTA or decorative line. Inspect the light-to-dark wipe inside the heal clip without a duplicate stage wipe. Check actual VO and one-line subtitles at x128–1152/y630–688 in authored coordinates, no private data or disclosure tags, readable legal source lines and 0.3 seconds per settled word. Validate screenshot authorization and redaction. Include human listening as a separate gate.
+4. Render draft `../renders/launch-review-draft.mp4`, measure frame count using ffprobe, confirm exactly 5460 at 30 fps, 182 seconds and 1920×1080, and decode a known frame. Measure integrated loudness around −16 LUFS and true peak no higher than −1 dBTP; run `npx hyperframes audio ../renders/launch-review-draft.mp4 --json`. Record real values and limitations. The model must not say it heard audio; request full human listening.
 
 MOUNT: preserve existing scene hosts and absolute timing except specifically approved minimal fixes; retain all history and review notes. QA: rerun lint, check and changed snapshots; `REVIEW.md` names weakest shot, actual measurements, kept warnings and anything untested. REPORT: files, timings, findings, measured values, preview URL and open questions; stop before delivery.
 ```
 
-### QA-03 · Render and inspect both deliveries (H-001–H-154 and L-001–L-176, each 00:00–03:00)
+### QA-03 · Render and inspect both deliveries (H-001–H-154 and L-001–L-176, hackathon 00:00–03:02; launch 00:00–03:02)
 
 **Why / depends on:** QA-01 for the hackathon or QA-02 for launch, plus human preview and audio approval. Run hackathon first; launch may follow after submission.
 
 **Checklist**
 - [ ] Pre-flight: selected project's `REVIEW.md`, passed check and approved human listening notes; write destination `demo/video/renders/`.
 - [ ] From the selected project directory run the draft and delivery commands below, substituting `hackathon` or `launch` for `[CUT]`. Confirm the draft before the delivery command.
-- [ ] Verify with ffprobe: 1920×1080, 30/1 fps, 180.0 s, 5400 decoded video frames, audio present; decode and inspect an expected frame. Measure −16 LUFS integrated and ≤ −1 dBTP; listen again to the actual delivery.
+- [ ] Verify with ffprobe: 1920×1080, 30/1 fps, 182.0 s / 5460 frames for hackathon or 182.0 s / 5460 frames for launch, audio present; decode and inspect an expected frame. Measure −16 LUFS integrated and ≤ −1 dBTP; listen again to the actual delivery.
 - [ ] Verify: first/last frame, subtitle and ending URL, no black frames or glitches, and every source with private or restricted content is cleared.
 - [ ] Accept: `demo/video/renders/hackathon-delivery.mp4` and `launch-delivery.mp4`, each with check, frame count, audio report and human approval.
 
@@ -2539,13 +2612,13 @@ ffmpeg -i ../renders/[CUT]-delivery.mp4 -filter_complex 'ebur128=peak=true' -f n
 
 Do not report success merely because a render exits zero. View the decoded frame and play the whole final file. Verify audio streams with `ffprobe -show_streams`; capture the loudness report. If integrated loudness or peak fails, return to AUD-03 and redo QA; never normalize away a clipping defect without rechecking the resulting mix.
 
-### QA-04 · Upload, thumbnail and logged-out viewing (H-001–H-154 or L-001–L-176, each 00:00–03:00)
+### QA-04 · Upload, thumbnail and logged-out viewing (H-001–H-154 or L-001–L-176, hackathon 00:00–03:02; launch 00:00–03:02)
 
 **Why / depends on:** QA-03 for the relevant cut. Hackathon upload is required for SUB-03; launch upload is separate.
 
 **Checklist**
 - [ ] Pre-flight: approved delivery MP4, relevant platform account, submission rules, and a safe settled frame with no private material.
-- [ ] Choose a settled, legible Oryn frame and create a thumbnail in `demo/video/renders/<cut>-thumbnail.png`; do not change frame 0 or alter the 180 s delivery to accommodate it.
+- [ ] Choose a settled, legible Oryn frame and create a thumbnail in `demo/video/renders/<cut>-thumbnail.png`; do not change frame 0 or alter the selected cut’s delivery to accommodate it.
 - [ ] Upload the hackathon delivery to an accepted YouTube, Vimeo or Drive destination according to current contest rules; choose visibility that judges can access. Upload launch separately if desired. Do not claim a video is uploaded until the service confirms it.
 - [ ] Open the exact submitted URL in a logged-out/private browser session, without author credentials. Play beginning, middle and end; confirm audio, captions, resolution, permissions and expected duration. Repeat after changing sharing settings.
 - [ ] Accept: working URL, platform confirmation, thumbnail and timestamped logged-out playback evidence. Keep any private source and editable project out of the public upload.
@@ -2571,7 +2644,7 @@ BUILD: 1. Read every Appendix A slide in order and build that complete sequence.
 3. Audit exact figures: external invoice context is $9.90 and 11.6 days, not an Oryn result; 5/5 examples; simulator 21 + 6 + 1 then 22 + 6 + 0 out of 28; job 7/2/1/1 then verified 8/2/0/1; 2.00% boundary, $38.50 and 3 contained cases. Quote exact approved labels and source lines where Appendix A calls for them. Never claim a human approval verifies an external outcome. Compare all slide numbers with fixtures and real footage; record corrections.
 4. Save the editable source, export and slide review notes in `demo/video/submission/`, with stable names `oryn-contest-slides` and the format accepted by the actual submission. Render and visually inspect every slide, verify order, text fit, contrast and speaker notes, and open the exported file. Report any unavailable asset, unsupported export or unverified Bob fact; do not publish or submit on the owner's behalf.
 
-MOUNT: none; deck is separate from the 180-second videos. QA: slideshow skill checks and human review; section 0.4 HyperFrames lint/check/snapshots apply only if you actually edit a HyperFrames video project, otherwise report not applicable. REPORT: exact files, slide count, export checks, sources, corrections, unresolved questions and any human approval still needed; stop.
+MOUNT: none; deck is separate from both films. QA: slideshow skill checks and human review; section 0.4 HyperFrames lint/check/snapshots apply only if you actually edit a HyperFrames video project, otherwise report not applicable. REPORT: exact files, slide count, export checks, sources, corrections, unresolved questions and any human approval still needed; stop.
 ```
 
 ### SUB-02 · Prepare project page copy (Appendix B, H-001–H-154; hackathon only)
@@ -2598,7 +2671,7 @@ BUILD: 1. Read and preserve all Appendix B section content and the actual applic
 MOUNT: none. QA: proofread exact labels, names, links and figures; report actual checks and any missing evidence. HyperFrames project quality gates apply only if a video project was edited; otherwise say not applicable. REPORT: path, section list, true Bob substitutions, checked links, deviations and open questions; stop.
 ```
 
-### SUB-03 · Upload certificates and submit (H-001–H-154, 00:00–03:00; hackathon only)
+### SUB-03 · Upload certificates and submit (H-001–H-154, 00:00–03:02; hackathon only)
 
 **Why / depends on:** PRE-* SkillsBuild certificates and account access, QA-03 and QA-04 hackathon, SUB-01 and SUB-02. Submit early; deadline is **December 2, 2026, 5:00 PM ET** under Official Rules §§4–5.
 
@@ -2606,7 +2679,7 @@ MOUNT: none. QA: proofread exact labels, names, links and figures; report actual
 - [ ] Pre-flight: current official rules and submission portal; hackathon delivery URL from QA-04; `demo/video/submission/` slides and page copy; actual SkillsBuild certificate files; Bob session evidence; team and university details.
 - [ ] Confirm the applicable certificate(s) are earned and belong to the participant. Upload the actual files in the portal fields; check the portal accepted them. Never claim a certificate that does not exist.
 - [ ] Enter project name **Oryn**, team member **Harikeshav Rameshkumar**, institution **The Ohio State University**, challenge **IBM AI Builders Challenge, North America**, track **AI for Business**. Follow actual portal field names and verify spelling.
-- [ ] Paste the verified project-page fields from SUB-02, add the working narrated 3:00 hackathon video link and attach the SUB-01 slides. Fill any remaining mandatory team/contact fields accurately.
+- [ ] Paste the verified project-page fields from SUB-02, add the working narrated 03:02 hackathon video link and attach the SUB-01 slides. Fill any remaining mandatory team/contact fields accurately.
 - [ ] Reopen the public or judge-visible project page logged out. Test the exact video link and slides from that page; confirm access, playback, narration and correct files. Fix permissions and retest.
 - [ ] Submit before 5:00 PM ET on 2026-12-02; preserve the portal's actual confirmation, submission ID and timestamp. The event page's December 10 date does not replace the earlier Official Rules deadline for this plan.
 - [ ] Accept: portal confirms submission, certificates and attachments appear, the logged-out test passes, and proof is saved privately in `demo/video/submission/`.
@@ -2614,7 +2687,7 @@ MOUNT: none. QA: proofread exact labels, names, links and figures; report actual
 ### Definition of done
 
 - [ ] Bob was the primary development tool for the functioning deterministic prototype; real session evidence and the truthful review recording exist.
-- [ ] Hackathon film is 180.0 s, 1920×1080, 30 fps, 5400 frames, with the owner's intelligible spoken narration, accurate captions and audible original on-camera lines.
+- [ ] Hackathon film is 182.0 s, 1920×1080, 30 fps, 5460 frames, with the owner's intelligible spoken narration, accurate captions and audible original on-camera lines.
 - [ ] The story shows the problem, affected people, solution, AI boundary, actual Bob use, prototype, impact and next steps; all figures and states match fixtures and no private data or invented claims appear.
 - [ ] Picture, transitions, sound and titles were reviewed; −16 LUFS integrated target and ≤ −1 dBTP were measured; a person listened and approved the actual delivery.
 - [ ] Project page, contest slide deck, team details and genuine SkillsBuild certificates are accepted; exact judge-visible video and slide links work while logged out.

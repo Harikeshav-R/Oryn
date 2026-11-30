@@ -1,8 +1,8 @@
 # Oryn — The work knows its way back
 
-**Concept.** An invoice travels through a living operational loop: from a person’s permitted work, to a reviewed playbook, to an agent that must prove its outcomes, stop when uncertain, and earn its way back after a change. We start with a human face and the noise of work, then reveal an immense but legible instrument built from orbit rings, documents and evidence. The camera moves through a two-dimensional dotted canvas rather than a three-dimensional world. The product is quiet, precise and flat inside its windows; the surrounding stage supplies scale, kinetic type, hard shadows and cinematic impact. The most arresting moment is not an agent acting, but an agent refusing to guess. Its release after a human-guided repair feels earned, not magical.
+**Concept.** An invoice travels through a living operational loop: from a person’s permitted work, to a reviewed playbook, to an agent that must prove its outcomes, stop when uncertain, and earn its way back after a change. We start with a human face and the noise of work, then reveal an immense but legible instrument built from orbit rings, documents and evidence. The camera moves through a two-dimensional dotted canvas rather than a three-dimensional world. The product is quiet, precise and flat inside its windows; the surrounding stage supplies scale, kinetic type, hard shadows and cinematic impact. The most arresting moment is not an agent acting, but an agent refusing to guess; the agent acts once, briefly and plainly (L-109A–L-109D), so that the refusal that follows has something to refuse. Its release after a human-guided repair feels earned, not magical.
 
-**Runtime:** 03:00.00. **Format:** 1280 × 720 CSS px, captured at DPR 2 / 2560 × 1440, delivered 1920 × 1080, 60 fps. **Audience:** enterprise operations leaders, software engineers and hackathon judges. **Speaker:** Harikeshav Rameshkumar alone, in person for the hook and close and as the sole voice throughout.
+**Runtime:** 03:02.00. **Format:** 1280 × 720 CSS px, captured at DPR 2 / 2560 × 1440, delivered 1920 × 1080, 60 fps. **Audience:** enterprise operations leaders, software engineers and hackathon judges. **Speaker:** Harikeshav Rameshkumar alone, in person for the hook and close and as the sole voice throughout.
 
 | Section | Time | Story |
 |---|---|---|
@@ -14,12 +14,12 @@
 | L6 Discover | 00:56–01:12 | Demonstrations, evidence, published playbook |
 | L7 Create | 01:12–01:30 | Agent Factory, scope, autonomy gate |
 | L8 Simulate | 01:30–01:46 | Failure, replay, corrected evaluation |
-| L9 Run | 01:46–02:04 | Eleven cases, approval, unknown |
-| L10 Self-heal | 02:04–02:24 | Contain, teach, test, release |
-| L11 Breadth | 02:24–02:44 | Map, policy, guidance, safety, audit, adapters |
-| L12 Close | 02:44–03:00 | Human close and typed URL |
+| L9 Run | 01:46–02:08 | Eleven cases, approval, unknown |
+| L10 Self-heal | 02:08–02:28 | Contain, teach, test, release |
+| L11 Breadth | 02:28–02:46 | Map, policy, guidance, safety, audit, adapters |
+| L12 Close | 02:46–03:02 | Human close and typed URL |
 
-**Three emotional peaks.** First, at 00:27–00:32, five independent agent chips collapse into one open orbit; the identity lands without a customer-logo or traction claim. Second, at 01:37–01:46 and 01:58–02:04, a safe escalation earns a pass and an uncertain ERP submission is held: the soundtrack thins and a neutral hatch makes restraint visible. Third, at 02:17–02:24, the repaired version earns a narrow release, three independently verified outcomes and owner-directed expansion; the orbit closes only on verification, never merely on submission.
+**Three emotional peaks.** First, at 00:27–00:32, five independent agent chips collapse into one open orbit; the identity lands without a customer-logo or traction claim. Second, at 01:37–01:46 and 02:02–02:08, a safe escalation earns a pass and an uncertain ERP submission is held: the soundtrack thins and a neutral hatch makes restraint visible. Third, at 02:21–02:28, the repaired version earns a narrow release, three independently verified outcomes and owner-directed expansion; the orbit closes only on verification, never merely on submission.
 
 ## Clean read-aloud transcript
 
@@ -471,12 +471,12 @@ Defaults: product state changes take 150ms `cubic-bezier(.4,0,.2,1)`; stage reve
 ### L5 — Observe
 
 **00:44.00–00:45.00 | L-047 | First demonstration**  
-**SCREEN:** SC05/ST02 Priya opens Brightwater Industrial invoice INV-48203, Mon 09:14. The message occupies the left side and the PDF viewer the right, with a warm border between them. Priya’s timestamp and invoice reference remain legible in 12px mono.  
+**SCREEN:** SC05/ST02 Priya opens Brightwater Industrial invoice INV-48203, Mon 09:16. The message occupies the left side and the PDF viewer the right, with a warm border between them. Priya’s timestamp and invoice reference remain legible in 12px mono.  
 **CURSOR:** Inbox row→PDF attachment, 500ms, click.  
 **MOTION:** PDF slides into split view, 150ms.  
 **TRANSITION:** Hard cut.  
 **VO:** “Oryn observes” [48].  
-**TEXT:** “Priya Nair · Mon 09:14” / “INV-48203” / subtitle “Oryn observes”.  
+**TEXT:** “Priya Nair · Mon 09:16” / “INV-48203” / subtitle “Oryn observes”.  
 **SFX:** `tick-click` +500ms.
 
 **00:45.00–00:46.00 | L-048 | Match**  
@@ -525,21 +525,21 @@ Defaults: product state changes take 150ms `cubic-bezier(.4,0,.2,1)`; stage reve
 **SFX:** `paper-slide` +0ms.
 
 **00:50.00–00:51.00 | L-053 | Review proposal**  
-**SCREEN:** SC11/ST03 meeting review: suggested commitment, owner Priya, proposed due Fri 17:00, source 00:14:32. The proposed commitment card places its action at top, owner and deadline in the middle, and source note below. A warm border separates the private review from the meeting thumbnail.  
+**SCREEN:** SC11/ST03 meeting review: suggested commitment, owner Priya, proposed due Fri 17:02, source 00:14:32. The proposed commitment card places its action at top, owner and deadline in the middle, and source note below. A warm border separates the private review from the meeting thumbnail.  
 **CURSOR:** Travels to deadline field, 500ms.  
 **MOTION:** Card grows from meeting tile, 700ms.  
 **TRANSITION:** Card morph.  
 **VO:** “Priya confirms it.” [63].  
-**TEXT:** “Confirm Kestrel handling-fee terms in writing” / “Priya Nair” / “Fri 17:00” / “subject to company approval” / subtitle “Priya confirms it.”.  
+**TEXT:** “Confirm Kestrel handling-fee terms in writing” / “Priya Nair” / “Fri 17:02” / “subject to company approval” / subtitle “Priya confirms it.”.  
 **SFX:** `pop-card` +0ms.
 
 **00:51.00–00:52.00 | L-054 | Edit deadline**  
 **SCREEN:** The deadline field is focused inside the private review. The deadline field is enlarged near (720,360) with a thin ink focus ring. The old time and replacement remain visually distinct so the change is attributable to Priya.  
-**CURSOR:** Selects “17:00”; types “12:00” at 30 chars/s.  
+**CURSOR:** Selects “17:02”; types “12:02” at 30 chars/s.  
 **MOTION:** 150ms focus ring; field text changes only.  
 **TRANSITION:** Continuous.  
 **VO:** — [63].  
-**TEXT:** “Fri 17:00” → “Fri 12:00” / subtitle blank.  
+**TEXT:** “Fri 17:02” → “Fri 12:02” / subtitle blank.  
 **SFX:** `tick-key` +300ms.
 
 **00:52.00–00:53.00 | L-055 | Confirm**  
@@ -557,7 +557,7 @@ Defaults: product state changes take 150ms `cubic-bezier(.4,0,.2,1)`; stage reve
 **MOTION:** HUD enters x+20→0 over 500ms.  
 **TRANSITION:** Hard cut.  
 **VO:** — [63].  
-**TEXT:** “Confirm Kestrel handling-fee terms in writing” / “Fri 12:00” / subtitle blank.  
+**TEXT:** “Confirm Kestrel handling-fee terms in writing” / “Fri 12:02” / subtitle blank.  
 **SFX:** `pop-card` +100ms.
 
 **00:54.00–00:55.00 | L-057 | Evidence thread**  
@@ -583,30 +583,30 @@ Defaults: product state changes take 150ms `cubic-bezier(.4,0,.2,1)`; stage reve
 The ring below is a stage diagram, not a claim that all operations occur simultaneously. Each active node illuminates only while its named operation is executing; the previous node goes neutral before the next lights. Each node’s label remains legible in ink. The final Release node extinguishes as its action stops.
 
 **00:56.00–00:57.00 | L-059 | Observe**  
-**SCREEN:** SC14/ST04 opens D1: Priya, Mon 09:14, INV-48203, Brightwater. SC37 ring node “Observe” accompanies permitted capture. The first evidence thumbnail sits left of the candidate, with the lifecycle ring in the right margin. Passive observation uses a neutral node and explicit label, not cyan.  
+**SCREEN:** SC14/ST04 opens D1: Priya, Mon 09:16, INV-48203, Brightwater. SC37 ring node “Observe” accompanies permitted capture. The first evidence thumbnail sits left of the candidate, with the lifecycle ring in the right margin. Passive observation uses a neutral node and explicit label, not cyan.  
 **CURSOR:** Select D1, 500ms.  
 **MOTION:** Neutral Observe node holds for 700ms; camera moves 1→1.1.  
 **TRANSITION:** Hard cut.  
 **VO:** “Three demonstrations” [65].  
-**TEXT:** “Priya Nair · Mon 09:14 · INV-48203” / “Observe” / subtitle “Three demonstrations”.  
+**TEXT:** “Priya Nair · Mon 09:16 · INV-48203” / “Observe” / subtitle “Three demonstrations”.  
 **SFX:** `tick-click` +500ms.
 
 **00:57.00–00:58.00 | L-060 | Understand**  
-**SCREEN:** D2 aligns beside D1: Priya, Mon 10:02, INV-48204, Copperline Cables. Ring advances to “Understand.” The second thumbnail aligns beneath the first, preserving its separate contributor and timestamp. The ring’s first node returns to neutral before the next begins executing.  
+**SCREEN:** D2 aligns beside D1: Priya, Mon 10:04, INV-48204, Copperline Cables. Ring advances to “Understand.” The second thumbnail aligns beneath the first, preserving its separate contributor and timestamp. The ring’s first node returns to neutral before the next begins executing.  
 **CURSOR:** None.  
 **MOTION:** D2 enters 500ms; current node cyan for the operation, prior node neutral.  
 **TRANSITION:** Continuous.  
 **VO:** “become a candidate.” [68].  
-**TEXT:** “Priya Nair · Mon 10:02 · INV-48204” / “Understand” / subtitle “become a candidate.”.  
+**TEXT:** “Priya Nair · Mon 10:04 · INV-48204” / “Understand” / subtitle “become a candidate.”.  
 **SFX:** `pop-card` +0ms.
 
 **00:58.00–00:59.00 | L-061 | Review**  
-**SCREEN:** D3 joins: Jamal, Tue 13:40, INV-48207, Harlow Tooling. Ring advances to “Review.” A third white thumbnail completes the vertical evidence stack. Its 12px mono caption remains independent of the other two, while the review node briefly identifies the current operation.  
+**SCREEN:** D3 joins: Jamal, Tue 13:42, INV-48207, Harlow Tooling. Ring advances to “Review.” A third white thumbnail completes the vertical evidence stack. Its 12px mono caption remains independent of the other two, while the review node briefly identifies the current operation.  
 **CURSOR:** Selects evidence, 450ms.  
 **MOTION:** Third evidence card rises 500ms; cyan only on active review.  
 **TRANSITION:** Continuous.  
 **VO:** “People review” [70].  
-**TEXT:** “Jamal Carter · Tue 13:40 · INV-48207” / “Review” / subtitle “People review”.  
+**TEXT:** “Jamal Carter · Tue 13:42 · INV-48207” / “Review” / subtitle “People review”.  
 **SFX:** `paper-slide` +0ms.
 
 **00:59.00–01:00.00 | L-062 | Publish**  
@@ -1038,6 +1038,8 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 
 ### L9 — Run
 
+*Re-cut 2026-11-30:* a four-second silent agent-run beat, L-109A–L-109D (01:47–01:51), follows the Job start so the viewer sees the agent read, fill, match and submit INV-48210 before the case table appears. It ends at “Submitted · Not yet verified” with the ring open; independent verification arrives at L-110 and L-118. The adapter-matrix entries L-162 and L-164 were cut to offset two of the four seconds, so the film runs 03:02. “Seven verified.” stays on L-109 (the claim); L-109A–L-109D carry no voice (the proof).
+
 **01:46.00–01:47.00 | L-109 | Preflight**  
 **SCREEN:** SC21/ST10 checks v1.0, AP East scope, permitted applications and policy before work starts. The preflight list sits beside the fixed Job header, with application readiness and scope as separate rows. Running cyan appears only after the operator starts the Job.  
 **CURSOR:** Selects “Start Job,” 500ms.  
@@ -1047,7 +1049,44 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “JOB-0117” / “v1.0 · Stage 3” / “Start Job” / subtitle “Seven verified.”.  
 **SFX:** `tick-click` +500ms; `arc-hum` +650ms.
 
-**01:47.00–01:48.00 | L-110 | First verified cases**  
+**01:47.00–01:48.00 | L-109A | Agent reads**  
+**SCREEN:** SC05 Gmail crop with Brightwater Industrial's INV-48210 open, held in a stage window (2px ink outline, 6px offset shadow) on the dotted bone canvas. A product-drawn agent bar reads “Supplier Invoice Reconciler v1.0 · Stage 3 Supervised Assist”, four step chips “1 Read · 2 Fill · 3 Match · 4 Submit” and “Running” beside the cyan execution dot. Kinetic mono verbs stack at left: READ in weight 700, FILL, MATCH and SUBMIT muted. The invoice document opens at right and “$6,240.00” is outlined.  
+**CURSOR:** The agent pointer, a 1.5px cyan ring tagged “Oryn agent” (no human pointer), travels (220,250)→attachment (745,286); press at +400ms.  
+**MOTION:** Document opens 150ms from +500ms; total outlined at +733ms; chip “1 Read” checks at +900ms. The stage camera begins a four-second push 1.00→1.04 on the window.  
+**TRANSITION:** Hard cut from L-109; the Job is already running.  
+**VO:** — [115].  
+**TEXT:** “READ” / “INV-48210” / “$6,240.00” / subtitle blank.  
+**SFX:** `arc-hum` continues; `tick-click` +400ms.
+
+**01:48.00–01:49.00 | L-109B | Agent fills**  
+**SCREEN:** SC06 NetSuite Vendor Bill for Brightwater Industrial in the same stage window. Chip 1 is checked, “2 Fill” is active, and FILL takes weight 700 in the verb stack. The Invoice and Invoice total fields start empty and are typed by the agent.  
+**CURSOR:** The agent pointer rests beside the form; typing is the action.  
+**MOTION:** “INV-48210” types from +100ms to +467ms; “$6,240.00” types from +500ms to +900ms; chip “2 Fill” checks at +900ms.  
+**TRANSITION:** Hard cut at +0ms.  
+**VO:** — [115].  
+**TEXT:** “FILL” / “INV-48210” / “$6,240.00” / subtitle blank.  
+**SFX:** `tick-key` +100ms and +500ms.
+
+**01:49.00–01:50.00 | L-109C | Agent matches**  
+**SCREEN:** The same bill with a purchase-order panel opening at right: “Purchase order”, “PO-1031 · $6,240.00”, “Matched”. “Match purchase order” and “Submit bill” controls sit under the bill. Chips 1 and 2 are checked and MATCH takes weight 700.  
+**CURSOR:** Agent pointer (745,286)→“Match purchase order” (820,374), 200ms; press at +200ms.  
+**MOTION:** PO panel opens 150ms from +300ms; “Matched” at +500ms; chip “3 Match” checks at +600ms; the pointer begins travelling toward “Submit bill” at +600ms.  
+**TRANSITION:** Continuous.  
+**VO:** — [115].  
+**TEXT:** “MATCH” / “PO-1031 · Matched” / subtitle blank.  
+**SFX:** `tick-click` +200ms; `pop-card` +300ms.
+
+**01:50.00–01:51.00 | L-109D | Agent submits, outcome not yet verified**  
+**SCREEN:** The agent presses “Submit bill”. The bill shows the neutral status “Submitted · Not yet verified” beside an open-ring glyph; the agent bar reads “Stopped” with a dark dot and chip “4 Submit” checks. No check glyph, no “Verified” and no cyan remain. Kinetic stage type replaces the verb stack with “SUBMITTED ≠ VERIFIED”.  
+**CURSOR:** Agent pointer (1008,374) on “Submit bill”, press at +100ms; fades from +330ms to +500ms and stays hidden.  
+**MOTION:** Press scales .97 for 90ms; status appears at +200ms; execution cyan ends and the bar changes to “Stopped” at +330ms; “SUBMITTED” weight 400→700 over 150ms at +400ms; camera holds at 1.04.  
+**TRANSITION:** Hard cut to L-110 on the beat.  
+**VO:** — [115].  
+**TEXT:** “SUBMITTED ≠ VERIFIED” / “Submitted · Not yet verified” / subtitle blank.  
+**SFX:** `tick-click` +100ms; `arc-hum` fades at +300ms; no `stamp-verify`.
+
+
+**01:51.00–01:52.00 | L-110 | First verified cases**  
 **SCREEN:** SC22: INV-48210 Brightwater $6,240.00 PO-1031; INV-48211 Copperline $3,118.40 PO-1032. Both “Verified Complete.” Two compact case rows show the invoice on the left and its independent verified status on the right. Check glyphs are paired with words, not colour alone.  
 **CURSOR:** None.  
 **MOTION:** Two check-mark rows enter with 100ms stagger.  
@@ -1056,7 +1095,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** Listed invoice IDs, suppliers, amounts, POs, “Verified Complete” / subtitle “Two escalated.”.  
 **SFX:** `stamp-verify` +0ms.
 
-**01:48.00–01:49.00 | L-111 | More verified cases**  
+**01:52.00–01:53.00 | L-111 | More verified cases**  
 **SCREEN:** INV-48212 Northgate Pallets $1,905.00 PO-1034; INV-48213 Orchard Lane Foods $12,480.00 PO-1036; INV-48214 Harlow Tooling $847.25 PO-1037, each Verified Complete. Three white case rows enter under the same fixed Job header. Their supplier names, amounts and PO identifiers stay aligned in mono columns above the subtitle strip.  
 **CURSOR:** None.  
 **MOTION:** Three rows move upward 400ms.  
@@ -1065,7 +1104,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** Listed invoice IDs, suppliers, amounts, POs, “Verified Complete” / subtitle “One needs approval.”.  
 **SFX:** `stamp-verify` +0ms.
 
-**01:49.00–01:50.00 | L-112 | Missing PO**  
+**01:53.00–01:54.00 | L-112 | Missing PO**  
 **SCREEN:** INV-48215 Ironbark Fasteners $2,260.00 and INV-48218 Sable & Co. Logistics $4,415.00 each show no PO and “Escalated: Missing Purchase Order.” The two missing-PO cases are framed together but remain independently identifiable. Warning triangles and the full escalation label are visible beside each amount and absent PO.  
 **CURSOR:** None.  
 **MOTION:** Warning triangles appear with both labels. Begin at +0ms; resolve the indicated change over 500ms using the appropriate product or stage easing.  
@@ -1074,7 +1113,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** Invoice IDs, suppliers, amounts / “PO: none” / “Escalated: Missing Purchase Order” / subtitle “One is unknown.”.  
 **SFX:** `low-thud-contain` +0ms.
 
-**01:50.00–01:51.00 | L-113 | Last standard cases**  
+**01:54.00–01:55.00 | L-113 | Last standard cases**  
 **SCREEN:** INV-48216 Vantage Print $529.90 PO-1039 and INV-48217 Meadowbrook Office $1,376.12 PO-1040; both Verified Complete. Two further case rows complete the seven ordinary verified results. The success checks sit in the result column, separate from the invoice and purchase-order values.  
 **CURSOR:** None.  
 **MOTION:** Two check rows settle, 500ms.  
@@ -1083,7 +1122,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** Invoice IDs, suppliers, amounts, POs / “Verified Complete” / subtitle blank.  
 **SFX:** `stamp-verify` +0ms.
 
-**01:51.00–01:52.00 | L-114 | Approval queue**  
+**01:55.00–01:56.00 | L-114 | Approval queue**  
 **SCREEN:** INV-48219 Brightwater Industrial $18,420.00; PO-1042 $17,980.00; $440.00 variance, 2.45%, “Approval Required (Tier 3).” The Brightwater row expands into a white approval drawer at right. The invoice and PO values face each other above an amber triangle and explicit Tier 3 label.  
 **CURSOR:** Opens approval drawer, 500ms.  
 **MOTION:** Drawer enters right 150ms.  
@@ -1092,7 +1131,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “INV-48219” / “$18,420.00” / “PO-1042 · $17,980.00” / “$440.00 · 2.45%” / “Approval Required (Tier 3)” / subtitle “Daniel reviews”.  
 **SFX:** `tick-click` +500ms.
 
-**01:52.00–01:53.00 | L-115 | Evidence**  
+**01:56.00–01:57.00 | L-115 | Evidence**  
 **SCREEN:** SC23/ST11 displays invoice and PO evidence plus AP-RULE-009 and Daniel Okafor’s approver authority. The evidence thumbnails sit below the approver identity, with AP-RULE-009 in a separate rule card. A 1px border distinguishes authority evidence from the proposed financial change.  
 **CURSOR:** Hovers evidence link.  
 **MOTION:** Source thumbnails expand 150ms.  
@@ -1101,7 +1140,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Daniel Okafor · Controller” / “AP-RULE-009” / “Authority confirmed” / subtitle “the change;”.  
 **SFX:** `paper-slide` +0ms.
 
-**01:53.00–01:54.00 | L-116 | Before and after**  
+**01:57.00–01:58.00 | L-116 | Before and after**  
 **SCREEN:** Two-column diff: ERP match status “Variance Hold” → “Matched - Variance Approved”; both monetary values remain visible. The prior state sits in the left column and the proposed state in the right. Both amounts remain anchored above the diff so the reviewer sees the actual consequence.  
 **CURSOR:** Points left then right, 600ms.  
 **MOTION:** Diff rule draws 500ms; no change is committed yet.  
@@ -1110,7 +1149,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Variance Hold” / “Matched - Variance Approved” / “Invoice $18,420.00” / “PO $17,980.00” / subtitle “independent verification”.  
 **SFX:** `slide-snap` +0ms.
 
-**01:54.00–01:55.00 | L-117 | Approve**  
+**01:58.00–01:59.00 | L-117 | Approve**  
 **SCREEN:** Daniel approves the specific proposal; approval is not yet verified outcome. The approval action sits under the diff, with a neutral pending-verification label replacing the review control. No completed check appears merely because Daniel approves.  
 **CURSOR:** Clicks “Approve,” 500ms.  
 **MOTION:** Approved state replaces awaiting decision in 150ms.  
@@ -1119,7 +1158,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Approve” / “Approved · verification pending” / subtitle “makes eight.”.  
 **SFX:** `chime-approve` +500ms.
 
-**01:55.00–01:56.00 | L-118 | Readback**  
+**01:59.00–02:00.00 | L-118 | Readback**  
 **SCREEN:** Independent NetSuite readback confirms “Matched - Variance Approved” for INV-48219. The readback card carries the invoice ID and final ERP status together. The temporary cyan verification line turns off before the labeled green check appears.  
 **CURSOR:** None.  
 **MOTION:** Readback line executes cyan then extinguishes; check appears only after result. Begin at +0ms; resolve the indicated change over 500ms using the appropriate product or stage easing.  
@@ -1128,7 +1167,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “INV-48219” / “Matched - Variance Approved” / “Verified Complete” / subtitle blank.  
 **SFX:** `stamp-verify` +700ms.
 
-**01:56.00–01:57.00 | L-119 | Unknown record**  
+**02:00.00–02:01.00 | L-119 | Unknown record**  
 **SCREEN:** SC24 case INV-48220 Northgate Pallets $2,732.50, PO-1044; ERP submit timed out. The unknown case drawer uses neutral diagonal hatching rather than a success colour. Its invoice, amount and PO remain visible above the timeout explanation.  
 **CURSOR:** Opens evidence drawer, 500ms.  
 **MOTION:** Neutral hatch grows across status area 500ms.  
@@ -1137,7 +1176,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “INV-48220” / “$2,732.50” / “PO-1044” / “ERP submit timed out” / “Outcome Unknown” / subtitle “The unknown”.  
 **SFX:** `hatch-sweep` +0ms.
 
-**01:57.00–01:58.00 | L-120 | Hold**  
+**02:01.00–02:02.00 | L-120 | Hold**  
 **SCREEN:** SC24 states “Held — check outcome before further action.” A non-action explanation reads “Resubmission unavailable” beside an “Investigate outcome” action; there is no enabled or disabled retry control. A neutral hatch marks uncertainty while the underlying record remains unchanged.  
 **CURSOR:** Hovers “Investigate outcome”; no action is taken.  
 **MOTION:** The investigation action gains a neutral hover outline over 150ms; cyan is absent.  
@@ -1146,7 +1185,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Held” / “Check outcome before further action” / “Resubmission unavailable” / “Investigate outcome” / subtitle “stays held,”.  
 **SFX:** `low-thud-contain` +0ms.
 
-**01:58.00–01:59.00 | L-121 | Refusal to guess**  
+**02:02.00–02:03.00 | L-121 | Refusal to guess**  
 **SCREEN:** Stage type isolates “UNKNOWN ≠ COMPLETE” above the hatched case; product surface stays visible beneath. The 48px mono stage headline occupies the upper-left area; the smaller hatched case stays on the right. The contrast gives restraint the same weight as a success reveal.  
 **CURSOR:** None.  
 **MOTION:** “UNKNOWN” weight 400→700 in 150ms; camera holds.  
@@ -1155,7 +1194,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “UNKNOWN ≠ COMPLETE” / subtitle “never blindly resubmitted.”.  
 **SFX:** `hit-hard` +0ms; music ducks.
 
-**01:59.00–02:00.00 | L-122 | Initial summary**  
+**02:03.00–02:04.00 | L-122 | Initial summary**  
 **SCREEN:** SC25 time-stamped pre-approval snapshot: 7 Verified Complete, 2 Escalated, 1 Approval Required, 1 Outcome Unknown. Four status columns sit in a time-labeled snapshot, each with a distinct glyph. The earlier state is visibly labeled before approval so it cannot be confused with the current state.  
 **CURSOR:** None.  
 **MOTION:** Four distinct glyphs appear in 100ms stagger.  
@@ -1164,7 +1203,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Before approval” / “7 Verified Complete” / “2 Escalated” / “1 Approval Required” / “1 Outcome Unknown” / “Partially complete” / subtitle blank.  
 **SFX:** `slide-snap` +0ms.
 
-**02:00.00–02:01.00 | L-123 | After approval**  
+**02:04.00–02:05.00 | L-123 | After approval**  
 **SCREEN:** SC25 current snapshot after verified readback: 8 Verified Complete, 2 Escalated, 0 Approval Required, 1 Outcome Unknown. The revised snapshot preserves the same four-column layout and total. Only verified and approval counts change after readback; the unknown hatch stays fixed.  
 **CURSOR:** None.  
 **MOTION:** After independent readback, replace the complete pre-approval snapshot with the complete post-verification snapshot in 150ms; no count-up or intermediate totals.  
@@ -1173,7 +1212,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “After approval and verification” / “8 Verified Complete” / “2 Escalated” / “0 Approval Required” / “1 Outcome Unknown” / “Partially complete” / subtitle blank.  
 **SFX:** `stamp-verify` +0ms.
 
-**02:01.00–02:02.00 | L-124 | Job and cases**  
+**02:05.00–02:06.00 | L-124 | Job and cases**  
 **SCREEN:** Job total 11 remains fixed; status “Partially complete” because the unknown case remains unresolved. The total sits above linked case-status counts in the job summary. The partial-state label remains prominent because one downstream outcome is still unknown.  
 **CURSOR:** Hovers unknown link.  
 **MOTION:** Count labels align under 11 over 500ms.  
@@ -1182,7 +1221,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “JOB-0117 · 11 cases” / “Partially complete” / subtitle blank.  
 **SFX:** `tick-click` +0ms.
 
-**02:02.00–02:03.00 | L-125 | Next cycle**  
+**02:06.00–02:07.00 | L-125 | Next cycle**  
 **SCREEN:** Kestrel invoice INV-48231 slides over the prior summary; fee line lies after subtotal. The Kestrel document crosses the prior summary with a stage-only 2px edge. The subtotal and handling line sit close together on the white invoice page.  
 **CURSOR:** None.  
 **MOTION:** Document enters 600ms; camera pans right 80px.  
@@ -1191,27 +1230,27 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Kestrel Components” / “INV-48231” / “Handling fee $38.50” / subtitle blank.  
 **SFX:** `paper-slide` +0ms.
 
-**02:03.00–02:04.00 | L-126 | Incoming incident**  
+**02:07.00–02:08.00 | L-126 | Incoming incident**  
 **SCREEN:** Three related Kestrel cases align; invoice total cannot yet be verified. Three compact cards line up across the bone field, each labeled with its own case ID. A neutral verification warning appears before the containment wipe.  
 **CURSOR:** None.  
 **MOTION:** Three neutral outlines pulse once, then stop. Begin at +0ms; resolve the indicated change over 500ms using the appropriate product or stage easing.  
-**TRANSITION:** One 400ms left-to-right dark wipe begins at absolute 02:03.80 and continues across the edit boundary to 02:04.20; the containment state is established before any repair.  
+**TRANSITION:** One 400ms left-to-right dark wipe begins at absolute 02:07.80 and continues across the edit boundary to 02:08.20; the containment state is established before any repair.  
 **VO:** — [138].  
 **TEXT:** “INV-48231” / “INV-48233” / “INV-48236” / “Verification unavailable” / subtitle blank.  
 **SFX:** `alarm-soft` +0ms.
 
 ### L10 — Self-heal
 
-**02:04.00–02:05.00 | L-127 | Containment first**  
+**02:08.00–02:09.00 | L-127 | Containment first**  
 **SCREEN:** SC26/ST12; the wipe flips bone to ink, dark surfaces #141414, border #333, pale text. INC-0042 shows “Contained”; the three Kestrel cases are paused before any repair. The dark incident panel fills the center with pale type, dark surface and #333 borders. A warning triangle and the contained label are visible before any repair control.  
 **CURSOR:** None.  
-**MOTION:** The same wipe continues from absolute 02:04.00 to 02:04.20; the “Contained” state and “3 cases paused” enter over 150ms after the wipe completes.  
-**TRANSITION:** Complete the single light-to-dark wipe begun at 02:03.80; no theme-toggle click or second wipe.  
+**MOTION:** The same wipe continues from absolute 02:08.00 to 02:08.20; the “Contained” state and “3 cases paused” enter over 150ms after the wipe completes.  
+**TRANSITION:** Complete the single light-to-dark wipe begun at 02:07.80; no theme-toggle click or second wipe.  
 **VO:** “When a supplier” [141].  
 **TEXT:** “INC-0042” / “Contained” / “3 cases paused” / subtitle “When a supplier”.  
 **SFX:** `low-thud-contain` +0ms.
 
-**02:05.00–02:06.00 | L-128 | Group**  
+**02:09.00–02:10.00 | L-128 | Group**  
 **SCREEN:** SC26 lists INV-48231, INV-48233, INV-48236 individually under the incident group. The group header stays fixed while three individual dark rows open below. Their case identifiers remain separate, preserving traceability rather than collapsing them into one record.  
 **CURSOR:** Opens the group, 500ms.  
 **MOTION:** List expands 150ms, each case retains its own line.  
@@ -1220,7 +1259,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “INV-48231” / “INV-48233” / “INV-48236” / “Paused” / subtitle “changes its format,”.  
 **SFX:** `tick-click` +500ms.
 
-**02:06.00–02:07.00 | L-129 | Expected and actual**  
+**02:10.00–02:11.00 | L-129 | Expected and actual**  
 **SCREEN:** SC26 compares INV-48231 $4,213.50 against PO-1051 $4,175.00; $38.50 fee follows subtotal. The invoice and purchase order occupy adjacent dark panels separated by a pale hairline. The fee appears below the subtotal and its amount remains aligned with the source total.  
 **CURSOR:** Points to fee line, 500ms.  
 **MOTION:** Thin divider draws 500ms between source and expected amount.  
@@ -1229,7 +1268,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Invoice $4,213.50” / “PO-1051 $4,175.00” / “Handling fee $38.50” / subtitle “Oryn contains”.  
 **SFX:** `paper-slide` +0ms.
 
-**02:07.00–02:08.00 | L-130 | Hypothesis**  
+**02:11.00–02:12.00 | L-130 | Hypothesis**  
 **SCREEN:** Incident detail differentiates observed amount mismatch from “Possible cause: supplier document format change · unconfirmed.” Observed facts occupy the left side of the incident detail; the possible cause is placed in a separately labeled right panel. Neutral hatch and text prevent speculation looking confirmed.  
 **CURSOR:** Hovers hypothesis, no selection.  
 **MOTION:** Hypothesis hatch appears 150ms.  
@@ -1238,7 +1277,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Possible cause: supplier document format change” / “Unconfirmed” / subtitle “the affected cases first.”.  
 **SFX:** `hatch-sweep` +0ms.
 
-**02:08.00–02:09.00 | L-131 | Human resolution**  
+**02:12.00–02:13.00 | L-131 | Human resolution**  
 **SCREEN:** Elena Ruiz completes INV-48231 manually; case evidence and invoice remain visible. The manual completion evidence sits beside Elena’s name and the selected case. The teaching action is an explicit button below, not an automatic policy change.  
 **CURSOR:** Selects “Teach Oryn What Changed,” 500ms.  
 **MOTION:** Control responds 150ms.  
@@ -1247,7 +1286,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Elena Ruiz · Senior Accountant” / “INV-48231” / “Teach Oryn What Changed” / subtitle “Elena teaches”.  
 **SFX:** `tick-click` +500ms.
 
-**02:09.00–02:10.00 | L-132 | Focused question**  
+**02:13.00–02:14.00 | L-132 | Focused question**  
 **SCREEN:** SC27/ST13 asks one question in a white-on-dark dialog. The question is centered in the dark dialog with generous margins and a visible answer field. The black subtitle strip remains distinct from the product dialog at the bottom.  
 **CURSOR:** Focuses answer field.  
 **MOTION:** Dialog expands from clicked control in 500ms.  
@@ -1256,7 +1295,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Is the $38.50 handling fee part of the invoice total, and is it covered by the PO terms?” / subtitle “the correction.”.  
 **SFX:** `pop-card` +0ms.
 
-**02:10.00–02:11.00 | L-133 | Expert answer**  
+**02:14.00–02:15.00 | L-133 | Expert answer**  
 **SCREEN:** Elena’s answer: yes, fee is billed on top of subtotal and within approved terms. AP-RULE-017 is linked. The answer appears in a compact review block and the existing rule is linked beneath it. A divider separates the case-level explanation from organizational authority.  
 **CURSOR:** Selects “Yes” and “Link rule,” 600ms.  
 **MOTION:** Answer and evidence link enter sequentially, 150ms each.  
@@ -1265,7 +1304,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Yes · billed on top of subtotal · within approved terms” / “AP-RULE-017 Supplier handling fees” / subtitle “A bounded repair”.  
 **SFX:** `tick-click` +600ms.
 
-**02:11.00–02:12.00 | L-134 | Scope validation**  
+**02:15.00–02:16.00 | L-134 | Scope validation**  
 **SCREEN:** Marcus validates Kestrel Components layout v2 only; the UI says “Correction is evidence, not new policy.” The validated Kestrel layout scope is boxed within the dark repair surface. The adjacent policy warning remains plain text, so the reviewer cannot mistake evidence for a new rule.  
 **CURSOR:** Selects “Validate scope,” 500ms.  
 **MOTION:** Scope boundary draws around Kestrel layout v2 over 400ms after the +500ms selection, with stage easing.  
@@ -1274,7 +1313,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Kestrel Components · layout v2 only” / “Correction is evidence, not new policy” / subtitle “passes regression,”.  
 **SFX:** `tick-click` +500ms.
 
-**02:12.00–02:13.00 | L-135 | Proposal**  
+**02:16.00–02:17.00 | L-135 | Proposal**  
 **SCREEN:** SC28/ST14 “REP-0042-1”; diff touches only “Interpret invoice totals,” with no permissions or policy changes. A side-by-side diff isolates the document-interpretation step in the center of the dark screen. Permissions and policy remain unchanged in a separate, muted summary row.  
 **CURSOR:** Opens “Compare,” 400ms.  
 **MOTION:** Diff drawer opens 150ms; one changed step receives ink outline.  
@@ -1283,7 +1322,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “REP-0042-1” / “Interpret invoice totals” / “No policy or permission change” / subtitle “earns limited release,”.  
 **SFX:** `slide-snap` +0ms.
 
-**02:13.00–02:14.00 | L-136 | Regression additions**  
+**02:17.00–02:18.00 | L-136 | Regression additions**  
 **SCREEN:** Six new regression cases: original failure plus five nearby variants; 28 original scenarios remain in the suite. Six outlined case cards fan across the center while the original suite count remains above. The first represents the incident failure and the other five represent nearby variants.  
 **CURSOR:** Hovers “6 new regression cases.”  
 **MOTION:** Six cards fan horizontally in 600ms without rotation.  
@@ -1292,7 +1331,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “6 new regression cases” / “Original failure + 5 nearby variants” / “34 scenarios” / subtitle “and expands”.  
 **SFX:** `pop-card` +0ms.
 
-**02:14.00–02:15.00 | L-137 | Run repair evaluation**  
+**02:18.00–02:19.00 | L-137 | Run repair evaluation**  
 **SCREEN:** Candidate v1.1 enters the full 34-scenario regression; unaffected scenarios remain unchanged. The candidate version and complete 34-scenario suite are pinned at the top of the dark simulator. Unaffected cases stay visible as neutral rows below the active progress line.  
 **CURSOR:** Clicks “Run Evaluation,” 450ms.  
 **MOTION:** After the +450ms click, the cyan running line advances over 500ms with stage easing; cyan goes dark when evaluation ends.  
@@ -1301,7 +1340,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “v1.1 candidate” / “34 scenarios” / “Unaffected scenarios unchanged” / subtitle “after verified outcomes.”.  
 **SFX:** `tick-click` +450ms; `arc-hum` +600ms.
 
-**02:15.00–02:16.00 | L-138 | Regression result**  
+**02:19.00–02:20.00 | L-138 | Regression result**  
 **SCREEN:** SC28 shows 28 Passed, 6 Passed — Expected Safe Escalation, 0 Failed. The three verdict totals sit in equal dark columns with a check, safe-stop mark and cross. The cyan execution line has disappeared before the results are presented.  
 **CURSOR:** None.  
 **MOTION:** Counter resolves in 500ms; running cyan extinguishes.  
@@ -1310,7 +1349,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “28 Passed” / “6 Passed — Expected Safe Escalation” / “0 Failed” / subtitle blank.  
 **SFX:** `arc-hum` fades +0ms; `stamp-verify` +200ms.
 
-**02:16.00–02:17.00 | L-139 | Human release decision**  
+**02:20.00–02:21.00 | L-139 | Human release decision**  
 **SCREEN:** SC29/ST15 owner review, v1.1 repair diff and passing suite side by side; Marcus approves limited release. Marcus’s owner decision is placed beneath the side-by-side repair diff and evaluation evidence. A clearly bounded limited-release control does not imply automatic expansion.  
 **CURSOR:** Clicks “Approve limited release,” 500ms.  
 **MOTION:** Approval record appears 150ms.  
@@ -1319,7 +1358,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Marcus Webb · Workflow Owner” / “Approve limited release” / subtitle blank.  
 **SFX:** `chime-approve` +500ms.
 
-**02:17.00–02:18.00 | L-140 | Narrow cohort**  
+**02:21.00–02:22.00 | L-140 | Narrow cohort**  
 **SCREEN:** Release scope explicitly “Kestrel Components invoices only · AP East only”; Stage 3 remains. The Kestrel and AP East scope labels sit inside a narrow outlined cohort panel. Stage 3 remains visible beneath them, preventing the release from reading as unrestricted autonomy.  
 **CURSOR:** None.  
 **MOTION:** Boundary box draws around the named cohort, 600ms.  
@@ -1328,7 +1367,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Limited release” / “Kestrel Components invoices only” / “AP East only” / “Stage 3 · Supervised Assist” / subtitle blank.  
 **SFX:** `slide-snap` +0ms.
 
-**02:18.00–02:19.00 | L-141 | Watch**  
+**02:22.00–02:23.00 | L-141 | Watch**  
 **SCREEN:** Three eligible Kestrel outcomes move through independent verification; no success before readback. Three case rows advance within the limited cohort panel. Each row retains a separate verification indicator, and no completed result appears before the readback.  
 **CURSOR:** None.  
 **MOTION:** Three cyan running indicators extinguish individually. Begin at +0ms; resolve the indicated change over 500ms using the appropriate product or stage easing.  
@@ -1337,7 +1376,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Watching verified outcomes” / subtitle blank.  
 **SFX:** `slide-snap` +0ms.
 
-**02:19.00–02:20.00 | L-142 | Verified release peak**  
+**02:23.00–02:24.00 | L-142 | Verified release peak**  
 **SCREEN:** First 3/3 Kestrel outcomes are “Verified Complete”; the stage mark’s open gap closes only as readback lands. Three green check glyphs and their Verified Complete labels sit under the cohort name. The independent stage ring closes in ink only at the readback beat.  
 **CURSOR:** None.  
 **MOTION:** Independent readback lands at +200ms; three checks appear together. Starting at +200ms, the ink ring closes over 400ms, then holds closed for 400ms through the entry’s end.  
@@ -1346,7 +1385,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “3/3 Verified Complete” / subtitle blank.  
 **SFX:** `stamp-verify` +200ms; `ring-close` +200ms.
 
-**02:20.00–02:21.00 | L-143 | Expand**  
+**02:24.00–02:25.00 | L-143 | Expand**  
 **SCREEN:** Marcus reviews cohort evidence and explicitly expands the approved rollout; no silent scope change. The owner review panel keeps the three verified outcomes visible above the expansion action. The cohort outline widens only after the named owner’s explicit decision.  
 **CURSOR:** Clicks “Expand release,” 500ms.  
 **MOTION:** Cohort boundary widens over 700ms.  
@@ -1355,7 +1394,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Expand release” / “Owner decision recorded” / subtitle blank.  
 **SFX:** `chime-approve` +500ms.
 
-**02:21.00–02:22.00 | L-144 | Close incident**  
+**02:25.00–02:26.00 | L-144 | Close incident**  
 **SCREEN:** SC29/ST16 incident closure: “Repaired - Validated”; affected-case history remains available. The closed incident card retains its identifier, disposition and link to the affected cases. Pale text and a labeled check preserve meaning against the dark surface.  
 **CURSOR:** Clicks “Close incident,” 500ms.  
 **MOTION:** Status changes 150ms after recorded decision.  
@@ -1364,7 +1403,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “INC-0042 · Closed” / “Repaired - Validated” / subtitle blank.  
 **SFX:** `stamp-verify` +500ms.
 
-**02:22.00–02:23.00 | L-145 | Version history**  
+**02:26.00–02:27.00 | L-145 | Version history**  
 **SCREEN:** SC30/ST21 “Git for operations”: Playbook v1.0; agent v0.1, v0.2, v1.0, v1.1; diffs and rollback affordance. A horizontal timeline places the playbook and four agent versions in distinct outlined cards. The restore action appears at the edge as an affordance, not an executed rollback.  
 **CURSOR:** Hovers “Restore previous agent version,” no click.  
 **MOTION:** Version cards align on an ink timeline over 700ms.  
@@ -1373,7 +1412,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Playbook v1.0” / “Agent v0.1 → v0.2 → v1.0 → v1.1” / “Compare” / “Restore previous agent version” / subtitle blank.  
 **SFX:** `slide-snap` +0ms.
 
-**02:23.00–02:24.00 | L-146 | Restore boundary**  
+**02:27.00–02:28.00 | L-146 | Restore boundary**  
 **SCREEN:** Version panel explains restoring an agent version affects future eligible work; prior business effects are not undone. The restore explanation sits beside the version timeline in a small dark popover. It separates future eligibility from previously committed business effects in legible mono text.  
 **CURSOR:** Remains over restore control.  
 **MOTION:** Tooltip appears 150ms; stage camera pulls back 1.4→1.0.  
@@ -1384,7 +1423,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 
 ### L11 — Breadth montage
 
-**02:24.00–02:25.00 | L-147 | Knowledge collage**  
+**02:28.00–02:29.00 | L-147 | Knowledge collage**  
 **SCREEN:** Dark stage holds floating white and grey cards: AP-RULE-009, Kestrel commitment, peer fix and INC-0042; no extra product dark-mode toggle. The cards occupy different positions across the near-black stage, with ink edges visible against pale fills. Their compact mono headings remain readable while overlapping corners imply depth without 3D.  
 **CURSOR:** None.  
 **MOTION:** Cards drift in 2D at staggered depths represented only by scale, 700ms.  
@@ -1393,7 +1432,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “AP-RULE-009” / “Kestrel commitment” / “Peer fix” / “INC-0042” / subtitle “Explore dependencies,”.  
 **SFX:** `whoosh-long` +0ms.
 
-**02:25.00–02:26.00 | L-148 | Map**  
+**02:29.00–02:30.00 | L-148 | Map**  
 **SCREEN:** SC16/ST17 Operations Map, workflow, agent, rules and incident linked by ink edges. The Reconciler node sits near the center of a flat 2D graph, with workflow and rule nodes on either side. Selected edges use neutral signal grey, never cyan success styling.  
 **CURSOR:** Selects Reconciler node, 500ms.  
 **MOTION:** Related rule and incident edges thicken in neutral signal 150ms.  
@@ -1402,7 +1441,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Supplier Invoice Reconciler” / “AP-RULE-009” / “INC-0042” / subtitle “policy changes,”.  
 **SFX:** `tick-click` +500ms.
 
-**02:26.00–02:27.00 | L-149 | Policy change**  
+**02:30.00–02:31.00 | L-149 | Policy change**  
 **SCREEN:** SC31/ST19 policy change: invoice approval threshold 2.00%→1.50%, effective Dec 1. Old and new thresholds sit in adjacent white fields, with the effective date below. Thin hairlines distinguish the authorized policy change from proposed test updates.  
 **CURSOR:** None.  
 **MOTION:** Old and new values settle in side-by-side columns. Begin at +0ms; resolve the indicated change over 500ms using the appropriate product or stage easing.  
@@ -1411,7 +1450,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Invoice approval threshold” / “2.00% → 1.50%” / “Effective Dec 1” / subtitle “peer guidance,”.  
 **SFX:** `slide-snap` +0ms.
 
-**02:27.00–02:28.00 | L-150 | Revalidation**  
+**02:31.00–02:32.00 | L-150 | Revalidation**  
 **SCREEN:** Policy impact explicitly marks 1 playbook, 1 agent and 34 tests “Needs Revalidation”; proposed boundary tests appear below. Three impact rows stack beneath the threshold with warning triangles and explicit revalidation labels. A separate panel presents boundary tests as proposals rather than already approved changes.  
 **CURSOR:** Hovers impacted agent.  
 **MOTION:** Three impact rows enter 100ms apart.  
@@ -1420,7 +1459,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “1 playbook · 1 agent · 34 tests” / “Needs Revalidation” / “Proposed boundary tests” / subtitle “blocked actions,”.  
 **SFX:** `low-thud-contain` +0ms.
 
-**02:28.00–02:29.00 | L-151 | Peer knowledge**  
+**02:32.00–02:33.00 | L-151 | Peer knowledge**  
 **SCREEN:** SC04/ST18 Jamal’s NetSuite validation error produces one HUD card, not a replay of another employee’s private screen. The ERP validation message remains visible behind a single compact HUD card. The published peer fix is text and guidance, not access to a colleague’s private capture.  
 **CURSOR:** Moves to “Guide Me,” 500ms.  
 **MOTION:** Single HUD card slides in 500ms.  
@@ -1429,7 +1468,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Known fix from AP East: Vendor tax ID format” / “Guide Me” / subtitle “evidence,”.  
 **SFX:** `pop-card` +0ms.
 
-**02:29.00–02:30.00 | L-152 | Guide**  
+**02:33.00–02:34.00 | L-152 | Guide**  
 **SCREEN:** HUD offers textual guidance while underlying ERP controls remain accessible. The floating guidance card expands at the edge of the ERP window with a restrained soft shadow. Its first instruction stays clear of the form’s critical controls.  
 **CURSOR:** Clicks “Guide Me,” 400ms.  
 **MOTION:** Card expands 150ms; one step appears.  
@@ -1438,7 +1477,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Guide Me” / “Check the vendor tax ID format” / subtitle “notifications,”.  
 **SFX:** `tick-click` +400ms.
 
-**02:30.00–02:31.00 | L-153 | Unsafe action**  
+**02:34.00–02:35.00 | L-153 | Unsafe action**  
 **SCREEN:** SC10 HubSpot draft quote shows 12% discount; SC32/ST20 blocks submission pending Tier 3 approval. The 12% draft occupies the deal panel while an ink-bordered warning sits beside the blocked submit action. The named approver and reason remain readable above the subtitle strip.  
 **CURSOR:** Attempts “Submit,” 500ms.  
 **MOTION:** Block banner enters 150ms; no external submission occurs.  
@@ -1447,7 +1486,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “12% discount” / “Requires Tier 3 approval - Daniel Okafor” / “Request approval” / subtitle “and explicit”.  
 **SFX:** `low-thud-contain` +500ms.
 
-**02:31.00–02:32.00 | L-154 | Request approval**  
+**02:35.00–02:36.00 | L-154 | Request approval**  
 **SCREEN:** The blocked action stays blocked while the request action is offered, not auto-approved. The blocked state retains its cross glyph and explicit label while the request action sits separately below. No success styling or submitted-state banner appears.  
 **CURSOR:** Hovers “Request approval,” no click.  
 **MOTION:** 150ms hover; cross glyph remains.  
@@ -1456,7 +1495,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Request approval” / “Blocked” / subtitle “application capabilities.”.  
 **SFX:** `tick-click` +0ms.
 
-**02:32.00–02:33.00 | L-155 | Command Center**  
+**02:36.00–02:37.00 | L-155 | Command Center**  
 **SCREEN:** SC33/ST22 authorized aggregate view: JOB-0117 outcomes, exceptions, incident and release state; no time-saved claim. The outcome cards use white surfaces, warm rules and compact mono labels under a Space Grotesk heading. The unknown case is hatched separately from verified outcomes.  
 **CURSOR:** Points to 8 verified and 1 unknown.  
 **MOTION:** Dashboard cards enter 80ms apart.  
@@ -1465,7 +1504,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “8 Verified Complete” / “2 Escalated” / “1 Outcome Unknown” / “INC-0042 · Closed” / “v1.1 · Expanded” / subtitle blank.  
 **SFX:** `slide-snap` +0ms.
 
-**02:33.00–02:34.00 | L-156 | X-ray**  
+**02:37.00–02:38.00 | L-156 | X-ray**  
 **SCREEN:** SC33 14-Day X-Ray frame displays scope and evidence quality, no fabricated discovery counts or ROI. The report frame shows its scope, evidence-quality and privacy sections without fabricated counts. White and bone surfaces keep the view analytical rather than a surveillance dashboard.  
 **CURSOR:** Selects “14-Day X-Ray,” 400ms.  
 **MOTION:** Panel slides 150ms.  
@@ -1474,7 +1513,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “14-Day X-Ray” / “Scope” / “Evidence quality” / “Privacy limitations” / subtitle blank.  
 **SFX:** `tick-click` +400ms.
 
-**02:34.00–02:35.00 | L-157 | Audit**  
+**02:38.00–02:39.00 | L-157 | Audit**  
 **SCREEN:** SC34/ST23 immutable change history binds approval, evaluation, release and incident records. The history list aligns events, actors and decisions in a compact table. The export drawer overlays only the right edge and identifies its authorized scope.  
 **CURSOR:** Selects “Export audit pack,” 500ms.  
 **MOTION:** Export drawer opens 150ms with scope and permissions.  
@@ -1483,7 +1522,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Immutable change history” / “Export audit pack” / “Authorized scope” / subtitle blank.  
 **SFX:** `paper-slide` +0ms.
 
-**02:35.00–02:36.00 | L-158 | Notification center**  
+**02:39.00–02:40.00 | L-158 | Notification center**  
 **SCREEN:** SC35/ST24 inbox lists approval request, incident and commitment reminder; only one expanded notification. A white notification drawer descends from the upper-right bell. One expanded item takes priority while the other labels remain compact beneath it.  
 **CURSOR:** Opens notification center, 400ms.  
 **MOTION:** Panel descends 150ms.  
@@ -1492,7 +1531,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Approval request” / “INC-0042” / “Commitment reminder” / subtitle blank.  
 **SFX:** `pop-card` +0ms.
 
-**02:36.00–02:37.00 | L-159 | Adapter grid**  
+**02:40.00–02:41.00 | L-159 | Adapter grid**  
 **SCREEN:** SC36 grey logo grid: Gmail, NetSuite, Google Sheets, Slack, Zoom, HubSpot, Chrome; Salesforce, Outlook, Excel, Teams, Meet and Edge are grey tiles only. The grey marks sit in flat tiles on bone, with warm borders and generous spacing. The grey-only applications have no implied action capability merely because their logos appear.  
 **CURSOR:** None.  
 **MOTION:** Tiles appear in a 4-column grid, stagger 40ms; camera pans 80px.  
@@ -1501,7 +1540,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** Named app labels / subtitle blank.  
 **SFX:** `slide-snap` +0ms.
 
-**02:37.00–02:38.00 | L-160 | Matrix headers**  
+**02:41.00–02:42.00 | L-160 | Matrix headers**  
 **SCREEN:** SC36 full matrix columns “Observe,” “Guide,” “Assist,” “Run Supervised,” “Run Autonomously”; unsupported cells show “— Unavailable.” The matrix uses five narrow mono column headings above application rows. Every unsupported intersection contains a visible dash and Unavailable text, not a vague greyed cell.  
 **CURSOR:** None.  
 **MOTION:** Header row locks while grid settles 500ms.  
@@ -1510,7 +1549,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** Five capability headers / “— Unavailable” / subtitle blank.  
 **SFX:** `tick-click` +0ms.
 
-**02:38.00–02:39.00 | L-161 | Email and ERP capabilities**  
+**02:42.00–02:43.00 | L-161 | Email and ERP capabilities**  
 **SCREEN:** Gmail: Observe, Guide, Assist; NetSuite: Observe, Guide, Run Supervised; every other cell explicitly unavailable. The first two app rows fill the center crop, with capability labels aligned under the five headers. Unavailable cells remain labeled and the white tile boundaries stay crisp.  
 **CURSOR:** Scans rows left→right, 700ms.  
 **MOTION:** Neutral outlines track the two rows. Begin at +0ms; resolve the indicated change over 500ms using the appropriate product or stage easing.  
@@ -1519,16 +1558,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Gmail · Observe · Guide · Assist” / “NetSuite · Observe · Guide · Run Supervised” / “— Unavailable” / subtitle blank.  
 **SFX:** `slide-snap` +0ms.
 
-**02:39.00–02:40.00 | L-162 | Sheets and Slack**  
-**SCREEN:** Google Sheets: Observe, Guide, Run Supervised; Slack: Observe, Guide; remaining capabilities explicitly unavailable. The Sheets and Slack rows replace the previous crop without changing the matrix geometry. Available labels stay ink, while unavailable entries retain their explicit text.  
-**CURSOR:** Scans downward, 600ms.  
-**MOTION:** Row highlight changes in 150ms.  
-**TRANSITION:** Hard cut.  
-**VO:** — [181].  
-**TEXT:** “Google Sheets · Observe · Guide · Run Supervised” / “Slack · Observe · Guide” / “— Unavailable” / subtitle blank.  
-**SFX:** `slide-snap` +0ms.
-
-**02:40.00–02:41.00 | L-163 | Meeting capability**  
+**02:43.00–02:44.00 | L-163 | Meeting capability**  
 **SCREEN:** Zoom: Observe by per-meeting opt-in, Guide; other capabilities explicitly unavailable. The Zoom row is enlarged to make per-meeting opt-in readable. The capability note sits under Observe and the execution columns show explicit unavailability.  
 **CURSOR:** None.  
 **MOTION:** Consent footnote draws under row. Begin at +0ms; resolve the indicated change over 500ms using the appropriate product or stage easing.  
@@ -1537,16 +1567,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Zoom · Observe by per-meeting opt-in · Guide” / “— Unavailable” / subtitle blank.  
 **SFX:** `tick-click` +0ms.
 
-**02:41.00–02:42.00 | L-164 | Remaining rows**  
-**SCREEN:** HubSpot: Observe, Guide, Assist; Chrome: Observe, Guide; remaining capabilities explicitly unavailable. The HubSpot and Chrome rows share the same five-column matrix and 1px borders. No unlisted action is implied by the presence of a familiar logo.  
-**CURSOR:** None.  
-**MOTION:** Rows rise 500ms.  
-**TRANSITION:** Hard cut.  
-**VO:** — [181].  
-**TEXT:** “HubSpot · Observe · Guide · Assist” / “Chrome · Observe · Guide” / “— Unavailable” / subtitle blank.  
-**SFX:** `slide-snap` +0ms.
-
-**02:42.00–02:43.00 | L-165 | One system**  
+**02:44.00–02:45.00 | L-165 | One system**  
 **SCREEN:** The logo grid collapses into an ink node, then a lifecycle ring with all stages neutral. The scattered grey tiles reduce into a centered ink point on the dotted field. The lifecycle ring returns with all labels neutral because no stage is executing.  
 **CURSOR:** None.  
 **MOTION:** Tiles scale to center over 700ms; no cyan when nothing executes.  
@@ -1555,7 +1576,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** Subtitle blank.  
 **SFX:** `whoosh-short` +0ms.
 
-**02:43.00–02:44.00 | L-166 | Return to human**  
+**02:45.00–02:46.00 | L-166 | Return to human**  
 **SCREEN:** Ring expands beyond frame, revealing the opening live-action workspace through its open center. The ring’s open center frames the incoming speaker while its ink outline moves beyond the viewport. The transition stays flat and preserves the empty black subtitle strip.  
 **CURSOR:** None.  
 **MOTION:** 2D scale 1→1.8 over 900ms.  
@@ -1566,7 +1587,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 
 ### L12 — Close
 
-**02:44.00–02:46.00 | L-167 | Human close, part one**  
+**02:46.00–02:48.00 | L-167 | Human close, part one**  
 **SCREEN:** Harikeshav on camera in the same bright workspace, medium-wide, facing lens. The speaker’s torso occupies the right half and the white type sits at x=85 on the left. Warm practical light and a softly blurred background match the opening.  
 **CURSOR:** None.  
 **MOTION:** Locked camera; “workflows that learn” types in white at left over 900ms.  
@@ -1575,7 +1596,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “workflows that learn” / subtitle “Build workflows that learn,”.  
 **SFX:** `mic-room-tone` +0ms.
 
-**02:46.00–02:48.00 | L-168 | Human close, part two**  
+**02:48.00–02:50.00 | L-168 | Human close, part two**  
 **SCREEN:** Same shot; he makes a small forward gesture. The camera remains locked on the same composition as the second white line replaces the first. A subtle hand gesture stays below the speaker’s face and clear of the captions.  
 **CURSOR:** None.  
 **MOTION:** First line shifts upward; “agents that prove” enters 700ms with “prove” bold.  
@@ -1584,7 +1605,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “agents that prove” / subtitle “agents that prove,”.  
 **SFX:** `tick-key` +100ms.
 
-**02:48.00–02:50.00 | L-169 | Human close, part three**  
+**02:50.00–02:52.00 | L-169 | Human close, part three**  
 **SCREEN:** Same shot; speaker maintains eye contact. The final phrase is left aligned in 48px mono, with the emphasized word heavier than the surrounding text. The speaker remains sharply focused against the quiet room.  
 **CURSOR:** None.  
 **MOTION:** “operations that recover” appears with a 700ms weight swap.  
@@ -1593,7 +1614,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “operations that recover” / subtitle “and operations that recover.”.  
 **SFX:** `tick-key` +0ms.
 
-**02:50.00–02:52.00 | L-170 | Name**  
+**02:52.00–02:54.00 | L-170 | Name**  
 **SCREEN:** Speaker finishes directly to camera; kinetic text clears before the cut. The left side clears back to the warm blurred workspace while Harikeshav remains on the right. His final words sit only in the persistent black subtitle strip.  
 **CURSOR:** None.  
 **MOTION:** Type fades 150ms; natural gesture settles.  
@@ -1602,7 +1623,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** Subtitle “This is Oryn.”.  
 **SFX:** `mic-room-tone` +0ms.
 
-**02:52.00–02:53.00 | L-171 | End card assembles**  
+**02:54.00–02:55.00 | L-171 | End card assembles**  
 **SCREEN:** SC37 dotted bone field; open orbit-ring mark at (480,285), “Oryn” at its right in Space Grotesk 700. The ink mark and wordmark sit on the upper-middle of the 24px dotted bone canvas. The O remains open, with no cyan or unsupported certification badge.  
 **CURSOR:** None.  
 **MOTION:** Mark scales .9→1 in 500ms; wordmark letters stagger 60ms.  
@@ -1611,7 +1632,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Oryn” / subtitle blank.  
 **SFX:** `pop-card` +0ms.
 
-**02:53.00–02:54.00 | L-172 | Challenge credit**  
+**02:55.00–02:56.00 | L-172 | Challenge credit**  
 **SCREEN:** Centered beneath mark, 15px mono credit; no logos or traction line. The challenge credit is centered below the wordmark in 15px mono with generous breathing room. The empty lower strip remains black without introducing additional copy.  
 **CURSOR:** None.  
 **MOTION:** Credit fades in 500ms.  
@@ -1620,7 +1641,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “IBM AI Builders Challenge · AI for Business” / subtitle blank.  
 **SFX:** `slide-snap` +0ms.
 
-**02:54.00–02:55.00 | L-173 | URL pill**  
+**02:56.00–02:57.00 | L-173 | URL pill**  
 **SCREEN:** White outlined stage pill with black offset shadow grows below credit, insertion caret at x=365. The stage pill sits below the credit with a 2px ink outline and 6px hard offset. The insertion caret and typed address use dark mono on a white fill.  
 **CURSOR:** Focuses field; types first characters.  
 **MOTION:** Pill width 240→620px in 500ms; type at 30 characters/s.  
@@ -1629,7 +1650,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “https://github.com/Harikesh” / subtitle blank.  
 **SFX:** `tick-key` +200ms.
 
-**02:55.00–02:56.00 | L-174 | URL complete**  
+**02:57.00–02:58.00 | L-174 | URL complete**  
 **SCREEN:** Pill holds full GitHub address; caret stops at the last character. The full URL remains centered inside the white field, with the caret at its right edge. The orbit, wordmark and challenge credit retain their fixed hierarchy above.  
 **CURSOR:** Types remaining characters, 30 characters/s.  
 **MOTION:** Type completes before +700ms; no camera movement.  
@@ -1638,7 +1659,7 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “https://github.com/Harikeshav-R/Oryn” / subtitle blank.  
 **SFX:** `tick-key` +0ms.
 
-**02:56.00–02:58.00 | L-175 | Hold**  
+**02:58.00–03:00.00 | L-175 | Hold**  
 **SCREEN:** Open orbit mark, Oryn wordmark, challenge credit, complete URL and black subtitle strip remain composed centrally. The composition is centered with the orbit and wordmark above the credit and URL. Fine crop marks and bone dots remain visible beyond the white pill.  
 **CURSOR:** None.  
 **MOTION:** Static; no decorative cyan, no customer marks.  
@@ -1647,18 +1668,18 @@ The ring below is a stage diagram, not a claim that all operations occur simulta
 **TEXT:** “Oryn” / “IBM AI Builders Challenge · AI for Business” / “https://github.com/Harikeshav-R/Oryn” / subtitle blank.  
 **SFX:** Music resolves softly at +0ms.
 
-**02:58.00–03:00.00 | L-176 | Final frame**  
+**03:00.00–03:02.00 | L-176 | Final frame**  
 **SCREEN:** Same end card; the empty black subtitle strip persists through the last frame. The final image holds the complete address and challenge credit without additional marks. The empty subtitle strip persists below the brand through the last frame.  
 **CURSOR:** None.  
-**MOTION:** None; hold through exactly 03:00.00.  
+**MOTION:** None; hold through exactly 03:02.00.  
 **TRANSITION:** End on final composed frame, no black slate.  
 **VO:** — [195].  
 **TEXT:** “Oryn” / “IBM AI Builders Challenge · AI for Business” / “https://github.com/Harikeshav-R/Oryn” / subtitle blank.  
-**SFX:** `mic-room-tone` fades to silence by 03:00.00.
+**SFX:** `mic-room-tone` fades to silence by 03:02.00.
 
 ## Totals and editorial timing
 
-The edit is 176 contiguous entries, 180.00 seconds. The read-aloud transcript and storyboard contain the same speech; hyphenated words count as one. The section counts and rates below use elapsed section time, including intentional silent visual holds; voiced phrases can be delivered conversationally while the remainder breathes.
+The edit is 178 contiguous entries (L-001–L-176 plus L-109A–L-109D, minus the cut L-162 and L-164), 182.00 seconds. The read-aloud transcript and storyboard contain the same speech; hyphenated words count as one. The section counts and rates below use elapsed section time, including intentional silent visual holds; voiced phrases can be delivered conversationally while the remainder breathes.
 
 | Section | Duration | Entries | Spoken words | Average wpm across section |
 |---|---:|---:|---:|---:|
@@ -1670,11 +1691,11 @@ The edit is 176 contiguous entries, 180.00 seconds. The read-aloud transcript an
 | L6 Discover | 16 s | L-059–L-074 | 16 | 60 |
 | L7 Create | 18 s | L-075–L-092 | 16 | 53 |
 | L8 Simulate | 16 s | L-093–L-108 | 18 | 68 |
-| L9 Run | 18 s | L-109–L-126 | 25 | 83 |
+| L9 Run | 22 s | L-109–L-126 (incl. L-109A–L-109D) | 25 | 68 |
 | L10 Self-heal | 20 s | L-127–L-146 | 29 | 87 |
-| L11 Breadth | 20 s | L-147–L-166 | 14 | 42 |
+| L11 Breadth | 18 s | L-147–L-166 (L-162, L-164 cut) | 14 | 47 |
 | L12 Close | 16 s | L-167–L-176 | 14 | 53 |
-| **Total** | **180 s** | **176** | **195** | **65** |
+| **Total** | **182 s** | **178** | **195** | **64** |
 
 These averages are deliberately lower than the bible’s 135–155 wpm performance target because that target refers to the spoken phrases, not three minutes filled with words. Pace each phrase at conversational speed and leave the marked visual silence; do not time-stretch speech or manufacture extra claims. A few split phrases cross adjacent entries; record each full sentence as a continuous take and place its words on the designated cuts.
 
@@ -1725,19 +1746,19 @@ Times below mark the first or most salient occurrence; additional per-entry occu
 | 01:31 | `low-thud-contain` | Failed evaluation. |
 | 01:36 | `hit-hard` | Expected safe escalation can be correct. |
 | 01:40–01:45 | `stamp-verify`, `chime-approve`, `tick-click` | Evaluation, owner approval and Job confirmation. |
-| 01:46–02:00 | `arc-hum`, `stamp-verify`, `chime-approve`, `hatch-sweep`, `low-thud-contain` | Scoped execution, independent verification, held unknown. |
-| 02:03–02:04 | `alarm-soft`, `low-thud-contain` | Supplier incident; containment before repair. |
-| 02:09–02:20 | `pop-card`, `tick-click`, `arc-hum` during regression only, `stamp-verify`, `ring-close` at 02:19.20 | Human correction, regression and verified readback; ring closes 400ms and holds 400ms. |
-| 02:21–02:43 | `chime-approve`, `stamp-verify`, `whoosh-short`, `whoosh-long`, `slide-snap` | Closure, breadth montage, return to speaker. |
-| 02:44–03:00 | `mic-room-tone`, `tick-key`, `pop-card`, `slide-snap` | Human close and typed URL. |
+| 01:46–02:08 | `arc-hum`, `stamp-verify`, `chime-approve`, `hatch-sweep`, `low-thud-contain`; agent run 01:47–01:51: `tick-click` 01:47.40, `tick-key` 01:48.10 and 01:48.50, `tick-click` 01:49.20, `pop-card` 01:49.30, `tick-click` 01:50.10, `arc-hum` fading at 01:50.30 with no `stamp-verify` | Scoped execution, the agent working one case, independent verification, held unknown. |
+| 02:07–02:08 | `alarm-soft`, `low-thud-contain` | Supplier incident; containment before repair. |
+| 02:13–02:24 | `pop-card`, `tick-click`, `arc-hum` during regression only, `stamp-verify`, `ring-close` at 02:23.20 | Human correction, regression and verified readback; ring closes 400ms and holds 400ms. |
+| 02:25–02:45 | `chime-approve`, `stamp-verify`, `whoosh-short`, `whoosh-long`, `slide-snap` | Closure, breadth montage, return to speaker. |
+| 02:46–03:02 | `mic-room-tone`, `tick-key`, `pop-card`, `slide-snap` | Human close and typed URL. |
 
 ## Music bed
 
-Use an original or appropriately licensed instrumental in 4/4 at **120 BPM**: a half-second beat accommodates the rapid L2 montage and one-second storyboard grid. The camera cuts are editorially driven; individual 0.5-second montage cuts may share a bar without forcing speech to the beat. Start with low warm pulse under room tone, add dry percussion and restrained bass through the chaos, strip to one low tone for the open mark, then gradually layer a precise pulse through discovery and simulation. Passive observation carries no `arc-hum`; reserve that cue for simulator, Job and regression execution. Drop percussion at “UNKNOWN ≠ COMPLETE”; bring a low impact at containment, rebuild with restrained strings or soft synth during regression, and release harmonically at the 3/3 verified readback and 400ms ring close. Keep the dark flip percussive, not alarming enough to imply uncontrolled catastrophe. Pull the arrangement back under the on-camera close; resolve softly during the URL hold. Sidechain or manually duck the bed beneath every spoken phrase; captions never replace narration.
+Use an original or appropriately licensed instrumental in 4/4 at **120 BPM**: a half-second beat accommodates the rapid L2 montage and one-second storyboard grid. The camera cuts are editorially driven; individual 0.5-second montage cuts may share a bar without forcing speech to the beat. Start with low warm pulse under room tone, add dry percussion and restrained bass through the chaos, strip to one low tone for the open mark, then gradually layer a precise pulse through discovery and simulation. The agent-run beat (L-109A–L-109D, 01:47–01:51) is exactly two bars: keep the execution hum under the first three beats and let the bed thin to the open-ring tone as the agent stops, with no resolution until the independent readback. The bed must run 182 s. Passive observation carries no `arc-hum`; reserve that cue for simulator, Job and regression execution. Drop percussion at “UNKNOWN ≠ COMPLETE”; bring a low impact at containment, rebuild with restrained strings or soft synth during regression, and release harmonically at the 3/3 verified readback and 400ms ring close. Keep the dark flip percussive, not alarming enough to imply uncontrolled catastrophe. Pull the arrangement back under the on-camera close; resolve softly during the URL hold. Sidechain or manually duck the bed beneath every spoken phrase; captions never replace narration.
 
 ## Cut-down plans
 
-These are separate edits with independent retiming, not shortened playback of the 180-second timeline. Re-record or choose continuous sentence fragments where necessary; retain the black subtitle strip and exact action boundaries.
+These are separate edits with independent retiming, not shortened playback of the 182-second timeline. Re-record or choose continuous sentence fragments where necessary; retain the black subtitle strip and exact action boundaries.
 
 | Cut | Time | Entry IDs and treatment |
 |---|---|---|
@@ -1767,7 +1788,7 @@ Both cut-downs must include voice, not music alone. Do not reuse the original co
 - **Privacy:** Show notice before observation and separate consent before meeting recording. Private evidence stays durably local; authorized AI inference is transient cloud processing. No manager access to raw private capture is implied. Verify screenshot sanitation before editing.
 - **Authority:** SME correction is evidence, not policy. AP-RULE-017 is already approved; Marcus validates applicability, not finance policy. Daniel approves INV-48219, not the later document-layout correction. The owner approves the Tier 3 repair release explicitly.
 - **Execution signal:** Cyan lights only the stage currently executing and stops as execution stops; it is never a completed-state fill. Passive observation uses neutral status icons and text. `arc-hum` is limited to simulator, Job and regression execution; green checks, warning triangles, crosses and hatches have accompanying labels.
-- **Continuity:** The only light-to-dark product flip is the single 400ms wipe at 02:03.80–02:04.20, with containment established before repair. The later dark collage shares that incident-stage context; the matrix returns to bone through a cut, not another theme-toggle interaction. Do not imply that confirmation of a meeting commitment creates policy or sends an external message.
+- **Continuity:** The only light-to-dark product flip is the single 400ms wipe at 02:07.80–02:08.20, with containment established before repair. The later dark collage shares that incident-stage context; the matrix returns to bone through a cut, not another theme-toggle interaction. Do not imply that confirmation of a meeting commitment creates policy or sends an external message.
 - **Legibility:** Review the final 1080p render on a laptop and phone; preserve source values and exact status labels. Subtitles remain present against every bright or dark background. Use a reduced set of readable items per crop if necessary, not invented data.
 - **Brand boundary:** Real app marks are named and represented by independently created simplified assets. Never reuse a third-party product’s code, CSS, screenshots or copy. No traction, customer, certification or unsupported capability claims appear.
 
@@ -1886,70 +1907,72 @@ The caption master is UTF-8 WebVTT. Render a persistent black strip at x=128–1
 | L-107 | 01:44.00–01:45.00 | — |
 | L-108 | 01:45.00–01:46.00 | — |
 | L-109 | 01:46.00–01:47.00 | Seven verified. |
-| L-110 | 01:47.00–01:48.00 | Two escalated. |
-| L-111 | 01:48.00–01:49.00 | One needs approval. |
-| L-112 | 01:49.00–01:50.00 | One is unknown. |
-| L-113 | 01:50.00–01:51.00 | — |
-| L-114 | 01:51.00–01:52.00 | Daniel reviews |
-| L-115 | 01:52.00–01:53.00 | the change; |
-| L-116 | 01:53.00–01:54.00 | independent verification |
-| L-117 | 01:54.00–01:55.00 | makes eight. |
-| L-118 | 01:55.00–01:56.00 | — |
-| L-119 | 01:56.00–01:57.00 | The unknown |
-| L-120 | 01:57.00–01:58.00 | stays held, |
-| L-121 | 01:58.00–01:59.00 | never blindly resubmitted. |
-| L-122 | 01:59.00–02:00.00 | — |
-| L-123 | 02:00.00–02:01.00 | — |
-| L-124 | 02:01.00–02:02.00 | — |
-| L-125 | 02:02.00–02:03.00 | — |
-| L-126 | 02:03.00–02:04.00 | — |
-| L-127 | 02:04.00–02:05.00 | When a supplier |
-| L-128 | 02:05.00–02:06.00 | changes its format, |
-| L-129 | 02:06.00–02:07.00 | Oryn contains |
-| L-130 | 02:07.00–02:08.00 | the affected cases first. |
-| L-131 | 02:08.00–02:09.00 | Elena teaches |
-| L-132 | 02:09.00–02:10.00 | the correction. |
-| L-133 | 02:10.00–02:11.00 | A bounded repair |
-| L-134 | 02:11.00–02:12.00 | passes regression, |
-| L-135 | 02:12.00–02:13.00 | earns limited release, |
-| L-136 | 02:13.00–02:14.00 | and expands |
-| L-137 | 02:14.00–02:15.00 | after verified outcomes. |
-| L-138 | 02:15.00–02:16.00 | — |
-| L-139 | 02:16.00–02:17.00 | — |
-| L-140 | 02:17.00–02:18.00 | — |
-| L-141 | 02:18.00–02:19.00 | — |
-| L-142 | 02:19.00–02:20.00 | — |
-| L-143 | 02:20.00–02:21.00 | — |
-| L-144 | 02:21.00–02:22.00 | — |
-| L-145 | 02:22.00–02:23.00 | — |
-| L-146 | 02:23.00–02:24.00 | — |
-| L-147 | 02:24.00–02:25.00 | Explore dependencies, |
-| L-148 | 02:25.00–02:26.00 | policy changes, |
-| L-149 | 02:26.00–02:27.00 | peer guidance, |
-| L-150 | 02:27.00–02:28.00 | blocked actions, |
-| L-151 | 02:28.00–02:29.00 | evidence, |
-| L-152 | 02:29.00–02:30.00 | notifications, |
-| L-153 | 02:30.00–02:31.00 | and explicit |
-| L-154 | 02:31.00–02:32.00 | application capabilities. |
-| L-155 | 02:32.00–02:33.00 | — |
-| L-156 | 02:33.00–02:34.00 | — |
-| L-157 | 02:34.00–02:35.00 | — |
-| L-158 | 02:35.00–02:36.00 | — |
-| L-159 | 02:36.00–02:37.00 | — |
-| L-160 | 02:37.00–02:38.00 | — |
-| L-161 | 02:38.00–02:39.00 | — |
-| L-162 | 02:39.00–02:40.00 | — |
-| L-163 | 02:40.00–02:41.00 | — |
-| L-164 | 02:41.00–02:42.00 | — |
-| L-165 | 02:42.00–02:43.00 | — |
-| L-166 | 02:43.00–02:44.00 | — |
-| L-167 | 02:44.00–02:46.00 | Build workflows that learn, |
-| L-168 | 02:46.00–02:48.00 | agents that prove, |
-| L-169 | 02:48.00–02:50.00 | and operations that recover. |
-| L-170 | 02:50.00–02:52.00 | This is Oryn. |
-| L-171 | 02:52.00–02:53.00 | — |
-| L-172 | 02:53.00–02:54.00 | — |
-| L-173 | 02:54.00–02:55.00 | — |
-| L-174 | 02:55.00–02:56.00 | — |
-| L-175 | 02:56.00–02:58.00 | — |
-| L-176 | 02:58.00–03:00.00 | — |
+| L-109A | 01:47.00–01:48.00 | — |
+| L-109B | 01:48.00–01:49.00 | — |
+| L-109C | 01:49.00–01:50.00 | — |
+| L-109D | 01:50.00–01:51.00 | — |
+| L-110 | 01:51.00–01:52.00 | Two escalated. |
+| L-111 | 01:52.00–01:53.00 | One needs approval. |
+| L-112 | 01:53.00–01:54.00 | One is unknown. |
+| L-113 | 01:54.00–01:55.00 | — |
+| L-114 | 01:55.00–01:56.00 | Daniel reviews |
+| L-115 | 01:56.00–01:57.00 | the change; |
+| L-116 | 01:57.00–01:58.00 | independent verification |
+| L-117 | 01:58.00–01:59.00 | makes eight. |
+| L-118 | 01:59.00–02:00.00 | — |
+| L-119 | 02:00.00–02:01.00 | The unknown |
+| L-120 | 02:01.00–02:02.00 | stays held, |
+| L-121 | 02:02.00–02:03.00 | never blindly resubmitted. |
+| L-122 | 02:03.00–02:04.00 | — |
+| L-123 | 02:04.00–02:05.00 | — |
+| L-124 | 02:05.00–02:06.00 | — |
+| L-125 | 02:06.00–02:07.00 | — |
+| L-126 | 02:07.00–02:08.00 | — |
+| L-127 | 02:08.00–02:09.00 | When a supplier |
+| L-128 | 02:09.00–02:10.00 | changes its format, |
+| L-129 | 02:10.00–02:11.00 | Oryn contains |
+| L-130 | 02:11.00–02:12.00 | the affected cases first. |
+| L-131 | 02:12.00–02:13.00 | Elena teaches |
+| L-132 | 02:13.00–02:14.00 | the correction. |
+| L-133 | 02:14.00–02:15.00 | A bounded repair |
+| L-134 | 02:15.00–02:16.00 | passes regression, |
+| L-135 | 02:16.00–02:17.00 | earns limited release, |
+| L-136 | 02:17.00–02:18.00 | and expands |
+| L-137 | 02:18.00–02:19.00 | after verified outcomes. |
+| L-138 | 02:19.00–02:20.00 | — |
+| L-139 | 02:20.00–02:21.00 | — |
+| L-140 | 02:21.00–02:22.00 | — |
+| L-141 | 02:22.00–02:23.00 | — |
+| L-142 | 02:23.00–02:24.00 | — |
+| L-143 | 02:24.00–02:25.00 | — |
+| L-144 | 02:25.00–02:26.00 | — |
+| L-145 | 02:26.00–02:27.00 | — |
+| L-146 | 02:27.00–02:28.00 | — |
+| L-147 | 02:28.00–02:29.00 | Explore dependencies, |
+| L-148 | 02:29.00–02:30.00 | policy changes, |
+| L-149 | 02:30.00–02:31.00 | peer guidance, |
+| L-150 | 02:31.00–02:32.00 | blocked actions, |
+| L-151 | 02:32.00–02:33.00 | evidence, |
+| L-152 | 02:33.00–02:34.00 | notifications, |
+| L-153 | 02:34.00–02:35.00 | and explicit |
+| L-154 | 02:35.00–02:36.00 | application capabilities. |
+| L-155 | 02:36.00–02:37.00 | — |
+| L-156 | 02:37.00–02:38.00 | — |
+| L-157 | 02:38.00–02:39.00 | — |
+| L-158 | 02:39.00–02:40.00 | — |
+| L-159 | 02:40.00–02:41.00 | — |
+| L-160 | 02:41.00–02:42.00 | — |
+| L-161 | 02:42.00–02:43.00 | — |
+| L-163 | 02:43.00–02:44.00 | — |
+| L-165 | 02:44.00–02:45.00 | — |
+| L-166 | 02:45.00–02:46.00 | — |
+| L-167 | 02:46.00–02:48.00 | Build workflows that learn, |
+| L-168 | 02:48.00–02:50.00 | agents that prove, |
+| L-169 | 02:50.00–02:52.00 | and operations that recover. |
+| L-170 | 02:52.00–02:54.00 | This is Oryn. |
+| L-171 | 02:54.00–02:55.00 | — |
+| L-172 | 02:55.00–02:56.00 | — |
+| L-173 | 02:56.00–02:57.00 | — |
+| L-174 | 02:57.00–02:58.00 | — |
+| L-175 | 02:58.00–03:00.00 | — |
+| L-176 | 03:00.00–03:02.00 | — |

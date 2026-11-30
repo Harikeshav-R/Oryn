@@ -522,15 +522,15 @@ Work in sRGB/Rec.709 consistently: convert the sRGB source to Rec.709 display-re
 | F01 | H1 00:00–00:26 | L1 00:00–00:10 | live hook, stage titles |
 | F02 | H2 00:26–00:52 | L2 00:10–00:22 | app chaos, sources |
 | F03 | H3 00:52–01:22 | L3 00:22–00:32 | mark, lifecycle, AI/Bob; Bob is hackathon-specific |
-| F04 | H4 01:22–02:38 | L4 00:32–00:44 | enrollment, privacy |
+| F04 | H4 01:22–02:39 | L4 00:32–00:44 | enrollment, privacy |
 | F05 | H4 | L5 00:44–00:56 | observation, meeting |
 | F06 | H4 | L6 00:56–01:12 | discovery and playbook |
 | F07 | H4 | L7 01:12–01:30 | agent, scope, gates |
 | F08 | H4 | L8 01:30–01:46 | simulation and boundary fix |
-| F09 | H4 | L9 01:46–02:04 | job, approval, unknown |
-| F10 | H4 | L10 02:04–02:24 | containment, correction, repair, release |
-| F11 | H4 | L11 02:24–02:44 | breadth, graph, audit and analytics |
-| F12 | H5 02:38–03:00 | L12 02:44–03:00 | on-camera close and end card |
+| F09 | H4 | L9 01:46–02:08 | agent run, job, approval, unknown |
+| F10 | H4 | L10 02:08–02:28 | containment, correction, repair, release |
+| F11 | H4 | L11 02:28–02:46 | breadth, graph, audit and analytics |
+| F12 | H5 02:39–03:02 | L12 02:46–03:02 | on-camera close and end card |
 
 Lifecycle copy, in order: Observe → Understand → Review → Publish → Compile → Simulate → Authorize → Execute → Verify → Diagnose → Correct → Repair → Re-evaluate → Release. The scripts own exact edit points within these section boundaries.
 
