@@ -11,6 +11,12 @@ icon: "newspaper"
 
 ## week of nov 20, 2026
 
+### bug fixes
+
+- **pipe sidebar now shows exact run counts** — the run count next to each pipe in the sidebar now reflects the true number of executions stored locally, not just the recent chat sessions loaded in memory. Older runs load 10 at a time as you scroll, so opening a long-running pipe like `digital-clone` now shows its real history instead of an undercount. See [pipe store](/pipe-store).
+
+## week of nov 20, 2026
+
 ### new features
 
 - **meeting piggyback: capture the app's audio and the right mic (experimental)** — turn on **meeting piggyback (experimental)** in **settings → recording** and, when oryn detects a meeting, capture follows the meeting: the app's own audio via a per-process tap (no music or notification bleed from the rest of your system) plus the mic the meeting app actually opened (right device even when it isn't your OS default). Any failure — unsupported OS, mic loss, tap death — falls back to your normal capture with no gap. Off by default; macOS 14.4+ only for now (Windows toggle is visible but currently defers to the stable path until the loopback supervisor ships). See [meeting transcription](/meeting-transcription).
