@@ -156,6 +156,10 @@
           "requireLiteralLeadingDot": false
         },
         {
+          "path": "$HOME/.oryn/.e2e/**",
+          "requireLiteralLeadingDot": false
+        },
+        {
           "path": "$RESOURCE/.oryn/**",
           "requireLiteralLeadingDot": false
         },
