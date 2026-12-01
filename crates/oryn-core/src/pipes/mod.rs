@@ -1084,6 +1084,10 @@ pub struct PipeStatus {
     pub last_run: Option<DateTime<Utc>>,
     pub last_success: Option<bool>,
     pub is_running: bool,
+    /// True only when this pipe's name and contents exactly match a pipe
+    /// bundled with the app. Any user edit makes this false.
+    #[serde(default)]
+    pub is_bundled_builtin: bool,
     /// Raw prompt body (below front-matter).
     pub prompt_body: String,
     /// Full raw pipe.md content (frontmatter + body).
@@ -1128,6 +1132,20 @@ pub struct PipeExecution {
     pub error_message: Option<String>,
     pub duration_ms: Option<i64>,
     pub session_path: Option<String>,
+}
+
+/// Compact activity row for sidebar/history inventory.
+///
+/// Unlike [`PipeStatus::last_run`], this timestamp always comes from an
+/// execution row. Scheduler watermarks (including skipped occurrences) do not
+/// participate, so consumers can safely treat each row as clickable history.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct PipeExecutionActivity {
+    pub pipe_name: String,
+    pub execution_count: i64,
+    pub latest_execution_id: i64,
+    pub last_run_at: Option<String>,
+    pub status: String,
 }
 
 /// Persisted scheduler state for a single pipe.
@@ -1178,6 +1196,14 @@ pub trait PipeStore: Send + Sync {
         before_id: Option<i64>,
     ) -> Result<Vec<PipeExecution>>;
 
+    /// Get recent execution metadata without potentially large stdout/stderr.
+    async fn get_execution_metadata(
+        &self,
+        pipe_name: &str,
+        limit: i32,
+        before_id: Option<i64>,
+    ) -> Result<Vec<PipeExecution>>;
+
     /// Mark any 'running' executions as failed (orphan recovery on startup).
     /// Returns the number of rows updated.
     async fn mark_orphaned_running(&self) -> Result<u32>;
@@ -1211,6 +1237,13 @@ pub trait PipeStore: Send + Sync {
 
     /// Get the exact persisted execution count for every pipe.
     async fn get_all_execution_counts(&self) -> Result<HashMap<String, i64>>;
+
+    /// Get pipes with real execution history, newest execution first.
+    async fn get_execution_activity(
+        &self,
+        limit: i32,
+        before_id: Option<i64>,
+    ) -> Result<Vec<PipeExecutionActivity>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -1943,11 +1976,12 @@ fn should_try_fallback_preset(error_type: Option<&str>) -> bool {
 // ---------------------------------------------------------------------------
 
 /// Manages all pipes: loading, scheduling, execution, logs.
-/// Callback fired after each scheduled pipe run completes.
-/// Args: (pipe_name, execution_id, success, duration_secs, error_type)
+/// Callback fired after each pipe run completes.
+/// Args: (pipe_name, execution_id, trigger_type, success, duration_secs, error_type)
 /// `error_type` is a sanitized category (e.g. "rate_limited", "auth_failed", "timeout", "crash")
 /// — never contains user data.
-pub type OnPipeRunComplete = Arc<dyn Fn(&str, Option<i64>, bool, f64, Option<&str>) + Send + Sync>;
+pub type OnPipeRunComplete =
+    Arc<dyn Fn(&str, Option<i64>, &str, bool, f64, Option<&str>) + Send + Sync>;
 
 /// Synchronous scheduler launch guard. Returning `Some(reason)` skips the run.
 pub type SchedulerRunGuard = Arc<dyn Fn() -> Option<String> + Send + Sync>;
@@ -2524,6 +2558,7 @@ impl PipeManager {
                     let pipe_logs = logs.get(name);
                     let last_log = pipe_logs.and_then(|l| l.back());
                     let last_error = last_log.filter(|l| !l.success).map(|l| l.stderr.clone());
+                    let is_bundled_builtin = Self::is_bundled_builtin_pipe(name, raw);
                     let mut cfg = config.clone();
                     cfg.name = name.clone();
                     let locally_modified = config.source_hash.as_ref().map(|expected_hash| {
@@ -2545,6 +2580,7 @@ impl PipeManager {
                         last_run: last_log.map(|l| l.finished_at),
                         last_success: last_log.map(|l| l.success),
                         is_running: running.contains_key(name),
+                        is_bundled_builtin,
                         prompt_body: body.clone(),
                         raw_content: raw.clone(),
                         last_error,
@@ -2698,6 +2734,7 @@ impl PipeManager {
                 let pipe_logs = logs.get(name);
                 let last_log = pipe_logs.and_then(|l| l.back());
                 let last_error = last_log.filter(|l| !l.success).map(|l| l.stderr.clone());
+                let is_bundled_builtin = Self::is_bundled_builtin_pipe(name, raw);
                 let mut cfg = config.clone();
                 cfg.name = name.to_string();
                 let locally_modified = config.source_hash.as_ref().map(|expected_hash| {
@@ -2719,6 +2756,7 @@ impl PipeManager {
                     last_run: last_log.map(|l| l.finished_at),
                     last_success: last_log.map(|l| l.success),
                     is_running: running.contains_key(name),
+                    is_bundled_builtin,
                     prompt_body: body.clone(),
                     raw_content: raw.clone(),
                     last_error,
@@ -2815,12 +2853,39 @@ impl PipeManager {
         }
     }
 
+    /// Get execution rows without loading stdout/stderr blobs.
+    pub async fn get_execution_metadata(
+        &self,
+        name: &str,
+        limit: i32,
+        before_id: Option<i64>,
+    ) -> Result<Vec<PipeExecution>> {
+        if let Some(ref store) = self.store {
+            store.get_execution_metadata(name, limit, before_id).await
+        } else {
+            Ok(vec![])
+        }
+    }
+
     /// Get exact persisted execution counts for all pipes in one grouped query.
     pub async fn get_all_execution_counts(&self) -> HashMap<String, i64> {
         if let Some(ref store) = self.store {
             store.get_all_execution_counts().await.unwrap_or_default()
         } else {
             HashMap::new()
+        }
+    }
+
+    /// Get compact, cursor-paginated pipe activity for history surfaces.
+    pub async fn get_execution_activity(
+        &self,
+        limit: i32,
+        before_id: Option<i64>,
+    ) -> Result<Vec<PipeExecutionActivity>> {
+        if let Some(ref store) = self.store {
+            store.get_execution_activity(limit, before_id).await
+        } else {
+            Ok(vec![])
         }
     }
 
@@ -2903,6 +2968,16 @@ impl PipeManager {
     /// in a spawned tokio task.  Use this from API handlers to avoid holding
     /// the PipeManager mutex for the entire execution duration.
     pub async fn start_pipe_background(&self, name: &str) -> Result<()> {
+        self.start_pipe_background_with_trigger(name, "manual")
+            .await
+    }
+
+    /// Start a pipe in the background with an explicit, low-cardinality trigger type.
+    pub async fn start_pipe_background_with_trigger(
+        &self,
+        name: &str,
+        trigger: &str,
+    ) -> Result<()> {
         let (config, body, _raw) = {
             let pipes = self.pipes.lock().await;
             match pipes.get(name).cloned() {
@@ -3025,7 +3100,7 @@ impl PipeManager {
         // Create DB execution row
         let exec_id = if let Some(ref store) = self.store {
             match store
-                .create_execution(name, "manual", &run_model, run_provider.as_deref())
+                .create_execution(name, trigger, &run_model, run_provider.as_deref())
                 .await
             {
                 Ok(id) => {
@@ -3105,6 +3180,7 @@ impl PipeManager {
         let logs_ref = self.logs.clone();
         let store_ref = self.store.clone();
         let on_complete = self.on_run_complete.clone();
+        let trigger_for_cb = trigger.to_string();
         let on_output = self.on_output_line.clone();
         let pipes_dir_for_log = self.pipes_dir.clone();
         let pipe_timeout = config.timeout.unwrap_or(DEFAULT_TIMEOUT_SECS);
@@ -3378,6 +3454,7 @@ impl PipeManager {
                 cb(
                     &name_for_cb,
                     exec_id,
+                    &trigger_for_cb,
                     success,
                     duration_secs,
                     cb_error_type.as_deref(),
@@ -4639,6 +4716,8 @@ impl PipeManager {
                 // high-frequency system events (ui_frame, window_ocr, etc.).
                 let mut event_triggered: std::collections::HashSet<String> =
                     std::collections::HashSet::new();
+                let mut connection_triggered: std::collections::HashSet<String> =
+                    std::collections::HashSet::new();
                 {
                     use futures::FutureExt;
 
@@ -4678,6 +4757,7 @@ impl PipeManager {
                                     info!("scheduler: connection trigger fired pipe '{}'", name);
                                     last_run.remove(name);
                                     event_triggered.insert(name.clone());
+                                    connection_triggered.insert(name.clone());
                                 }
                             }
                         }
@@ -4746,6 +4826,13 @@ impl PipeManager {
                     }
 
                     let triggered_by_event = event_triggered.contains(name);
+                    let trigger = if connection_triggered.contains(name) {
+                        "connection"
+                    } else if triggered_by_event {
+                        "event"
+                    } else {
+                        "scheduled"
+                    };
                     let last = last_run.get(name).copied().unwrap_or(DateTime::UNIX_EPOCH);
                     // Structured `schedule_config` is authoritative when set;
                     // otherwise fall back to the legacy `schedule` string.
@@ -4806,11 +4893,6 @@ impl PipeManager {
                             let missing = check(config.connections.clone()).await;
                             if !missing.is_empty() {
                                 let skipped_at = Utc::now();
-                                let trigger = if triggered_by_event {
-                                    "event"
-                                } else {
-                                    "scheduled"
-                                };
                                 let message = format!(
                                     "pipe '{}' skipped: missing required connections: {}",
                                     name,
@@ -4821,6 +4903,7 @@ impl PipeManager {
                                     name, missing
                                 );
                                 last_run.insert(name.clone(), skipped_at);
+                                let mut execution_id = None;
                                 if let Some(ref store) = store {
                                     match store
                                         .create_execution(
@@ -4832,6 +4915,7 @@ impl PipeManager {
                                         .await
                                     {
                                         Ok(id) => {
+                                            execution_id = Some(id);
                                             let _ = store
                                                 .finish_execution(
                                                     id,
@@ -4869,7 +4953,14 @@ impl PipeManager {
                                     }
                                 }
                                 if let Some(ref cb) = on_run_complete {
-                                    cb(name, None, false, 0.0, Some("missing_connections"));
+                                    cb(
+                                        name,
+                                        execution_id,
+                                        trigger,
+                                        false,
+                                        0.0,
+                                        Some("missing_connections"),
+                                    );
                                 }
                                 continue;
                             }
@@ -4968,20 +5059,18 @@ impl PipeManager {
                                 );
                                 warn!("scheduler: pipe '{}': {}", name, message);
                                 let failed_at = Utc::now();
+                                let mut execution_id = None;
                                 if let Some(ref store) = store {
                                     if let Ok(id) = store
                                         .create_execution(
                                             name,
-                                            if triggered_by_event {
-                                                "event"
-                                            } else {
-                                                "scheduled"
-                                            },
+                                            trigger,
                                             &config.model,
                                             config.provider.as_deref(),
                                         )
                                         .await
                                     {
+                                        execution_id = Some(id);
                                         let _ = store
                                             .finish_execution(
                                                 id,
@@ -5019,7 +5108,14 @@ impl PipeManager {
                                     qr.remove(name);
                                 }
                                 if let Some(ref cb) = on_run_complete {
-                                    cb(name, None, false, 0.0, Some("ai_preset_unavailable"));
+                                    cb(
+                                        name,
+                                        execution_id,
+                                        trigger,
+                                        false,
+                                        0.0,
+                                        Some("ai_preset_unavailable"),
+                                    );
                                 }
                                 continue;
                             }
@@ -5109,6 +5205,7 @@ impl PipeManager {
                     );
                     let pipe_name = name.clone();
                     let is_event_triggered = triggered_by_event;
+                    let trigger = trigger.to_string();
                     let logs_ref = logs.clone();
                     let running_ref = running.clone();
                     let running_exec_ids_ref = running_execution_ids.clone();
@@ -5168,14 +5265,9 @@ impl PipeManager {
                         info!("scheduler: running pipe '{}'", pipe_name);
 
                         // Create DB execution row
-                        let trigger = if is_event_triggered {
-                            "event"
-                        } else {
-                            "scheduled"
-                        };
                         let exec_id = if let Some(ref store) = store_ref {
                             match store
-                                .create_execution(&pipe_name, trigger, &model, provider.as_deref())
+                                .create_execution(&pipe_name, &trigger, &model, provider.as_deref())
                                 .await
                             {
                                 Ok(id) => {
@@ -5499,6 +5591,7 @@ impl PipeManager {
                             cb(
                                 &name_for_cb,
                                 exec_id,
+                                &trigger,
                                 success,
                                 duration_secs,
                                 cb_error_type.as_deref(),
@@ -7051,6 +7144,84 @@ mod tests {
         assert!(std::fs::read_to_string(pipes_dir.join("first/pipe.md"))
             .unwrap()
             .contains("updated first"));
+    }
+
+    #[tokio::test]
+    async fn pipe_status_distinguishes_untouched_builtins_from_user_managed_pipes() {
+        let installed = tempfile::tempdir().unwrap();
+        let pipes_dir = installed.path().join("pipes");
+        std::fs::create_dir_all(&pipes_dir).unwrap();
+
+        let manager = PipeManager::new(pipes_dir, HashMap::new(), None, 0);
+        manager.install_builtin_pipes().unwrap();
+        manager.load_pipes().await.unwrap();
+
+        let bundled_manual = manager.get_pipe("day-recap").await.unwrap();
+        assert_eq!(bundled_manual.config.schedule, "manual");
+        assert!(bundled_manual.is_bundled_builtin);
+
+        // `template: true` is public frontmatter. A pipe explicitly installed
+        // by the user must never be mistaken for an untouched app asset.
+        manager
+            .install_pipe_from_store(
+                &pipe_source(true, "user-installed template"),
+                "store-template",
+                1,
+            )
+            .await
+            .unwrap();
+        let installed_manual = manager.get_pipe("store-template").await.unwrap();
+        assert_eq!(installed_manual.config.schedule, "manual");
+        assert!(!installed_manual.is_bundled_builtin);
+
+        // Scheduling an untouched template adopts it, and removing that
+        // schedule later must not turn it back into a hidden bundled template.
+        manager
+            .update_config(
+                "day-recap",
+                HashMap::from([(
+                    "schedule_config".to_string(),
+                    serde_json::json!({
+                        "frequency": "days",
+                        "interval": 1,
+                        "at_hour": 17,
+                        "at_minute": 0
+                    }),
+                )]),
+            )
+            .await
+            .unwrap();
+        let scheduled = manager.get_pipe("day-recap").await.unwrap();
+        assert!(scheduled.config.schedule_config.is_some());
+        assert!(!scheduled.is_bundled_builtin);
+
+        manager
+            .update_config(
+                "day-recap",
+                HashMap::from([("schedule_config".to_string(), serde_json::Value::Null)]),
+            )
+            .await
+            .unwrap();
+        let between_triggers = manager.get_pipe("day-recap").await.unwrap();
+        assert_eq!(between_triggers.config.schedule, "manual");
+        assert!(!between_triggers.is_bundled_builtin);
+
+        manager
+            .update_config(
+                "day-recap",
+                HashMap::from([(
+                    "trigger".to_string(),
+                    serde_json::json!({ "events": ["meeting_ended"] }),
+                )]),
+            )
+            .await
+            .unwrap();
+        let meeting_triggered = manager.get_pipe("day-recap").await.unwrap();
+        assert_eq!(
+            meeting_triggered.config.trigger.unwrap().events,
+            vec!["meeting_ended"]
+        );
+        assert!(!meeting_triggered.is_bundled_builtin);
     }
 
     #[tokio::test]
@@ -8971,6 +9142,7 @@ mod tests {
             last_run: None,
             last_success: None,
             is_running: false,
+            is_bundled_builtin: false,
             prompt_body: String::new(),
             raw_content: String::new(),
             last_error: None,
@@ -8983,6 +9155,7 @@ mod tests {
         let json = serde_json::to_string(&status).unwrap();
         assert!(json.contains("\"current_execution_id\":99"));
         assert!(json.contains("\"consecutive_failures\":5"));
+        assert!(json.contains("\"is_bundled_builtin\":false"));
     }
 
     // -- truncate_string ----------------------------------------------------

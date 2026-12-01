@@ -215,6 +215,16 @@
       "notes": "Synthetic assistant tool block renders the Pi ask_user dropdown and sends the selected answer through the normal chat reply path."
     },
     {
+      "spec": "chat-tool-activity.spec.ts",
+      "platforms": ["windows", "macos", "linux"],
+      "layers": ["chat-ai", "real-ui-e2e"],
+      "features": ["chat", "chat-tools", "pi-tool-activity", "progressive-disclosure"],
+      "criticality": "high",
+      "confidence": "strong",
+      "ux": "mixed",
+      "notes": "Mixed Python, JavaScript, Oryn API, file, test, recovered-error, and optional live Pi tool flows stay collapsed by default, expose only friendly activity on first expansion, and capture screenshots."
+    },
+    {
       "spec": "chat-automation-card-duplicate.spec.ts",
       "platforms": ["windows", "macos", "linux"],
       "layers": ["chat-ai", "real-ui-e2e"],
@@ -272,7 +282,7 @@
       "criticality": "high",
       "confidence": "strong",
       "ux": "mixed",
-      "notes": "A collapsed Pipes section avoids loading run history; expanding it lists the complete installed-pipe inventory, and expanding a pipe lazily loads only its newest 10 saved runs."
+      "notes": "A collapsed Pipes section loads nothing; expanding it lists a compact execution-backed activity page, expanding a pipe lazily loads its newest 10 executions, and older runs paginate on demand."
     },
     {
       "spec": "chat-parallel-jobs-duplicate.spec.ts",
@@ -393,6 +403,16 @@
       "confidence": "conditional",
       "ux": "synthetic",
       "notes": "macOS-only within-chat context retention regression."
+    },
+    {
+      "spec": "first-run-guide.spec.ts",
+      "platforms": ["windows", "macos", "linux"],
+      "layers": ["onboarding", "chat-ai", "real-ui-e2e"],
+      "features": ["onboarding", "chat", "first-run-guide"],
+      "criticality": "high",
+      "confidence": "strong",
+      "ux": "real-user-flow",
+      "notes": "Replayed first-run guide verifies the composer remains focused and clickable above its scrim, fails open when stacking defeats the lift, and remembers decline across reloads."
     },
     {
       "spec": "focus-server.spec.ts",
@@ -533,6 +553,16 @@
       "confidence": "conditional",
       "ux": "real-user-flow",
       "notes": "macOS-only recovery window for missing TCC permissions."
+    },
+    {
+      "spec": "sck-startup-recovery.spec.ts",
+      "platforms": ["macos"],
+      "layers": ["capture-ocr", "local-api", "os-integration"],
+      "features": ["app-launch", "capture-ocr", "health", "local-api-search"],
+      "criticality": "high",
+      "confidence": "conditional",
+      "ux": "api",
+      "notes": "Opt-in macOS fault injection verifies bounded SCK enumeration recovery, same-process capture, and OCR persistence."
     },
     {
       "spec": "pipes.spec.ts",
