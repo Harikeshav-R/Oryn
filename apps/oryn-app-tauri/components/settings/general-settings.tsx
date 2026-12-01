@@ -46,6 +46,7 @@ export const searchIndex: SettingsField[] = [
   { label: "Record only", keywords: ["headless", "pipes", "scheduler", "automation"] },
 ];
 import { useManagedPolicy } from "@/lib/hooks/use-managed-policy";
+import { orynWebUrl } from "@/lib/web-url";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
 import {
   DEFAULT_ENTERPRISE_APP_UPDATE_POLICY,
@@ -205,7 +206,7 @@ export default function GeneralSettings() {
 
     const path = isManagedDeployment ? "/enterprise" : "/account/versions";
     if (isManagedDeployment) params.set("tab", "builds");
-    const url = `https://oryn.dev${path}?${params.toString()}`;
+    const url = orynWebUrl(`${path}?${params.toString()}`, "https://oryn.dev");
 
     try {
       await openUrl(url);

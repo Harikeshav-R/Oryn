@@ -33,7 +33,13 @@ vi.mock("posthog-js", () => ({ default: { capture: mocks.capture } }));
 
 vi.mock("@/components/ui/use-toast", () => ({ toast: mocks.toast }));
 vi.mock("@/components/ui/toast", () => ({ ToastAction: () => null }));
-vi.mock("@/lib/web-url", () => ({ orynWebUrl: () => "https://oryn.dev/login" }));
+vi.mock("@/lib/web-url", () => ({
+  PROD_WEB_BASE: "https://oryn.dev",
+  orynWebUrl: () => "https://oryn.dev/login",
+  // Tests run "unbaked": the resolved base is the prod fallback. The override
+  // branch is exercised by passing an explicit webBase to isOrynAuthApi.
+  orynWebBase: (fallbackHost: string) => fallbackHost,
+}));
 
 import {
   AuthGuard,
@@ -117,6 +123,33 @@ describe("isOrynAuthApi", () => {
     expect(isOrynAuthApi("https://api.oryn.dev/v1/chat/completions")).toBe(false);
     expect(isOrynAuthApi("https://api.oryn.dev/v1/messages")).toBe(false);
     expect(isOrynAuthApi("https://api.oryn.app/v1/models")).toBe(false);
+  });
+
+  it("with a web-base override, ONLY the override host is the session authority", () => {
+    const base = "http://192.168.10.166:3000";
+    // the baked control plane's own 401 is a real session death
+    expect(isOrynAuthApi("http://192.168.10.166:3000/api/user", base)).toBe(true);
+    // a prod 401 means "prod doesn't know this token" — it never did; it must
+    // NOT clear a session prod didn't issue. Regression: a straggler call site
+    // hardcoding prod (/api/team) signed users out of baked local builds
+    // seconds after onboarding.
+    expect(isOrynAuthApi("https://oryn.dev/api/team", base)).toBe(false);
+    expect(isOrynAuthApi("https://oryn.app/api/user", base)).toBe(false);
+    expect(isOrynAuthApi("https://evil.example.com/api/user", base)).toBe(false);
+  });
+
+  it("with a localhost override, the engine's port is NOT the auth surface", () => {
+    const base = "http://localhost:3000";
+    expect(isOrynAuthApi("http://localhost:3000/api/user", base)).toBe(true);
+    // same hostname, different port: the local engine's connection-level 401s
+    // are not session expiry (see isOrynApi's localhost carve-out)
+    expect(isOrynAuthApi("http://localhost:3030/search", base)).toBe(false);
+  });
+
+  it("an override equal to prod behaves exactly like no override", () => {
+    const base = "https://oryn.dev";
+    expect(isOrynAuthApi("https://oryn.dev/api/user", base)).toBe(true);
+    expect(isOrynAuthApi("https://api.oryn.dev/v1/messages", base)).toBe(false);
   });
 
   it("returns false for the local engine and non-oryn hosts", () => {

@@ -6,6 +6,7 @@
 
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useInterval } from "@/lib/hooks/use-interval";
+import { orynWebUrl } from "@/lib/web-url";
 import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -1177,7 +1178,7 @@ export function PipesSection() {
   const sharePipePublic = async (pipe: PipeStatus) => {
     setSharingPublic(pipe.config.name);
     try {
-      const res = await fetch("https://oryn.dev/api/pipes/share", {
+      const res = await fetch(orynWebUrl("/api/pipes/share", "https://oryn.dev"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

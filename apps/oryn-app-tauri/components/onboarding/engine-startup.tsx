@@ -23,6 +23,7 @@ import {
   platform as osPlatform,
 } from "@tauri-apps/plugin-os";
 import { ParticleStream, ProgressSteps } from "./particle-stream";
+import { orynWebBase } from "@/lib/web-url";
 
 interface EngineStartupProps {
   handleNextSlide: () => void;
@@ -397,7 +398,7 @@ export default function EngineStartup({ handleNextSlide }: EngineStartupProps) {
   const sendLogs = async () => {
     setIsSendingLogs(true);
     try {
-      const BASE_URL = "https://oryn.dev";
+      const BASE_URL = orynWebBase("https://oryn.dev");
       const machineId =
         localStorage?.getItem("machineId") || crypto.randomUUID();
       try {

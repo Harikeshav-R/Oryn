@@ -13,8 +13,9 @@ import {
   unwrapKeyWithPassphrase,
 } from "../team-crypto";
 import { encodePlainConfig, parsePlainConfigValue } from "../team-pipes";
+import { orynWebUrl } from "@/lib/web-url";
 
-const API = "https://oryn.dev/api/team";
+const API = orynWebUrl("/api/team", "https://oryn.dev");
 
 // key stored under "team_key_<team_id>" in ~/.oryn/store.bin
 // this is the same Tauri secure store used for settings, auth tokens, etc.
@@ -147,7 +148,7 @@ export function useTeam() {
       }
       const tokenData = await tokenRes.json();
       const base64Key = await exportTeamKey(key);
-      return `https://oryn.dev/join/${tokenData.invite_token}#key=${encodeURIComponent(base64Key)}`;
+      return orynWebUrl(`/join/${tokenData.invite_token}#key=${encodeURIComponent(base64Key)}`, "https://oryn.dev");
     },
     [headers]
   );
