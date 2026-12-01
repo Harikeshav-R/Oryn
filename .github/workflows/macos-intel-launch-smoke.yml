@@ -59,7 +59,12 @@ on:
       - "crates/oryn-engine/src/event_driven_capture.rs"
       - "crates/oryn-engine/src/hd_recorder.rs"
       - "crates/oryn-engine/src/vision_manager/**"
+      - "crates/oryn-core/src/paths.rs"
+      - "apps/oryn-app-tauri/e2e/helpers/spotlight.ts"
+      - "apps/oryn-app-tauri/e2e/scripts/verify-spotlight-exclusion.ts"
+      - "apps/oryn-app-tauri/e2e/specs/spotlight-exclusion.spec.ts"
       - "apps/oryn-app-tauri/src-tauri/src/capture_session.rs"
+      - "apps/oryn-app-tauri/src-tauri/src/config.rs"
       - "apps/oryn-app-tauri/src-tauri/src/main.rs"
       - "apps/oryn-app-tauri/src-tauri/Cargo.toml"
       - "scripts/tcc-grant/**"
@@ -355,6 +360,11 @@ jobs:
           fi
 
           echo "RESULT: oryn-app launched, captured with Screen Recording permission granted, and stayed up for the full watch window."
+
+      - name: Verify Spotlight exclusion on Intel
+        shell: bash
+        working-directory: apps/oryn-app-tauri
+        run: bun e2e/scripts/verify-spotlight-exclusion.ts "$RUNNER_TEMP/oryn-intel-smoke-data"
 
       - name: Upload artifacts
         if: always()
