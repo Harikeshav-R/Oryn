@@ -57,8 +57,8 @@ fn notify(app: &AppHandle, state: DbRecoveryState) {
         ),
         DbRecoveryState::NeedsRecovery => (
             "recording stopped — database needs recovery",
-            "oryn hit a database error it couldn't auto-repair. quit oryn and \
-             run `oryn db recover` to fix it, then reopen the app.",
+            "oryn stopped recording to protect your data after a database hard fault. \
+             quit oryn and run `oryn db recover` to fix it, then reopen the app.",
         ),
     };
 
