@@ -1082,7 +1082,7 @@ function kitCameraToAnchor(tl, wrapper, rect, opts) {
     var list = [], on = function (s) { return stage >= s; }, op = function (s) { return { opacity: on(s) ? 1 : 0 }; };
     var put = function (el, v, extra) { list.push([el, v, extra]); };
     var dash = function (els, s) { els.forEach(function (d) { put(d, { strokeDashoffset: on(s) ? 0 : 360 }); }); };
-    put(p.device, { opacity: on(1) ? 1 : 0, scale: on(1) ? 1 : KIT_AI.deviceIn }, { transformOrigin: "0% 50%" });
+    put(p.device, { opacity: on(1) ? 1 : 0.35, scale: on(1) ? 1 : KIT_AI.deviceIn }, { transformOrigin: "0% 50%" });
     put(p.rows, op(1));
     p.covers.forEach(function (c) { put(c, { scaleX: on(1) ? 0 : 1 }, { transformOrigin: "100% 50%" }); });
     put(p.gate, op(2));

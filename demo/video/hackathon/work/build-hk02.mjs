@@ -68,6 +68,12 @@ const card = (cid, bx, by, bw, bh, inner) =>
 const layer = (lid, inner, grid = true) =>
   `<div id="SCENE-${lid}" class="hkp-layer" style="${FULL}" data-layout-allow-overlap data-layout-allow-overflow>${grid ? GRID : ''}${inner}</div>`;
 const dg = (name) => block(diagrams, name);
+// H-020 is static by the storyboard ("MOTION: static; no number change"): the 3 s the Ardent card holds (36.77-39.80 s) are deliberate.
+const statHeld = (s) => {
+  const from = '<div id="SCENE-stat" class="kit-card kit-stat"';
+  if (!s.includes(from)) throw new Error('stat card root moved in the kit; update the data-hold marker');
+  return s.replace(from, `${from} data-hold`);
+};
 const id = (name) => block(identity, name);
 const EDGE = (() => {
   const lines = transitions.match(/^\/\*[\s\S]*?\*\//)[0].split('\n');
@@ -112,7 +118,7 @@ const WORLD = [
   GRID,
   `<div id="SCENE-g12" class="hkp-group" style="${FULL}" data-layout-allow-overlap>${L1}${L2}</div>`,
   L3,
-  dg('roles'), dg('stat'), dg('failure-click'), dg('failure-mismatch'), docWithEdge(dg('failure-doc')), dg('failure-path'),
+  dg('roles'), statHeld(dg('stat')), dg('failure-click'), dg('failure-mismatch'), docWithEdge(dg('failure-doc')), dg('failure-path'),
   `<div id="SCENE-gend" class="hkp-group" style="${FULL}" data-layout-allow-overlap>${layer('tr-a', CROPS + dg('why') + dg('investigation'))}${layer('tr-b', id('lifecycle') + id('orbit'))}</div>`,
 ];
 
@@ -206,7 +212,13 @@ const HKP_STYLE = `
     /* HK-02 layers: untimed full-frame wrappers inside the world (camera moves the world, kit helpers move these). */
     .hkp-layer, .hkp-group, .hkp-col { position: absolute; }
     .hkp-win { position: absolute; box-sizing: border-box; background: #FFFFFF; border: 1px solid #DFDFD8; border-radius: 6px; overflow: hidden; }
-    .hkp-media { position: absolute; display: block; margin: 0; object-fit: fill; }`;
+    .hkp-media { position: absolute; display: block; margin: 0; object-fit: fill; }
+    /* HK-polish: the Ardent caption and legal source line are 19 px authored (28.5 px delivered, the 28 px reading floor); the kit's 14 / 12 px
+       gave 21 / 18 px delivered. They sit 10 px higher (caption 22 / 246, source 22 / 278; kit 256 / 288) so the larger type keeps 24 px under it;
+       45 characters span 513 of the card's 716 px. */
+    .kit-stat .kit-stat-caption, .kit-stat .kit-dg-source { font-size: 19px; line-height: 24px; }
+    #SCENE-stat-caption { top: 246px; }
+    #SCENE-stat-source { top: 278px; }`;
 
 const body = `
   <div id="SCENE-stage" class="kit-stage" data-kit-state="hk-h2-problem">

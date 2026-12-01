@@ -13,6 +13,12 @@
     .hkp-layer, .hkp-group, .hkp-col { position: absolute; }
     .hkp-win { position: absolute; box-sizing: border-box; background: #FFFFFF; border: 1px solid #DFDFD8; border-radius: 6px; overflow: hidden; }
     .hkp-media { position: absolute; display: block; margin: 0; object-fit: fill; }
+    /* HK-polish: the Ardent caption and legal source line are 19 px authored (28.5 px delivered, the 28 px reading floor); the kit's 14 / 12 px
+       gave 21 / 18 px delivered. They sit 10 px higher (caption 22 / 246, source 22 / 278; kit 256 / 288) so the larger type keeps 24 px under it;
+       45 characters span 513 of the card's 716 px. */
+    .kit-stat .kit-stat-caption, .kit-stat .kit-dg-source { font-size: 19px; line-height: 24px; }
+    #hk-h2-problem-stat-caption { top: 246px; }
+    #hk-h2-problem-stat-source { top: 278px; }
 /* KIT-01 fonts.css — ten self-hosted faces, one real file per weight (see assets/fonts/PROVENANCE.md).
    Copy this block into the scene's style element (inside the template). Paths are project-relative and have no leading slash.
    No remote font reference may appear anywhere. The weight declared here must match the file; never synthesized.
@@ -531,7 +537,7 @@
   <div class="kit-slip-tilt" style="left:605px; top:308px; --kit-tilt:-1deg;"><div id="hk-h2-problem-slip-3" class="kit-slip"><i class="kit-dg-mark kit-dg-mark--s" style="top:9px; width:56px;"></i><i class="kit-dg-mark kit-dg-mark--s" style="top:21px; width:36px;"></i></div></div>
 </div>
       <div id="hk-h2-problem-stat-group" class="kit-dg">
-  <div id="hk-h2-problem-stat" class="kit-card kit-stat" style="--kit-x:280px; --kit-y:180px; --kit-w:720px; --kit-h:330px;" data-kit-source-url="https://payablesplace.ardentpartners.com/2026/10/this-webinar-reveals-the-numbers-behind-smarter-faster-ap/">
+  <div id="hk-h2-problem-stat" class="kit-card kit-stat" data-hold style="--kit-x:280px; --kit-y:180px; --kit-w:720px; --kit-h:330px;" data-kit-source-url="https://payablesplace.ardentpartners.com/2026/10/this-webinar-reveals-the-numbers-behind-smarter-faster-ap/">
     <div class="kit-card-body">
       <span id="hk-h2-problem-stat-cost" class="kit-dg-src" data-var-text="stat-cost">$9.90 / invoice</span>
       <div id="hk-h2-problem-stat-col-1" class="kit-stat-col kit-stat-col--1">

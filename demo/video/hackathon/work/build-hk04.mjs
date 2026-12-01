@@ -29,6 +29,15 @@ const camera = read('assets/kit/snippets/camera.js');
 
 const AI = block(diagrams, 'ai-boundary');
 
+// HK-polish: the hard cut at 62.0 s must land on a frame that already carries the first element. The kit's `empty` state
+// writes the device card at opacity 0, so frame 0 was a bare bone stage. This scene's copy of the kit script starts the
+// card at opacity .35 instead (kitAiDevice still fades it to 1 over 200 ms, scale .94 -> 1 over 500 ms, unchanged). The
+// kit snippet itself is never edited; the guard throws if the line it patches ever moves.
+const DEVICE_STATE = 'put(p.device, { opacity: on(1) ? 1 : 0, scale: on(1) ? 1 : KIT_AI.deviceIn }, { transformOrigin: "0% 50%" });';
+const DG_RAW = scriptBody(block(diagrams, 'script'));
+if (!DG_RAW.includes(DEVICE_STATE)) throw new Error('kit kitAiValues device line moved; update the HK-polish first-frame patch');
+const DG_SCRIPT = DG_RAW.replace(DEVICE_STATE, DEVICE_STATE.replace('on(1) ? 1 : 0,', 'on(1) ? 1 : 0.35,'));
+
 // ------------------------------------------------------------------ kit geometry (authored px, diagrams.html header)
 // Inventory boxes are exact (KIT-05b D8 owner); the builder refuses to run if the kit markup ever moves them.
 const INVENTORY = {
@@ -229,7 +238,7 @@ ${styleBody(block(diagrams, 'style'))}
   <script>
 ${scriptBody(block(stage, 'script'))}
 ${camera}
-${scriptBody(block(diagrams, 'script'))}
+${DG_SCRIPT}
 ${CALLS}
   </script>
 </template>

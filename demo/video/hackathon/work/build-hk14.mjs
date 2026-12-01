@@ -273,8 +273,10 @@ const CALLS = `
     kitUrlCaret(tl, "#SCENE-url", { at: 17.4, duration: 0.1 });
     /* ---- H-150 (18) 19 characters, H-151 (19) 13 characters, H-152 (20) the last 4 (32 chars/s): complete by 20.13 s. */
     kitUrlType(tl, "#SCENE-url", { cps: 32, segments: [{ at: 18, count: 19 }, { at: 19, count: 13 }, { at: 20, count: 4 }] });
-    /* ---- H-153 (21): the exact challenge credit fades in over 400 ms. H-154 (22): the caret goes; static to the last frame. */
-    kitEndCreditIn(tl, "#SCENE-credit", { at: 21, duration: 0.4 });
+    /* ---- H-153 (20.2, HK-polish: was 21.0): the exact challenge credit fades in over 400 ms as soon as the address is complete
+       (last character 20.125, caret at rest) so the film's last line holds 2.4 s to the last frame (motion.md: at least 2 s).
+       H-154 (22): the caret goes; static to the last frame. */
+    kitEndCreditIn(tl, "#SCENE-credit", { at: 20.2, duration: 0.4 });
     kitUrlCaret(tl, "#SCENE-url", { at: 22, to: 0 });
 
     /* ---- kit transition: H-137 match cut on the Outcome Unknown record (summary tile -> evidence card). The incoming layer is
@@ -303,7 +305,13 @@ const HK5_STYLE = `
     .hk5-plate--bone { background: #F6F6F3; }
     .hk5-plate--dark { background: #0A0A0A; }
     .hk5-plate--dark::after { border-color: #0A0A0A; }
-    .hk5-label { position: absolute; left: 140px; width: 1000px; margin: 0; text-align: center; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 16px; line-height: 1.5; color: #0A0A0A; white-space: nowrap; font-synthesis-weight: none; }`;
+    .hk5-label { position: absolute; left: 140px; width: 1000px; margin: 0; text-align: center; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 16px; line-height: 1.5; color: #0A0A0A; white-space: nowrap; font-synthesis-weight: none; }
+    /* HK-polish: the legal source line of the Ardent statistic is 19 px authored (28.5 px delivered, the 28 px reading floor); the kit's 12 px
+       gave 18 px delivered. It sits 10 px higher (22 / 278; kit 288) so the larger type keeps 24 px under it; 40 characters span 456 of the card's 716 px. */
+    .kit-statx .kit-dg-source { font-size: 19px; line-height: 24px; }
+    #SCENE-statx-source { top: 278px; }
+    /* HK-polish: the credit line is set to 16 px by the end-card script (see the patch below); its line box grows with it (kit: 18 px for 13 px type). */
+    .kit-end-credit .kit-end-credit--full { line-height: 22px; }`;
 
 // Variables: the keys the scene binds, the presenter source and the four capture stills.
 function collectVars(markup) {
@@ -362,7 +370,20 @@ ${(() => {
   const from = 'hackathon: { x: 300, y: 470, w: 680, h: 52,';
   if (!s.includes(from)) throw new Error('end-card url geometry changed; re-check the H-149 pill width');
   // Storyboard H-149 and the prompt: the field grows 180 -> 620 px (the kit/inventory default is 680). Scene copy only; the kit is untouched.
-  return s.replace(from, 'hackathon: { x: 330, y: 470, w: 620, h: 52,');
+  let out = s.replace(from, 'hackathon: { x: 330, y: 470, w: 620, h: 52,');
+  // HK-polish: the hard cut at 159.0 must land on a frame that already carries the H-133 card. The kit's setup holds the
+  // card at opacity 0 and kitImpactRise starts from 0; this scene's copy starts both at .35 (the rise still ends at 1, y 0,
+  // 500 ms expo.out). Scene copy only; the guards throw if either kit line moves.
+  const HOLD = 'kitEndHold(H, tl, rec.card, { opacity: o.drawn ? 1 : 0, y: o.drawn ? 0 : 10 });';
+  const RISE = 'kitEndTween(H, tl, x.rec.card, { opacity: 0, y: o.distance }, { opacity: 1, y: 0 }, o.reduced ? kitEndSnap(H, o.at) : o.at, d, "expo.out");';
+  if (!out.includes(HOLD) || !out.includes(RISE)) throw new Error('kit impact card lines moved; update the HK-polish first-frame patch');
+  out = out.replace(HOLD, HOLD.replace('o.drawn ? 1 : 0,', 'o.drawn ? 1 : 0.35,')).replace(RISE, RISE.replace('{ opacity: 0, y: o.distance }', '{ opacity: 0.35, y: o.distance }'));
+  // HK-polish: the challenge credit is 16 px authored (24 px delivered, was 13 / 19.5): 58 characters span 557 of the 620 px pill and the
+  // credit stays subordinate to the 18 px (27 px delivered) address. The kit sets the size inline from this table, so the scene copy changes it here.
+  const CREDIT = 'credit: { top: 544, size: 13 } }';
+  if (!out.includes(CREDIT)) throw new Error('kit hackathon credit geometry moved; update the HK-polish credit patch');
+  out = out.replace(CREDIT, 'credit: { top: 544, size: 16 } }');
+  return out;
 })()}
 ${transitions}
 ${CALLS}

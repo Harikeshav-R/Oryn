@@ -20,6 +20,12 @@
     .hk5-plate--dark { background: #0A0A0A; }
     .hk5-plate--dark::after { border-color: #0A0A0A; }
     .hk5-label { position: absolute; left: 140px; width: 1000px; margin: 0; text-align: center; font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 16px; line-height: 1.5; color: #0A0A0A; white-space: nowrap; font-synthesis-weight: none; }
+    /* HK-polish: the legal source line of the Ardent statistic is 19 px authored (28.5 px delivered, the 28 px reading floor); the kit's 12 px
+       gave 18 px delivered. It sits 10 px higher (22 / 278; kit 288) so the larger type keeps 24 px under it; 40 characters span 456 of the card's 716 px. */
+    .kit-statx .kit-dg-source { font-size: 19px; line-height: 24px; }
+    #hk-h5-close-statx-source { top: 278px; }
+    /* HK-polish: the credit line is set to 16 px by the end-card script (see the patch below); its line box grows with it (kit: 18 px for 13 px type). */
+    .kit-end-credit .kit-end-credit--full { line-height: 22px; }
 /* KIT-01 fonts.css — ten self-hosted faces, one real file per weight (see assets/fonts/PROVENANCE.md).
    Copy this block into the scene's style element (inside the template). Paths are project-relative and have no leading slash.
    No remote font reference may appear anywhere. The weight declared here must match the file; never synthesized.
@@ -2484,7 +2490,7 @@ function kitCameraToAnchor(tl, wrapper, rect, opts) {
     intentBox: { x: 230, y: 310, w: 820, h: 72, fs: 16, lh: 24, ch: 20 },
     candBox: { x: 230, y: 140, w: 820, h: 440 },
     urlCut: {
-      hackathon: { x: 330, y: 470, w: 620, h: 52, fs: 18, lh: 24, ch: 22, grow: "center", credit: { top: 544, size: 13 } },
+      hackathon: { x: 330, y: 470, w: 620, h: 52, fs: 18, lh: 24, ch: 22, grow: "center", credit: { top: 544, size: 16 } },
       launch: { x: 330, y: 470, w: 620, h: 52, fs: 15, lh: 20, ch: 18, grow: "left", credit: { top: 360, size: 15 } }
     },
     intentCps: [30, 32], urlCps: [28, 34], growRange: [0.5, 0.9], rowStagger: [0.06, 0.08],
@@ -3148,7 +3154,7 @@ function kitCameraToAnchor(tl, wrapper, rect, opts) {
     if (kitEndState(tl, rec.root)) kitEndFail(H, "already set up");
     if ([1, 2, 3].indexOf(o.show) < 0) kitEndFail(H, "show is 1, 2 or 3");
     rec.comps.forEach(function (c, i) { kitEndHold(H, tl, c, { opacity: i + 1 === o.show ? 1 : 0 }); });
-    kitEndHold(H, tl, rec.card, { opacity: o.drawn ? 1 : 0, y: o.drawn ? 0 : 10 });
+    kitEndHold(H, tl, rec.card, { opacity: o.drawn ? 1 : 0.35, y: o.drawn ? 0 : 10 });
     rec.links.forEach(function (p) { kitEndHold(H, tl, p, { strokeDashoffset: o.drawn ? 0 : 360 }); });
     kitEndHold(H, tl, rec.ev, { opacity: o.drawn ? 1 : 0 });
     kitEndHold(H, tl, rec.dec, { opacity: o.drawn ? 1 : 0 });
@@ -3168,7 +3174,7 @@ function kitCameraToAnchor(tl, wrapper, rect, opts) {
     var x = kitImpactRec(H, tl, group);
     if (x.st.show !== 1 || x.st.rose) kitEndFail(H, "the H-133 card rises once, while composition 1 shows");
     var d = o.reduced ? 0 : o.duration;
-    kitEndTween(H, tl, x.rec.card, { opacity: 0, y: o.distance }, { opacity: 1, y: 0 }, o.reduced ? kitEndSnap(H, o.at) : o.at, d, "expo.out");
+    kitEndTween(H, tl, x.rec.card, { opacity: 0.35, y: o.distance }, { opacity: 1, y: 0 }, o.reduced ? kitEndSnap(H, o.at) : o.at, d, "expo.out");
     x.st.rose = true;
     return { end: o.at + d };
   }
@@ -3943,8 +3949,10 @@ function kitTrCheck(tl) {
     kitUrlCaret(tl, "#hk-h5-close-url", { at: 17.4, duration: 0.1 });
     /* ---- H-150 (18) 19 characters, H-151 (19) 13 characters, H-152 (20) the last 4 (32 chars/s): complete by 20.13 s. */
     kitUrlType(tl, "#hk-h5-close-url", { cps: 32, segments: [{ at: 18, count: 19 }, { at: 19, count: 13 }, { at: 20, count: 4 }] });
-    /* ---- H-153 (21): the exact challenge credit fades in over 400 ms. H-154 (22): the caret goes; static to the last frame. */
-    kitEndCreditIn(tl, "#hk-h5-close-credit", { at: 21, duration: 0.4 });
+    /* ---- H-153 (20.2, HK-polish: was 21.0): the exact challenge credit fades in over 400 ms as soon as the address is complete
+       (last character 20.125, caret at rest) so the film's last line holds 2.4 s to the last frame (motion.md: at least 2 s).
+       H-154 (22): the caret goes; static to the last frame. */
+    kitEndCreditIn(tl, "#hk-h5-close-credit", { at: 20.2, duration: 0.4 });
     kitUrlCaret(tl, "#hk-h5-close-url", { at: 22, to: 0 });
 
     /* ---- kit transition: H-137 match cut on the Outcome Unknown record (summary tile -> evidence card). The incoming layer is

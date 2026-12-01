@@ -2034,8 +2034,10 @@ function kitTrCheck(tl) {
     /* ---- H-004 / H-005: lower-third name on "I'm" (6.333 s, 500 ms slide), school on "from" (8.1 s, 300 ms fade); hard cut at 10.0 s. */
     kitTypeLowerThirdIn(tl, "#hk-h1-intro-lt-card", { at: 6.3333, schoolAt: 8.1 });
 
-    /* ---- H-006 (10 s): hard cut to the bone grid; rings .65 -> 1 over 700 ms, 60 ms stagger, node clockwise. */
-    kitOrbitAssemble(tl, "#hk-h1-intro-orbit", { at: 10, nodeFrom: 150, nodeTo: 240 });
+    /* ---- H-006 (10 s): hard cut to the bone grid; rings .65 -> 1 over 700 ms, 60 ms stagger, node clockwise. The assembly
+       starts one frame early (299 / 30) inside the hidden layer so the cut frame at 10.0 already carries the first ring
+       (HK-polish: no single empty-bone frame after the cut from the presenter); it settles one frame sooner. */
+    kitOrbitAssemble(tl, "#hk-h1-intro-orbit", { at: 299 / 30, nodeFrom: 150, nodeTo: 240 });
     /* ---- H-007 (12 s): orbit resolves into the open-ring O (morph below); letters 12 px inward over 650 ms; the ring stays open. */
     kitWordmarkIn(tl, "#hk-h1-intro-wm", { at: 12.2, distance: 12, duration: 0.65 });
     kitIdFade(tl, ["#hk-h1-intro-credit-1"], { at: 12.2, duration: 0.4 });
