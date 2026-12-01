@@ -102,6 +102,8 @@ npx oryn record
 then 
 
 ```bash
+npx oryn setup
+# or
 claude mcp add oryn -- npx -y oryn-mcp@latest
 ```
 
@@ -122,8 +124,7 @@ then ask claude `what did i see in the last 5 mins?` or `summarize today convers
 
 <p align="center">
     <a href="https://docs.oryn.app">docs</a> ·
-    <a href="https://oryn.app/sdk">sdk</a> ·
-    <a href="https://oryn.app/team">team</a> ·
+    <a href="https://oryn.app/team">enterprise</a> ·
     <a href="https://discord.gg/oryn">discord</a> ·
     <a href="https://twitter.com/oryn">x</a> ·
     <a href="https://www.youtube.com/@oryn">youtube</a> ·
