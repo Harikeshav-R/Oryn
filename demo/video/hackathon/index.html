@@ -154,9 +154,16 @@
       <div id="hk-captions" class="clip" data-start="0" data-duration="182" data-track-index="2" data-track-kind="captions"
         data-layout-allow-caption-zone aria-hidden="true"></div>
 
-      <!-- Audio host: no clips yet (VO-01..VO-04, AUD-01). The presenter takes already keep their own sound once, with
-           data-has-audio="true" on the timed <video> inside hk-h1-intro (0-10 s) / hk-h5-close (170-175 s); every other capture is muted. -->
-      <div id="hk-audio" aria-hidden="true" data-layout-ignore></div>
+      <!-- AUD-01 score (work/AUD-01-assemble.mjs, ledger demo/video/audio/hackathon-cue-ledger.json). Two stems, 0-182 s, 120 BPM A minor:
+           hk-music = the owner's guitar recording on the 0.5 s grid with mood automation; hk-sfx = every effect (script cue sheet, picture-timed).
+           Working levels live in data-volume (stems are normalised for auditioning); AUD-03 rebalances after the narration.
+           The presenter takes keep their own sound once, with data-has-audio="true" on the timed <video> inside hk-h1-intro (0-10 s) /
+           hk-h5-close (170-175 s): never add a second copy. Every other capture is muted. The rehearsal guide (audio/hackathon-guide.wav)
+           is never mounted. VO-01 / AUD-03 add their own audio ids. -->
+      <audio id="hk-music" class="clip" data-start="0" data-duration="182" data-track-index="4" data-track-kind="audio" data-timeline-role="music"
+        data-volume="0.4" src="assets/audio/hackathon-music.wav"></audio>
+      <audio id="hk-sfx" class="clip" data-start="0" data-duration="182" data-track-index="5" data-track-kind="audio"
+        data-volume="0.25" src="assets/audio/hackathon-sfx.wav"></audio>
     </div>
     <script>
       // Root timeline stays empty: the runtime drives each scene's own timeline; never add() a scene timeline here.
