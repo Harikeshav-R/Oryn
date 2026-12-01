@@ -8342,7 +8342,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -8407,7 +8407,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio-eval"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -8446,7 +8446,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "dirs 6.0.0",
  "oryn-cpu-features",
@@ -8460,7 +8460,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "anyhow",
  "async-imap",
@@ -8508,7 +8508,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -8561,11 +8561,11 @@ dependencies = [
 
 [[package]]
 name = "oryn-cpu-features"
-version = "0.4.36"
+version = "0.4.37"
 
 [[package]]
 name = "oryn-db"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "anyhow",
  "chrono",
@@ -8596,7 +8596,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -8676,7 +8676,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "anyhow",
  "chrono",
@@ -8694,7 +8694,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-gateway"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "async-trait",
  "axum",
@@ -8724,7 +8724,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-meeting-eval"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "anyhow",
  "clap",
@@ -8736,7 +8736,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-redact"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -8775,7 +8775,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-resource"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "serde",
  "sysinfo",
@@ -8795,7 +8795,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -8876,7 +8876,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-sqlite-coordinator"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "libsqlite3-sys",
  "serde",
@@ -8890,7 +8890,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-sqlite-recovery"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "cc",
  "libsqlite3-sys",
@@ -8900,7 +8900,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-sync"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -8922,7 +8922,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-team-memory"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "serde",
  "serde_yaml",
@@ -8931,7 +8931,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-telemetry-wire"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "serde",
  "serde_json",
@@ -8941,7 +8941,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.4.36"
+version = "0.4.37"
 dependencies = [
  "argon2",
  "chacha20poly1305",
