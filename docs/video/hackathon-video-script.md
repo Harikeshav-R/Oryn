@@ -22,23 +22,23 @@ Product surfaces use bone #F6F6F3, white, ink #0A0A0A, 1px #DFDFD8 borders, 8/6/
 
 **H1 — Introduction.** What if your workflows could learn, prove their work, and recover when reality changes? I'm Harikeshav Rameshkumar, from The Ohio State University. I built Oryn for the IBM AI Builders Challenge, North America, AI for Business. Oryn turns how people work into governed agents that can be tested, supervised, and improved. The standard is not whether an agent clicked. It is whether the business result is right.
 
-**H2 — Problem.** Accounts payable teams move invoices between inboxes, purchase orders, spreadsheets, and messages. Leaders inherit exceptions. Ardent Partners reports an average invoice costs nine dollars and ninety cents to process and takes eleven point six days. Automation can complete every click and post the wrong result. When a supplier changes its invoice format, a brittle workflow may fail without explaining why. People are left to investigate.
+**H2 — Problem.** Accounts payable teams move invoices between inboxes, purchase orders, spreadsheets, and messages. Leaders inherit exceptions. Ardent Partners reports an average invoice costs nine dollars and ninety cents to process and takes eleven point six days. Automation can complete every click and still post the wrong result. When a supplier changes its invoice format, a brittle workflow may fail without explaining why. People are left to investigate.
 
-**H3 — Solution, AI and IBM Bob.** I built a closed loop: observe, understand, review, publish, compile, simulate, authorize, execute, verify, diagnose, correct, repair, re-evaluate, and release. Private evidence, exclusions, and masking stay local. Authorized AI inference travels through a governed cloud gateway. AI helps discover workflows, draft agents, generate scenarios, assist verification, and propose repairs; people retain authority. I used IBM Bob to build and review the prototype. Here is the review session and its outcome.
+**H3 — Solution, AI and IBM Bob.** So I built a closed loop: observe, understand, review, publish, compile, simulate, authorize, execute, verify, diagnose, correct, repair, re-evaluate, and release. Private evidence, exclusions, and masking stay local. Authorized AI inference travels through a governed cloud gateway. AI helps discover workflows, draft agents, generate scenarios, assist verification, and propose repairs; people retain authority. I used IBM Bob to build and review the prototype. Here is the review session and its outcome.
 
 **H4 — Demo.** Priya enrolls, sees the notice, chooses scope, and can pause. With meeting consent, Oryn proposes a commitment; Priya corrects and confirms it. Three demonstrations become a candidate, not policy. Marcus reviews evidence and publishes the playbook. I create a scoped agent with explicit stopping points. Stage three requires verified examples, representative tests, and owner approval. The simulator catches a boundary error: exactly two percent should be accepted. I correct it and rerun the suite. The agent reads, fills, matches, and submits. Now eleven invoices enter a supervised job. Seven are verified, two escalated, one needs approval, and one is unknown. Daniel reviews the variance and approves; the unknown submission stays held, never blindly retried. Next, a supplier changes its layout. Oryn contains three affected cases before any repair. Elena explains the handling fee; Marcus checks the scope. The correction is evidence, not new policy. A bounded repair passes regression tests, enters limited release, and expands after three verified outcomes. The operations map connects the workflow, rules, agent, and incident. Policy changes trigger revalidation; unsafe actions stop for approval. The command center keeps exceptions visible.
 
 **H5 — Impact and next steps.** The aim is fewer repeated investigations and clearer, verifiable decisions, not a dashboard of assumed success. Next I will deepen supported application validation, evidence-backed verification, and controlled releases. Later directions include optional on-device inference. I'm building Oryn so operational knowledge can improve without surrendering human control. Explore the project on GitHub.
 
-**Rehearsal totals:** H1 67 words / 154.6 wpm / cumulative 67; H2 65 / 150.0 / 132; H3 70 / 140.0 / 202; H4 184 / 143.4 / 386; H5 51 / 133.0 / 437. Full film: 437 words, 144.1 wpm. Each section wpm uses its full allocated duration.
+**Rehearsal totals:** H1 67 words / 154.6 wpm / cumulative 67; H2 66 / 152.3 / 133; H3 71 / 142.0 / 204; H4 184 / 143.4 / 388; H5 51 / 133.0 / 439. Full film: 439 words, 144.7 wpm. Each section wpm uses its full allocated duration.
 
 **Per-entry cumulative VO index:** The number after each ID is the cumulative spoken word count **within that section**, including that entry. It resets at H-014, H-027, H-057 and H-133 (H-091A to H-091D continue the H4 count); em-dash entries retain the previous count. Read this index alongside each VO line.
 
 ```text
 H-001=4  H-002=9  H-003=14  H-004=17  H-005=22  H-006=26  H-007=31  H-008=36  H-009=41  H-010=47  H-011=51  H-012=59  H-013=67
-H-014=5  H-015=9  H-016=12  H-017=15  H-018=21  H-019=29  H-020=35  H-021=40  H-022=45  H-023=52  H-024=57  H-025=61  H-026=65
-H-027=2  H-028=5  H-029=7  H-030=9  H-031=11  H-032=13  H-033=15  H-034=17  H-035=20  H-036=22  H-037=25  H-038=27  H-039=30  H-040=33  H-041=36
-H-042=39  H-043=42  H-044=44  H-045=46  H-046=49  H-047=52  H-048=55  H-049=58  H-050=62  H-051=64  H-052=66  H-053=70  H-054=70  H-055=70  H-056=70
+H-014=5  H-015=9  H-016=12  H-017=15  H-018=21  H-019=29  H-020=35  H-021=40  H-022=46  H-023=53  H-024=58  H-025=62  H-026=66
+H-027=3  H-028=6  H-029=8  H-030=10  H-031=12  H-032=14  H-033=16  H-034=18  H-035=21  H-036=23  H-037=26  H-038=28  H-039=31  H-040=34  H-041=37
+H-042=40  H-043=43  H-044=45  H-045=47  H-046=50  H-047=53  H-048=56  H-049=59  H-050=63  H-051=65  H-052=67  H-053=71  H-054=71  H-055=71  H-056=71
 H-057=2  H-058=5  H-059=7  H-060=10  H-061=10  H-062=10  H-063=13  H-064=15  H-065=17  H-066=19  H-067=22  H-068=22  H-069=22
 H-070=24  H-071=27  H-072=29  H-073=32  H-074=34  H-075=36  H-076=36  H-077=38  H-078=41  H-079=45  H-080=48  H-081=50  H-082=52  H-083=55
 H-084=58  H-085=61  H-086=64  H-087=67  H-088=70  H-089=74  H-090=74  H-091=74  H-091A=77  H-091B=78  H-091C=79  H-091D=81  H-092=84  H-093=88  H-094=91  H-095=93  H-096=96  H-097=100
@@ -249,7 +249,7 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - CURSOR: none.
 - MOTION: broken line draws 500ms; camera pushes 1→1.1.
 - TRANSITION: continuous.
-- VO: “and post the wrong result.”
+- VO: “and still post the wrong result.”
 - TEXT: “Result not verified”; subtitle matches VO.
 - SFX: glitch-short at 100ms.
 
@@ -296,8 +296,8 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - CURSOR: none.
 - MOTION: ring stroke draws clockwise over 700ms with cubic-bezier(.16,1,.3,1); the dark node follows the revealed arc from 0ms and holds.
 - TRANSITION: zoom-through from H-026, 300ms.
-- VO: “I built”
-- TEXT: “CLOSED LIFECYCLE”; subtitle “I built”.
+- VO: “So I built”
+- TEXT: “CLOSED LIFECYCLE”; subtitle “So I built”.
 - SFX: whoosh-short at 0ms.
 
 00:53.00–00:54.00 | H-028 | Observe
@@ -1454,11 +1454,11 @@ Count words as space-separated spoken tokens, including contractions and hyphena
 | Section | Entries | Duration | VO words | Cumulative | Section wpm |
 |---|---:|---:|---:|---:|---:|
 | H1 | 13 | 26s | 67 | 67 | 154.6 |
-| H2 | 13 | 26s | 65 | 132 | 150.0 |
-| H3 | 30 | 30s | 70 | 202 | 140.0 |
-| H4 | 76 | 77s | 184 | 386 | 143.4 |
-| H5 | 22 | 23s | 51 | 437 | 133.0 |
-| **Total** | **154** | **182s** | **437** | **437** | **144.1** |
+| H2 | 13 | 26s | 66 | 133 | 152.3 |
+| H3 | 30 | 30s | 71 | 204 | 142.0 |
+| H4 | 76 | 77s | 184 | 388 | 143.4 |
+| H5 | 22 | 23s | 51 | 439 | 133.0 |
+| **Total** | **154** | **182s** | **439** | **439** | **144.7** |
 
 The 02:36–02:39 montage and 02:57–03:02 end-card hold are deliberate breathing space. Do not speed the preceding words to fill them. If a particular cut cannot fit a natural take, slide the audio across its adjacent cut without changing its section boundary, on-screen referent, or transcript.
 

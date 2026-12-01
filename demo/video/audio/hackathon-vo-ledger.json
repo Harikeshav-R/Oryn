@@ -1,0 +1,116 @@
+{
+ "film": {
+  "duration": 182,
+  "sampleRate": 48000
+ },
+ "source": {
+  "file": "audio/vo-source/vo-original.m4a",
+  "sha256": "ca871e572387a0634bc4b627f8026b9351a8fe41fc8120ea9e903b9670772dd1",
+  "seconds": 182.741,
+  "peakDb": 3.953
+ },
+ "declipped": [
+  {
+   "at": 12.98,
+   "samples": 5,
+   "plateau": 1.007,
+   "newPeak": 1.045
+  },
+  {
+   "at": 103.867,
+   "samples": 4,
+   "plateau": 0.986,
+   "newPeak": 0.999
+  },
+  {
+   "at": 105.451,
+   "samples": 4,
+   "plateau": 0.998,
+   "newPeak": 1.008
+  },
+  {
+   "at": 105.956,
+   "samples": 5,
+   "plateau": 1.016,
+   "newPeak": 1.049
+  },
+  {
+   "at": 159.461,
+   "samples": 6,
+   "plateau": 0.99,
+   "newPeak": 1.028
+  },
+  {
+   "at": 175.85,
+   "samples": 4,
+   "plateau": 1.011,
+   "newPeak": 1.031
+  }
+ ],
+ "joins": [
+  {
+   "t": 9.6,
+   "before": 0,
+   "after": 0.45,
+   "why": "sentence 1 moves 0.45 s later; region before 9.70 is muted",
+   "srcBefore": 9.6,
+   "srcAfter": 9.15
+  },
+  {
+   "t": 15.78,
+   "before": 0.45,
+   "after": 0.3,
+   "why": "pause after sentence 1 (src 15.21-15.57) absorbs 0.15 s of the shift",
+   "srcBefore": 15.33,
+   "srcAfter": 15.48,
+   "rmsBeforeDb": -50.548,
+   "rmsAfterDb": -66.337
+  },
+  {
+   "t": 19.78,
+   "before": 0.3,
+   "after": 0,
+   "why": "first pause inside sentence 2 (src 19.40-19.88) absorbs the other 0.30 s",
+   "srcBefore": 19.48,
+   "srcAfter": 19.78,
+   "rmsBeforeDb": -58.771,
+   "rmsAfterDb": -58.897
+  }
+ ],
+ "mutes": [
+  {
+   "from": 0,
+   "to": 9.7,
+   "why": "hook take 0-10 s (H-001-H-005)"
+  },
+  {
+   "from": 170.25,
+   "to": 175.25,
+   "why": "close take 170-175 s (H-144-H-147)"
+  }
+ ],
+ "gain": {
+  "peakBeforeDb": 3.953,
+  "gainDb": -6.953,
+  "peakAfterDb": -3,
+  "note": "one fixed gain; the true peak is measured separately (ffmpeg ebur128) and recorded in work/VO-01-intake-notes.md"
+ },
+ "takes": [
+  {
+   "file": "assets/footage/hk-hook.mov",
+   "sha256": "34a189aa8bbcab01f52f9f3c0107aac92704f7a936424120de3230e319c15b75",
+   "placedAt": 0,
+   "seconds": 10,
+   "gainDb": 0
+  },
+  {
+   "file": "assets/footage/hk-close.mov",
+   "sha256": "3375c66ea40471050cd37fad9fd55446227e22d171889933acab48231168f4f5",
+   "placedAt": 170,
+   "seconds": 5,
+   "gainDb": 0
+  }
+ ],
+ "referenceGainDb": -5.636,
+ "rule": "hackathon-vo.wav is narration only (silent while a take speaks); hackathon-speech-reference.wav adds the two takes unchanged for transcription (VO-03). Neither is mounted: AUD-03 places and balances them."
+}
