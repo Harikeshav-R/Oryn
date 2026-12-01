@@ -170,9 +170,11 @@ const CALLS = `
        starts one frame early (299 / 30) inside the hidden layer so the cut frame at 10.0 already carries the first ring
        (HK-polish: no single empty-bone frame after the cut from the presenter); it settles one frame sooner. */
     kitOrbitAssemble(tl, "#SCENE-orbit", { at: 299 / 30, nodeFrom: 150, nodeTo: 240 });
-    /* ---- H-007 (12 s): orbit resolves into the open-ring O (morph below); letters 12 px inward over 650 ms; the ring stays open. */
-    kitWordmarkIn(tl, "#SCENE-wm", { at: 12.2, distance: 12, duration: 0.65 });
-    kitIdFade(tl, ["#SCENE-credit-1"], { at: 12.2, duration: 0.4 });
+    /* ---- H-007 (11 s, VO-05: the narration says "the IBM AI Builders Challenge" from 11.07, a full second ahead of the storyboard's
+       12.0): orbit resolves into the open-ring O (morph below); letters 12 px inward over 650 ms; the ring stays open; the
+       challenge credit fades in as "AI Builders" is spoken (11.6). */
+    kitWordmarkIn(tl, "#SCENE-wm", { at: 11.2, distance: 12, duration: 0.65 });
+    kitIdFade(tl, ["#SCENE-credit-1"], { at: 11.6, duration: 0.4 });
     /* ---- H-008 (14 s): AI for Business 500 ms; camera 1.00 -> 1.04 (camera.js, the world wrapper). */
     kitIdFade(tl, ["#SCENE-credit-2"], { at: 14, duration: 0.5 });
     var cam8 = kitCameraToAnchor(tl, W, KIT_CAMERA_FULL, { at: 14, duration: 1.1, scale: 1.04 });
@@ -184,7 +186,8 @@ const CALLS = `
     kitIdFade(tl, ["#SCENE-ga-grid", "#SCENE-ga-node"], { at: 18.5, duration: 0.2 });
     var cam10 = kitCameraToAnchor(tl, W, KIT_CAMERA_FULL, { at: 19, duration: 0.6, scale: 1 });
     kitIdFade(tl, ["#SCENE-gaw"], { at: 20, from: 1, to: 0, duration: 0.15 });
-    /* ---- H-011 (20 s): Test / Supervise / Improve expand from their centres, 500 ms, 90 ms stagger. */
+    /* ---- H-011 (20 s; VO-05 checked an earlier start: "tested" is spoken at 19.12, but the card label is in place from 19.17 and the
+       2-word reading floor leaves only 0.2 s, so H-011 stays): Test / Supervise / Improve expand from their centres, 500 ms, 90 ms stagger. */
     kitIdFade(tl, ["#SCENE-g11"], { at: 0, from: 0, to: 0, duration: 0 });
     kitIdFade(tl, ["#SCENE-g11"], { at: 20, from: 0, to: 1, duration: 0 });
     ["#SCENE-sc-1", "#SCENE-sc-2", "#SCENE-sc-3"].forEach(function (c, i) {
@@ -205,7 +208,7 @@ const CALLS = `
     tl.fromTo("#SCENE-bz", { scale: 0.9 }, { scale: 1, duration: 0.6, ease: "expo.out", immediateRender: true }, 24.1);
 
     /* ---- kit transitions, after every helper that animates the same scene (KIT-05f). */
-    var morph12 = kitTransition(tl, "morph", { from: ["#SCENE-orbit"], to: "#SCENE-wm-ring" }, { at: 12, duration: 0.6, mode: "resolve", reveal: false, fadeOut: 0.2 });
+    var morph12 = kitTransition(tl, "morph", { from: ["#SCENE-orbit"], to: "#SCENE-wm-ring" }, { at: 11, duration: 0.6, mode: "resolve", reveal: false, fadeOut: 0.2 });
     var zoom17 = kitTransition(tl, "zoom-through", { out: "#SCENE-tr-a", in: "#SCENE-tr-b" }, { at: 17.6, duration: 0.4, scale: 1.8, origin: [${r3(O_CX)}, ${O_CY}], aperture: [${r3(O_CX - O_HOLE / 2)}, ${O_CY - O_HOLE / 2}, ${O_HOLE}, ${O_HOLE}], radius: ${O_HOLE / 2} });
     var morph18 = kitTransition(tl, "morph", { from: null, to: "#SCENE-ga", toLabel: "#SCENE-ga-label" }, { at: 18, arrive: 18.7, mode: "converge", overshoot: 0.02 });
     var zoom25 = kitTransition(tl, "zoom-through", { out: "#SCENE-tr-b", in: "#SCENE-tr-c" }, { at: 25.4, duration: 0.6, scale: 1.8, origin: [640, 340], aperture: [462, 272, 356, 136], radius: 6 });

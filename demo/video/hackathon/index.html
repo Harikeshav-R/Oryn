@@ -86,18 +86,10 @@
       #hk-h4g-heal { z-index: 13; }
       #hk-h4h-breadth { z-index: 14; }
       #hk-h5-close { z-index: 15; }
-      /* FRT-06 subtitle strip, reserved and empty: authored [128,630,1024,58] in 1280x720 space x 1.5 = [192,945,1536,87].
-         Transparent with no children: silence draws nothing (KIT-02 D10). VO-03 chooses ONE caption location: either
-         this root host or the scene-level .kit-sub hosts (KIT-03 D6/D20), never both. */
-      #hk-captions {
-        position: absolute;
-        left: 192px;
-        top: 945px;
-        width: 1536px;
-        height: 87px;
-        z-index: 80;
-        pointer-events: none;
-      }
+      /* VO-03 captions: ONE root host (the scene-level .kit-sub hosts stay unused). The host is a full-frame sub-composition like the
+         scenes; compositions/hk-captions.html draws the FRT-06 strip itself: authored [128,630,1024,58] x 1.5 = [192,945,1536,87], z 80
+         above every scene. Silence draws nothing (KIT-02 D10). */
+      #hk-captions { z-index: 80; pointer-events: none; }
       /* Audio host: untimed and empty. VO / AUD steps add <audio id="..."> clips here; nothing plays yet. */
       #hk-audio {
         position: absolute;
@@ -150,9 +142,11 @@
       <div id="hk-h5-close" data-composition-id="hk-h5-close" data-composition-src="compositions/hk-h5-close.html"
         data-start="159" data-duration="23" data-track-index="1" data-track-kind="graphics" data-width="1920" data-height="1080"></div>
 
-      <!-- Single captions-track host for the whole film: empty until VO-03 / VO-04 deliver approved word timings. -->
-      <div id="hk-captions" class="clip" data-start="0" data-duration="182" data-track-index="2" data-track-kind="captions"
-        data-layout-allow-caption-zone aria-hidden="true"></div>
+      <!-- VO-03 captions: every group of the film on the single captions-track host (compositions/hk-captions.html, generated from
+           assets/transcripts/hackathon.json by work/VO-03-build-words.py + work/VO-03-build-captions.py). Groups follow the actual speech. -->
+      <div id="hk-captions" data-composition-id="hk-captions" data-composition-src="compositions/hk-captions.html"
+        data-start="0" data-duration="182" data-track-index="2" data-track-kind="captions" data-width="1920" data-height="1080"
+        data-layout-allow-caption-zone></div>
 
       <!-- AUD-01 score (work/AUD-01-assemble.mjs, ledger demo/video/audio/hackathon-cue-ledger.json). Two stems, 0-182 s, 120 BPM A minor:
            hk-music = the owner's guitar recording on the 0.5 s grid with mood automation; hk-sfx = every effect (script cue sheet, picture-timed).
@@ -164,6 +158,11 @@
         data-volume="0.4" src="assets/audio/hackathon-music.wav"></audio>
       <audio id="hk-sfx" class="clip" data-start="0" data-duration="182" data-track-index="5" data-track-kind="audio"
         data-volume="0.25" src="assets/audio/hackathon-sfx.wav"></audio>
+      <!-- VO-03 narration: the owner's recording on the film clock (VO-01: narration only, digital silence 0-9.70 s and 170.25-175.25 s
+           where the presenter takes sound; the takes keep their own sound once inside hk-h1-intro / hk-h5-close, never copied here).
+           Working level data-volume 1 (about 7 dB under the takes in the reference); AUD-03 balances. -->
+      <audio id="hk-vo" class="clip" data-start="0" data-duration="182" data-track-index="6" data-track-kind="audio"
+        data-volume="1" src="assets/audio/hackathon-vo.wav"></audio>
     </div>
     <script>
       // Root timeline stays empty: the runtime drives each scene's own timeline; never add() a scene timeline here.

@@ -21,7 +21,7 @@ Measured speech onsets (5 ms RMS envelope of the take; the ASR word times are un
 | 0.5-8.1 | H-001-H-003 | type left, white on 60% ink per-line backing | question holds 1.7 s after it settles (7.9-8.05 out) |
 | 6.333-10 | H-004/5 | lower-third [64,506,506,84] + 6 px shadow (ends y596) | slide 20 px/500 ms; school fade 300 ms; hard cut at 10.0 |
 | 10-12 | H-006 | bone grid, crop marks, orbit | rings .65 -> 1 from 10.033 (kitOrbitAssemble 10.0) |
-| 12-14 | H-007 | open-ring `Oryn` + challenge credit | morph orbit -> O 12.0-12.6, letters 12.2 |
+| 11-14 | H-007 | open-ring `Oryn` + challenge credit | VO-05 (2026-12-01, was 12.0-12.6): morph orbit -> O 11.0-11.6, letters 11.2, credit 11.6-12.0 (narration says "the IBM AI Builders Challenge" from 11.07) |
 | 14-16 | H-008 | + `AI for Business` | credit 14.0-14.5; camera 1 -> 1.04 14-15.1; credits out 15.8-16.0 |
 | 16-18 | H-009 | five chips around the open O | chips 16.0 (+70 ms); zoom-through the O hole 17.6-18.0 |
 | 18-20 | H-010 | `Governed agent`, test grid, idle node | chips converge 18.0-18.7; camera back to 1 19.0-19.6 |

@@ -26,12 +26,12 @@ Music column = gain relative to the base / low-pass at the entry start (arc: dar
 | H-019 | 0:36.00 | 2 | p | “costs nine dollars and ninety cents to process” | tick-key@36.100 | -4.0 dB / LP 3000 |
 | H-020 | 0:38.00 | 2 | p | “and takes eleven point six days.” | — | -4.0 dB / LP 3000 |
 | H-021 | 0:40.00 | 2 | S | “Automation can complete every click” | tick-click@40.650 | -4.0 dB / LP 3000 |
-| H-022 | 0:42.00 | 2 | p | “and post the wrong result.” | glitch-short@42.100 | -5.0 dB / LP 2200 |
+| H-022 | 0:42.00 | 2 | p | “and still post the wrong result.” | glitch-short@42.100 | -5.0 dB / LP 2200 |
 | H-023 | 0:44.00 | 2 | S | “When a supplier changes its invoice format,” | paper-slide@44.000 | -5.0 dB / LP 2200 |
 | H-024 | 0:46.00 | 2 | p | “a brittle workflow may fail” | glitch-short@46.500 | -5.0 dB / LP 2200 |
 | H-025 | 0:48.00 | 2 | p | “without explaining why. People” | whoosh-short@48.000 | -5.0 dB / LP 2200 |
 | H-026 | 0:50.00 | 2 | p | “are left to investigate.” | low-thud-contain@51.400 | -5.0 dB / LP 2200 |
-| H-027 | 0:52.00 | 1 | S | “I built” | whoosh-short@52.000 | -1.0 dB / LP 16000 |
+| H-027 | 0:52.00 | 1 | S | “So I built” | whoosh-short@52.000 | -1.0 dB / LP 16000 |
 | H-028 | 0:53.00 | 1 | p | “a closed loop:” | tick-key@53.100 | -1.0 dB / LP 16000 |
 | H-029 | 0:54.00 | 1 | p | “observe, understand,” | tick-key@54.200 | -1.0 dB / LP 16000 |
 | H-030 | 0:55.00 | 1 | p | “review, publish,” | pop-card@55.150 | -1.0 dB / LP 16000 |

@@ -1,0 +1,604 @@
+[
+ {
+  "id": "hk-cap-001",
+  "open": 0.43333333333333335,
+  "close": 2.433333333333333,
+  "content_px": 51756,
+  "text": "What if your workflows could learn,"
+ },
+ {
+  "id": "hk-cap-002",
+  "open": 2.7333333333333334,
+  "close": 3.7333333333333334,
+  "content_px": 52107,
+  "text": "prove their work,"
+ },
+ {
+  "id": "hk-cap-003",
+  "open": 3.7333333333333334,
+  "close": 5.966666666666667,
+  "content_px": 53287,
+  "text": "and recover when reality changes?"
+ },
+ {
+  "id": "hk-cap-004",
+  "open": 6.3,
+  "close": 8.033333333333333,
+  "content_px": 53715,
+  "text": "I'm Harikeshav Rameshkumar,"
+ },
+ {
+  "id": "hk-cap-005",
+  "open": 8.033333333333333,
+  "close": 9.9,
+  "content_px": 54405,
+  "text": "from The Ohio State University."
+ },
+ {
+  "id": "hk-cap-006",
+  "open": 9.933333333333334,
+  "close": 10.766666666666667,
+  "content_px": 0,
+  "text": "I built Oryn"
+ },
+ {
+  "id": "hk-cap-007",
+  "open": 10.766666666666667,
+  "close": 13.033333333333333,
+  "content_px": 0,
+  "text": "for the IBM AI Builders Challenge,"
+ },
+ {
+  "id": "hk-cap-008",
+  "open": 13.233333333333333,
+  "close": 15.666666666666666,
+  "content_px": 0,
+  "text": "North America, AI for Business."
+ },
+ {
+  "id": "hk-cap-009",
+  "open": 15.8,
+  "close": 17.3,
+  "content_px": 0,
+  "text": "Oryn turns how people work"
+ },
+ {
+  "id": "hk-cap-010",
+  "open": 17.3,
+  "close": 19.7,
+  "content_px": 0,
+  "text": "into governed agents that can be tested,"
+ },
+ {
+  "id": "hk-cap-011",
+  "open": 19.8,
+  "close": 21.6,
+  "content_px": 0,
+  "text": "supervised, and improved."
+ },
+ {
+  "id": "hk-cap-012",
+  "open": 21.7,
+  "close": 23.9,
+  "content_px": 0,
+  "text": "The standard is not whether an agent clicked."
+ },
+ {
+  "id": "hk-cap-013",
+  "open": 23.9,
+  "close": 25.933333333333334,
+  "content_px": 1520,
+  "text": "It is whether the business result is right."
+ },
+ {
+  "id": "hk-cap-014",
+  "open": 25.933333333333334,
+  "close": 28.0,
+  "content_px": 1519,
+  "text": "Accounts payable teams move invoices"
+ },
+ {
+  "id": "hk-cap-015",
+  "open": 28.0,
+  "close": 29.7,
+  "content_px": 0,
+  "text": "between inboxes, purchase orders,"
+ },
+ {
+  "id": "hk-cap-016",
+  "open": 29.833333333333332,
+  "close": 31.2,
+  "content_px": 0,
+  "text": "spreadsheets, and messages."
+ },
+ {
+  "id": "hk-cap-017",
+  "open": 31.466666666666665,
+  "close": 33.13333333333333,
+  "content_px": 0,
+  "text": "Leaders inherit exceptions."
+ },
+ {
+  "id": "hk-cap-018",
+  "open": 33.53333333333333,
+  "close": 35.7,
+  "content_px": 0,
+  "text": "Ardent Partners reports an average invoice"
+ },
+ {
+  "id": "hk-cap-019",
+  "open": 35.7,
+  "close": 37.96666666666667,
+  "content_px": 0,
+  "text": "costs nine dollars and ninety cents to process"
+ },
+ {
+  "id": "hk-cap-020",
+  "open": 37.96666666666667,
+  "close": 39.63333333333333,
+  "content_px": 0,
+  "text": "and takes eleven point six days."
+ },
+ {
+  "id": "hk-cap-021",
+  "open": 39.63333333333333,
+  "close": 41.6,
+  "content_px": 0,
+  "text": "Automation can complete every click"
+ },
+ {
+  "id": "hk-cap-022",
+  "open": 41.6,
+  "close": 43.4,
+  "content_px": 0,
+  "text": "and still post the wrong result."
+ },
+ {
+  "id": "hk-cap-023",
+  "open": 43.6,
+  "close": 45.86666666666667,
+  "content_px": 2336,
+  "text": "When a supplier changes its invoice format,"
+ },
+ {
+  "id": "hk-cap-024",
+  "open": 45.86666666666667,
+  "close": 48.7,
+  "content_px": 2336,
+  "text": "a brittle workflow may fail without explaining why."
+ },
+ {
+  "id": "hk-cap-025",
+  "open": 49.0,
+  "close": 50.93333333333333,
+  "content_px": 0,
+  "text": "People are left to investigate."
+ },
+ {
+  "id": "hk-cap-026",
+  "open": 51.233333333333334,
+  "close": 53.4,
+  "content_px": 1060,
+  "text": "So I built a closed loop:"
+ },
+ {
+  "id": "hk-cap-027",
+  "open": 53.53333333333333,
+  "close": 55.8,
+  "content_px": 1918,
+  "text": "observe, understand, review, publish,"
+ },
+ {
+  "id": "hk-cap-028",
+  "open": 55.8,
+  "close": 57.53333333333333,
+  "content_px": 1329,
+  "text": "compile, simulate, authorize, execute,"
+ },
+ {
+  "id": "hk-cap-029",
+  "open": 57.53333333333333,
+  "close": 59.46666666666667,
+  "content_px": 1275,
+  "text": "verify, diagnose, correct, repair,"
+ },
+ {
+  "id": "hk-cap-030",
+  "open": 59.6,
+  "close": 60.666666666666664,
+  "content_px": 0,
+  "text": "re-evaluate, and release."
+ },
+ {
+  "id": "hk-cap-031",
+  "open": 60.833333333333336,
+  "close": 63.5,
+  "content_px": 0,
+  "text": "Private evidence, exclusions, and masking stay local."
+ },
+ {
+  "id": "hk-cap-032",
+  "open": 63.733333333333334,
+  "close": 64.86666666666666,
+  "content_px": 0,
+  "text": "Authorized AI inference"
+ },
+ {
+  "id": "hk-cap-033",
+  "open": 64.86666666666666,
+  "close": 66.63333333333334,
+  "content_px": 0,
+  "text": "travels through a governed cloud gateway."
+ },
+ {
+  "id": "hk-cap-034",
+  "open": 66.8,
+  "close": 69.26666666666667,
+  "content_px": 0,
+  "text": "AI helps discover workflows, draft agents,"
+ },
+ {
+  "id": "hk-cap-035",
+  "open": 69.26666666666667,
+  "close": 71.03333333333333,
+  "content_px": 0,
+  "text": "generate scenarios, assist verification,"
+ },
+ {
+  "id": "hk-cap-036",
+  "open": 71.1,
+  "close": 72.0,
+  "content_px": 0,
+  "text": "and propose repairs;"
+ },
+ {
+  "id": "hk-cap-037",
+  "open": 72.13333333333334,
+  "close": 73.2,
+  "content_px": 0,
+  "text": "people retain authority."
+ },
+ {
+  "id": "hk-cap-038",
+  "open": 73.2,
+  "close": 74.7,
+  "content_px": 18816,
+  "text": "I used IBM Bob to build"
+ },
+ {
+  "id": "hk-cap-039",
+  "open": 74.7,
+  "close": 75.86666666666666,
+  "content_px": 18811,
+  "text": "and review the prototype."
+ },
+ {
+  "id": "hk-cap-040",
+  "open": 75.9,
+  "close": 78.36666666666666,
+  "content_px": 15090,
+  "text": "Here is the review session and its outcome."
+ },
+ {
+  "id": "hk-cap-041",
+  "open": 81.6,
+  "close": 83.5,
+  "content_px": 0,
+  "text": "Priya enrolls, sees the notice,"
+ },
+ {
+  "id": "hk-cap-042",
+  "open": 83.6,
+  "close": 85.3,
+  "content_px": 0,
+  "text": "chooses scope, and can pause."
+ },
+ {
+  "id": "hk-cap-043",
+  "open": 87.53333333333333,
+  "close": 88.56666666666666,
+  "content_px": 0,
+  "text": "With meeting consent,"
+ },
+ {
+  "id": "hk-cap-044",
+  "open": 88.56666666666666,
+  "close": 90.06666666666666,
+  "content_px": 1520,
+  "text": "Oryn proposes a commitment;"
+ },
+ {
+  "id": "hk-cap-045",
+  "open": 90.13333333333334,
+  "close": 91.9,
+  "content_px": 1519,
+  "text": "Priya corrects and confirms it."
+ },
+ {
+  "id": "hk-cap-046",
+  "open": 94.46666666666667,
+  "close": 97.16666666666667,
+  "content_px": 4874,
+  "text": "Three demonstrations become a candidate, not policy."
+ },
+ {
+  "id": "hk-cap-047",
+  "open": 97.46666666666667,
+  "close": 99.9,
+  "content_px": 46601,
+  "text": "Marcus reviews evidence and publishes the playbook."
+ },
+ {
+  "id": "hk-cap-048",
+  "open": 101.46666666666667,
+  "close": 102.66666666666667,
+  "content_px": 0,
+  "text": "I create a scoped agent"
+ },
+ {
+  "id": "hk-cap-049",
+  "open": 102.66666666666667,
+  "close": 104.46666666666667,
+  "content_px": 0,
+  "text": "with explicit stopping points."
+ },
+ {
+  "id": "hk-cap-050",
+  "open": 104.6,
+  "close": 106.63333333333334,
+  "content_px": 3814,
+  "text": "Stage three requires verified examples,"
+ },
+ {
+  "id": "hk-cap-051",
+  "open": 106.63333333333334,
+  "close": 108.5,
+  "content_px": 3814,
+  "text": "representative tests, and owner approval."
+ },
+ {
+  "id": "hk-cap-052",
+  "open": 108.6,
+  "close": 110.4,
+  "content_px": 45936,
+  "text": "The simulator catches a boundary error:"
+ },
+ {
+  "id": "hk-cap-053",
+  "open": 110.5,
+  "close": 112.53333333333333,
+  "content_px": 45936,
+  "text": "exactly two percent should be accepted."
+ },
+ {
+  "id": "hk-cap-054",
+  "open": 112.66666666666667,
+  "close": 114.76666666666667,
+  "content_px": 0,
+  "text": "I correct it and rerun the suite."
+ },
+ {
+  "id": "hk-cap-055",
+  "open": 116.7,
+  "close": 118.26666666666667,
+  "content_px": 3812,
+  "text": "The agent reads, fills,"
+ },
+ {
+  "id": "hk-cap-056",
+  "open": 118.53333333333333,
+  "close": 120.13333333333334,
+  "content_px": 1519,
+  "text": "matches, and submits."
+ },
+ {
+  "id": "hk-cap-057",
+  "open": 121.7,
+  "close": 124.2,
+  "content_px": 1520,
+  "text": "Now eleven invoices enter a supervised job."
+ },
+ {
+  "id": "hk-cap-058",
+  "open": 124.2,
+  "close": 125.76666666666667,
+  "content_px": 0,
+  "text": "Seven are verified, two escalated,"
+ },
+ {
+  "id": "hk-cap-059",
+  "open": 125.76666666666667,
+  "close": 126.63333333333334,
+  "content_px": 0,
+  "text": "one needs approval,"
+ },
+ {
+  "id": "hk-cap-060",
+  "open": 126.63333333333334,
+  "close": 127.66666666666667,
+  "content_px": 45808,
+  "text": "and one is unknown."
+ },
+ {
+  "id": "hk-cap-061",
+  "open": 127.66666666666667,
+  "close": 129.53333333333333,
+  "content_px": 45808,
+  "text": "Daniel reviews the variance and approves;"
+ },
+ {
+  "id": "hk-cap-062",
+  "open": 129.63333333333333,
+  "close": 131.2,
+  "content_px": 45936,
+  "text": "the unknown submission stays held,"
+ },
+ {
+  "id": "hk-cap-063",
+  "open": 131.3,
+  "close": 132.23333333333332,
+  "content_px": 45809,
+  "text": "never blindly retried."
+ },
+ {
+  "id": "hk-cap-064",
+  "open": 132.23333333333332,
+  "close": 133.9,
+  "content_px": 1519,
+  "text": "Next, a supplier changes its layout."
+ },
+ {
+  "id": "hk-cap-065",
+  "open": 133.9,
+  "close": 136.36666666666667,
+  "content_px": 2604,
+  "text": "Oryn contains three affected cases before any repair."
+ },
+ {
+  "id": "hk-cap-066",
+  "open": 136.53333333333333,
+  "close": 138.1,
+  "content_px": 2604,
+  "text": "Elena explains the handling fee;"
+ },
+ {
+  "id": "hk-cap-067",
+  "open": 138.23333333333332,
+  "close": 139.43333333333334,
+  "content_px": 1246,
+  "text": "Marcus checks the scope."
+ },
+ {
+  "id": "hk-cap-068",
+  "open": 139.46666666666667,
+  "close": 140.73333333333332,
+  "content_px": 1347,
+  "text": "The correction is evidence,"
+ },
+ {
+  "id": "hk-cap-069",
+  "open": 140.73333333333332,
+  "close": 141.63333333333333,
+  "content_px": 1347,
+  "text": "not new policy."
+ },
+ {
+  "id": "hk-cap-070",
+  "open": 141.7,
+  "close": 143.36666666666667,
+  "content_px": 1347,
+  "text": "A bounded repair passes regression tests,"
+ },
+ {
+  "id": "hk-cap-071",
+  "open": 143.36666666666667,
+  "close": 144.36666666666667,
+  "content_px": 1347,
+  "text": "enters limited release,"
+ },
+ {
+  "id": "hk-cap-072",
+  "open": 144.36666666666667,
+  "close": 146.3,
+  "content_px": 1347,
+  "text": "and expands after three verified outcomes."
+ },
+ {
+  "id": "hk-cap-073",
+  "open": 146.36666666666667,
+  "close": 148.06666666666666,
+  "content_px": 1347,
+  "text": "The operations map connects the workflow,"
+ },
+ {
+  "id": "hk-cap-074",
+  "open": 148.06666666666666,
+  "close": 149.73333333333332,
+  "content_px": 0,
+  "text": "rules, agent, and incident."
+ },
+ {
+  "id": "hk-cap-075",
+  "open": 149.73333333333332,
+  "close": 151.23333333333332,
+  "content_px": 0,
+  "text": "Policy changes trigger revalidation;"
+ },
+ {
+  "id": "hk-cap-076",
+  "open": 151.23333333333332,
+  "close": 153.0,
+  "content_px": 1519,
+  "text": "unsafe actions stop for approval."
+ },
+ {
+  "id": "hk-cap-077",
+  "open": 153.33333333333334,
+  "close": 155.43333333333334,
+  "content_px": 1519,
+  "text": "The command center keeps exceptions visible."
+ },
+ {
+  "id": "hk-cap-078",
+  "open": 158.86666666666667,
+  "close": 161.03333333333333,
+  "content_px": 0,
+  "text": "The aim is fewer repeated investigations"
+ },
+ {
+  "id": "hk-cap-079",
+  "open": 161.03333333333333,
+  "close": 162.4,
+  "content_px": 0,
+  "text": "and clearer, verifiable decisions,"
+ },
+ {
+  "id": "hk-cap-080",
+  "open": 162.4,
+  "close": 163.9,
+  "content_px": 0,
+  "text": "not a dashboard of assumed success."
+ },
+ {
+  "id": "hk-cap-081",
+  "open": 163.9,
+  "close": 166.16666666666666,
+  "content_px": 0,
+  "text": "Next I will deepen supported application validation,"
+ },
+ {
+  "id": "hk-cap-082",
+  "open": 166.23333333333332,
+  "close": 168.06666666666666,
+  "content_px": 0,
+  "text": "evidence-backed verification, and controlled releases."
+ },
+ {
+  "id": "hk-cap-083",
+  "open": 168.06666666666666,
+  "close": 170.13333333333333,
+  "content_px": 40937,
+  "text": "Later directions include optional on-device inference."
+ },
+ {
+  "id": "hk-cap-084",
+  "open": 170.26666666666668,
+  "close": 172.4,
+  "content_px": 39534,
+  "text": "I'm building Oryn so operational knowledge"
+ },
+ {
+  "id": "hk-cap-085",
+  "open": 172.4,
+  "close": 174.66666666666666,
+  "content_px": 39310,
+  "text": "can improve without surrendering human control."
+ },
+ {
+  "id": "hk-cap-086",
+  "open": 175.26666666666668,
+  "close": 176.76666666666668,
+  "content_px": 0,
+  "text": "Explore the project on GitHub."
+ }
+]

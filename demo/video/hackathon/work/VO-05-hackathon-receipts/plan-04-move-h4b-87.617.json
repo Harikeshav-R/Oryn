@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "error": {
+    "code": "refused",
+    "message": "#hk-h4b-observe would overlap #hk-h4a-enroll at 87.617-94.617",
+    "hint": "pass --overwrite or move the named neighbour"
+  },
+  "reason": "#hk-h4b-observe would overlap #hk-h4a-enroll at 87.617-94.617",
+  "fix": "pass --overwrite or move the named neighbour"
+}
