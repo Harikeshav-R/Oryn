@@ -2,7 +2,7 @@
 
 [package]
 name = "oryn-app"
-version = "2.5.148"
+version = "2.5.151"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -89,6 +89,7 @@ tracing-appender = "0.2.3"
 
 
 sha2 = "0.10"
+libc = "0.2"
 anyhow = "1.0.71"
 arboard = "3.4"
 
@@ -369,5 +370,59 @@ debug = false
 # with the dependency-wide opt-level=2 only slows the build and cannot improve
 # app runtime performance.
 [profile.dev.build-override]
+opt-level = 0
+debug = false
+
+# Space-efficient debugging: the app and Oryn retain complete symbols,
+# while third-party crates carry no debuginfo. Invoke through
+# `bun run tauri:dev:debug` (or `tauri dev -- --profile dev-debug`).
+[profile.dev-debug]
+inherits = "dev"
+debug = true
+split-debuginfo = "packed"
+incremental = false
+
+[profile.dev-debug.package."*"]
+opt-level = 2
+debug = false
+
+# Preserve complete debugging across the first-party runtime
+# stack without paying for third-party dependency symbols.
+[profile.dev-debug.package.oryn-a11y]
+debug = true
+[profile.dev-debug.package.oryn-audio]
+debug = true
+[profile.dev-debug.package.oryn-capture]
+debug = true
+[profile.dev-debug.package.oryn-config]
+debug = true
+[profile.dev-debug.package.oryn-connect]
+debug = true
+[profile.dev-debug.package.oryn-core]
+debug = true
+[profile.dev-debug.package.oryn-db]
+debug = true
+[profile.dev-debug.package.oryn-engine]
+debug = true
+[profile.dev-debug.package.oryn-events]
+debug = true
+[profile.dev-debug.package.oryn-redact]
+debug = true
+[profile.dev-debug.package.oryn-resource]
+debug = true
+[profile.dev-debug.package.oryn-screen]
+debug = true
+[profile.dev-debug.package.oryn-secrets]
+debug = true
+[profile.dev-debug.package.oryn-sqlite-coordinator]
+debug = true
+[profile.dev-debug.package.oryn-sync]
+debug = true
+[profile.dev-debug.package.oryn-vault]
+debug = true
+
+# Build scripts/proc macros are not part of the shipped app, so do not retain
+# their debuginfo either.
+[profile.dev-debug.build-override]
 opt-level = 0
 debug = false

@@ -183,3 +183,61 @@ opt-level = 0
 [profile.dev.package."*"]
 opt-level = 2      # Optimize all dependencies (faster runtime, same compile time)
 debug = false      # deps don't need debug symbols — keeps target/ from ballooning
+
+# Space-efficient debugging: retain complete symbols for Oryn while
+# omitting DWARF from third-party crates. Use `cargo … --profile dev-debug`.
+[profile.dev-debug]
+inherits = "dev"
+debug = true
+split-debuginfo = "packed"
+incremental = false
+
+[profile.dev-debug.package."*"]
+opt-level = 2
+debug = false
+
+# The wildcard above deliberately strips third-party dependencies. Restore
+# complete symbols for every first-party crate so stepping through the
+# Oryn stack still works.
+[profile.dev-debug.package.oryn-a11y]
+debug = true
+[profile.dev-debug.package.oryn-audio]
+debug = true
+[profile.dev-debug.package.oryn-audio-eval]
+debug = true
+[profile.dev-debug.package.oryn-capture]
+debug = true
+[profile.dev-debug.package.oryn-config]
+debug = true
+[profile.dev-debug.package.oryn-connect]
+debug = true
+[profile.dev-debug.package.oryn-core]
+debug = true
+[profile.dev-debug.package.oryn-db]
+debug = true
+[profile.dev-debug.package.oryn-engine]
+debug = true
+[profile.dev-debug.package.oryn-events]
+debug = true
+[profile.dev-debug.package.oryn-gateway]
+debug = true
+[profile.dev-debug.package.oryn-meeting-eval]
+debug = true
+[profile.dev-debug.package.oryn-redact]
+debug = true
+[profile.dev-debug.package.oryn-resource]
+debug = true
+[profile.dev-debug.package.oryn-screen]
+debug = true
+[profile.dev-debug.package.oryn-secrets]
+debug = true
+[profile.dev-debug.package.oryn-sqlite-coordinator]
+debug = true
+[profile.dev-debug.package.oryn-sync]
+debug = true
+[profile.dev-debug.package.oryn-team-memory]
+debug = true
+[profile.dev-debug.package.oryn-telemetry-wire]
+debug = true
+[profile.dev-debug.package.oryn-vault]
+debug = true
