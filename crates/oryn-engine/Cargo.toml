@@ -29,6 +29,7 @@ oryn-connect = { path = "../oryn-connect" }
 oryn-vault = { path = "../oryn-vault" }
 oryn-secrets = { path = "../oryn-secrets" }
 oryn-semantic = { path = "../oryn-semantic" }
+oryn-sqlite-recovery = { path = "../oryn-sqlite-recovery" }
 
 
 # Image processing
@@ -42,6 +43,7 @@ sqlx = { workspace = true, features = [
     "chrono",
     "migrate",
 ] }
+rusqlite = { workspace = true }
 
 anyhow = { workspace = true }
 async-trait = { workspace = true }
