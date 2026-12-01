@@ -286,17 +286,25 @@ describe('no cyan and no network', () => {
 })
 
 describe('APP-11 browser frame', () => {
-  test('six tabs in order, each with a mark and only its fictional .example host', () => {
+  test('six tabs in order, each with a mark and only its real-looking service address', () => {
     const markup = html(initial)
     expect(APP_TABS.map((tab) => tab.title)).toEqual(['Gmail', 'NetSuite', 'AP Exceptions Tracker', 'Slack', 'Zoom', 'HubSpot'])
-    expect(APP_TABS.map((tab) => tab.host)).toEqual(['mail.example', 'erp.example', 'sheets.example', 'chat.example', 'meeting.example', 'crm.example'])
+    expect(APP_TABS.map((tab) => tab.address)).toEqual([
+      'mail.google.com/mail/u/0/#inbox',
+      'tstdrv2318604.app.netsuite.com/app/center/card.nl',
+      'docs.google.com/spreadsheets/d/1k3PvQe7ZtB9aXn0YwLrJ4uMcD8hGsF2oIiNqT5yRbVxA/edit',
+      'calder-vance.slack.com/archives/C05AP3SCL8',
+      'calder-vance.zoom.us/j/84217305596',
+      'app.hubspot.com/contacts/24816035/deal/3190472615',
+    ])
+    for (const tab of APP_TABS) expect(tab.address.startsWith(tab.host)).toBe(true)
     expect(APP_TABS.map((tab) => tab.id)).toEqual([...APP_TAB_IDS])
     const positions = APP_TABS.map((tab) => markup.indexOf(`>${tab.title}</span>`))
     expect(positions.every((position) => position > 0)).toBe(true)
     expect([...positions].sort((a, b) => a - b)).toEqual(positions)
     for (const tab of APP_TABS) {
       const state = run(initial, { type: 'SELECT_APP_TAB', tab: tab.id })
-      expect(html(state)).toContain(`<span class="type-data truncate">${tab.host}</span>`)
+      expect(html(state)).toContain(`<span class="type-data truncate">${tab.address}</span>`)
     }
   })
 

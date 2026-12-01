@@ -23,7 +23,7 @@ export function HubSpotView(props: ProductProps) {
       <header className="box-border flex items-center gap-3 border-b bg-surface px-4" style={appAt({ x: 0, y: 76, width: 1280, height: 56 })}>
         <img src={appTabMeta('hubspot').mark} alt="" width={16} height={16} />
         <span className="type-body font-medium">HubSpot</span>
-        <span className="type-micro text-muted-foreground">crm.example</span>
+        <span className="type-micro text-muted-foreground">{appTabMeta('hubspot').host}</span>
       </header>
       <nav aria-label="HubSpot sections" className="box-border border-r bg-surface p-5" style={appAt({ x: 0, y: 132, width: 220, height: 514 })}>
         <span className="type-body font-medium">Deal</span>

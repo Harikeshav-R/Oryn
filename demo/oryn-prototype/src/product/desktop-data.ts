@@ -12,20 +12,23 @@ import type { AppTabId } from '@/state'
 export interface AppTabMeta {
   readonly id: AppTabId
   readonly title: string
-  /** Fictional `.example` host: the only address text ever shown. */
+  /** Host of the real service the tab imitates; the product's own header strips use it. */
   readonly host: string
+  /** Address-bar text as Chrome shows it: no scheme, host plus path. Real service hosts with invented workspace,
+   *  account and document identifiers; nothing is fetched and nothing here is a customer's address. */
+  readonly address: string
   /** Bundled asset; no remote request is ever made for a mark. */
   readonly mark: string
 }
 
 /** Tab order is the APP-11 order; `APP_TAB_IDS` from the reducer lists the same ids. */
 export const APP_TABS: readonly AppTabMeta[] = [
-  { id: 'gmail', title: 'Gmail', host: 'mail.example', mark: gmail },
-  { id: 'netsuite', title: 'NetSuite', host: 'erp.example', mark: netsuite },
-  { id: 'tracker', title: 'AP Exceptions Tracker', host: 'sheets.example', mark: sheets },
-  { id: 'slack', title: 'Slack', host: 'chat.example', mark: slack },
-  { id: 'zoom', title: 'Zoom', host: 'meeting.example', mark: zoom },
-  { id: 'hubspot', title: 'HubSpot', host: 'crm.example', mark: hubspot },
+  { id: 'gmail', title: 'Gmail', host: 'mail.google.com', address: 'mail.google.com/mail/u/0/#inbox', mark: gmail },
+  { id: 'netsuite', title: 'NetSuite', host: 'tstdrv2318604.app.netsuite.com', address: 'tstdrv2318604.app.netsuite.com/app/center/card.nl', mark: netsuite },
+  { id: 'tracker', title: 'AP Exceptions Tracker', host: 'docs.google.com', address: 'docs.google.com/spreadsheets/d/1k3PvQe7ZtB9aXn0YwLrJ4uMcD8hGsF2oIiNqT5yRbVxA/edit', mark: sheets },
+  { id: 'slack', title: 'Slack', host: 'calder-vance.slack.com', address: 'calder-vance.slack.com/archives/C05AP3SCL8', mark: slack },
+  { id: 'zoom', title: 'Zoom', host: 'calder-vance.zoom.us', address: 'calder-vance.zoom.us/j/84217305596', mark: zoom },
+  { id: 'hubspot', title: 'HubSpot', host: 'app.hubspot.com', address: 'app.hubspot.com/contacts/24816035/deal/3190472615', mark: hubspot },
 ]
 
 export const CHROME_MARK = chrome

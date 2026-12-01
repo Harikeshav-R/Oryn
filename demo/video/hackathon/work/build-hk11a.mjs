@@ -37,7 +37,7 @@ const fonts = read('assets/kit/snippets/fonts.css');
 // ------------------------------------------------------------------ the real capture, copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4f0-agent-run.mp4';
 const SIDE = 'assets/clips/hackathon/hk-h4f0-agent-run.json';
-const SHA = { [CLIP]: 'cf95dfdd319036ac458b9817509a2a382559015dd708fde182d926777c9b16a0', [SIDE]: '2fc4e201deca3b82db5a728e3da61a829082b148db0745e75afd618a1892b54c' };
+const SHA = { [CLIP]: '403be3e9558b5f0a2acc3f83377af8a6b6ba5196375ed7e46e5ba5fc98e238fc', [SIDE]: '2fc4e201deca3b82db5a728e3da61a829082b148db0745e75afd618a1892b54c' };
 for (const rel of [CLIP, SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());

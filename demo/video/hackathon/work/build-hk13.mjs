@@ -30,7 +30,7 @@ const camera = read('assets/kit/snippets/camera.js');
 // ------------------------------------------------------------------ the real capture (CAP-09), copied unchanged
 const CLIP = 'assets/clips/hackathon/hk-h4h-breadth.mp4';
 const SIDE = 'assets/clips/hackathon/hk-h4h-breadth.json';
-const SHA = { [CLIP]: '784285f3d2ec626eae6b692b4f4b6dd6bf6765a55fc8a35b80f0d275c4b069da', [SIDE]: '7402e9164f88de8fd75f09ff706f28551b74ffd69224bfc602bc07d2bff7fabc' };
+const SHA = { [CLIP]: 'a0a617c3280a0b11a9976af513a1510035a1aedb9bca5ec9f943d2001897aab8', [SIDE]: '7402e9164f88de8fd75f09ff706f28551b74ffd69224bfc602bc07d2bff7fabc' };
 for (const rel of [CLIP, SIDE]) {
   if (!existsSync(join(ROOT, rel))) throw new Error(`missing ${rel}: copy it unchanged from demo/video/clips/hackathon/ (CAP-09)`);
   const orig = join(ROOT, '../clips/hackathon', rel.split('/').pop());

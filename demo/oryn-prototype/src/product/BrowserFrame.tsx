@@ -7,7 +7,7 @@ import { APP_TABS, CHROME_MARK, appTabMeta } from './desktop-data'
 
 /**
  * APP-11 Chrome-like frame. Original, nonfunctional, no network: marks are bundled assets, every
- * address is a fictional `.example` host, and nothing here navigates. The window fills below the
+ * address is a real-looking service address with invented identifiers, and nothing here navigates. The window fills below the
  * menu bar: the 48px bar at y28..76 (tab row y28..52, address row y52..76) and the active tab's
  * view from y76. All state is `state.ui.activeTab` / `state.ui.tabHistory`.
  *
@@ -110,7 +110,7 @@ export function BrowserFrame(props: ProductProps) {
             style={{ left: 240 }}
           >
             <LockKeyhole size={14} aria-hidden className="shrink-0 text-muted-foreground" />
-            <span className="type-data truncate">{activeMeta.host}</span>
+            <span className="type-data truncate">{activeMeta.address}</span>
           </div>
           <img src={CHROME_MARK} alt="" aria-hidden width={16} height={16} className="absolute top-1 h-4 w-4" style={{ left: 1248 }} />
         </div>
