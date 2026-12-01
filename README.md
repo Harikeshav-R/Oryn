@@ -1,3 +1,4 @@
+<h1 align="center"><a href="https://oryn.dev/how-to-install?download=1">DOWNLOAD ORYN</a></h1>
 
 <img width="1500" height="500" alt="image" src="https://github.com/user-attachments/assets/058a44b8-fcad-4a37-92d8-830167dbd400" />
 
@@ -21,12 +22,6 @@
 
 <p align="center">
 <a align="center" href="https://trendshift.io/repositories/20386" target="_blank"><img align="center" src="https://trendshift.io/api/badge/repositories/20386" alt="oryn%2Foryn | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-</p>
-
-<p align="center">
-  <a href="https://oryn.app/onboarding" target="_blank">
-    <img src="https://img.shields.io/badge/download-desktop%20app-black?style=for-the-badge" alt="download">
-  </a>
 </p>
 
 <p align="center">
@@ -91,7 +86,7 @@ oryn turns your computer into a personal AI that knows everything you've done. r
 
 ## install
 
-[download the desktop app](https://oryn.app/onboarding) — all features, auto-updates
+[download the desktop app](https://oryn.dev/how-to-install?download=1) — all features, auto-updates
 
 or run the CLI:
 
