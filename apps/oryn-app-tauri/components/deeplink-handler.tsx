@@ -116,7 +116,7 @@ export function DeeplinkHandler() {
           try {
             await loadUser(purchaseToken);
             toast({
-              title: "welcome to oryn pro!",
+              title: "welcome to oryn business!",
               description: "your subscription is now active",
             });
           } catch (error) {

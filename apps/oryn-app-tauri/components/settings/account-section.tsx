@@ -12,7 +12,7 @@ export const searchIndex: SettingsField[] = [
   // doesn't contain the field.
   { label: "Sign in to Oryn", keywords: ["login", "log in", "sign in"] },
   { label: "Logout", keywords: ["signout", "sign out", "log out"] },
-  { label: "Oryn Pro", keywords: ["subscription", "billing", "plan", "pro", "upgrade", "manage"] },
+  { label: "Oryn Business", keywords: ["subscription", "billing", "plan", "pro", "business", "upgrade", "manage"] },
   { label: "pipe sync across devices", keywords: ["pipe sync", "sync"] },
   { label: "memories sync across devices", keywords: ["memories sync", "sync", "facts"] },
   { label: "connection sync across devices", keywords: ["connection sync", "sync", "slack", "notion"] },
@@ -37,7 +37,7 @@ import {
   isSignedInCloudSubscriber,
   type AppUser,
 } from "@/lib/app-entitlement";
-import { useIsEnterpriseBuild } from "@/lib/hooks/use-is-enterprise-build";
+import { useManagedPolicy } from "@/lib/hooks/use-managed-policy";
 import { Card } from "../ui/card";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
@@ -288,7 +288,7 @@ export function AccountSection() {
   // Consumer build collapses org/license-derived team/enterprise → "Business";
   // only the enterprise build shows the real org label. Mirrors plan_display_name
   // in src-tauri/src/tray.rs.
-  const isEnterpriseBuild = useIsEnterpriseBuild();
+  const { isManagedDeployment } = useManagedPolicy();
 
   return (
     <div className="space-y-6">
@@ -352,7 +352,7 @@ export function AccountSection() {
           <div className="flex items-center justify-between mb-4">
             <div className="flex items-center gap-2">
               <Sparkles className="h-5 w-5 text-primary" />
-              <h3 className="text-lg font-semibold">Oryn {hasNamedPlan ? planDisplayName(subscriptionPlan, isEnterpriseBuild) : "Business"}</h3>
+              <h3 className="text-lg font-semibold">Oryn {hasNamedPlan ? planDisplayName(subscriptionPlan, isManagedDeployment) : "Business"}</h3>
               <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">active</span>
             </div>
           </div>
@@ -376,6 +376,7 @@ export function AccountSection() {
 
           <PlanExpirationNotice
             expiresAt={planExpiresAt}
+            plan={subscriptionPlan}
             onClick={() => openExternalUrl(BILLING_URL)}
             variant="account"
           />
@@ -690,7 +691,7 @@ export function AccountSection() {
               <div className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
                 <h3 className="text-lg font-semibold">
-                  Oryn {planDisplayName(subscriptionPlan, isEnterpriseBuild)}
+                  Oryn {planDisplayName(subscriptionPlan, isManagedDeployment)}
                 </h3>
                 <span className="text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">
                   active

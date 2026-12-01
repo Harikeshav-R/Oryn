@@ -541,6 +541,19 @@ async forceRegenerateSuggestions() : Promise<Result<CachedSuggestions, string>> 
 }
 },
 /**
+ * Absolute path of the data directory used by the running engine. This is
+ * distinct from the app base directory when the user selected a custom
+ * `dataDir`, and it also honors `ORYN_DATA_DIR` in isolated E2E runs.
+ */
+async getActiveDataDir() : Promise<Result<string, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("get_active_data_dir") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
  * Return the macOS bundle identifier of the running app
  * (e.g. `oryn.app`, `oryn.app.beta`, `oryn.app.dev`,
  * `oryn.app.enterprise`). The onboarding stuck-screen surfaces this so

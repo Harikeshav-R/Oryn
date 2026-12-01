@@ -2759,7 +2759,7 @@ Your screen is a pipe. Everything you see, hear, and type flows through it. Oryn
                     <SelectGroup>
                       <SelectLabel className="text-[10px] text-muted-foreground/70 uppercase tracking-wider">cloud</SelectLabel>
                       <SelectItem value="oryn-cloud" disabled={!hasCloudTranscriptionAccess}>
-                        Oryn Cloud {!hasCloudTranscriptionAccess && "(pro)"}{hwCapability?.recommendedEngine === "oryn-cloud" && " ★"}
+                        Oryn Cloud {!hasCloudTranscriptionAccess && "(Business)"}{hwCapability?.recommendedEngine === "oryn-cloud" && " ★"}
                       </SelectItem>
                       <SelectItem value="deepgram">Deepgram</SelectItem>
                     </SelectGroup>
