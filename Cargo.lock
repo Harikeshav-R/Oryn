@@ -8651,6 +8651,7 @@ dependencies = [
  "tikv-jemallocator",
  "tinfoil",
  "tokio",
+ "tokio-stream",
  "tokio-tungstenite",
  "tokio-util",
  "tower 0.4.13",
@@ -8748,6 +8749,7 @@ dependencies = [
  "reqwest 0.13.3",
  "oryn-resource",
  "oryn-rfdetr-mlx",
+ "oryn-sqlite-coordinator",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -8870,6 +8872,7 @@ name = "oryn-sqlite-coordinator"
 version = "0.4.34"
 dependencies = [
  "libsqlite3-sys",
+ "sqlx",
  "tempfile",
  "tokio",
  "tracing",

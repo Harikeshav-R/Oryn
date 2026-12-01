@@ -11059,7 +11059,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.5.162"
+version = "2.5.163"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -11457,6 +11457,7 @@ dependencies = [
  "tempfile",
  "tinfoil",
  "tokio",
+ "tokio-stream",
  "tokio-util",
  "tower-http 0.5.2",
  "tracing",
@@ -11508,6 +11509,7 @@ dependencies = [
  "reqwest 0.13.3",
  "oryn-resource",
  "oryn-rfdetr-mlx",
+ "oryn-sqlite-coordinator",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -11614,6 +11616,7 @@ name = "oryn-sqlite-coordinator"
 version = "0.4.34"
 dependencies = [
  "libsqlite3-sys",
+ "sqlx",
  "tokio",
  "tracing",
 ]
