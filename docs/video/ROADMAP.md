@@ -1899,12 +1899,12 @@ MOUNT: compositions/hk-h4h-breadth.html id hk-h4h-breadth, host 142/16. TRAPS: s
 **Why / depends on:** Finish with intended impact, honest next steps, the founder and project address. Tick HK-13, CAP-07–CAP-09, SHOOT-02 and SHOOT-04.
 
 **Checklist**
-- [ ] Pre-flight: `demo/video/footage/hk-close.mov`; `hk-h4f-job`, `hk-h4g-heal`, `hk-h4h-breadth` capture pairs; stage kit and fonts.
-- [ ] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
-- [ ] Verify: `19.9% of invoices require manual exception handling` retains its 2026 Ardent source.
-- [ ] Verify: future on-device inference is not connected to the v1.0 cloud path.
-- [ ] Verify: real presenter and exact GitHub URL appear; final credit and open-ring wordmark match H-153–H-154.
-- [ ] Accept: `hk-h5-close` mounts 159/23, with held final frame at 181+29/30.
+- [x] Pre-flight: `demo/video/footage/hk-close.mov`; `hk-h4f-job`, `hk-h4g-heal`, `hk-h4h-breadth` capture pairs; stage kit and fonts.
+- [x] Run the prompt in Opus 5.5 from `/Users/hari/Developer/Oryn-demo/demo/video/hackathon`.
+- [x] Verify: `19.9% of invoices require manual exception handling` retains its 2026 Ardent source.
+- [x] Verify: future on-device inference is not connected to the v1.0 cloud path.
+- [x] Verify: real presenter and exact GitHub URL appear; final credit and open-ring wordmark match H-153–H-154.
+- [x] Accept: `hk-h5-close` mounts 159/23, with held final frame at 181+29/30. (2026-11-30: built by `work/build-hk14.mjs`; owner accepted the dark H-141 capture, no H-139 hover and the 620 px pill; no recapture. See `work/HK-14-deviations.md`.)
 
 **Prompt (paste into Opus 5.5)**
 ```text
