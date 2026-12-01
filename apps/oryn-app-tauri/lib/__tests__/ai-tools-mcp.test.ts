@@ -114,6 +114,7 @@ describe("safe config IO", () => {
     expect(config.theme).toBe("dark");
     expect(config.mcpServers.oryn.devmand).toBe("/app/bun");
     expect(config.mcpServers.oryn.env.ORYN_LOCAL_API_KEY).toBe("sp-test");
+    expect(config.mcpServers.oryn.env.ORYN_MCP_CLIENT).toBe("cursor");
     expect(backupsOf(CURSOR)).toHaveLength(1);
     expect(fsMock.files.get(backupsOf(CURSOR)[0])).toBe(seeded);
     expect(tmpsOf(CURSOR)).toHaveLength(0);

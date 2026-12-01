@@ -5,7 +5,6 @@ edition = "2021"
 
 [dependencies]
 sqlx = { workspace = true }
-oryn-config = { path = "../oryn-config" }
 oryn-sqlite-coordinator = { path = "../oryn-sqlite-coordinator" }
 base64 = { workspace = true }
 serde = { workspace = true }

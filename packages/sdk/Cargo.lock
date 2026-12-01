@@ -7120,7 +7120,6 @@ dependencies = [
  "chrono",
  "keyring",
  "rand 0.9.4",
- "oryn-config",
  "oryn-sqlite-coordinator",
  "serde",
  "serde_json",
