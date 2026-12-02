@@ -101,7 +101,8 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="182" data-fps="30" data-width="1920" data-height="1080">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="182" data-fps="30" data-width="1920" data-height="1080"
+      data-fx-chain="{&quot;version&quot;:1,&quot;nodes&quot;:[{&quot;type&quot;:&quot;truepeak&quot;,&quot;id&quot;:&quot;master-tp&quot;,&quot;label&quot;:&quot;Delivery true-peak limiter&quot;,&quot;params&quot;:{&quot;ceiling&quot;:-1.5,&quot;lookahead&quot;:3,&quot;release&quot;:120}}]}">
       <!-- Fifteen contiguous section hosts at absolute film time (ROADMAP HK-00 step 4, HK-assemble). Host id = scene root id = timeline key.
            Scene-local time starts at 0 at each host's data-start. Scenes author on 1280x720 and scale 1.5 (.kit-stage).
            Scene boundaries are hard cuts: every handoff (H-077 zoom-through, H-006 incoming still, SC02 frame) lives inside the
@@ -148,21 +149,25 @@
         data-start="0" data-duration="182" data-track-index="2" data-track-kind="captions" data-width="1920" data-height="1080"
         data-layout-allow-caption-zone></div>
 
-      <!-- AUD-01 score (work/AUD-01-assemble.mjs, ledger demo/video/audio/hackathon-cue-ledger.json). Two stems, 0-182 s, 120 BPM A minor:
-           hk-music = the owner's guitar recording on the 0.5 s grid with mood automation; hk-sfx = every effect (script cue sheet, picture-timed).
-           Working levels live in data-volume (stems are normalised for auditioning); AUD-03 rebalances after the narration.
-           The presenter takes keep their own sound once, with data-has-audio="true" on the timed <video> inside hk-h1-intro (0-10 s) /
-           hk-h5-close (170-175 s): never add a second copy. Every other capture is muted. The rehearsal guide (audio/hackathon-guide.wav)
-           is never mounted. VO-01 / AUD-03 add their own audio ids. -->
+      <!-- AUD-03 mix (work/AUD-03-hackathon-mix.txt). Three stems on the root, 0-182 s, 120 BPM A minor, plus the presenter takes' own sound:
+           hk-music = the owner's guitar recording on the 0.5 s grid with mood automation (gain and low-pass baked in the stem, tucked under the
+           real speaker at 0-10, 170-175 and 175-177 s); hk-sfx = every effect (script cue sheet, picture-timed, ledger hackathon-cue-ledger.json);
+           hk-vo = the narration. The presenter takes keep their own sound once, with data-has-audio="true" on the timed <video> inside
+           hk-h1-intro (0-10 s) / hk-h5-close (170-175 s): never add a second copy. Every other capture is muted. The rehearsal guide
+           (audio/hackathon-guide.wav) is never mounted. The root data-fx-chain is the master bus: one true-peak limiter, ceiling -1.5 dBTP,
+           which catches the take at 0-10 s and the narration peaks. Levels are data-volume; the only lane is hk-sfx's, a -3 dB dip (-4 dB at 25.65) under
+           the five loudest hits (25.65, 51.4, 131.1, 135.2, 153.2) so they sit under the speech. No GSAP volume anywhere. -->
       <audio id="hk-music" class="clip" data-start="0" data-duration="182" data-track-index="4" data-track-kind="audio" data-timeline-role="music"
-        data-volume="0.4" src="assets/audio/hackathon-music.wav"></audio>
+        data-volume="0.5" data-fade-in="0.25" data-fade-out="0.5" src="assets/audio/hackathon-music.wav"></audio>
       <audio id="hk-sfx" class="clip" data-start="0" data-duration="182" data-track-index="5" data-track-kind="audio"
-        data-volume="0.25" src="assets/audio/hackathon-sfx.wav"></audio>
-      <!-- VO-03 narration: the owner's recording on the film clock (VO-01: narration only, digital silence 0-9.70 s and 170.25-175.25 s
+        data-volume="0.25" data-automation="{&quot;version&quot;:1,&quot;lanes&quot;:[{&quot;target&quot;:&quot;volume&quot;,&quot;points&quot;:[{&quot;t&quot;:0,&quot;v&quot;:1},{&quot;t&quot;:25.3,&quot;v&quot;:1},{&quot;t&quot;:25.45,&quot;v&quot;:0.631},{&quot;t&quot;:26.35,&quot;v&quot;:0.631},{&quot;t&quot;:26.5,&quot;v&quot;:1},{&quot;t&quot;:51.15,&quot;v&quot;:1},{&quot;t&quot;:51.3,&quot;v&quot;:0.708},{&quot;t&quot;:51.85,&quot;v&quot;:0.708},{&quot;t&quot;:51.95,&quot;v&quot;:1},{&quot;t&quot;:130.85,&quot;v&quot;:1},{&quot;t&quot;:131,&quot;v&quot;:0.708},{&quot;t&quot;:131.8,&quot;v&quot;:0.708},{&quot;t&quot;:131.95,&quot;v&quot;:1},{&quot;t&quot;:134.95,&quot;v&quot;:1},{&quot;t&quot;:135.1,&quot;v&quot;:0.708},{&quot;t&quot;:135.9,&quot;v&quot;:0.708},{&quot;t&quot;:136.05,&quot;v&quot;:1},{&quot;t&quot;:152.95,&quot;v&quot;:1},{&quot;t&quot;:153.1,&quot;v&quot;:0.708},{&quot;t&quot;:153.9,&quot;v&quot;:0.708},{&quot;t&quot;:154.05,&quot;v&quot;:1},{&quot;t&quot;:182,&quot;v&quot;:1}]}]}" src="assets/audio/hackathon-sfx.wav"></audio>
+      <!-- Narration: the owner's recording on the film clock (VO-01: narration only, digital silence 0-9.70 s and 170.25-175.25 s
            where the presenter takes sound; the takes keep their own sound once inside hk-h1-intro / hk-h5-close, never copied here).
-           Working level data-volume 1 (about 7 dB under the takes in the reference); AUD-03 balances. -->
+           AUD-03 level: data-volume 1.52 (+3.6 dB), about 1 dB under the takes in momentary loudness. normalize-audio alone stops at +1.5 dB
+           (it holds the narration's own peak at the master ceiling and cannot count the limiter); the master true-peak limiter takes the
+           last 2 dB of the few narration peaks above it, measured in work/AUD-03-hackathon-mix.txt. -->
       <audio id="hk-vo" class="clip" data-start="0" data-duration="182" data-track-index="6" data-track-kind="audio"
-        data-volume="1" src="assets/audio/hackathon-vo.wav"></audio>
+        data-volume="1.52" src="assets/audio/hackathon-vo.wav"></audio>
     </div>
     <script>
       // Root timeline stays empty: the runtime drives each scene's own timeline; never add() a scene timeline here.
