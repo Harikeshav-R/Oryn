@@ -32,3 +32,8 @@ Public page shows no project folder, source clips, local paths or extra personal
 - Seeks to 0:10, 1:30 and 3:00 used the player's `currentTime` (paused, then screenshot); the first play ran from 0 normally. Playback was not continuous 0-182 s.
 - Owner's confirmation of final sharing settings, and the owner-side Studio confirmation text: pending. If settings change, repeat the logged-out check once.
 - Portal video field type and the Dec 2 vs Dec 10 deadline: not confirmed by the portal.
+
+## Owner decisions (2026-12-02, final; do not re-ask)
+- Sharing settings are final (Unlisted). No repeat of the logged-out check is needed.
+- Delivery stays 3:02; owner accepts the 2 s over "3-minute max".
+- The portal needs a link (not a file upload): use the watch URL above.
