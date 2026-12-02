@@ -86,6 +86,19 @@ describe('Settings sections', () => {
     await openSettings();
   });
 
+  // Some tests deliberately leave Settings: the low-disk alert walks out to
+  // Home and deep-links back in. When that walk does not make it back, every
+  // later test was left on whatever page it stopped on and failed looking for
+  // a sidebar that is not there, so one failure reported as four and buried
+  // which one was real. Only repair a genuinely stranded window, so the normal
+  // flow between tests is unchanged.
+  beforeEach(async () => {
+    const sidebar = await $('[data-testid="settings-nav-general"]');
+    if (!(await sidebar.isExisting())) {
+      await openSettings();
+    }
+  });
+
   // ─── Happy paths ──────────────────────────────────────────────────────────
 
   it('renders General settings without a crash', async () => {
@@ -145,8 +158,17 @@ describe('Settings sections', () => {
       windowLabels: string[];
     }>('get_app_screen_capture_protection');
     expect(initial.requestedHidden).toBe(true);
-    expect(initial.platformSupported).toBe(true);
+    // Content protection is a macOS/Windows capability (capture_protection.rs
+    // gates platform_supported on exactly those two). Linux has no equivalent,
+    // so asserting support unconditionally fails there on a platform gap rather
+    // than on anything this test is about. The preference itself is
+    // cross-platform and still asserted below.
+    expect(initial.platformSupported).toBe(
+      process.platform === 'darwin' || process.platform === 'win32',
+    );
     expect(initial.e2eBypass).toBe(true);
+    // Never actually hidden here: the e2e bypass keeps windows capturable on
+    // the supported platforms, and Linux cannot hide them at all.
     expect(initial.effectiveHidden).toBe(false);
     expect(initial.windowLabels).toContain('home');
     expect(await toggle.getAttribute('data-state')).toBe('checked');
