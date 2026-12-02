@@ -252,7 +252,11 @@ jobs:
           mkdir -p /tmp/oryn-appimage-smoke
           cp "apps/oryn-app-tauri/${APPIMAGE}" /tmp/oryn-appimage-smoke/oryn.AppImage
 
+          # GITHUB_ACTIONS/CI do not cross the container boundary, so
+          # telemetry_disabled_by_env() cannot see them. Without this the smoke
+          # run reports as a real install and pollutes PostHog retention.
           docker run --rm \
+            -e ORYN_DISABLE_TELEMETRY=1 \
             -v /tmp/oryn-appimage-smoke:/smoke \
             debian:trixie \
             bash -euxo pipefail -c '
@@ -393,7 +397,10 @@ jobs:
           cp "apps/oryn-app-tauri/${APPIMAGE}" /tmp/oryn-appimage-arch/oryn.AppImage
           cp .github/scripts/linux/pipewire-context-smoke.c /tmp/oryn-appimage-arch/
 
+          # See the Debian smoke step: the container does not inherit
+          # GITHUB_ACTIONS/CI, so telemetry must be disabled explicitly.
           docker run --rm \
+            -e ORYN_DISABLE_TELEMETRY=1 \
             -v /tmp/oryn-appimage-arch:/smoke \
             archlinux:latest \
             bash -euxo pipefail -c '

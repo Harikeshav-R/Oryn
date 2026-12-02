@@ -32,6 +32,7 @@ use tracing_oslog::OsLogger;
 use updates::start_update_check;
 use window::ShowRewindWindow;
 
+mod acp_runtime;
 mod analytics;
 mod auth_session;
 #[allow(deprecated)]
@@ -41,6 +42,7 @@ mod agent_event_emitter;
 mod audio_exclusions;
 mod auth_token;
 mod brain_views;
+mod browser_login;
 mod calendar;
 mod capture_session;
 mod chatgpt_oauth;
@@ -83,7 +85,6 @@ mod engine_events;
 mod monitor_events;
 mod owned_browser_cookies;
 mod permissions;
-mod acp_runtime;
 mod pi;
 mod pi_command_queue;
 mod power_awake;
@@ -149,8 +150,8 @@ use sentry;
 use tauri::AppHandle;
 #[cfg(target_os = "macos")]
 mod dock_menu;
-mod health;
 mod headless;
+mod health;
 mod log_files;
 mod media_commands;
 mod native_notification;
@@ -304,9 +305,6 @@ macro_rules! define_specta_builder {
 
 #[tokio::main]
 async fn main() {
-    // The ACP agent runs as a hidden mode of this same signed executable, so no
-    // second sidecar or hand-written protocol ships. These paths must exit
-    // before any Tauri, database, or recording setup.
     if acp_runtime::is_process_guard_mode() {
         let exit_code = match acp_runtime::run_process_guard() {
             Ok(exit_code) => exit_code,
@@ -317,6 +315,10 @@ async fn main() {
         };
         std::process::exit(exit_code);
     }
+
+    // ACP runs in a hidden mode of this same executable. Keeping the protocol
+    // runtime in Rust avoids shipping a second sidecar while ensuring this path
+    // exits before any Tauri, database, or recording initialization.
     if acp_runtime::is_runtime_mode() {
         let exit_code = match acp_runtime::run_from_env().await {
             Ok(()) => 0,
@@ -326,8 +328,10 @@ async fn main() {
                 let _ = writeln!(
                     stdout,
                     "{}",
-                    serde_json::json!({ "type": "error", "message": error })
+                    serde_json::json!({ "type": "acp_fatal", "error": error })
                 );
+                let _ = stdout.flush();
+                eprintln!("[acp-runtime] {error}");
                 1
             }
         };
@@ -524,7 +528,9 @@ async fn main() {
         .map(|enabled| !enabled)
         .unwrap_or(false)
         || oryn_engine::analytics::telemetry_disabled_by_env();
-    let _posthog_disabled = telemetry_disabled;
+    // The webview gets this same decision through the
+    // `is_telemetry_disabled_by_env` command (see commands.rs); it cannot read
+    // the process env itself.
 
     let app_version = env!("CARGO_PKG_VERSION");
     let sentry_guard = if !telemetry_disabled {
@@ -802,6 +808,13 @@ async fn main() {
             tauri::WindowEvent::Focused(true) => {
                 let app = window.app_handle().clone();
                 tauri::async_runtime::spawn(async move {
+                    let capture_intended = app
+                        .try_state::<RecordingState>()
+                        .map(|s| s.capture_intended())
+                        .unwrap_or(false);
+                    if !capture_intended {
+                        return;
+                    }
                     let permission_granted =
                         permissions::check_microphone_permission().permitted();
                     let audio_devices_empty = health::get_audio_device_status().is_empty();
@@ -1179,15 +1192,23 @@ async fn main() {
             let posthog_api_key = "phc_z7FZXE8vmXtdTQ78LMy3j1BQWW4zP6PGDUP46rgcdnb".to_string();
             let interval_hours = 6;
 
-            // Store setup and initialization - must be done first
+            // Store setup and initialization - must be done first. A locked
+            // encrypted store is fatal: continuing would let the webview load
+            // an empty plugin handle and save defaults over the ciphertext.
             // Note: StoreBuilder handles file creation internally — pre-creating
             // store.bin here caused TOCTOU race conditions ("File exists" os error 17).
-            // Use unwrap_or_default to prevent crashes from corrupted stores
             #[allow(unused_mut)] // E2E seeds mutate the store in feature builds.
-            let mut store = store::init_store(&app.handle()).unwrap_or_else(|e| {
-                error!("Failed to init settings store, using defaults: {}", e);
-                store::SettingsStore::default()
-            });
+            let mut store = store::init_store(&app.handle()).map_err(|e| {
+                error!("Failed to init settings store; aborting startup: {}", e);
+                // A log line is invisible to the user: without this the app just
+                // silently refuses to launch. Say why, and say the settings are
+                // intact, before the process goes away.
+                store::show_fatal_startup_alert(
+                    "oryn cannot start",
+                    &store::locked_store_alert_message(&e),
+                );
+                std::io::Error::other(e)
+            })?;
 
             #[cfg(feature = "e2e")]
             e2e::seeds::apply_settings(app.handle(), &mut store);
@@ -2277,8 +2298,7 @@ async fn main() {
                 tauri::RunEvent::Reopen { .. } => {
                     // Defer off the event stack so run handler stays panic-free.
                     // Open the settings/app window (not the timeline overlay).
-                    if crate::enterprise_policy::is_app_ui_hidden()
-                        || crate::headless::is_dormant()
+                    if crate::enterprise_policy::is_app_ui_hidden() || crate::headless::is_dormant()
                     {
                         return;
                     }
@@ -2309,7 +2329,10 @@ mod autostart_arg_tests {
     #[test]
     fn ignores_unrelated_args() {
         assert!(!args_contain_autostart(["oryn"]));
-        assert!(!args_contain_autostart(["oryn", "--check-arc-automation"]));
+        assert!(!args_contain_autostart([
+            "oryn",
+            "--check-arc-automation"
+        ]));
         assert!(!args_contain_autostart(["oryn", "--autostarted"]));
     }
 }
