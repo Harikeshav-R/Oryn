@@ -69,6 +69,7 @@ import {
   isInjectedTitleSourcePrompt,
 } from "@/lib/chat-utils";
 import { deriveFallbackConversationTitle } from "@/lib/utils/chat-title";
+import { optimisticAssistantForUserEcho } from "@/lib/chat/cross-window-transcript-sync";
 import { isInternalTitleSession } from "@/lib/utils/internal-session";
 import {
   getPersistedViewedAt,
@@ -209,13 +210,13 @@ export async function handlePiEvent(envelope: AgentEventEnvelope) {
   // panel either reads the store directly or syncs its local state from
   // the store on session switch.
   //
-  // Pipe-watch sessions are written by `pipe-watch-writer` instead —
-  // pipe streams don't follow chat-shaped lifecycles (missing
-  // message_start between turns, terminal `agent_end` carrying the
-  // canonical messages array), and double-writing here would race
-  // against that writer. Status mirroring (the sidebar dot / preview)
-  // still happens below for both kinds.
-  if (existing?.kind !== "pipe-watch") {
+  // Pipe content has dedicated owners: `pipe-watch-writer` for a run the user
+  // is watching and `pipe-run-recorder` for durable run history. A continued
+  // Pipe reuses its sid, so after run one the store already contains a
+  // `pipe-run` record. Letting this generic router accumulate run two would
+  // create a second transcript and race the recorder's merged disk write.
+  // We still mirror status below so the sidebar remains live.
+  if (envelope.source === "pi") {
     applyEventToSessionContent(sid, inner);
   }
 
@@ -318,7 +319,12 @@ export function handleTerminated(payload: AgentTerminatedPayload) {
   // crashed mid-stream — without this the user loses everything that
   // was generated after the moment they navigated away. Foreground
   // session has its own pi_terminated handler in standalone-chat.
-  if (store.currentId !== sid) {
+  const sessionKind = store.sessions[sid]?.kind;
+  if (
+    store.currentId !== sid &&
+    sessionKind !== "pipe-run" &&
+    sessionKind !== "pipe-watch"
+  ) {
     void persistBackgroundSession(sid);
   }
 }
@@ -506,6 +512,32 @@ function applyEventToSessionContent(sid: string, payload: PiInnerEvent) {
     const text = extractInjectedUserText(rawText) ?? rawText;
     const images = imageDataUrlsFromPiContent(payload.message?.content);
     if (!text && images.length === 0) return;
+
+    // The panel appends its own optimistic `[user, "Processing..."]` pair the
+    // moment the user hits send. If ownership moved to this router after that
+    // (chat switch mid-turn, or the gap before the panel's foreground handler
+    // registered), Pi's echo of the same prompt arrives here — and blindly
+    // materializing it produced a SECOND copy of the user's message next to
+    // the optimistic one, which then won the switch-back merge because
+    // `snapshotSession` keeps the longer array. Adopt the existing placeholder
+    // instead, exactly as the foreground handler does for the same echo.
+    const optimistic = optimisticAssistantForUserEcho(
+      (existing.messages ?? []) as unknown as Parameters<
+        typeof optimisticAssistantForUserEcho
+      >[0],
+      text,
+    );
+    if (optimistic) {
+      store.actions.setStreaming(sid, {
+        streamingMessageId: optimistic.assistantMessageId,
+        streamingText: "",
+        contentBlocks: [],
+        isStreaming: true,
+        isLoading: true,
+      });
+      store.actions.patch(sid, { draft: false });
+      return;
+    }
 
     const userId = `pi-user-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
     const assistantId = `pi-assistant-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -753,6 +785,10 @@ async function persistBackgroundSession(sid: string): Promise<void> {
     .then(async () => {
       const session = useChatStore.getState().sessions[sid];
       if (!session) return;
+      // Pipe transcripts are persisted by their dedicated writers. This guard
+      // also protects close/termination flushes from overwriting a recorder
+      // save with metadata or stale in-memory content.
+      if (session.kind === "pipe-run" || session.kind === "pipe-watch") return;
       const messages = (session.messages as MutableMessage[] | undefined) ?? [];
       if (messages.length === 0) return;
 
