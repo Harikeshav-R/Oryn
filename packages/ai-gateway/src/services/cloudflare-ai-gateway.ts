@@ -6,7 +6,7 @@ import type { AuthResult, Env } from '../types';
 import { getHostedAiPlan } from './hosted-ai-policy';
 
 export type HostedChatGatewayMode = 'legacy' | 'cloudflare';
-export type HostedChatPlan = 'free' | 'basic' | 'business' | 'internal';
+export type HostedChatPlan = 'free' | 'basic' | 'business' | 'business_max' | 'business_ultra' | 'internal';
 export type HostedChatLane = 'auto' | 'explicit';
 export type HostedChatWorkload = 'interactive' | 'background';
 export type CloudflareGatewayProvider = 'openai' | 'anthropic';
@@ -28,7 +28,7 @@ export interface HostedChatGatewayConnection {
 export interface HostedChatAllowance {
 	lane: HostedChatLane;
 	plan: HostedChatPlan;
-	window: '30d';
+	managed_by: 'cloudflare';
 }
 
 export class HostedChatAllowanceExceededError extends Error {
@@ -43,7 +43,7 @@ export class HostedChatAllowanceExceededError extends Error {
 		this.allowance = {
 			lane: context.lane,
 			plan: context.plan,
-			window: '30d',
+			managed_by: 'cloudflare',
 		};
 	}
 }
@@ -70,6 +70,9 @@ export function isHostedChatGatewayEnabled(env: Pick<Env, 'HOSTED_CHAT_GATEWAY_M
 
 function collapsePlan(auth: AuthResult): HostedChatPlan {
 	if (auth.service === true) return 'internal';
+	if (auth.accountPlan === 'business_max' || auth.accountPlan === 'business_ultra') {
+		return auth.accountPlan;
+	}
 	const plan = getHostedAiPlan(auth.accountPlan);
 	if (!plan) {
 		throw new HostedChatGatewayConfigurationError('Hosted AI account plan is unavailable');

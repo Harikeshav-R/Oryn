@@ -3,7 +3,7 @@ members = ["wer-dump-helper"]
 
 [package]
 name = "oryn-app"
-version = "2.5.172"
+version = "2.5.175"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
