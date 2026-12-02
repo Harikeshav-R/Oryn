@@ -43,12 +43,13 @@ use windows::Win32::UI::Input::KeyboardAndMouse::{
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DefWindowProcW, DestroyWindow, DispatchMessageW, GetCursorPos, GetMessageW,
-    GetWindowLongPtrW, GetWindowRect, KillTimer, PostMessageW, PostQuitMessage, RegisterClassExW,
-    SetTimer, SetWindowLongPtrW, SetWindowPos, ShowWindow, TranslateMessage, UpdateLayeredWindow,
-    CS_HREDRAW, CS_VREDRAW, GWLP_USERDATA, HWND_TOPMOST, MSG, SWP_NOACTIVATE, SWP_NOSIZE, SW_HIDE,
-    SW_SHOWNOACTIVATE, ULW_ALPHA, WINDOWPOS, WM_APP, WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_SETTINGCHANGE, WM_TIMER, WM_WINDOWPOSCHANGING,
-    WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+    GetWindowLongPtrW, GetWindowRect, KillTimer, LoadCursorW, PostMessageW, PostQuitMessage,
+    RegisterClassExW, SetTimer, SetWindowLongPtrW, SetWindowPos, ShowWindow, TranslateMessage,
+    UpdateLayeredWindow, CS_HREDRAW, CS_VREDRAW, GWLP_USERDATA, HWND_TOPMOST, IDC_ARROW, MSG,
+    SWP_NOACTIVATE, SWP_NOSIZE, SW_HIDE, SW_SHOWNOACTIVATE, ULW_ALPHA, WINDOWPOS, WM_APP,
+    WM_DESTROY, WM_DISPLAYCHANGE, WM_DPICHANGED, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE,
+    WM_SETTINGCHANGE, WM_TIMER, WM_WINDOWPOSCHANGING, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
+    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 
 use crate::actions::{action_for, anchor_action};
@@ -69,7 +70,13 @@ const WM_OVERLAY_CMD: u32 = WM_APP + 1;
 const WM_OVERLAY_REPAINT: u32 = WM_APP + 2;
 const ANIM_TIMER: usize = 1;
 const DISMISS_TIMER: usize = 2;
+/// Runs only while the pointer is off every painted surface but still inside
+/// the overlay — see `Layout::is_in_corridor`.
+const HOVER_TIMER: usize = 3;
 const ANIM_MS: u32 = 83; // ~12 Hz, same cadence as the macOS meter.
+/// How often the corridor is rechecked. Short enough that leaving the pill
+/// still feels immediate, long enough to cost nothing.
+const HOVER_POLL_MS: u32 = 90;
 /// Pointer travel before a press on the pill becomes a drag rather than a click.
 const DRAG_THRESHOLD: f32 = 4.0;
 
@@ -208,6 +215,13 @@ struct Ctx {
     /// `DraggableHostingView` contract. Kept out of `OverlayState` because no
     /// caller and no painter needs it.
     press_can_drag: bool,
+    /// The pointer is on the notification row. Kept out of `OverlayState`
+    /// because it must not expand the pill — it only suspends the toast's
+    /// self-dismiss and freezes the expansion the pointer arrived with.
+    toast_hovered: bool,
+    /// The last anchor the app pushed, so a re-push of the same value can be
+    /// told apart from the app actually asking the pill to move.
+    pushed_anchor: Option<Anchor>,
     dragging: bool,
     drag_offset: (i32, i32),
     animating: bool,
@@ -235,6 +249,12 @@ fn run_message_loop(
             style: CS_HREDRAW | CS_VREDRAW,
             lpfnWndProc: Some(wndproc),
             hInstance: instance.into(),
+            // A class with no cursor does not set one when the pointer enters,
+            // so the window inherits whatever the last window asked for. From a
+            // GUI process that is usually the app-starting cursor: hovering the
+            // pill showed a spinner, as if it were busy. Name the cursor and it
+            // is a plain arrow like every other control.
+            hCursor: LoadCursorW(None, IDC_ARROW)?,
             lpszClassName: class,
             ..Default::default()
         };
@@ -273,6 +293,8 @@ fn run_message_loop(
             work_area: monitor_work_area_at_cursor(),
             press_origin: None,
             press_can_drag: false,
+            toast_hovered: false,
+            pushed_anchor: None,
             dragging: false,
             drag_offset: (0, 0),
             animating: false,
@@ -566,6 +588,11 @@ fn arm_dismiss_timer(hwnd: HWND) {
     unsafe {
         let Some(ctx) = ctx_of(hwnd) else { return };
         let _ = KillTimer(hwnd, DISMISS_TIMER);
+        // A toast under the pointer is being read. Letting it expire mid-aim
+        // would take the click with it, so the countdown restarts on exit.
+        if ctx.toast_hovered {
+            return;
+        }
         if let Some(ms) = ctx
             .state
             .notification
@@ -577,12 +604,71 @@ fn arm_dismiss_timer(hwnd: HWND) {
     }
 }
 
+/// The cursor in client DIP, or `None` when it is outside the window box.
+/// The overlay is a borderless popup, so the client origin is the window
+/// origin and no `ScreenToClient` round-trip is needed.
+fn cursor_in_client(hwnd: HWND) -> Option<(f32, f32)> {
+    unsafe {
+        let mut pt = POINT::default();
+        GetCursorPos(&mut pt).ok()?;
+        let mut rc = RECT::default();
+        GetWindowRect(hwnd, &mut rc).ok()?;
+        let scale = dpi_scale(hwnd);
+        Some((
+            (pt.x - rc.left) as f32 / scale,
+            (pt.y - rc.top) as f32 / scale,
+        ))
+    }
+}
+
+/// Let the pill close: the pointer really is gone.
+fn end_hover(hwnd: HWND) {
+    unsafe {
+        let _ = KillTimer(hwnd, HOVER_TIMER);
+        let Some(ctx) = ctx_of(hwnd) else { return };
+        ctx.state.hovering = false;
+        ctx.state.hovered_control = None;
+        ctx.state.pressed_control = None;
+        let was_reading = std::mem::take(&mut ctx.toast_hovered);
+        apply_state(hwnd);
+        if was_reading {
+            arm_dismiss_timer(hwnd);
+        }
+    }
+}
+
 /// Client-area point in DIP for a mouse message.
 fn mouse_dip(hwnd: HWND, lparam: LPARAM) -> (f32, f32) {
     let x = (lparam.0 & 0xFFFF) as i16 as f32;
     let y = ((lparam.0 >> 16) & 0xFFFF) as i16 as f32;
     let scale = dpi_scale(hwnd);
     (x / scale, y / scale)
+}
+
+/// Where the pill should sit after a state push, and the anchor to remember as
+/// the app's latest word on the subject.
+///
+/// Where the pill sits is the user's, decided by dragging it. But the app
+/// re-pushes its whole state constantly — the audio meter alone arrives many
+/// times a second — and its copy still holds the pre-drag anchor until it has
+/// persisted the new one and read it back. Taking the pushed value at face
+/// value therefore snapped the pill home within a frame of the drop, which is
+/// what a drag that "goes back" is. So an echo of the anchor the app already
+/// sent leaves the pill where the user put it, and only a *changed* anchor
+/// moves it: settings, a restore, another window.
+fn resolve_anchor(
+    pushed: Option<Anchor>,
+    incoming: Anchor,
+    window: Anchor,
+    dragging: bool,
+) -> (Anchor, Option<Anchor>) {
+    let app_moved_it = pushed != Some(incoming);
+    let applied = if app_moved_it && !dragging {
+        incoming
+    } else {
+        window
+    };
+    (applied, Some(incoming))
 }
 
 /// Drain the command channel. Returns whether anything changed.
@@ -606,9 +692,10 @@ fn drain_commands(hwnd: HWND) -> (bool, bool) {
                 s.pressed_control = ctx.state.pressed_control;
                 s.dragging = ctx.state.dragging;
                 s.drag_target = ctx.state.drag_target;
-                if ctx.dragging {
-                    s.anchor = ctx.state.anchor;
-                }
+                let (anchor, pushed) =
+                    resolve_anchor(ctx.pushed_anchor, s.anchor, ctx.state.anchor, ctx.dragging);
+                s.anchor = anchor;
+                ctx.pushed_anchor = pushed;
                 // The caller does not own the notification either — it arrives
                 // through show_notification and leaves on its own schedule.
                 s.notification = ctx.state.notification.clone();
@@ -764,13 +851,27 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM)
                 }
 
                 // A layered window only receives mouse messages over non-
-                // transparent pixels, so anything that arrives here is a hover.
+                // transparent pixels, so anything that arrives here is a hover
+                // and the corridor no longer has to be watched.
+                let _ = KillTimer(hwnd, HOVER_TIMER);
                 let hovered = ctx.layout.hit_test(x, y);
                 let inside = ctx.layout.is_opaque_at(x, y);
-                if ctx.state.hovering != inside || ctx.state.hovered_control != hovered {
-                    ctx.state.hovering = inside;
+                // Reading the toast holds the pill's expansion instead of
+                // driving it — see `Layout::is_notification_at`. Toggling the
+                // dock here would restack the pill and slide the toast out from
+                // under the pointer mid-aim.
+                let on_toast = ctx.layout.is_notification_at(x, y);
+                let hovering = if on_toast { ctx.state.hovering } else { inside };
+                if ctx.state.hovering != hovering || ctx.state.hovered_control != hovered {
+                    ctx.state.hovering = hovering;
                     ctx.state.hovered_control = hovered;
                     apply_state(hwnd);
+                }
+                // …and it holds the toast open too: a notification that expires
+                // while it is being read takes the click with it.
+                if ctx.toast_hovered != on_toast {
+                    ctx.toast_hovered = on_toast;
+                    arm_dismiss_timer(hwnd);
                 }
                 let mut track = TRACKMOUSEEVENT {
                     cbSize: std::mem::size_of::<TRACKMOUSEEVENT>() as u32,
@@ -782,13 +883,13 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM)
                 LRESULT(0)
             }
 
+            // Not believed on its own: reaching for the card or the toast
+            // crosses a transparent gap, and that arrives here exactly like a
+            // real exit. The corridor timer decides which one it was.
             WM_MOUSELEAVE => {
                 if let Some(ctx) = ctx_of(hwnd) {
                     if !ctx.dragging {
-                        ctx.state.hovering = false;
-                        ctx.state.hovered_control = None;
-                        ctx.state.pressed_control = None;
-                        apply_state(hwnd);
+                        SetTimer(hwnd, HOVER_TIMER, HOVER_POLL_MS, None);
                     }
                 }
                 LRESULT(0)
@@ -869,23 +970,33 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM)
                             update_animation_timer(hwnd);
                         }
                     }
+                    HOVER_TIMER => {
+                        // Still inside the overlay's own box: the pointer is
+                        // between blocks on its way to one, not gone. Only the
+                        // highlight follows it across the gap.
+                        let inside = cursor_in_client(hwnd).filter(|(x, y)| {
+                            ctx_of(hwnd).is_some_and(|c| c.layout.is_in_corridor(*x, *y))
+                        });
+                        match inside {
+                            Some((x, y)) => {
+                                if let Some(ctx) = ctx_of(hwnd) {
+                                    let hovered = ctx.layout.hit_test(x, y);
+                                    if ctx.state.hovered_control != hovered {
+                                        ctx.state.hovered_control = hovered;
+                                        repaint(hwnd);
+                                    }
+                                }
+                            }
+                            None => end_hover(hwnd),
+                        }
+                    }
                     DISMISS_TIMER => {
                         let _ = KillTimer(hwnd, DISMISS_TIMER);
                         if let Some(ctx) = ctx_of(hwnd) {
-                            // Leave an alert the pointer is resting on: the user
-                            // is reading it, and its buttons are under the mouse.
-                            let engaged = ctx.state.hovering
-                                && matches!(
-                                    ctx.state.hovered_control,
-                                    Some(
-                                        Control::NotificationAction0
-                                            | Control::NotificationAction1
-                                            | Control::NotificationDismiss
-                                    )
-                                );
-                            if engaged {
-                                arm_dismiss_timer(hwnd);
-                            } else if ctx.state.notification.take().is_some() {
+                            // A toast under the pointer is being read;
+                            // `arm_dismiss_timer` restarts the countdown when
+                            // the pointer leaves it.
+                            if !ctx.toast_hovered && ctx.state.notification.take().is_some() {
                                 apply_state(hwnd);
                             }
                         }
@@ -908,5 +1019,53 @@ extern "system" fn wndproc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM)
 
             _ => DefWindowProcW(hwnd, msg, wparam, lparam),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Replays the drag that would not stick: the app's own copy of the state
+    /// is stale the moment the pointer is released, and it re-pushes that copy
+    /// continuously.
+    #[test]
+    fn a_dragged_pill_survives_the_apps_stale_state_pushes() {
+        // Startup: the app pushes the persisted anchor and the pill takes it.
+        let (anchor, pushed) =
+            resolve_anchor(None, Anchor::BottomRight, Anchor::BottomCenter, false);
+        assert_eq!(anchor, Anchor::BottomRight, "first push places the pill");
+
+        // The user drags it across the screen; the window now owns MiddleLeft.
+        let dragged = Anchor::MiddleLeft;
+
+        // The metrics feed pushes again, still carrying the pre-drag anchor.
+        let (anchor, pushed) = resolve_anchor(pushed, Anchor::BottomRight, dragged, false);
+        assert_eq!(anchor, dragged, "an echo must not drag the pill home");
+
+        // ...and keeps pushing, many times a second.
+        let (anchor, pushed) = resolve_anchor(pushed, Anchor::BottomRight, dragged, false);
+        assert_eq!(anchor, dragged);
+
+        // Settings genuinely move it: a *changed* anchor is obeyed.
+        let (anchor, pushed) = resolve_anchor(pushed, Anchor::TopLeft, dragged, false);
+        assert_eq!(anchor, Anchor::TopLeft);
+
+        // And once the app has caught up, echoing the dragged value is a no-op.
+        let (anchor, _) = resolve_anchor(pushed, Anchor::TopLeft, Anchor::TopLeft, false);
+        assert_eq!(anchor, Anchor::TopLeft);
+    }
+
+    /// A push landing mid-drag must never teleport the pill out from under the
+    /// pointer, even when the app really did change the anchor.
+    #[test]
+    fn nothing_moves_the_pill_while_it_is_being_dragged() {
+        let (anchor, _) = resolve_anchor(
+            Some(Anchor::BottomRight),
+            Anchor::TopLeft,
+            Anchor::MiddleRight,
+            true,
+        );
+        assert_eq!(anchor, Anchor::MiddleRight);
     }
 }
