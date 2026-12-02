@@ -170,3 +170,17 @@ No composition, asset, level or index.html change (`history --since mine --who o
 | blackdetect / freezedetect | 0 black hits; 23 freeze hits, all explained (static holds, URL typing below threshold, end card) |
 
 Verdict: all checks pass; no return to AUD-03 needed. **The model measured and decoded frames but did not listen.** Owner: play the whole delivery file once (first word at 0.54 s, the 9.7-10.15 s and 170-175.4 s joins, 133-147 s, the last line "Explore the project on GitHub.") before QA-04. Upload, thumbnail and logged-out playback are QA-04; nothing was uploaded or submitted.
+
+## 12. QA-04: upload, thumbnail and logged-out viewing (2026-12-02)
+
+No composition, asset, level or index.html change; the delivery was not touched. Notes: `work/QA-04-notes.md`; sheet: `work/QA-04-upload-sheet.md`; screenshots: `work/QA-04-snaps/`; private proof: `../submission/QA-04-evidence.md`. The owner uploaded; nothing went to the portal.
+
+| Check | Result |
+|---|---|
+| Destination | YouTube, Unlisted. Official Rules name no platform or visibility; they ask for a "3-minute max video" |
+| URL | https://www.youtube.com/watch?v=OgdZj3pdXt4 (ID `OgdZj3pdXt4`) |
+| Delivery | SHA-256 `d0a47182f7c542f0ffecf5b8cf93ad0baee212bee8a447bdb4295f381e59d1b0`, 75,944,534 bytes, 1920x1080, 30/1, 182.000 s, 5460 frames |
+| Thumbnail | `../renders/hackathon-thumbnail.png` 1280x720 PNG, 45,829 bytes, 181.9 s end card, untracked |
+| Logged out (16:29 EST) | No login wall; 0:00 presenter, 0:10 "I built Oryn", 1:30 Zoom scene, 3:00 end card with the GitHub URL; duration 3:02; not muted; 1080p HD offered; no claim, restriction or processing notice on the page |
+
+Open: the delivery is 3:02 against the rules' "3-minute max" (owner decision before SUB-03); two rules PDFs disagree on the deadline (Dec 2 vs Dec 10); the owner's final sharing settings and Studio checks are not yet confirmed. **The model verified playback but did not listen.** Next: SUB-03.
