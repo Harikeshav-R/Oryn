@@ -1,0 +1,322 @@
+{
+  "ok": true,
+  "errorCount": 0,
+  "warningCount": 32,
+  "infoCount": 0,
+  "findings": [
+    {
+      "code": "timeline_track_too_dense",
+      "severity": "warning",
+      "message": "This HTML file has 86 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+      "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-captions.html"
+    },
+    {
+      "code": "composition_file_too_large",
+      "severity": "warning",
+      "message": "This HTML composition file has 1767 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+      "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h1-intro.html"
+    },
+    {
+      "code": "timeline_track_too_dense",
+      "severity": "warning",
+      "message": "This HTML file has 6 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+      "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h1-intro.html"
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-pdf-a\"> has data-start=\"2\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-pdf-a",
+      "fixHint": "Keep data-start=\"2\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-pdf-a\" class=\"clip hkp-media\" data-start=\"2\" data-duration=\"1\" data-media-start=\"1\" data-track-index=\"2\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" muted p...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 526,
+      "column": 1164
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-pdf-b\"> has data-start=\"3\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-pdf-b",
+      "fixHint": "Keep data-start=\"3\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-pdf-b\" class=\"clip hkp-media\" data-start=\"3\" data-duration=\"1\" data-media-start=\"1\" data-track-index=\"3\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" muted p...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 526,
+      "column": 1461
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-sheet\"> has data-start=\"2\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-sheet",
+      "fixHint": "Keep data-start=\"2\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-sheet\" class=\"clip hkp-media\" data-start=\"2\" data-duration=\"2\" data-media-start=\"3\" data-track-index=\"4\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" muted p...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 526,
+      "column": 1922
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-erp-a\"> has data-start=\"2\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-erp-a",
+      "fixHint": "Keep data-start=\"2\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-erp-a\" class=\"clip hkp-media\" data-start=\"2\" data-duration=\"1\" data-media-start=\"2\" data-track-index=\"5\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" muted p...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 526,
+      "column": 2483
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-erp-b\"> has data-start=\"3\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-erp-b",
+      "fixHint": "Keep data-start=\"3\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-erp-b\" class=\"clip hkp-media\" data-start=\"3\" data-duration=\"1\" data-media-start=\"2\" data-track-index=\"6\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" muted p...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 526,
+      "column": 2780
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-trk\"> has data-start=\"4\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-trk",
+      "fixHint": "Keep data-start=\"4\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-trk\" class=\"clip hkp-media\" data-start=\"4\" data-duration=\"1\" data-media-start=\"4\" data-track-index=\"7\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" muted pla...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 527,
+      "column": 353
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-slk\"> has data-start=\"4\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-slk",
+      "fixHint": "Keep data-start=\"4\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-slk\" class=\"clip hkp-media\" data-start=\"4\" data-duration=\"2\" data-media-start=\"6\" data-track-index=\"9\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" muted pla...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 527,
+      "column": 1072
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-crop-gm\"> has data-start=\"22\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-crop-gm",
+      "fixHint": "Keep data-start=\"22\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-crop-gm\" class=\"clip hkp-media\" data-start=\"22\" data-duration=\"4\" data-media-start=\"22\" data-track-index=\"10\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" mu...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 642,
+      "column": 531
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-crop-ns-a\"> has data-start=\"22\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-crop-ns-a",
+      "fixHint": "Keep data-start=\"22\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-crop-ns-a\" class=\"clip hkp-media\" data-start=\"22\" data-duration=\"2\" data-media-start=\"16\" data-track-index=\"11\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" ...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 642,
+      "column": 999
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-crop-ns-b\"> has data-start=\"24\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-crop-ns-b",
+      "fixHint": "Keep data-start=\"24\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-crop-ns-b\" class=\"clip hkp-media\" data-start=\"24\" data-duration=\"2\" data-media-start=\"16\" data-track-index=\"12\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" ...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 642,
+      "column": 1304
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h2-problem-v-crop-sl\"> has data-start=\"22\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h2-problem-v-crop-sl",
+      "fixHint": "Keep data-start=\"22\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h2-problem-v-crop-sl\" class=\"clip hkp-media\" data-start=\"22\" data-duration=\"4\" data-media-start=\"6\" data-track-index=\"13\" data-var-src=\"clip-h2-problem\" src=\"assets/clips/hackathon/hk-h2-problem.mp4\" mut...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+      "line": 642,
+      "column": 1773
+    },
+    {
+      "code": "duplicate_media_discovery_risk",
+      "severity": "warning",
+      "message": "Detected 2 matching video entries with the same source/start/duration.",
+      "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation.",
+      "snippet": "video src=assets/clips/hackathon/hk-h2-problem.mp4 data-start=2 data-duration=1",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html"
+    },
+    {
+      "code": "composition_file_too_large",
+      "severity": "warning",
+      "message": "This HTML composition file has 2299 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+      "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html"
+    },
+    {
+      "code": "composition_file_too_large",
+      "severity": "warning",
+      "message": "This HTML composition file has 882 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+      "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3a-lifecycle.html"
+    },
+    {
+      "code": "composition_file_too_large",
+      "severity": "warning",
+      "message": "This HTML composition file has 1026 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+      "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3b-ai.html"
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h3c-bob-bob-v2\"> has data-start=\"1\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h3c-bob-bob-v2",
+      "fixHint": "Keep data-start=\"1\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h3c-bob-bob-v2\" class=\"clip kit-bob-video\" data-bob-slot=\"BOB_BUILD\" data-start=\"1\" data-duration=\"1\" data-media-start=\"0\" data-track-index=\"3\" data-var-src=\"bob-footage-3\" src=\"assets/footage/bob-code.m...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html",
+      "line": 423,
+      "column": 15
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h3c-bob-bob-v3\"> has data-start=\"2\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h3c-bob-bob-v3",
+      "fixHint": "Keep data-start=\"2\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h3c-bob-bob-v3\" class=\"clip kit-bob-video\" data-bob-slot=\"BOB_REVIEW_REQUEST\" data-start=\"2\" data-duration=\"1\" data-media-start=\"0\" data-track-index=\"3\" data-var-src=\"bob-footage\" src=\"assets/footage/bob...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html",
+      "line": 424,
+      "column": 15
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h3c-bob-bob-v4\"> has data-start=\"3\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h3c-bob-bob-v4",
+      "fixHint": "Keep data-start=\"3\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h3c-bob-bob-v4\" class=\"clip kit-bob-video\" data-bob-slot=\"BOB_REVIEW_RESULT\" data-start=\"3\" data-duration=\"2\" data-media-start=\"12.066667\" data-track-index=\"3\" data-var-src=\"bob-footage\" src=\"assets/foot...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html",
+      "line": 425,
+      "column": 15
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h3c-bob-bob-v5\"> has data-start=\"5\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h3c-bob-bob-v5",
+      "fixHint": "Keep data-start=\"5\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h3c-bob-bob-v5\" class=\"clip kit-bob-video\" data-bob-slot=\"BOB_OUTCOME\" data-start=\"5\" data-duration=\"3\" data-media-start=\"13.566667\" data-track-index=\"3\" data-var-src=\"bob-footage\" src=\"assets/footage/bo...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html",
+      "line": 426,
+      "column": 15
+    },
+    {
+      "code": "composition_file_too_large",
+      "severity": "warning",
+      "message": "This HTML composition file has 2083 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+      "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html"
+    },
+    {
+      "code": "composition_file_too_large",
+      "severity": "warning",
+      "message": "This HTML composition file has 892 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+      "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h4c-playbook.html"
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h4h-breadth-clip-matrix\"> has data-start=\"9\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h4h-breadth-clip-matrix",
+      "fixHint": "Keep data-start=\"9\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h4h-breadth-clip-matrix\" class=\"clip hk13-clip\" data-start=\"9\" data-duration=\"2\" data-media-start=\"12\" data-track-index=\"1\" data-var-src=\"clip-h4h-breadth\" src=\"assets/clips/hackathon/hk-h4h-breadth.mp4\"...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h4h-breadth.html",
+      "line": 122,
+      "column": 7
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h4h-breadth-clip-summary\"> has data-start=\"11\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h4h-breadth-clip-summary",
+      "fixHint": "Keep data-start=\"11\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h4h-breadth-clip-summary\" class=\"clip hk13-clip\" data-start=\"11\" data-duration=\"1\" data-media-start=\"15\" data-track-index=\"1\" data-var-src=\"clip-h4h-breadth\" src=\"assets/clips/hackathon/hk-h4h-breadth.mp...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h4h-breadth.html",
+      "line": 123,
+      "column": 7
+    },
+    {
+      "code": "nested_media_start_basis_ambiguous",
+      "severity": "warning",
+      "message": "<video id=\"hk-h5-close-presenter\"> has data-start=\"11\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+      "elementId": "hk-h5-close-presenter",
+      "fixHint": "Keep data-start=\"11\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start.",
+      "snippet": "<video id=\"hk-h5-close-presenter\" class=\"clip kit-presenter\" data-start=\"11\" data-duration=\"5\" data-media-start=\"0\" data-track-index=\"3\" data-has-audio=\"true\" playsinline data-var-src=\"presenter-close\" src=\"assets/foo...",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html",
+      "line": 763,
+      "column": 72
+    },
+    {
+      "code": "duplicate_media_discovery_risk",
+      "severity": "warning",
+      "message": "Detected 6 matching img entries with the same source/start/duration.",
+      "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation.",
+      "snippet": "img src=assets/clips/hackathon/hk-h4f-job-f266.png data-start=3 data-duration=1",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html"
+    },
+    {
+      "code": "duplicate_media_discovery_risk",
+      "severity": "warning",
+      "message": "Detected 2 matching img entries with the same source/start/duration.",
+      "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation.",
+      "snippet": "img src=assets/clips/hackathon/hk-h4f-job-f299.png data-start=7 data-duration=1",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html"
+    },
+    {
+      "code": "duplicate_media_discovery_risk",
+      "severity": "warning",
+      "message": "Detected 3 matching img entries with the same source/start/duration.",
+      "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation.",
+      "snippet": "img src=assets/clips/hackathon/hk-h4g-heal-f350.png data-start=8 data-duration=1",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html"
+    },
+    {
+      "code": "composition_file_too_large",
+      "severity": "warning",
+      "message": "This HTML composition file has 3325 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+      "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html"
+    },
+    {
+      "code": "timeline_track_too_dense",
+      "severity": "warning",
+      "message": "This HTML file has 16 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+      "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate.",
+      "file": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html"
+    }
+  ],
+  "filesScanned": 17,
+  "unmountedCompositions": [
+    "compositions/kit/diagrams.html",
+    "compositions/kit/end-card.html",
+    "compositions/kit/evidence.html",
+    "compositions/kit/identity.html",
+    "compositions/kit/montage.html",
+    "compositions/kit/stage.html",
+    "compositions/kit/type.html"
+  ],
+  "_meta": {
+    "version": "0.10.10",
+    "updateAvailable": false
+  }
+}

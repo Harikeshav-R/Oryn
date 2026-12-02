@@ -155,3 +155,18 @@ The owner reviewed the review draft, reported everything good, and took every re
 | Script times (P2-2) | `hackathon-video-script.md` synced to Part B (09:14 / 10:02 / 13:40, Fri 17:00 -> 12:00) |
 | "Illustrative comparison" tags | Keep |
 | Human listening | Owner reviewed the draft and approved; QA-03 re-listens to the delivery file |
+
+## 11. QA-03: render and inspection of the delivery (2026-12-02)
+
+No composition, asset, level or index.html change (`history --since mine --who opus`: no changes). Evidence in `work/QA-03-*` (notes: `work/QA-03-notes.md`). Renders are untracked in `../renders/`: `hackathon-final-draft.mp4` (48.68 MB), `hackathon-delivery.mp4` (75.94 MB), `hackathon-check-60.png`.
+
+| Check | Result (delivery file, measured) |
+|---|---|
+| lint / check (start and end) | 0 errors; 32 lint warnings, 21 craft warnings (same as QA-01) |
+| ffprobe | h264 yuv420p 1920x1080, r_frame_rate 30/1, duration 182.000000, nb_read_frames 5460 (draft identical); one video and one AAC LC 48 kHz stereo stream, both 182.000 s |
+| Loudness | -16.0 LUFS integrated, LRA 3.7 LU, true peak -1.5 dBTP; `hyperframes audio`: sample peak -1.5, clipping 0, silence only 181.595-182.0 (`work/QA-03-audio.json`) |
+| vs review draft | PSNR avg 43.92 dB (min 35.57 at 76.37 s), SSIM avg 0.9942 (min 0.9706), 480x270 PSNR min 44.16: encoder-quality difference only, no content difference |
+| Decoded frames | 0 s presenter without type; 10.0, 62.0, 159.0 s cuts not black or empty (luma about 215); 60, 110.5, 130.5, 170.5 s as expected; 181.9 s and last frame: wordmark, URL, credit, no caret |
+| blackdetect / freezedetect | 0 black hits; 23 freeze hits, all explained (static holds, URL typing below threshold, end card) |
+
+Verdict: all checks pass; no return to AUD-03 needed. **The model measured and decoded frames but did not listen.** Owner: play the whole delivery file once (first word at 0.54 s, the 9.7-10.15 s and 170-175.4 s joins, 133-147 s, the last line "Explore the project on GitHub.") before QA-04. Upload, thumbnail and logged-out playback are QA-04; nothing was uploaded or submitted.
