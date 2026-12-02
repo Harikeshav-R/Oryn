@@ -18,7 +18,7 @@ Portal: BeMyApp "AI Builders Challenge - North America". Private proof: `../subm
 - Slides: not verifiable logged out (behind login).
 
 ## Not verified / open
-- Confirmation text and submission ID were not given to the model. Fill the placeholders in the evidence file.
+- Confirmation, as reported by the owner: "Your project has been submitted"; ID 6b0e2675e88056a356bcfa8f (same as the portal project ID); 5:07 PM EST. The model did not see the confirmation screen.
 - Slide 7 says "Bob helped build the whole thing."; recordings show review and verification only. Owner accepted nothing on this in the session.
 - Certificate is a Firefox print-to-PDF of the SkillsBuild page, not IBM's own download.
 - The list card crops the banner (wordmark partly cut); page view shows it whole.

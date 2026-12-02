@@ -192,10 +192,10 @@ Notes: `work/SUB-03-notes.md`; private proof: `../submission/SUB-03-evidence.md`
 | Check | Result |
 |---|---|
 | Portal fields | Name, description, challenge (AI for Business), GitHub link, banner, issue/solution, 3 steps, slides PDF (11 pages), video link, certificate PDF and note, team: all shown by the portal after save. No institution field. |
-| Published | Card moved from Draft to listed at 17:08 EST. Confirmation text and submission ID were not given to the model. |
+| Published | Owner reports confirmation "Your project has been submitted", ID `6b0e2675e88056a356bcfa8f`, 5:07 PM EST (not seen by the model). The model saw the card move from Draft to listed at 17:08 EST. |
 | Deadline text | Portal banner Dec 10, 5:00 PM; event page Dec 10 5:00 PM EST; Official Rules Dec 2, 5:00 PM ET. Publish observed after 17:00 EST on Dec 2. |
 | Logged out: project page | FAIL as a public page: `#/forbidden` sign-in wall; other teams and the list behave the same, so no public URL exists. |
 | Logged out: video | PASS: Unlisted, 3:02, plays, presenter first frame, title card near 0:12, end card with the GitHub URL. |
 | Logged out: slides | Not verifiable (behind login). |
 
-Open: confirmation text and ID to be added by the owner; slide 7 "Bob helped build the whole thing." vs review-only recordings; certificate is a print-to-PDF copy. **The model verified playback but did not listen; the owner pressed Publish.**
+Open: submission at 5:07 PM EST is after the Rules deadline of 5:00 PM ET and before the portal banner of Dec 10; slide 7 "Bob helped build the whole thing." vs review-only recordings; certificate is a print-to-PDF copy. **The model verified playback but did not listen; the owner pressed Publish.**

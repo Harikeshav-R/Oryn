@@ -5,12 +5,12 @@ Time basis: America/New_York (EST), 2026-12-02. Model clock at publish observati
 ## Submission status
 - Portal: https://aibuilderschallenge-na-platform.bemyapp.com (BeMyApp), challenge "AI for Business Challenge".
 - The owner pressed Publish project. The model did not click Publish or Submit.
-- Observed by the model at 17:08:08: the project card "Oryn" listed under "My projects" with no "Draft" badge (it showed "Draft" at the start of the session). The click time was not reported.
-- Portal confirmation text: NOT reported to the model. The owner said "Submission ID is in the confirmation" but did not paste it. Fill in: `[OWNER: confirmation text]`.
-- Submission ID: NOT reported. Fill in: `[OWNER: submission ID]`.
-- Portal project ID (from the card link, not a submission ID): `6b0e2675e88056a356bcfa8f`.
+- Observed by the model at 17:08:08: the project card "Oryn" listed under "My projects" with no "Draft" badge (it showed "Draft" at the start of the session).
+- Portal confirmation text, as reported by the owner: "Your project has been submitted". The model did not see the confirmation screen; this is the owner's report.
+- Submission ID, as reported by the owner: `6b0e2675e88056a356bcfa8f`. It is identical to the portal project ID in the project's edit URL, which the model read from the card link.
+- Submission time, as reported by the owner: 5:07 PM EST, 2026-12-02. This is consistent with the model's 17:08:08 observation.
 - Public project-page URL: none exists. See logged-out verdicts.
-- Deadline text: the portal banner reads "Deadline: 10th December, 05:00 PM". The Official Rules (sections 4-5) say December 2, 5:00 PM ET. Publish was observed at 17:08 EST, after the Rules time. The event page says "November 2 - December 10, 2026" and "December 10, 2026 at 5:00 PM EST".
+- Deadline text: the portal banner reads "Deadline: 10th December, 05:00 PM". The Official Rules (sections 4-5) say December 2, 5:00 PM ET. Submission at 5:07 PM EST is 7 minutes after the Rules time and before the portal banner time. The event page says "November 2 - December 10, 2026" and "December 10, 2026 at 5:00 PM EST".
 
 ## Field table (as filled in the portal)
 | Portal field | Value or file | Confirmed |
@@ -45,5 +45,5 @@ The model verified playback but did not listen; it cannot hear audio.
 
 ## Not verified
 - Judge-visible rendering of the page, banner on the page card as a judge sees it, and the slide file behind the login.
-- Confirmation text, submission ID, exact publish time.
-- Whether publishing after 17:00 EST counts under the Official Rules (December 2) or the portal banner (December 10).
+- Confirmation text, submission ID and time are the owner's report; the model did not see the confirmation screen.
+- Whether a submission at 5:07 PM EST counts under the Official Rules (December 2, 5:00 PM ET) or the portal banner (December 10).
