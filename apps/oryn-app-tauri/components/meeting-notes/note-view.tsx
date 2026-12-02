@@ -132,6 +132,7 @@ import {
   readRememberedShare,
   rememberedSendLabel,
 } from "@/lib/connected-share-preference";
+import { useMeetingOneTapSend } from "./use-meeting-one-tap-send";
 import {
   resolveTranscriptOpen,
   type TranscriptOpenIntent,
@@ -318,6 +319,29 @@ export function NoteView({
       }),
     [attendees, meeting, note, title],
   );
+  const oneTapSend = useMeetingOneTapSend(shareArtifact);
+
+  /**
+   * The press is the confirmation, so the receipt has to be unmissable.
+   *
+   * Nothing was reviewed on the way out: the user pressed a button naming a
+   * destination and the message left. Saying exactly where it landed is what
+   * keeps that honest, and a failure has to be loud for the same reason —
+   * silence after a send reads as success.
+   */
+  const handleOneTapSend = useCallback(async () => {
+    const result = await oneTapSend.send();
+    if (result.ok) {
+      toast({ title: result.detail });
+      return;
+    }
+    toast({
+      title: "couldn't send",
+      description: result.error,
+      variant: "destructive",
+    });
+  }, [oneTapSend, toast]);
+
   const summaryPipeSlug = settings.meetingSummaryPipeSlug || "meeting-summary";
   const summaryWorking =
     summarizing ||
@@ -1777,16 +1801,21 @@ export function NoteView({
                     can_send: shareArtifact.sections.length > 0,
                   });
                 }}
+                resendLabel={oneTapSend.label ?? undefined}
                 onShare={(action) => {
                   posthog.capture("meeting_share_action", {
                     action,
-                    from_rule: action === "summary" || action === "send",
+                    from_rule:
+                      action === "summary" ||
+                      action === "send" ||
+                      action === "resend",
                     has_summary: canShareSummary,
                   });
                   if (action === "summary") void handleCopySummary();
                   else if (action === "email") void handleEmailSummary();
                   else if (action === "transcript") void handleCopyTranscript();
                   else if (action === "send") setShareOpen(true);
+                  else if (action === "resend") void handleOneTapSend();
                   else void handleCopy();
                 }}
               />
@@ -1831,27 +1860,6 @@ export function NoteView({
               transcriptOpen={transcriptOpen}
               onTranscriptToggle={() => setTranscriptOpen((open) => !open)}
             />
-
-            {/* `activity` is cast from an HTTP body, not validated, so a
-                payload missing `audio_summary` used to throw here and take the
-                whole note — text, transcript, controls — to the global error
-                boundary over a supporting strip. Degrade instead. */}
-            {meetingCtx?.activity && (
-              <div className="mt-10 select-text space-y-6">
-                {Array.isArray(
-                  meetingCtx.activity.audio_summary?.top_transcriptions,
-                ) && (
-                  <ReplayStrip
-                    meetingId={meeting.id}
-                    segments={
-                      meetingCtx.activity.audio_summary.top_transcriptions
-                    }
-                    timeRange={meetingCtx.activity.time_range}
-                  />
-                )}
-                <Receipts activity={meetingCtx.activity} />
-              </div>
-            )}
           </div>
         </section>
 
@@ -1883,6 +1891,32 @@ export function NoteView({
             onGenerate={handleSummaryAction}
             canGenerate={
               canSummarizeMeeting && !summaryWorking && !retranscribing
+            }
+            // Mounted with the tab rather than always: the strip pulls the
+            // meeting's transcript rows and frame samples, and opening a
+            // meeting to read notes or the transcript should not pay for
+            // evidence nobody asked to see.
+            activity={
+              // `activity` is cast from an HTTP body, not validated, so a
+              // payload missing `audio_summary` used to throw here and take
+              // the whole surface to the global error boundary over a
+              // supporting strip. Degrade instead.
+              meetingCtx?.activity ? (
+                <>
+                  {Array.isArray(
+                    meetingCtx.activity.audio_summary?.top_transcriptions,
+                  ) && (
+                    <ReplayStrip
+                      meetingId={meeting.id}
+                      segments={
+                        meetingCtx.activity.audio_summary.top_transcriptions
+                      }
+                      timeRange={meetingCtx.activity.time_range}
+                    />
+                  )}
+                  <Receipts activity={meetingCtx.activity} />
+                </>
+              ) : null
             }
           />
         )}

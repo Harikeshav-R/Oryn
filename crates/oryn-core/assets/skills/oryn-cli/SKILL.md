@@ -5,16 +5,19 @@ description: Manage oryn pipes (scheduled AI automations) and connections (Teleg
 
 # Oryn CLI
 
-Use `bun x oryn@latest` to run CLI commands. No separate install needed.
+Run every CLI command exactly like this, from a clean temp directory so `bun x` cannot collide with a project's `node_modules`:
 
-**IMPORTANT**: Always run `bun x` commands from a clean temp directory to avoid node_modules conflicts:
 ```bash
-cd "$(mktemp -d)" && bun x oryn@latest <command>
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} <command>
 ```
 
-**Rules:** every invocation is `cd "$(mktemp -d)" && bun x oryn@latest …` · never drop the `cd` prefix · never drop `@latest` · copy the examples below verbatim rather than shortening them · because the `cd` changes your working directory, **any path you pass must be absolute** (`~/...` or `/...`), never relative (`./my-pipe`).
+`$ORYN_CLI` is an already-resolved native binary that oryn publishes and refreshes for you. When it is set, a call costs **~0.15s**. The `bun x oryn@latest` fallback runs when it is not (a plain terminal, a fresh install, an offline machine) and costs **~4s**, because `@latest` re-resolves the npm registry every single time. Never replace the whole expression with just `bun x oryn@latest` — you would give up the fast path for no reason.
+
+**Rules:** every invocation is `cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} …` · keep the `${ORYN_CLI:-…}` form intact · never drop the `cd` prefix · copy the examples below verbatim rather than shortening them · because the `cd` changes your working directory, **any path you pass must be absolute** (`~/...` or `/...`), never relative (`./my-pipe`).
 
 Works on macOS, Linux, and Windows: the CLI always runs under bash, and `mktemp` is present on all three (on Windows via the bundled git-portable `usr/bin`).
+
+**The CLI is the slow path.** Even at 0.15s it is a process spawn; the local REST API answers the same read in ~0.02s (see the `oryn-api` skill). Use the CLI for state changes it uniquely owns — `pipe enable`, `connection set` — and read through the API or MCP tools.
 
 > **Sandboxed shells:** some agents (e.g. Codex) block all shell network access, so `bun x` cannot fetch the package and CLI calls to `localhost:3030` fail instantly. If that happens, use the oryn MCP tools instead of the CLI.
 
@@ -22,7 +25,7 @@ Works on macOS, Linux, and Windows: the CLI always runs under bash, and `mktemp`
 
 - **All platforms** → `bash` (on Windows, the bundled git-portable bash is used automatically)
 
-> **Note:** the bash tool truncates output around ~50 KB. Long listings (`connection list`, `pipe list`, etc.) are sorted with connected/enabled rows first, but if you need a specific row, pipe through `grep` or `head` rather than scanning the full output — e.g. `cd "$(mktemp -d)" && bun x oryn@latest connection list | grep -E 'browser|connected'`.
+> **Note:** the bash tool truncates output around ~50 KB. Long listings (`connection list`, `pipe list`, etc.) are sorted with connected/enabled rows first, but if you need a specific row, pipe through `grep` or `head` rather than scanning the full output — e.g. `cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection list | grep -E 'browser|connected'`.
 
 ---
 
@@ -33,14 +36,14 @@ Pipes are markdown-based AI automations that run on schedule. Each pipe lives at
 ### Commands
 
 ```bash
-cd "$(mktemp -d)" && bun x oryn@latest pipe list                    # List all pipes (compact table)
-cd "$(mktemp -d)" && bun x oryn@latest pipe enable <name>           # Enable a pipe
-cd "$(mktemp -d)" && bun x oryn@latest pipe disable <name>          # Disable a pipe
-cd "$(mktemp -d)" && bun x oryn@latest pipe run <name>              # Run once immediately (for testing)
-cd "$(mktemp -d)" && bun x oryn@latest pipe logs <name>             # View execution logs
-cd "$(mktemp -d)" && bun x oryn@latest pipe install <url-or-abs-path>  # Install from GitHub or an absolute local path
-cd "$(mktemp -d)" && bun x oryn@latest pipe delete <name>           # Delete a pipe
-cd "$(mktemp -d)" && bun x oryn@latest pipe models list             # View AI model presets
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe list                    # List all pipes (compact table)
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe enable <name>           # Enable a pipe
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe disable <name>          # Disable a pipe
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe run <name>              # Run once immediately (for testing)
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe logs <name>             # View execution logs
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe install <url-or-abs-path>  # Install from GitHub or an absolute local path
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe delete <name>           # Delete a pipe
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe models list             # View AI model presets
 ```
 
 ### Creating a Pipe
@@ -91,9 +94,9 @@ Oryn prepends a context header with time range, timezone, OS, and API URL before
 
 After creating:
 ```bash
-cd "$(mktemp -d)" && bun x oryn@latest pipe install ~/.oryn/pipes/my-pipe
-cd "$(mktemp -d)" && bun x oryn@latest pipe enable my-pipe
-cd "$(mktemp -d)" && bun x oryn@latest pipe run my-pipe   # terminal-only; in-app chat uses the workflow below
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe install ~/.oryn/pipes/my-pipe
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe enable my-pipe
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} pipe run my-pipe   # terminal-only; in-app chat uses the workflow below
 ```
 
 ### Testing from in-app chat
@@ -157,29 +160,29 @@ Manage integrations (Telegram, Slack, Discord, Email, Todoist, Teams) from the C
 ### Commands
 
 ```bash
-cd "$(mktemp -d)" && bun x oryn@latest connection list              # List all connections + status
-cd "$(mktemp -d)" && bun x oryn@latest connection list --json       # JSON output
-cd "$(mktemp -d)" && bun x oryn@latest connection get <id>          # Show status + non-secret settings
-cd "$(mktemp -d)" && bun x oryn@latest connection get <id> --json   # JSON output
-cd "$(mktemp -d)" && bun x oryn@latest connection set <id> key=val  # Save credentials
-cd "$(mktemp -d)" && bun x oryn@latest connection test <id>         # Test a connection
-cd "$(mktemp -d)" && bun x oryn@latest connection remove <id>       # Remove credentials
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection list              # List all connections + status
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection list --json       # JSON output
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection get <id>          # Show status + non-secret settings
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection get <id> --json   # JSON output
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection set <id> key=val  # Save credentials
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection test <id>         # Test a connection
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection remove <id>       # Remove credentials
 ```
 
 ### Examples
 
 ```bash
 # Set up Telegram
-cd "$(mktemp -d)" && bun x oryn@latest connection set telegram bot_token=123456:ABC-DEF chat_id=5776185278
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection set telegram bot_token=123456:ABC-DEF chat_id=5776185278
 
 # Set up Slack webhook
-cd "$(mktemp -d)" && bun x oryn@latest connection set slack webhook_url=https://hooks.slack.com/services/...
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection set slack webhook_url=https://hooks.slack.com/services/...
 
 # Verify it works
-cd "$(mktemp -d)" && bun x oryn@latest connection test telegram
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection test telegram
 
 # Check what's connected
-cd "$(mktemp -d)" && bun x oryn@latest connection list
+cd "$(mktemp -d)" && ${ORYN_CLI:-bun x oryn@latest} connection list
 ```
 
 Connection IDs: `telegram`, `slack`, `discord`, `email`, `todoist`, `teams`, `google-calendar`, `openclaw`
