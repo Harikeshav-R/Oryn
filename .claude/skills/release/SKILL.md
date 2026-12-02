@@ -25,14 +25,12 @@ Automate releasing all components of the oryn monorepo.
 
 ## When to Release What
 
-**Always release CLI** when there are changes to core oryn code:
-- `oryn-core/`
-- `oryn-vision/`
-- `oryn-audio/`
-- `oryn-server/`
-- `oryn-db/`
-- `oryn-events/`
-- `oryn-integrations/`
+**Always release CLI** when there are changes under `crates/`. Every shipped Rust
+crate lives there, and the `oryn` CLI binary is built from
+`crates/oryn-engine` (`[[bin]] name = "oryn"`), so it links whatever
+its dependency graph pulls in. That includes `oryn-a11y` and
+`oryn-semantic`, which are easy to overlook because they are not named
+"core" or "server".
 
 **App-only release** is fine when changes are only in:
 - `apps/oryn-app-tauri/` (UI/frontend changes)
@@ -44,8 +42,19 @@ To check what changed since last CLI release:
 git log --oneline --all | grep -E "CLI to v" | head -1
 
 # Check if core code changed since then
-git diff <COMMIT>..HEAD --stat -- oryn-core oryn-vision oryn-audio oryn-server oryn-db oryn-events oryn-integrations
+git diff <COMMIT>..HEAD --stat -- crates/
 ```
+
+> **An empty diff here is only trustworthy if the pathspec exists.** `git diff -- <path>`
+> prints nothing and exits 0 for a path that is not in the tree, so a stale pathspec
+> reads exactly like "nothing changed" and you ship an app-only release that drops
+> real engine fixes. This skill previously listed top-level `oryn-core/`,
+> `oryn-vision/`, `oryn-server/` and friends, all of which had moved
+> under `crates/`, so the check silently passed on every release. Confirm the path
+> resolves before believing the result:
+> ```bash
+> ls -d crates/ || echo "PATHSPEC STALE, fix this skill before trusting the diff"
+> ```
 
 ## Release Workflow
 
