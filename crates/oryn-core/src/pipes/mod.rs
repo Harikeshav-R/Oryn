@@ -2272,7 +2272,7 @@ async fn setup_pipe_permissions(
     if perms.has_any_restrictions() || force_write {
         // Generate a unique pipe token for server-side enforcement
         use rand::Rng;
-        let suffix: u64 = rand::thread_rng().gen();
+        let suffix: u64 = rand::rng().random();
         let t = format!("sp_pipe_{:016x}", suffix);
         perms.pipe_token = Some(t.clone());
 
@@ -8778,7 +8778,7 @@ mod tests {
             .expect("meeting-summary is bundled");
         assert!(migrate_builtin_pipe_text("meeting-summary", bundled).is_none());
         let (config, body) = parse_frontmatter(bundled).expect("bundled prompt should parse");
-        assert_eq!(config.timeout, Some(300));
+        assert_eq!(config.timeout, Some(600));
         assert!(!body.contains("buildMeetingSummarizeInstructions"));
         assert!(body.contains("oryn API search is required"));
         assert!(body.contains("never run recursive `find` or `grep`"));
