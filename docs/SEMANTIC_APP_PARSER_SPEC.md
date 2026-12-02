@@ -1,5 +1,9 @@
 # Semantic App Parser
 
+<!-- doc-covers: crates/oryn-semantic -->
+<!-- doc-verified: bc84cd3c8 -->
+> **Current.** Last verified against bc84cd3c8 (2026-11-22).
+
 > **Status**: Experimental end-to-end path, opt-in and off by default
 > **Date**: 2026-11-21
 

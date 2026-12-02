@@ -1,5 +1,9 @@
 # SQLite quarantine and recovery
 
+<!-- doc-covers: crates/oryn-sqlite-recovery, crates/oryn-sqlite-coordinator -->
+<!-- doc-verified: 8be4d97b8 -->
+> **Current.** Last verified against 8be4d97b8 (2026-11-21).
+
 Oryn treats `SQLITE_IOERR`, `SQLITE_CORRUPT`, `SQLITE_FULL`, and
 `SQLITE_NOTADB` as generation-ending faults. A new connection, pool, engine, or
 app process is not recovery: it would still open the same physical database and

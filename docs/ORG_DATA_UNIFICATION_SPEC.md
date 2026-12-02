@@ -1,5 +1,9 @@
 # Org data unification spec
 
+<!-- doc-covers: crates/oryn-team-memory -->
+<!-- doc-verified: 8c0d11e2f -->
+> **Current.** Last verified against 8c0d11e2f (2026-11-19).
+
 Status: proposal. Spans two repos: `oryn` (desktop/engine, this repo) and
 `website-oryn` (cloud control plane + runner).
 

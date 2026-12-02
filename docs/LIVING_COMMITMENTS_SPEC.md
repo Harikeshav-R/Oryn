@@ -4,6 +4,10 @@
 
 # Living commitments: reusable interactive lists
 
+<!-- doc-covers: crates/oryn-core/src/pipes -->
+<!-- doc-verified: 6961bfb55 -->
+> **Current.** Last verified against 6961bfb55 (2026-11-21).
+
 ## Decision
 
 Do not add a `commitments` or `accounting` Block type. Both experiences are compositions of the existing Live View components. The reusable addition is optional item identity and actions on `list.v1`:

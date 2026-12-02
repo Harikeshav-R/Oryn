@@ -1,5 +1,9 @@
 # Telemetry Support Context
 
+<!-- doc-covers: crates/oryn-telemetry-wire -->
+<!-- doc-verified: 86f43d4c8 -->
+> **Current.** Last verified against 86f43d4c8 (2026-11-18).
+
 Customers who embed the Oryn CLI can attach a stable, non-PII support
 identity to Oryn's existing telemetry pipeline. This lets Oryn support
 filter Sentry errors and PostHog events by customer, deployment, or host app.
