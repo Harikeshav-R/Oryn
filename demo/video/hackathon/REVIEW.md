@@ -184,3 +184,18 @@ No composition, asset, level or index.html change; the delivery was not touched.
 | Logged out (16:29 EST) | No login wall; 0:00 presenter, 0:10 "I built Oryn", 1:30 Zoom scene, 3:00 end card with the GitHub URL; duration 3:02; not muted; 1080p HD offered; no claim, restriction or processing notice on the page |
 
 Open: the delivery is 3:02 against the rules' "3-minute max" (owner decision before SUB-03); two rules PDFs disagree on the deadline (Dec 2 vs Dec 10); the owner's final sharing settings and Studio checks are not yet confirmed. **The model verified playback but did not listen.** Next: SUB-03.
+
+## 13. SUB-03: portal fill, publish and logged-out check (2026-12-02)
+
+Notes: `work/SUB-03-notes.md`; private proof: `../submission/SUB-03-evidence.md`; screenshots: `work/SUB-03-snaps/`. No composition, asset or delivery change. The model filled the portal fields; the owner pressed Publish.
+
+| Check | Result |
+|---|---|
+| Portal fields | Name, description, challenge (AI for Business), GitHub link, banner, issue/solution, 3 steps, slides PDF (11 pages), video link, certificate PDF and note, team: all shown by the portal after save. No institution field. |
+| Published | Card moved from Draft to listed at 17:08 EST. Confirmation text and submission ID were not given to the model. |
+| Deadline text | Portal banner Dec 10, 5:00 PM; event page Dec 10 5:00 PM EST; Official Rules Dec 2, 5:00 PM ET. Publish observed after 17:00 EST on Dec 2. |
+| Logged out: project page | FAIL as a public page: `#/forbidden` sign-in wall; other teams and the list behave the same, so no public URL exists. |
+| Logged out: video | PASS: Unlisted, 3:02, plays, presenter first frame, title card near 0:12, end card with the GitHub URL. |
+| Logged out: slides | Not verifiable (behind login). |
+
+Open: confirmation text and ID to be added by the owner; slide 7 "Bob helped build the whole thing." vs review-only recordings; certificate is a print-to-PDF copy. **The model verified playback but did not listen; the owner pressed Publish.**
