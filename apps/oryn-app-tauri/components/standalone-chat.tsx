@@ -18,6 +18,7 @@ import { acpAdapterInfo } from "@/lib/utils/preset-appearance";
 import { BrowserSidebar } from "@/components/browser-sidebar";
 import { toast } from "@/components/ui/use-toast";
 import type { AIPreset, JsonValue } from "@/lib/utils/tauri";
+import { pickPipePreset } from "@/lib/utils/pick-pipe-preset";
 // OpenAI SDK no longer used directly — all providers route through Pi agent
 import posthog from "posthog-js";
 import { useAcpWarmup } from "@/components/chat/standalone/hooks/use-acp-warmup";
@@ -43,6 +44,7 @@ import {
   isConversationHistorySyncPrompt,
   isInjectedTitleSourcePrompt,
   normalizeComposerMentionsForModel,
+  type ComposerCommandId,
   type ComposerSkillReference,
 } from "@/lib/chat-utils";
 import { useAutoSuggestions } from "@/lib/hooks/use-auto-suggestions";
@@ -160,6 +162,13 @@ export function StandaloneChat({
   const rolloutSettings = React.useMemo(
     () => ({ ...settings, aiPresets: availableAiPresets }) as typeof settings,
     [settings, availableAiPresets],
+  );
+  // Preset the first-run summary is written with. Sourced from the
+  // rollout-filtered list so it inherits the ACP gate, and passed down as a
+  // prop so the pane and banner below stay renderable without a provider.
+  const firstRunAiPreset = React.useMemo(
+    () => pickPipePreset(availableAiPresets as AIPreset[]),
+    [availableAiPresets],
   );
   const { isMac, isWindows, isLoading: isPlatformLoading } = usePlatform();
   const hardcodedConnectionTiles = useHardcodedTiles();
@@ -418,6 +427,11 @@ export function StandaloneChat({
   const openMentionConversationRef = useRef<
     ((conversationId: string) => void | Promise<void>) | null
   >(null);
+  // `/` commands run handlers that are declared further down this component, so
+  // they are reached through a ref rather than reordering the whole file.
+  const runComposerCommandRef = useRef<
+    ((commandId: ComposerCommandId) => void | Promise<void>) | null
+  >(null);
 
   const atMentionSuggestions = React.useMemo(
     () => [...STATIC_MENTION_SUGGESTIONS, ...appMentionSuggestions],
@@ -475,6 +489,7 @@ export function StandaloneChat({
     allTagMentionSuggestions,
     onOpenConversation: (targetConversationId) =>
       openMentionConversationRef.current?.(targetConversationId),
+    onRunCommand: (commandId) => runComposerCommandRef.current?.(commandId),
   });
   const dropdownRef = useRef<HTMLDivElement>(null);
   // Root of the chat surface. The webview drag-drop event is window-global and
@@ -1200,6 +1215,25 @@ export function StandaloneChat({
   if (typeof window !== "undefined") {
     (window as any).__e2eStopChat = handleStop;
   }
+
+  // Render assignment, matching openMentionConversationRef above: every handler
+  // a `/` command needs is defined by this point.
+  runComposerCommandRef.current = async (commandId: ComposerCommandId) => {
+    switch (commandId) {
+      case "new-chat":
+        await startNewConversationRef.current?.();
+        return;
+      case "stop":
+        await handleStop();
+        return;
+      case "inspector":
+        toggleInspector();
+        return;
+      case "pipes":
+        await commands.showWindow({ Home: { page: "pipes" } });
+        return;
+    }
+  };
 
 
   const answerPiExtensionUiRequest = useCallback(async (
@@ -1995,6 +2029,8 @@ export function StandaloneChat({
       <div className="flex-1 flex min-h-0" data-browser-panel-host>
       <div className="flex-1 flex flex-col min-w-0" data-firstrun-target="messages">
       <ChatMainPane
+        firstRunAiPreset={firstRunAiPreset}
+        firstRunUserToken={settings?.user?.token ?? null}
         hideInlineHistory={hideInlineHistory}
         showHistory={showHistory}
         onCloseHistory={() => setShowHistory(false)}

@@ -1500,6 +1500,20 @@ async fn main() -> anyhow::Result<()> {
             })
         }));
     }
+    // Give scheduled runs the same Live View target authority the foreground
+    // refresh button sends, so a Pipe feeding several dashboards refreshes all
+    // of them instead of leaving the ones it skipped stale until a manual click.
+    {
+        let oryn_dir_for_live_views = local_data_dir.clone();
+        pipe_manager.set_scheduled_run_context(std::sync::Arc::new(move |pipe_name: &str| {
+            oryn_engine::live_views::scheduled_live_view_run_context_for_dir(
+                &oryn_dir_for_live_views,
+                pipe_name,
+                chrono::Local::now(),
+            )
+            .map(|context| oryn_engine::pipes_api::format_run_context(&context))
+        }));
+    }
     // Inject local API key so pipe subprocesses can authenticate to localhost
     if config.api_auth {
         pipe_manager.set_local_api_key(config.api_auth_key.clone());
