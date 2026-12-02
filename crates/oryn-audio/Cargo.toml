@@ -66,6 +66,10 @@ oryn-core = { path = "../oryn-core" }
 oryn-events = { path = "../oryn-events" }
 oryn-config = { path = "../oryn-config" }
 oryn-db = { path = "../oryn-db" }
+# Already linked transitively through oryn-db, whose write APIs return
+# sqlx::Error. Declared directly so the audio write path can classify *which*
+# failure it got instead of string-matching the Display output.
+sqlx = { workspace = true }
 
 # crossbeam
 crossbeam = { workspace = true }
