@@ -6921,7 +6921,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.4.38"
+version = "0.4.39"
 dependencies = [
  "dirs 6.0.0",
  "oryn-cpu-features",
@@ -6933,7 +6933,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.4.38"
+version = "0.4.39"
 dependencies = [
  "anyhow",
  "async-imap",
@@ -6978,7 +6978,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.4.38"
+version = "0.4.39"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -7020,11 +7020,11 @@ dependencies = [
 
 [[package]]
 name = "oryn-cpu-features"
-version = "0.4.38"
+version = "0.4.39"
 
 [[package]]
 name = "oryn-db"
-version = "0.4.38"
+version = "0.4.39"
 dependencies = [
  "anyhow",
  "chrono",
@@ -7052,7 +7052,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.4.38"
+version = "0.4.39"
 dependencies = [
  "anyhow",
  "chrono",
@@ -7088,7 +7088,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.4.38"
+version = "0.4.39"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -7155,7 +7155,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-sqlite-coordinator"
-version = "0.4.38"
+version = "0.4.39"
 dependencies = [
  "libsqlite3-sys",
  "serde",
@@ -7192,7 +7192,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.4.38"
+version = "0.4.39"
 dependencies = [
  "argon2 0.5.3",
  "chacha20poly1305",

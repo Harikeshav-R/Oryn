@@ -5,6 +5,7 @@ name: Frontend Tests
 
 on:
   push:
+    branches: [main]
     paths:
       - 'apps/oryn-app-tauri/**/*.ts'
       - 'apps/oryn-app-tauri/**/*.tsx'

@@ -14,6 +14,7 @@ name: MCP Tests
 
 on:
   push:
+    branches: [main]
     paths:
       - "packages/oryn-mcp/**"
       - ".github/workflows/test-mcp.yml"
