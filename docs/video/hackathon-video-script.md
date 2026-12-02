@@ -627,12 +627,12 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: tick-click at 500ms.
 
 01:29.00–01:30.00 | H-064 | Cross-app demonstration
-- SCREEN: SC06 places the matching purchase-order form in the main white panel while the SC07 exception tracker appears as a narrow right-hand sheet. “Demonstration D1 · Priya · Mon 09:15” sits in 12px mono above the crop, tying the observed work to the candidate without asserting a verified outcome.
+- SCREEN: SC06 places the matching purchase-order form in the main white panel while the SC07 exception tracker appears as a narrow right-hand sheet. “Demonstration D1 · Priya · Mon 09:14” sits in 12px mono above the crop, tying the observed work to the candidate without asserting a verified outcome.
 - CURSOR: (800,310)→PO record, 500ms.
 - MOTION: camera pans 100px right over 600ms.
 - TRANSITION: match cut on invoice number.
 - VO: “Oryn proposes”
-- TEXT: “Demonstration D1 · Priya · Mon 09:15”; subtitle matches VO.
+- TEXT: “Demonstration D1 · Priya · Mon 09:14”; subtitle matches VO.
 - SFX: whoosh-short at 0ms.
 
 01:30.00–01:31.00 | H-065 | Separate meeting consent
@@ -663,16 +663,16 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: pop-card at 100ms.
 
 01:33.00–01:34.00 | H-068 | Change deadline
-- SCREEN: The same SC11 review card centers its deadline field, visibly changing from “Fri 17:01” to “Fri 12:01” above an ink-outlined “Confirm” button. “Confirmed Commitment” appears as a textual status with a check glyph, not as an automatic grant of policy authority.
-- CURSOR: selects time field, types “12:01”, clicks Confirm.
+- SCREEN: The same SC11 review card centers its deadline field, visibly changing from “Fri 17:00” to “Fri 12:00” above an ink-outlined “Confirm” button. “Confirmed Commitment” appears as a textual status with a check glyph, not as an automatic grant of policy authority.
+- CURSOR: selects time field, types “12:00”, clicks Confirm.
 - MOTION: text replacement 350ms; button press 90ms.
 - TRANSITION: continuous.
 - VO: —
-- TEXT: “Fri 17:01 → Fri 12:01”; “Confirmed Commitment”; no subtitle.
+- TEXT: “Fri 17:00 → Fri 12:00”; “Confirmed Commitment”; no subtitle.
 - SFX: tick-key at 100ms; tick-click at 700ms.
 
 01:34.00–01:35.00 | H-069 | Reminder
-- SCREEN: SC06 shows the Kestrel vendor record in a white NetSuite-style pane, with a single SC04 HUD card floating at upper right. Its 14px mono reminder reads “Confirm Kestrel handling-fee terms in writing · Fri 12:01”; a modest floating shadow differentiates the HUD from the flat ERP form.
+- SCREEN: SC06 shows the Kestrel vendor record in a white NetSuite-style pane, with a single SC04 HUD card floating at upper right. Its 14px mono reminder reads “Confirm Kestrel handling-fee terms in writing · Fri 12:00”; a modest floating shadow differentiates the HUD from the flat ERP form.
 - CURSOR: (500,300)→vendor name, 500ms.
 - MOTION: one HUD card slides 10px, 150ms.
 - TRANSITION: hard cut.
@@ -681,7 +681,7 @@ H-146=43  H-147=46  H-148=49  H-149=51  H-150=51  H-151=51  H-152=51  H-153=51  
 - SFX: pop-card at 200ms.
 
 01:35.00–01:36.00 | H-070 | Three demonstrations
-- SCREEN: SC13/ST04 lays three demonstration rows across the center: D1 Priya Mon 09:15 INV-48203; D2 Priya Mon 10:03 INV-48204; D3 Jamal Tue 13:41 INV-48207. White rows, 1px warm dividers and 13px IBM Plex Mono identifiers sit beneath the discovery inbox heading, with no fabricated numeric confidence.
+- SCREEN: SC13/ST04 lays three demonstration rows across the center: D1 Priya Mon 09:14 INV-48203; D2 Priya Mon 10:02 INV-48204; D3 Jamal Tue 13:40 INV-48207. White rows, 1px warm dividers and 13px IBM Plex Mono identifiers sit beneath the discovery inbox heading, with no fabricated numeric confidence.
 - CURSOR: (280,240)→candidate row, 600ms.
 - MOTION: three rows align 100ms apart.
 - TRANSITION: hard cut.
