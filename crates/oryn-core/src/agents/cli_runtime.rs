@@ -368,7 +368,7 @@ pub fn refresh_blocking(oryn_dir: &Path, bun: &Path) -> std::io::Result<PathBuf>
         b"{\"name\":\"sp-cli-resolve\"}\n",
     )?;
 
-    let spawn = std::process::Command::new(bun)
+    let spawn = crate::no_window_command(bun)
         .arg("install")
         .arg("oryn@latest")
         .current_dir(&work)
