@@ -105,6 +105,23 @@ claude mcp add oryn -- npx -y oryn-mcp@latest
 
 then ask claude `what did i see in the last 5 mins?` or `summarize today conversations` or `create a pipe that updates linear every time i work on task X`
 
+<details>
+<summary>🤖 CLI-only setup for coding agents</summary>
+
+If Claude Code, Codex, Gemini CLI, Cursor, or another coding agent is working from this repository, give it this instruction:
+
+> Read the [oryn CLI skill](crates/oryn-core/assets/skills/oryn-cli/SKILL.md) before operating oryn. Set up always-on local capture, verify capture freshness and storage, then query my history without relying on the desktop app.
+
+To install the oryn skills and MCP configuration into every supported agent detected on your computer, run:
+
+```bash
+npx oryn setup
+```
+
+The skill covers the recorder-first service default, explicit API-only server mode, human and JSON status, local search, safe read-only SQLite access, pipes, and connections.
+
+</details>
+
 
 ## specs
 

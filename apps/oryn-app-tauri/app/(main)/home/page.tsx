@@ -16,7 +16,6 @@ import {
   Search,
   Plug,
   CalendarClock,
-  Keyboard,
   ListTree,
   ArrowLeft,
 } from "lucide-react";
@@ -156,6 +155,10 @@ function HomeContent() {
   const reserveTrafficLights = isMac && !isFullscreen;
   const [activeSection, setActiveSection] = useQueryState("section", {
     defaultValue: "home",
+    // Sidebar sections are navigation, not disposable filter state. Keeping
+    // each user-visible section in browser history lets the native trackpad
+    // gesture preview and restore the UI the user actually came from.
+    history: "push",
     parse: (value) => {
       if (value === "feedback") return "help"; // backwards compat
       if (value === "memories") return "brain"; // backwards compat — renamed to brain
@@ -326,14 +329,14 @@ function HomeContent() {
   useEffect(() => {
     if (!isSectionHidden(activeSection)) return;
     const fallback = ["home", "timeline", "pipes"].find((s) => !isSectionHidden(s));
-    setActiveSection(fallback ?? "home");
+    setActiveSection(fallback ?? "home", { history: "replace" });
   }, [activeSection, isSectionHidden, setActiveSection]);
 
   // Timeline can be turned off in Display settings. When it is, the nav item is
   // gone, so bounce out of the (now unreachable) timeline section to chat.
   useEffect(() => {
     if ((settings.disableTimeline ?? false) && activeSection === "timeline") {
-      setActiveSection("home");
+      setActiveSection("home", { history: "replace" });
     }
   }, [settings.disableTimeline, activeSection, setActiveSection]);
 
@@ -1081,7 +1084,7 @@ function HomeContent() {
     timeline: { label: "Timeline", icon: <MonitorPlay className="h-3.5 w-3.5" /> },
     activity: { label: "Activity", icon: <ListTree className="h-3.5 w-3.5" /> },
     brain: { label: "Library", icon: <Brain className="h-3.5 w-3.5" /> },
-    pipes: { label: "Scheduled", icon: <TimerReset className="h-3.5 w-3.5" /> },
+    pipes: { label: "Automations", icon: <TimerReset className="h-3.5 w-3.5" /> },
     connections: { label: "Connections", icon: <Plug className="h-3.5 w-3.5" /> },
   };
 
@@ -1165,7 +1168,7 @@ function HomeContent() {
     if (!section) return;
     const settingsSection = resolveSettingsSection(section);
     if (settingsSection) {
-      router.push(`/settings?section=${settingsSection}`);
+      openSettings(settingsSection);
     } else {
       const mapped = section === "feedback" ? "help" : section;
       if (ALL_SECTIONS.includes(mapped)) {
@@ -1338,39 +1341,6 @@ function HomeContent() {
               </Tooltip>
             )}
 
-            {!sidebarCollapsed && (
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <button
-                    type="button"
-                    onClick={() => setShortcutGuideOpen(true)}
-                    aria-label="keyboard shortcuts"
-                    data-testid="shortcut-guide-button"
-                    className={cn(
-                      "rounded-md p-1 transition-colors",
-                      isTranslucent
-                        ? "vibrant-nav-item"
-                        : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-                    )}
-                  >
-                    <Keyboard className="h-3.5 w-3.5" />
-                  </button>
-                </TooltipTrigger>
-                <TooltipContent
-                  side="bottom"
-                  className="text-xs"
-                  data-testid="shortcut-guide-button-tooltip"
-                >
-                  <span className="flex items-center gap-2">
-                    keyboard shortcuts
-                    <ShortcutKeycap>
-                      {inAppShortcutLabel("shortcut_guide", isMac)}
-                    </ShortcutKeycap>
-                  </span>
-                </TooltipContent>
-              </Tooltip>
-            )}
-
             {!sidebarCollapsed && meetingsInToolbar && (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -1419,7 +1389,7 @@ function HomeContent() {
               isTranslucent={isTranslucent}
               floatingOverMedia={sidebarCollapsed && activeSection === "timeline"}
               allCaptureDisabled={!!(settings.disableAudio && settings.disableVision)}
-              onOpenRecordingSettings={() => router.push("/settings?section=recording")}
+              onOpenRecordingSettings={() => openSettings("recording")}
             />
           </div>
 
