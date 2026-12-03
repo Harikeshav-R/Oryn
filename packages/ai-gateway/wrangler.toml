@@ -15,7 +15,7 @@ routes = [
   { pattern = "api.oryn.dev", zone_name = "oryn.dev", custom_domain = true }
 ]
 
-# tail_consumers = [{service = "ai-gateway-tail"}]
+tail_consumers = [{service = "ai-gateway-tail"}]
 
 # Workers Logs
 # Docs: https://developers.cloudflare.com/workers/observability/logs/workers-logs/
