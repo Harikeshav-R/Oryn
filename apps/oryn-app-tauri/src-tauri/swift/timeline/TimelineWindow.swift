@@ -285,12 +285,56 @@ final class TimelineScrollHandler {
 /// concept and does not stop `NSView.hitTest` — so the overlay silently ate
 /// every button press. The window installs `NSEvent` monitors instead, which
 /// observe scroll and pinch without taking part in hit testing at all.
+@MainActor
+final class TimelineOriginChrome: ObservableObject {
+    @Published private(set) var showsActivityReturn = false
+
+    func setActivityReturnVisible(_ visible: Bool) {
+        showsActivityReturn = visible
+    }
+
+    func returnToActivity() {
+        showsActivityReturn = false
+        TimelineActionBridge.shared.emit("return_to_activity")
+    }
+
+    func dismissActivityReturn() {
+        guard showsActivityReturn else { return }
+        showsActivityReturn = false
+        TimelineActionBridge.shared.emit("dismiss_activity_return")
+    }
+}
+
 struct TimelineHostView: View {
     @ObservedObject var model: TimelineViewModel
+    @ObservedObject var originChrome: TimelineOriginChrome
     var embedded: Bool
 
     var body: some View {
         TimelineRootView(model: model, embedded: embedded)
+            .overlay(alignment: .topLeading) {
+                if originChrome.showsActivityReturn {
+                    Button(action: originChrome.returnToActivity) {
+                        Image(systemName: "arrow.left")
+                            .font(.system(size: 14, weight: .semibold))
+                            .foregroundStyle(Color.white)
+                            .frame(width: 38, height: 38)
+                            .background(Circle().fill(Color.black.opacity(0.82)))
+                            .overlay(Circle().stroke(Color.white.opacity(0.35), lineWidth: 1))
+                            .shadow(color: Color.black.opacity(0.25), radius: 8, y: 3)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Back to activity")
+                    .padding(16)
+                }
+            }
+            .simultaneousGesture(
+                TapGesture().onEnded {
+                    DispatchQueue.main.async {
+                        originChrome.dismissActivityReturn()
+                    }
+                }
+            )
     }
 }
 
@@ -301,8 +345,9 @@ struct TimelineSearchNavigationRequest: Equatable {
     var timestamp: Date
     var frameId: String?
     var query: String?
-    var frameIds: [String]
+    var results: [TimelineSearchResult]
     var terms: [String]
+    var navigationId: String?
 
     @MainActor
     func apply(to model: TimelineViewModel) {
@@ -310,8 +355,9 @@ struct TimelineSearchNavigationRequest: Equatable {
             timestamp: timestamp,
             frameId: frameId,
             query: query,
-            frameIds: frameIds,
-            terms: terms
+            results: results,
+            terms: terms,
+            navigationId: navigationId
         )
     }
 }
@@ -343,6 +389,10 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
     /// addressed model exists. Keep the newest click per host until attach.
     private static var pendingSearchNavigation: [String: TimelineSearchNavigationRequest] = [:]
 
+    private static func navigationLabelKey(_ label: String) -> String {
+        label == "main-window" ? "main" : label
+    }
+
     static func controller(forHost pointer: Int) -> TimelineWindowController {
         if let existing = attachedControllers[pointer] { return existing }
         let created = TimelineWindowController()
@@ -351,7 +401,7 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
     }
 
     static func releaseController(forHost pointer: Int) {
-        attachedControllers.removeValue(forKey: pointer)?.detach()
+        attachedControllers.removeValue(forKey: pointer)?.close()
     }
 
     /// Route native actions back to the webview that owns the key timeline.
@@ -359,16 +409,43 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
     /// action opens panels in the wrong window (or both windows).
     static func activeHostWindowLabel() -> String? {
         guard let keyWindow = NSApp.keyWindow else { return nil }
-        return attachedControllers.values.first { $0.window === keyWindow }?.hostWindowLabel
+        return hostWindowLabel(containing: keyWindow)
+    }
+
+    static func hostWindowLabel(containing keyWindow: NSWindow) -> String? {
+        attachedControllers.values.first { controller in
+            controller.window === keyWindow || controller.window?.parent === keyWindow
+        }?.hostWindowLabel
+    }
+
+    /// Deep links arrive without a host pointer. Prefer the timeline attached
+    /// to the key host (or the key timeline itself), then any visible attached
+    /// timeline, before falling back to the standalone window.
+    static func activeNavigationModel() -> TimelineViewModel? {
+        if let keyWindow = NSApp.keyWindow,
+           let attached = attachedControllers.values.first(where: { controller in
+               controller.window === keyWindow || controller.window?.parent === keyWindow
+           }) {
+            return attached.currentModel
+        }
+        if let visible = attachedControllers.values.first(where: { $0.isVisible }) {
+            return visible.currentModel
+        }
+        return shared.currentModel
     }
 
     /// Return the model owned by a specific Tauri host window. Search results
     /// must not use `shared`: Home and the overlay each have their own attached
     /// controller, and whichever attached last is not necessarily the source.
     static func model(forWindowLabel label: String?) -> TimelineViewModel? {
-        guard let label else { return shared.currentModel }
+        guard let label else { return activeNavigationModel() }
+        let aliases = label == "main" || label == "main-window"
+            ? Set(["main", "main-window"])
+            : Set([label])
         return attachedControllers.values
-            .first { $0.hostWindowLabel == label }?
+            .first { controller in
+                controller.hostWindowLabel.map(aliases.contains) ?? false
+            }?
             .currentModel
     }
 
@@ -386,8 +463,32 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
             return true
         }
         guard let windowLabel, !windowLabel.isEmpty else { return false }
-        pendingSearchNavigation[windowLabel] = request
+        pendingSearchNavigation[navigationLabelKey(windowLabel)] = request
         return false
+    }
+
+    /// Native pill actions share one model entry point with the feature-gated
+    /// E2E driver, so arrows, strip clicks and Escape cannot drift apart.
+    @discardableResult
+    static func controlSearchReview(forWindowLabel label: String, action: String) -> Bool {
+        guard let model = model(forWindowLabel: label), model.searchReview != nil else {
+            return false
+        }
+        switch action {
+        case "older": model.stepSearchResult(1)
+        case "newer": model.stepSearchResult(-1)
+        case "escape": model.exitSearchReview()
+        default:
+            guard action.hasPrefix("select:"),
+                  let index = Int(action.dropFirst("select:".count)) else { return false }
+            model.jumpToSearchResult(index)
+        }
+        return true
+    }
+
+    @discardableResult
+    static func dismissSearchReview(forWindowLabel label: String) -> Bool {
+        controlSearchReview(forWindowLabel: label, action: "escape")
     }
 
     private static func deliverPendingSearchNavigation(
@@ -395,8 +496,50 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
         windowLabel: String?
     ) {
         guard let windowLabel,
-              let request = pendingSearchNavigation.removeValue(forKey: windowLabel) else { return }
+              let request = pendingSearchNavigation.removeValue(
+                forKey: navigationLabelKey(windowLabel)
+              ) else { return }
         request.apply(to: model)
+    }
+
+    /// Artifact links do not carry a Search host label. Keep the live-edge
+    /// pixels hidden until the requested day and exact frame have loaded.
+    @discardableResult
+    static func navigate(frameId: String?, timestamp: String?) -> Bool {
+        guard let model = activeNavigationModel() else { return false }
+        if let frameId,
+           let index = TimelineNavigation.index(ofFrameId: frameId, in: model.frames) {
+            if model.currentIndex == index,
+               model.currentImage != nil || model.imageUnavailable {
+                model.cancelExternalNavigation()
+                return true
+            }
+            model.beginExternalNavigation(superseding: true)
+            model.setExternalNavigationIndex(index)
+            return true
+        }
+        guard let timestamp, let date = TimelineTime.parse(timestamp) else {
+            model.beginExternalNavigation(superseding: true)
+            return false
+        }
+        let targetDayIsLoaded = model.frames.contains { frame in
+            guard let frameDate = TimelineFrames.date(of: frame) else { return false }
+            return Calendar.current.isDate(frameDate, inSameDayAs: date)
+        }
+        if targetDayIsLoaded,
+           let index = TimelineNavigation.indexNearest(date, in: model.frames) {
+            if model.currentIndex == index,
+               model.currentImage != nil || model.imageUnavailable {
+                model.cancelExternalNavigation()
+                return true
+            }
+            model.beginExternalNavigation(superseding: true)
+            model.setExternalNavigationIndex(index)
+        } else {
+            model.beginExternalNavigation(superseding: true)
+            model.changeDate(to: date, supersedePendingNavigation: true)
+        }
+        return true
     }
 
     /// Feature-gated Rust E2E exposes this state to WebDriver so a real Search
@@ -406,12 +549,12 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
         guard let model = model(forWindowLabel: label) else {
             return [
                 "attached": false,
-                "queued": pendingSearchNavigation[label] != nil
+                "queued": pendingSearchNavigation[navigationLabelKey(label)] != nil
             ]
         }
         var state: [String: Any] = [
             "attached": true,
-            "queued": pendingSearchNavigation[label] != nil,
+            "queued": pendingSearchNavigation[navigationLabelKey(label)] != nil,
             "searchFrameIds": model.searchReview?.frameIds ?? [],
             "loadedFrameIds": model.frames.flatMap { $0.devices.map(\.frameId) }
         ]
@@ -430,12 +573,16 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
         if let review = model.searchReview {
             state["searchQuery"] = review.query
             state["activeResultIndex"] = review.activeIndex
+            state["activeResultFrameId"] = review.activeResult?.frameId
+            state["activeResultTimestamp"] = review.activeResult.map { TimelineTime.iso($0.timestamp) }
+            state["highlightCount"] = model.activeSearchHighlightPositions.count
         }
         return state
     }
 
     private var window: NSWindow?
     private var model: TimelineViewModel?
+    private let originChrome = TimelineOriginChrome()
     private var keyMonitor: Any?
     private var scrollMonitor: Any?
     private var scrollHandler: TimelineScrollHandler?
@@ -506,6 +653,8 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
     @discardableResult
     func show(config: TimelineAPIConfig = .fromEnvironment(), embedded: Bool = false) -> Bool {
         if let window {
+            model?.updateAPIConfig(config)
+            model?.start()
             window.makeKeyAndOrderFront(nil)
             return true
         }
@@ -514,9 +663,12 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
             config: config,
             embedded: embedded,
             closeOnEscape: false,
+            showActivityReturn: false,
+            showNavigationLoading: false,
             frame: defaultFrame(),
             borderless: false
         )
+        model?.start()
         window?.makeKeyAndOrderFront(nil)
         return true
     }
@@ -527,13 +679,25 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
         config: TimelineAPIConfig,
         embedded: Bool,
         closeOnEscape: Bool,
+        showActivityReturn: Bool,
+        showNavigationLoading: Bool,
         frame: NSRect,
         borderless: Bool
     ) {
         let model = TimelineViewModel(config: config)
         self.model = model
+        originChrome.setActivityReturnVisible(showActivityReturn)
+        if showNavigationLoading {
+            model.beginExternalNavigation()
+        }
 
-        let hosting = NSHostingView(rootView: TimelineHostView(model: model, embedded: embedded))
+        let hosting = NSHostingView(
+            rootView: TimelineHostView(
+                model: model,
+                originChrome: originChrome,
+                embedded: embedded
+            )
+        )
         // The canvas contains the captured image at its native resolution.
         // NSHostingView's default sizing options propagate that intrinsic size
         // back into its NSWindow, so a 1920x1080 capture could grow an embedded
@@ -584,6 +748,8 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
         hostPointer: Int? = nil,
         hostWindowLabel: String? = nil,
         closeOnEscape: Bool = false,
+        showActivityReturn: Bool = false,
+        showNavigationLoading: Bool = false,
         underlay: Bool = false
     ) -> Bool {
         self.hostPointer = hostPointer
@@ -599,13 +765,22 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
                 config: config,
                 embedded: true,
                 closeOnEscape: closeOnEscape,
+                showActivityReturn: showActivityReturn,
+                showNavigationLoading: showNavigationLoading,
                 frame: target,
                 borderless: true
             )
+        } else {
+            model?.updateAPIConfig(config)
         }
         guard let window, let model else { return false }
+        model.start()
         model.setActionWindowLabel(hostWindowLabel)
         Self.deliverPendingSearchNavigation(to: model, windowLabel: hostWindowLabel)
+        originChrome.setActivityReturnVisible(showActivityReturn)
+        if showNavigationLoading {
+            model.beginExternalNavigation()
+        }
         // Placement events repeat on resize. Refreshing the handler is cheap
         // and keeps an existing controller correct if its host mode changes.
         installKeyMonitor(model: model, embedded: true, closeOnEscape: closeOnEscape)
@@ -703,6 +878,7 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
     /// standalone without leaving a detached child behind.
     func detach() {
         focusLossGeneration &+= 1
+        model?.stop()
         removeParentObservers()
         hostWindowNumber = nil
         hostPointer = nil
@@ -715,6 +891,7 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
     }
 
     func hide() {
+        model?.stop()
         if hostWindowNumber != nil {
             detach()
             return
@@ -731,7 +908,10 @@ final class TimelineWindowController: NSObject, NSWindowDelegate {
         attachedUnderlay = false
         removeKeyMonitor()
         model?.stop()
-        window?.close()
+        if let window {
+            window.parent?.removeChildWindow(window)
+            window.close()
+        }
         window = nil
         model = nil
     }
@@ -832,6 +1012,8 @@ public func timeline_show(_ json: UnsafePointer<CChar>?) -> Int32 {
     var config = TimelineAPIConfig.fromEnvironment()
     var embedded = false
     var closeOnEscape = false
+    var showActivityReturn = false
+    var showNavigationLoading = false
     if let json, let text = String(validatingUTF8: json), let data = text.data(using: .utf8),
        let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
         if let port = obj["port"] as? Int { config.port = port }
@@ -839,6 +1021,8 @@ public func timeline_show(_ json: UnsafePointer<CChar>?) -> Int32 {
         if let key = obj["apiKey"] as? String, !key.isEmpty { config.apiKey = key }
         if let value = obj["embedded"] as? Bool { embedded = value }
         if let value = obj["closeOnEscape"] as? Bool { closeOnEscape = value }
+        if let value = obj["showActivityReturn"] as? Bool { showActivityReturn = value }
+        if let value = obj["showNavigationLoading"] as? Bool { showNavigationLoading = value }
         let underlay = (obj["underlay"] as? Bool) ?? false
         if let r = obj["rect"] as? [String: Any] {
             let host = (obj["hostWindow"] as? Int) ?? -1
@@ -861,6 +1045,8 @@ public func timeline_show(_ json: UnsafePointer<CChar>?) -> Int32 {
                     hostPointer: pointer,
                     hostWindowLabel: label,
                     closeOnEscape: closeOnEscape,
+                    showActivityReturn: showActivityReturn,
+                    showNavigationLoading: showNavigationLoading,
                     underlay: underlay
                 ) ? 0 : -1
             }
@@ -941,6 +1127,47 @@ public func timeline_close() -> Int32 {
 
 /// Deep links and search hand-off. `windowLabel` addresses an attached Home or
 /// overlay timeline; absent labels retain the standalone/deep-link behavior.
+private func timelineJSONText(_ value: Any?) -> String? {
+    if let value = value as? String { return value }
+    if let value = value as? NSNumber { return value.stringValue }
+    return nil
+}
+
+private func timelineJSONDouble(_ value: Any?) -> Double? {
+    if let value = value as? NSNumber { return value.doubleValue }
+    if let value = value as? String { return Double(value) }
+    return nil
+}
+
+private func timelineSearchResults(_ value: Any?) -> [TimelineSearchResult] {
+    guard let values = value as? [[String: Any]] else { return [] }
+    return values.compactMap { result -> TimelineSearchResult? in
+        guard let frameId = timelineJSONText(result["frameId"]),
+              let rawTimestamp = result["timestamp"] as? String,
+              let timestamp = TimelineTime.parse(rawTimestamp) else { return nil }
+        let positions = (result["textPositions"] as? [[String: Any]] ?? []).compactMap {
+            position -> TimelineSearchTextPosition? in
+            guard let bounds = position["bounds"] as? [String: Any],
+                  let left = timelineJSONDouble(bounds["left"]),
+                  let top = timelineJSONDouble(bounds["top"]),
+                  let width = timelineJSONDouble(bounds["width"]),
+                  let height = timelineJSONDouble(bounds["height"]) else { return nil }
+            return TimelineSearchTextPosition(
+                text: position["text"] as? String ?? "",
+                confidence: timelineJSONDouble(position["confidence"]) ?? 0,
+                bounds: TimelineSearchTextBounds(
+                    left: left, top: top, width: width, height: height
+                )
+            )
+        }
+        return TimelineSearchResult(
+            frameId: frameId,
+            timestamp: timestamp,
+            textPositions: positions
+        )
+    }
+}
+
 @_cdecl("timeline_navigate")
 public func timeline_navigate(_ json: UnsafePointer<CChar>?) -> Int32 {
     guard #available(macOS 13.0, *), let json,
@@ -953,21 +1180,30 @@ public func timeline_navigate(_ json: UnsafePointer<CChar>?) -> Int32 {
         let windowLabel = obj["windowLabel"] as? String
         let frameId = obj["frameId"] as? String
         let rawTimestamp = obj["timestamp"] as? String
-        if let rawTimestamp, let timestamp = TimelineTime.parse(rawTimestamp) {
+        if let windowLabel,
+           let rawTimestamp,
+           let timestamp = TimelineTime.parse(rawTimestamp) {
+            var results = timelineSearchResults(obj["searchResults"])
+            // Older Rust callers sent only ids. Keep the hand-off functional,
+            // though current callers always include each result's own time.
+            if results.isEmpty {
+                results = (obj["searchFrameIds"] as? [String] ?? []).map {
+                    TimelineSearchResult(frameId: $0, timestamp: timestamp, textPositions: [])
+                }
+            }
             TimelineWindowController.routeSearchNavigation(
                 TimelineSearchNavigationRequest(
                     timestamp: timestamp,
                     frameId: frameId,
                     query: obj["searchQuery"] as? String,
-                    frameIds: obj["searchFrameIds"] as? [String] ?? [],
-                    terms: obj["searchTerms"] as? [String] ?? []
+                    results: results,
+                    terms: obj["searchTerms"] as? [String] ?? [],
+                    navigationId: obj["navigationId"] as? String
                 ),
                 windowLabel: windowLabel
             )
-        } else if let frameId,
-                  let model = TimelineWindowController.model(forWindowLabel: windowLabel),
-                  let index = TimelineNavigation.index(ofFrameId: frameId, in: model.frames) {
-            model.setIndex(index)
+        } else {
+            TimelineWindowController.navigate(frameId: frameId, timestamp: rawTimestamp)
         }
     }
     // Return only after the native model has accepted or queued the click. The
@@ -1000,6 +1236,43 @@ public func timeline_search_state(_ label: UnsafePointer<CChar>?) -> UnsafeMutab
         DispatchQueue.main.sync { MainActor.assumeIsolated { read() } }
     }
     return json.flatMap { value in value.withCString { strdup($0) } }
+}
+
+@_cdecl("timeline_search_control")
+public func timeline_search_control(
+    _ label: UnsafePointer<CChar>?, _ action: UnsafePointer<CChar>?
+) -> Int32 {
+    guard #available(macOS 13.0, *), let label, let action,
+          let windowLabel = String(validatingUTF8: label),
+          let command = String(validatingUTF8: action) else { return 0 }
+    var handled = false
+    @MainActor func run() {
+        handled = TimelineWindowController.controlSearchReview(
+            forWindowLabel: windowLabel, action: command
+        )
+    }
+    if Thread.isMainThread {
+        MainActor.assumeIsolated { run() }
+    } else {
+        DispatchQueue.main.sync { MainActor.assumeIsolated { run() } }
+    }
+    return handled ? 1 : 0
+}
+
+@_cdecl("timeline_dismiss_search_review")
+public func timeline_dismiss_search_review(_ label: UnsafePointer<CChar>?) -> Int32 {
+    guard #available(macOS 13.0, *), let label,
+          let windowLabel = String(validatingUTF8: label) else { return 0 }
+    var handled = false
+    @MainActor func run() {
+        handled = TimelineWindowController.dismissSearchReview(forWindowLabel: windowLabel)
+    }
+    if Thread.isMainThread {
+        MainActor.assumeIsolated { run() }
+    } else {
+        DispatchQueue.main.sync { MainActor.assumeIsolated { run() } }
+    }
+    return handled ? 1 : 0
 }
 
 @_cdecl("timeline_free_string")

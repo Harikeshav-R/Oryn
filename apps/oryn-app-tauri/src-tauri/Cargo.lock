@@ -11137,7 +11137,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.6.43"
+version = "2.6.52"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
