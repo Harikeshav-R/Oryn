@@ -12,7 +12,24 @@ import {
   MEETING_SHELL_CLASS,
   MeetingSummarySurface,
   MeetingWorkspaceTabs,
+  preferredMeetingWorkspaceTab,
 } from "./meeting-workspace";
+
+describe("preferred meeting workspace tab", () => {
+  it("opens a completed meeting on its saved outcome", () => {
+    expect(
+      preferredMeetingWorkspaceTab(
+        "## Notes\nPrivate context.\n\n## Summary\nDecision and next step.",
+      ),
+    ).toBe("summary");
+  });
+
+  it("keeps notes primary until a real summary exists", () => {
+    expect(preferredMeetingWorkspaceTab(null)).toBe("notes");
+    expect(preferredMeetingWorkspaceTab("## Summary\n\n")).toBe("notes");
+    expect(preferredMeetingWorkspaceTab("working note")).toBe("notes");
+  });
+});
 
 describe("meeting shell width contract", () => {
   // The header (title, chips, tabs) used to sit in max-w-5xl while the note
@@ -199,9 +216,13 @@ describe("meeting summary surface", () => {
     expect(screen.getByTestId("meeting-summary-reading-column")).toHaveClass(
       "select-text",
     );
-    // The shell, not the reading column, bounds the selectable width now.
-    // Selection must still have a width-limited container to paint inside so
-    // it never renders as a full-window horizontal band.
+    const summaryProse = screen
+      .getByTestId("meeting-summary-reading-column")
+      .querySelector(".prose");
+    expect(summaryProse).toHaveClass("flex", "flex-col", "items-start");
+    // The shell bounds the overall reading width while the flex prose root
+    // shrink-wraps each text block. Both are required to keep selection paint
+    // from becoming a full-window horizontal band.
     expect(
       screen
         .getByTestId("meeting-summary-reading-column")

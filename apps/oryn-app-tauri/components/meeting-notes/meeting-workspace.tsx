@@ -163,6 +163,17 @@ export function extractMeetingSummary(markdown: string): string | null {
   return body || null;
 }
 
+/**
+ * A completed meeting should reopen on its outcome, not its raw capture.
+ * Notes remain the useful fallback when no saved summary exists; Transcript is
+ * still available as an explicit tab, deep link, or source jump.
+ */
+export function preferredMeetingWorkspaceTab(
+  note: string | null | undefined,
+): Exclude<MeetingWorkspaceTab, "transcript"> {
+  return extractMeetingSummary(note ?? "") ? "summary" : "notes";
+}
+
 export interface MeetingSummaryRecovery {
   title: string;
   detail: string;
@@ -371,7 +382,7 @@ export function MeetingSummarySurface({
         >
           {summary ? (
             <div aria-busy={isStreaming}>
-              <MemoizedReactMarkdown className="prose prose-sm max-w-none break-words text-foreground dark:prose-invert prose-headings:font-mono prose-headings:text-xs prose-headings:uppercase prose-headings:tracking-[0.12em] prose-p:leading-7 prose-li:leading-7 [&>*:first-child]:mt-0">
+              <MemoizedReactMarkdown className="prose prose-sm max-w-none flex flex-col items-start break-words text-foreground dark:prose-invert prose-headings:font-mono prose-headings:text-xs prose-headings:uppercase prose-headings:tracking-[0.12em] prose-p:leading-7 prose-li:leading-7 [&>*:first-child]:mt-0">
                 {summary}
               </MemoizedReactMarkdown>
               {isStreaming && (

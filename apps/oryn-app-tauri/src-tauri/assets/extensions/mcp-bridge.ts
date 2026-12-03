@@ -13,7 +13,12 @@
 
 import type { ExtensionAPI } from "@mariozechner/pi-coding-agent";
 
-const API_BASE = `http://localhost:${process.env.ORYN_PORT || 3030}/mcp-servers`;
+const API_BASE = `${
+  process.env.ORYN_LOCAL_API_URL ||
+  `http://localhost:${
+    process.env.ORYN_LOCAL_API_PORT || process.env.ORYN_PORT || 3030
+  }`
+}/mcp-servers`;
 const AUTH_KEY =
   process.env.ORYN_LOCAL_API_KEY ||
   process.env.ORYN_API_AUTH_KEY || // deprecated alias, drop next release

@@ -35,7 +35,20 @@ const mocks = vi.hoisted(() => ({
   settings: {
     activitiesEnabled: true,
     enhancedAI: true,
-    user: { token: "test-token" },
+    user: {
+      id: "paid-user",
+      token: "test-token",
+      cloud_subscribed: false,
+      app_entitled: true,
+      subscription_plan: "lifetime",
+      entitlement: {
+        active: true,
+        plan: "lifetime",
+        source: "lifetime",
+        checked_at: "2026-11-21T00:00:00.000Z",
+        features: { app: true },
+      },
+    },
     aiPresets: [
       {
         id: "chat",
@@ -115,6 +128,13 @@ vi.mock("@/lib/hooks/use-settings", () => ({
     updateSettings: mocks.updateSettings,
   }),
 }));
+vi.mock("@/lib/hooks/use-is-enterprise-build", () => ({
+  useEnterpriseBuildStatus: () => ({
+    isEnterprise: false,
+    resolved: true,
+    error: false,
+  }),
+}));
 vi.mock("@/lib/hooks/use-timeline-store", () => ({
   useTimelineStore: (selector: (state: unknown) => unknown) =>
     selector({ setPendingNavigation: mocks.setPendingNavigation }),
@@ -159,12 +179,16 @@ vi.mock("@/components/rewind/ai-presets-selector", async () => {
 
 import {
   ActivityLedger,
+  activityCalendarStartDate,
+  activityRangePresets,
   artifactsForHistoryEntry,
   buildActivityLedgerArtifactsPath,
   buildActivityMeetingsPath,
   buildFramePreviewSamplesPath,
   buildActivitySummaryPath,
   canAddRecentActivity,
+  effectiveActivityRange,
+  isActivityCalendarDateDisabled,
   rangeForPreset,
 } from "@/components/activity-ledger";
 import {
@@ -441,6 +465,31 @@ async function generateActivities(): Promise<void> {
 }
 
 describe("activity history helpers", () => {
+  it("offers only today and 24 hours when activity history is restricted", () => {
+    expect(activityRangePresets(true)).toEqual(["today", "24h"]);
+    expect(activityRangePresets(false)).toEqual([
+      "today",
+      "24h",
+      "7d",
+      "custom",
+    ]);
+  });
+
+  it("limits the restricted activity calendar to yesterday and today", () => {
+    const now = new Date(2026, 7, 24, 12);
+    const twoDaysAgo = new Date(2026, 7, 22, 12);
+    const yesterday = new Date(2026, 7, 23, 12);
+    const today = new Date(2026, 7, 24, 8);
+    const tomorrow = new Date(2026, 7, 25, 8);
+
+    expect(activityCalendarStartDate(now)).toEqual(new Date(2026, 7, 23));
+    expect(isActivityCalendarDateDisabled(twoDaysAgo, true, now)).toBe(true);
+    expect(isActivityCalendarDateDisabled(yesterday, true, now)).toBe(false);
+    expect(isActivityCalendarDateDisabled(today, true, now)).toBe(false);
+    expect(isActivityCalendarDateDisabled(tomorrow, true, now)).toBe(true);
+    expect(isActivityCalendarDateDisabled(twoDaysAgo, false, now)).toBe(false);
+  });
+
   it("keeps the last 24 hours rolling across midnight", () => {
     const anchor = new Date("2026-11-22T08:02:00.000Z");
     const range = rangeForPreset("24h", anchor, "", "");
@@ -448,6 +497,75 @@ describe("activity history helpers", () => {
     expect(range?.start.toISOString()).toBe("2026-11-22T08:02:00.000Z");
     expect(range?.end.toISOString()).toBe("2026-11-22T08:02:00.000Z");
     expect(range!.end.getTime() - range!.start.getTime()).toBe(86_400_000);
+  });
+
+  it("limits free and unattributed activity ranges while preserving paid ranges", () => {
+    const now = new Date("2026-11-22T12:00:00.000Z");
+    const requested = {
+      start: new Date("2026-11-22T12:00:00.000Z"),
+      end: new Date("2026-11-22T12:00:00.000Z"),
+    };
+
+    expect(effectiveActivityRange(requested, null, now)).toEqual({
+      start: new Date("2026-11-22T12:00:00.000Z"),
+      end: now,
+    });
+    expect(
+      effectiveActivityRange(requested, mocks.settings.user as any, now),
+    ).toBe(requested);
+    expect(
+      effectiveActivityRange(
+        requested,
+        {
+          id: "enterprise-user",
+          subscription_plan: "enterprise",
+          app_entitled: true,
+          entitlement: {
+            active: true,
+            plan: "enterprise",
+            checked_at: "2026-11-22T19:00:00.000Z",
+            features: { app: true },
+          },
+          enterprise_account: {
+            org_name: "Acme",
+            role: "member",
+            requires_enterprise_app: true,
+          },
+        } as any,
+        now,
+      ),
+    ).toBe(requested);
+    expect(effectiveActivityRange(requested, null, now, true)).toBe(
+      requested,
+    );
+    expect(
+      effectiveActivityRange(
+        {
+          start: new Date("2026-11-22T12:00:00.000Z"),
+          end: new Date("2026-11-22T12:00:00.000Z"),
+        },
+        undefined,
+        now,
+      ),
+    ).toBeNull();
+  });
+
+  it("does not expand meeting evidence before the restricted access boundary", () => {
+    const accessStart = new Date("2026-11-22T12:00:00.000Z");
+    const meetings = new URL(
+      buildActivityMeetingsPath(
+        {
+          start: accessStart,
+          end: new Date("2026-11-22T12:00:00.000Z"),
+        },
+        accessStart,
+      ),
+      "http://localhost",
+    );
+
+    expect(meetings.searchParams.get("start_time")).toBe(
+      "2026-11-22T12:00:00.000Z",
+    );
   });
 
   it("builds a bounded summary path", () => {
@@ -484,6 +602,7 @@ describe("activity history helpers", () => {
     expect(artifacts.pathname).toBe("/activity-ledger");
     expect(artifacts.searchParams.get("depth")).toBe("task");
     expect(artifacts.searchParams.get("include_artifacts")).toBe("true");
+    expect(artifacts.searchParams.get("refresh")).toBe("false");
   });
 
   it("requires more than 10 uncovered minutes before appending", () => {
@@ -716,11 +835,14 @@ describe("activity history helpers", () => {
     await act(async () => {
       await vi.advanceTimersByTimeAsync(200);
     });
-    await waitFor(() => expect(previewCalls().length).toBeGreaterThanOrEqual(1));
+    await waitFor(() =>
+      expect(previewCalls().length).toBeGreaterThanOrEqual(1),
+    );
     expect(
-      new URL(String(previewCalls()[0][0]), "http://localhost").searchParams.get(
-        "app_name",
-      ),
+      new URL(
+        String(previewCalls()[0][0]),
+        "http://localhost",
+      ).searchParams.get("app_name"),
     ).toBe("Cursor");
     const preview = await screen.findByTestId("activity-artifact-preview");
     expect(within(preview).getAllByText("20 min")[0]).toBeVisible();
@@ -921,7 +1043,7 @@ describe("activity history helpers", () => {
     expect(within(previews[0]).getByText("github.com")).toBeVisible();
   });
 
-  it("shows the complete icon set together before preview loading starts", async () => {
+  it("shows persisted evidence before enriching the complete icon set", async () => {
     const persisted = parseActivityHistoryResponse(HISTORY_RESPONSE, {
       start: new Date("2026-11-22T16:00:00Z"),
       end: new Date("2026-11-22T20:00:00Z"),
@@ -961,10 +1083,18 @@ describe("activity history helpers", () => {
       mocks.localFetch.mock.calls.filter(([path]) =>
         String(path).startsWith("/frames/preview-samples?"),
       );
-    await waitFor(() =>
-      expect(screen.getByTestId("activity-ledger-skeleton")).toBeVisible(),
-    );
-    expect(screen.queryByRole("link", { name: /Open Arc/ })).toBeNull();
+    expect(
+      await screen.findByRole("heading", {
+        name: "Fixed a capture reliability regression",
+      }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /Open Arc .* in Timeline/ }),
+    ).toBeVisible();
+    expect(
+      screen.getByRole("link", { name: /Open Transcript .* in Timeline/ }),
+    ).toBeVisible();
+    expect(screen.queryByTestId("activity-ledger-skeleton")).toBeNull();
     expect(previewCalls()).toHaveLength(0);
 
     await act(async () => {
@@ -1438,6 +1568,39 @@ describe("ActivityLedger", () => {
     expect(screen.getByLabelText("AI preset")).toBeVisible();
   });
 
+  it("coerces a restricted persisted 7-day range to 24 hours", async () => {
+    const originalUser = mocks.settings.user;
+    (mocks.settings as any).user = null;
+    window.localStorage.setItem("oryn:activity-history:range", "7d");
+
+    try {
+      render(<ActivityLedger />);
+
+      const timeRange = await screen.findByRole("combobox", {
+        name: "Time range: Last 24 hours",
+      });
+      fireEvent.click(timeRange);
+
+      expect(
+        await screen.findByRole("option", { name: "Today" }),
+      ).toBeVisible();
+      expect(
+        screen.getByRole("option", { name: "Last 24 hours" }),
+      ).toBeVisible();
+      expect(
+        screen.queryByRole("option", { name: "Last 7 days" }),
+      ).toBeNull();
+      expect(
+        screen.queryByRole("option", { name: "Custom range" }),
+      ).toBeNull();
+      expect(window.localStorage.getItem("oryn:activity-history:range")).toBe(
+        "24h",
+      );
+    } finally {
+      mocks.settings.user = originalUser;
+    }
+  });
+
   it("uses one popover trigger instead of two native custom-date inputs", async () => {
     render(<ActivityLedger />);
 
@@ -1745,15 +1908,7 @@ describe("ActivityLedger", () => {
   });
 
   it("loads a completed encrypted ledger without regenerating it", async () => {
-    mocks.localFetch.mockImplementation((path: string) =>
-      path.startsWith("/activity-ledger?")
-        ? Promise.resolve({
-            ok: true,
-            status: 200,
-            json: async () => LEDGER_ARTIFACTS_RESPONSE,
-          })
-        : new Promise(() => undefined),
-    );
+    mocks.localFetch.mockImplementation(() => new Promise(() => undefined));
     mocks.loadPersistedActivityHistory.mockImplementation(
       async (_producer: string, range: { start: Date; end: Date }) => ({
         entries: parseActivityHistoryResponse(HISTORY_RESPONSE, range).entries,
@@ -1767,6 +1922,20 @@ describe("ActivityLedger", () => {
     );
 
     render(<ActivityLedger />);
+
+    expect(
+      await screen.findByText("Fixed a capture reliability regression"),
+    ).toBeVisible();
+    expect(mocks.generateActivityHistory).not.toHaveBeenCalled();
+    expect(
+      mocks.localFetch.mock.calls.some(([path]) => {
+        const url = new URL(String(path), "http://localhost");
+        return (
+          url.pathname === "/activity-ledger" &&
+          url.searchParams.get("refresh") === "false"
+        );
+      }),
+    ).toBe(true);
 
     expect(
       await screen.findByRole("heading", {

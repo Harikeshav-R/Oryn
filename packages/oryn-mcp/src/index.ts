@@ -39,6 +39,7 @@ import {
   normalizeTime,
   normalizeTimeFields,
 } from "./time-normalization";
+import { resolveOrynApiBase } from "./api-base";
 
 initMcpTelemetry({ transport: "stdio" });
 
@@ -67,14 +68,11 @@ for (let i = 0; i < args.length; i++) {
 // oryn (e.g. an agent on a VPS reading a synced copy of your data),
 // not just localhost. Priority:
 //   1. --oryn-url / --oryn-api-url flag
-//   2. ORYN_API_URL env (set by `oryn agent setup --api-url`)
-//   3. --oryn-host (+ --port) → http://host:port
-//   4. default http://localhost:<port>
-const ORYN_API = (
-  baseOverride ||
-  process.env.ORYN_API_URL ||
-  `http://${host}:${port}`
-).replace(/\/+$/, "");
+//   2. ORYN_LOCAL_API_URL / PORT from the launching desktop instance
+//   3. ORYN_API_URL env (set by `oryn agent setup --api-url`)
+//   4. --oryn-host (+ --port) → http://host:port
+//   5. default http://localhost:<port>
+const ORYN_API = resolveOrynApiBase({ baseOverride, host, port });
 
 // Discover the local API key, in priority order:
 //
