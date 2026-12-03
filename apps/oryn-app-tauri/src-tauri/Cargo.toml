@@ -7,7 +7,7 @@ members = ["wer-dump-helper"]
 
 [package]
 name = "oryn-app"
-version = "2.6.53"
+version = "2.6.60"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -420,55 +420,21 @@ debug = false
 opt-level = 0
 debug = false
 
-# Kept for explicit invocations; default non-release builds use these settings
-# through the `dev` profile above.
-[profile.dev-debug]
+# Deterministic fastest native-app profile. Avoid generating first-party
+# debuginfo; stripping it after generation would only add link work. Keep
+# incremental off so builds do not depend on per-worktree incremental state.
+[profile.debug-dev]
 inherits = "dev"
-debug = true
-split-debuginfo = "packed"
+debug = false
+codegen-units = 256
 incremental = false
 
-[profile.dev-debug.package."*"]
+[profile.debug-dev.package."*"]
 opt-level = 2
 debug = false
 
-# Preserve complete debugging across the first-party runtime
-# stack without paying for third-party dependency symbols.
-[profile.dev-debug.package.oryn-a11y]
-debug = true
-[profile.dev-debug.package.oryn-audio]
-debug = true
-[profile.dev-debug.package.oryn-capture]
-debug = true
-[profile.dev-debug.package.oryn-config]
-debug = true
-[profile.dev-debug.package.oryn-connect]
-debug = true
-[profile.dev-debug.package.oryn-core]
-debug = true
-[profile.dev-debug.package.oryn-db]
-debug = true
-[profile.dev-debug.package.oryn-engine]
-debug = true
-[profile.dev-debug.package.oryn-events]
-debug = true
-[profile.dev-debug.package.oryn-redact]
-debug = true
-[profile.dev-debug.package.oryn-resource]
-debug = true
-[profile.dev-debug.package.oryn-screen]
-debug = true
-[profile.dev-debug.package.oryn-secrets]
-debug = true
-[profile.dev-debug.package.oryn-sqlite-coordinator]
-debug = true
-[profile.dev-debug.package.oryn-sync]
-debug = true
-[profile.dev-debug.package.oryn-vault]
-debug = true
-
 # Build scripts/proc macros are not part of the shipped app, so do not retain
 # their debuginfo either.
-[profile.dev-debug.build-override]
+[profile.debug-dev.build-override]
 opt-level = 0
 debug = false

@@ -244,13 +244,31 @@ final class TimelineViewModel: ObservableObject {
     private var healthTimer: Timer?
     private var zoomTimer: Timer?
     private var playbackTimer: Timer?
+    /// Meeting detection is derived from transcript-bearing frames and can be
+    /// coalesced independently of the 500 ms frame-paint flush. Initial day
+    /// loading arrives in many batches; recomputing the whole day for every
+    /// batch was the largest remaining Timeline CPU consumer.
+    private var meetingDetectionWorkItem: DispatchWorkItem?
+    private var meetingDetectionDirtySince: Date?
+    private(set) var meetingDetectionPasses = 0
     private var playbackStart: Date?
     private var playbackWallStart: Date?
     private let audioPlayer = TimelineAudioPlayer()
     private var actionWindowLabel: String?
     private var imageLoadToken = 0
     private var imageLoadTask: Task<Void, Never>?
+    /// Days represented by the current merged frame window, including an
+    /// adjacent request that is still in flight. This is deliberately reset
+    /// for an explicit day change: treating it as a session-long history made
+    /// scrolling from yesterday back into an already visited today a no-op.
     private var requestedDays = Set<String>()
+    /// Adjacent-day data is backfill, not a live-edge update. Preserve the
+    /// exact moment under the playhead while the neighbouring day is merged.
+    private var pendingAdjacentAnchor: (frameId: String?, timestamp: Date)?
+    /// Explicit day arrows/calendar target the beginning of that day, matching
+    /// the web Timeline. The request is ascending so its first batch contains
+    /// the midnight-side frame and later batches preserve that exact anchor.
+    private var pendingDayAnchor: Date?
     private var tagFetchInFlight = Set<String>()
     private var navigationGeneration = 0
     private var pendingSearchNavigation: (frameId: String?, timestamp: Date)?
@@ -281,6 +299,8 @@ final class TimelineViewModel: ObservableObject {
     private var cachedFacetsKey: String = ""
     private var cachedMatching: [Int]??
     private var cachedMatchingKey: String = ""
+    private var cachedAllGroups: [TimelineAppGroup] = []
+    private var cachedAllGroupsGeneration = -1
     private var cachedGroups: [TimelineAppGroup] = []
     private var cachedGroupsKey: String = ""
     private var lastAdjacentLoad = Date.distantPast
@@ -327,6 +347,7 @@ final class TimelineViewModel: ObservableObject {
         healthTimer?.invalidate()
         zoomTimer?.invalidate()
         playbackTimer?.invalidate()
+        meetingDetectionWorkItem?.cancel()
         imageLoadTask?.cancel()
         imageLoadTask = nil
         imageLoadToken &+= 1
@@ -334,6 +355,10 @@ final class TimelineViewModel: ObservableObject {
         healthTimer = nil
         zoomTimer = nil
         playbackTimer = nil
+        meetingDetectionWorkItem = nil
+        meetingDetectionDirtySince = nil
+        pendingAdjacentAnchor = nil
+        pendingDayAnchor = nil
         isLoadingImage = false
     }
 
@@ -375,6 +400,8 @@ final class TimelineViewModel: ObservableObject {
         currentImage = nil
         currentImageFrameId = nil
         pendingSearchNavigation = searchToResume
+        pendingAdjacentAnchor = nil
+        pendingDayAnchor = nil
         preferredFrameId = searchToResume?.frameId
         imageLoadToken &+= 1
         isLoadingImage = false
@@ -429,13 +456,35 @@ final class TimelineViewModel: ObservableObject {
         zoomTimer = timer
     }
 
+    /// Coalesce transcript batches while guaranteeing that a continuously
+    /// recording timeline refreshes its meeting bands at least every 5 s.
+    private func scheduleMeetingDetection() {
+        let now = Date()
+        let dirtySince = meetingDetectionDirtySince ?? now
+        meetingDetectionDirtySince = dirtySince
+        meetingDetectionWorkItem?.cancel()
+
+        let debounceDeadline = now.addingTimeInterval(0.75)
+        let maximumDeadline = dirtySince.addingTimeInterval(5)
+        let delay = max(0, min(debounceDeadline, maximumDeadline).timeIntervalSince(now))
+        let work = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.meetingDetectionWorkItem = nil
+            self.meetingDetectionDirtySince = nil
+            self.meetingDetectionPasses &+= 1
+            self.meetings = TimelineMeetingDetection.detect(frames: self.frames)
+        }
+        meetingDetectionWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: work)
+    }
+
     // MARK: Requests
 
-    func requestDay(_ date: Date) {
+    func requestDay(_ date: Date, order: String = "descending") {
         let key = TimelineDateNavigation.dayKey(date)
         let range = TimelineDateNavigation.dayRange(for: date)
         requestedDays.insert(key)
-        stream.request(FrameStreamRequest(start: range.start, end: range.end))
+        stream.request(FrameStreamRequest(start: range.start, end: range.end, order: order))
     }
 
     /// Search can return an exact frame that falls outside the day's capped
@@ -489,7 +538,27 @@ final class TimelineViewModel: ObservableObject {
         let result = TimelineMerge.merge(existing: frames, incoming: incoming)
         let previousDisplayFrameId = displayFrameId
         frames = result.frames
-        currentIndex = TimelineLiveEdge.shiftIndex(currentIndex, newFramesAtFront: result.newAtFront)
+        if let anchor = pendingAdjacentAnchor {
+            let anchoredIndex = anchor.frameId.flatMap {
+                TimelineNavigation.index(ofFrameId: $0, in: frames)
+            } ?? TimelineNavigation.indexNearest(anchor.timestamp, in: frames)
+            if let anchoredIndex { currentIndex = anchoredIndex }
+            pendingAdjacentAnchor = nil
+        } else if let anchor = pendingDayAnchor {
+            if let anchoredIndex = TimelineNavigation.indexNearest(
+                anchor,
+                in: frames,
+                sameLocalDay: true
+            ) {
+                currentIndex = anchoredIndex
+                pendingDayAnchor = nil
+            }
+        } else {
+            currentIndex = TimelineLiveEdge.shiftIndex(
+                currentIndex,
+                newFramesAtFront: result.newAtFront
+            )
+        }
         var resolvedPendingSearch = false
         if let pending = pendingSearchNavigation {
             if let frameId = pending.frameId,
@@ -506,7 +575,9 @@ final class TimelineViewModel: ObservableObject {
                 resolvedPendingSearch = true
             }
         }
-        meetings = TimelineMeetingDetection.detect(frames: frames)
+        if incoming.contains(where: TimelineFrames.hasAudio) {
+            scheduleMeetingDetection()
+        }
         isLoading = false
         // A completed day batch is the navigation acknowledgement. Without
         // clearing this flag here, both day arrows stay disabled until the
@@ -653,6 +724,11 @@ final class TimelineViewModel: ObservableObject {
         guard !requestedDays.contains(key) else { return }
         // Never request past today.
         if !nearOldest, target > Date() { return }
+        let playheadFrameId = currentFrame?.devices.first?.frameId
+        pendingAdjacentAnchor = (
+            frameId: playheadFrameId,
+            timestamp: currentTimestamp ?? anchor
+        )
         lastAdjacentLoad = Date()
         requestDay(target)
     }
@@ -680,7 +756,11 @@ final class TimelineViewModel: ObservableObject {
         let v = viewport
         let key = "\(framesGeneration)|\(v.start)|\(v.end)"
         if key == cachedGroupsKey { return cachedGroups }
-        let groups = TimelineGrouping.groups(for: visibleFrames, indexOffset: v.start)
+        if cachedAllGroupsGeneration != framesGeneration {
+            cachedAllGroups = TimelineGrouping.groups(for: frames)
+            cachedAllGroupsGeneration = framesGeneration
+        }
+        let groups = TimelineGrouping.visibleGroups(from: cachedAllGroups, in: v.range)
         cachedGroups = groups
         cachedGroupsKey = key
         return groups
@@ -842,7 +922,7 @@ final class TimelineViewModel: ObservableObject {
             }
         }
         frames = updated
-        meetings = TimelineMeetingDetection.detect(frames: frames)
+        scheduleMeetingDetection()
     }
 
     // MARK: Playhead
@@ -1023,6 +1103,9 @@ final class TimelineViewModel: ObservableObject {
         isNavigating = false
         currentDate = Date()
         currentIndex = 0
+        pendingAdjacentAnchor = nil
+        pendingDayAnchor = nil
+        requestedDays.removeAll()
         requestDay(currentDate)
         loadCurrentImage()
     }
@@ -1041,12 +1124,16 @@ final class TimelineViewModel: ObservableObject {
         resetFilters()
         currentDate = date
         currentIndex = 0
+        pendingAdjacentAnchor = nil
+        pendingDayAnchor = Calendar.current.startOfDay(for: date)
+        requestedDays.removeAll()
         frames = []
-        currentImage = nil
-        currentImageFrameId = nil
+        // Retain the last decoded pixels as a non-interactive transition
+        // surface while the target day arrives. `frames` is empty, so those
+        // pixels cannot be mistaken for the new playhead or copied as its text.
         preferredFrameId = nil
         isLoading = true
-        requestDay(date)
+        requestDay(date, order: "ascending")
         // Never leave the spinner up forever if the day query stalls.
         DispatchQueue.main.asyncAfter(deadline: .now() + TimelineDateNavigation.navigationTimeout) { [weak self] in
             guard let self, self.navigationGeneration == generation else { return }
@@ -1354,6 +1441,9 @@ final class TimelineViewModel: ObservableObject {
 
     var isRunningForTesting: Bool { isStarted }
     var hasActiveZoomTimerForTesting: Bool { zoomTimer != nil }
+    func hasRequestedDayForTesting(_ date: Date) -> Bool {
+        requestedDays.contains(TimelineDateNavigation.dayKey(date))
+    }
 }
 
 // MARK: - Stream delegate
@@ -1369,7 +1459,7 @@ extension TimelineViewModel: FrameStreamClientDelegate {
     nonisolated func frameStream(didReceive audioUpdate: AudioUpdate) {
         Task { @MainActor in
             self.frames = TimelineMerge.applyAudioUpdate(audioUpdate, to: self.frames)
-            self.meetings = TimelineMeetingDetection.detect(frames: self.frames)
+            self.scheduleMeetingDetection()
         }
     }
 

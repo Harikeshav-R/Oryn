@@ -68,6 +68,15 @@ enum TimelineAppTaxonomy {
         ]),
     ]
 
+    /// App names repeat for thousands of consecutive frames. Taxonomy uses
+    /// fuzzy bidirectional substring checks, so memoizing the small distinct
+    /// name set avoids re-running the keyword matrix during lane grouping.
+    private static let categoryCache: NSCache<NSString, NSString> = {
+        let cache = NSCache<NSString, NSString>()
+        cache.countLimit = 2_000
+        return cache
+    }()
+
     /// `String.prototype.includes`: an empty needle always matches, where
     /// Swift's `contains` returns false. That difference decides the category of
     /// an empty app name, so it is reproduced rather than tidied away.
@@ -79,11 +88,18 @@ enum TimelineAppTaxonomy {
     /// order: browser, dev, communication, media, productivity.
     static func category(for appName: String) -> AppCategory {
         let lower = appName.lowercased()
+        let key = lower as NSString
+        if let cached = categoryCache.object(forKey: key),
+           let category = AppCategory(rawValue: cached as String) {
+            return category
+        }
         for (category, apps) in categories {
             for app in apps where jsIncludes(lower, app) || jsIncludes(app, lower) {
+                categoryCache.setObject(category.rawValue as NSString, forKey: key)
                 return category
             }
         }
+        categoryCache.setObject(AppCategory.other.rawValue as NSString, forKey: key)
         return .other
     }
 
@@ -663,6 +679,58 @@ enum TimelineGrouping {
         return groups
     }
 
+    /// Clip already-computed full-window groups to the visible viewport.
+    /// Group identity, domain evidence and colour stay anchored to the entire
+    /// run instead of being re-derived from whichever fragment is on screen.
+    static func visibleGroups(
+        from groups: [TimelineAppGroup],
+        in range: Range<Int>
+    ) -> [TimelineAppGroup] {
+        guard !range.isEmpty, !groups.isEmpty else { return [] }
+
+        // Groups are ordered and non-overlapping. Seek to the first possible
+        // overlap instead of walking a full day for every scroll tick.
+        var lowerBound = 0
+        var upperBound = groups.count
+        while lowerBound < upperBound {
+            let middle = lowerBound + (upperBound - lowerBound) / 2
+            let last = groups[middle].frameIndices.last ?? -1
+            if last < range.lowerBound {
+                lowerBound = middle + 1
+            } else {
+                upperBound = middle
+            }
+        }
+
+        var result: [TimelineAppGroup] = []
+        var groupIndex = lowerBound
+        while groupIndex < groups.count {
+            let group = groups[groupIndex]
+            guard let first = group.frameIndices.first,
+                  let last = group.frameIndices.last,
+                  first < range.upperBound else { break }
+            guard last >= range.lowerBound else {
+                groupIndex += 1
+                continue
+            }
+            let lower = max(first, range.lowerBound)
+            let upper = min(last + 1, range.upperBound)
+            guard lower < upper else {
+                groupIndex += 1
+                continue
+            }
+
+            var visible = group
+            // Group indices are contiguous because a group flushes at every
+            // app, domain or day boundary.
+            visible.frameIndices = Array(lower..<upper)
+            if lower != first { visible.dayBoundaryLabel = nil }
+            result.append(visible)
+            groupIndex += 1
+        }
+        return result
+    }
+
     /// Segment colour: the top site for a browser run, the app name otherwise.
     static func barColor(for group: TimelineAppGroup) -> TimelineHSL {
         TimelineColors.barColor(for: group.topDomains.first ?? group.appName)
@@ -935,11 +1003,17 @@ enum TimelineNavigation {
     }
 
     /// Closest frame to a wall-clock instant, used by search and deep links.
-    static func indexNearest(_ target: Date, in frames: [StreamTimeSeriesResponse]) -> Int? {
+    static func indexNearest(
+        _ target: Date,
+        in frames: [StreamTimeSeriesResponse],
+        sameLocalDay: Bool = false
+    ) -> Int? {
         var best: Int?
         var bestDelta = Double.greatestFiniteMagnitude
+        let calendar = Calendar.current
         for (i, frame) in frames.enumerated() {
             guard let d = TimelineFrames.date(of: frame) else { continue }
+            if sameLocalDay, !calendar.isDate(d, inSameDayAs: target) { continue }
             let delta = abs(d.timeIntervalSince(target))
             if delta < bestDelta {
                 bestDelta = delta
@@ -1108,22 +1182,36 @@ enum TimelineMeetingDetection {
         entries.sort { $0.date < $1.date }
 
         // Exact chunk+text duplicates, then near-duplicate cross-device pairs.
+        // `entries` is chronological, so only the trailing `dedupeWindow` can
+        // possibly match. The old `last(where:)` searched the entire history
+        // for every entry and then searched it again to replace the winner,
+        // turning a full day of transcripts into quadratic work.
         var seenExact = Set<String>()
         var deduped: [Entry] = []
         for entry in entries {
             let key = "\(entry.audio.audioChunkId):\(entry.audio.transcription)"
             if seenExact.contains(key) { continue }
             seenExact.insert(key)
-            if let last = deduped.last(where: {
-                abs($0.date.timeIntervalSince(entry.date)) <= dedupeWindow
-                    && $0.audio.isInput != entry.audio.isInput
-                    && textSimilarity($0.audio.transcription, entry.audio.transcription) >= dedupeSimilarity
-            }) {
+            var duplicateIndex: Int?
+            if !deduped.isEmpty {
+                for index in stride(from: deduped.count - 1, through: 0, by: -1) {
+                    let candidate = deduped[index]
+                    if entry.date.timeIntervalSince(candidate.date) > dedupeWindow { break }
+                    if candidate.audio.isInput != entry.audio.isInput
+                        && textSimilarity(
+                            candidate.audio.transcription,
+                            entry.audio.transcription
+                        ) >= dedupeSimilarity {
+                        duplicateIndex = index
+                        break
+                    }
+                }
+            }
+            if let duplicateIndex {
+                let last = deduped[duplicateIndex]
                 // Prefer the input-device copy.
                 if last.audio.isInput { continue }
-                if let idx = deduped.firstIndex(where: { $0.audio.audioChunkId == last.audio.audioChunkId }) {
-                    deduped[idx] = entry
-                }
+                deduped[duplicateIndex] = entry
                 continue
             }
             deduped.append(entry)
@@ -1131,12 +1219,15 @@ enum TimelineMeetingDetection {
 
         var meetings: [TimelineMeeting] = []
         var cluster: [Entry] = []
+        var clusterSpeech = 0.0
 
         func flush() {
-            defer { cluster = [] }
+            defer {
+                cluster = []
+                clusterSpeech = 0
+            }
             guard cluster.count >= minEntries else { return }
-            let speech = cluster.reduce(0.0) { $0 + $1.audio.durationSecs }
-            guard speech >= minSpeechSeconds else { return }
+            guard clusterSpeech >= minSpeechSeconds else { return }
             let speakerKeys = Set(cluster.map { $0.speakerKey })
             guard speakerKeys.count >= minSpeakers else { return }
 
@@ -1157,7 +1248,7 @@ enum TimelineMeetingDetection {
                 end: end,
                 speakers: names,
                 entryCount: cluster.count,
-                totalSpeechSeconds: speech,
+                totalSpeechSeconds: clusterSpeech,
                 frameIndexRange: lower...upper
             ))
         }
@@ -1165,15 +1256,17 @@ enum TimelineMeetingDetection {
         for entry in deduped {
             guard let last = cluster.last else {
                 cluster = [entry]
+                clusterSpeech = entry.audio.durationSecs
                 continue
             }
-            let speech = cluster.reduce(0.0) { $0 + $1.audio.durationSecs }
-            let threshold = (cluster.count >= 5 || speech >= 120) ? extendedGap : baseGap
+            let threshold = (cluster.count >= 5 || clusterSpeech >= 120) ? extendedGap : baseGap
             if entry.date.timeIntervalSince(last.date) > threshold {
                 flush()
                 cluster = [entry]
+                clusterSpeech = entry.audio.durationSecs
             } else {
                 cluster.append(entry)
+                clusterSpeech += entry.audio.durationSecs
             }
         }
         flush()

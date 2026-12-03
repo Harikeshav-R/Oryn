@@ -217,60 +217,19 @@ incremental = false
 opt-level = 2      # Optimize all dependencies (faster runtime, same compile time)
 debug = false      # deps don't need debug symbols — keeps target/ from ballooning
 
-# Kept for explicit invocations; default non-release builds use these settings
-# through the `dev` profile above.
-[profile.dev-debug]
+# Deterministic fast profile for local CLI development. Do not generate
+# debuginfo and then pay to strip it at link time, and do not depend on
+# per-worktree incremental state.
+[profile.debug-dev]
 inherits = "dev"
-debug = true
-split-debuginfo = "packed"
+debug = false
+codegen-units = 256
 incremental = false
 
-[profile.dev-debug.package."*"]
+[profile.debug-dev.package."*"]
 opt-level = 2
 debug = false
 
-# The wildcard above deliberately strips third-party dependencies. Restore
-# complete symbols for every first-party crate so stepping through the
-# Oryn stack still works.
-[profile.dev-debug.package.oryn-a11y]
-debug = true
-[profile.dev-debug.package.oryn-audio]
-debug = true
-[profile.dev-debug.package.oryn-audio-eval]
-debug = true
-[profile.dev-debug.package.oryn-capture]
-debug = true
-[profile.dev-debug.package.oryn-config]
-debug = true
-[profile.dev-debug.package.oryn-connect]
-debug = true
-[profile.dev-debug.package.oryn-core]
-debug = true
-[profile.dev-debug.package.oryn-db]
-debug = true
-[profile.dev-debug.package.oryn-engine]
-debug = true
-[profile.dev-debug.package.oryn-events]
-debug = true
-[profile.dev-debug.package.oryn-gateway]
-debug = true
-[profile.dev-debug.package.oryn-meeting-eval]
-debug = true
-[profile.dev-debug.package.oryn-redact]
-debug = true
-[profile.dev-debug.package.oryn-resource]
-debug = true
-[profile.dev-debug.package.oryn-screen]
-debug = true
-[profile.dev-debug.package.oryn-secrets]
-debug = true
-[profile.dev-debug.package.oryn-sqlite-coordinator]
-debug = true
-[profile.dev-debug.package.oryn-sync]
-debug = true
-[profile.dev-debug.package.oryn-team-memory]
-debug = true
-[profile.dev-debug.package.oryn-telemetry-wire]
-debug = true
-[profile.dev-debug.package.oryn-vault]
-debug = true
+[profile.debug-dev.build-override]
+opt-level = 0
+debug = false

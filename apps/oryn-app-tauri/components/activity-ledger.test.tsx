@@ -92,7 +92,6 @@ import {
   buildActivityLedgerArtifactsPath,
   buildActivityMeetingsPath,
   buildActivitySummaryPath,
-  canAddRecentActivity,
   minimumHistoryEntryCount,
   rangeForPreset,
 } from "@/components/activity-ledger";
@@ -361,29 +360,6 @@ describe("activity history helpers", () => {
     expect(minimumHistoryEntryCount(480, { start, end })).toBe(7);
   });
 
-  it("offers recent activity only after more than ten uncovered minutes", () => {
-    const start = new Date("2026-11-22T07:00:00Z");
-    const coverage = [
-      {
-        start: start.toISOString(),
-        end: "2026-11-22T20:00:00.000Z",
-      },
-    ];
-
-    expect(
-      canAddRecentActivity(
-        { start, end: new Date("2026-11-22T20:10:00.000Z") },
-        coverage,
-      ),
-    ).toBe(false);
-    expect(
-      canAddRecentActivity(
-        { start, end: new Date("2026-11-22T20:10:00.001Z") },
-        coverage,
-      ),
-    ).toBe(true);
-  });
-
   it("ranks a compact artifact set while preserving a real website", () => {
     const entry = parseActivityHistoryResponse(HISTORY_RESPONSE, {
       start: new Date("2026-11-22T16:00:00Z"),
@@ -639,6 +615,77 @@ describe("ActivityLedger", () => {
     );
   });
 
+  it("keeps the controls but removes the redundant page heading", async () => {
+    render(<ActivityLedger />);
+
+    await screen.findByRole("button", { name: "Generate activities" });
+    expect(screen.queryByRole("heading", { name: "Activity" })).toBeNull();
+    expect(screen.getByLabelText("Time range")).toBeVisible();
+    expect(screen.getByLabelText("AI preset")).toBeVisible();
+  });
+
+  it("generates through click time when capture starts after Activity opens", async () => {
+    let summaryCalls = 0;
+    mocks.localFetch.mockImplementation((path: string) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => {
+          if (path.startsWith("/meetings?")) return [];
+          if (path.startsWith("/activity-ledger?")) {
+            return LEDGER_ARTIFACTS_RESPONSE;
+          }
+          summaryCalls += 1;
+          return summaryCalls === 1
+            ? { data_status: "unknown", total_active_minutes: 0 }
+            : { data_status: "ok", total_active_minutes: 8 };
+        },
+      }),
+    );
+
+    render(<ActivityLedger />);
+
+    const generate = await screen.findByRole("button", {
+      name: "Generate activities",
+    });
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(30_000);
+    });
+    fireEvent.click(generate);
+
+    await waitFor(() =>
+      expect(mocks.runDailySummaryWithPi).toHaveBeenCalledWith(
+        expect.objectContaining({
+          range: expect.objectContaining({
+            end: expect.stringMatching(
+              /^2026-11-22T20:00:30\.\d{3}Z$/,
+            ),
+          }),
+        }),
+      ),
+    );
+  });
+
+  it("keeps the generate action after a previously empty covered range", async () => {
+    mocks.loadPersistedActivityHistory.mockImplementation(
+      async (_producer: string, range: { start: Date; end: Date }) => ({
+        entries: [],
+        coverage: [
+          {
+            start: range.start.toISOString(),
+            end: range.end.toISOString(),
+          },
+        ],
+      }),
+    );
+
+    render(<ActivityLedger />);
+
+    expect(
+      await screen.findByRole("button", { name: "Generate activities" }),
+    ).toBeVisible();
+  });
+
   it("uses the selected preset for an explicit refresh", async () => {
     mocks.loadPersistedActivityHistory.mockImplementation(
       async (_producer: string, range: { start: Date; end: Date }) => ({
@@ -662,10 +709,6 @@ describe("ActivityLedger", () => {
       }),
     );
     const refresh = screen.getByRole("button", { name: "Refresh history" });
-    expect(refresh).toBeDisabled();
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(10 * 60_000 + 30_000);
-    });
     await waitFor(() => expect(refresh).toBeEnabled());
     fireEvent.click(refresh);
 
@@ -679,62 +722,7 @@ describe("ActivityLedger", () => {
     );
   });
 
-  it("shows a bottom action that unlocks with the header refresh", async () => {
-    mocks.loadPersistedActivityHistory.mockImplementation(
-      async (_producer: string, range: { start: Date; end: Date }) => ({
-        entries: parseActivityHistoryResponse(HISTORY_RESPONSE, range).entries,
-        coverage: [
-          {
-            start: range.start.toISOString(),
-            end: range.end.toISOString(),
-          },
-        ],
-      }),
-    );
-
-    render(<ActivityLedger />);
-
-    await screen.findByText("Fixed a capture reliability regression");
-    const addRecent = screen.getByRole("button", {
-      name: "Add recent activities",
-    });
-    const refresh = screen.getByRole("button", { name: "Refresh history" });
-    expect(addRecent).toBeVisible();
-    expect(addRecent).toBeDisabled();
-    expect(refresh).toBeDisabled();
-    expect(
-      screen.getByText("More activity can be added every 10 minutes."),
-    ).toBeVisible();
-
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(10 * 60_000 + 30_000);
-    });
-
-    await waitFor(() => {
-      expect(addRecent).toBeEnabled();
-      expect(refresh).toBeEnabled();
-    });
-    expect(
-      screen.getByText("Include work recorded since your last update."),
-    ).toBeVisible();
-
-    fireEvent.click(addRecent);
-
-    await waitFor(() =>
-      expect(mocks.runDailySummaryWithPi).toHaveBeenCalledWith(
-        expect.objectContaining({
-          range: expect.objectContaining({
-            start: "2026-11-22T19:50:00.000Z",
-            end: expect.stringMatching(
-              /^2026-11-22T20:10:30\.\d{3}Z$/,
-            ),
-          }),
-        }),
-      ),
-    );
-  });
-
-  it("bypasses Enhanced AI without exposing ledger rows on AI failure", async () => {
+  it("shows the exhausted AI preset instead of a generic failure", async () => {
     mocks.settings.enhancedAI = false;
     mocks.runDailySummaryWithPi.mockRejectedValue(
       new Error("hosted_ai_allowance_exceeded"),
@@ -744,9 +732,13 @@ describe("ActivityLedger", () => {
 
     await generateActivities();
 
-    expect(
-      await screen.findByText("History could not be updated. Try again."),
-    ).toBeVisible();
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "This AI preset has no usage left. Choose a different AI preset, then try again.",
+    );
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+    expect(document.body.textContent).not.toContain(
+      "hosted_ai_allowance_exceeded",
+    );
     expect(mocks.runDailySummaryWithPi).toHaveBeenCalledWith(
       expect.objectContaining({ sessionPrefix: "activity-history" }),
     );
@@ -758,8 +750,74 @@ describe("ActivityLedger", () => {
     ).toBeNull();
     expect(mocks.posthogCapture).toHaveBeenCalledWith(
       "activity_generation_failed",
-      { range: "today", source: "empty_state" },
+      {
+        range: "today",
+        source: "empty_state",
+        error_kind: "daily",
+      },
     );
+  });
+
+  it("explains an empty recording range instead of silently returning", async () => {
+    mocks.localFetch.mockImplementation((path: string) =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () =>
+          path.startsWith("/meetings?")
+            ? []
+            : path.startsWith("/activity-ledger?")
+              ? { intervals: [] }
+              : {
+                  data_status: "empty_but_recording",
+                  total_active_minutes: 0,
+                },
+      }),
+    );
+
+    render(<ActivityLedger />);
+    await generateActivities();
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Recording is active, but this range does not have enough activity yet.",
+    );
+    expect(mocks.runDailySummaryWithPi).not.toHaveBeenCalled();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+  });
+
+  it("stops a stalled generation and replaces the spinner with an error", async () => {
+    mocks.runDailySummaryWithPi.mockImplementation(
+      ({ signal }: { signal?: AbortSignal }) =>
+        new Promise((_resolve, reject) => {
+          signal?.addEventListener(
+            "abort",
+            () => {
+              const error = new Error("aborted");
+              error.name = "AbortError";
+              reject(error);
+            },
+            { once: true },
+          );
+        }),
+    );
+
+    render(<ActivityLedger />);
+    await generateActivities();
+    expect(
+      await screen.findByText("Understanding what you worked on…"),
+    ).toBeVisible();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(120_000);
+    });
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "Activity generation took too long and was stopped.",
+    );
+    expect(
+      screen.queryByText("Understanding what you worked on…"),
+    ).toBeNull();
+    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
   });
 
   it("tracks page reach and the activity generation funnel", async () => {
@@ -825,7 +883,9 @@ describe("ActivityLedger", () => {
     const view = render(<ActivityLedger />);
 
     await generateActivities();
-    expect(mocks.runDailySummaryWithPi).toHaveBeenCalledOnce();
+    await waitFor(() =>
+      expect(mocks.runDailySummaryWithPi).toHaveBeenCalledOnce(),
+    );
     const generationSignal = mocks.runDailySummaryWithPi.mock.calls[0][0]
       .signal as AbortSignal;
 

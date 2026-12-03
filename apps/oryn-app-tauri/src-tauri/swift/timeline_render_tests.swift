@@ -456,6 +456,77 @@ private func testKeyboard() {
            "overlay escape asks to close its host window")
 }
 
+private func testAttachedHostArrowFocusPolicy() {
+    let left = TimelineKeyEvent(keyCode: TimelineKeyEvent.leftArrow)
+    let right = TimelineKeyEvent(keyCode: TimelineKeyEvent.rightArrow)
+    let space = TimelineKeyEvent(keyCode: TimelineKeyEvent.space)
+    let escape = TimelineKeyEvent(keyCode: TimelineKeyEvent.escape)
+
+    expect(
+        TimelineKeyFocusPolicy.shouldHandle(
+            left,
+            focusOwner: .attachedHost,
+            attachedUnderlay: false,
+            editingText: false
+        ),
+        "left arrow works when the attached Timeline host has focus"
+    )
+    expect(
+        TimelineKeyFocusPolicy.shouldHandle(
+            right,
+            focusOwner: .attachedHost,
+            attachedUnderlay: false,
+            editingText: false
+        ),
+        "right arrow works when the attached Timeline host has focus"
+    )
+    expect(
+        !TimelineKeyFocusPolicy.shouldHandle(
+            space,
+            focusOwner: .attachedHost,
+            attachedUnderlay: false,
+            editingText: false
+        ),
+        "parent focus does not capture playback keys"
+    )
+    expect(
+        !TimelineKeyFocusPolicy.shouldHandle(
+            escape,
+            focusOwner: .attachedHost,
+            attachedUnderlay: false,
+            editingText: false
+        ),
+        "parent focus does not capture Escape"
+    )
+    expect(
+        !TimelineKeyFocusPolicy.shouldHandle(
+            left,
+            focusOwner: .attachedHost,
+            attachedUnderlay: true,
+            editingText: false
+        ),
+        "an overlay above the Timeline keeps its arrows"
+    )
+    expect(
+        !TimelineKeyFocusPolicy.shouldHandle(
+            left,
+            focusOwner: .other,
+            attachedUnderlay: false,
+            editingText: false
+        ),
+        "another window or app keeps its arrows"
+    )
+    expect(
+        !TimelineKeyFocusPolicy.shouldHandle(
+            left,
+            focusOwner: .timeline,
+            attachedUnderlay: false,
+            editingText: true
+        ),
+        "text editing keeps its arrows"
+    )
+}
+
 private func testActionRouting() {
     let payload = TimelineActionBridge.callbackPayload(
         action: "open_daily_summary:2026-11-22",
@@ -585,11 +656,17 @@ private func testDateNavigation() {
     let model = populatedModel()
     let today = Calendar.current.startOfDay(for: Date())
     expect(model.isAtToday, "starts on today")
+    model.requestDay(today)
+    expect(model.hasRequestedDayForTesting(today), "today starts in the loaded-day window")
 
     model.jumpDay(-1)
     expect(!model.isAtToday, "previous day leaves today")
     expect(model.frames.isEmpty, "changing date clears the previous day's frames")
     expect(model.isNavigating, "day navigation stays guarded while its batch is pending")
+    expect(
+        !model.hasRequestedDayForTesting(today),
+        "explicit previous-day navigation forgets today's stale request marker"
+    )
 
     // A slow or empty older day has no batch to acknowledge the request. The
     // forward arrow must still return to today instead of staying disabled for
@@ -605,13 +682,93 @@ private func testDateNavigation() {
     expect(!model.isNavigating, "the requested day batch acknowledges navigation")
 
     model.jumpDay(-1)
-    model.injectForTesting(frames: fixtureFrames(count: 4, base: model.currentDate))
+    model.injectForTesting(frames: fixtureFrames(count: 1_000, base: model.currentDate))
+    model.loadAdjacentDayIfNeeded()
+    expect(
+        model.hasRequestedDayForTesting(today),
+        "scrolling at yesterday's newest edge requests today again"
+    )
     model.jumpDay(1)
     expect(model.isAtToday, "next day also works after the previous day loads")
 
     model.jumpToNow()
     expect(Calendar.current.isDate(model.currentDate, inSameDayAs: today), "jump to now returns to today")
     expectEqual(model.currentIndex, 0, "jump to now returns to the live edge")
+}
+
+@MainActor
+private func testAdjacentDayLoadPreservesPlayhead() {
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: Date())
+    let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+    let yesterdayEnd = today.addingTimeInterval(-1)
+    let model = offlineModel()
+    model.setHealthForTesting(HealthStatus(status: "healthy", frameStatus: "ok"))
+    model.changeDate(to: yesterday)
+    model.injectForTesting(frames: fixtureFrames(count: 1_000, base: yesterdayEnd))
+
+    // Explicit day navigation starts near midnight. Move to yesterday's newest
+    // edge as a user scrolling across the day boundary would.
+    model.setIndex(0)
+    let heldFrameId = model.currentFrame?.devices.first?.frameId
+    let heldTimestamp = model.currentTimestamp
+    expect(model.hasRequestedDayForTesting(today), "today is requested at yesterday's newest edge")
+
+    // Simulate the first batch from today arriving hours after midnight. The
+    // old live-edge rule jumped straight to this batch's newest frame.
+    var todayFrames = fixtureFrames(count: 100, base: today.addingTimeInterval(4 * 3_600))
+    for index in todayFrames.indices {
+        todayFrames[index].devices[0].frameId = "today-\(index)"
+    }
+    model.injectForTesting(frames: todayFrames)
+    expectEqual(
+        model.currentFrame?.devices.first?.frameId,
+        heldFrameId,
+        "adjacent-day merge keeps the frame under the playhead"
+    )
+    expectEqual(model.currentTimestamp, heldTimestamp, "adjacent-day merge keeps its timestamp")
+}
+
+@MainActor
+private func testExplicitDayNavigationStartsAtDayBoundary() {
+    let calendar = Calendar.current
+    let today = calendar.startOfDay(for: Date())
+    let yesterday = calendar.date(byAdding: .day, value: -1, to: today)!
+    let model = populatedModel()
+    model.changeDate(to: yesterday)
+
+    // A day's batch is newest-first in model storage. Explicit date controls
+    // should still select the frame nearest midnight, as the web Timeline does.
+    let frames = fixtureFrames(count: 480, base: yesterday.addingTimeInterval(4 * 3_600))
+    let expected = frames.last?.timestamp
+    model.injectForTesting(frames: frames)
+    expectEqual(
+        model.currentFrame?.timestamp,
+        expected,
+        "previous/next day navigation lands near the target day's beginning"
+    )
+}
+
+@MainActor
+private func testLaneColorIsStableAcrossViewport() {
+    var frames = fixtureFrames(count: 1_000)
+    for index in frames.indices {
+        frames[index].devices[0].metadata.appName = "Google Chrome"
+        frames[index].devices[0].metadata.browserUrl = nil
+    }
+    frames[0].devices[0].metadata.browserUrl = "https://example.com/work"
+
+    let model = offlineModel()
+    model.setHealthForTesting(HealthStatus(status: "healthy", frameStatus: "ok"))
+    model.injectForTesting(frames: frames)
+    let liveColor = model.appGroups.first.map(TimelineGrouping.barColor)
+    let liveDomain = model.appGroups.first?.topDomains.first
+
+    model.setIndex(500)
+    let historyColor = model.appGroups.first.map(TimelineGrouping.barColor)
+    let historyDomain = model.appGroups.first?.topDomains.first
+    expectEqual(historyDomain, liveDomain, "the browser lane keeps its full-run domain while scrolling")
+    expectEqual(historyColor, liveColor, "the same browser lane keeps the same color while scrolling")
 }
 
 @MainActor
@@ -951,11 +1108,15 @@ struct TimelineRenderTests {
                 ("scrubber renders", { testScrubberRenders(shots: shots) }),
                 ("scrubber layout", testScrubberLayoutMatchesHitTest),
                 ("keyboard", testKeyboard),
+                ("attached host arrow focus", testAttachedHostArrowFocusPolicy),
                 ("action routing", testActionRouting),
                 ("scroll and zoom", testScrollAndZoom),
                 ("selection and filters", testSelectionAndFilters),
                 ("live edge", testLiveEdgeFollowing),
                 ("date navigation", testDateNavigation),
+                ("adjacent day anchor", testAdjacentDayLoadPreservesPlayhead),
+                ("explicit day boundary", testExplicitDayNavigationStartsAtDayBoundary),
+                ("stable lane color", testLaneColorIsStableAcrossViewport),
                 ("connection failure presentation", testConnectionFailurePresentation),
                 ("playback", testPlayback),
                 ("search review", { testSearchReview(shots: shots) }),

@@ -43,15 +43,14 @@ import {
   type ActivityReviewMeeting,
 } from "@/lib/activity-review-prompt";
 import {
-  ACTIVITY_HISTORY_RECONCILE_OVERLAP_MS,
   loadPersistedActivityHistory,
   mergeActivityHistoryCoverage,
   mergeActivityHistoryDocuments,
-  nextActivityHistoryRange,
   reconcilePersistedActivityHistory,
   type ActivityHistoryCoverage,
 } from "@/lib/activity-history-persistence";
 import { localFetch } from "@/lib/api";
+import { presentQuotaError } from "@/lib/chat/quota-errors";
 import { showChatWithPrefill } from "@/lib/chat-utils";
 import { runDailySummaryWithPi } from "@/lib/daily-summary-pi";
 import { useSettings } from "@/lib/hooks/use-settings";
@@ -62,6 +61,7 @@ import type { AIPreset } from "@/lib/utils/tauri";
 
 type RangePreset = "today" | "24h" | "7d" | "custom";
 type GenerationSource = "empty_state" | "refresh";
+const ACTIVITY_GENERATION_TIMEOUT_MS = 120_000;
 type ActivitySummaryResponse = {
   data_status: string;
   total_active_minutes: number;
@@ -92,12 +92,26 @@ type ActivityLedgerArtifactInterval = {
 type ActivityLedgerArtifactsResponse = {
   intervals?: ActivityLedgerArtifactInterval[];
 };
+
+function noActivityMessage(dataStatus: string): string {
+  switch (dataStatus) {
+    case "not_recording":
+      return "No recorded activity is available yet. Start recording, then try again.";
+    case "no_capture_in_range":
+      return "No recorded activity was found in this range. Choose another range and try again.";
+    case "empty_but_recording":
+      return "Recording is active, but this range does not have enough activity yet. Keep working for a moment, then try again.";
+    case "unknown":
+      return "Activity data is not ready yet. Check recording status, then try again.";
+    default:
+      return "There is not enough recorded activity in this range to generate a history yet.";
+  }
+}
 type ActivityArtifact = ActivityHistoryEvidence & {
   browser_url?: string | null;
 };
 
 const MAX_VISIBLE_ARTIFACTS = 6;
-const ACTIVITY_HISTORY_REFRESH_INTERVAL_MS = 10 * 60_000;
 const ACTIVITY_RANGE_STORAGE_KEY = "oryn:activity-history:range";
 const ACTIVITY_CUSTOM_START_STORAGE_KEY =
   "oryn:activity-history:custom-start";
@@ -262,22 +276,6 @@ export function minimumHistoryEntryCount(
   }
   const activeDays = Math.max(1, Math.ceil(wallHours / 24));
   return Math.min(activeDays * 18, Math.max(1, Math.ceil(activeMinutes / 60)));
-}
-
-export function canAddRecentActivity(
-  range: TimeRange,
-  coverage: ActivityHistoryCoverage[],
-): boolean {
-  const pending = nextActivityHistoryRange(range, coverage);
-  if (!pending) return false;
-  const overlap =
-    pending.start.getTime() > range.start.getTime()
-      ? ACTIVITY_HISTORY_RECONCILE_OVERLAP_MS
-      : 0;
-  return (
-    pending.end.getTime() - pending.start.getTime() - overlap >
-    ACTIVITY_HISTORY_REFRESH_INTERVAL_MS
-  );
 }
 
 function formatEntryTime(entry: ActivityHistoryEntry): string {
@@ -602,7 +600,6 @@ export function ActivityLedger({
   );
   const initialNow = useMemo(() => new Date(), []);
   const anchor = initialNow;
-  const [currentTimeMs, setCurrentTimeMs] = useState(initialNow.getTime());
   const [preset, setPreset] = useState<RangePreset>(readStoredRangePreset);
   const initialPresetRef = useRef(preset);
   const [customStart, setCustomStart] = useState(() =>
@@ -668,32 +665,6 @@ export function ActivityLedger({
       selectableReviewPresets[0],
     [selectableReviewPresets, selectedReviewPresetId],
   );
-  const pendingHistoryRange = useMemo(
-    () => (range ? nextActivityHistoryRange(range, historyCoverage) : null),
-    [historyCoverage, range],
-  );
-  const recentRange = useMemo(
-    () =>
-      rangeForPreset(
-        preset,
-        new Date(currentTimeMs),
-        customStart,
-        customEnd,
-      ),
-    [currentTimeMs, customEnd, customStart, preset],
-  );
-  const recentActivityAvailable = Boolean(
-    recentRange && canAddRecentActivity(recentRange, historyCoverage),
-  );
-
-  useEffect(() => {
-    const interval = window.setInterval(
-      () => setCurrentTimeMs(Date.now()),
-      30_000,
-    );
-    return () => window.clearInterval(interval);
-  }, []);
-
   useEffect(() => {
     posthog.capture("activity_viewed", { range: initialPresetRef.current });
   }, []);
@@ -868,27 +839,34 @@ export function ActivityLedger({
     historyLoadingRef.current = true;
     setHistoryLoading(true);
     setHistoryError("");
+    let timedOut = false;
+    const timeout = window.setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, ACTIVITY_GENERATION_TIMEOUT_MS);
     try {
-      const generationMeetings = meetings.filter(
-        (meeting) =>
-          new Date(meeting.end_at).getTime() >
-            generationRange.start.getTime() &&
-          new Date(meeting.start_at).getTime() < generationRange.end.getTime(),
-      );
-      let generationSummary = summary;
-      if (
-        generationRange.start.getTime() !== range.start.getTime() ||
-        generationRange.end.getTime() !== range.end.getTime()
-      ) {
-        const response = await localFetch(
-          buildActivitySummaryPath(generationRange),
-          { signal: controller.signal },
-        );
-        if (!response.ok) {
-          throw new Error(`Activity request failed (${response.status}).`);
-        }
-        generationSummary = (await response.json()) as ActivitySummaryResponse;
+      const [summaryResponse, meetingsResponse] = await Promise.all([
+        localFetch(buildActivitySummaryPath(generationRange), {
+          signal: controller.signal,
+        }),
+        localFetch(buildActivityMeetingsPath(generationRange), {
+          signal: controller.signal,
+        }),
+      ]);
+      if (!summaryResponse.ok) {
+        throw new Error(`Activity request failed (${summaryResponse.status}).`);
       }
+      if (!meetingsResponse.ok) {
+        throw new Error(`Meeting request failed (${meetingsResponse.status}).`);
+      }
+      const [generationSummary, meetingRecords] = await Promise.all([
+        summaryResponse.json() as Promise<ActivitySummaryResponse>,
+        meetingsResponse.json() as Promise<MeetingResponse[]>,
+      ]);
+      const generationMeetings = meetingAnchors(
+        meetingRecords,
+        generationRange,
+      );
       const reviewRange = {
         start: generationRange.start.toISOString(),
         end: generationRange.end.toISOString(),
@@ -908,11 +886,15 @@ export function ActivityLedger({
           persisted.entries.length > 0 ? { entries: persisted.entries } : null,
         );
         setHistoryCoverage(persisted.coverage);
+        setHistoryError(
+          noActivityMessage(generationSummary?.data_status ?? "unknown"),
+        );
         posthog.capture("activity_generation_completed", {
           range: preset,
           source,
           outcome: "no_activity",
           activity_count: 0,
+          data_status: generationSummary?.data_status ?? "unknown",
         });
         return;
       }
@@ -1014,70 +996,49 @@ export function ActivityLedger({
         outcome: "generated",
         activity_count: next.entries.length,
       });
-    } catch {
-      if (controller.signal.aborted) return;
-      setHistoryError("History could not be updated. Try again.");
+    } catch (reason) {
+      if (controller.signal.aborted && !timedOut) return;
+      const rawError = reason instanceof Error ? reason.message : String(reason);
+      const quota = presentQuotaError(rawError);
+      const friendlyError = timedOut
+        ? "Activity generation took too long and was stopped. Try again."
+        : rawError.toLowerCase().includes("hosted_ai_allowance_exceeded")
+          ? "This AI preset has no usage left. Choose a different AI preset, then try again."
+          : quota.kind !== "none"
+            ? quota.message
+            : "History could not be updated. Try again.";
+      setHistoryError(friendlyError);
       posthog.capture("activity_generation_failed", {
         range: preset,
         source,
+        error_kind: timedOut ? "timeout" : quota.kind,
       });
     } finally {
-      if (!controller.signal.aborted) {
+      window.clearTimeout(timeout);
+      if (historyAbortRef.current === controller) {
         historyLoadingRef.current = false;
         setHistoryLoading(false);
       }
     }
   }, [
-    meetings,
     preset,
     range,
     reviewPreset,
     settings,
-    summary,
     history,
     historyCoverage,
   ]);
 
-  const addRecentActivity = useCallback(() => {
+  const regenerateSelectedRange = useCallback((source: GenerationSource) => {
     const clickedRange = rangeForPreset(
       preset,
       new Date(),
       customStart,
       customEnd,
     );
-    const clickedHistoryRange = clickedRange
-      ? nextActivityHistoryRange(clickedRange, historyCoverage)
-      : null;
-    if (
-      !clickedRange ||
-      !clickedHistoryRange ||
-      !canAddRecentActivity(clickedRange, historyCoverage) ||
-      loading ||
-      historyLoading ||
-      !cacheReady ||
-      invalidRange
-    ) {
-      return;
-    }
-    void generateHistory(clickedHistoryRange, "refresh", clickedRange);
-  }, [
-    cacheReady,
-    customEnd,
-    customStart,
-    generateHistory,
-    historyCoverage,
-    historyLoading,
-    invalidRange,
-    loading,
-    preset,
-  ]);
-
-  const recentActivityDisabled =
-    loading ||
-    historyLoading ||
-    !cacheReady ||
-    invalidRange ||
-    !recentActivityAvailable;
+    if (!clickedRange) return;
+    void generateHistory(clickedRange, source, clickedRange);
+  }, [customEnd, customStart, generateHistory, preset]);
 
   const makeSkill = (entry: ActivityHistoryEntry) => {
     posthog.capture("activity_skill_clicked");
@@ -1146,17 +1107,9 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
       className="flex h-full min-h-0 flex-col bg-background"
       data-testid="activity-ledger"
     >
-      <header className="shrink-0 border-b border-border px-6 pb-5 pt-10">
+      <header className="shrink-0 border-b border-border px-6 pb-4 pt-9">
         <div className="mx-auto max-w-4xl">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <h1 className="font-sans text-2xl font-medium tracking-tight">
-                Activity
-              </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
-            An encrypted record of what you worked on.
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center justify-end gap-2">
             <div className="flex items-center gap-2">
               <Select
                 value={preset}
@@ -1206,8 +1159,10 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={addRecentActivity}
-                disabled={recentActivityDisabled}
+                onClick={() => regenerateSelectedRange("refresh")}
+                disabled={
+                  loading || historyLoading || !cacheReady || invalidRange
+                }
                 aria-label="Refresh history"
               >
                 <RefreshCw
@@ -1357,29 +1312,6 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
                   ))}
                 </div>
               ))}
-              <div className="flex flex-col items-center border-t border-border py-10 text-center">
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="h-10 rounded-none px-5 uppercase tracking-wide"
-                  onClick={addRecentActivity}
-                  disabled={recentActivityDisabled}
-                >
-                  <RefreshCw
-                    className={cn(
-                      "mr-2 h-3.5 w-3.5",
-                      historyLoading && "animate-spin",
-                    )}
-                    aria-hidden="true"
-                  />
-                  Add recent activities
-                </Button>
-                <p className="mt-2 text-xs text-muted-foreground">
-                  {recentActivityAvailable
-                    ? "Include work recorded since your last update."
-                    : "More activity can be added every 10 minutes."}
-                </p>
-              </div>
             </section>
           ) : loading && !summary ? (
             <div className="flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground">
@@ -1388,10 +1320,6 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
             </div>
           ) : error ? (
             <p className="text-sm text-muted-foreground">{error}</p>
-          ) : summary?.data_status !== "ok" ? (
-            <p className="text-sm text-muted-foreground">
-              There is not enough captured activity in this range yet.
-            </p>
           ) : !cacheReady ? (
             <div className="flex h-48 items-center justify-center gap-2 text-sm text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -1402,12 +1330,6 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
               <Loader2 className="h-4 w-4 animate-spin" />
               Understanding what you worked on…
             </div>
-          ) : cacheReady && !pendingHistoryRange ? (
-            <div className="py-12 text-center">
-              <p className="text-sm text-muted-foreground">
-                No generated activities in this range.
-              </p>
-            </div>
           ) : (
             <div className="flex min-h-[320px] items-center justify-center py-12 text-center">
               <div className="max-w-sm">
@@ -1415,17 +1337,17 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
                   Generate activities
                 </h2>
                 <p className="mt-2 text-sm leading-6 text-muted-foreground">
-                  {historyError ||
-                    "Turn this range into a private activity history when you’re ready."}
+                  <span role={historyError ? "alert" : undefined}>
+                    {historyError ||
+                      "Turn this range into a private activity history when you’re ready."}
+                  </span>
                 </p>
                 <Button
                   size="sm"
                   className="mt-5 h-10 px-5 uppercase tracking-wide"
-                  onClick={() => {
-                    if (range) void generateHistory(range, "empty_state");
-                  }}
+                  onClick={() => regenerateSelectedRange("empty_state")}
                 >
-                  Generate activities
+                  {historyError ? "Try again" : "Generate activities"}
                 </Button>
               </div>
             </div>
