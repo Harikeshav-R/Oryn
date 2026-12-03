@@ -59,6 +59,19 @@ describe("browser development runtime", () => {
     });
   });
 
+  it("provides imported skills for composer design review", () => {
+    const invoke = createBrowserIpcMock({ mode: "mock", apiPort: 3030 });
+
+    expect(invoke("list_imported_skills")).toEqual([
+      expect.objectContaining({
+        name: "PDF tools",
+        path: "/Users/oryn/.oryn/skills/pdf-tools",
+      }),
+      expect.objectContaining({ name: "Meeting follow-up" }),
+      expect.objectContaining({ name: "Customer discovery" }),
+    ]);
+  });
+
   it("provides stateful Live View fixtures", () => {
     const invoke = createBrowserIpcMock({ mode: "mock", apiPort: 3030 });
     const [view] = invoke("list_brain_views") as BrainViewDefinition[];
@@ -128,6 +141,19 @@ describe("browser development runtime", () => {
     ]);
     expect(tasks[0].availableActions).toContain("pause");
     expect(tasks[2].executionScope).toBe("session");
+  });
+
+  it("supports toggling extensions during browser design review", () => {
+    const invoke = createBrowserIpcMock({ mode: "mock", apiPort: 3030 });
+
+    expect(invoke("pi_list_extension_packages")).toEqual([]);
+    expect(invoke("pi_install_extension_package", { source: "npm:@demo/tool" })).toEqual([
+      expect.objectContaining({ source: "npm:@demo/tool", installed: true }),
+    ]);
+    expect(invoke("pi_list_extension_packages")).toEqual([
+      expect.objectContaining({ source: "npm:@demo/tool", installed: true }),
+    ]);
+    expect(invoke("pi_remove_extension_package", { source: "npm:@demo/tool" })).toEqual([]);
   });
 
   it("returns useful empty engine responses", async () => {

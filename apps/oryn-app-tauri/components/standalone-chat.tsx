@@ -44,9 +44,12 @@ import {
   isConversationHistorySyncPrompt,
   isInjectedTitleSourcePrompt,
   normalizeComposerMentionsForModel,
-  type ComposerCommandId,
   type ComposerSkillReference,
 } from "@/lib/chat-utils";
+import {
+  runComposerCommand,
+  type ComposerCommandId,
+} from "@/lib/composer-commands";
 import {
   useAutoSuggestions,
   type Suggestion,
@@ -107,7 +110,10 @@ import {
   parseAgentActionRequest,
   stripAgentActionBlocks,
 } from "@/lib/chat/agent-action-card";
-import { useChatStore } from "@/lib/stores/chat-store";
+import {
+  ensureBlankChatSession,
+  useChatStore,
+} from "@/lib/stores/chat-store";
 import { AGENT_TOPICS, type AgentEventEnvelope } from "@/lib/events/types";
 import { listenTyped, TAURI_EVENTS } from "@/lib/events/tauri-events";
 import { localFetch } from "@/lib/api";
@@ -694,6 +700,7 @@ export function StandaloneChat({
   useEffect(() => {
     const store = useChatStore.getState();
     if (!store.currentId) {
+      ensureBlankChatSession(store, initialSessionIdRef.current);
       store.actions.setCurrent(initialSessionIdRef.current);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -1209,23 +1216,15 @@ export function StandaloneChat({
 
   // Render assignment, matching openMentionConversationRef above: every handler
   // a `/` command needs is defined by this point.
-  runComposerCommandRef.current = async (commandId: ComposerCommandId) => {
-    switch (commandId) {
-      case "new-chat":
-        await startNewConversationRef.current?.();
-        return;
-      case "stop":
-        await handleStop();
-        return;
-      case "inspector":
-        toggleInspector();
-        return;
-      case "pipes":
+  runComposerCommandRef.current = (commandId: ComposerCommandId) =>
+    runComposerCommand(commandId, {
+      startNewChat: () => startNewConversationRef.current?.(),
+      stopResponse: handleStop,
+      toggleInspector,
+      openScheduledTasks: async () => {
         await commands.showWindow({ Home: { page: "pipes" } });
-        return;
-    }
-  };
-
+      },
+    });
 
   const answerPiExtensionUiRequest = useCallback(async (
     requestId: string | undefined,
@@ -1983,7 +1982,9 @@ export function StandaloneChat({
         isMac={isMac}
         isFullscreen={isFullscreen}
         hideInlineHistory={hideInlineHistory}
-        hasRightActions={inspectorHasContent || sidePanelHasContent}
+        hasRightActions={
+          inspectorHasContent || inspectorOpen || sidePanelHasContent
+        }
         showHistory={showHistory}
         settings={settings}
         reloadStore={reloadStore}
@@ -2027,17 +2028,15 @@ export function StandaloneChat({
 
       <div className="flex-1 flex min-h-0" data-browser-panel-host>
       <div className="relative flex-1 flex flex-col min-w-0" data-firstrun-target="messages">
-      {inspectorHasContent ? (
-        <div className="absolute -top-8 right-2 z-30">
-          <ChatInspectorPopover
-            open={inspectorOpen}
-            onOpenChange={setInspectorOpen}
-            outputs={inspectorOutputs}
-            sources={inspectorSources}
-            onOpenFile={openFilePreview}
-          />
-        </div>
-      ) : null}
+      <div className="absolute -top-8 right-2 z-30">
+        <ChatInspectorPopover
+          open={inspectorOpen}
+          onOpenChange={setInspectorOpen}
+          outputs={inspectorOutputs}
+          sources={inspectorSources}
+          onOpenFile={openFilePreview}
+        />
+      </div>
       <ChatMainPane
         firstRunLearningEnabled={firstRunLearningEnabled}
         firstRunAiPreset={firstRunAiPreset}

@@ -7,6 +7,8 @@ import type {
   BrainViewCanvasDocument,
   BrainViewDefinition,
   BrainViewTemplateKit,
+  ImportedSkill,
+  PiExtensionPackage,
   ProviderAutomation,
   SaveBrainViewCanvasRequest,
   SaveBrainViewRequest,
@@ -173,6 +175,24 @@ const NOOP_COMMANDS = new Set([
   "write_browser_log",
   "write_browser_logs",
 ]);
+
+const BROWSER_DEV_IMPORTED_SKILLS: ImportedSkill[] = [
+  {
+    name: "PDF tools",
+    description: "read, create, and edit PDF documents",
+    path: "/Users/oryn/.oryn/skills/pdf-tools",
+  },
+  {
+    name: "Meeting follow-up",
+    description: "turn a meeting into decisions and next steps",
+    path: "/Users/oryn/.oryn/skills/meeting-follow-up",
+  },
+  {
+    name: "Customer discovery",
+    description: "prepare and synthesize customer interviews",
+    path: "/Users/oryn/.oryn/skills/customer-discovery",
+  },
+];
 
 const GRANTED_PERMISSION_COMMANDS = new Set([
   "check_accessibility_permission_cmd",
@@ -412,6 +432,7 @@ export function createBrowserIpcMock(options: BrowserIpcMockOptions) {
   const storePaths = new Map<string, number>();
   const warned = new Set<string>();
   let nextResourceId = 1;
+  let piExtensionPackages: PiExtensionPackage[] = [];
   const initialTimestamp = new Date().toISOString();
   let liveViews =
     options.scenario === "empty"
@@ -640,6 +661,31 @@ export function createBrowserIpcMock(options: BrowserIpcMockOptions) {
       case "get_missing_permissions":
       case "pi_pending":
         return [];
+      case "pi_list_extension_packages":
+        return piExtensionPackages.map((pkg) => ({ ...pkg }));
+      case "pi_install_extension_package": {
+        const source = String(input.source ?? "");
+        if (!source) return piExtensionPackages.map((pkg) => ({ ...pkg }));
+        const existing = piExtensionPackages.find((pkg) => pkg.source === source);
+        if (existing) {
+          existing.filtered = false;
+          existing.installed = true;
+        } else {
+          piExtensionPackages.push({
+            source,
+            scope: "user",
+            filtered: false,
+            installed: true,
+            acpCompatible: false,
+          });
+        }
+        return piExtensionPackages.map((pkg) => ({ ...pkg }));
+      }
+      case "pi_remove_extension_package": {
+        const source = String(input.source ?? "");
+        piExtensionPackages = piExtensionPackages.filter((pkg) => pkg.source !== source);
+        return piExtensionPackages.map((pkg) => ({ ...pkg }));
+      }
       case "list_brain_views":
         return liveViews;
       case "list_brain_view_template_kits":
@@ -649,6 +695,8 @@ export function createBrowserIpcMock(options: BrowserIpcMockOptions) {
           ...task,
           availableActions: [...(task.availableActions ?? [])],
         }));
+      case "list_imported_skills":
+        return BROWSER_DEV_IMPORTED_SKILLS.map((skill) => ({ ...skill }));
       case "manage_provider_automation": {
         const key = String(input.key ?? "");
         const action = String(input.action ?? "");
