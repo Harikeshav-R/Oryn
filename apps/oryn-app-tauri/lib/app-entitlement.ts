@@ -48,9 +48,11 @@ export type AppEntitlement = {
 };
 
 export type AppEnterpriseAccount = {
+  team_id?: string | null;
   org_name?: string | null;
   role?: string | null;
   requires_enterprise_app?: boolean | null;
+  is_oryn_user?: boolean | null;
 };
 
 export type AppUser = User & {
@@ -334,6 +336,31 @@ function hasVerifiedPaidPlanAt(
 /** Explicit server-verified paid truth, without the debug billing bypass. */
 export function hasVerifiedPaidPlan(user: AppUser | null | undefined): boolean {
   return hasVerifiedPaidPlanAt(user, Date.now());
+}
+
+/** Data sync is available only to eligible individual paid accounts. */
+export function canUseDataSync(user: AppUser | null | undefined): boolean {
+  if (!hasVerifiedPaidPlan(user)) return false;
+
+  const plan = user?.subscription_plan?.trim().toLowerCase();
+  const entitlement = asEntitlement(user?.entitlement);
+  const enterpriseAccount = getEnterpriseAccount(user);
+  const isOrynAccount =
+    enterpriseAccount?.is_oryn_user === true ||
+    enterpriseAccount?.team_id?.trim().toLowerCase() === "oryn" ||
+    enterpriseAccount?.org_name?.trim().toLowerCase() === "oryn";
+  const isEnterpriseAccount =
+    Boolean(enterpriseAccount) ||
+    user?.entitlement_source?.trim().toLowerCase() === "enterprise" ||
+    entitlement?.source?.trim().toLowerCase() === "enterprise";
+
+  return (
+    (!isEnterpriseAccount || isOrynAccount) &&
+    plan !== "none" &&
+    plan !== "standard" &&
+    plan !== "basic" &&
+    (isOrynAccount || (plan !== "team" && plan !== "enterprise"))
+  );
 }
 
 function hasFutureGraceAt(

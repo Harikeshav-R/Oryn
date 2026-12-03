@@ -55,6 +55,7 @@ mod chat_control;
 mod chatgpt_oauth;
 #[allow(deprecated)]
 mod commands;
+mod data_sync;
 mod db_recovery_notifications;
 mod db_relaunch;
 mod db_self_heal;
@@ -90,7 +91,7 @@ mod ics_calendar;
 mod livetext;
 #[cfg(target_os = "macos")]
 mod livetext_ffi;
-mod macos_persistence;
+mod enterprise_persistence;
 mod meeting_export;
 mod meeting_live_notes;
 mod meeting_stall_notifications;
@@ -2146,7 +2147,7 @@ async fn main() {
             // installed app registered exactly as it is.
             if crate::dev_isolation::is_active() {
                 debug!("dev isolation active, skipping autostart registration");
-            } else if crate::macos_persistence::installed() {
+            } else if crate::enterprise_persistence::installed() {
                 #[cfg(all(feature = "enterprise-build", target_os = "macos"))]
                 match enterprise_autostart::set_macos_employee_autostart(&app_handle, false) {
                     Ok(()) => {
@@ -2154,6 +2155,13 @@ async fn main() {
                     }
                     Err(error) => warn!(
                         "persistence: could not retire redundant startup registrations: {error}"
+                    ),
+                }
+                #[cfg(all(feature = "enterprise-build", target_os = "windows"))]
+                match app_handle.autolaunch().disable() {
+                    Ok(()) => info!("persistence: retired redundant Windows startup registration"),
+                    Err(error) => warn!(
+                        "persistence: could not retire Windows startup registration: {error}"
                     ),
                 }
             } else if is_autostart_enabled {
@@ -2378,6 +2386,10 @@ async fn main() {
             // Runs forever in background; only takes effect on enterprise-
             // telemetry builds with ORYN_ENTERPRISE_LICENSE_KEY env set.
             let _enterprise_shutdown_tx = enterprise_sync::spawn(&app_handle);
+
+            // Account data sync. Runtime eligibility keeps customer-managed
+            // Enterprise accounts out while allowing Oryn's own org.
+            data_sync::spawn(&app_handle);
 
             // Standard builds: account-bound, explicit opt-in support logs.
             // Enterprise builds compile this as a no-op because their managed
