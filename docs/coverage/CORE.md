@@ -9,10 +9,10 @@ confidence, and criticality.
 - Tracked crates: oryn-engine, oryn-db, oryn-sqlite-coordinator, oryn-audio, oryn-screen, oryn-a11y
 - Mapped suites: 32
 - Mapped Rust files: 330
-- Active test blocks: 3186
+- Active test blocks: 3205
 - Ignored/manual test blocks: 137
-- Declared test blocks: 3323
-- Weighted coverage points: 2613.9
+- Declared test blocks: 3342
+- Weighted coverage points: 2628.4
 
 Confidence weights: strong=1.0, partial=0.7, conditional=0.4, smoke=0.3.
 Criticality weights: high=1.0, medium=0.7, low=0.4.
@@ -23,17 +23,17 @@ are explicitly enabled in a runtime lane.
 
 | Platform | Suites | Active tests | Ignored tests | Weighted points | Layers | Flows | Critical score |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| windows | 29 | 3047 | 132 | 2550.5 | 21 | 11 | 100% |
-| macos | 29 | 3105 | 112 | 2562.9 | 22 | 11 | 100% |
-| linux | 25 | 2721 | 105 | 2253.8 | 20 | 11 | 100% |
+| windows | 29 | 3066 | 132 | 2565.0 | 21 | 11 | 100% |
+| macos | 29 | 3124 | 112 | 2577.4 | 22 | 11 | 100% |
+| linux | 25 | 2740 | 105 | 2268.3 | 20 | 11 | 100% |
 
 ## Crate Summary
 
 | Crate | Suites | Integration files | Source unit files | Active tests | Ignored tests | Weighted points | Flows |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| oryn-engine | 10 | 19 | 109 | 1533 | 42 | 1173.5 | 10 |
-| oryn-db | 5 | 52 | 15 | 451 | 16 | 428.2 | 9 |
-| oryn-sqlite-coordinator | 1 | 0 | 2 | 16 | 0 | 16.0 | 2 |
+| oryn-engine | 10 | 19 | 109 | 1549 | 42 | 1185.0 | 10 |
+| oryn-db | 5 | 52 | 15 | 453 | 16 | 430.2 | 9 |
+| oryn-sqlite-coordinator | 1 | 0 | 2 | 17 | 0 | 17.0 | 2 |
 | oryn-audio | 6 | 25 | 51 | 591 | 43 | 517.4 | 5 |
 | oryn-screen | 6 | 9 | 18 | 252 | 9 | 226.1 | 4 |
 | oryn-a11y | 4 | 2 | 28 | 343 | 27 | 252.7 | 3 |
@@ -65,23 +65,23 @@ bun run coverage:core -- --llvm-cov-summary ../../docs/coverage/core-llvm-cov-su
 | audio | 7 suites / 701 active / 44 ignored / 627.4 pts | 7 suites / 701 active / 44 ignored / 627.4 pts | 6 suites / 626 active / 43 ignored / 574.9 pts |
 | audio-device | 2 suites / 212 active / 7 ignored / 189.5 pts | 2 suites / 212 active / 7 ignored / 189.5 pts | 1 suites / 137 active / 6 ignored / 137.0 pts |
 | configuration | 2 suites / 138 active / 3 ignored / 124.2 pts | 2 suites / 138 active / 3 ignored / 124.2 pts | 2 suites / 138 active / 3 ignored / 124.2 pts |
-| database | 6 suites / 370 active / 12 ignored / 347.2 pts | 6 suites / 370 active / 12 ignored / 347.2 pts | 6 suites / 370 active / 12 ignored / 347.2 pts |
-| db-search | 2 suites / 111 active / 9 ignored / 111.0 pts | 2 suites / 111 active / 9 ignored / 111.0 pts | 2 suites / 111 active / 9 ignored / 111.0 pts |
-| engine-lifecycle | 6 suites / 209 active / 1 ignored / 184.3 pts | 6 suites / 209 active / 1 ignored / 184.3 pts | 5 suites / 203 active / 1 ignored / 182.6 pts |
-| local-api | 2 suites / 363 active / 9 ignored / 255.9 pts | 2 suites / 363 active / 9 ignored / 255.9 pts | 2 suites / 363 active / 9 ignored / 255.9 pts |
-| meeting | 6 suites / 1467 active / 19 ignored / 1196.7 pts | 6 suites / 1467 active / 19 ignored / 1196.7 pts | 4 suites / 1174 active / 15 ignored / 926.2 pts |
+| database | 6 suites / 373 active / 12 ignored / 350.2 pts | 6 suites / 373 active / 12 ignored / 350.2 pts | 6 suites / 373 active / 12 ignored / 350.2 pts |
+| db-search | 2 suites / 112 active / 9 ignored / 112.0 pts | 2 suites / 112 active / 9 ignored / 112.0 pts | 2 suites / 112 active / 9 ignored / 112.0 pts |
+| engine-lifecycle | 6 suites / 210 active / 1 ignored / 185.3 pts | 6 suites / 210 active / 1 ignored / 185.3 pts | 5 suites / 204 active / 1 ignored / 183.6 pts |
+| local-api | 2 suites / 375 active / 9 ignored / 264.6 pts | 2 suites / 375 active / 9 ignored / 264.6 pts | 2 suites / 375 active / 9 ignored / 264.6 pts |
+| meeting | 6 suites / 1482 active / 19 ignored / 1207.2 pts | 6 suites / 1482 active / 19 ignored / 1207.2 pts | 4 suites / 1189 active / 15 ignored / 936.7 pts |
 | ocr | 4 suites / 125 active / 7 ignored / 119.0 pts | 4 suites / 129 active / 7 ignored / 124.5 pts | 3 suites / 120 active / 6 ignored / 115.5 pts |
 | os-integration | 1 suites / 6 active / 0 ignored / 1.7 pts | 1 suites / 6 active / 0 ignored / 1.7 pts | - |
-| performance | 13 suites / 1416 active / 67 ignored / 1244.9 pts | 14 suites / 1519 active / 70 ignored / 1286.1 pts | 13 suites / 1416 active / 67 ignored / 1244.9 pts |
-| pipes | 1 suites / 469 active / 3 ignored / 328.3 pts | 1 suites / 469 active / 3 ignored / 328.3 pts | 1 suites / 469 active / 3 ignored / 328.3 pts |
-| privacy | 5 suites / 886 active / 36 ignored / 720.4 pts | 5 suites / 940 active / 16 ignored / 727.3 pts | 5 suites / 864 active / 14 ignored / 699.3 pts |
+| performance | 13 suites / 1418 active / 67 ignored / 1246.9 pts | 14 suites / 1521 active / 70 ignored / 1288.1 pts | 13 suites / 1418 active / 67 ignored / 1246.9 pts |
+| pipes | 1 suites / 473 active / 3 ignored / 331.1 pts | 1 suites / 473 active / 3 ignored / 331.1 pts | 1 suites / 473 active / 3 ignored / 331.1 pts |
+| privacy | 5 suites / 890 active / 36 ignored / 723.2 pts | 5 suites / 944 active / 16 ignored / 730.1 pts | 5 suites / 868 active / 14 ignored / 702.1 pts |
 | real-app | - | 1 suites / 103 active / 3 ignored / 41.2 pts | - |
 | speaker | 2 suites / 348 active / 8 ignored / 348.0 pts | 2 suites / 348 active / 8 ignored / 348.0 pts | 2 suites / 348 active / 8 ignored / 348.0 pts |
-| storage | 3 suites / 507 active / 29 ignored / 408.6 pts | 3 suites / 507 active / 29 ignored / 408.6 pts | 3 suites / 507 active / 29 ignored / 408.6 pts |
-| sync | 1 suites / 469 active / 3 ignored / 328.3 pts | 1 suites / 469 active / 3 ignored / 328.3 pts | 1 suites / 469 active / 3 ignored / 328.3 pts |
-| timeline | 4 suites / 1010 active / 33 ignored / 815.9 pts | 4 suites / 1010 active / 33 ignored / 815.9 pts | 4 suites / 1010 active / 33 ignored / 815.9 pts |
-| transcription | 5 suites / 736 active / 40 ignored / 577.8 pts | 5 suites / 736 active / 40 ignored / 577.8 pts | 5 suites / 736 active / 40 ignored / 577.8 pts |
-| ui-events | 4 suites / 709 active / 28 ignored / 539.8 pts | 3 suites / 660 active / 5 ignored / 505.5 pts | 3 suites / 660 active / 5 ignored / 505.5 pts |
+| storage | 3 suites / 509 active / 29 ignored / 410.6 pts | 3 suites / 509 active / 29 ignored / 410.6 pts | 3 suites / 509 active / 29 ignored / 410.6 pts |
+| sync | 1 suites / 473 active / 3 ignored / 331.1 pts | 1 suites / 473 active / 3 ignored / 331.1 pts | 1 suites / 473 active / 3 ignored / 331.1 pts |
+| timeline | 4 suites / 1023 active / 33 ignored / 825.6 pts | 4 suites / 1023 active / 33 ignored / 825.6 pts | 4 suites / 1023 active / 33 ignored / 825.6 pts |
+| transcription | 5 suites / 747 active / 40 ignored / 585.5 pts | 5 suites / 747 active / 40 ignored / 585.5 pts | 5 suites / 747 active / 40 ignored / 585.5 pts |
+| ui-events | 4 suites / 713 active / 28 ignored / 542.6 pts | 3 suites / 664 active / 5 ignored / 508.3 pts | 3 suites / 664 active / 5 ignored / 508.3 pts |
 | vision-capture | 5 suites / 533 active / 32 ignored / 420.1 pts | 5 suites / 537 active / 32 ignored / 425.6 pts | 4 suites / 528 active / 31 ignored / 416.6 pts |
 
 ## Critical Flow Matrix
@@ -132,14 +132,14 @@ bun run coverage:core -- --llvm-cov-summary ../../docs/coverage/core-llvm-cov-su
 | db-audio-meetings-speakers | oryn-db | windows, macos, linux | database, audio, meeting, speaker | audio-record-transcribe, audio-device-health, meeting-live-notes | high | strong | integration | 15 | 110 | 1 | Audio transcript dedupe, live meeting mirroring, end-generation and open-meeting invariants, liveness, and speaker reassignment coverage. |
 | db-runtime-reliability | oryn-db | windows, macos, linux | database, performance | performance-liveness | high | partial | mixed | 13 | 30 | 6 | SQLite hard-fault classification, failpoint VFS injection, fresh-identity recovery verification with integrity/FK/write canaries, query cancellation, close-severs-connections regressions, multi-pool WAL parity, runtime version pinning, and WAL chaos plus memory-pressure probes, plus read-only quarantine self-heal verification for transient IOERR faults. |
 | db-search-indexing | oryn-db | windows, macos, linux | db-search, ocr, accessibility, performance | local-api-search, capture-ocr-pipeline, accessibility-ui-events, performance-liveness | high | strong | mixed | 13 | 105 | 4 | FTS, tokenizer, OCR snapshot search, query planning, ordering, accessibility search, and contention coverage. |
-| db-timeline-frames | oryn-db | windows, macos, linux | database, timeline, storage, performance | timeline-streaming, performance-liveness | high | strong | mixed | 19 | 179 | 3 | Frame/audio joins, timeline query shape, suggestions frames, write queue, DB primitives (src/db.rs split into src/db/ modules), feedback record upserts, media eviction anti-join regressions, SAF output registry, semantic storage, and timeline performance. |
-| engine-api-routes | oryn-engine | windows, macos, linux | local-api, timeline, meeting, transcription | local-api-search, timeline-streaming, meeting-live-notes, audio-record-transcribe | high | partial | mixed | 36 | 357 | 4 | Route/unit coverage for search, health, streaming, meetings, time/timezone, and transcription. Legacy endpoint/websocket tests require local data and remain ignored. |
+| db-timeline-frames | oryn-db | windows, macos, linux | database, timeline, storage, performance | timeline-streaming, performance-liveness | high | strong | mixed | 19 | 181 | 3 | Frame/audio joins, timeline query shape, suggestions frames, write queue, DB primitives (src/db.rs split into src/db/ modules), feedback record upserts, media eviction anti-join regressions, SAF output registry, semantic storage, and timeline performance. |
+| engine-api-routes | oryn-engine | windows, macos, linux | local-api, timeline, meeting, transcription | local-api-search, timeline-streaming, meeting-live-notes, audio-record-transcribe | high | partial | mixed | 36 | 368 | 4 | Route/unit coverage for search, health, streaming, meetings, time/timezone, and transcription. Legacy endpoint/websocket tests require local data and remain ignored. |
 | engine-capture-timeline | oryn-engine | windows, macos, linux | vision-capture, timeline, storage, performance | capture-ocr-pipeline, timeline-streaming, performance-liveness | high | partial | mixed | 25 | 290 | 26 | Covers capture trigger logic, frame/audio linking, hot cache, timeline refresh regressions, fragmented MP4 extraction, and HD-mode control. Several real-data tests are intentionally ignored by default. |
 | engine-config-lifecycle | oryn-engine | windows, macos, linux | configuration, engine-lifecycle, performance | settings-to-engine-config, engine-health-lifecycle, performance-liveness | high | strong | mixed | 11 | 111 | 1 | Fast logic coverage for the config bridge, tray health debounce, sleep/power policies, and queue backpressure. |
 | engine-db-recovery-cli | oryn-engine | windows, macos, linux | database, engine-lifecycle | engine-health-lifecycle, performance-liveness | high | strong | unit | 1 | 8 | 0 | Exact DB/WAL/SHM working-copy preservation, rollback on archive failure, and restart repair for crashes during the multi-file generation swap. |
 | engine-focus-os | oryn-engine | windows, macos | engine-lifecycle, os-integration | engine-health-lifecycle, performance-liveness | medium | conditional | unit | 3 | 6 | 0 | Platform focus-tracker parsing/helpers. These files are cfg-gated and only execute on their target OS. |
-| engine-local-api-search-integration | oryn-engine | windows, macos, linux | local-api, db-search | local-api-search | high | strong | integration | 1 | 6 | 5 | Active /search route test builds an audio-disabled router, seeds captured-screen-shaped OCR data into an in-memory DB, and asserts the HTTP response and pagination. |
-| engine-meeting-privacy-sync | oryn-engine | windows, macos, linux | meeting, privacy, ui-events, pipes, sync | meeting-live-notes, privacy-and-redaction, accessibility-ui-events, performance-liveness | medium | strong | unit | 31 | 469 | 3 | Unit-heavy coverage for privacy filter policy, capture exclusions, UI recorder safety, pipes/live-view/structured-output helpers, sync helpers, and CLI parsing. Meeting detection moved to the engine-meeting-watcher suite. |
+| engine-local-api-search-integration | oryn-engine | windows, macos, linux | local-api, db-search | local-api-search | high | strong | integration | 1 | 7 | 5 | Active /search route test builds an audio-disabled router, seeds captured-screen-shaped OCR data into an in-memory DB, and asserts the HTTP response and pagination. |
+| engine-meeting-privacy-sync | oryn-engine | windows, macos, linux | meeting, privacy, ui-events, pipes, sync | meeting-live-notes, privacy-and-redaction, accessibility-ui-events, performance-liveness | medium | strong | unit | 31 | 473 | 3 | Unit-heavy coverage for privacy filter policy, capture exclusions, UI recorder safety, pipes/live-view/structured-output helpers, sync helpers, and CLI parsing. Meeting detection moved to the engine-meeting-watcher suite. |
 | engine-meeting-watcher | oryn-engine | windows, macos | meeting | meeting-live-notes | high | strong | mixed | 9 | 218 | 3 | Successor of src/meeting_detector.rs and src/meeting_telemetry.rs. Audio-process and UI-scan backend state machines, candidate resolution, shared telemetry, and a scored trajectory eval. ui_scan/macos.rs and ui_scan/windows.rs are cfg-gated and only execute on their target OS; both backends are null on Linux. |
 | engine-retention-storage | oryn-engine | windows, macos, linux | storage, engine-lifecycle, performance | engine-health-lifecycle, performance-liveness | medium | strong | mixed | 5 | 38 | 0 | Local retention deletion (including lean-mode heavy-text stripping), cloud archive watermarking, atomic state-file replacement, and the low-disk capture monitor. |
 | engine-telemetry-observability | oryn-engine | windows, macos, linux | engine-lifecycle, performance | engine-health-lifecycle, performance-liveness | medium | strong | unit | 6 | 30 | 0 | PostHog capture gating, telemetry context shaping, piggyback telemetry forwarding, crash-log helpers, resource monitoring, and the recording-coverage reliability metric. |
@@ -149,7 +149,7 @@ bun run coverage:core -- --llvm-cov-summary ../../docs/coverage/core-llvm-cov-su
 | screen-macos-ocr | oryn-screen | macos | ocr, vision-capture | capture-ocr-pipeline | high | strong | mixed | 2 | 9 | 1 | Apple Vision OCR source/unit coverage and fixture OCR assertions. |
 | screen-monitor-platform | oryn-screen | windows, macos, linux | vision-capture | capture-ocr-pipeline | medium | partial | unit | 5 | 39 | 5 | Per-OS monitor enumeration (Windows, macOS, Wayland/portal on Linux) and the persistent Windows.Graphics.Capture session. Each file is cfg-gated and only executes on its target OS. |
 | screen-windows-ocr | oryn-screen | windows | ocr, vision-capture | capture-ocr-pipeline | high | partial | integration | 2 | 5 | 1 | Windows OCR fixture coverage plus an ignored continuous-capture probe that requires a live desktop. |
-| sqlite-coordinator-durable-quarantine | oryn-sqlite-coordinator | windows, macos, linux | database, engine-lifecycle | engine-health-lifecycle, performance-liveness | high | strong | unit | 2 | 16 | 0 | Process-wide single-writer gates, SQLite runtime pinning, atomic hard-fault markers, OS file identity, fail-closed malformed metadata, fresh-identity resolution, and a real cross-process restart test. |
+| sqlite-coordinator-durable-quarantine | oryn-sqlite-coordinator | windows, macos, linux | database, engine-lifecycle | engine-health-lifecycle, performance-liveness | high | strong | unit | 2 | 17 | 0 | Process-wide single-writer gates, SQLite runtime pinning, atomic hard-fault markers, OS file identity, fail-closed malformed metadata, fresh-identity resolution, and a real cross-process restart test. |
 
 ## File Inventory
 
@@ -266,8 +266,8 @@ bun run coverage:core -- --llvm-cov-summary ../../docs/coverage/core-llvm-cov-su
 | db-accessibility-ui-events | oryn-db | src/db/elements.rs | source | 5 | 0 | 5 |
 | db-timeline-frames | oryn-db | src/db/feedback.rs | source | 2 | 0 | 2 |
 | db-timeline-frames | oryn-db | src/db/maintenance.rs | source | 4 | 1 | 5 |
-| db-timeline-frames | oryn-db | src/db/setup.rs | source | 6 | 0 | 6 |
-| db-timeline-frames | oryn-db | src/db/tests.rs | source | 25 | 1 | 26 |
+| db-timeline-frames | oryn-db | src/db/setup.rs | source | 7 | 0 | 7 |
+| db-timeline-frames | oryn-db | src/db/tests.rs | source | 26 | 1 | 27 |
 | db-timeline-frames | oryn-db | src/db/truncation_tests.rs | source | 1 | 0 | 1 |
 | db-runtime-reliability | oryn-db | src/failpoint_vfs.rs | source | 4 | 0 | 4 |
 | db-runtime-reliability | oryn-db | src/recovery.rs | source | 5 | 0 | 5 |
@@ -338,7 +338,7 @@ bun run coverage:core -- --llvm-cov-summary ../../docs/coverage/core-llvm-cov-su
 | engine-config-lifecycle | oryn-engine | src/bin/oryn-engine.rs | source | 3 | 0 | 3 |
 | engine-meeting-privacy-sync | oryn-engine | src/calendar_speaker_id.rs | source | 41 | 0 | 41 |
 | engine-meeting-privacy-sync | oryn-engine | src/capture_exclusions.rs | source | 5 | 0 | 5 |
-| engine-meeting-privacy-sync | oryn-engine | src/cli/agent.rs | source | 30 | 0 | 30 |
+| engine-meeting-privacy-sync | oryn-engine | src/cli/agent.rs | source | 32 | 0 | 32 |
 | engine-db-recovery-cli | oryn-engine | src/cli/db.rs | source | 8 | 0 | 8 |
 | engine-meeting-privacy-sync | oryn-engine | src/cli/install.rs | source | 4 | 0 | 4 |
 | engine-meeting-privacy-sync | oryn-engine | src/cli/login.rs | source | 1 | 0 | 1 |
@@ -359,7 +359,7 @@ bun run coverage:core -- --llvm-cov-summary ../../docs/coverage/core-llvm-cov-su
 | engine-retention-storage | oryn-engine | src/disk_pressure.rs | source | 11 | 0 | 11 |
 | engine-meeting-privacy-sync | oryn-engine | src/drm_detector.rs | source | 19 | 2 | 21 |
 | engine-capture-timeline | oryn-engine | src/event_driven_capture.rs | source | 86 | 0 | 86 |
-| engine-meeting-privacy-sync | oryn-engine | src/external_memory_sync.rs | source | 10 | 0 | 10 |
+| engine-meeting-privacy-sync | oryn-engine | src/external_memory_sync.rs | source | 12 | 0 | 12 |
 | engine-capture-timeline | oryn-engine | src/focus_aware_controller.rs | source | 14 | 0 | 14 |
 | engine-focus-os | oryn-engine | src/focus_tracker/darwin.rs | source | 3 | 0 | 3 |
 | engine-focus-os | oryn-engine | src/focus_tracker/windows.rs | source | 1 | 0 | 1 |
@@ -397,14 +397,14 @@ bun run coverage:core -- --llvm-cov-summary ../../docs/coverage/core-llvm-cov-su
 | engine-telemetry-observability | oryn-engine | src/resource_monitor.rs | source | 7 | 0 | 7 |
 | engine-retention-storage | oryn-engine | src/retention.rs | source | 6 | 0 | 6 |
 | engine-api-routes | oryn-engine | src/routes/activity_ledger.rs | source | 2 | 0 | 2 |
-| engine-api-routes | oryn-engine | src/routes/activity_summary.rs | source | 65 | 0 | 65 |
+| engine-api-routes | oryn-engine | src/routes/activity_summary.rs | source | 70 | 0 | 70 |
 | engine-api-routes | oryn-engine | src/routes/artifacts.rs | source | 37 | 0 | 37 |
 | engine-api-routes | oryn-engine | src/routes/connect_broker.rs | source | 1 | 0 | 1 |
 | engine-api-routes | oryn-engine | src/routes/content.rs | source | 8 | 0 | 8 |
 | engine-api-routes | oryn-engine | src/routes/data.rs | source | 2 | 0 | 2 |
 | engine-api-routes | oryn-engine | src/routes/elements.rs | source | 25 | 1 | 26 |
-| engine-api-routes | oryn-engine | src/routes/frames.rs | source | 7 | 1 | 8 |
-| engine-api-routes | oryn-engine | src/routes/health.rs | source | 46 | 0 | 46 |
+| engine-api-routes | oryn-engine | src/routes/frames.rs | source | 12 | 1 | 13 |
+| engine-api-routes | oryn-engine | src/routes/health.rs | source | 47 | 0 | 47 |
 | engine-api-routes | oryn-engine | src/routes/live_views.rs | source | 1 | 0 | 1 |
 | engine-api-routes | oryn-engine | src/routes/meeting_summary_status.rs | source | 10 | 0 | 10 |
 | engine-api-routes | oryn-engine | src/routes/meetings.rs | source | 6 | 0 | 6 |
@@ -440,7 +440,7 @@ bun run coverage:core -- --llvm-cov-summary ../../docs/coverage/core-llvm-cov-su
 | engine-capture-timeline | oryn-engine | tests/audio_vision_integration_test.rs | integration | 0 | 1 | 1 |
 | engine-capture-timeline | oryn-engine | tests/compaction_encoder_test.rs | integration | 3 | 0 | 3 |
 | engine-config-lifecycle | oryn-engine | tests/consumer_sleep_test.rs | integration | 5 | 0 | 5 |
-| engine-local-api-search-integration | oryn-engine | tests/endpoint_test.rs | integration | 6 | 5 | 11 |
+| engine-local-api-search-integration | oryn-engine | tests/endpoint_test.rs | integration | 7 | 5 | 12 |
 | engine-capture-timeline | oryn-engine | tests/first_frames_test.rs | integration | 0 | 4 | 4 |
 | engine-capture-timeline | oryn-engine | tests/frame_extraction_test.rs | integration | 1 | 5 | 6 |
 | engine-capture-timeline | oryn-engine | tests/frame_linker_actor_integration.rs | integration | 7 | 0 | 7 |
@@ -483,5 +483,5 @@ bun run coverage:core -- --llvm-cov-summary ../../docs/coverage/core-llvm-cov-su
 | screen-capture-windowing | oryn-screen | tests/monitor_cache_test.rs | integration | 7 | 0 | 7 |
 | screen-capture-windowing | oryn-screen | tests/url_timing_test.rs | integration | 7 | 0 | 7 |
 | screen-windows-ocr | oryn-screen | tests/windows_vision_test.rs | integration | 1 | 1 | 2 |
-| sqlite-coordinator-durable-quarantine | oryn-sqlite-coordinator | src/lib.rs | source | 5 | 0 | 5 |
+| sqlite-coordinator-durable-quarantine | oryn-sqlite-coordinator | src/lib.rs | source | 6 | 0 | 6 |
 | sqlite-coordinator-durable-quarantine | oryn-sqlite-coordinator | src/quarantine.rs | source | 11 | 0 | 11 |

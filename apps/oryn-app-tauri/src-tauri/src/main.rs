@@ -78,6 +78,7 @@ mod enterprise_config_file;
 mod enterprise_host_identity;
 mod enterprise_install_metadata;
 mod enterprise_policy;
+mod enterprise_recording_access;
 mod enterprise_sync;
 mod events;
 mod feedback_redact;
@@ -162,6 +163,7 @@ pub use enterprise_install_metadata::get_enterprise_install_metadata;
 pub use enterprise_host_identity::get_enterprise_host_identity;
 pub use enterprise_policy::set_enterprise_policy;
 pub use enterprise_policy::set_sync_streams;
+pub use enterprise_recording_access::set_enterprise_recording_authorized;
 pub use permissions::do_permissions_check;
 pub use permissions::open_permission_settings;
 pub use permissions::request_permission;
@@ -574,6 +576,9 @@ async fn main() {
     {
         let args: Vec<String> = std::env::args().collect();
         let deep_link_url = deep_link::url_from_args(&args);
+        let launch_exe = std::env::current_exe()
+            .ok()
+            .map(|path| path.to_string_lossy().to_string());
 
         let focus_port: u16 = std::env::var("ORYN_FOCUS_PORT")
             .ok()
@@ -585,6 +590,7 @@ async fn main() {
             .json(&serde_json::json!({
                 "args": args,
                 "deep_link_url": deep_link_url,
+                "launch_exe": launch_exe,
             }))
             .send()
             .await
@@ -1612,12 +1618,11 @@ async fn main() {
 
             let app_ui_hidden = crate::enterprise_policy::is_app_ui_hidden();
 
-            // The old connection slide blocked onboarding on work that can be
-            // done safely and idempotently by Rust. During first-run setup,
-            // wire detected local AI tools in the background; after onboarding
-            // completes this no longer runs, so an explicit Settings removal
-            // remains removed on future launches.
-            if !onboarding_store.is_completed && !app_ui_hidden {
+            // Keep every detected local AI tool connected to oryn. The
+            // setup is backgrounded and idempotent: it installs missing MCP +
+            // skill entries, refreshes stale oryn launchers, and leaves
+            // unrelated tool settings alone.
+            if !app_ui_hidden {
                 let local_api = recording::local_api_context_from_app(&app.handle());
                 skills::connect_detected_ai_tools_in_background(
                     store.recording.api_auth,

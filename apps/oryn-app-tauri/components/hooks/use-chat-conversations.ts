@@ -28,7 +28,7 @@ import {
   getCachedBrowserStateEntry,
   resolveNewestBrowserState,
 } from "@/lib/browser-state-cache";
-import { type AIPreset } from "@/lib/utils/tauri";
+import { commands, type AIPreset } from "@/lib/utils/tauri";
 import {
   saveConversationFile,
   loadConversationFile,
@@ -890,6 +890,7 @@ export function useChatConversations(opts: UseChatConversationsOpts) {
           id: m.id,
           role: m.role,
           content,
+          ...(m.importedFrom ? { importedFrom: m.importedFrom } : {}),
           ...(m.intent ? { intent: m.intent } : {}),
           ...(m.turnIntentId ? { turnIntentId: m.turnIntentId } : {}),
           timestamp: m.timestamp,
@@ -916,6 +917,7 @@ export function useChatConversations(opts: UseChatConversationsOpts) {
       // Same for the branch marker: dropping it on the first typed reply would
       // let the sidebar dedup collapse the fork back into its parent.
       ...(existing?.branchedFrom ? { branchedFrom: existing.branchedFrom } : {}),
+      ...(existing?.importedFrom ? { importedFrom: existing.importedFrom } : {}),
       ...(browserState ? { browserState } : {}),
       ...(existing?.pinned ? { pinned: existing.pinned } : {}),
       ...(existing?.hidden ? { hidden: existing.hidden } : {}),
@@ -1412,6 +1414,7 @@ export function useChatConversations(opts: UseChatConversationsOpts) {
         id: m.id,
         role: m.role,
         content: m.content,
+        ...(m.importedFrom ? { importedFrom: m.importedFrom } : {}),
         ...((m as any).intent ? { intent: (m as any).intent } : {}),
         ...((m as any).turnIntentId ? { turnIntentId: (m as any).turnIntentId } : {}),
         timestamp: m.timestamp,
@@ -1764,9 +1767,8 @@ export function useChatConversations(opts: UseChatConversationsOpts) {
     const newSid = nextSession.id;
     // The Home-level new-chat shortcut already creates this draft record,
     // but the inline chat header (including last-tab recovery) calls this hook
-    // directly. Without an immediate record, currentId/openChatIds contain the
-    // new id while selectors have nothing to render, leaving the tab strip
-    // visually empty until the first message is sent.
+    // directly. Without an immediate record, currentId can point at an id
+    // that selectors cannot resolve until the first message is sent.
     if (nextSession.isNew) {
       const now = Date.now();
       store.actions.upsert({
@@ -1780,6 +1782,7 @@ export function useChatConversations(opts: UseChatConversationsOpts) {
         pinned: false,
         unread: false,
         draft: true,
+        messages: [],
       });
     }
     piSessionIdRef.current = newSid;
@@ -1794,6 +1797,31 @@ export function useChatConversations(opts: UseChatConversationsOpts) {
     // ("analyzing…" stuck). Setting conversationId here keeps the
     // foreground key in sync with piSessionIdRef from message 0.
     setConversationId(newSid);
+  };
+
+  // ---- archiveConversation ----
+  // The chat-title menu uses Archive as its safe primary history action.
+  // Permanent deletion remains available from the sidebar row menu, where
+  // the conversation being acted on is explicit and a confirmation follows.
+  const archiveConversation = async (convId: string) => {
+    await updateConversationFlags(convId, { hidden: true });
+    commands.piAbort(convId).catch(() => {});
+
+    const { useChatStore } = await import("@/lib/stores/chat-store");
+    const store = useChatStore.getState();
+    store.actions.patch(convId, { hidden: true, unread: false });
+    await refreshFileConversations();
+
+    try {
+      await emit("chat-visibility-changed", { id: convId, hidden: true });
+    } catch {
+      // The local store and file are already updated; another window can
+      // repair itself on its next disk hydration.
+    }
+
+    if (conversationId === convId || piSessionIdRef.current === convId) {
+      await startNewConversation();
+    }
   };
 
   // ---- filteredConversations ----
@@ -1843,6 +1871,7 @@ export function useChatConversations(opts: UseChatConversationsOpts) {
     saveConversation,
     loadConversation,
     deleteConversation,
+    archiveConversation,
     renameConversation,
     startNewConversation,
     branchConversation,

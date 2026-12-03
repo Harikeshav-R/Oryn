@@ -1835,6 +1835,10 @@ pub struct AcpAgentConfig {
     /// Default session mode id, applied after every session/new.
     #[serde(default)]
     pub mode_id: Option<String>,
+    /// Oryn-owned permission response policy. `allow-all` approves each
+    /// adapter request; omitted or `ask` keeps the normal approval cards.
+    #[serde(default)]
+    pub approval_mode: Option<String>,
     /// Send the agent's model calls through Oryn Cloud instead of the
     /// user's own provider account. Only honoured for agents whose catalog
     /// entry declares `cloudRouting`; a closed agent (Cursor, Copilot) talks to
@@ -2984,6 +2988,7 @@ pub async fn pi_start_inner(
                 serde_json::to_string(&serde_json::json!({
                     "options": acp.config,
                     "modeId": acp.mode_id,
+                    "approvalMode": acp.approval_mode,
                 }))
                 .map_err(|e| e.to_string())?,
             )
@@ -4609,6 +4614,40 @@ pub async fn pi_acp_set_mode(
     queue.send_immediate_awaited("set_mode", cmd).await
 }
 
+/// Change Oryn's response policy for ACP permission requests without
+/// pretending it is an adapter-owned session mode.
+#[tauri::command]
+#[specta::specta]
+pub async fn pi_acp_set_approval_mode(
+    state: State<'_, PiState>,
+    session_id: Option<String>,
+    approval_mode: String,
+) -> Result<(), String> {
+    let sid = session_id.unwrap_or_else(|| "chat".to_string());
+    if !matches!(approval_mode.as_str(), "ask" | "allow-all") {
+        return Err("approval mode must be 'ask' or 'allow-all'".to_string());
+    }
+
+    let queue = {
+        let mut pool = state.0.lock().await;
+        let manager = pool.sessions.get_mut(&sid).ok_or("Pi not initialized")?;
+        if !manager.is_running() {
+            return Err("agent is not running".to_string());
+        }
+        manager.last_activity = std::time::Instant::now();
+        manager
+            .queue_handle
+            .clone()
+            .ok_or("Pi command queue not initialized")?
+    };
+
+    let cmd = json!({
+        "type": "set_approval_mode",
+        "approvalMode": approval_mode,
+    });
+    queue.send_immediate_awaited("set_approval_mode", cmd).await
+}
+
 /// Route a provider-owned schedule mutation through the live ACP session that
 /// advertised Oryn's schedule extension. The caller resolves the exact
 /// chat session from the process-validated control registry; this function
@@ -5328,8 +5367,8 @@ pub(crate) fn find_bun_executable() -> Option<String> {
 /// so we fully control the dependency tree and avoid version conflicts.
 /// Runs on a dedicated thread, never panics, never blocks the caller.
 /// Sets `PI_INSTALL_DONE` when finished so `pi_start` can wait for it.
-/// Warm bun's default package cache with the pinned oryn-mcp so the first
-/// ACP session finds the core tools (activity-summary, search-content,
+/// Warm Bun's shared package cache with the latest published oryn-mcp so
+/// the first ACP session finds the core tools (activity-summary, search-content,
 /// update-memory) ready instead of cold-fetching them. A slow or failed
 /// `bun x oryn-mcp` fetch is why those tools sometimes never registered
 /// and the agent fell back to raw SQL. Best-effort and idempotent: once cached,
@@ -5350,19 +5389,30 @@ fn prewarm_oryn_mcp(bun: &str) {
             let deadline = std::time::Instant::now() + std::time::Duration::from_secs(120);
             loop {
                 match child.try_wait() {
-                    Ok(Some(_)) => break,
+                    Ok(Some(status)) if status.success() => {
+                        info!(
+                            "oryn-mcp prewarm complete ({})",
+                            oryn_core::agents::acp::ORYN_MCP_PKG
+                        );
+                        break;
+                    }
+                    Ok(Some(status)) => {
+                        warn!("oryn-mcp prewarm exited with {status}");
+                        break;
+                    }
                     Ok(None) if std::time::Instant::now() >= deadline => {
                         let _ = child.kill();
+                        let _ = child.wait();
+                        warn!("oryn-mcp prewarm timed out after 120s");
                         break;
                     }
                     Ok(None) => std::thread::sleep(std::time::Duration::from_millis(200)),
-                    Err(_) => break,
+                    Err(error) => {
+                        warn!("oryn-mcp prewarm status check failed: {error}");
+                        break;
+                    }
                 }
             }
-            info!(
-                "oryn-mcp prewarm complete ({})",
-                oryn_core::agents::acp::ORYN_MCP_PKG
-            );
         }
         Err(e) => warn!("oryn-mcp prewarm could not spawn bun: {}", e),
     }

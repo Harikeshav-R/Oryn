@@ -20,27 +20,27 @@ results and `cargo llvm-cov` data on top when judging release confidence.
 
 - Mapped specs: 119
 - Declared test blocks: 344
-- Weighted coverage points: 270.2
+- Weighted coverage points: 269.9
 
 | Platform | Specs | Declared tests | Weighted points | Layers | Features | Critical score |
 | --- | --- | --- | --- | --- | --- | --- |
-| windows | 91 | 298 | 244.3 | 15 | 96 | 92% |
-| macos | 115 | 306 | 240.0 | 17 | 102 | 90% |
-| linux | 80 | 256 | 213.5 | 14 | 92 | 88% |
+| windows | 91 | 298 | 244.0 | 15 | 96 | 92% |
+| macos | 115 | 306 | 239.7 | 17 | 102 | 90% |
+| linux | 80 | 256 | 213.2 | 14 | 92 | 88% |
 
 ### Core Engine
 
 - Mapped suites: 32
 - Mapped Rust files: 330
-- Active test blocks: 3186
+- Active test blocks: 3205
 - Ignored/manual test blocks: 137
-- Weighted coverage points: 2613.9
+- Weighted coverage points: 2628.4
 
 | Platform | Suites | Active tests | Ignored tests | Weighted points | Layers | Flows | Critical score |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| windows | 29 | 3047 | 132 | 2550.5 | 21 | 11 | 100% |
-| macos | 29 | 3105 | 112 | 2562.9 | 22 | 11 | 100% |
-| linux | 25 | 2721 | 105 | 2253.8 | 20 | 11 | 100% |
+| windows | 29 | 3066 | 132 | 2565.0 | 21 | 11 | 100% |
+| macos | 29 | 3124 | 112 | 2577.4 | 22 | 11 | 100% |
+| linux | 25 | 2740 | 105 | 2268.3 | 20 | 11 | 100% |
 
 ## Refresh
 

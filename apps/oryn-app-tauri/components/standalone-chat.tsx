@@ -35,7 +35,6 @@ import { useIsFullscreen } from "@/lib/hooks/use-is-fullscreen";
 import { useChatFilePreview } from "@/lib/hooks/use-chat-file-preview";
 import { useChatInspector } from "@/lib/hooks/use-chat-inspector";
 import { ChatInspectorPopover } from "@/components/chat/chat-inspector";
-import { ChatTabStrip } from "@/components/chat/chat-tab-strip";
 import { useSqlAutocomplete, useTagAutocomplete } from "@/lib/hooks/use-sql-autocomplete";
 import { loadConversationFile } from "@/lib/chat-storage";
 import {
@@ -335,13 +334,21 @@ export function StandaloneChat({
   // chat before any message: the live session (if one exists) is updated by the
   // selector separately, and a not-yet-started session reads these defaults.
   const handleAcpConfigDefault = useCallback(
-    (change: { optionId?: string; value?: string; modeId?: string }) => {
+    (change: {
+      optionId?: string;
+      value?: string;
+      modeId?: string;
+      approvalMode?: "ask" | "allow-all";
+    }) => {
       const preset = activePresetRef.current;
       const agent = preset?.acpAgent;
       if (!preset || !agent) return;
       const nextAgent = { ...agent };
       if (change.modeId !== undefined) {
         nextAgent.modeId = change.modeId;
+      }
+      if (change.approvalMode !== undefined) {
+        nextAgent.approvalMode = change.approvalMode;
       }
       if (change.optionId !== undefined && change.value !== undefined) {
         nextAgent.config = { ...(agent.config ?? {}), [change.optionId]: change.value };
@@ -848,6 +855,7 @@ export function StandaloneChat({
     saveConversation,
     loadConversation,
     deleteConversation,
+    archiveConversation,
     renameConversation,
     startNewConversation,
     branchConversation,
@@ -1968,26 +1976,6 @@ export function StandaloneChat({
     <div ref={dropRootRef} className={cn("flex flex-col bg-background", className ?? "h-screen")} data-testid="section-home">
       <StandaloneChatHeader
         className={className}
-        tabStrip={
-          hideInlineHistory ? (
-            <ChatTabStrip
-              activeId={conversationId}
-              isMac={isMac}
-              shortcutsEnabled={chatShortcutsEnabled}
-              onActivate={async (id) => {
-                useChatStore.getState().actions.setCurrent(id);
-                await emit("chat-load-conversation", {
-                  conversationId: id,
-                  targetWindow: "home",
-                });
-              }}
-              onNewChat={async () => {
-                piStoppedIntentionallyRef.current = true;
-                await startNewConversation();
-              }}
-            />
-          ) : undefined
-        }
         conversationId={conversationId}
         messages={messages}
         pendingUserText={pendingSend?.text ?? null}
@@ -2001,7 +1989,7 @@ export function StandaloneChat({
         reloadStore={reloadStore}
         setShowHistory={setShowHistory}
         renameConversation={renameConversation}
-        deleteConversation={deleteConversation}
+        archiveConversation={archiveConversation}
         startNewConversation={startNewConversation}
         onNewChat={async () => {
           piStoppedIntentionallyRef.current = true;

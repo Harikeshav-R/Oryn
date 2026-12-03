@@ -43,7 +43,13 @@ export async function getInstalledMcpVersion(): Promise<string | null> {
     const configPath = await getClaudeConfigPath();
     if (!configPath) return null;
     const config = JSON.parse(await readTextFile(configPath));
-    return config?.mcpServers?.oryn ? "installed" : null;
+    const servers = config?.mcpServers;
+    const key =
+      servers &&
+      Object.keys(servers).find(
+        (name) => name.toLowerCase() === "oryn",
+      );
+    return key ? "installed" : null;
   } catch { return null; }
 }
 
@@ -114,7 +120,13 @@ export async function getInstalledClaudeOrynEntry(): Promise<unknown | null> {
     const configPath = await getClaudeConfigPath();
     if (!configPath) return null;
     const config = JSON.parse(await readTextFile(configPath));
-    return config?.mcpServers?.oryn ?? null;
+    const servers = config?.mcpServers;
+    const key =
+      servers &&
+      Object.keys(servers).find(
+        (name) => name.toLowerCase() === "oryn",
+      );
+    return key ? servers[key] : null;
   } catch { return null; }
 }
 
@@ -126,7 +138,13 @@ export async function getCursorMcpConfigPath(): Promise<string> {
 export async function isCursorMcpInstalled(): Promise<boolean> {
   try {
     const content = await readTextFile(await getCursorMcpConfigPath());
-    return !!JSON.parse(content)?.mcpServers?.oryn;
+    const servers = JSON.parse(content)?.mcpServers;
+    return (
+      !!servers &&
+      Object.keys(servers).some(
+        (name) => name.toLowerCase() === "oryn",
+      )
+    );
   } catch { return false; }
 }
 
@@ -135,7 +153,7 @@ export async function getCodexConfigPath(): Promise<string> {
   return join(home, ".codex", "config.toml");
 }
 
-const CODEX_ORYN_TABLE = /(?:^|\n)\[mcp_servers\.oryn\][\s\S]*?(?=\n\[(?!mcp_servers\.oryn(?:\.|\]))[^\]]+\]|\s*$)/;
+const CODEX_ORYN_TABLE = /(?:^|\n)\[mcp_servers\.(?:oryn|"oryn")\][\s\S]*?(?=\n\[(?!mcp_servers\.(?:oryn|"oryn")(?:\.|\]))[^\]]+\]|\s*$)/i;
 
 export function hasEnabledCodexMcp(content: string): boolean {
   const table = content.match(CODEX_ORYN_TABLE)?.[0] ?? "";
