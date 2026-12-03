@@ -11,6 +11,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from "@testing-library/react";
 
 Element.prototype.scrollIntoView ||= () => {};
@@ -92,6 +93,7 @@ import {
   buildActivityLedgerArtifactsPath,
   buildActivityMeetingsPath,
   buildActivitySummaryPath,
+  canAddRecentActivity,
   minimumHistoryEntryCount,
   rangeForPreset,
 } from "@/components/activity-ledger";
@@ -352,6 +354,27 @@ describe("activity history helpers", () => {
     expect(artifacts.searchParams.get("include_artifacts")).toBe("true");
   });
 
+  it("requires more than 10 uncovered minutes before appending", () => {
+    const range = {
+      start: new Date("2026-11-22T07:00:00Z"),
+      end: new Date("2026-11-22T20:10:00Z"),
+    };
+    const coverage = [
+      {
+        start: range.start.toISOString(),
+        end: "2026-11-22T20:00:00.000Z",
+      },
+    ];
+
+    expect(canAddRecentActivity(range, coverage)).toBe(false);
+    expect(
+      canAddRecentActivity(
+        { ...range, end: new Date("2026-11-22T20:10:00.001Z") },
+        coverage,
+      ),
+    ).toBe(true);
+  });
+
   it("requires enough entries to account for a full day", () => {
     const start = new Date("2026-11-22T07:00:00Z");
     const end = new Date("2026-11-22T00:00:00Z");
@@ -580,6 +603,10 @@ describe("ActivityLedger", () => {
     expect(
       await screen.findByText("Loading generated activities…"),
     ).toBeVisible();
+    expect(screen.getByTestId("activity-ledger-skeleton")).toBeVisible();
+    expect(screen.getAllByTestId("activity-ledger-skeleton-row")).toHaveLength(
+      3,
+    );
     expect(
       screen.queryByRole("button", { name: "Generate activities" }),
     ).toBeNull();
@@ -622,6 +649,23 @@ describe("ActivityLedger", () => {
     expect(screen.queryByRole("heading", { name: "Activity" })).toBeNull();
     expect(screen.getByLabelText("Time range")).toBeVisible();
     expect(screen.getByLabelText("AI preset")).toBeVisible();
+  });
+
+  it("uses one popover trigger instead of two native custom-date inputs", async () => {
+    render(<ActivityLedger />);
+
+    await screen.findByRole("button", { name: "Generate activities" });
+    fireEvent.click(screen.getByLabelText("Time range"));
+    fireEvent.click(
+      await screen.findByRole("option", { name: "Custom range" }),
+    );
+
+    expect(
+      document.querySelectorAll('input[type="datetime-local"]'),
+    ).toHaveLength(0);
+    expect(
+      screen.getByRole("button", { name: "Choose custom date range" }),
+    ).toHaveAttribute("aria-haspopup", "dialog");
   });
 
   it("generates through click time when capture starts after Activity opens", async () => {
@@ -693,7 +737,7 @@ describe("ActivityLedger", () => {
         coverage: [
           {
             start: range.start.toISOString(),
-            end: range.end.toISOString(),
+            end: new Date(range.end.getTime() - 11 * 60_000).toISOString(),
           },
         ],
       }),
@@ -720,6 +764,81 @@ describe("ActivityLedger", () => {
         }),
       ),
     );
+  });
+
+  it("restores the bottom append control without a rolling page clock", async () => {
+    mocks.loadPersistedActivityHistory.mockImplementation(
+      async (_producer: string, range: { start: Date; end: Date }) => ({
+        entries: parseActivityHistoryResponse(HISTORY_RESPONSE, range).entries,
+        coverage: [
+          {
+            start: range.start.toISOString(),
+            end: range.end.toISOString(),
+          },
+        ],
+      }),
+    );
+
+    render(<ActivityLedger />);
+
+    await screen.findByText("Fixed a capture reliability regression");
+    const addRecent = screen.getByRole("button", {
+      name: "Generate more results",
+    });
+    expect(addRecent).toBeVisible();
+    expect(addRecent).toBeDisabled();
+    expect(
+      screen.getByText("More results can be generated every 10 minutes."),
+    ).toBeVisible();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(10 * 60_000 + 1_002);
+    });
+
+    await waitFor(() => expect(addRecent).toBeEnabled());
+    fireEvent.click(addRecent);
+
+    await waitFor(() =>
+      expect(mocks.runDailySummaryWithPi).toHaveBeenCalledWith(
+        expect.objectContaining({
+          range: {
+            start: expect.stringMatching(/^2026-11-22T19:50:00\.\d{3}Z$/),
+            end: expect.stringMatching(/^2026-11-22T20:10:01\.\d{3}Z$/),
+          },
+        }),
+      ),
+    );
+  });
+
+  it("shows the append control only for Today and Last 24 hours", async () => {
+    mocks.loadPersistedActivityHistory.mockImplementation(
+      async (_producer: string, range: { start: Date; end: Date }) => ({
+        entries: parseActivityHistoryResponse(HISTORY_RESPONSE, range).entries,
+        coverage: [
+          {
+            start: range.start.toISOString(),
+            end: range.end.toISOString(),
+          },
+        ],
+      }),
+    );
+
+    for (const [preset, expected] of [
+      ["today", true],
+      ["24h", true],
+      ["7d", false],
+      ["custom", false],
+    ] as const) {
+      window.localStorage.setItem("oryn:activity-history:range", preset);
+      render(<ActivityLedger />);
+      await screen.findByText("Fixed a capture reliability regression");
+      const addRecent = screen.queryByRole("button", {
+        name: "Generate more results",
+      });
+      if (expected) expect(addRecent).toBeVisible();
+      else expect(addRecent).toBeNull();
+      cleanup();
+    }
   });
 
   it("shows the exhausted AI preset instead of a generic failure", async () => {
@@ -785,20 +904,16 @@ describe("ActivityLedger", () => {
     expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
   });
 
-  it("stops a stalled generation and replaces the spinner with an error", async () => {
+  it("keeps a slow generation running past two minutes", async () => {
+    let finishGeneration!: (value: string) => void;
+    let generationSignal: AbortSignal | undefined;
     mocks.runDailySummaryWithPi.mockImplementation(
-      ({ signal }: { signal?: AbortSignal }) =>
-        new Promise((_resolve, reject) => {
-          signal?.addEventListener(
-            "abort",
-            () => {
-              const error = new Error("aborted");
-              error.name = "AbortError";
-              reject(error);
-            },
-            { once: true },
-          );
-        }),
+      ({ signal }: { signal?: AbortSignal }) => {
+        generationSignal = signal;
+        return new Promise((resolve) => {
+          finishGeneration = resolve;
+        });
+      },
     );
 
     render(<ActivityLedger />);
@@ -811,13 +926,18 @@ describe("ActivityLedger", () => {
       await vi.advanceTimersByTimeAsync(120_000);
     });
 
-    expect(await screen.findByRole("alert")).toHaveTextContent(
-      "Activity generation took too long and was stopped.",
-    );
+    expect(generationSignal?.aborted).toBe(false);
     expect(
-      screen.queryByText("Understanding what you worked on…"),
-    ).toBeNull();
-    expect(screen.getByRole("button", { name: "Try again" })).toBeVisible();
+      await screen.findByText("Understanding what you worked on…"),
+    ).toBeVisible();
+
+    await act(async () => {
+      finishGeneration(HISTORY_RESPONSE);
+    });
+
+    expect(
+      await screen.findByText("Fixed a capture reliability regression"),
+    ).toBeVisible();
   });
 
   it("tracks page reach and the activity generation funnel", async () => {
@@ -944,6 +1064,7 @@ describe("ActivityLedger", () => {
       }),
     ).toBeVisible();
 
+    const activityRows = screen.getAllByRole("article");
     for (const noisyLabel of [
       "completed",
       "in progress",
@@ -957,7 +1078,11 @@ describe("ActivityLedger", () => {
       "granularity",
       "hour by hour",
     ]) {
-      expect(screen.queryByText(noisyLabel, { exact: false })).toBeNull();
+      for (const row of activityRows) {
+        expect(
+          within(row).queryByText(noisyLabel, { exact: false }),
+        ).toBeNull();
+      }
     }
 
     await waitFor(() =>

@@ -33,6 +33,12 @@ vi.mock("@/lib/first-run/use-agent-handoff", () => ({
   useAgentHandoff: () => mocks.handoff,
 }));
 
+vi.mock("@/components/first-run/next-steps", () => ({
+  FirstRunNextSteps: () => (
+    <div data-testid="first-run-next-steps">next steps</div>
+  ),
+}));
+
 function view(over: Partial<LearningWindowView> = {}): LearningWindowView {
   return {
     phase: "learning",
@@ -68,6 +74,27 @@ describe("first-run learning banner", () => {
     mocks.view = view({ phase: "done" });
     const done = render(<FirstRunLearningBanner />);
     expect(done.container).toBeEmptyDOMElement();
+  });
+
+  it("renders the normal Home surface only when the learning card is absent", () => {
+    mocks.view = view({ phase: "idle" });
+    const { rerender } = render(
+      <FirstRunLearningBanner
+        fallback={<div data-testid="normal-home">How can I help today?</div>}
+      />,
+    );
+    expect(screen.getByTestId("normal-home")).toBeInTheDocument();
+
+    mocks.view = view({ phase: "ready", chatId: "ready-summary" });
+    rerender(
+      <FirstRunLearningBanner
+        fallback={<div data-testid="normal-home">How can I help today?</div>}
+      />,
+    );
+    expect(screen.queryByTestId("normal-home")).not.toBeInTheDocument();
+    expect(
+      screen.getByText("oryn learned enough to help"),
+    ).toBeInTheDocument();
   });
 
   it("shows the countdown while learning", () => {
@@ -116,6 +143,23 @@ describe("first-run learning banner", () => {
         conversationId: "first-run-1",
       }),
     );
+    expect(dismiss).toHaveBeenCalled();
+  });
+
+  it("offers the state-aware daily setup after learning resolves", () => {
+    const dismiss = vi.fn();
+    mocks.view = view({
+      phase: "ready",
+      chatId: "first-run-steps",
+      dismiss,
+    });
+    render(<FirstRunLearningBanner />);
+
+    expect(
+      screen.getByText("oryn learned enough to help"),
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("first-run-next-steps")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "this is ready" }));
     expect(dismiss).toHaveBeenCalled();
   });
 
