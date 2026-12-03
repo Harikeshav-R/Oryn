@@ -14,7 +14,7 @@
 
 #[cfg(target_os = "macos")]
 mod ffi {
-    use std::ffi::CString;
+    use std::ffi::{CStr, CString};
     use std::os::raw::{c_char, c_int};
 
     extern "C" {
@@ -24,6 +24,8 @@ mod ffi {
         pub fn timeline_detach(json: *const c_char) -> c_int;
         pub fn timeline_close() -> c_int;
         pub fn timeline_navigate(json: *const c_char) -> c_int;
+        pub fn timeline_search_state(label: *const c_char) -> *mut c_char;
+        pub fn timeline_free_string(value: *mut c_char);
         pub fn timeline_set_action_callback(cb: Option<extern "C" fn(*const c_char)>);
     }
 
@@ -64,6 +66,19 @@ mod ffi {
         }
     }
 
+    pub fn search_state(window_label: &str) -> Option<serde_json::Value> {
+        let label = CString::new(window_label).ok()?;
+        let pointer = unsafe { timeline_search_state(label.as_ptr()) };
+        if pointer.is_null() {
+            return None;
+        }
+        let raw = unsafe { CStr::from_ptr(pointer) }
+            .to_string_lossy()
+            .into_owned();
+        unsafe { timeline_free_string(pointer) };
+        serde_json::from_str(&raw).ok()
+    }
+
     pub fn set_action_callback(cb: extern "C" fn(*const c_char)) {
         unsafe { timeline_set_action_callback(Some(cb)) }
     }
@@ -90,6 +105,9 @@ mod ffi {
     }
     pub fn navigate(_json: &str) -> bool {
         false
+    }
+    pub fn search_state(_window_label: &str) -> Option<serde_json::Value> {
+        None
     }
     pub fn set_action_callback(_cb: extern "C" fn(*const std::os::raw::c_char)) {}
 }
@@ -265,6 +283,71 @@ pub fn navigate_to_frame(frame_id: &str) -> bool {
     ffi::navigate(&serde_json::json!({ "frameId": frame_id }).to_string())
 }
 
+fn search_result_frame_ids(search_results_json: Option<&str>) -> Vec<String> {
+    let Some(raw) = search_results_json else {
+        return Vec::new();
+    };
+    let Ok(results) = serde_json::from_str::<Vec<serde_json::Value>>(raw) else {
+        return Vec::new();
+    };
+    results
+        .iter()
+        .filter_map(|result| {
+            let id = result.get("frame_id")?;
+            if let Some(number) = id.as_i64() {
+                Some(number.to_string())
+            } else {
+                id.as_str().map(ToOwned::to_owned)
+            }
+        })
+        .collect()
+}
+
+fn search_navigation_payload(
+    timestamp: &str,
+    frame_id: Option<i64>,
+    window_label: &str,
+    search_terms: Option<&[String]>,
+    search_results_json: Option<&str>,
+    search_query: Option<&str>,
+) -> String {
+    serde_json::json!({
+        "timestamp": timestamp,
+        "frameId": frame_id.map(|id| id.to_string()),
+        "windowLabel": window_label,
+        "searchTerms": search_terms.unwrap_or_default(),
+        "searchFrameIds": search_result_frame_ids(search_results_json),
+        "searchQuery": search_query,
+    })
+    .to_string()
+}
+
+/// Navigate the exact native timeline that launched Search and hydrate its
+/// search-review strip from the selectable result set.
+pub fn navigate_to_search_result(
+    timestamp: &str,
+    frame_id: Option<i64>,
+    window_label: &str,
+    search_terms: Option<&[String]>,
+    search_results_json: Option<&str>,
+    search_query: Option<&str>,
+) -> bool {
+    ffi::navigate(&search_navigation_payload(
+        timestamp,
+        frame_id,
+        window_label,
+        search_terms,
+        search_results_json,
+        search_query,
+    ))
+}
+
+/// Read-only state for the feature-gated WebDriver harness. Production
+/// webviews do not expose a command that calls this function.
+pub fn search_state(window_label: &str) -> Option<serde_json::Value> {
+    ffi::search_state(window_label)
+}
+
 pub fn set_action_callback(cb: extern "C" fn(*const std::os::raw::c_char)) {
     ffi::set_action_callback(cb)
 }
@@ -318,6 +401,26 @@ pub fn native_timeline_navigate(timestamp: Option<String>, frame_id: Option<Stri
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn search_navigation_targets_origin_and_exact_frame() {
+        let terms = vec!["swift".to_string(), "timeline".to_string()];
+        let payload = search_navigation_payload(
+            "2026-11-22T13:05:00Z",
+            Some(42),
+            "home",
+            Some(&terms),
+            Some(r#"[{"frame_id":41},{"frame_id":42}]"#),
+            Some("swift timeline"),
+        );
+        let value: serde_json::Value = serde_json::from_str(&payload).unwrap();
+
+        assert_eq!(value["windowLabel"], "home");
+        assert_eq!(value["frameId"], "42");
+        assert_eq!(value["searchFrameIds"], serde_json::json!(["41", "42"]));
+        assert_eq!(value["searchTerms"], serde_json::json!(["swift", "timeline"]));
+        assert_eq!(value["searchQuery"], "swift timeline");
+    }
 
     #[test]
     fn parses_plain_actions() {

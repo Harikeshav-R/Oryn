@@ -36,6 +36,100 @@ import {
   postJson,
 } from "../../helpers/api-utils.js";
 
+interface NativeTimelineSearchState {
+  attached: boolean;
+  queued: boolean;
+  currentFrameId?: string;
+  displayedFrameId?: string;
+  loadedImageFrameId?: string;
+  currentTimestamp?: string;
+  searchQuery?: string;
+  activeResultIndex?: number;
+  searchFrameIds: string[];
+  loadedFrameIds: string[];
+}
+
+async function nativeTimelineSearchState(
+  windowLabel: string,
+): Promise<NativeTimelineSearchState | null> {
+  // The overlay is a non-activating panel. WebDriver can observe it before its
+  // Tauri bridge is ready, so invoking from that webview intermittently reports
+  // "Tauri invoke not available" even though the native timeline is attached.
+  // IPC is app-global: use the persistent Home webview as the probe host, then
+  // restore the caller's window so the test still drives the real surface.
+  const caller = await browser.getWindowHandle();
+  const handles = await browser.getWindowHandles();
+  const probeHost = handles.includes("home") ? "home" : caller;
+  if (caller !== probeHost) await browser.switchToWindow(probeHost);
+  try {
+    return await invokeOrThrow<NativeTimelineSearchState | null>(
+      "plugin:e2e|native_timeline_search_state",
+      { windowLabel },
+    );
+  } finally {
+    if (caller !== probeHost && (await browser.getWindowHandles()).includes(caller)) {
+      await browser.switchToWindow(caller);
+    }
+  }
+}
+
+async function nativeTimelineSearchStateFromSearch(
+  windowLabel: string,
+): Promise<NativeTimelineSearchState | null> {
+  return await browser.waitUntil(
+    async () => {
+      try {
+        return await invokeOrThrow<NativeTimelineSearchState | null>(
+          "plugin:e2e|native_timeline_search_state",
+          { windowLabel },
+        );
+      } catch {
+        return false;
+      }
+    },
+    {
+      timeout: t(10_000),
+      interval: 100,
+      timeoutMsg: "Search webview never exposed native Timeline state",
+    },
+  );
+}
+
+async function readySearchThumbnail(
+  query: string,
+  index = 0,
+): Promise<{ frameId: string; timestamp: string; selector: string }> {
+  const input = await $('input[placeholder*="search memory"]');
+  await input.waitForExist({ timeout: t(20_000) });
+  await input.setValue(query);
+  const selector = `[data-index='${index}']`;
+  await $(selector).waitForExist({ timeout: t(20_000) });
+  await browser.waitUntil(
+    // Search cards are intentionally replaced as exact-thumbnail verification
+    // settles. Reacquire the element on every poll so a valid rerender cannot
+    // turn this user-click test into a stale-WebDriver-element failure.
+    async () =>
+      (await $(selector).getAttribute("data-thumbnail-ready")) === "true",
+    {
+      timeout: t(20_000),
+      interval: 100,
+      timeoutMsg: `Search thumbnail ${index} never became clickable`,
+    },
+  );
+  const result = await $(selector);
+  const frameId = await result.getAttribute("data-frame-id");
+  if (!frameId) throw new Error("Search card did not expose its exact frame id");
+  const timestamp = await result.getAttribute("data-timestamp");
+  if (!timestamp) throw new Error("Search card did not expose its exact timestamp");
+  return { frameId, timestamp, selector };
+}
+
+async function clickReadySearchThumbnail(query: string, index = 0): Promise<string> {
+  const result = await readySearchThumbnail(query, index);
+  await $(result.selector).click();
+  return result.frameId;
+}
+
 describe("Search bugs over seeded data (reproduces #4645)", function () {
   this.timeout(180_000);
 
@@ -473,6 +567,143 @@ describe("Search bugs over seeded data (reproduces #4645)", function () {
       "search-4645-embedded-filtered-navigation",
     );
     console.log("embedded filtered navigation screenshot:", screenshot);
+  });
+
+  it("clicks a real Search thumbnail and moves the embedded native Timeline to that exact frame", async function () {
+    const nativeAvailable = await invokeOrThrow<boolean>("native_timeline_is_available");
+    if (!nativeAvailable) this.skip();
+
+    await openHomeWindow();
+    const timelineNav = await $('[data-testid="nav-timeline"]');
+    await timelineNav.waitForExist({ timeout: t(15_000) });
+    await timelineNav.click();
+    await browser.waitUntil(
+      async () => new URL(await browser.getUrl()).searchParams.get("section") === "timeline",
+      {
+        timeout: t(20_000),
+        interval: 200,
+        timeoutMsg: "Home did not enter its embedded Timeline section",
+      },
+    );
+    await browser.waitUntil(
+      async () => (await nativeTimelineSearchState("home"))?.attached === true,
+      {
+        timeout: t(20_000),
+        interval: 200,
+        timeoutMsg: "Home native Timeline never attached",
+      },
+    );
+
+    await invokeOrThrow("open_search_window", {
+      query: null,
+      timelineOrigin: "home",
+    });
+    await browser.waitUntil(
+      async () => (await browser.getWindowHandles()).includes("search"),
+      { timeout: t(20_000), timeoutMsg: "Search window did not open from Home" },
+    );
+    await browser.switchToWindow("search");
+    // Address one stored-OCR frame uniquely. It sits between the native
+    // stream's two boundary frames, and the pre-click assertion below proves
+    // the timeline has not loaded it yet.
+    const searchQuery = "vector search result number 5";
+    const searchResult = await readySearchThumbnail(searchQuery);
+    const beforeClick = await nativeTimelineSearchStateFromSearch("home");
+    expect(beforeClick?.attached).toBe(true);
+    expect(beforeClick?.loadedFrameIds ?? []).not.toContain(searchResult.frameId);
+    await $(searchResult.selector).click();
+    const expectedFrameId = searchResult.frameId;
+
+    await browser.switchToWindow("home");
+    await browser.waitUntil(
+      async () => {
+        const state = await nativeTimelineSearchState("home");
+        return state?.currentFrameId === expectedFrameId &&
+          state.displayedFrameId === expectedFrameId &&
+          state.loadedImageFrameId === expectedFrameId &&
+          Math.abs(
+            new Date(state.currentTimestamp ?? 0).getTime() -
+              new Date(searchResult.timestamp).getTime(),
+          ) < 2 &&
+          state.searchQuery === searchQuery &&
+          state.searchFrameIds.includes(expectedFrameId);
+      },
+      {
+        timeout: t(30_000),
+        interval: 200,
+        timeoutMsg: `Home native Timeline did not jump to frame ${expectedFrameId}`,
+      },
+    );
+  });
+
+  it("clicks a real Search thumbnail and restores the overlay native Timeline at that exact frame", async function () {
+    const nativeAvailable = await invokeOrThrow<boolean>("native_timeline_is_available");
+    if (!nativeAvailable) this.skip();
+
+    await openHomeWindow();
+    await invokeOrThrow("show_main_window");
+    const overlayLabel = await browser.waitUntil(
+      async () => {
+        const handles = await browser.getWindowHandles();
+        return handles.find((handle) => handle === "main" || handle === "main-window") ?? false;
+      },
+      {
+        timeout: t(20_000),
+        interval: 200,
+        timeoutMsg: "overlay Timeline window did not open",
+      },
+    );
+    await browser.switchToWindow(overlayLabel as string);
+    await browser.waitUntil(
+      async () => new URL(await browser.getUrl()).pathname === "/overlay",
+      {
+        timeout: t(20_000),
+        interval: 200,
+        timeoutMsg: "overlay webview did not finish loading",
+      },
+    );
+    await browser.waitUntil(
+      async () => (await nativeTimelineSearchState(overlayLabel as string))?.attached === true,
+      {
+        timeout: t(20_000),
+        interval: 200,
+        timeoutMsg: "overlay native Timeline never attached",
+      },
+    );
+
+    await invokeOrThrow("open_search_window", {
+      query: null,
+      timelineOrigin: overlayLabel,
+    });
+    await browser.waitUntil(
+      async () => (await browser.getWindowHandles()).includes("search"),
+      { timeout: t(20_000), timeoutMsg: "Search window did not open from overlay" },
+    );
+    await browser.switchToWindow("search");
+    const searchResult = await readySearchThumbnail("vector");
+    await $(searchResult.selector).click();
+    const expectedFrameId = searchResult.frameId;
+
+    await browser.switchToWindow(overlayLabel as string);
+    await browser.waitUntil(
+      async () => {
+        const state = await nativeTimelineSearchState(overlayLabel as string);
+        return state?.currentFrameId === expectedFrameId &&
+          state.displayedFrameId === expectedFrameId &&
+          state.loadedImageFrameId === expectedFrameId &&
+          Math.abs(
+            new Date(state.currentTimestamp ?? 0).getTime() -
+              new Date(searchResult.timestamp).getTime(),
+          ) < 2 &&
+          state.searchQuery === "vector" &&
+          state.searchFrameIds.includes(expectedFrameId);
+      },
+      {
+        timeout: t(30_000),
+        interval: 200,
+        timeoutMsg: `overlay native Timeline did not jump to frame ${expectedFrameId}`,
+      },
+    );
   });
 
   it("removes a search result when its exact thumbnail is unavailable", async () => {

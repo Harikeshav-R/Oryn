@@ -64,11 +64,17 @@ struct FrameStreamRequest: Codable, Equatable {
         case limit
     }
 
-    init(start: Date, end: Date, order: String = "descending", limit: Int = 2500) {
+    init(start: Date, end: Date, order: String = "descending", limit: Int? = nil) {
         self.startTime = TimelineTime.iso(start)
         self.endTime = TimelineTime.iso(end)
         self.order = order
-        self.limit = limit
+        let environment = ProcessInfo.processInfo.environment
+        let e2eLimit = environment["ORYN_E2E_SEED"] == nil
+            ? nil
+            : environment["ORYN_E2E_TIMELINE_FRAME_LIMIT"]
+                .flatMap(Int.init)
+                .flatMap { $0 > 0 ? $0 : nil }
+        self.limit = limit ?? e2eLimit ?? 2500
     }
 }
 
@@ -202,6 +208,12 @@ protocol FrameStreamClientDelegate: AnyObject {
 
 /// Owns one `/stream/frames` socket, reconnecting forever with backoff.
 final class FrameStreamClient: NSObject {
+    /// A production batch can exceed URLSessionWebSocketTask's 1 MiB default
+    /// once OCR, accessibility text and multiple monitors are present. The web
+    /// timeline accepts those batches; Swift must do the same instead of
+    /// disconnecting mid-response and leaving the playhead on stale data.
+    static let maximumMessageSize = 64 * 1024 * 1024
+
     enum State: Equatable {
         case idle
         case connecting
@@ -279,6 +291,7 @@ final class FrameStreamClient: NSObject {
         }
 
         let socket = session.webSocketTask(with: urlRequest)
+        socket.maximumMessageSize = Self.maximumMessageSize
         task = socket
         socket.resume()
         // The task reports "running" immediately; the first successful receive
