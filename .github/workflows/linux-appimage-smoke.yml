@@ -6,6 +6,8 @@ name: Linux AppImage Smoke
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "11 10 * * *"
   pull_request:
     branches: [main]
     paths:
@@ -18,12 +20,12 @@ on:
       - ".github/workflows/release-app.yml"
       - ".github/workflows/release-enterprise.yml"
       - "apps/oryn-app-tauri/scripts/pre_build.js"
-      - "apps/oryn-app-tauri/src-tauri/**"
       - "apps/oryn-app-tauri/package.json"
       - "apps/oryn-app-tauri/bun.lock"
-      - "crates/**"
-      - "Cargo.toml"
-      - "Cargo.lock"
+      - "apps/oryn-app-tauri/src-tauri/Cargo.toml"
+      - "apps/oryn-app-tauri/src-tauri/Cargo.lock"
+      - "apps/oryn-app-tauri/src-tauri/build.rs"
+      - "apps/oryn-app-tauri/src-tauri/tauri*.conf.json"
 
 concurrency:
   group: linux-appimage-smoke-${{ github.ref }}
