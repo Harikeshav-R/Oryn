@@ -17,6 +17,7 @@ import {
   AppWindow,
   AudioLines,
   CalendarDays,
+  CalendarRange,
   RefreshCw,
   Users,
 } from "lucide-react";
@@ -32,12 +33,12 @@ import {
 } from "@/components/ui/popover";
 import { Skeleton } from "@/components/ui/skeleton";
 import { faviconUrl } from "@/components/settings/capture-filters/icon-urls";
+import { AIPresetsSelector } from "@/components/rewind/ai-presets-selector";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select";
 import {
   ACTIVITY_REVIEW_AGENT_SYSTEM_PROMPT,
@@ -52,7 +53,6 @@ import {
   type ActivityReviewMeeting,
 } from "@/lib/activity-review-prompt";
 import {
-  ACTIVITY_HISTORY_RECONCILE_OVERLAP_MS,
   loadPersistedActivityHistory,
   mergeActivityHistoryCoverage,
   mergeActivityHistoryDocuments,
@@ -71,7 +71,7 @@ import { cn } from "@/lib/utils";
 import type { AIPreset } from "@/lib/utils/tauri";
 
 type RangePreset = "today" | "24h" | "7d" | "custom";
-type GenerationSource = "empty_state" | "refresh";
+type GenerationSource = "empty_state" | "refresh" | "enable";
 type ActivitySummaryResponse = {
   data_status: string;
   total_active_minutes: number;
@@ -147,6 +147,13 @@ const RANGE_COPY: Record<RangePreset, string> = {
   "24h": "Last 24 hours",
   "7d": "Last 7 days",
   custom: "Custom range",
+};
+
+const RANGE_SHORT_COPY: Record<RangePreset, string> = {
+  today: "Today",
+  "24h": "24h",
+  "7d": "7d",
+  custom: "Custom",
 };
 
 function readStoredRangePreset(): RangePreset {
@@ -315,14 +322,11 @@ export function canAddRecentActivity(
   range: TimeRange,
   coverage: ActivityHistoryCoverage[],
 ): boolean {
-  const pending = nextActivityHistoryRange(range, coverage);
+  const pending = nextActivityHistoryRange(range, coverage, 0);
   if (!pending) return false;
-  const overlap =
-    pending.start.getTime() > range.start.getTime()
-      ? ACTIVITY_HISTORY_RECONCILE_OVERLAP_MS
-      : 0;
+  if (pending.end.getTime() < range.end.getTime() - 1_000) return true;
   return (
-    pending.end.getTime() - pending.start.getTime() - overlap >
+    pending.end.getTime() - pending.start.getTime() >
     ACTIVITY_HISTORY_REFRESH_INTERVAL_MS
   );
 }
@@ -331,14 +335,10 @@ function recentActivityUnlockDelay(
   range: TimeRange,
   coverage: ActivityHistoryCoverage[],
 ): number | null {
-  const pending = nextActivityHistoryRange(range, coverage);
+  const pending = nextActivityHistoryRange(range, coverage, 0);
   if (!pending) return ACTIVITY_HISTORY_REFRESH_INTERVAL_MS + 1_001;
-  const overlap =
-    pending.start.getTime() > range.start.getTime()
-      ? ACTIVITY_HISTORY_RECONCILE_OVERLAP_MS
-      : 0;
-  const uncoveredMs =
-    pending.end.getTime() - pending.start.getTime() - overlap;
+  if (pending.end.getTime() < range.end.getTime() - 1_000) return null;
+  const uncoveredMs = pending.end.getTime() - pending.start.getTime();
   if (uncoveredMs > ACTIVITY_HISTORY_REFRESH_INTERVAL_MS) return null;
   return ACTIVITY_HISTORY_REFRESH_INTERVAL_MS - uncoveredMs + 1;
 }
@@ -753,10 +753,15 @@ export function ActivityLedger({
   const [recentEligibilityTick, setRecentEligibilityTick] = useState(0);
   const historyAbortRef = useRef<AbortController | null>(null);
   const historyLoadingRef = useRef(false);
+  const legacyActivitiesActivationStartedRef = useRef(false);
   const [selectedReviewPresetId, setSelectedReviewPresetId] = useState<
     string | null
   >(null);
-  const { settings } = useSettings();
+  const { settings, updateSettings } = useSettings();
+  const legacyActivitiesEnabled =
+    settings.activitiesEnabled === undefined && historyCoverage.length > 0;
+  const activitiesEnabled =
+    settings.activitiesEnabled ?? legacyActivitiesEnabled;
 
   const range = useMemo(
     () => rangeForPreset(preset, anchor, customStart, customEnd),
@@ -788,16 +793,12 @@ export function ActivityLedger({
   );
   const supportsRecentActivity = preset === "today" || preset === "24h";
   const recentRange = useMemo(
-    () =>
-      supportsRecentActivity
-        ? rangeForPreset(preset, new Date(), customStart, customEnd)
-        : null,
+    () => rangeForPreset(preset, new Date(), customStart, customEnd),
     [
       customEnd,
       customStart,
       preset,
       recentEligibilityTick,
-      supportsRecentActivity,
     ],
   );
   const recentActivityAvailable = Boolean(
@@ -805,7 +806,12 @@ export function ActivityLedger({
   );
 
   useEffect(() => {
-    if (!recentRange || recentActivityAvailable || !cacheReady) return;
+    if (
+      preset === "custom" ||
+      !recentRange ||
+      recentActivityAvailable ||
+      !cacheReady
+    ) return;
     const delay = recentActivityUnlockDelay(recentRange, historyCoverage);
     if (delay === null) return;
     const timeout = window.setTimeout(
@@ -813,7 +819,13 @@ export function ActivityLedger({
       delay,
     );
     return () => window.clearTimeout(timeout);
-  }, [cacheReady, historyCoverage, recentActivityAvailable, recentRange]);
+  }, [
+    cacheReady,
+    historyCoverage,
+    preset,
+    recentActivityAvailable,
+    recentRange,
+  ]);
 
   useEffect(() => {
     posthog.capture("activity_viewed", { range: initialPresetRef.current });
@@ -972,6 +984,31 @@ export function ActivityLedger({
       // even when the user navigates elsewhere while Pi is still working.
     };
   }, [preset, range]);
+
+  useEffect(() => {
+    if (
+      !cacheReady ||
+      !legacyActivitiesEnabled ||
+      legacyActivitiesActivationStartedRef.current
+    ) {
+      return;
+    }
+    legacyActivitiesActivationStartedRef.current = true;
+    const intervalMinutes = settings.activitiesIntervalMinutes ?? 15;
+    void updateSettings({
+      activitiesEnabled: true,
+      activitiesNextRunAt: new Date(
+        Date.now() + intervalMinutes * 60_000,
+      ).toISOString(),
+    }).catch(() => {
+      legacyActivitiesActivationStartedRef.current = false;
+    });
+  }, [
+    cacheReady,
+    legacyActivitiesEnabled,
+    settings.activitiesIntervalMinutes,
+    updateSettings,
+  ]);
 
   const generateHistory = useCallback(async (
     generationRange: TimeRange,
@@ -1184,6 +1221,38 @@ export function ActivityLedger({
     void generateHistory(clickedRange, source, clickedRange);
   }, [customEnd, customStart, generateHistory, preset]);
 
+  const enableActivities = useCallback(async () => {
+    const clickedRange = rangeForPreset(
+      preset,
+      new Date(),
+      customStart,
+      customEnd,
+    );
+    if (!clickedRange) return;
+    const intervalMinutes = settings.activitiesIntervalMinutes ?? 15;
+    try {
+      await updateSettings({
+        activitiesEnabled: true,
+        activitiesNextRunAt: new Date(
+          Date.now() + intervalMinutes * 60_000,
+        ).toISOString(),
+      });
+    } catch {
+      setHistoryError(
+        "Automatic activities could not be enabled. Try again.",
+      );
+      return;
+    }
+    await generateHistory(clickedRange, "enable", clickedRange);
+  }, [
+    customEnd,
+    customStart,
+    generateHistory,
+    preset,
+    settings.activitiesIntervalMinutes,
+    updateSettings,
+  ]);
+
   const addRecentActivity = useCallback(() => {
     const clickedRange = rangeForPreset(
       preset,
@@ -1192,12 +1261,11 @@ export function ActivityLedger({
       customEnd,
     );
     const clickedHistoryRange = clickedRange
-      ? nextActivityHistoryRange(clickedRange, historyCoverage)
+      ? nextActivityHistoryRange(clickedRange, historyCoverage, 0)
       : null;
     if (
       !clickedRange ||
       !clickedHistoryRange ||
-      !supportsRecentActivity ||
       !canAddRecentActivity(clickedRange, historyCoverage) ||
       loading ||
       historyLoading ||
@@ -1217,7 +1285,6 @@ export function ActivityLedger({
     invalidRange,
     loading,
     preset,
-    supportsRecentActivity,
   ]);
 
   const recentActivityDisabled =
@@ -1302,6 +1369,7 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
                 value={preset}
                 onValueChange={(value) => {
                   const nextPreset = value as RangePreset;
+                  setCustomCalendarOpen(false);
                   setPreset(nextPreset);
                   posthog.capture("activity_range_changed", {
                     range: nextPreset,
@@ -1309,11 +1377,13 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
                 }}
               >
                 <SelectTrigger
-                  className="h-9 w-[150px] rounded-none text-xs"
+                  className="h-9 w-auto min-w-0 shrink-0 justify-center gap-1.5 rounded-none px-2 text-xs [&>svg:last-child]:hidden"
                   data-testid="activity-range"
-                  aria-label="Time range"
+                  aria-label={`Time range: ${RANGE_COPY[preset]}`}
+                  title={`Time range: ${RANGE_COPY[preset]}`}
                 >
-                  <SelectValue />
+                  <CalendarRange className="h-4 w-4" aria-hidden="true" />
+                  <span aria-hidden="true">{RANGE_SHORT_COPY[preset]}</span>
                 </SelectTrigger>
                 <SelectContent>
                   {(
@@ -1325,34 +1395,40 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
                   ))}
                 </SelectContent>
               </Select>
-              <Select
-                value={reviewPreset.id}
-                onValueChange={setSelectedReviewPresetId}
-              >
-                <SelectTrigger
-                  className="h-9 w-[190px] max-w-[36vw] text-xs"
+              {reviewPresets.length > 0 ? (
+                <AIPresetsSelector
+                  compact
+                  showModelOnly
+                  includeAgentPresets={false}
+                  triggerAriaLabel="AI preset"
+                  containerClassName="w-[190px] max-w-[36vw] min-w-[132px] shrink-0 gap-0"
+                  triggerClassName="h-9 rounded-none text-xs"
+                  controlledPresetId={reviewPreset.id}
+                  onControlledSelect={(nextPreset) => {
+                    if (nextPreset) setSelectedReviewPresetId(nextPreset.id);
+                  }}
+                />
+              ) : (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled
                   aria-label="AI preset"
+                  className="h-9 w-[190px] max-w-[36vw] justify-start rounded-none text-xs"
                 >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent align="end">
-                  {selectableReviewPresets.map((candidate) => (
-                    <SelectItem key={candidate.id} value={candidate.id}>
-                      {candidate.id} · {candidate.model || "default"}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+                  {reviewPreset.model || "auto"}
+                </Button>
+              )}
               <Button
                 variant="ghost"
                 size="icon"
                 onClick={() =>
-                  history && supportsRecentActivity
+                  history
                     ? addRecentActivity()
                     : regenerateSelectedRange("refresh")
                 }
                 disabled={
-                  history && supportsRecentActivity
+                  history
                     ? recentActivityDisabled
                     : loading || historyLoading || !cacheReady || invalidRange
                 }
@@ -1401,6 +1477,7 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
                       setCustomEnd(
                         toLocalInputValue(endOfSelectedDay(nextRange.to, now)),
                       );
+                      setCustomCalendarOpen(false);
                     }}
                     defaultMonth={customDateRange?.from}
                     disabled={{ after: new Date() }}
@@ -1428,6 +1505,35 @@ Re-query Oryn only inside the cited time range and use the cited frames and audi
             <p className="text-sm text-muted-foreground">
               Start time must be before end time.
             </p>
+          ) : !activitiesEnabled ? (
+            loading && !summary ? (
+              <ActivityLedgerSkeleton label="Reading your day…" />
+            ) : !cacheReady ? (
+              <ActivityLedgerSkeleton label="Loading generated activities…" />
+            ) : historyLoading ? (
+              <ActivityLedgerSkeleton label="Understanding what you worked on…" />
+            ) : (
+              <div className="flex min-h-[320px] items-center justify-center py-12 text-center">
+                <div className="max-w-sm">
+                  <h2 className="font-sans text-xl font-medium tracking-tight">
+                    Enable activities
+                  </h2>
+                  <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                    <span role={historyError ? "alert" : undefined}>
+                      {historyError ||
+                        "Generate this time range now, then keep activities updated automatically."}
+                    </span>
+                  </p>
+                  <Button
+                    size="sm"
+                    className="mt-5 h-10 px-5 uppercase tracking-wide"
+                    onClick={() => void enableActivities()}
+                  >
+                    {historyError ? "Try again" : "Enable activities"}
+                  </Button>
+                </div>
+              </div>
+            )
           ) : history ? (
             <section aria-label="Activity history">
               {groupedEntries.map(([day, entries]) => (

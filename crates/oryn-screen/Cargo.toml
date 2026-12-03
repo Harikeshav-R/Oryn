@@ -12,6 +12,7 @@ edition = { workspace = true }
 
 [features]
 default = []
+e2e = []
 
 [dependencies]
 oryn-a11y = { path = "../oryn-a11y" }

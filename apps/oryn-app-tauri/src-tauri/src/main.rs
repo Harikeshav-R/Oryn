@@ -41,6 +41,7 @@ use window::ShowRewindWindow;
 
 mod acp_extensions;
 mod acp_runtime;
+mod acp_schedule_extension;
 mod analytics;
 mod auth_session;
 #[allow(deprecated)]
@@ -58,6 +59,7 @@ mod commands;
 mod db_recovery_notifications;
 mod db_relaunch;
 mod db_self_heal;
+mod deep_link;
 mod dev_isolation;
 mod diagnostic_logs;
 mod disk_usage;
@@ -470,6 +472,10 @@ async fn main() {
         std::process::exit(exit_code);
     }
 
+    // The packaged updater E2E latches whether the replacement process began
+    // before macOS finished releasing the previous app's SCK/TCC state.
+    process_exit::latch_e2e_sck_relaunch_race();
+
     // Point debug builds at their own data dir and ports so `bun tauri dev`
     // can't hand off to (or kill) an installed production app. Must run before
     // the DB-recovery-lock check, the /focus single-instance handoff and the
@@ -603,10 +609,7 @@ async fn main() {
     // zbus/tokio conflict) and acts as a fallback on macOS/Windows.
     {
         let args: Vec<String> = std::env::args().collect();
-        let deep_link_url = args
-            .iter()
-            .find(|a| a.starts_with("oryn://"))
-            .cloned();
+        let deep_link_url = deep_link::url_from_args(&args);
 
         let focus_port: u16 = std::env::var("ORYN_FOCUS_PORT")
             .ok()
@@ -1088,9 +1091,11 @@ async fn main() {
         let app_for_closure = app.clone();
         let args_clone = args.clone();
         let _ = app.run_on_main_thread(move || {
+            let deep_link_url = deep_link::url_from_args(&args_clone);
             // A second app launch is usually the Windows taskbar/dock entry point.
-            // Open the Home app window here; `show_main_window` intentionally
-            // opens the timeline overlay for the global shortcut/tray timeline.
+            // Deep links use route-specific foregrounding: auth returns through
+            // the app-entry gate, explicit timeline links open Timeline, and
+            // every other route starts from Home.
             // macOS can start both the main-app login item and the retained
             // legacy LaunchAgent at once. The plugin's exact --autostart flag
             // always stays background-only. If legacy won the primary race,
@@ -1098,14 +1103,24 @@ async fn main() {
             // during setup; normal subsequent launches retain Home behavior.
             let login_duplicate = should_suppress_startup_handoff(&args_clone);
             if !crate::enterprise_policy::is_app_ui_hidden() && !login_duplicate {
-                let _ = ShowRewindWindow::Home { page: None }.show(&app_for_closure);
+                match deep_link::handoff_window(deep_link_url.as_deref()) {
+                    deep_link::HandoffWindow::AppEntry => {
+                        let _ = ShowRewindWindow::Onboarding.show(&app_for_closure);
+                    }
+                    deep_link::HandoffWindow::Home => {
+                        let _ = ShowRewindWindow::Home { page: None }.show(&app_for_closure);
+                    }
+                    deep_link::HandoffWindow::Timeline => {
+                        commands::show_main_window(app_for_closure.clone());
+                    }
+                }
             } else if login_duplicate {
                 info!("autostart: ignored duplicate login LaunchAgent handoff");
             }
 
             // Forward deep-link URL from args
-            if let Some(url) = args_clone.iter().find(|a| a.starts_with("oryn://")) {
-                let _ = app_for_closure.emit("deep-link-received", url.clone());
+            if let Some(url) = deep_link_url {
+                let _ = app_for_closure.emit("deep-link-received", url);
             }
 
             // Forward CLI args
@@ -1147,10 +1162,20 @@ async fn main() {
             // reason parameter) is still the current Apple event.
             let from_autostart = launched_from_autostart();
 
-            #[cfg(any(windows, target_os = "linux"))]
+            #[cfg(windows)]
             {
                 use tauri_plugin_deep_link::DeepLinkExt;
                 app.deep_link().register_all()?;
+            }
+            #[cfg(target_os = "linux")]
+            {
+                use tauri_plugin_deep_link::DeepLinkExt;
+                // Minimal Linux installs may not provide
+                // `update-desktop-database`. Deep-link registration is useful
+                // integration, but it must not make the recorder fail startup.
+                if let Err(error) = app.deep_link().register_all() {
+                    eprintln!("deep-link registration skipped: {error}");
+                }
             }
             let app_handle = app.handle();
 
