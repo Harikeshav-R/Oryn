@@ -21,7 +21,7 @@ on:
         description: "Version expected at commit_hash"
         required: false
       force_github_runners:
-        description: "Force GitHub-hosted macOS runners"
+        description: "Force GitHub-hosted release runners"
         type: boolean
         default: false
       dry_run:
@@ -90,12 +90,18 @@ jobs:
   # ─── Windows x64 ──────────────────────────────────────────────────────────
   release-enterprise-windows:
     needs: resolve-release
-    runs-on: windows-2022
+    runs-on: ${{ github.event.inputs.force_github_runners == 'true' && 'windows-2022' || 'oryn-release-windows' }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.resolve-release.outputs.release_sha }}
+
+      - name: Attach persistent Azure Windows cache
+        if: runner.environment == 'self-hosted'
+        uses: ./.github/actions/setup-persistent-windows-cache
+        with:
+          target: x86_64-pc-windows-msvc
 
       - name: Enable Git long paths on Windows
         shell: pwsh
@@ -104,6 +110,7 @@ jobs:
           if ((git config --global --get core.longpaths) -ne "true") { throw "Failed to enable git long paths" }
 
       - name: Shorten target dir to avoid MAX_PATH
+        if: runner.environment == 'github-hosted'
         shell: pwsh
         run: |
           $targetDir = "apps\oryn-app-tauri\src-tauri\target"
@@ -115,26 +122,42 @@ jobs:
           Write-Host "Created junction: $targetDir -> $shortDir"
 
       - name: Setup Bun
+        if: runner.environment == 'github-hosted'
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.3.10"
 
+      - name: Verify preinstalled Bun
+        if: runner.environment == 'self-hosted'
+        shell: pwsh
+        run: |
+          if ((bun --version) -ne '1.3.10') { throw 'Expected Bun 1.3.10 on persistent runner' }
+
       - name: Setup Node
+        if: runner.environment == 'github-hosted'
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+
+      - name: Verify preinstalled Node
+        if: runner.environment == 'self-hosted'
+        shell: pwsh
+        run: node --version
 
       # Install pinned stable toolchain first (1.95+) — cpal fork's wasapi
       # module uses windows-core 0.62 traits that don't resolve under the
       # default 1.93.1 that rustup-init.exe currently ships. Matches the
       # consumer release-app.yml setup which builds Windows x64 successfully.
       - name: Install Rust toolchain (stable)
+        if: runner.environment == 'github-hosted'
         uses: dtolnay/rust-toolchain@stable
         with:
           toolchain: stable
           targets: x86_64-pc-windows-msvc
 
       - name: Install Rust (Windows)
+        if: runner.environment == 'github-hosted'
+        shell: pwsh
         run: |
           Invoke-WebRequest https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-gnu/rustup-init.exe -OutFile rustup-init.exe
           .\rustup-init.exe -y
@@ -148,6 +171,7 @@ jobs:
           rustc --version
 
       - name: Rust Cache
+        if: runner.environment == 'github-hosted'
         uses: Swatinem/rust-cache@v2
         with:
           key: windows-enterprise-rust-x86_64-pc-windows-msvc-${{ hashFiles('**/Cargo.lock') }}
@@ -164,6 +188,7 @@ jobs:
           save-if: true
 
       - name: Cache Pre Build
+        if: runner.environment == 'github-hosted'
         uses: actions/cache@v4
         with:
           path: |
@@ -839,6 +864,13 @@ jobs:
 
           # Compiler wrapper is only needed for ARM64 MLX Metal kernels.
           if [[ "$TARGET" == "aarch64-apple-darwin" ]]; then
+            TOOLCHAINS=$(xcodebuild -showComponent MetalToolchain | sed -n 's/^Toolchain Identifier: //p')
+            if [[ -z "$TOOLCHAINS" ]]; then
+              echo "Metal Toolchain is installed but its identifier could not be resolved" >&2
+              exit 1
+            fi
+            export TOOLCHAINS
+            xcrun metal --version
             WRAPPER_DIR="$(pwd)/.compiler-wrapper"
             mkdir -p "$WRAPPER_DIR"
             for tool in cc c++ xcrun; do
@@ -870,7 +902,11 @@ jobs:
             fi
 
             cd apps/oryn-app-tauri
-            if bunx tauri build -v --target "$TARGET" --features "${{ matrix.features }}" 2>&1 | tee /tmp/tauri-build-$attempt.log; then
+            BUNDLE_ARGS=()
+            if [[ "${{ runner.environment }}" == "self-hosted" ]]; then
+              BUNDLE_ARGS=(--bundles app)
+            fi
+            if bunx tauri build -v --target "$TARGET" --features "${{ matrix.features }}" "${BUNDLE_ARGS[@]}" 2>&1 | tee /tmp/tauri-build-$attempt.log; then
               echo "Build succeeded on attempt $attempt"
               cd ../..
               break
@@ -911,6 +947,18 @@ jobs:
             codesign --verify --deep --strict --verbose=2 "$app"
           done
           echo "All enterprise .app bundles pass strict codesign verification"
+
+      - name: Create headless DMG
+        if: runner.environment == 'self-hosted'
+        shell: bash
+        run: |
+          set -euo pipefail
+          TARGET="${{ matrix.target }}"
+          BUNDLE_DIR="apps/oryn-app-tauri/src-tauri/target/${TARGET}/release/bundle"
+          VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' apps/oryn-app-tauri/src-tauri/Cargo.toml | head -1)
+          APP_PATH="${BUNDLE_DIR}/macos/oryn enterprise.app"
+          DMG_PATH="${BUNDLE_DIR}/dmg/oryn enterprise_${VERSION}_${{ matrix.package_arch }}.dmg"
+          .github/scripts/create-headless-dmg.sh "$APP_PATH" "$DMG_PATH" "oryn enterprise"
 
       - name: Notarize and staple DMG
         env:
