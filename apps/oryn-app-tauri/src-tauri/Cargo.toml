@@ -7,7 +7,7 @@ members = ["wer-dump-helper"]
 
 [package]
 name = "oryn-app"
-version = "2.6.79"
+version = "2.6.80"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -34,7 +34,6 @@ tauri = { version = "=2.11.2", features = [
   "protocol-asset",
   "macos-private-api",
   "tray-icon",
-  "devtools",
   "image-png",
   "image-ico",
   # Embedded child webview (the agent-controlled browser sidebar) requires
