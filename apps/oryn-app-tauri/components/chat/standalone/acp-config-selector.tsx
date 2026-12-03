@@ -4,7 +4,7 @@
 "use client";
 
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
+import { Gauge, Loader2, SlidersHorizontal } from "lucide-react";
 import { toast } from "sonner";
 import { Switch } from "@/components/ui/switch";
 import {
@@ -20,6 +20,7 @@ import { commands, type AIPreset } from "@/lib/utils/tauri";
 import {
   dedupedModes,
   findAcpModeOption,
+  findAcpPermissionBooleanOption,
   findAcpPermissionModeOption,
   hasAcpPermissionModes,
   useAcpSessionConfig,
@@ -60,6 +61,54 @@ function pickModelOption(selects: AcpConfigOption[]): AcpConfigOption | null {
   );
 }
 
+function trimUnbalancedClosingParens(value: string): string {
+  let result = value.trim();
+  while (result.endsWith(")")) {
+    const opens = (result.match(/\(/g) ?? []).length;
+    const closes = (result.match(/\)/g) ?? []).length;
+    if (closes <= opens) break;
+    result = result.slice(0, -1).trimEnd();
+  }
+  return result;
+}
+
+/** Some adapters intentionally expose a stable alias such as `default`, then
+ *  name its live resolution in the option description. Prefer that
+ *  adapter-owned resolution over a hardcoded provider matrix, which would be
+ *  stale as soon as Claude, Codex, or another harness changes its default. */
+function resolvedModelFromDescription(description: string): string | null {
+  const match = description.match(
+    /\b(?:currently(?:\s+(?:uses?|running))?|resolves?\s+to|maps?\s+to)\s*:?\s*(.+)$/i,
+  );
+  if (!match?.[1]) return null;
+
+  const candidate = match[1]
+    .split(/\s+[\u00b7•]\s+|\s+[\u2014–]\s+|;\s+/)[0]
+    .trim();
+  const balanced = trimUnbalancedClosingParens(candidate);
+  return balanced || null;
+}
+
+export function acpConfigValueLabel(
+  option: AcpConfigOption,
+  selectedValue: string,
+): string {
+  const selected = option.values.find((value) => value.value === selectedValue);
+  const advertisedName = selected?.name || selectedValue || option.name;
+  const isGenericAlias =
+    /^(?:default|auto|recommended)$/i.test(selectedValue.trim()) ||
+    /^(?:default|auto)(?:\s*\(recommended\))?$/i.test(
+      advertisedName.trim(),
+    );
+  if (!isGenericAlias) return advertisedName;
+
+  const resolved = resolvedModelFromDescription(selected?.description ?? "");
+  return (
+    resolved ||
+    advertisedName.replace(/\s*\(recommended\)\s*$/i, "").trim()
+  );
+}
+
 /** One general config control for what the ACP adapter advertised for the
  *  active session. Composer clients can promote high-signal axes such as
  *  permissions and effort into dedicated controls, leaving models, secondary
@@ -91,8 +140,8 @@ export function AcpConfigSelector({
   /** Sign the agent out and respawn so the sign-in card returns. */
   onReauthenticate?: () => void;
   /** A client can promote an agent's permission/mode axis into a dedicated
-   *  composer control. Hide that duplicated select from this general config
-   *  popover. */
+   *  composer control. Hide that duplicated select or boolean toggle from
+   *  this general config popover. */
   hideModeControl?: boolean;
   /** The composer promotes effort into its own visible control beside model.
    *  Hide the duplicate from this general configuration popover. */
@@ -121,18 +170,24 @@ export function AcpConfigSelector({
   const allSelects = (config?.options ?? []).filter(
     (option) => option.type === "select" && option.values.length > 0,
   );
-  const modeOption = hideModeControl
+  const permissionModeOption = hideModeControl
     ? findAcpPermissionModeOption(config)
-    : findAcpModeOption(config);
+    : null;
+  const permissionBooleanOption = hideModeControl
+    ? findAcpPermissionBooleanOption(config)
+    : null;
   const modeFilteredSelects = hideModeControl
-    ? allSelects.filter((option) => option.id !== modeOption?.id)
+    ? allSelects.filter((option) => option.id !== permissionModeOption?.id)
     : allSelects;
   const selects = hideEffortControl
     ? modeFilteredSelects.filter((option) => !isEffortAxis(option))
     : modeFilteredSelects;
   // Boolean options (e.g. Codex "fast mode") advertise no value list; render
   // them as toggles rather than dropping them.
-  const toggles = (config?.options ?? []).filter((option) => option.type === "boolean");
+  const toggles = (config?.options ?? []).filter(
+    (option) =>
+      option.type === "boolean" && option.id !== permissionBooleanOption?.id,
+  );
   const modes =
     hideModeControl && hasAcpPermissionModes(config)
       ? null
@@ -152,12 +207,28 @@ export function AcpConfigSelector({
   // advertises no selects at all.
   const modelOption = pickModelOption(selects);
   const modelValue = modelOption ? selectedValue(modelOption) : "";
+  const advertisedModelValue = modelOption?.values.find(
+    (value) => value.value === modelValue,
+  );
+  const advertisedModeOption = findAcpModeOption(config);
+  const visibleModeOption = selects.find(
+    (option) => option.id === advertisedModeOption?.id,
+  );
+  const visibleModeValue = visibleModeOption
+    ? selectedValue(visibleModeOption)
+    : "";
   const triggerLabel =
-    (modelOption &&
-      (modelOption.values.find((value) => value.value === modelValue)?.name ||
-        modelValue)) ||
+    (modelOption && acpConfigValueLabel(modelOption, modelValue)) ||
+    visibleModeOption?.values.find((value) => value.value === visibleModeValue)
+      ?.name ||
     modes?.availableModes.find((mode) => mode.value === selectedModeId)?.name ||
     "config";
+  const resolvedAliasHint =
+    modelOption &&
+    advertisedModelValue &&
+    advertisedModelValue.name !== triggerLabel
+      ? `${advertisedModelValue.name} currently resolves to ${triggerLabel}.`
+      : undefined;
   // Re-authenticate is offered for every ACP agent (as Zed does): it re-runs the
   // agent's own auth flow, which re-shows whatever sign-in methods it has.
   const canReauth = !!onReauthenticate;
@@ -203,10 +274,16 @@ export function AcpConfigSelector({
   return (
     <ComposerSettingsPopover
       label={triggerLabel}
-      title={`Agent configuration${triggerLabel === "config" ? "" : `: ${triggerLabel}`}`}
-      ariaLabel="Agent configuration"
+      title={
+        modelOption
+          ? `Model: ${triggerLabel}${advertisedModelValue?.name && advertisedModelValue.name !== triggerLabel ? ` · ${advertisedModelValue.name}` : ""}`
+          : `Agent configuration${triggerLabel === "config" ? "" : `: ${triggerLabel}`}`
+      }
+      ariaLabel={modelOption ? `Model: ${triggerLabel}` : "Agent configuration"}
       triggerTestId="acp-config-trigger"
       contentTestId="acp-config-popover"
+      triggerIcon={triggerLabel === "config" ? SlidersHorizontal : undefined}
+      iconOnly={triggerLabel === "config"}
       open={open}
       onOpenChange={setOpen}
     >
@@ -254,6 +331,7 @@ export function AcpConfigSelector({
             value={selectedValue(option)}
             disabled={pendingId === option.id}
             title={option.description || option.name}
+            hint={option === modelOption ? resolvedAliasHint : undefined}
             options={option.values}
             onValueChange={apply}
           />
@@ -397,6 +475,8 @@ export function AcpEffortSelector({
       ariaLabel={`${option.name}: ${selectedLabel}`}
       triggerTestId="acp-effort-trigger"
       contentTestId="acp-effort-popover"
+      triggerIcon={Gauge}
+      iconOnly
       open={open}
       onOpenChange={setOpen}
       disabled={pending}

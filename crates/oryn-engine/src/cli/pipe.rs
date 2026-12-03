@@ -4,7 +4,8 @@
 
 use super::presets::{self, PresetInput, PresetPatch, Provider};
 use super::{ModelCommand, PipeCommand};
-use oryn_core::agents::pi::PiExecutor;
+use oryn_core::agents::acp::AcpExecutor;
+use oryn_core::agents::pi::{PiExecutor, ORYN_API_URL};
 use oryn_core::agents::AgentExecutor;
 use oryn_core::pipes::PipeManager;
 use serde_json::{json, Value};
@@ -26,9 +27,16 @@ pub async fn handle_pipe_command(command: &PipeCommand) -> anyhow::Result<()> {
     } else {
         None
     };
-    let pi: Arc<dyn AgentExecutor> = Arc::new(PiExecutor::new(user_token));
+    let pi: Arc<dyn AgentExecutor> = Arc::new(PiExecutor::new(user_token.clone()));
+    let acp: Arc<dyn AgentExecutor> = Arc::new(AcpExecutor::new(
+        user_token,
+        ORYN_API_URL.to_string(),
+        3030,
+        std::env::var("ORYN_LOCAL_API_KEY").ok(),
+    ));
     let mut executors: HashMap<String, Arc<dyn AgentExecutor>> = HashMap::new();
     executors.insert("pi".to_string(), pi);
+    executors.insert("acp".to_string(), acp);
 
     let manager = PipeManager::new(pipes_dir.clone(), executors, None, 3030);
     manager.load_pipes().await?;

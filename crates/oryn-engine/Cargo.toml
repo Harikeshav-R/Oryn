@@ -23,7 +23,7 @@ oasgen = { workspace = true }
 oryn-events = { path = "../oryn-events" }
 oryn-screen = { path = "../oryn-screen" }
 oryn-audio = { path = "../oryn-audio" }
-oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync", "secrets"] }
+oryn-core = { path = "../oryn-core", features = ["security", "cloud-sync", "secrets", "acp"] }
 oryn-db = { path = "../oryn-db" }
 oryn-redact = { path = "../oryn-redact", features = ["opf-text"] }
 oryn-resource = { path = "../oryn-resource" }
