@@ -48,7 +48,7 @@
     "test:e2e:first-run-learning-window": "ORYN_E2E_SEED=onboarding,no-recording ORYN_PORT=3048 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/first-run-learning-window.spec.ts",
     "test:e2e:onboarding-first-run": "ORYN_E2E_SEED=no-recording ORYN_PORT=3047 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/onboarding-first-run.spec.ts",
     "test:e2e:onboarding-h1-follow-up": "ORYN_E2E_SEED=onboarding,no-recording ORYN_PORT=3046 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/onboarding-h1-follow-up.spec.ts",
-    "test:e2e:onboarding-background-ai-tools": "ORYN_E2E_SEED=no-recording,background-ai-tools ORYN_PORT=3045 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/onboarding-background-ai-tools.spec.ts",
+    "test:e2e:onboarding-background-ai-tools": "ORYN_E2E_SEED=no-recording,background-ai-tools,cloud-authenticated ORYN_PORT=3045 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/onboarding-background-ai-tools.spec.ts",
     "test:e2e:screen-recording-restart:macos": "ORYN_E2E_SEED=onboarding,no-recording bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/screen-recording-restart.spec.ts",
     "test:e2e:hd:macos": "ORYN_E2E_SEED=onboarding bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/hd-recording-pipeline.spec.ts",
     "test:e2e:hd-duration-recovery:macos": "ORYN_E2E_SEED=onboarding,no-audio,hd-writer-stall-once bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/hd-recording-pipeline.spec.ts",
