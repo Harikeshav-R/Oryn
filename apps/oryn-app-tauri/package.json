@@ -59,6 +59,7 @@
     "test:e2e:capture-stall-recovery:macos": "ORYN_E2E_SEED=onboarding,no-audio,ignore-disk-pressure,sck-capture-hang-once,capture-loop-silent-once,sck-lookup-hang-once ORYN_PORT=3041 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/capture-stall-recovery.spec.ts",
     "test:e2e:recording-health-focus-cold:macos": "ORYN_E2E_SEED=onboarding,no-audio,ignore-disk-pressure,focus-cold-heartbeat ORYN_PORT=3047 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/recording-health-focus-cold.spec.ts",
     "test:e2e:recording-health-return-race": "ORYN_E2E_SEED=onboarding,no-recording,recording-health-return-race ORYN_PORT=3044 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/recording-health-return-race.spec.ts",
+    "test:e2e:renderer-recovery:macos": "ORYN_E2E_SEED=onboarding,no-recording ORYN_E2E_ALLOW_ACTIVATION=1 ORYN_E2E_PERSIST_APP_LOGS=true ORYN_PORT=3051 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/renderer-recovery.spec.ts",
     "test:e2e:search-bugs": "ORYN_E2E_SEED=onboarding,no-recording,search-fixture ORYN_E2E_TIMELINE_FRAME_LIMIT=2 ORYN_PORT=3041 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/search/search-bugs-4645.spec.ts",
     "test:e2e:pii-redaction": "ORYN_E2E_SEED=onboarding,no-recording,pii-text-redaction ORYN_PORT=3044 bun run wdio run e2e/wdio.conf.ts --spec e2e/specs/pii-redaction-coordination.spec.ts",
     "typecheck": "bun x tsc --noEmit",

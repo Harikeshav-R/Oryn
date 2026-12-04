@@ -43,6 +43,7 @@ mod activity_history;
 mod first_run_summary;
 mod analytics;
 mod auth_session;
+mod focus_handoff;
 #[allow(deprecated)]
 mod icons;
 use crate::analytics::start_analytics;
@@ -131,6 +132,7 @@ mod tray;
 #[cfg(target_os = "macos")]
 mod staged_update;
 mod stale_tier;
+mod startup_auth;
 mod updates;
 mod voice_training;
 mod window;
@@ -603,6 +605,14 @@ async fn main() {
         let launch_exe = std::env::current_exe()
             .ok()
             .map(|path| path.to_string_lossy().to_string());
+        #[cfg(target_os = "macos")]
+        // A LaunchAgent receives its plist Label here. LaunchServices starts
+        // deliberate Dock/Finder opens under an `application.<bundle-id>...`
+        // service instead, so the receiver can distinguish the two without
+        // treating every macOS process whose parent is launchd as autostart.
+        let launchd_job_label = std::env::var("XPC_SERVICE_NAME").ok();
+        #[cfg(not(target_os = "macos"))]
+        let launchd_job_label: Option<String> = None;
 
         let focus_port: u16 = std::env::var("ORYN_FOCUS_PORT")
             .ok()
@@ -615,6 +625,7 @@ async fn main() {
                 "args": args,
                 "deep_link_url": deep_link_url,
                 "launch_exe": launch_exe,
+                "launchd_job_label": launchd_job_label,
             }))
             .send()
             .await
@@ -948,6 +959,7 @@ async fn main() {
         .on_window_event(|window, event| match event {
             #[cfg(target_os = "macos")]
             tauri::WindowEvent::Focused(true) => {
+                crate::window::watch_focused(window);
                 let app = window.app_handle().clone();
                 tauri::async_runtime::spawn(async move {
                     let capture_intended = app
@@ -1392,9 +1404,6 @@ async fn main() {
             // Autostart setup
             let autostart_manager = app.autolaunch();
 
-            // Install Pi coding agent in background (fire-and-forget, never crashes)
-            crate::pi::ensure_pi_installed_background();
-
             info!("App version: {}", env!("CARGO_PKG_VERSION"));
             info!("Local data directory: {}", base_dir.display());
 
@@ -1424,6 +1433,15 @@ async fn main() {
             e2e::seeds::apply_settings(app.handle(), &mut store);
 
             app.manage(store.clone());
+
+            // Resolve authentication at the first point its settings
+            // prerequisite is available, before beginning any application
+            // runtime. Consumer and Enterprise builds deliberately share these
+            // two sequential steps; only the credential check inside the
+            // resolver varies by build. `ORYN_SKIP_ONBOARDING` returns
+            // `NotRequired` without invoking either checker.
+            startup_auth::bootstrap(&app_handle, &store);
+
             crate::recording::refresh_history_access_policy(
                 &app.state::<RecordingState>().history_access,
                 &store,
@@ -1554,6 +1572,10 @@ async fn main() {
 
             #[cfg(feature = "e2e")]
             e2e::seeds::apply_onboarding(app.handle());
+
+            // Install Pi only after the shared authentication bootstrap has
+            // resolved and application initialization has begun.
+            crate::pi::ensure_pi_installed_background();
 
             // Escape hatch: ORYN_SKIP_ONBOARDING=1 marks onboarding complete
             // at startup so corp/VDI/headless environments (where the interactive
@@ -1858,7 +1880,7 @@ async fn main() {
                 }
                 let store_clone = store.clone();
                 let data_dir_clone = data_dir.clone();
-                if !crate::recording::recording_access_allowed(&store_clone) {
+                if !crate::recording::server_access_allowed(&store_clone) {
                     info!("Skipping server auto-start: oryn account access required");
                     crate::health::set_recording_status(crate::health::RecordingStatus::Paused);
                     let _ = app_handle.emit("app-entitlement-required", ());
@@ -1869,7 +1891,12 @@ async fn main() {
                 // spawn_oryn command. DB-wedge recovery consults this
                 // shared flag so it can rebuild the server without silently
                 // leaving a normally auto-started recording paused.
-                recording_state.set_capture_intent(true);
+                let capture_allowed =
+                    crate::recording::recording_access_allowed(&app_handle, &store_clone);
+                recording_state.set_capture_intent(capture_allowed);
+                if !capture_allowed {
+                    info!("Starting local read server without capture for trial activation");
+                }
                 // Reserve the lifecycle slot before publishing is_starting or
                 // spawning the OS thread. Otherwise a frontend spawn can win
                 // the scheduling gap, hold this lock while waiting on
@@ -2283,11 +2310,10 @@ async fn main() {
             crate::db_recovery_notifications::start(app_handle.clone());
             if launch_db_quarantined {
                 // A new process must preserve the same fail-closed state as the
-                // process that observed the hard fault — unless the fault was
-                // the transient I/O family and this generation still verifies
-                // healthy, in which case the fresh WAL index already undid the
-                // damage and parking recording until a human intervenes costs
-                // hours of capture for nothing. Verification runs off the setup
+                // process that observed the hard fault — unless its exact
+                // prerequisite has cleared (fresh process for SHORT_READ,
+                // recovered volume headroom for FULL) and this unchanged
+                // generation verifies healthy. Verification runs off the setup
                 // thread: it reads the whole file, which is seconds on a large
                 // database, and the UI must not wait for it.
                 let self_heal_app = app_handle.clone();

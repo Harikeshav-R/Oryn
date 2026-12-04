@@ -52,6 +52,7 @@ export type AppEnterpriseAccount = {
   org_name?: string | null;
   role?: string | null;
   requires_enterprise_app?: boolean | null;
+  restrict_consumer_build_access?: boolean | null;
   is_oryn_user?: boolean | null;
 };
 
@@ -127,6 +128,13 @@ export function isDevBillingBypassEnabled() {
     // features; the dedicated gate spec re-enables it via the key above.
     process.env.NEXT_PUBLIC_ORYN_E2E === "true"
   );
+}
+
+// Deliberately separate from the broader dev billing bypass. Most local and
+// preview builds should still exercise login unless this test-only affordance
+// was explicitly compiled into the frontend.
+export function isDevLoginSkipEnabled() {
+  return process.env.NEXT_PUBLIC_ORYN_DEV_LOGIN_SKIP === "true";
 }
 
 // Show the dev-only login helper (paste a token / oryn:// URL) when we are
