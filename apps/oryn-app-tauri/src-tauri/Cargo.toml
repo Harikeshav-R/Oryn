@@ -7,7 +7,7 @@ members = ["wer-dump-helper", "windows/persistence-supervisor"]
 
 [package]
 name = "oryn-app"
-version = "2.7.29"
+version = "2.7.35"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -29,6 +29,7 @@ tauri-helper = { git = "https://github.com/Harikeshav-R/tauri-helper", rev = "e2
 cc = "1"
 
 [dependencies]
+fs2 = "0.4"
 tauri-helper = { git = "https://github.com/Harikeshav-R/tauri-helper", rev = "e25ff1d2c5026189305a0251a1e06788efe1d2b3" }
 tauri = { version = "=2.11.2", features = [
   "protocol-asset",

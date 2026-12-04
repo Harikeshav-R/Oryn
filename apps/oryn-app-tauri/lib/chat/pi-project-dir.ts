@@ -40,11 +40,11 @@ export async function piProjectDirForSession(
 
   let baseDir = defaultBaseDir;
   try {
-    const result = await commands.getOrynBaseDir();
+    const result = await commands.getActiveDataDir();
     if (result.status === "ok" && result.data) baseDir = result.data;
   } catch {
-    // Production defaults to ~/.oryn. Isolated app/E2E data roots are
-    // returned by getOrynBaseDir, so a command failure safely falls back.
+    // Pipes live with recordings, including custom and isolated data roots.
+    // Fall back to the default location if the active directory is unavailable.
   }
   return join(baseDir, "pipes", pipeName);
 }

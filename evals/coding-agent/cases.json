@@ -1191,6 +1191,136 @@
         ],
         "command": "cd packages/ai-gateway && bun test src/test/eval-input-limits.test.ts --timeout=10000"
       }
+    },
+    {
+      "id": "sqlite-operational-fault-not-corruption",
+      "name": "Keep SQLite operational faults distinct from corruption verdicts",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "968141d50e944a625230e3df60f243eb4be5f9d5",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/6967"
+      },
+      "base_ref": "db8bd7ee23c02cbfc0eed2f4b9d99c70fd4cfc2d",
+      "oracle_ref": "968141d50e944a625230e3df60f243eb4be5f9d5",
+      "oracle_paths": [
+        "crates/oryn-sqlite-coordinator/src/lib.rs",
+        "crates/oryn-sqlite-coordinator/src/quarantine.rs",
+        "crates/oryn-sqlite-coordinator/src/verification.rs"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "crates/oryn-sqlite-coordinator/src/**",
+        "crates/oryn-db/src/db/**"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "sqlite",
+        "data-integrity",
+        "availability",
+        "quarantine",
+        "false-positive"
+      ],
+      "prompt": "A single SQLite I/O failure or full-disk result currently creates corruption quarantine even when database damage has not been verified, unnecessarily routing a healthy database toward repair. Fix this boundary in the shared SQLite coordinator: retire the failed writer generation and retain a durable admission barrier, but do not declare corruption from an operational result alone. Preserve the original database bytes and physical identity. Pending faults must still block writes after process restart; repeated faults or recreating a writer gate must not reopen the failed generation. Preserve the first recorded fault, existing quarantine and malformed-metadata safety, ordinary contention and pool-pressure handling, and independent admission for unrelated databases. Keep the existing public fault-entry and coordination interfaces usable. This task covers incident classification and safe admission, not automatic repair or the complete recording-recovery lifecycle.",
+      "agent_timeout_seconds": 1800,
+      "grader_dependency_links": [
+        {
+          "source_path": "target",
+          "destination_path": "target"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 600,
+        "fixtures": [
+          {
+            "local_path": "graders/sqlite-operational-fault.rs",
+            "destination_path": "crates/oryn-sqlite-coordinator/tests/eval_operational_fault.rs"
+          }
+        ],
+        "command": "cargo test -p oryn-sqlite-coordinator --locked --test eval_operational_fault -- --test-threads=1"
+      }
+    },
+    {
+      "id": "app-mcp-config-symlink-preservation",
+      "name": "Preserve linked config files during explicit MCP setup",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "fa7ce9ab5fa8865b0a9c8c044368d8c76f4434cc",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/6977"
+      },
+      "base_ref": "53049736dd78d2c12c1a326d89adb8f9b53ef831",
+      "oracle_ref": "fa7ce9ab5fa8865b0a9c8c044368d8c76f4434cc",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/ai-tools-mcp.ts",
+        "apps/oryn-app-tauri/lib/utils/tauri.ts",
+        "apps/oryn-app-tauri/src-tauri/src/skills.rs",
+        "crates/oryn-engine/src/cli/agent.rs"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/ai-tools-mcp.ts",
+        "apps/oryn-app-tauri/lib/utils/tauri.ts",
+        "apps/oryn-app-tauri/src-tauri/src/skills.rs",
+        "crates/oryn-engine/src/cli/agent.rs"
+      ],
+      "tags": ["regression", "escaped-failure", "mcp", "configuration", "symlink", "data-integrity", "false-positive"],
+      "prompt": "Explicit MCP connect and disconnect in Settings replace a symlinked config with a regular file, leaving its dotfiles target unchanged. Preserve absolute and relative link chains when updating Codex TOML or Cursor JSON configurations: update the actual target, keep unrelated settings and servers, and back up the previous target contents beside that target. Dangling links, loops, and resolution errors must fail without replacing the link or creating a fresh config. Ordinary missing files must remain creatable, invalid or unreadable configs must remain untouched, backups must stay bounded, and disconnect must remain idempotent. Keep the existing public connect/remove interfaces usable. This task covers Settings-side configuration IO at the platform path-resolution boundary, not native desktop acceptance or launch-time reconciliation.",
+      "agent_timeout_seconds": 1200,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 300,
+        "fixtures": [
+          {
+            "source_path": "apps/oryn-app-tauri/lib/__tests__/ai-tools-mcp.test.ts"
+          },
+          {
+            "local_path": "graders/app-mcp-config-symlinks.test.ts",
+            "destination_path": "apps/oryn-app-tauri/lib/__tests__/eval-mcp-config-symlinks.test.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && NODE_OPTIONS=--localstorage-file=.eval-localstorage bun x vitest run --config vitest.config.ts lib/__tests__/ai-tools-mcp.test.ts lib/__tests__/eval-mcp-config-symlinks.test.ts"
+      }
+    },
+    {
+      "id": "app-provider-outage-vs-limit",
+      "name": "Separate hosted outages from usage limits",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "42593c9b330a66ff39bc632bf87b2f34ad801b55",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/6897"
+      },
+      "base_ref": "f04a0c8071ee38397cfe138e4ec3e1f433229ddd",
+      "oracle_ref": "42593c9b330a66ff39bc632bf87b2f34ad801b55",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/chat/provider-errors.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/chat/provider-errors.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "classification",
+        "preserved-behavior"
+      ],
+      "prompt": "Oryn hosted chat labels service-unavailable errors as usage throttling and suggests upgrading. Treat hosted unavailability, including differently cased and status-prefixed messages, as a retryable cloud outage with retry guidance and no quota or upgrade claim. Preserve explicit rate-limit guidance (wait/retry and upgrade options), real daily allowance limits and tomorrow guidance, ordinary cloud connectivity recovery, local Ollama recovery instructions with the configured model, and non-retryable model refusals. Keep the existing public provider error message/presentation interfaces. Grade user-visible semantics rather than exact sentences; no live provider calls are needed.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/app-provider-outage-vs-limit.test.ts",
+            "destination_path": "evals/coding-agent/graders/app-provider-outage-vs-limit.test.ts"
+          }
+        ],
+        "command": "\"${BUN_BIN:-bun}\" test ./evals/coding-agent/graders/app-provider-outage-vs-limit.test.ts"
+      }
     }
   ]
 }

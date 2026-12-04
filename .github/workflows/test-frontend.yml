@@ -7,6 +7,9 @@ on:
   push:
     branches: [main]
     paths:
+      - 'crates/oryn-core/assets/extensions/skill-learning*'
+      - 'crates/oryn-core/assets/skills/**'
+      - 'crates/oryn-core/src/starter_skills.rs'
       - 'apps/oryn-app-tauri/**/*.ts'
       - 'apps/oryn-app-tauri/**/*.tsx'
       - 'apps/oryn-app-tauri/**/*.js'
@@ -17,6 +20,9 @@ on:
       - '.github/workflows/test-frontend.yml'
   pull_request:
     paths:
+      - 'crates/oryn-core/assets/extensions/skill-learning*'
+      - 'crates/oryn-core/assets/skills/**'
+      - 'crates/oryn-core/src/starter_skills.rs'
       - 'apps/oryn-app-tauri/**/*.ts'
       - 'apps/oryn-app-tauri/**/*.tsx'
       - 'apps/oryn-app-tauri/**/*.js'
