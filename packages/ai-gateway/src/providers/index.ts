@@ -5,6 +5,7 @@
 import { OpenAIProvider } from './openai';
 import { AnthropicProvider } from './anthropic';
 import { OrynEnclaveProvider, isOrynEnclaveModel } from './oryn-enclave';
+import { OrynGlmProvider, isOrynGlmModel } from './oryn-glm';
 import { AIProvider } from './base';
 import { Env } from '../types';
 
@@ -60,6 +61,7 @@ const RETIRED_HOSTED_MODEL_IDS = new Set([
  */
 export function resolveModelAlias(model: string): string {
 	const lower = model.toLowerCase();
+	if (isOrynGlmModel(lower)) return model;
 	if (isRetiredHostedModel(lower)) {
 		console.log(`[router] retired hosted model ${model} → ${RETIRED_HOSTED_MODEL_FALLBACK}`);
 		return RETIRED_HOSTED_MODEL_FALLBACK;
@@ -176,6 +178,14 @@ export function createProvider(model: string, env: Env, connection?: ProviderCon
 			? env.ORYN_ENCLAVE_API_KEY
 			: env.TINFOIL_API_KEY;
 		return new OrynEnclaveProvider(requireSecret(key, 'No Tinfoil API key configured (need ORYN_ENCLAVE_API_KEY or TINFOIL_API_KEY)'));
+	}
+	if (isOrynGlmModel(model)) {
+		return new OrynGlmProvider(
+			connection?.apiKey ?? requireSecret(env.TINFOIL_GLM_API_KEY, 'Oryn GLM API key not configured'),
+			connection?.baseURL,
+			connection?.defaultHeaders,
+			connection?.maxRetries,
+		);
 	}
 	return new OpenAIProvider(
 		connection?.apiKey ?? requireSecret(env.OPENAI_API_KEY, 'OpenAI API key not configured'),
