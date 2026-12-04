@@ -269,6 +269,19 @@
       ]
     },
     {
+      "id": "tray-recording-toggle",
+      "label": "Native tray recording pause and resume",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "layers": [
+        "os-integration",
+        "capture-ocr"
+      ]
+    },
+    {
       "id": "storage-retention",
       "label": "Storage retention safety UX",
       "platforms": [
@@ -833,6 +846,27 @@
       "notes": "A real Tauri chat session keeps a short answer at the top of the message rail without exposing an interactive jump-to-latest control."
     },
     {
+      "spec": "chat-renderer-reload-hydration.spec.ts",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "layers": [
+        "chat-ai",
+        "window-lifecycle",
+        "real-ui-e2e"
+      ],
+      "features": [
+        "chat",
+        "window-lifecycle"
+      ],
+      "criticality": "high",
+      "confidence": "strong",
+      "ux": "mixed",
+      "notes": "A real Tauri WebView loads two saved transcripts, survives a full renderer reload, switches between them repeatedly without refetching connections, then repeats the same-id route and proves both message rows remain rendered."
+    },
+    {
       "spec": "chat-jump-to-latest.spec.ts",
       "platforms": [
         "windows",
@@ -1033,6 +1067,29 @@
       "confidence": "partial",
       "ux": "real-user-flow",
       "notes": "The real new-chat shortcut opens a fresh chat from non-empty conversations and reuses one blank chat when pressed repeatedly."
+    },
+    {
+      "spec": "chat-overlapping-switch-isolation.spec.ts",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "layers": [
+        "chat-ai",
+        "real-ui-e2e",
+        "window-lifecycle"
+      ],
+      "features": [
+        "chat",
+        "chat-context",
+        "chat-navigation",
+        "chat-session-activity"
+      ],
+      "criticality": "high",
+      "confidence": "strong",
+      "ux": "mixed",
+      "notes": "Two native chat-load events overlap while the Home panel still renders the outgoing transcript; the newest navigation wins and reopening plus persisting the intermediate chat preserves its own title, identity, and message ids."
     },
     {
       "spec": "chat-parallel-jobs-duplicate.spec.ts",
@@ -1483,6 +1540,8 @@
       "features": [
         "chat",
         "chat-answer-rendering",
+        "chat-commentary",
+        "chat-long-tool-liveness",
         "chat-tools",
         "mcp-startup-filtering",
         "pi-tool-activity",
@@ -1491,7 +1550,7 @@
       "criticality": "high",
       "confidence": "strong",
       "ux": "mixed",
-      "notes": "Mixed Python, JavaScript, Oryn API, file, test, recovered-error, and optional live Pi tool flows stay collapsed by default, expose only friendly activity on first expansion, and keep completed tools active while the shared Pi turn is still streaming. A completed turn preserves its last assistant answer when a tool event follows it while earlier narration stays hidden. Synthetic MCP startup events stay out of the transcript so the answer remains primary, connection diagnostics never leak into chat, and startup failures never inflate the command rail's failure count."
+      "notes": "Mixed Python, JavaScript, Oryn API, file, test, recovered-error, and optional live Pi tool flows stay collapsed by default, expose only friendly activity on first expansion, and keep completed tools active while the shared Pi turn is still streaming. Commentary remains visible in transcript order around live and completed tool groups; settled final answers remain distinct from progress, so unrecovered failure, user-stop, and app-interruption states stay truthful. Synthetic MCP startup events stay out of the transcript so the answer remains primary, connection diagnostics never leak into chat, and startup failures never inflate the command rail's failure count."
     },
     {
       "spec": "chat-window.spec.ts",
@@ -2028,7 +2087,7 @@
       "criticality": "high",
       "confidence": "strong",
       "ux": "real-user-flow",
-      "notes": "Seeds four stored frames, wraps their exact timestamps in an ended meeting, reopens it from the previous-meetings list, and verifies deduped silent playback, pause stability, and a review screenshot."
+      "notes": "Seeds four stored frames, wraps their exact timestamps in an ended meeting, reopens it from the previous-meetings list, and verifies deduped silent playback, pause stability, unobscured frame layout, and a review screenshot."
     },
     {
       "spec": "meeting-restart-live-transcription.spec.ts",
@@ -2727,6 +2786,24 @@
       "confidence": "strong",
       "ux": "command",
       "notes": "Drives Starting to Recording and reads back the status item from the successfully installed native tray menu."
+    },
+    {
+      "spec": "tray-recording-toggle.spec.ts",
+      "platforms": [
+        "macos"
+      ],
+      "layers": [
+        "os-integration",
+        "tauri-command",
+        "capture-ocr"
+      ],
+      "features": [
+        "tray-recording-toggle"
+      ],
+      "criticality": "high",
+      "confidence": "strong",
+      "ux": "command",
+      "notes": "Runs the tray's shared native action and proves a real CaptureSession pauses and resumes without the frontend shortcut-event path."
     },
     {
       "spec": "tray-search.spec.ts",

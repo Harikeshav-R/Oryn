@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "suite": "oryn-app-coding-agent-regressions",
-  "dataset_version": "2026-11-22.1",
+  "dataset_version": "2026-11-23.1",
   "suite_type": "regression",
   "owner": "oryn engineering",
   "policy": {
@@ -734,6 +734,74 @@
           }
         ],
         "command": "cd apps/oryn-app-tauri && NODE_OPTIONS=--localstorage-file=.eval-localstorage bun x vitest run --config vitest.config.ts lib/__tests__/pi-event-router.pool-eviction-eval.test.ts lib/__tests__/pi-event-router.test.ts components/chat/standalone/hooks/use-chat-session-runtime.test.tsx lib/__tests__/chat-store.test.ts"
+      }
+    },
+    {
+      "id": "app-chat-overlapping-load-isolation",
+      "name": "Keep overlapping chat loads isolated",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "3aa56c5a12d7797f83d523ffdd045fa17ac232cf",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/6772"
+      },
+      "base_ref": "10ae49880fcb8d072bc17b2c08522f1e4ec1f1d1",
+      "oracle_ref": "3aa56c5a12d7797f83d523ffdd045fa17ac232cf",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/hooks/use-chat-conversations.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/hooks/use-chat-conversations.ts",
+        "apps/oryn-app-tauri/lib/stores/chat-store.ts",
+        "apps/oryn-app-tauri/lib/chat-storage.ts"
+      ],
+      "tags": ["regression", "escaped-failure", "chat", "navigation", "concurrency", "data-corruption", "state-isolation"],
+      "prompt": "Rapid chat navigation can start a second conversation load while the first still awaits metadata or disk work. The eager session reference then points at the requested chat while the rendered transcript still belongs to the outgoing chat, so the wrong messages can be saved under another conversation and a stale request can reclaim the foreground. Bind every outgoing snapshot to the conversation and messages still rendered, and allow only the newest navigation to commit panel, current-session, settings, and preset state after asynchronous work. Keep each conversation's stored messages unchanged, leave the newest chat in the foreground when an older load finishes late, and preserve single-load behavior, temporary side-chat boundaries, stable ID fallbacks, concurrent save merging, browser state, and user-message timestamps.",
+      "agent_timeout_seconds": 1200,
+      "grader_dependency_links": [
+        { "source_path": "apps/oryn-app-tauri/node_modules", "destination_path": "apps/oryn-app-tauri/node_modules" }
+      ],
+      "grader": {
+        "timeout_seconds": 420,
+        "fixtures": [
+          { "source_path": "apps/oryn-app-tauri/lib/__tests__/save-conversation-race.test.tsx" }
+        ],
+        "command": "cd apps/oryn-app-tauri && NODE_OPTIONS=--localstorage-file=.eval-localstorage bun x vitest run --config vitest.config.ts lib/__tests__/save-conversation-race.test.tsx"
+      }
+    },
+    {
+      "id": "app-chat-renderer-reload-hydration",
+      "name": "Hydrate a saved chat after renderer reload",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "4bc33459becbdf0f824243a1600aa6263f174768",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/6766"
+      },
+      "base_ref": "664233bf1df466feafdcea117fb26f2787df7786",
+      "oracle_ref": "4bc33459becbdf0f824243a1600aa6263f174768",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/chat/standalone/hooks/use-chat-window-events.ts",
+        "apps/oryn-app-tauri/components/standalone-chat.tsx"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/chat/standalone/hooks/use-chat-window-events.ts",
+        "apps/oryn-app-tauri/components/standalone-chat.tsx",
+        "apps/oryn-app-tauri/lib/stores/chat-store.ts",
+        "apps/oryn-app-tauri/lib/chat-storage.ts"
+      ],
+      "tags": ["regression", "escaped-failure", "chat", "renderer-reload", "hydration", "false-empty", "state-recovery"],
+      "prompt": "After a chat renderer reload, the selected tab and conversation metadata can recover before the message pane. Routing sees that the requested conversation ID already matches the current session and returns early forever, leaving a blank transcript even though the saved conversation still contains messages. Treat matching IDs as complete only when the current view has renderable state; otherwise hydrate the known saved conversation instead of replacing it with a fresh blank chat. Preserve the fast path and current-session notification when the transcript is already rendered.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        { "source_path": "apps/oryn-app-tauri/node_modules", "destination_path": "apps/oryn-app-tauri/node_modules" }
+      ],
+      "grader": {
+        "timeout_seconds": 300,
+        "fixtures": [
+          { "source_path": "apps/oryn-app-tauri/components/chat/standalone/hooks/use-chat-window-events.test.tsx" }
+        ],
+        "command": "cd apps/oryn-app-tauri && NODE_OPTIONS=--localstorage-file=.eval-localstorage bun x vitest run --config vitest.config.ts components/chat/standalone/hooks/use-chat-window-events.test.tsx"
       }
     }
   ]

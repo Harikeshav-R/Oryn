@@ -35,6 +35,7 @@ import {
   markLearningSummaryOpened,
   readLearningWindow,
 } from "@/lib/first-run/learning-window";
+import { trackFirstRunSummaryNotificationOpened } from "@/lib/first-run/telemetry";
 import {
   artifactOpenRequestFromUrl,
   OPEN_BRAIN_ARTIFACT_EVENT,
@@ -122,6 +123,7 @@ export function DeeplinkHandler() {
         posthog.capture("first_run_summary_opened", {
           source: "notification",
         });
+        trackFirstRunSummaryNotificationOpened();
         return;
       }
 
@@ -578,7 +580,16 @@ export function DeeplinkHandler() {
       }),
 
       listen("shortcut-start-recording", async () => {
-        await commands.startCapture();
+        const result = await commands.startCapture();
+
+        if (result.status === "error") {
+          toast({
+            title: "recording could not start",
+            description: result.error,
+            variant: "destructive",
+          });
+          return;
+        }
 
         toast({
           title: "recording started",
@@ -592,6 +603,19 @@ export function DeeplinkHandler() {
         toast({
           title: "recording paused",
           description: "capture paused — scheduled tasks and search still available",
+        });
+      }),
+
+      // The native tray owns the capture action. This event only mirrors the
+      // completed state into any mounted UI; it must never be required for the
+      // tray click itself to work.
+      listen<string>("tray-recording-state-changed", (event) => {
+        const started = event.payload === "started";
+        toast({
+          title: started ? "recording started" : "recording paused",
+          description: started
+            ? "screen recording has been initiated"
+            : "capture paused — scheduled tasks and search still available",
         });
       }),
 
