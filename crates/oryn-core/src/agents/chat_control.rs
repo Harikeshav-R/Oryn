@@ -1510,6 +1510,24 @@ pub struct OrynChat {
     pub conversation: Value,
 }
 
+/// Resolve one exact local chat by immutable id. This deliberately does not
+/// search by title or create a replacement: callers that hold a saved target
+/// must fail visibly when that file was deleted or became unreadable.
+pub fn load_oryn_chat(id: &str) -> Result<OrynChat, String> {
+    if id.trim().is_empty() || id.len() > 200 {
+        return Err("invalid chat id".to_string());
+    }
+    let path = oryn_chat_path(id)?;
+    let (summary, conversation, _) = parse_oryn_chat(&path)?;
+    if summary.id != id {
+        return Err("oryn chat id did not match its conversation file".to_string());
+    }
+    Ok(OrynChat {
+        summary,
+        conversation,
+    })
+}
+
 #[derive(Clone, Debug)]
 pub struct OrynDelivery {
     pub status: String,
@@ -1551,18 +1569,10 @@ pub async fn send<H: OrynChatHost + ?Sized>(
     }
 
     let response = if request.source == ChatSource::Oryn {
-        let path = oryn_chat_path(&request.id)?;
-        let (summary, conversation, _) = parse_oryn_chat(&path)?;
-        if summary.id != request.id {
-            return Err("oryn chat id did not match its conversation file".to_string());
-        }
+        let chat = load_oryn_chat(&request.id)?;
         if request.origin_session_id.as_deref() == Some(request.id.as_str()) {
             return Err("refused to send a chat to itself".to_string());
         }
-        let chat = OrynChat {
-            summary,
-            conversation,
-        };
         let delivery = host.send_to_oryn_chat(&request, &chat).await?;
         ChatSendResponse {
             status: delivery.status,
