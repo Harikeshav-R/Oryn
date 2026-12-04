@@ -192,6 +192,22 @@
           "requireLiteralLeadingDot": false
         },
         {
+          "path": "$HOME/.oryn/.e2e/external-chat-home/.codex",
+          "requireLiteralLeadingDot": false
+        },
+        {
+          "path": "$HOME/.oryn/.e2e/external-chat-home/.codex/**",
+          "requireLiteralLeadingDot": false
+        },
+        {
+          "path": "$HOME/.oryn/.e2e/external-chat-home/.claude",
+          "requireLiteralLeadingDot": false
+        },
+        {
+          "path": "$HOME/.oryn/.e2e/external-chat-home/.claude/**",
+          "requireLiteralLeadingDot": false
+        },
+        {
           "path": "$RESOURCE/.oryn/**",
           "requireLiteralLeadingDot": false
         },

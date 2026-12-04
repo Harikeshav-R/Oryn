@@ -121,6 +121,34 @@ describe("LinkPreviewAnchor", () => {
     );
   });
 
+  it("shows closed instead of leftover draft on a closed GitHub pull request", async () => {
+    fetchRichLinkPreviewMock.mockResolvedValue({
+      title: "feat(chat): add conversation coding worktrees",
+      description:
+        "Problem Oryn Chat can launch Pi, but its shared runtime directory is not a safe coding checkout.",
+      author: "Harikeshav-R",
+      state: "closed",
+      thumbnailUrl: null,
+      updatedAt: "2026-11-21T09:36:54Z",
+    });
+
+    render(
+      <LinkPreviewAnchor href="https://github.com/Harikeshav-R/Oryn/pull/5596">
+        #5596
+      </LinkPreviewAnchor>,
+    );
+
+    fireEvent.focus(screen.getByRole("link", { name: "#5596" }));
+    await act(async () => {
+      await Promise.resolve();
+    });
+
+    const tooltip = screen.getByRole("tooltip");
+    expect(tooltip).toHaveTextContent("feat(chat): add conversation coding worktrees");
+    expect(screen.getByText("closed")).toHaveClass("uppercase");
+    expect(tooltip).not.toHaveTextContent("draft");
+  });
+
   it("shows a title from a Linear issue URL without a remote request", () => {
     render(
       <LinkPreviewAnchor href="https://linear.app/oryn/issue/SCR-123/fix-chat-link-previews">
