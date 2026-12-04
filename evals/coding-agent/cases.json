@@ -1057,6 +1057,42 @@
         ],
         "command": "cd packages/ai-gateway && bun test src/test/anthropic-proxy.unit.test.ts --timeout=10000"
       }
+    },
+    {
+      "id": "meeting-audio-fallback-before-process-tap",
+      "name": "Preserve meeting audio until process capture is ready",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "c366c0747298cf919b767095c3b5f6632ffdfcde",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/6937"
+      },
+      "base_ref": "018f1ecfa4c7bd0c28210607209c4bff19aa9bd8",
+      "oracle_ref": "c366c0747298cf919b767095c3b5f6632ffdfcde",
+      "oracle_paths": [
+        "crates/oryn-audio/src/audio_manager/meeting_piggyback.rs"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "crates/oryn-audio/src/audio_manager/meeting_piggyback.rs",
+        "crates/oryn-audio/src/audio_manager.rs",
+        "crates/oryn-audio/src/core/device.rs"
+      ],
+      "tags": ["regression", "escaped-failure", "audio", "meeting", "microphone", "fallback", "capture-reliability", "data-loss", "bluetooth"],
+      "prompt": "A detected meeting can start before process-level audio capture opens or while process microphone resolution is temporarily empty. In those states, preserve the existing fallback microphone and normal configured capture so neither side of the meeting is silently lost. Retry process capture only within the existing bound. Once process capture has opened, retain meeting capture ownership through transient gaps. When the meeting ends or the feature is disabled, clean up session devices and resume suspended capture. Preserve ordinary non-meeting behavior.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        { "source_path": "target", "destination_path": "target" }
+      ],
+      "grader": {
+        "timeout_seconds": 600,
+        "fixtures": [
+          {
+            "local_path": "graders/meeting-audio-fallback.mjs",
+            "destination_path": "crates/oryn-audio/eval-meeting-audio-fallback.mjs"
+          }
+        ],
+        "command": "node crates/oryn-audio/eval-meeting-audio-fallback.mjs && cargo test -p oryn-audio --lib eval_meeting_audio_fallback -- --test-threads=2"
+      }
     }
   ]
 }
