@@ -211,6 +211,13 @@ export type PiSendTransportOptions = {
   prefillContext: string | null;
   prefillFrameId: number | null;
   prefillSource: string;
+  prepareCodingWorkspace?: (
+    prompt: string,
+    router?: {
+      providerConfig: ResolvedPiProviderConfig;
+      userToken: string | null;
+    },
+  ) => Promise<{ ok: boolean; created: boolean }>;
   /**
    * Resolves composer mention tokens into a `<oryn_query_context>` block
    * before the turn is sent. Owned by the chat surface because it needs the
@@ -307,7 +314,9 @@ export type PiForegroundEventsOptions = {
   setPiInfo: PiStateActions["setPiInfo"];
   settings: Settings;
   syncThinkingLevelAfterStart: PiStateActions["syncThinkingLevelAfterStart"];
+  turnIntentLedgerRef: SteeringRefs["turnIntentLedgerRef"];
   turnIntentTextValuesMatch: TurnIntentActions["turnIntentTextValuesMatch"];
+  noteTurnLivenessEvent: (event: unknown) => void;
 };
 
 export type PiSendCommand = (

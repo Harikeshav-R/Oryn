@@ -141,7 +141,10 @@ import {
   startExternalChatSync,
   type ExternalChatSyncController,
 } from "@/lib/chat/external-chat-sync";
-import type { ExternalChatSource } from "@/lib/chat/external-chat-parser";
+import type {
+  ExternalChatSource,
+  ExternalChatTurnState,
+} from "@/lib/chat/external-chat-parser";
 import {
   PIPES_SIDEBAR_COLLAPSED_EVENT,
   PIPES_SIDEBAR_COLLAPSED_KEY,
@@ -179,6 +182,11 @@ const RECENT_SOURCE_OPTIONS: Array<{ source: RecentSource; label: string }> = [
   { source: "codex", label: "Codex" },
   { source: "claude-code", label: "Claude" },
 ];
+const RECENT_SOURCE_ICONS: Record<RecentSource, string> = {
+  oryn: "/images/oryn.png",
+  codex: "/images/codex.svg",
+  "claude-code": "/images/claude-ai.svg",
+};
 const RECENT_SOURCE_SHORTCUTS = {
   oryn: "s",
   codex: "c",
@@ -188,6 +196,32 @@ const RECENTS_MENU_SHORTCUT_KEYS = ["s", "c", "l", "b", "i", "p", "u"] as const;
 
 function recentSource(session: SessionRecord): RecentSource {
   return session.importedFrom?.source ?? "oryn";
+}
+
+export function visibleRecentSourceOptions(): typeof RECENT_SOURCE_OPTIONS {
+  return RECENT_SOURCE_OPTIONS;
+}
+
+export function RecentsSourceFilterLabel({
+  source,
+  label,
+}: {
+  source: RecentSource;
+  label: string;
+}) {
+  return (
+    <span className="flex min-w-0 flex-1 items-center gap-2">
+      <Image
+        src={RECENT_SOURCE_ICONS[source]}
+        alt=""
+        width={16}
+        height={16}
+        className="h-4 w-4 shrink-0 rounded-[4px] object-contain"
+        unoptimized
+      />
+      <span className="truncate">{label}</span>
+    </span>
+  );
 }
 
 export function isMachineOnlyImportedConversation(
@@ -249,7 +283,7 @@ function readRecentSort(): RecentSort {
 export function hiddenRecentSourcesFromStoredValue(
   stored: string | null,
 ): Set<RecentSource> {
-  if (stored === null) return new Set(["codex", "claude-code"]);
+  if (stored === null) return new Set();
 
   try {
     const parsed = JSON.parse(stored);
@@ -261,7 +295,7 @@ export function hiddenRecentSourcesFromStoredValue(
         : [],
     );
   } catch {
-    return new Set(["codex", "claude-code"]);
+    return new Set();
   }
 }
 
@@ -461,7 +495,10 @@ export function ChatSidebar({ className, onViewAll }: ChatSidebarProps) {
     let cancelled = false;
     const unlistenFns: Array<() => void> = [];
 
-    const syncConversationFromDisk = async (id: string) => {
+    const syncConversationFromDisk = async (
+      id: string,
+      externalTurnState?: ExternalChatTurnState,
+    ) => {
       try {
         const conv = await loadConversationFile(id);
         if (cancelled || !conv) return;
@@ -513,22 +550,50 @@ export function ChatSidebar({ className, onViewAll }: ChatSidebarProps) {
             importedFrom: meta.importedFrom,
             draft: false,
           });
-          return;
+        } else {
+          store.actions.upsert(sessionRecordFromMeta(meta));
         }
 
-        store.actions.upsert(sessionRecordFromMeta(meta));
+        if (externalTurnState) {
+          const active = externalTurnState.isLoading || externalTurnState.isStreaming;
+          const assistant = [...conv.messages]
+            .reverse()
+            .find((message) => message.role === "assistant");
+          store.actions.setMessages(id, conv.messages as any);
+          store.actions.setStreaming(id, {
+            isLoading: externalTurnState.isLoading,
+            isStreaming: externalTurnState.isStreaming,
+            streamingMessageId: active ? assistant?.id ?? null : null,
+            streamingText:
+              active && assistant?.content !== "Processing..."
+                ? assistant?.content ?? ""
+                : "",
+            contentBlocks: active ? assistant?.contentBlocks ?? [] : [],
+          });
+          store.actions.patch(id, {
+            status: active ? "streaming" : "idle",
+            lastError: undefined,
+          });
+        }
       } catch {
         // ignore: a later save / hydrate can repair the row
       }
     };
 
     (async () => {
-      const unlistenSaved = await listen<{ id: string }>(
+      const unlistenSaved = await listen<{
+        id: string;
+        importedFrom?: ExternalChatSource;
+        turnState?: ExternalChatTurnState;
+      }>(
         "chat-conversation-saved",
         (event) => {
-          const id = event.payload?.id;
+          const { id, importedFrom, turnState } = event.payload ?? {};
           if (!id) return;
-          void syncConversationFromDisk(id);
+          void syncConversationFromDisk(
+            id,
+            importedFrom ? turnState : undefined,
+          );
         }
       );
       unlistenFns.push(unlistenSaved);
@@ -647,10 +712,6 @@ export function ChatSidebar({ className, onViewAll }: ChatSidebarProps) {
   );
   const [recentLayout, setRecentLayout] = useState<RecentLayout>(readRecentLayout);
   const [recentSort, setRecentSort] = useState<RecentSort>(readRecentSort);
-  const availableRecentSources = useMemo(
-    () => new Set(recents.map(recentSource)),
-    [recents],
-  );
   const visibleRecents = useMemo(
     () => sortRecents(filterRecentsBySource(recents, hiddenRecentSources), recentSort),
     [recents, hiddenRecentSources, recentSort],
@@ -1550,14 +1611,12 @@ export function ChatSidebar({ className, onViewAll }: ChatSidebarProps) {
                       </button>
                     </DropdownMenuTrigger>
                     <DropdownMenuContent
-                      className="w-48"
+                      className="w-52"
                       align="end"
                       onKeyDown={handleRecentsMenuShortcut}
                     >
                       <DropdownMenuLabel>show in recents</DropdownMenuLabel>
-                      {RECENT_SOURCE_OPTIONS.filter(({ source }) =>
-                        availableRecentSources.has(source),
-                      ).map(({ source, label }) => (
+                      {visibleRecentSourceOptions().map(({ source, label }) => (
                         <DropdownMenuCheckboxItem
                           key={source}
                           data-shortcut={RECENT_SOURCE_SHORTCUTS[source]}
@@ -1566,7 +1625,7 @@ export function ChatSidebar({ className, onViewAll }: ChatSidebarProps) {
                           onCheckedChange={() => toggleRecentSource(source)}
                           onSelect={(event) => event.preventDefault()}
                         >
-                          {label}
+                          <RecentsSourceFilterLabel source={source} label={label} />
                           <DropdownMenuShortcut className="text-[10px] tracking-normal text-muted-foreground/55">
                             {RECENT_SOURCE_SHORTCUTS[source].toUpperCase()}
                           </DropdownMenuShortcut>
@@ -1627,11 +1686,9 @@ export function ChatSidebar({ className, onViewAll }: ChatSidebarProps) {
                         View all <ChevronRight className="h-3 w-3" aria-hidden />
                       </button>
                     </ContextMenuTrigger>
-                    <ContextMenuContent className="w-44" onKeyDown={handleRecentsMenuShortcut}>
+                    <ContextMenuContent className="w-52" onKeyDown={handleRecentsMenuShortcut}>
                       <ContextMenuLabel>show in recents</ContextMenuLabel>
-                      {RECENT_SOURCE_OPTIONS.filter(({ source }) =>
-                        availableRecentSources.has(source),
-                      ).map(({ source, label }) => (
+                      {visibleRecentSourceOptions().map(({ source, label }) => (
                         <ContextMenuCheckboxItem
                           key={source}
                           data-testid={`recents-filter-${source}`}
@@ -1641,7 +1698,7 @@ export function ChatSidebar({ className, onViewAll }: ChatSidebarProps) {
                           onCheckedChange={() => toggleRecentSource(source)}
                           onSelect={(event) => event.preventDefault()}
                         >
-                          {label}
+                          <RecentsSourceFilterLabel source={source} label={label} />
                           <ContextMenuShortcut className="text-[10px] tracking-normal text-muted-foreground/55">
                             {RECENT_SOURCE_SHORTCUTS[source].toUpperCase()}
                           </ContextMenuShortcut>

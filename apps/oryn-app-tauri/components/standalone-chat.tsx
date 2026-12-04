@@ -35,6 +35,8 @@ import { useIsFullscreen } from "@/lib/hooks/use-is-fullscreen";
 import { useChatFilePreview } from "@/lib/hooks/use-chat-file-preview";
 import { useChatInspector } from "@/lib/hooks/use-chat-inspector";
 import { ChatInspectorPopover } from "@/components/chat/chat-inspector";
+import { ChatSplitPane } from "@/components/chat/chat-split-pane";
+import { ChatTabStrip } from "@/components/chat/chat-tab-strip";
 import { useSqlAutocomplete, useTagAutocomplete } from "@/lib/hooks/use-sql-autocomplete";
 import { loadConversationFile } from "@/lib/chat-storage";
 import {
@@ -81,6 +83,7 @@ import { useChatMessageActions } from "@/components/chat/standalone/hooks/use-ch
 import { useChatExportMenu } from "@/components/chat/standalone/hooks/use-chat-export-menu";
 import { useChatSessionRuntime } from "@/components/chat/standalone/hooks/use-chat-session-runtime";
 import { usePiForegroundEvents } from "@/components/chat/standalone/hooks/use-pi-foreground-events";
+import { useTurnLiveness } from "@/components/chat/standalone/hooks/use-turn-liveness";
 import { usePiSendTransport } from "@/components/chat/standalone/hooks/use-pi-send-transport";
 import { useChatPanelEffects } from "@/components/chat/standalone/hooks/use-chat-panel-effects";
 import {
@@ -298,9 +301,9 @@ export function StandaloneChat({
     setInput,
     inputRef,
   });
-  // Local buffer for regular (agent) sessions. Pipe-watch sessions source
-  // their messages from the chat store instead — see the `messages` derivation
-  // below, after `conversationId` is known.
+  // Local buffer for regular Oryn agent sessions. Read-only live
+  // sessions source messages from the chat store instead — see the `messages`
+  // derivation below, after `conversationId` is known.
   const [localMessages, setMessages] = useState<Message[]>([]);
   // One dialog for every ACP sign-in — CLI login (Cursor, Kimi, OpenCode) and
   // in-protocol auth-method selection alike. Single piece of state → deduped.
@@ -694,6 +697,7 @@ export function StandaloneChat({
   const [conversationId, setConversationId] = useState<string | null>(
     initialSessionIdRef.current,
   );
+  const splitChatId = useChatStore((state) => state.splitChatId);
 
   // Single source of truth for the active chat id (#4719). The panel mints
   // `initialSessionIdRef` and seeds `conversationId` / `piSessionIdRef` from
@@ -714,18 +718,25 @@ export function StandaloneChat({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Pipe-watch sessions keep their messages in the chat store, not in this
-  // component's local state. Read them from the store directly and fall back to
-  // the local buffer for regular sessions, instead of an effect that mirrored
-  // the store into local state (an extra render + a frame of stale messages).
-  // Pipe-watch and regular sessions are mutually exclusive — the agent
-  // foreground handler early-returns for pipe-watch — so the two sources never
-  // feed the same session. Every `messages` reader below is unchanged.
-  const pipeWatchMessages = useChatStore((state) =>
-    conversationId && state.sessions[conversationId]?.kind === "pipe-watch"
-      ? state.sessions[conversationId]?.messages
-      : undefined,
-  );
+  // Live read-only sessions keep their messages in the chat store, not in this
+  // component's local agent buffer. Pipe watches are written by their event
+  // writer; imported Codex/Claude chats are written by the JSONL watcher. Read
+  // both directly so a provider append cannot wait on a second local-state
+  // adoption path before it appears in the open chat.
+  const storeBackedMessages = useChatStore((state) => {
+    if (!conversationId) return undefined;
+    const session = state.sessions[conversationId];
+    const isExternalAgent = session?.importedFrom?.source === "codex"
+      || session?.importedFrom?.source === "claude-code";
+    return session?.kind === "pipe-watch" || isExternalAgent
+      ? session?.messages
+      : undefined;
+  });
+  const isExternalAgentConversation = useChatStore((state) => {
+    if (!conversationId) return false;
+    const source = state.sessions[conversationId]?.importedFrom?.source;
+    return source === "codex" || source === "claude-code";
+  });
   const pipeRunArtifactSource = useChatStore((state) => {
     if (!conversationId) return null;
     const context = state.sessions[conversationId]?.pipeContext;
@@ -733,23 +744,28 @@ export function StandaloneChat({
       ? `pipe:${context.pipeName}:${context.executionId}`
       : null;
   });
-  const messages = (pipeWatchMessages ?? localMessages) as Message[];
+  const messages = (storeBackedMessages ?? localMessages) as Message[];
 
   const {
     consumePendingAttachments,
     stagePendingAttachments,
   } = useNextTurnAttachments(conversationId);
-  const { filePreview, openFilePreview, closeFilePreview } =
-    useChatFilePreview(conversationId);
+  const {
+    filePreview,
+    openFilePreview,
+    closeFilePreview,
+    selectFilePreview,
+    setFilePreviewPanelOpen,
+  } = useChatFilePreview(conversationId);
   const { inspectorOpen, setInspectorOpen, outputs: inspectorOutputs, sources: inspectorSources } =
     useChatInspector(messages, pipeRunArtifactSource);
   const [browserPanelState, setBrowserPanelState] = useState({
     hasUrl: false,
     open: false,
   });
-  const filePreviewOpen = filePreview?.visible === true && !!filePreview.path;
-  const sidePanelHasContent = filePreviewOpen || browserPanelState.hasUrl;
-  const sidePanelOpen = filePreviewOpen || browserPanelState.open;
+  const sidePanelHasContent =
+    (filePreview?.paths.length ?? 0) > 0 || browserPanelState.hasUrl;
+  const sidePanelOpen = browserPanelState.open;
   const inspectorHasContent =
     inspectorOutputs.length > 0 ||
     inspectorSources.length > 0;
@@ -763,18 +779,14 @@ export function StandaloneChat({
   }, [inspectorOpen, setInspectorOpen]);
 
   const toggleBrowserPanel = useCallback(() => {
-    if (filePreviewOpen) {
-      closeFilePreview();
-      return;
-    }
-    if (browserPanelState.hasUrl) {
+    if (sidePanelHasContent) {
       window.dispatchEvent(
         new CustomEvent("oryn:browser-sidebar-toggle", {
           detail: { action: "toggle" },
         }),
       );
     }
-  }, [browserPanelState.hasUrl, closeFilePreview, filePreviewOpen]);
+  }, [sidePanelHasContent]);
 
   const handlePanelStateChange = useCallback(
     (nextState: { hasUrl: boolean; open: boolean }) => {
@@ -789,6 +801,13 @@ export function StandaloneChat({
   );
 
   const currentQueueSessionId = conversationId ?? piSessionIdRef.current;
+  const {
+    noteEvent: noteTurnLivenessEvent,
+    status: turnLiveness,
+  } = useTurnLiveness({
+    active: isLoading || isStreaming,
+    sessionId: currentQueueSessionId,
+  });
   const {
     queuedActionPromptId,
     queuedScrollRef,
@@ -951,6 +970,7 @@ export function StandaloneChat({
     openFilePreview,
   });
   useChatE2EGlobals({
+    openFilePreview,
     setMessages,
     setConversationId,
     piSessionIdRef,
@@ -1075,6 +1095,7 @@ export function StandaloneChat({
   const codingWorkspace = useCodingWorkspace({
     conversationId,
     locked: messages.length > 0,
+    projectDirectory: piInfo?.projectDir,
   });
   const composerDisabledReason = codingWorkspace.isLoading
     ? "preparing isolated worktree..."
@@ -1160,6 +1181,7 @@ export function StandaloneChat({
     prefillContext,
     prefillFrameId,
     prefillSource,
+    prepareCodingWorkspace: codingWorkspace.prepareForPrompt,
     resolveComposerMentions,
     queuedPrompts,
     registerTurnIntent,
@@ -1706,7 +1728,9 @@ export function StandaloneChat({
     setPiInfo,
     settings: rolloutSettings,
     syncThinkingLevelAfterStart,
+    turnIntentLedgerRef,
     turnIntentTextValuesMatch,
+    noteTurnLivenessEvent,
   });
 
   const messageHistory = React.useMemo(
@@ -1762,7 +1786,9 @@ export function StandaloneChat({
 
   const activeSourceFooterMessageId =
     isLoading || isStreaming
-      ? piMessageIdRef.current ?? currentStreamingMessageId ?? null
+      ? isExternalAgentConversation
+        ? currentStreamingMessageId ?? piMessageIdRef.current ?? null
+        : piMessageIdRef.current ?? currentStreamingMessageId ?? null
       : null;
 
   // Per-turn aggregation plan. Pipe sessions (pipe-run, pipe-watch) and any
@@ -1789,6 +1815,7 @@ export function StandaloneChat({
     setMessages,
     isLoading,
     isStreaming,
+    turnLiveness,
     activeSourceFooterMessageId,
     highlightedMessageId,
     citationPlan,
@@ -1987,10 +2014,40 @@ export function StandaloneChat({
     void commands.piAcpReauthenticate(currentQueueSessionId).catch(() => {});
   }, [currentQueueSessionId]);
 
+  const activateChatTab = useCallback(
+    async (id: string) => {
+      const store = useChatStore.getState();
+      // Promoting the secondary pane swaps the former primary into its place,
+      // keeping both transcripts visible while the single composer changes
+      // ownership cleanly.
+      if (store.splitChatId === id && conversationId && conversationId !== id) {
+        store.actions.setSplitChat(conversationId);
+      }
+      store.actions.setCurrent(id);
+      await emit("chat-load-conversation", {
+        conversationId: id,
+        targetWindow: "home",
+      });
+    },
+    [conversationId],
+  );
+
   return (
     <div ref={dropRootRef} className={cn("flex flex-col bg-background", className ?? "h-screen")} data-testid="section-home">
       <StandaloneChatHeader
         className={className}
+        tabStrip={
+          hideInlineHistory ? (
+            <ChatTabStrip
+              activeId={conversationId}
+              onActivate={activateChatTab}
+              onNewChat={async () => {
+                piStoppedIntentionallyRef.current = true;
+                await startNewConversation();
+              }}
+            />
+          ) : undefined
+        }
         conversationId={conversationId}
         messages={messages}
         pendingUserText={pendingSend?.text ?? null}
@@ -1999,7 +2056,7 @@ export function StandaloneChat({
         isFullscreen={isFullscreen}
         hideInlineHistory={hideInlineHistory}
         hasRightActions={
-          inspectorHasContent || inspectorOpen || sidePanelHasContent
+          hideInlineHistory || inspectorHasContent || inspectorOpen || sidePanelHasContent
         }
         showHistory={showHistory}
         settings={settings}
@@ -2013,22 +2070,35 @@ export function StandaloneChat({
           await startNewConversation();
         }}
         rightActions={
-          <div className="relative z-10 flex items-center gap-1">
-            {sidePanelHasContent ? (
+          <div className="relative z-20 flex items-center gap-1">
+            <ChatInspectorPopover
+              open={inspectorOpen}
+              onOpenChange={setInspectorOpen}
+              outputs={inspectorOutputs}
+              sources={inspectorSources}
+              onOpenFile={openFilePreview}
+            />
+            {hideInlineHistory ? (
               <Button
                 variant="ghost"
                 size="icon"
                 onMouseDown={(e) => e.stopPropagation()}
                 onClick={(e) => {
                   e.stopPropagation();
-                  toggleBrowserPanel();
+                  if (sidePanelHasContent) {
+                    toggleBrowserPanel();
+                  } else {
+                    window.dispatchEvent(
+                      new CustomEvent("oryn:browser-sidebar-new-tab"),
+                    );
+                  }
                 }}
                 className={cn(
                   "h-7 w-7",
                   sidePanelOpen && "bg-muted ring-2 ring-primary ring-offset-1 ring-offset-background",
                 )}
-                title="Toggle side panel"
-                aria-label="Toggle side panel"
+                title={sidePanelHasContent ? "Toggle side panel" : "Open browser tab"}
+                aria-label={sidePanelHasContent ? "Toggle side panel" : "Open browser tab"}
                 aria-pressed={sidePanelOpen}
               >
                 {sidePanelOpen ? (
@@ -2044,15 +2114,6 @@ export function StandaloneChat({
 
       <div className="flex-1 flex min-h-0" data-browser-panel-host>
       <div className="relative flex-1 flex flex-col min-w-0" data-firstrun-target="messages">
-      <div className="absolute -top-8 right-2 z-30">
-        <ChatInspectorPopover
-          open={inspectorOpen}
-          onOpenChange={setInspectorOpen}
-          outputs={inspectorOutputs}
-          sources={inspectorSources}
-          onOpenFile={openFilePreview}
-        />
-      </div>
       <ChatMainPane
         firstRunLearningEnabled={firstRunLearningEnabled}
         firstRunAiPreset={firstRunAiPreset}
@@ -2187,7 +2248,10 @@ export function StandaloneChat({
           inputRef,
           value: input,
           disabledReason: composerDisabledReason,
-          placeholder: homeCardPromptPreview ?? undefined,
+          placeholder:
+            isLoading || isStreaming
+              ? "Message will be queued..."
+              : homeCardPromptPreview ?? undefined,
           canChat: Boolean(canSendChatMessage) && !codingWorkspace.isLoading,
           isLoading,
           isStreaming,
@@ -2266,6 +2330,7 @@ export function StandaloneChat({
         }}
         codingWorkspace={{
           workspace: codingWorkspace.workspace,
+          enabled: codingWorkspace.enabled,
           isLoading: codingWorkspace.isLoading,
           error: codingWorkspace.error,
           disabled: messages.length > 0 && !codingWorkspace.workspace,
@@ -2284,18 +2349,32 @@ export function StandaloneChat({
       />
       </div> {/* End of chat column */}
 
+      {splitChatId && splitChatId !== conversationId ? (
+        <ChatSplitPane
+          sessionId={splitChatId}
+          onPromote={activateChatTab}
+          onClose={() => useChatStore.getState().actions.setSplitChat(null)}
+        />
+      ) : null}
+
       {/* Agent-controlled embedded browser. Slides in from the right when
           the agent navigates (or when restoring a chat that has saved
           state). The actual page is rendered by a Tauri WebviewWindow
           positioned over the placeholder div inside this component. */}
       <BrowserSidebar
         conversationId={conversationId}
+        additionalReservedWidth={
+          splitChatId && splitChatId !== conversationId ? 320 : 0
+        }
         // Session id the agent process runs under (the value tagged as the
         // navigation `owner` via x-oryn-session). Lets the sidebar reveal
         // this chat's own agent navigations even if `conversationId` state lags.
         agentSessionId={piSessionIdRef.current}
         filePreview={filePreview}
         onReplaceFilePreviewPath={openFilePreview}
+        onCloseFilePreviewPath={closeFilePreview}
+        onSelectFilePreviewPath={selectFilePreview}
+        onSetPanelOpen={setFilePreviewPanelOpen}
         onPanelStateChange={handlePanelStateChange}
       />
       </div> {/* End of horizontal chat+browser split */}

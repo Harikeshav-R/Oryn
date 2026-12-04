@@ -5,24 +5,42 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodingWorkspace } from "@/lib/utils/tauri";
+import { useChatStore } from "@/lib/stores/chat-store";
 import { useCodingWorkspace } from "./use-coding-workspace";
 
 const mocks = vi.hoisted(() => ({
   create: vi.fn(),
+  prepare: vi.fn(),
   get: vi.fn(),
-  open: vi.fn(),
+  route: vi.fn(),
   toast: vi.fn(),
 }));
 
 vi.mock("@/lib/utils/tauri", () => ({
   commands: {
     codingWorkspaceCreate: mocks.create,
+    codingWorkspacePrepare: mocks.prepare,
     codingWorkspaceGet: mocks.get,
   },
 }));
 
 vi.mock("@/components/ui/use-toast", () => ({ toast: mocks.toast }));
-vi.mock("@tauri-apps/plugin-dialog", () => ({ open: mocks.open }));
+vi.mock("@/lib/utils/select-worktree-repository", () => ({
+  selectWorktreeRepository: mocks.route,
+}));
+
+const router = {
+  providerConfig: {
+    provider: "oryn-cloud",
+    url: "https://example.test/v1",
+    model: "router-model",
+    apiKey: null,
+    maxTokens: 4096,
+    maxContextChars: null,
+    systemPrompt: null,
+  },
+  userToken: "token",
+};
 
 function workspace(conversationId: string): CodingWorkspace {
   return {
@@ -40,15 +58,54 @@ function workspace(conversationId: string): CodingWorkspace {
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_ORYN_E2E", "true");
+  useChatStore.setState({
+    sessions: {},
+    openChatIds: [],
+    splitChatId: null,
+    currentId: null,
+    panelSessionId: null,
+  });
 });
 
 afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllEnvs();
   delete window.__e2eAttachCodingWorkspace;
+  delete window.__e2ePrepareCodingWorkspace;
 });
 
 describe("useCodingWorkspace", () => {
+  it("publishes a compact worktree identity for inactive chat tabs", async () => {
+    useChatStore.getState().actions.upsert({
+      id: "conversation-a",
+      title: "isolated fix",
+      preview: "",
+      status: "idle",
+      messageCount: 1,
+      createdAt: 1,
+      updatedAt: 1,
+      pinned: false,
+      unread: false,
+    });
+    mocks.get.mockResolvedValue({
+      status: "ok",
+      data: workspace("conversation-a"),
+    });
+
+    const hook = renderHook(() =>
+      useCodingWorkspace({ conversationId: "conversation-a", locked: true }),
+    );
+
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    expect(
+      useChatStore.getState().sessions["conversation-a"].codingWorkspace,
+    ).toEqual({
+      repoName: "conversation-a",
+      branch: "oryn/chat-conversation-a",
+      worktreePath: "/worktrees/conversation-a",
+    });
+  });
+
   it("does not leak an in-flight creation into a newly selected conversation", async () => {
     let resolveCreate:
       ((value: { status: "ok"; data: CodingWorkspace }) => void) | undefined;
@@ -143,16 +200,11 @@ describe("useCodingWorkspace", () => {
 
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
     expect(window.__e2eAttachCodingWorkspace).toBeUndefined();
+    expect(window.__e2ePrepareCodingWorkspace).toBeUndefined();
   });
 
-  it("does not attach after the chat locks while the repository picker is open", async () => {
-    let resolvePicker: ((value: string) => void) | undefined;
+  it("does not prepare a repository after the first message locks the chat", async () => {
     mocks.get.mockResolvedValue({ status: "ok", data: null });
-    mocks.open.mockReturnValue(
-      new Promise((resolve) => {
-        resolvePicker = resolve;
-      }),
-    );
 
     const hook = renderHook(
       ({ locked }) =>
@@ -161,22 +213,19 @@ describe("useCodingWorkspace", () => {
     );
     await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
 
-    let selection: Promise<void>;
-    act(() => {
-      selection = hook.result.current.chooseRepository();
+    await act(async () => {
+      await hook.result.current.toggleWorktree(true);
     });
     hook.rerender({ locked: true });
-    await act(async () => {
-      resolvePicker!("/repos/conversation-a");
-      await selection!;
-    });
 
-    expect(mocks.create).not.toHaveBeenCalled();
+    await expect(
+      hook.result.current.prepareForPrompt("fix oryn"),
+    ).rejects.toThrow("before the first message");
+    expect(mocks.prepare).not.toHaveBeenCalled();
   });
 
-  it("opens the repository picker only when the checkbox is turned on", async () => {
+  it("arms and disarms worktree mode without opening a folder picker", async () => {
     mocks.get.mockResolvedValue({ status: "ok", data: null });
-    mocks.open.mockResolvedValue(null);
 
     const hook = renderHook(() =>
       useCodingWorkspace({ conversationId: "conversation-a", locked: false }),
@@ -186,11 +235,152 @@ describe("useCodingWorkspace", () => {
     await act(async () => {
       await hook.result.current.toggleWorktree(false);
     });
-    expect(mocks.open).not.toHaveBeenCalled();
+    expect(hook.result.current.enabled).toBe(false);
 
     await act(async () => {
       await hook.result.current.toggleWorktree(true);
     });
-    expect(mocks.open).toHaveBeenCalledTimes(1);
+    expect(hook.result.current.enabled).toBe(true);
+    expect(mocks.prepare).not.toHaveBeenCalled();
+  });
+
+  it("lets the AI choose the repository before creating the worktree", async () => {
+    mocks.get.mockResolvedValue({ status: "ok", data: null });
+    mocks.prepare.mockResolvedValue({
+      status: "ok",
+      data: {
+        status: "select",
+        workspace: null,
+        candidates: ["/Users/oryn/Documents/oryn"],
+        reason: "agent repository selection required",
+        routeSessionId: "__worktree-route:conversation-a:route-1",
+      },
+    });
+    mocks.route.mockResolvedValue(workspace("conversation-a"));
+
+    const hook = renderHook(() =>
+      useCodingWorkspace({
+        conversationId: "conversation-a",
+        locked: false,
+        projectDirectory: "/Users/oryn/Documents",
+      }),
+    );
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    await act(async () => {
+      await hook.result.current.toggleWorktree(true);
+    });
+
+    let prepared: {
+      ok: boolean;
+      created: boolean;
+      workspace: CodingWorkspace | null;
+    } = { ok: false, created: false, workspace: null };
+    await act(async () => {
+      prepared = await hook.result.current.prepareForPrompt(
+        "make oryn more beautiful",
+        router,
+      );
+    });
+
+    expect(mocks.prepare).toHaveBeenCalledWith(
+      "conversation-a",
+      "make oryn more beautiful",
+      "/Users/oryn/Documents",
+    );
+    expect(prepared).toEqual(
+      expect.objectContaining({ ok: true, created: true }),
+    );
+    expect(mocks.route).toHaveBeenCalledWith(
+      expect.objectContaining({
+        conversationId: "conversation-a",
+        task: "make oryn more beautiful",
+        candidates: ["/Users/oryn/Documents/oryn"],
+      }),
+    );
+    expect(hook.result.current.workspace?.conversationId).toBe(
+      "conversation-a",
+    );
+  });
+
+  it("routes a vague task through the AI instead of matching prompt words", async () => {
+    mocks.get.mockResolvedValue({ status: "ok", data: null });
+    mocks.prepare.mockResolvedValue({
+      status: "ok",
+      data: {
+        status: "select",
+        workspace: null,
+        candidates: ["/repos/oryn", "/repos/website-oryn"],
+        reason: "agent repository selection required",
+        routeSessionId: "__worktree-route:conversation-a:route-2",
+      },
+    });
+    mocks.route.mockResolvedValue(workspace("conversation-a"));
+
+    const hook = renderHook(() =>
+      useCodingWorkspace({ conversationId: "conversation-a", locked: false }),
+    );
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    await act(async () => {
+      await hook.result.current.toggleWorktree(true);
+    });
+
+    let prepared: {
+      ok: boolean;
+      created: boolean;
+      workspace: CodingWorkspace | null;
+    } = { ok: true, created: true, workspace: workspace("unexpected") };
+    await act(async () => {
+      prepared = await hook.result.current.prepareForPrompt(
+        "make the button blue",
+        router,
+      );
+    });
+
+    expect(prepared).toEqual(
+      expect.objectContaining({ ok: true, created: true }),
+    );
+    expect(mocks.route).toHaveBeenCalledWith(
+      expect.objectContaining({
+        task: "make the button blue",
+        candidates: ["/repos/oryn", "/repos/website-oryn"],
+      }),
+    );
+    expect(hook.result.current.enabled).toBe(true);
+    expect(hook.result.current.error).toBeNull();
+  });
+
+  it("disarms worktree mode when repository selection fails", async () => {
+    mocks.get.mockResolvedValue({ status: "ok", data: null });
+    mocks.prepare.mockResolvedValue({
+      status: "ok",
+      data: {
+        status: "select",
+        workspace: null,
+        candidates: ["/repos/oryn"],
+        reason: "agent repository selection required",
+        routeSessionId: "__worktree-route:conversation-a:route-3",
+      },
+    });
+    mocks.route.mockRejectedValue(
+      new Error("The AI did not choose a repository"),
+    );
+
+    const hook = renderHook(() =>
+      useCodingWorkspace({ conversationId: "conversation-a", locked: false }),
+    );
+    await waitFor(() => expect(hook.result.current.isLoading).toBe(false));
+    await act(async () => {
+      await hook.result.current.toggleWorktree(true);
+    });
+
+    await act(async () => {
+      await hook.result.current.prepareForPrompt("make the button blue", router);
+    });
+
+    expect(hook.result.current.enabled).toBe(false);
+    expect(hook.result.current.isLoading).toBe(false);
+    expect(hook.result.current.error).toBe(
+      "The AI did not choose a repository",
+    );
   });
 });
