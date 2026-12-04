@@ -11143,7 +11143,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.7.26"
+version = "2.7.29"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -11604,6 +11604,12 @@ dependencies = [
 name = "oryn-persistence-supervisor"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
+ "minisign-verify",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
  "windows 0.58.0",
  "windows-service",
 ]

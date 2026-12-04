@@ -50,7 +50,10 @@ export function ReferralCard() {
             `/api/referral?email=${encodeURIComponent(userEmail)}`,
             "https://oryn.dev",
           ),
-          { signal: controller.signal },
+          {
+            headers: { Authorization: `Bearer ${userToken}` },
+            signal: controller.signal,
+          },
         );
         if (res.status === 404) {
           setReferral(null);

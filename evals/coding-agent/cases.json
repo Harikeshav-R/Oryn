@@ -1093,6 +1093,104 @@
         ],
         "command": "node crates/oryn-audio/eval-meeting-audio-fallback.mjs && cargo test -p oryn-audio --lib eval_meeting_audio_fallback -- --test-threads=2"
       }
+    },
+    {
+      "id": "app-referral-lookup-session-preservation",
+      "name": "Keep authenticated accounts signed in during referral lookup",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "1494836d8f34d2a388ae3393ac0e2d802b1c9d7a",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/6959",
+        "issue": "https://github.com/Harikeshav-R/Oryn/issues/6943"
+      },
+      "base_ref": "1d9aff4972dc25cc5984ce995ccfceb5ee95f6b9",
+      "oracle_ref": "1494836d8f34d2a388ae3393ac0e2d802b1c9d7a",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/settings/referral-card.tsx"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/settings/referral-card.tsx",
+        "apps/oryn-app-tauri/lib/auth-guard.tsx",
+        "apps/oryn-app-tauri/lib/web-url.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "auth",
+        "session-preservation",
+        "settings",
+        "referral",
+        "false-sign-out"
+      ],
+      "prompt": "Opening referral settings can clear a valid signed-in account when the referral lookup is rejected as unauthenticated. A valid account with no referral code should remain signed in and see the eligibility explanation. Make referral lookup work with the current account, while preserving genuine session-expiry handling and the distinction between authentication failures and unrelated service errors. Preserve backend-issued referral links, copying, authenticated invitations, retry after a transient failure, and the sign-in option when no account is present.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 300,
+        "fixtures": [
+          {
+            "source_ref": "1494836d8f34d2a388ae3393ac0e2d802b1c9d7a",
+            "source_path": "apps/oryn-app-tauri/components/settings/referral-card.test.tsx"
+          },
+          {
+            "source_ref": "1494836d8f34d2a388ae3393ac0e2d802b1c9d7a",
+            "source_path": "apps/oryn-app-tauri/lib/auth-guard.test.tsx"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && NODE_OPTIONS=--localstorage-file=.eval-localstorage bun x vitest run --config vitest.config.ts components/settings/referral-card.test.tsx lib/auth-guard.test.tsx"
+      }
+    },
+    {
+      "id": "ai-gateway-input-limit-classification",
+      "name": "Recognize current provider input and tool-call limits",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "739090783bb1116dca26621522e8034134e65028",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/6945"
+      },
+      "base_ref": "655dfc3ad50fedfa9ba9561ebdf3a1467bc55517",
+      "oracle_ref": "739090783bb1116dca26621522e8034134e65028",
+      "oracle_paths": [
+        "packages/ai-gateway/src/handlers/chat.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "packages/ai-gateway/src/handlers/chat.ts",
+        "packages/ai-gateway/src/test/chat-fallback.unit.test.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "ai-gateway",
+        "input-limit",
+        "tool-call",
+        "error-classification",
+        "false-positive"
+      ],
+      "prompt": "The gateway fails to recognize provider errors saying input tokens exceed the configured limit or a request exceeds the available context size. It also misses an excess-length tool-call array, leaving the caller without useful payload guidance. Recognize these input-size and tool-call-limit failures on their supported client-error statuses, and provide actionable tool-call guidance without leaking the raw nested error. Preserve older input-limit phrasings, image and empty-message guidance, transient status handling, terminal safety outcomes, and bounded ordered fallback attempts. Do not classify unrelated schemas, non-tool arrays, thin messages, authentication errors, or server failures as these client payload problems.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "packages/ai-gateway/node_modules",
+          "destination_path": "packages/ai-gateway/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 300,
+        "fixtures": [
+          {
+            "local_path": "graders/ai-gateway-input-limits.test.ts",
+            "destination_path": "packages/ai-gateway/src/test/eval-input-limits.test.ts"
+          }
+        ],
+        "command": "cd packages/ai-gateway && bun test src/test/eval-input-limits.test.ts --timeout=10000"
+      }
     }
   ]
 }

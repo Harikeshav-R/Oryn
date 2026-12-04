@@ -600,7 +600,6 @@ fn active_oryn_dir(app: &tauri::AppHandle) -> Result<PathBuf, String> {
         .map_err(|error| format!("failed to read Oryn settings: {error}"))?
         .unwrap_or_default();
     crate::config::resolve_data_dir(&settings.data_dir)
-        .map(|(path, _)| path)
         .map_err(|error| format!("failed to prepare Oryn data directory: {error}"))
 }
 
