@@ -5,6 +5,10 @@
 import { describe, expect, it } from "vitest";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import {
+  ORYN_API_SKILL_MD,
+  ORYN_CLI_SKILL_MD,
+} from "../lib/generated/oryn-skills";
 
 const REQUIRED_HEADER = `// oryn — AI that knows everything you've seen, said, or heard
 // https://oryn.dev
@@ -21,5 +25,17 @@ describe("generated skill content", () => {
 
     expect(generator.replace(/\r\n/g, "\n").startsWith(REQUIRED_HEADER)).toBe(true);
     expect(generated.replace(/\r\n/g, "\n").startsWith(REQUIRED_HEADER)).toBe(true);
+  });
+
+  it("embeds the canonical runtime skills without mirror drift", async () => {
+    const repoRoot = path.resolve(import.meta.dirname, "../../..");
+    const skillsRoot = path.join(repoRoot, "crates/oryn-core/assets/skills");
+    const [apiSkill, cliSkill] = await Promise.all([
+      readFile(path.join(skillsRoot, "oryn-api/SKILL.md"), "utf8"),
+      readFile(path.join(skillsRoot, "oryn-cli/SKILL.md"), "utf8"),
+    ]);
+
+    expect(ORYN_API_SKILL_MD).toBe(apiSkill);
+    expect(ORYN_CLI_SKILL_MD).toBe(cliSkill);
   });
 });

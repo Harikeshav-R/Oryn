@@ -707,13 +707,12 @@
         "real-ui-e2e"
       ],
       "features": [
-        "chat",
-        "chat-coding-worktrees"
+        "chat"
       ],
       "criticality": "high",
-      "confidence": "strong",
+      "confidence": "conditional",
       "ux": "real-user-flow",
-      "notes": "Arms worktree mode without a folder picker, gives a vague ‘make the button blue’ task plus nearby repositories to a real local model, requires that model to call only start_worktree, then creates the conversation-owned worktree through the authenticated desktop broker. Also proves dirty-source preservation, conversation isolation and resume, keeps the worktree identity visible in the chat tab, launches Pi in the owned cwd while ignoring a hostile project-local extension, and verifies work survives Pi stop. Runs in the focused Windows CI list as well as the recursive macOS and Linux suites."
+      "notes": "Temporarily quarantined while the composer worktree opt-in is hidden. The retained workflow fixture covers AI repository routing, dirty-source preservation, conversation isolation and resume, worktree identity, Pi cwd ownership, hostile extension isolation, and stop recovery when the control is restored; it does not currently contribute critical worktree coverage."
     },
     {
       "spec": "chat-composer-isolation.spec.ts",
@@ -1254,6 +1253,27 @@
       "notes": "Multiple file previews stay open in the chat right panel, preserve selection across hide and show, and close with predictable focus fallback."
     },
     {
+      "spec": "chat-selected-text-side-chat.spec.ts",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "layers": [
+        "chat-ai",
+        "real-ui-e2e"
+      ],
+      "features": [
+        "chat",
+        "selected-text-actions",
+        "side-chat"
+      ],
+      "criticality": "high",
+      "confidence": "strong",
+      "ux": "real-user-flow",
+      "notes": "Selecting rendered assistant text exposes the current-chat and temporary side-chat actions. Add to chat keeps the active conversation; ask in side chat creates an editable unsent composer on the right while its source remains visible on the left. Sent side-chat content stays absent from Recents and disk, nested side chats are unavailable, replacement removes the old temporary session, and close restores the source without an orphan pane."
+    },
+    {
       "spec": "chat-workspace-tabs.spec.ts",
       "platforms": [
         "windows",
@@ -1328,6 +1348,25 @@
       "confidence": "conditional",
       "ux": "synthetic",
       "notes": "Stop on a live turn against a real Pi subprocess: abort mid-stream then send again (no ghost turn or hang), and two overlapping Stops followed by a clean send. Queue lifecycle regression for the request-id correlation refactor."
+    },
+    {
+      "spec": "chat-steer-continuation.spec.ts",
+      "platforms": [
+        "macos"
+      ],
+      "layers": [
+        "chat-ai",
+        "real-ui-e2e",
+        "tauri-command"
+      ],
+      "features": [
+        "chat",
+        "chat-streaming"
+      ],
+      "criticality": "high",
+      "confidence": "strong",
+      "ux": "real-user-flow",
+      "notes": "A real composer Cmd+Enter steer against Pi immediately inserts a distinct active assistant continuation below the steering bubble and preserves it through the original turn's agent_end transition."
     },
     {
       "spec": "chat-streaming-performance.spec.ts",
@@ -2419,6 +2458,27 @@
       "confidence": "strong",
       "ux": "real-user-flow",
       "notes": "Privacy settings reveal/copy local API key flow."
+    },
+    {
+      "spec": "privacy-first-click-settings.spec.ts",
+      "platforms": [
+        "windows",
+        "macos",
+        "linux"
+      ],
+      "layers": [
+        "settings",
+        "storage-privacy",
+        "real-ui-e2e"
+      ],
+      "features": [
+        "settings-optimistic-state",
+        "settings-privacy-filters"
+      ],
+      "criticality": "high",
+      "confidence": "strong",
+      "ux": "real-user-flow",
+      "notes": "Delayed settings persistence proves the first click remains visible for both a category switch and a native checkbox while the store write is pending."
     },
     {
       "spec": "privacy-installed-apps.spec.ts",
