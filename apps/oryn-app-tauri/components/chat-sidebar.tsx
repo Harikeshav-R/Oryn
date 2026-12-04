@@ -13,7 +13,7 @@
  *   ┌────────────────────────┐  emit chat-load-conversation  ┌───────────┐
  *   │ ChatSidebar (this file)├──────────────────────────────▶│ Standalone│
  *   │                        │                                │ Chat      │
- *   │  reads chat-store      │  emit chat-current-session     │           │
+ *   │  reads chat-store      │  sync matching panel session   │           │
  *   │  emits user actions    │◀──────────────────────────────┤ (mounts   │
  *   │                        │                                │  Pi via   │
  *   │                        │                                │  piStart) │
@@ -62,6 +62,7 @@ import {
   isEmptyChatShell,
   selectDisplayedChatId,
   sessionRecordFromMeta,
+  fallbackOpenChatId,
   type SessionRecord,
 } from "@/lib/stores/chat-store";
 import {
@@ -481,12 +482,13 @@ export function ChatSidebar({ className, onViewAll }: ChatSidebarProps) {
   // mirroring the html/body `scrollbar-hide` convention in globals.css.
   const { isMac } = usePlatform();
 
-  // Sync currentId from standalone-chat. Whenever the chat panel switches
-  // its piSessionIdRef (new chat, prefill auto-send, history click in the
-  // panel itself), it emits this event so the sidebar can highlight the
-  // matching row. Without this the sidebar would silently disagree with
-  // the chat about "which session is current".
+  // Tauri events are app-global, while each WebView owns a separate chat
+  // store. Only let this WebView's panel select a working tab. A floating
+  // Chat session still reaches Home's Recents through chat-conversation-saved,
+  // but must not become a second Home tab merely because it became current in
+  // the floating window.
   useTauriEvent<{ id: string }>("chat-current-session", (e) => {
+    if (useChatStore.getState().panelSessionId !== e.payload.id) return;
     actions.setCurrent(e.payload.id);
   });
 
@@ -1373,24 +1375,32 @@ export function ChatSidebar({ className, onViewAll }: ChatSidebarProps) {
     // Archiving should tuck chats away immediately; users can reopen
     // the bucket manually when they want to review archived items.
     setArchivedCollapsed(true);
-    // Move the panel off a chat that just left the visible list.
+    const fallbackId = fallbackOpenChatId(useChatStore.getState(), id);
+    actions.closeChat(id);
+    // Move the panel off a chat that just left the visible list. Prefer
+    // the next open tab; mint untitled only when this was the last one.
     if (id === currentId) {
-      const fresh = crypto.randomUUID();
-      actions.upsert({
-        id: fresh,
-        title: "untitled",
-        preview: "",
-        status: "idle",
-        messageCount: 0,
-        createdAt: Date.now(),
-        updatedAt: Date.now(),
-        pinned: false,
-        unread: false,
-        draft: true,
-        messages: [],
-      });
-      actions.setCurrent(fresh);
-      emit("chat-load-conversation", { conversationId: fresh });
+      if (fallbackId) {
+        actions.setCurrent(fallbackId);
+        emit("chat-load-conversation", { conversationId: fallbackId });
+      } else {
+        const fresh = crypto.randomUUID();
+        actions.upsert({
+          id: fresh,
+          title: "untitled",
+          preview: "",
+          status: "idle",
+          messageCount: 0,
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          pinned: false,
+          unread: false,
+          draft: true,
+          messages: [],
+        });
+        actions.setCurrent(fresh);
+        emit("chat-load-conversation", { conversationId: fresh });
+      }
     }
     // Best-effort persistence for restart durability.
     try {

@@ -13,6 +13,9 @@ import {
   useChatStore,
   selectOrderedSessions,
   selectRecentSwitcherSessions,
+  selectVisibleOpenChatTabs,
+  nextOpenChatTabId,
+  fallbackOpenChatId,
   getOrCreateEmptyChatId,
   isReusableBlankChatSession,
   isEmptyChatShell,
@@ -70,6 +73,52 @@ describe("chat-store: tab and split working set", () => {
     actions.drop("B");
     expect(useChatStore.getState().splitChatId).toBeNull();
     expect(useChatStore.getState().openChatIds).toEqual(["A"]);
+  });
+
+  it("lists open tabs in strip order, including empty worktree chats", () => {
+    const actions = useChatStore.getState().actions;
+    actions.upsert(baseRecord({ id: "closed", lastViewedAt: 90 }));
+    actions.upsert(baseRecord({ id: "A", lastViewedAt: 10 }));
+    actions.upsert(
+      baseRecord({
+        id: "worktree",
+        draft: true,
+        messageCount: 0,
+        lastViewedAt: undefined,
+        codingWorkspace: {
+          repoName: "oryn",
+          branch: "oryn/chat-worktree",
+          worktreePath: "/worktrees/worktree",
+        },
+      }),
+    );
+    actions.openChat("A");
+    actions.openChat("worktree");
+
+    expect(
+      selectVisibleOpenChatTabs(useChatStore.getState()).map((session) => session.id),
+    ).toEqual(["A", "worktree"]);
+    expect(nextOpenChatTabId(["A", "worktree"], "A", 1)).toBe("worktree");
+    expect(nextOpenChatTabId(["A", "worktree"], "worktree", 1)).toBe("A");
+    expect(nextOpenChatTabId(["A"], "A", 1)).toBeNull();
+  });
+
+  it("picks the next open tab after archive, then the previous", () => {
+    const actions = useChatStore.getState().actions;
+    actions.upsert(baseRecord({ id: "A" }));
+    actions.upsert(baseRecord({ id: "B" }));
+    actions.upsert(baseRecord({ id: "hidden", hidden: true }));
+    actions.upsert(baseRecord({ id: "C" }));
+    actions.openChat("A");
+    actions.openChat("B");
+    actions.openChat("hidden");
+    actions.openChat("C");
+
+    const state = useChatStore.getState();
+    expect(fallbackOpenChatId(state, "B")).toBe("C");
+    expect(fallbackOpenChatId(state, "C")).toBe("B");
+    expect(fallbackOpenChatId(state, "A")).toBe("B");
+    expect(fallbackOpenChatId({ sessions: state.sessions, openChatIds: ["A"] }, "A")).toBeNull();
   });
 });
 

@@ -1287,12 +1287,15 @@
       "features": [
         "chat",
         "chat-tabs",
-        "chat-split-pane"
+        "chat-split-pane",
+        "owned-browser",
+        "browser-session-consent",
+        "right-panel-tabs"
       ],
       "criticality": "high",
       "confidence": "strong",
       "ux": "real-user-flow",
-      "notes": "Native pointer clicks reach tabs, close, and new-chat controls above the window drag region; unused mount placeholders do not create extra untitled tabs. Multiple real chats remain in a non-destructive working set, a second live transcript stays visible, and promoting it swaps primary composer ownership."
+      "notes": "Native pointer clicks reach tabs, close, and new-chat controls above the window drag region; unused mount placeholders do not create extra untitled tabs. Multiple real chats remain in a non-destructive working set, a second live transcript stays visible, and promoting it swaps primary composer ownership. Back-to-back owned-browser navigation and consent events keep the login prompt visible without a false loading animation, retain the current address, and render both browser chrome rows at 36px."
     },
     {
       "spec": "owned-browser-tabs.spec.ts",
@@ -1384,7 +1387,7 @@
       "criticality": "medium",
       "confidence": "conditional",
       "ux": "performance",
-      "notes": "macOS-only foreground and background streaming responsiveness plus final rich-Markdown fidelity when headings, links, tables, inline code, and fenced code are split across synthetic production-shaped chunks."
+      "notes": "macOS-only foreground and background streaming responsiveness plus live and final rich-Markdown fidelity when headings, links, tables, inline code, and fenced code are split across synthetic production-shaped chunks."
     },
     {
       "spec": "chat-stuck-queue-guard.spec.ts",
@@ -1509,7 +1512,7 @@
       "criticality": "high",
       "confidence": "strong",
       "ux": "real-user-flow",
-      "notes": "Opens Chat and focuses the composer for typing."
+      "notes": "Opens Chat and focuses the composer for typing. A chat saved from the floating window syncs into Home's Recents without becoming a second Home working tab."
     },
     {
       "spec": "chat-within-session-context-loss.spec.ts",

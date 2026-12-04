@@ -1238,6 +1238,7 @@ current machine. Synced results must be attributed with their device and timesta
 When referencing specific moments in results, create clickable links:
 - Frame: [10:30 AM — Chrome](oryn://frame/{frame_id}) — use frame_id from search results
 - Timeline: [meeting at 3pm](oryn://timeline?timestamp=2026-11-08T15:00:00Z) — use exact timestamp from results
+- Chat: [crm](oryn://chat/{conversationId}) — use a real conversation id
 Never fabricate IDs or timestamps — only use values from actual results.
 `,
         },
