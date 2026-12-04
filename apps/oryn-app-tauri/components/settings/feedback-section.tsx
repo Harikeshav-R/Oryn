@@ -95,7 +95,11 @@ export function FeedbackSection() {
           </div>
         </button>
 
-        <div className="px-3 py-2.5 bg-card border border-border">
+        <button
+          type="button"
+          onClick={() => open("https://docs.oryn.app")}
+          className="group w-full text-left px-3 py-2.5 bg-card border border-border hover:border-foreground transition-colors duration-150"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <BookOpen className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -104,16 +108,17 @@ export function FeedbackSection() {
                 <p className="text-xs text-muted-foreground">guides, API reference, integrations</p>
               </div>
             </div>
-            <button
-              onClick={() => open("https://docs.oryn.app")}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
-            >
+            <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors duration-150">
               docs.oryn.app →
-            </button>
+            </span>
           </div>
-        </div>
+        </button>
 
-        <div className="px-3 py-2.5 bg-card border border-border">
+        <button
+          type="button"
+          onClick={() => open("https://www.youtube.com/@oryn/videos")}
+          className="group w-full text-left px-3 py-2.5 bg-card border border-border hover:border-foreground transition-colors duration-150"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Youtube className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -122,16 +127,17 @@ export function FeedbackSection() {
                 <p className="text-xs text-muted-foreground">watch demos and walkthroughs</p>
               </div>
             </div>
-            <button
-              onClick={() => open("https://www.youtube.com/@oryn/videos")}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
-            >
+            <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors duration-150">
               youtube →
-            </button>
+            </span>
           </div>
-        </div>
+        </button>
 
-        <div className="px-3 py-2.5 bg-card border border-border">
+        <button
+          type="button"
+          onClick={() => open(orynWebUrl("/ideas", "https://oryn.dev"))}
+          className="group w-full text-left px-3 py-2.5 bg-card border border-border hover:border-foreground transition-colors duration-150"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Lightbulb className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -140,16 +146,17 @@ export function FeedbackSection() {
                 <p className="text-xs text-muted-foreground">vote or submit requests</p>
               </div>
             </div>
-            <button
-              onClick={() => open(orynWebUrl("/ideas", "https://oryn.dev"))}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
-            >
+            <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors duration-150">
               oryn.dev/ideas →
-            </button>
+            </span>
           </div>
-        </div>
+        </button>
 
-        <div className="px-3 py-2.5 bg-card border border-border">
+        <button
+          type="button"
+          onClick={() => open("https://github.com/Harikeshav-R/Oryn/issues")}
+          className="group w-full text-left px-3 py-2.5 bg-card border border-border hover:border-foreground transition-colors duration-150"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <Github className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -158,16 +165,18 @@ export function FeedbackSection() {
                 <p className="text-xs text-muted-foreground">bugs & technical issues</p>
               </div>
             </div>
-            <button
-              onClick={() => open("https://github.com/Harikeshav-R/Oryn/issues")}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
-            >
+            <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors duration-150">
               open →
-            </button>
+            </span>
           </div>
-        </div>
+        </button>
 
-        <div className="px-3 py-2.5 bg-card border border-border">
+        <button
+          type="button"
+          data-testid="help-discord-link"
+          onClick={() => open("https://discord.com/invite/oryn")}
+          className="group w-full text-left px-3 py-2.5 bg-card border border-border hover:border-foreground transition-colors duration-150"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <DiscordIcon className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -176,17 +185,17 @@ export function FeedbackSection() {
                 <p className="text-xs text-muted-foreground">community support and discussion</p>
               </div>
             </div>
-            <button
-              data-testid="help-discord-link"
-              onClick={() => open("https://discord.com/invite/oryn")}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
-            >
+            <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors duration-150">
               join →
-            </button>
+            </span>
           </div>
-        </div>
+        </button>
 
-        <div className="px-3 py-2.5 bg-card border border-border">
+        <button
+          type="button"
+          onClick={() => open(orynWebUrl("/changelog", "https://oryn.dev"))}
+          className="group w-full text-left px-3 py-2.5 bg-card border border-border hover:border-foreground transition-colors duration-150"
+        >
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
@@ -195,14 +204,11 @@ export function FeedbackSection() {
                 <p className="text-xs text-muted-foreground">what&apos;s new in each version</p>
               </div>
             </div>
-            <button
-              onClick={() => open(orynWebUrl("/changelog", "https://oryn.dev"))}
-              className="text-xs text-muted-foreground hover:text-foreground transition-colors duration-150"
-            >
+            <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors duration-150">
               oryn.dev/changelog →
-            </button>
+            </span>
           </div>
-        </div>
+        </button>
 
       </div>
     </div>
