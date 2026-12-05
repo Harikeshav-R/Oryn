@@ -1,7 +1,7 @@
 repo:   oryn/website (PRIVATE)
-branch: codex/enterprise-v1-pagination
-commit: d2dd6427e9daff6b20aabedad1a211ee173a37a0
-date:   2026-11-22T19:05:55Z
+branch: feat/studio-editable-procedures
+commit: d49284cebf60a2b9429c0acacd4520d75ec8444a
+date:   2026-11-23T22:14:40Z
 files:  openapi/enterprise-v1.yaml       -> enterprise-v1.yaml
         conformance/spec.ts              -> spec.ts
         conformance/cases.ts             -> cases.ts
