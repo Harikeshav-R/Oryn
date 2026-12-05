@@ -3378,6 +3378,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "diffy"
+version = "0.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "b545b8c50194bdd008283985ab0b31dba153cfd5b3066a92770634fbc0d7d291"
+dependencies = [
+ "nu-ansi-term",
+]
+
+[[package]]
 name = "digest"
 version = "0.10.7"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -11201,7 +11210,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.7.51"
+version = "2.7.53"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -11265,6 +11274,7 @@ dependencies = [
  "oryn-db",
  "oryn-engine",
  "oryn-events",
+ "oryn-fs",
  "oryn-overlay-win",
  "oryn-redact",
  "oryn-screen",
@@ -11375,6 +11385,7 @@ dependencies = [
  "oryn-core",
  "oryn-db",
  "oryn-events",
+ "oryn-fs",
  "serde",
  "serde_json",
  "sha2 0.10.9",
@@ -11457,6 +11468,7 @@ dependencies = [
  "russh-sftp",
  "rustls-native-certs",
  "oryn-core",
+ "oryn-fs",
  "oryn-secrets",
  "oryn-vault",
  "serde",
@@ -11491,6 +11503,7 @@ dependencies = [
  "core-foundation 0.10.1",
  "core-graphics 0.24.0",
  "cron",
+ "diffy",
  "dirs 6.0.0",
  "ffmpeg-sidecar",
  "futures",
@@ -11507,6 +11520,7 @@ dependencies = [
  "reqwest 0.13.4",
  "oryn-cpu-features",
  "oryn-events",
+ "oryn-fs",
  "oryn-secrets",
  "oryn-sync",
  "oryn-vault",
@@ -11548,6 +11562,7 @@ dependencies = [
  "regex",
  "rusqlite",
  "oryn-config",
+ "oryn-fs",
  "oryn-resource",
  "oryn-semantic",
  "oryn-sqlite-coordinator",
@@ -11608,6 +11623,7 @@ dependencies = [
  "oryn-core",
  "oryn-db",
  "oryn-events",
+ "oryn-fs",
  "oryn-redact",
  "oryn-resource",
  "oryn-screen",
@@ -11657,6 +11673,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "oryn-fs"
+version = "0.4.50"
+dependencies = [
+ "libc",
+]
+
+[[package]]
 name = "oryn-overlay-win"
 version = "0.4.50"
 dependencies = [
@@ -11703,6 +11726,7 @@ dependencies = [
  "regex",
  "reqwest 0.13.4",
  "oryn-db",
+ "oryn-fs",
  "oryn-resource",
  "oryn-rfdetr-mlx",
  "oryn-sqlite-coordinator",
@@ -11766,6 +11790,7 @@ dependencies = [
  "oryn-connect",
  "oryn-core",
  "oryn-db",
+ "oryn-fs",
  "serde",
  "serde_json",
  "tokio",
@@ -11812,6 +11837,7 @@ version = "0.4.50"
 dependencies = [
  "fs2",
  "libsqlite3-sys",
+ "oryn-fs",
  "serde",
  "serde_json",
  "sqlx",

@@ -270,7 +270,12 @@ async fn connect_detected_ai_tools_in(
 
 /// Baseline skills oryn writes itself on every session. Importing a skill
 /// under one of these names would clobber them, so we reject it.
-const RESERVED_SKILL_NAMES: [&str; 3] = ["oryn-api", "oryn-cli", "oryn-team"];
+const RESERVED_SKILL_NAMES: [&str; 4] = [
+    "oryn-api",
+    "oryn-cli",
+    "oryn-team",
+    "oryn-workflow-maintenance",
+];
 const MANAGED_TEAM_SKILL_PREFIX: &str = "oryn-team-";
 const MANAGED_TEAM_SKILL_MARKER: &str = "<!-- oryn-managed-team-skill";
 const MANAGED_TEAM_SKILL_MARKER_FILE: &str = ".oryn-managed.json";

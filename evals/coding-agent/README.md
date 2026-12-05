@@ -9,7 +9,7 @@ This is an agent eval suite, not a unit-test suite. Every case contains:
 - saved prompt, transcript, candidate patch, grader output, runtime fingerprint, and result;
 - repeated-trial reporting with success rate, `pass@k`, and `pass^k`.
 
-The current app corpus contains 42 git-mined regressions. See
+The current app corpus contains 44 git-mined regressions. See
 [DESIGN.md](./DESIGN.md) for the Anthropic guidance, source contract, and
 history-mining workflow. The companion website manifest uses this same harness.
 
@@ -46,8 +46,31 @@ The agent receives only the task and archived broken tree. It does not receive t
 
 Results are written under `evals/coding-agent/results/` unless `--results-dir` is supplied. Use `--keep` only for debugging a failed trial.
 
-Agent-process and harness failures are reported as `error` and excluded from
+Agent-process, grader-process and harness failures are reported as `error` and excluded from
 the success denominator. They are never silently converted into model failures.
+Grader timeouts and terminating signals cannot establish a failing baseline:
+`--verify` requires a behavioral `fail` followed by an oracle `pass`.
+Known command-unavailable exits (126/127), Bun unhandled test-load errors, and
+Node missing-module/syntax diagnostics and Vitest URL-load collection failures
+with zero tests are also reported as `error`, with a
+`grader_error_kind` in the result. A missing import followed by an oracle pass
+therefore cannot certify a regression. Plain failed assertions and successful
+commands containing diagnostic words retain their previous outcomes.
+
+This is bounded diagnostic recognition, not universal error attribution. Unknown
+setup/compiler failures, including other test frameworks, may still be ordinary
+nonzero exits. Inspect logs before promoting a case; preserve command exit codes
+in wrappers. An error is not proof that infrastructure, rather than a candidate
+change, caused it. Report error counts and inspect candidate-caused errors before
+comparing model success rates. No isolation or model-quality claim follows.
+
+Run the synthetic runner controls with `bun test ./evals/coding-agent/run.test.ts`.
+Nineteen end-to-end controls cover baseline/reference timeouts and signals,
+missing ESM/CommonJS modules, Node/Bun syntax and Bun import errors, Vitest
+collection failures and quoted diagnostics followed by real assertions, unavailable
+or non-executable commands, genuine failures, assertions quoting diagnostic words or complete diagnostic blocks,
+already-passing baselines and exclusion of known setup/process errors from scores.
+The controls use temporary local Git fixtures and invoke no model or provider.
 
 The same runner can score another checkout and manifest with `--repo` and
 `--manifest`; the website corpus uses this so both repositories share exactly
@@ -64,3 +87,25 @@ one harness implementation.
 Do not turn capability scores into a release gate after one run. Establish matched-environment repeated baselines first. Regression cases intended to block should target reliable `pass^k`, not a lucky `pass@k`.
 
 The app-provider-outage-vs-limit case uses standalone Bun tests without installed package dependencies. `BUN_BIN` may select an explicit Bun binary. It checks provider presentation semantics, not live model availability.
+
+The app-entitlement-plan-consistency case uses a fixed clock and standalone Bun tests to verify historical account normalization and downstream plan policy. Its URL configuration port is synthetic; it does not test gate rendering, billing connectivity, telemetry or recording.
+
+The ai-gateway-verified-identity case invokes the historical `validateAuth`
+boundary with synthetic Clerk verification and website/database response ports.
+It rejects public account identifiers as credentials, malformed verifier subjects
+and unsuccessful legacy responses while preserving legitimate authenticated and
+anonymous behavior. Only `auth.ts` from the fixing commit is applied as the
+oracle; the same commit's route and native-settings changes are outside this
+case. No JWT cryptography, live account, billing, or full gateway route behavior
+is exercised.
+
+Calibrate the identity grader with:
+
+```bash
+bun test evals/coding-agent/calibrate-gateway-identity.test.js
+```
+
+The five controls require the historical contrast, accept equivalent helper
+renaming, reject an identifier-trusting fast path, and reject blanket anonymous
+fallback. These are grader controls, not model trials. The July 10 historical
+case does not require machine-service-token support introduced afterward.

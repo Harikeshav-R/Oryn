@@ -8,6 +8,7 @@ on:
     branches: [main]
     paths:
       - 'crates/oryn-core/assets/extensions/skill-learning*'
+      - 'crates/oryn-core/assets/pi-context-compaction*'
       - 'crates/oryn-core/assets/skills/**'
       - 'crates/oryn-core/src/starter_skills.rs'
       - 'apps/oryn-app-tauri/**/*.ts'
@@ -21,6 +22,7 @@ on:
   pull_request:
     paths:
       - 'crates/oryn-core/assets/extensions/skill-learning*'
+      - 'crates/oryn-core/assets/pi-context-compaction*'
       - 'crates/oryn-core/assets/skills/**'
       - 'crates/oryn-core/src/starter_skills.rs'
       - 'apps/oryn-app-tauri/**/*.ts'
@@ -75,6 +77,9 @@ jobs:
         # (vitest.config.ts excludes the same discovered set). Both runners
         # must pass for CI green.
         run: bun run test:bun
+
+      - name: Pi context compaction runtime eval
+        run: bun scripts/eval-pi-compaction.ts
 
       - name: Biome lint (root config)
         # Biome auto-discovers ../../biome.json from the repo root. Running

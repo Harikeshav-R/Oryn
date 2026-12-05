@@ -12,6 +12,7 @@ license-file.workspace = true
 edition.workspace = true
 
 [dependencies]
+oryn-fs = { path = "../oryn-fs" }
 # Re-exports & shared deps
 aho-corasick = "1"
 anyhow = { workspace = true }

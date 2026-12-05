@@ -17,7 +17,6 @@ updates:
     directories:
       - "/"
       - "/apps/oryn-app-tauri/src-tauri"
-      - "/apps/oryn-workflows-tauri/src-tauri"
       - "/packages/sdk"
       - "/packages/sdk/examples/tauri-app/src-tauri"
     schedule:
@@ -36,7 +35,6 @@ updates:
   - package-ecosystem: npm
     directories:
       - "/apps/oryn-app-tauri"
-      - "/apps/oryn-workflows-tauri"
       - "/apps/oryn-workflows-web"
       - "/packages/oryn-mcp"
       - "/packages/sdk"
