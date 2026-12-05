@@ -11534,6 +11534,7 @@ dependencies = [
  "regex",
  "rusqlite",
  "oryn-config",
+ "oryn-resource",
  "oryn-semantic",
  "oryn-sqlite-coordinator",
  "serde",

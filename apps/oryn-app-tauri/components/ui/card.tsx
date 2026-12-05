@@ -41,8 +41,8 @@ const CardTitle = React.forwardRef<
   <h3
     ref={ref}
     className={cn(
-      // Oryn Brand: Monospace, lowercase
-      "text-xl font-mono font-medium leading-none tracking-tight lowercase",
+      // Oryn Brand: Monospace, sentence case
+      "text-xl font-mono font-medium leading-none tracking-tight normal-case",
       className
     )}
     {...props}

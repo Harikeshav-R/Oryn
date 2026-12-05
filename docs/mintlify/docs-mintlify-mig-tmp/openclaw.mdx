@@ -1,28 +1,28 @@
 ---
-title: "OpenClaw - AI assistant with oryn memory"
+title: "OpenClaw - AI assistant with Oryn memory"
 sidebarTitle: "OpenClaw"
-description: "Connect oryn to OpenClaw, a self-hosted personal AI that ties into WhatsApp, Telegram, Discord, and iMessage, so it can recall your screen history."
-icon: "robot"
+description: "Connect Oryn to OpenClaw, a self-hosted personal AI that ties into WhatsApp, Telegram, Discord, and iMessage, so it can recall your screen history."
+icon: "bot"
 ---
 
 [OpenClaw](https://openclaw.ai) is a self-hosted personal AI assistant that connects to your messaging apps (WhatsApp, Telegram, Discord, iMessage, etc.) and can take actions on your behalf.
 
-With oryn, OpenClaw can recall what you've seen on screen, reference past conversations, and answer questions about your digital history.
+With Oryn, OpenClaw can recall what you've seen on screen, reference past conversations, and answer questions about your digital history.
 
 <iframe
-  width="315"
+  Width="315"
   height="560"
   src="https://www.youtube.com/embed/EJ0BTyhFtfk"
-  title="OpenClaw + oryn demo"
+  title="OpenClaw + Oryn demo"
   frameBorder="0"
   allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
   allowFullScreen
-  style={{ borderRadius: "12px", margin: "0 auto", display: "block" }}
+  style={{ borderRadius: "8px", margin: "0 auto", display: "block" }}
 ></iframe>
 
-## quick setup
+## Quick setup
 
-One command makes OpenClaw oryn-aware: it installs the oryn skills into OpenClaw's skills directory and registers the oryn MCP server in its config.
+One command makes OpenClaw oryn-aware: it installs the Oryn skills into OpenClaw's skills directory and registers the Oryn MCP server in its config.
 
 ```bash
 npx -y oryn@latest agent setup openclaw
@@ -36,13 +36,13 @@ The same command wires up other agents too: `npx -y oryn@latest agent setup <her
 
 Want to wire it up by hand, or run OpenClaw on another machine? See the manual and remote setups below.
 
-## same machine (manual)
+## Same machine (manual)
 
-If OpenClaw and oryn run on the same machine, setup is straightforward.
+If OpenClaw and Oryn run on the same machine, setup is straightforward.
 
 ### MCP
 
-Add oryn to your OpenClaw MCP config:
+Add Oryn to your OpenClaw MCP config:
 
 ```json
 {
@@ -63,7 +63,7 @@ You can test the MCP server independently:
 npx @modelcontextprotocol/inspector npx oryn-mcp
 ```
 
-### custom skill (alternative)
+### Custom skill (alternative)
 
 Create `~/openclaw/skills/oryn/skill.md`:
 
@@ -94,13 +94,13 @@ curl -s "http://localhost:3030/search?limit=10&content_type=all"
 
 Restart OpenClaw to load the skill.
 
-## different machines
+## Different machines
 
-If OpenClaw runs on a different machine (e.g., a VPS or home server) than oryn, the simplest path is to sync your data over and run the one-command setup. You can also query oryn's API over the network — see the options below.
+If OpenClaw runs on a different machine (e.g., a VPS or home server) than Oryn, the simplest path is to sync your data over and run the one-command setup. You can also query Oryn's API over the network — see the options below.
 
-### recommended: selective sync + one-command setup
+### Recommended: selective sync + one-command setup
 
-**1. sync your data to the server (lightly).** oryn's remote sync pushes `~/.oryn` over SSH — no cloud account needed. Skip the heavy media and exclude anything sensitive, so you ship just text, transcripts, and memories:
+**1. Sync your data to the server (lightly).** Oryn's remote sync pushes `~/.oryn` over SSH — no cloud account needed. Skip the heavy media and exclude anything sensitive, so you ship just text, transcripts, and memories:
 
 ```bash
 npx -y oryn@latest sync remote now \
@@ -116,7 +116,7 @@ npx -y oryn@latest sync remote now \
 
 Put it on a timer for continuous sync (see the cron example below).
 
-**2. point OpenClaw at the synced data.** On the server, one command writes the skill + MCP config targeting the local synced copy:
+**2. Point OpenClaw at the synced data.** On the server, one command writes the skill + MCP config targeting the local synced copy:
 
 ```bash
 npx -y oryn@latest agent setup openclaw --api-url http://localhost:3030
@@ -124,9 +124,9 @@ npx -y oryn@latest agent setup openclaw --api-url http://localhost:3030
 
 Headless `npx -y oryn@latest login` writes the cloud token where the engine reads it, so cloud features work on the server without the desktop app.
 
-### option 1: query oryn's REST API directly
+### Option 1: query Oryn's REST API directly
 
-If both machines are on the same network, OpenClaw can query oryn's API directly. Use a custom skill:
+If both machines are on the same network, OpenClaw can query Oryn's API directly. Use a custom skill:
 
 Create `~/openclaw/skills/oryn/skill.md`:
 
@@ -151,10 +151,10 @@ curl -s "http://ORYN_IP:3030/search?q=QUERY&limit=20"
 ## filter by type
 
 ```bash
-# screen content (accessibility-first text plus OCR fallback)
+# Screen content (accessibility-first text plus OCR fallback)
 curl -s "http://ORYN_IP:3030/search?q=QUERY&content_type=all"
 
-# audio transcriptions
+# Audio transcriptions
 curl -s "http://ORYN_IP:3030/search?q=QUERY&content_type=audio"
 ```
 
@@ -171,11 +171,11 @@ curl -s "http://ORYN_IP:3030/meetings?limit=20"
 ```
 ````
 
-Replace `ORYN_IP` with the IP of the machine running oryn. If the machines aren't on the same network, use [Tailscale](https://tailscale.com) to create a private network between them.
+Replace `ORYN_IP` with the IP of the machine running Oryn. If the machines aren't on the same network, use [Tailscale](https://tailscale.com) to create a private network between them.
 
-### option 2: push data to the OpenClaw machine over SSH
+### Option 2: push data to the OpenClaw machine over SSH
 
-Use oryn's built-in **remote sync** to push your `~/.oryn/` directory to the OpenClaw machine over SFTP. No oryn-cloud account needed — just SSH access to your server.
+Use Oryn's built-in **remote sync** to push your `~/.oryn/` directory to the OpenClaw machine over SFTP. No oryn-cloud account needed — just SSH access to your server.
 
 > **⚠️ clipboard sensitivity:** Remote sync includes clipboard events and content by default. If you're syncing to a less-trusted machine (VPS, shared server), disable clipboard capture first with `--disable-clipboard-capture` to avoid syncing passwords, API keys, or other sensitive data that flows through your clipboard.
 
@@ -209,11 +209,11 @@ Run that on a cron / launchd / systemd timer for continuous sync:
 
 Or set env vars instead of flags: `ORYN_REMOTE_HOST`, `ORYN_REMOTE_USER`, `ORYN_REMOTE_KEY`, `ORYN_REMOTE_PATH`.
 
-On the OpenClaw machine, point its skill at the synced directory or run a local oryn pointing to the same data dir — OpenClaw can then query `localhost:3030` as if the data were captured locally.
+On the OpenClaw machine, point its skill at the synced directory or run a local Oryn pointing to the same data dir — OpenClaw can then query `localhost:3030` as if the data were captured locally.
 
 > The old **Settings → Cloud** sync flow is being phased out in favor of explicit remote sync setups. Use `npx -y oryn@latest sync remote` for new setups where you control the destination.
 
-## available MCP tools
+## Available MCP tools
 
 When connected via MCP (same machine setup), OpenClaw gets access to these tools:
 
@@ -228,36 +228,36 @@ When connected via MCP (same machine setup), OpenClaw gets access to these tools
 
 The MCP server also provides **resources** (`oryn://context` for current time, `oryn://guide` for search strategy) and **prompts** (search-recent, find-in-app, meeting-notes).
 
-## example prompts
+## Example prompts
 
 Once configured, message OpenClaw from any chat app:
 
-- "what was I reading about yesterday afternoon?"
-- "find the slack message from john about the deployment"
-- "what code was I looking at in cursor this morning?"
-- "summarize my meetings from last week"
-- "what tabs did I have open when researching that bug?"
-- "when did I last see the budget spreadsheet?"
-- "what did I copy to clipboard recently?"
-- "show me what buttons I clicked in Figma today"
+- "What was I reading about yesterday afternoon?"
+- "Find the Slack message from john about the deployment"
+- "What code was I looking at in cursor this morning?"
+- "Summarize my meetings from last week"
+- "What tabs did I have open when researching that bug?"
+- "When did I last see the budget spreadsheet?"
+- "What did I copy to clipboard recently?"
+- "Show me what buttons I clicked in Figma today"
 
-## build a second brain (automation)
+## Build a second brain (automation)
 
-the prompts above answer questions on demand. to have OpenClaw *proactively* segment your workflows, summarize your processes, and keep a living memory of you — like the [digital clone pipe](/pipe-store), but inside OpenClaw — paste the prompt from [build a second brain](/second-brain) into OpenClaw and let it run on a schedule.
+The prompts above answer questions on demand. To have OpenClaw *proactively* segment your workflows, summarize your processes, and keep a living memory of you — like the [digital clone scheduled task](/task-library), but inside OpenClaw — paste the prompt from [build a second brain](/second-brain) into OpenClaw and let it run on a schedule.
 
-prefer to run it inside the oryn app instead of OpenClaw? do the same thing as a [pipe](/pipes) — `npx -y oryn@latest pipe install <path> && npx -y oryn@latest pipe enable <name>` (`bunx` works too).
+Prefer to run it inside the Oryn app instead of OpenClaw? Do the same thing as a [scheduled task](/scheduled-tasks) — `npx -y oryn@latest pipe install <path> && npx -y oryn@latest pipe enable <name>` (`bunx` works too).
 
-## troubleshooting
+## Troubleshooting
 
 **MCP not connecting?**
 - Test the server: `npx @modelcontextprotocol/inspector npx oryn-mcp`
-- Check oryn is running: `curl http://localhost:3030/health`
+- Check Oryn is running: `curl http://localhost:3030/health`
 
-**remote machine can't reach oryn?**
+**Remote machine can't reach Oryn?**
 - Check Tailscale is connected: `tailscale status`
 - Check SSH tunnel is up: `curl http://localhost:3030/health` on the remote
-- Make sure oryn is running on your computer
+- Make sure Oryn is running on your computer
 
-**no results from queries?**
-- Verify oryn is running: `curl http://localhost:3030/health`
-- Ensure oryn has screen recording permissions
+**No results from queries?**
+- Verify Oryn is running: `curl http://localhost:3030/health`
+- Ensure Oryn has screen recording permissions

@@ -35,7 +35,7 @@ describe("attached context", () => {
 
     expect(content).toContain("[Context from reviewed Oryn snapshot:");
     expect(parseAttachedContext(content)).toMatchObject({
-      label: "frozen Oryn snapshot",
+      label: "Frozen Oryn snapshot",
       message: "Share this to Notion",
     });
   });
@@ -64,7 +64,7 @@ describe("attached context", () => {
     const parsed = parseAttachedContext(SNAPSHOT_MESSAGE);
 
     expect(parsed).not.toBeNull();
-    expect(parsed!.label).toBe("frozen Oryn snapshot");
+    expect(parsed!.label).toBe("Frozen Oryn snapshot");
     // Title, surface and size — enough to recognise it without reading it.
     expect(parsed!.detail).toContain("How I Spend My Time Today");
     expect(parsed!.detail).toContain("Live View");
@@ -83,12 +83,12 @@ describe("attached context", () => {
     expect(screen.queryByText(/oryn_share_context/)).toBeNull();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "show attached context" }),
+      screen.getByRole("button", { name: "Show attached context" }),
     );
     expect(screen.getByText(/oryn_share_context/)).toBeVisible();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "hide attached context" }),
+      screen.getByRole("button", { name: "Hide attached context" }),
     );
     expect(screen.queryByText(/oryn_share_context/)).toBeNull();
   });
@@ -122,6 +122,6 @@ describe("attached context", () => {
     expect(parsed!.message).toBe("");
 
     render(<AttachedContextCard context={parsed!} />);
-    expect(screen.getByText("frozen Oryn snapshot")).toBeVisible();
+    expect(screen.getByText("Frozen Oryn snapshot")).toBeVisible();
   });
 });

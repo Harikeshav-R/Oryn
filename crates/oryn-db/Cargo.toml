@@ -31,6 +31,7 @@ futures = { workspace = true, features = ["std"] }
 
 oryn-config = { path = "../oryn-config" }
 oryn-semantic = { path = "../oryn-semantic" }
+oryn-resource = { path = "../oryn-resource" }
 oryn-sqlite-coordinator = { path = "../oryn-sqlite-coordinator" }
 zerocopy = { version = "0.7.32" }
 

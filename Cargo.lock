@@ -8860,6 +8860,7 @@ dependencies = [
  "rusqlite",
  "oryn-config",
  "oryn-core",
+ "oryn-resource",
  "oryn-secrets",
  "oryn-semantic",
  "oryn-sqlite-coordinator",

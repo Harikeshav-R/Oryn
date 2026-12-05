@@ -54,8 +54,8 @@ const NotificationHandler: React.FC = () => {
 
           if (!welcomeShown) {
             sendNotification({
-              title: "welcome to oryn",
-              body: "thank you for using oryn! we're dedicated to help you get the most out of oryn.",
+              title: "Welcome to oryn",
+              body: "Thank you for using oryn! We're dedicated to help you get the most out of oryn.",
             });
             localStorage?.setItem("welcomeNotificationShown", "true");
           }

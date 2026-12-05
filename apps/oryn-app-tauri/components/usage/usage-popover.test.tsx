@@ -108,9 +108,9 @@ describe("UsagePopover", () => {
     const header = await screen.findByRole("button", {
       name: /oryn cloud usage · Business/i,
     });
-    expect(header.textContent).toContain("oryn cloud usage");
-    expect(header.querySelector(".lowercase")?.textContent).toBe(
-      "oryn cloud usage",
+    expect(header.textContent).toContain("Oryn cloud usage");
+    expect(header.querySelector(".normal-case")?.textContent).toBe(
+      "Oryn cloud usage",
     );
     // The plan is a product name and keeps its own casing.
     expect(header.textContent).toContain("Business");

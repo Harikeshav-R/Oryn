@@ -6999,6 +6999,7 @@ dependencies = [
  "regex",
  "rusqlite",
  "oryn-config",
+ "oryn-resource",
  "oryn-semantic",
  "oryn-sqlite-coordinator",
  "serde",
@@ -7052,6 +7053,15 @@ dependencies = [
  "tempfile",
  "tokio",
  "tracing",
+]
+
+[[package]]
+name = "oryn-resource"
+version = "0.4.50"
+dependencies = [
+ "serde",
+ "sysinfo",
+ "tokio",
 ]
 
 [[package]]

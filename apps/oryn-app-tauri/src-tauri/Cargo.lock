@@ -11188,7 +11188,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.7.44"
+version = "2.7.48"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -11535,6 +11535,7 @@ dependencies = [
  "regex",
  "rusqlite",
  "oryn-config",
+ "oryn-resource",
  "oryn-semantic",
  "oryn-sqlite-coordinator",
  "serde",

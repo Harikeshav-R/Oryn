@@ -1,19 +1,19 @@
 ---
-title: "obsidian - sync screen history to your notes"
-sidebarTitle: "obsidian"
-description: "Sync oryn's screen history and meeting transcripts into Obsidian via the Copilot plugin so you can query your activity from your local notes vault."
+title: "Obsidian - sync screen history to your notes"
+sidebarTitle: "Obsidian"
+description: "Sync Oryn's screen history and meeting transcripts into Obsidian via the Copilot plugin so you can query your activity from your local notes vault."
 icon: "gem"
 ---
 
-[Obsidian](https://obsidian.md) is a powerful knowledge base that works on local markdown files. with oryn, you can query your screen history and meeting transcriptions directly from Obsidian using AI plugins.
+[Obsidian](https://obsidian.md) is a powerful knowledge base that works on local markdown files. With Oryn, you can query your screen history and meeting transcriptions directly from Obsidian using AI plugins.
 
-## setup with copilot plugin
+## Setup with Copilot plugin
 
-the [Obsidian Copilot](https://github.com/logancyang/obsidian-copilot) plugin supports MCP servers, letting you query oryn from within Obsidian.
+The [Obsidian Copilot](https://github.com/logancyang/obsidian-copilot) plugin supports MCP servers, letting you query Oryn from within Obsidian.
 
-1. install the Copilot plugin from Obsidian community plugins
-2. open Copilot settings → MCP Servers
-3. add oryn:
+1. Install the Copilot plugin from Obsidian community plugins
+2. Open Copilot settings → MCP Servers
+3. Add Oryn:
 
 ```json
 {
@@ -24,16 +24,16 @@ the [Obsidian Copilot](https://github.com/logancyang/obsidian-copilot) plugin su
 }
 ```
 
-4. restart Obsidian
+4. Restart Obsidian
 
-now you can ask Copilot things like:
-- "what was I reading about yesterday?"
-- "find my meeting notes from this morning"
-- "what code was I looking at in VS Code?"
+Now you can ask Copilot things like:
+- "What was I reading about yesterday?"
+- "Find my meeting notes from this morning"
+- "What code was I looking at in VS Code?"
 
-## manual workflow
+## Manual workflow
 
-if you prefer not to use plugins, you can query oryn's API and paste results into notes:
+If you prefer not to use plugins, you can query Oryn's API and paste results into notes:
 
 ```bash
 # search recent screen content
@@ -43,45 +43,45 @@ curl "http://localhost:3030/search?q=meeting&limit=10" | jq '.data[].content.tex
 curl "http://localhost:3030/search?content_type=audio&limit=20"
 ```
 
-## use cases
+## Use cases
 
-- **daily notes**: automatically pull what you worked on into daily notes
-- **meeting notes**: capture transcriptions and screen context from meetings
-- **research**: recall articles and documentation you've read
-- **project logs**: track what you've done across different apps
+- **Daily notes**: automatically pull what you worked on into daily notes
+- **Meeting notes**: capture transcriptions and screen context from meetings
+- **Research**: recall articles and documentation you've read
+- **Project logs**: track what you've done across different apps
 
-## requirements
+## Requirements
 
-- oryn running on localhost:3030
+- Oryn running on localhost:3030
 - Obsidian with Copilot plugin (for MCP integration)
 - Node.js >= 18.0.0
 
-## troubleshooting
+## Troubleshooting
 
-### Copilot plugin can't connect to oryn
+### Copilot plugin can't connect to Oryn
 
-1. verify oryn is running: `oryn health`
-2. check it's accessible: `curl http://localhost:3030/health`
-3. verify MCP command: `npx oryn-mcp --help`
-4. if using CLI, set API key: `oryn auth`
-5. restart Obsidian
+1. Verify Oryn is running: `oryn health`
+2. Check it's accessible: `curl http://localhost:3030/health`
+3. Verify MCP command: `npx oryn-mcp --help`
+4. If using CLI, set API key: `oryn auth`
+5. Restart Obsidian
 
 ### Queries return no results
 
-- oryn hasn't indexed yet (wait 30+ seconds)
-- recording is paused — check Settings → Recording
-- try broad queries first: "what did I do today?"
+- Oryn hasn't indexed yet (wait 30+ seconds)
+- Recording is paused — check Settings → Recording
+- Try broad queries first: "what did I do today?"
 
-### Sync pipe fails to write
+### Sync scheduled task fails to write
 
-1. verify vault path in pipe settings
-2. check oryn has file permissions to vault folder
-3. restart both apps
-4. check logs: `ORYN_LOG=debug oryn`
+1. Verify vault path in scheduled task settings
+2. Check Oryn has file permissions to vault folder
+3. Restart both apps
+4. Check logs: `ORYN_LOG=debug oryn`
 
 ### "Unauthorized" error from Copilot
 
-oryn API requires authentication. Add to MCP settings:
+Oryn API requires authentication. Add to MCP settings:
 
 ```json
 {
@@ -93,4 +93,4 @@ oryn API requires authentication. Add to MCP settings:
 }
 ```
 
-need help? [join our discord](https://discord.gg/oryn).
+Need help? [join our Discord](https://discord.gg/oryn).
