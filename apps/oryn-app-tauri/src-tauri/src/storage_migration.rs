@@ -18,7 +18,7 @@ const MIGRATION_ERROR_FILE: &str = "storage-migration-error.txt";
 const INTERRUPTED_MIGRATION: &str =
     "The previous storage migration did not finish. Automatic retries are disabled; retry explicitly.";
 
-fn saved_migration_error(root: &Path) -> Option<String> {
+pub(crate) fn saved_migration_error(root: &Path) -> Option<String> {
     match std::fs::read_to_string(root.join(MIGRATION_ERROR_FILE)) {
         Ok(error) if !error.trim().is_empty() => Some(error),
         Ok(_) => Some(INTERRUPTED_MIGRATION.into()),
@@ -313,7 +313,7 @@ pub(crate) async fn resume_before_startup(
         // large index: expose that work and keep retry unavailable until the
         // server and saved capture preference have actually been restored.
         let awake =
-            oryn_engine::power::KeepAwakeGuard::acquire().map_err(|e| e.to_string())?;
+            oryn_engine::power::KeepAwakeGuard::acquire_async().await?;
         update_operation(app, |operation| {
             *operation = Operation {
                 root: Some(root.clone()),
@@ -335,7 +335,7 @@ pub(crate) async fn resume_before_startup(
         .await
         .map_err(|e| e.to_string());
         if result.is_err() {
-            finish_recovery_operation(app, &root, &result);
+            finish_recovery_operation(app, &root, &result).await;
             result?;
         }
         update_operation(app, |operation| {
@@ -353,7 +353,7 @@ pub(crate) async fn resume_before_startup(
     {
         return Ok(None);
     }
-    let awake = oryn_engine::power::KeepAwakeGuard::acquire().map_err(|e| e.to_string())?;
+    let awake = oryn_engine::power::KeepAwakeGuard::acquire_async().await?;
     crate::health::set_boot_phase(
         "migrating_database",
         Some("Resuming saved storage migration"),
@@ -467,19 +467,37 @@ pub(crate) async fn finish_startup(
         error => error,
     };
     if migration.recovering {
-        finish_recovery_operation(app, &migration.root, &result);
+        finish_recovery_operation(app, &migration.root, &result).await;
     } else {
         finish_operation(app, &migration.root, &result);
     }
     result
 }
 
-fn finish_recovery_operation(app: &tauri::AppHandle, root: &Path, result: &Result<(), String>) {
+pub(crate) async fn record_recovery_outcome(root: &Path, result: &Result<(), String>) {
+    // This is the application outcome, after database recovery and the live
+    // recording check. Keep it separate from the original conversion cause:
+    // a later boot failure must not replace the durable migration retry block.
+    let _ = oryn_db::storage::diagnostics::observe(
+        root,
+        "recording_recovery",
+        |_, _| {},
+        async {
+            oryn_db::storage::diagnostics::stage("recording_recovery_outcome");
+            result.clone()
+        },
+    )
+    .await;
+}
+
+async fn finish_recovery_operation(
+    app: &tauri::AppHandle,
+    root: &Path,
+    result: &Result<(), String>,
+) {
+    record_recovery_outcome(root, result).await;
     if let Err(error) = result {
         report_migration_failure(app, root, error);
-        if let Err(save_error) = save_migration_error(root, error) {
-            tracing::error!(%save_error, "failed to save recording recovery error");
-        }
     }
     update_operation(app, |operation| {
         operation.elapsed_seconds = operation.activity().elapsed_seconds;
@@ -762,12 +780,14 @@ async fn start_storage_migration_inner(
     }
     // Independent of the recording preference, which startup reapplies during switchover.
     // Acquire before pausing so a failed wake lock never strands recording.
-    let awake = oryn_engine::power::KeepAwakeGuard::acquire().map_err(|error| {
-        let error = format!("Could not prevent sleep. Migration has not started: {error}");
-        report_migration_failure(&app, &root, &error);
-        let _ = save_migration_error(&root, &error);
-        error
-    })?;
+    let awake = oryn_engine::power::KeepAwakeGuard::acquire_async()
+        .await
+        .map_err(|error| {
+            let error = format!("Could not prevent sleep. Migration has not started: {error}");
+            report_migration_failure(&app, &root, &error);
+            let _ = save_migration_error(&root, &error);
+            error
+        })?;
     // Write BEFORE pausing recording. A crash, kill, or failed error write must
     // never erase the block and let the next launch pause recording again.
     save_migration_error(&root, INTERRUPTED_MIGRATION).map_err(|error| {
