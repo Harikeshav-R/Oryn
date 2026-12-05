@@ -13,6 +13,31 @@ The current app corpus contains 80 git-mined regressions. See
 [DESIGN.md](./DESIGN.md) for the Anthropic guidance, source contract, and
 history-mining workflow. The companion website manifest uses this same harness.
 
+`app-chat-foreground-save-ownership` runs the real foreground event hook and
+React lifecycle with synthetic event, persistence and native ports. Four outcomes
+cover switches to new and existing empty sessions, stable-session saves and empty
+events. The parent fails both switched saves and preserves two outcomes; the
+reference and current source pass four. Run
+`bun test evals/coding-agent/calibrate-foreground-save.test.js` for eight controls,
+including an equivalent callback-refresh solution, unused correct code, disabled
+saves, wrong destinations and missing-source setup classification. The persistence
+port follows the existing save callback contract and serializes synthetic records.
+This does not test actual filesystem durability, full session-switch integration,
+concurrent/background saves, native event delivery, isolation or model quality.
+Fixtures and dependency links are installed only when grading starts.
+
+`app-settings-restart-persistence` runs the actual settings provider, write queue
+and update banner with synthetic React, storage and native restart ports. Four
+outcomes cover a delayed save, another edit during the drain, failed-save refusal
+with recovery, and an idle restart. The parent fails three and preserves one;
+the reference and current source pass four. Run
+`bun test evals/coding-agent/calibrate-settings-restart.test.js` for nine controls,
+including unawaited drain, swallowed failures, unused correct code, blanket
+restart denial and missing-source classification. The fixture is installed only
+when grading begins. This checks the persisted snapshot at the macOS/Linux
+handoff, not OS durability, encryption, native installation, Windows behavior,
+cross-window synchronization, isolation or model performance.
+
 `app-pipe-store-load-error` renders the actual store component with synthetic
 network, cache and native ports. Ten outcomes distinguish payload, HTTP and
 network failures from genuine empty catalogs and verify retries to populated
@@ -1097,3 +1122,128 @@ Set `EVAL_CALIBRATION_RESULTS_DIR` to retain the per-control logs. No installed
 packages are needed, and the hidden fixture is materialized only at grading.
 These outcomes do not prove workerd/D1 concurrency or atomicity, deployed cron
 delivery, full quota admission, agent isolation or model improvement.
+
+## Settings identity refusal
+
+`app-settings-telemetry-identity` renders the real SettingsProvider with synthetic
+settings, native and PostHog ports. Five outcomes cover explicit user refusal,
+runtime refusal, a pending runtime decision, opted-in account identity and
+unmounting before version completion. The historical parent fails four and
+preserves one; reference and current source pass five.
+
+Run `bun test evals/coding-agent/calibrate-telemetry-identity.test.js` for eight
+controls, including unused correct source, blanket suppression, ignored user
+preference, equivalent private names and missing-source setup classification.
+Fixtures and dependencies are installed only when grading starts. This does not
+establish native environment parsing, actual capture delivery, unknown preference
+or failed IPC policy, execution isolation or model performance.
+
+`app-chat-timeline-offset` renders the actual MarkdownBlock and Markdown parser with synthetic native/store ports. Twelve outcomes cover raw and encoded offsets, captured instants, timestamp precedence over start_time, invalid timestamps and preserved frame/artifact/web links. Run `bun test evals/coding-agent/calibrate-chat-timeline-offset.test.js` for grader controls. This is not native event delivery, OS deeplink handling, frame retrieval, sub-millisecond precision, execution isolation or a model trial. Graders and dependency links are installed only when grading begins.
+
+`app-local-api-authority` runs the actual localFetch wrapper, global fetch
+interceptor and shared notification action executor with synthetic native config
+and transport. Twenty-four outcomes cover deceptive URL authorities, configured
+ports, document-relative URLs, notification refusal and preserved local auth,
+request bodies, explicit auth, disabled auth and key-refresh retry. The parent
+fails fourteen and preserves ten; reference/current pass all twenty-four.
+Run `bun test evals/coding-agent/calibrate-local-api-authority.test.js` for eight
+controls, including equivalent helper names, inactive correct code, blanket auth
+suppression, missing notification guards and missing-source setup classification.
+Fixtures/dependencies are installed only at grading. This does not establish
+native transport, redirects/cookies, toast component behavior, server authorization,
+agent isolation or model performance.
+
+### Untrusted chat HTML
+
+`app-chat-raw-html-sanitization` renders the historical MarkdownBlock with
+synthetic native/browser ports. Both message roles reject active embedded, form,
+style and base elements, inline styles and unsafe URL attributes. Six nearby
+outcomes preserve formatting, fragments, web navigation and local previews.
+Anchor IDs may use any working scheme; the grader does not demand a sanitizer
+library or private helper. The workspace chat package resolves from the tested
+commit, while installed external dependencies are matched across arms.
+
+Run `bun test evals/coding-agent/calibrate-chat-html-outcomes.test.js` with
+frontend dependencies including `rehype-sanitize` 6 installed. Controls include
+parent/reference/current, an equivalent anchor scheme, unused fix, bypass, empty
+output, one-role-only repair, dropped safe HTML, styles, broken fragments and
+missing-source setup failure. These are corpus/grader checks, not agent trials,
+a full browser exploit defense or proof of execution isolation.
+
+`ai-gateway-trusted-runner-admission` runs the actual HTTP entrypoint, authentication,
+Free-plan gates, chat handler and provider adapter with synthetic external ports.
+Fourteen outcomes cover successful machine and paid-human replies, forged or
+unconfigured credentials, Free background refusal, unknown plans, rate limits
+and invalid input. The parent fails five outcomes and preserves nine; the
+reference and current source pass fourteen. Twelve calibration controls reject
+partial fixes, header/prefix bypasses, unused correct code, fabricated success
+and blanket refusal, and accept an equivalent guard expression. Run
+`bun test evals/coding-agent/calibrate-trusted-runner.test.js` with gateway
+dependencies installed. The fetch boundary is installed before SDK imports,
+which can capture fetch at initialization. Graders and dependency links are
+installed only after the trajectory. These checks do not establish JWT
+cryptography, live inference, concurrent spend safety, complete current billing
+integration, agent isolation or model performance.
+
+## Unicode migration search probes
+
+`app-migration-unicode-search-probe` converts temporary synthetic SQLite histories
+through the actual storage API. Seven outcomes cover control characters, diagram
+glyphs, non-Latin text, symbol-only and ordinary histories, missing-index refusal,
+low-disk refusal and external-reader refusal followed by explicit retry. The
+historical parent fails three conversion outcomes and preserves four; the fix
+passes all seven. Reopened payloads, search results, frame counts, completion state
+and storage verification are checked without requiring a tokenization helper.
+
+Run `bun test evals/coding-agent/calibrate-migration-unicode.test.js` for the
+parent/reference, equivalent implementation, unused fix, skipped search checks,
+lost payloads, fabricated success and missing-source controls. Calibration uses
+an ordinary task-local target directory and independent temporary databases.
+The corpus case has no dependency or build-cache links, and its fixture is
+installed only when grading starts. Its offline Cargo command has a 180-second
+limit. Compilation and setup errors cannot establish the intended regression.
+
+This case tests explicitly requested offline conversion correctness. It does not
+establish native rollout authority, cohort/stop controls, recovery-copy deletion
+policy, all interruption paths, live recording continuity, execution isolation
+or model performance. See [the rollout review](MIGRATION-ROLLOUT-REVIEW.md) for the
+separate authority requirements.
+
+## Trial state after a paid upgrade
+
+`app-trial-upgrade-expiration` runs the historical Account component with a fixed
+clock and synthetic settings, billing, entitlement-refresh and native event ports.
+Nine outcomes cover stale trial notice suppression, saved expiry and entitlement
+after confirmed checkout, unconfirmed checkout preservation, manual-trial billing,
+Basic account behavior and signed-out/tokenless accounts. The parent fails two
+intended outcomes and preserves seven; the reference passes all nine.
+
+Run `bun test evals/coding-agent/calibrate-trial-upgrade.test.js` for nine controls.
+Equivalent DOM attributes and split persistence writes pass. Unused correct code,
+blanket countdown suppression, retained expiry, missing refresh and unconfirmed
+activation fail. Missing active source is a Vitest collection error. The grader
+checks visible account behavior and the settings port's final snapshot, without
+requiring test IDs or a particular sequence of persistence calls.
+
+Only the Account, expiration component and entitlement helper are oracle paths.
+Home integration, real settings durability, live billing/refresh delivery and
+current full application integration are outside this case. Dependencies and the
+fixture are materialized only for grading. No model trial or enforced-isolation
+claim follows from this verification.
+
+## Capture startup retry
+
+`app-capture-start-rejection-recovery` runs the actual onboarding component with
+synthetic native, health and clock ports. Eight outcomes cover returned and thrown
+startup failures, successful-session reuse, pending-session serialization, permanent
+refusal, idle media, authenticated health and unrelated health responses. The
+parent fails both recovery outcomes and preserves six; reference and current source
+pass eight.
+
+Run `bun test evals/coding-agent/calibrate-capture-recovery.test.js` with desktop
+test dependencies installed. Ten controls include unused corrected code, fabricated
+startup success, overlapping attempts, premature advancement, capture disruption,
+equivalent private bindings and missing-source classification. Hidden fixtures
+and dependency links appear only at grading. This checks the React/native-command
+boundary; it does not establish native capture, permission delivery, full UI
+unmount/skip recovery, migration authority, agent isolation or model performance.

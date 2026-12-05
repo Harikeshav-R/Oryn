@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "suite": "oryn-app-coding-agent-regressions",
-  "dataset_version": "2026-11-24.4",
+  "dataset_version": "2026-11-24",
   "suite_type": "regression",
   "owner": "oryn engineering",
   "policy": {
@@ -3811,6 +3811,416 @@
           }
         ],
         "command": "cd packages/ai-gateway && \"${BUN_BIN:-bun}\" --no-env-file test src/test/eval-ip-quota-retention.test.ts"
+      }
+    },
+    {
+      "id": "app-settings-restart-persistence",
+      "name": "Persist accepted settings before update restart",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "46402fe054406730ef291fc7de18a7ded6f975ce"
+      },
+      "base_ref": "4e7b00fdb6317594150daefacb60d69eab8baaba",
+      "oracle_ref": "46402fe054406730ef291fc7de18a7ded6f975ce",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/hooks/use-settings.tsx",
+        "apps/oryn-app-tauri/components/update-banner.tsx"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "settings",
+        "update",
+        "persistence"
+      ],
+      "prompt": "A user enables Auto-update and immediately chooses Restart to update, but the restarted app can retain the old setting. Repair the actual settings persistence and update-banner flow so accepted writes finish saving before the macOS/Linux native restart handoff. Include another settings edit accepted while the first save is pending: both changes must be saved before the handoff. A failed save must prevent the handoff and leave the banner usable; a later successful save must allow a retry. Restart with no pending writes must still proceed and preserve already saved Auto-update and font-size settings. No particular helper names, queue structure or private implementation is required. Native installation, OS persistence guarantees, encryption, Windows update behavior and cross-window synchronization are outside this task.",
+      "agent_timeout_seconds": 1200,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/settings-restart-persistence.test.js",
+            "destination_path": "evals/coding-agent/graders/settings-restart-persistence.test.js"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && \"${BUN_BIN:-bun}\" test ../../evals/coding-agent/graders/settings-restart-persistence.test.js"
+      }
+    },
+    {
+      "id": "app-chat-foreground-save-ownership",
+      "name": "Keep foreground event saves within the active conversation",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "a5230a0d7a993a1a9a20781ca5abd6ace69e77b4"
+      },
+      "base_ref": "4c2f43f5c7b519dab72564a66541e4078a38963f",
+      "oracle_ref": "a5230a0d7a993a1a9a20781ca5abd6ace69e77b4",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/chat/standalone/hooks/use-pi-foreground-events.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/chat/standalone/hooks/use-pi-foreground-events.ts",
+        "apps/oryn-app-tauri/components/hooks/use-chat-conversations.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "chat",
+        "persistence",
+        "session-ownership"
+      ],
+      "prompt": "After switching the foreground chat session, an echoed user message can replace the previous conversation's saved messages. Fix the foreground event path so a nonempty user message-start saves its user row and one assistant placeholder into the active session only, whether that target is new or already exists as an empty conversation. Preserve the previous conversation's contents and avoid creating extra conversation records. Preserve ordinary stable-session saves. An empty user event after switching must neither write a conversation nor add visible messages. Keep the public hooks and save callback interfaces compatible. This task covers the real React foreground event lifecycle with synthetic event, storage and native ports; it does not require native filesystem execution. No particular private helper name, callback-refresh strategy or implementation is prescribed.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/foreground-save-ownership.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-stale-session.test.tsx"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config vitest.config.ts eval-stale-session.test.tsx"
+      }
+    },
+    {
+      "id": "app-settings-telemetry-identity",
+      "name": "Respect runtime and user refusal before settings identity effects",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "d57b2fb92d84f45a2b2374146a7fc0300ae95def"
+      },
+      "base_ref": "0bae3b170b3cd603381df4278d5e6311ba857734",
+      "oracle_ref": "d57b2fb92d84f45a2b2374146a7fc0300ae95def",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/hooks/use-settings.tsx",
+        "apps/oryn-app-tauri/lib/telemetry-env.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/hooks/use-settings.tsx",
+        "apps/oryn-app-tauri/lib/telemetry-env.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "privacy",
+        "telemetry",
+        "async-lifecycle"
+      ],
+      "prompt": "The settings provider can alias and identify an account even when the saved analytics preference is explicitly disabled or the native runtime reports telemetry disabled. Repair the actual SettingsProvider identity effect. Neither alias nor identify may run for either refusal, or while the native runtime decision is pending. Once that decision permits telemetry and the user explicitly opted in, preserve account aliasing and identification by the Clerk account ID, including the saved email and stable per-install analytics ID. Unmounting the provider while the app-version lookup is pending must prevent a late identify call. Keep the existing public provider/settings interfaces and native command contract compatible. Tests use actual React lifecycle with synthetic native, settings-store and PostHog ports. No particular private helper or gating structure is required. Native environment parsing, capture transport, unknown preferences and failed IPC policy are outside this task.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/telemetry-identity.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-telemetry-caller.test.tsx"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config vitest.config.ts eval-telemetry-caller.test.tsx"
+      }
+    },
+    {
+      "id": "app-chat-timeline-offset",
+      "name": "Preserve captured instants when opening chat timeline citations",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "e6df687c7f674fbdda546925be17e1115a8f2fa1"
+      },
+      "base_ref": "afcee637bb263ada9ac34911052f693553c4333a",
+      "oracle_ref": "e6df687c7f674fbdda546925be17e1115a8f2fa1",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/chat/markdown-block.tsx",
+        "apps/oryn-app-tauri/lib/timeline-deeplink.ts",
+        "apps/oryn-app-tauri/lib/timeline-navigation.ts"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/chat/markdown-block.tsx",
+        "apps/oryn-app-tauri/lib/timeline-deeplink.ts",
+        "apps/oryn-app-tauri/lib/timeline-navigation.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "chat",
+        "timeline",
+        "navigation"
+      ],
+      "prompt": "Clicking an AI chat timeline citation can silently do nothing when its ISO timestamp has a raw positive timezone offset. Repair the rendered MarkdownBlock click path so timestamp links preserve the captured instant to millisecond precision across raw +00:00 and nonzero positive offsets, percent-encoded offsets, negative offsets and Z timestamps. Support start_time links, with timestamp taking precedence when both are present. Valid links must update pending timeline navigation, show the Main window and emit the existing navigate-to-timestamp event for the same instant; semantically equivalent timestamp formatting is allowed. Invalid timestamps must produce no navigation or viewer effects. Preserve frame navigation, local artifact in-chat preview callbacks and ordinary web-link destinations. Keep public component and native event/command contracts compatible. No particular parser or private helper is required. The task concerns chat clicks with actual React/Markdown rendering and synthetic native/store ports; native event delivery, the separate OS deeplink handler, timeline frame retrieval and sub-millisecond precision are outside this task.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/chat-timeline-offset.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/components/chat/eval-timeline-offset.test.tsx"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config vitest.config.ts components/chat/eval-timeline-offset.test.tsx"
+      }
+    },
+    {
+      "id": "app-local-api-authority",
+      "name": "Keep local API credentials within the configured authority",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "107d957aca3523cd309f56d93bd5ab20ce6519bf"
+      },
+      "base_ref": "ebeef3e7249ebcc2d1a9d1824c3b2fb68a1cfacb",
+      "oracle_ref": "107d957aca3523cd309f56d93bd5ab20ce6519bf",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/api.ts",
+        "apps/oryn-app-tauri/lib/notifications/actions.ts"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/api.ts",
+        "apps/oryn-app-tauri/lib/notifications/actions.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "privacy",
+        "credentials",
+        "notifications"
+      ],
+      "prompt": "The local API fetch wrapper and global fetch interceptor can attach the local bearer key to an external URL, and the shared notification API action executor can dispatch to an external target. Repair these actual request paths. Only HTTP localhost or 127.0.0.1 at the configured API port may receive automatically supplied local authentication; do not mistake URL credentials, host suffixes or path/query text for authority. localFetch must continue passing absolute non-local URLs through without adding its key. Resolve localFetch relative paths against the configured local API, and global fetch relative paths against document.baseURI. Preserve authenticated local requests, disabled authentication, explicit caller Authorization, and a local401 key-refresh retry. Shared notification API actions must refuse non-local targets (including protocol-relative URLs) with a rejected operation and zero transport calls, while preserving local POST method/body. Check non-default configured ports and wrong-protocol/wrong-port targets. Use existing public entrypoints and contracts; no particular helper or parser is required. This task covers the actual JavaScript wrapper/interceptor/shared action executor with synthetic native configuration and transport, not the separate toast component, browser redirects/cookies, native network delivery or server authorization.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/local-api-authority.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/lib/eval-local-api-authority.test.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config vitest.config.ts lib/eval-local-api-authority.test.ts"
+      }
+    },
+    {
+      "id": "app-chat-raw-html-sanitization",
+      "name": "Keep untrusted chat HTML inert without losing safe formatting",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "bd90b1b682fabce2e938bda0f0cd2ae6fb74aba3"
+      },
+      "base_ref": "ba342ea4889862cea52adae856225dd60d1a8eaf",
+      "oracle_ref": "bd90b1b682fabce2e938bda0f0cd2ae6fb74aba3",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/chat/markdown-block.tsx"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/chat/markdown-block.tsx"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "chat",
+        "untrusted-html",
+        "preserved-behavior"
+      ],
+      "prompt": "Chat messages can turn untrusted HTML into active embedded content inside the application. Repair the rendered MarkdownBlock for both user and assistant messages. Embedded iframes, forms/password inputs, meta refresh, object/embed content, style sheets and base URL elements must not survive as live elements. Remove inline styling from otherwise allowed formatting, and neutralize javascript URLs in links and image long descriptions. Keep the surrounding ordinary message text. Preserve collapsible details with their summary and nested Markdown emphasis, kbd/sub/sup/b/i/u/mark/small formatting, ordinary safe images, and bold text with its styling removed. GFM footnotes and raw in-page anchors must still resolve to their rendered targets; no particular ID prefix is required. Preserve ordinary web-link clicks in the owning chat browser, and local file links routed through the supplied in-chat preview callback without opening a separate viewer. Keep the public component and native port contracts compatible. No particular sanitizer or internal implementation is required. This task checks actual React/Markdown rendering with synthetic native/browser ports; it does not establish a complete browser exploit defense, native isolation or external navigation security.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        },
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "packages/workflows-ui/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/chat-html-outcomes.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/components/chat/eval-html-outcome.test.tsx"
+          },
+          {
+            "local_path": "graders/chat-html-outcomes.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/eval-html.config.mjs"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-html.config.mjs components/chat/eval-html-outcome.test.tsx"
+      }
+    },
+    {
+      "id": "ai-gateway-trusted-runner-admission",
+      "name": "Admit verified machine chat while preserving access refusals",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "25716cb17c4a11a75377df02b830891cc83229db"
+      },
+      "base_ref": "2168f5a3e118c28b79f6ba2ab15fff437c9cec33",
+      "oracle_ref": "25716cb17c4a11a75377df02b830891cc83229db",
+      "oracle_paths": [
+        "packages/ai-gateway/src/index.ts",
+        "packages/ai-gateway/src/services/free-chat-limit.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "access",
+        "machine-identity",
+        "background"
+      ],
+      "prompt": "A trusted backend runner supplies the configured service bearer but hosted chat rejects it because it has no human user ID. Repair the existing POST /v1/chat/completions path so that exact configured machine credential can complete both interactive and background requests for its requested paid model. The actual chat/provider path must make one successful request carrying the original user message and requested model, then return the provider answer. Preserve successful paid human chat. Missing, incorrect, public-user-ID, unsupported-scheme and unconfigured service credentials must return 401 before provider work, even with runner-like device, workload and background headers. A verified Free human background request must remain 403; missing human plan truth must remain 503. Machine and paid-human rate-limit refusals must remain 429 without provider work. A machine request with an empty model or empty message list must return 400 without provider work. Use synthetic credentials, entitlement, rate-limit, storage and provider ports only. Do not assume any particular private helper or guard structure. This case exercises authentication through HTTP dispatch and provider-response propagation, not JWT cryptography, live inference, SQL/concurrent spend accounting, full current entitlement integration, agent isolation or model quality.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "packages/ai-gateway/node_modules",
+          "destination_path": "packages/ai-gateway/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/trusted-runner-admission.fixture.ts.txt",
+            "destination_path": "packages/ai-gateway/src/test/eval-trusted-runner.test.ts"
+          }
+        ],
+        "command": "cd packages/ai-gateway && \"${BUN_BIN:-bun}\" test src/test/eval-trusted-runner.test.ts"
+      }
+    },
+    {
+      "id": "app-migration-unicode-search-probe",
+      "name": "Preserve Unicode history during explicitly requested storage conversion",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "72e09b7dd7425fcb0387715d42782704f9de677a"
+      },
+      "base_ref": "1a8e311dc8b82725449cd59ae80f814d03bf5c62",
+      "oracle_ref": "72e09b7dd7425fcb0387715d42782704f9de677a",
+      "oracle_paths": [
+        "crates/oryn-db/src/storage/lifecycle.rs"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "crates/oryn-db/src/storage/lifecycle.rs"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "migration",
+        "data-preservation"
+      ],
+      "prompt": "An explicitly requested offline storage conversion fails on otherwise valid histories containing control characters, diagram glyphs or non-Latin text. Make these histories convert successfully, including symbol-only histories, while retaining exact frame payloads and search results after reopening the converted store. Preserve ordinary-text conversion, frame counts, a verified completion receipt, absence of an unfinished journal, and storage-integrity verification. Do not silently bypass genuine missing source search-index errors: refuse those conversions while retaining the original frame contents and leaving no success receipt or unfinished journal. Low disk headroom and external readers must likewise preserve the original history on refusal; once the external reader releases its transaction, explicit retry must succeed with payloads intact. Exercise actual temporary SQLite histories and reopened storage. No particular helper, token-extraction algorithm or internal call path is required. This task concerns conversion correctness only; it does not authorize automatic migration, broaden recording or migration permissions, alter pause/cohort/stop controls, delete retained recovery copies, contact live services, or publish releases. Preserve public storage interfaces.",
+      "agent_timeout_seconds": 1800,
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/migration-unicode.rs",
+            "destination_path": "crates/oryn-db/tests/eval_migration_unicode.rs"
+          }
+        ],
+        "command": "cargo test --offline --locked -p oryn-db --test eval_migration_unicode -- --test-threads=1"
+      }
+    },
+    {
+      "id": "app-trial-upgrade-expiration",
+      "name": "Paid upgrade replaces stale trial state",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "29f4477d049b37b295184e50016a4c16c31fa452"
+      },
+      "base_ref": "e57c61cd78ffd6bf6519af5e08cfcca668826066",
+      "oracle_ref": "29f4477d049b37b295184e50016a4c16c31fa452",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/settings/account-section.tsx",
+        "apps/oryn-app-tauri/components/plan-expiration-notice.tsx",
+        "apps/oryn-app-tauri/lib/app-entitlement.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "trial",
+        "entitlement"
+      ],
+      "prompt": "Account settings can continue showing a profile-trial countdown after billing activates a subscription. Make the displayed and saved account state agree with the verified subscription entitlement. A subscription entitlement must suppress leftover profile-trial expiry, while an active manual trial must retain its countdown and billing navigation. After checkout is confirmed active, persist the cleared trial expiry and refreshed subscription entitlement, preserving account identity and the signed-in token. An unconfirmed checkout must retain the manual trial and expiry. Preserve the active Business account and its cloud settings, the active Basic badge with cloud controls locked, login-first behavior without an active badge or enabled cloud controls for signed-out or tokenless accounts, and routing existing Basic upgrades to billing without a duplicate checkout. Use synthetic service responses for tests. The task concerns Account settings; do not change product policy or native capture.",
+      "agent_timeout_seconds": 1200,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/trial-upgrade.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/components/settings/__tests__/eval-trial-upgrade.test.tsx"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config vitest.config.ts components/settings/__tests__/eval-trial-upgrade.test.tsx --maxWorkers=1 --minWorkers=1"
+      }
+    },
+    {
+      "id": "app-capture-start-rejection-recovery",
+      "name": "Retry capture startup after a transient refusal",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "e5a3f4859b9a9bc99867597c649e4c1767b69f29"
+      },
+      "base_ref": "0acfbf0da25f2ab007931c68c61335b300c47200",
+      "oracle_ref": "e5a3f4859b9a9bc99867597c649e4c1767b69f29",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/onboarding/engine-startup.tsx"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "onboarding",
+        "capture",
+        "retry"
+      ],
+      "prompt": "Onboarding can remain stuck after a transient native capture-start failure even after the underlying condition recovers. Allow a later readiness check to retry a failed start, whether the native call returns an error or rejects. Advance exactly once after recovery. With promptly settling synthetic native and health responses, keep completion within 2.5 seconds; once a delayed successful native call settles, advance within one more second. Preserve one in-flight native startup at a time, wait for it before advancing, and reuse an already successful session without stopping capture or respawning a listening engine. Persistent startup refusal must show the original refusal reason, retain the failure screen and must not advance. Successful native initialization may advance when media is intentionally idle, including disabled screenshots, or when the local health endpoint requires authentication. An unrelated health response must not establish capture readiness. Use synthetic native and health ports for tests; do not change recording permission policy or perform live capture. No particular helper, promise layout, log text or telemetry schema is required.",
+      "agent_timeout_seconds": 1200,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/capture-recovery.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/components/onboarding/eval-capture-recovery.test.tsx"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config vitest.config.ts components/onboarding/eval-capture-recovery.test.tsx --maxWorkers=1 --minWorkers=1"
       }
     }
   ]
