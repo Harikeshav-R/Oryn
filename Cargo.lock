@@ -8722,6 +8722,7 @@ dependencies = [
  "once_cell",
  "regex",
  "oryn-a11y",
+ "oryn-config",
  "oryn-core",
  "oryn-db",
  "oryn-screen",

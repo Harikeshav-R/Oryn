@@ -761,6 +761,78 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn audio_flush_and_persistence_diagnostics_reach_mocked_support_upload() {
+        let Some(native_trace) = std::env::var_os("ORYN_TEST_AUDIO_TRACE_PATH") else {
+            return;
+        };
+        let logs = tempfile::tempdir().unwrap();
+        for day in 20..23 {
+            let body = if day == 22 {
+                let mut emitted = std::fs::read_to_string(&native_trace)
+                    .expect("native recorder diagnostic trace");
+                emitted.push_str("email=private@example.com\n");
+                emitted
+            } else {
+                "ordinary rotated log\n".to_string()
+            };
+            std::fs::write(
+                logs.path()
+                    .join(format!("oryn-app.2026-09-{day}.log")),
+                body,
+            )
+            .unwrap();
+        }
+
+        let files = crate::log_files::collect_log_files(&[logs.path().to_path_buf()]).await;
+        let raw = collect_log_text_from_files(files).await;
+        let redacted = crate::feedback_redact::redact_pii_for_feedback(raw, "{}".into())
+            .await
+            .unwrap();
+        let unattended =
+            crate::diagnostic_logs::collect_redacted_from_dirs(&[logs.path().to_path_buf()])
+                .await
+                .unwrap();
+        for report in [&redacted, &unattended] {
+            assert!(report.contains("audio recorder final flush queued successfully"));
+            assert!(report.contains("samples=16000"));
+            assert!(report.contains("duration=1.000s"));
+            assert!(report.contains("audio recorder final flush queue failed"));
+            assert!(report.contains("cause=whisper channel disconnected"));
+            assert!(!report.contains("private@example.com"));
+        }
+
+        let server = MockServer::start().await;
+        Mock::given(method("POST"))
+            .and(path("/api/logs"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"data": {
+                "signedUrl": format!("{}/upload/log", server.uri()), "path": "logs/report.log"
+            }})))
+            .mount(&server)
+            .await;
+        Mock::given(method("PUT"))
+            .and(path("/upload/log"))
+            .and(body_bytes(redacted.as_bytes()))
+            .respond_with(ResponseTemplate::new(200))
+            .mount(&server)
+            .await;
+        Mock::given(method("POST"))
+            .and(path("/api/logs/confirm"))
+            .respond_with(ResponseTemplate::new(200).set_body_json(json!({"data": {"id": 42}})))
+            .mount(&server)
+            .await;
+        upload_report(
+            &Client::new(),
+            &server.uri(),
+            &request(),
+            redacted,
+            None,
+            None,
+        )
+        .await
+        .unwrap();
+    }
+
+    #[tokio::test]
     async fn parity_scan_failure_reaches_support_without_rolling_logs() {
         use oryn_db::{storage, DatabaseManager};
         let root = tempfile::tempdir().unwrap();
@@ -785,6 +857,40 @@ mod tests {
                 "scanning_parity_rows",
                 "no such column: rowid",
                 "\"table\": \"parity_probe\"",
+                "\"status\": \"failed\"",
+            ],
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    async fn archive_verification_failure_reaches_support_without_rolling_logs() {
+        use oryn_db::{storage, DatabaseManager};
+        let root = tempfile::tempdir().unwrap();
+        let db = DatabaseManager::new_hybrid(root.path(), Default::default(), Default::default())
+            .await
+            .unwrap();
+        // SQLite is intact but the committed archive catalog is not. The
+        // single verification pass must reject it and identify the real phase.
+        db.execute_raw_sql_write("INSERT INTO _bulk_files(table_name,path,state,rows,checksum) VALUES('elements','private history','published',1,'invalid')")
+            .await.unwrap();
+        let error = storage::diagnostics::observe(
+            root.path(),
+            "conversion",
+            |_, _| {},
+            db.verify_storage(),
+        )
+        .await
+        .unwrap_err();
+        assert!(error
+            .to_string()
+            .contains("bulk payload catalog is incomplete"));
+        db.close().await;
+        assert_migration_failure_uploaded(
+            root.path(),
+            &[
+                "verifying_archives",
+                "bulk payload catalog is incomplete",
                 "\"status\": \"failed\"",
             ],
         )
@@ -1448,13 +1554,34 @@ mod tests {
 
     #[tokio::test]
     async fn transcription_gateway_failure_reaches_support_after_log_rotation() {
+        assert_transcription_failure_reaches_support_after_log_rotation(
+            504,
+            "upstream inference timed out",
+            1,
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    async fn transcription_rate_limit_reaches_support_after_log_rotation() {
+        assert_transcription_failure_reaches_support_after_log_rotation(
+            429,
+            "queue full or wait deadline; retry later",
+            3,
+        )
+        .await;
+    }
+
+    async fn assert_transcription_failure_reaches_support_after_log_rotation(
+        status: u16,
+        cause: &str,
+        attempts: u64,
+    ) {
         let server = MockServer::start().await;
         Mock::given(method("POST"))
             .and(path("/v1/audio/transcriptions"))
-            .respond_with(
-                ResponseTemplate::new(504).set_body_string("upstream inference timed out"),
-            )
-            .expect(1)
+            .respond_with(ResponseTemplate::new(status).set_body_string(cause))
+            .expect(attempts)
             .mount(&server)
             .await;
         let failure = oryn_audio::transcription::openai_compatible::batch::transcribe_with_openai_compatible(
@@ -1517,8 +1644,12 @@ mod tests {
             "{report}"
         );
         assert!(report.contains("audio=120s, timeout=120s"), "{report}");
-        assert!(report.contains("504 Gateway Timeout"), "{report}");
-        assert!(report.contains("upstream inference timed out"), "{report}");
+        assert!(
+            report.contains(&reqwest::StatusCode::from_u16(status).unwrap().to_string()),
+            "{report}"
+        );
+        assert!(report.contains(cause), "{report}");
+        assert!(report.contains(&format!("attempt={attempts}")), "{report}");
         assert!(!report.contains("hunter2"));
     }
 
