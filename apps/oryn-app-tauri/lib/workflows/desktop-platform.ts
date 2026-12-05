@@ -1,5 +1,6 @@
 // oryn — AI that knows everything you've seen, said, or heard
 // https://oryn.dev
+import { desktopQuestionnaireVoice } from "./questionnaire-voice";
 import { workflowModelPreference } from "./model-choice";
 import { desktopGuides } from "./guides";
 
@@ -25,7 +26,7 @@ import {
   saveWorkProfileToDisk,
 } from "./disk-storage";
 
-import { ensureWorkflowTask, startWorkflowJob, getWorkflowJob, latestWorkflowJob, stopWorkflowJob, loadScheduledCatalog, saveWorkflowCorrections, saveWorkflowEdits } from "./scheduled-discovery";
+import { ensureWorkflowTask, startWorkflowJob, getWorkflowJob, latestWorkflowJob, stopWorkflowJob, loadScheduledCatalog, saveWorkflowCorrections, saveWorkflowEdits, saveWorkflowAnswers } from "./scheduled-discovery";
 import { loadWorkflowScreenshot } from "./source-screenshot";
 
 const WORK_PROFILE_KEY = "oryn-workflows:work-profile:v1";
@@ -155,7 +156,7 @@ export const desktopWorkflowsPlatform: WorkflowsPlatform = {
   analyzeCapturedWork: (days, options) => analyzeCapturedWork(days, options?.workProfile),
   loadCapturedWork: (_days, options) => browserPreview ? loadSavedAnalysis() : loadScheduledCatalog(options?.signal),
   saveCapturedWork: (analysis) => browserPreview ? saveAnalysis(analysis) : saveWorkflowCorrections(analysis),
-  ...(!browserPreview ? { saveWorkflowEdits, managesAnalysis: true, ensureAnalysisTask: ensureWorkflowTask,
+  ...(!browserPreview ? { saveWorkflowEdits, saveWorkflowAnswers, questionnaireVoice: desktopQuestionnaireVoice, managesAnalysis: true, ensureAnalysisTask: ensureWorkflowTask,
     startAnalysisJob: startWorkflowJob, getAnalysisJob: getWorkflowJob,
     getLatestAnalysisJob: latestWorkflowJob, cancelAnalysisJob: stopWorkflowJob,
     subscribeAnalysisActivity: subscribeWorkflowActivity } : {}),

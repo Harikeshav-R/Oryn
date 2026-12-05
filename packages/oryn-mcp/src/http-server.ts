@@ -201,11 +201,13 @@ function makeFetchAPI(orynPort: number, client: () => McpClient) {
     /\/+$/,
     "",
   );
+  const apiKey = process.env.ORYN_LOCAL_API_KEY || process.env.ORYN_API_KEY;
   return async (endpoint: string, options: RequestInit = {}): Promise<Response> =>
     fetch(`${base}${endpoint}`, {
       ...options,
       headers: {
         "Content-Type": "application/json",
+        ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
         "x-oryn-client": "mcp",
         "x-oryn-agent": client(),
         ...options.headers,

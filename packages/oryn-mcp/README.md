@@ -141,6 +141,17 @@ The server exposes:
 | `--listen-on-lan` | Bind `0.0.0.0` so other devices on the LAN can connect. Requires `--api-key`. | off (binds `127.0.0.1`) |
 | `--api-key <secret>` | Bearer token required for non-loopback requests (`Authorization: Bearer <secret>`). Loopback always allowed. | none |
 
+When the Oryn API requires authentication, set `ORYN_LOCAL_API_KEY`
+in the HTTP server's environment (`ORYN_API_KEY` is the fallback). Obtain
+it with `oryn auth token`, and keep it out of client configuration and
+chat. The server uses this key for upstream API requests, including retrieval
+telemetry. `--api-key` is a separate credential for callers connecting to MCP;
+it is never forwarded to the Oryn API.
+
+```bash
+ORYN_LOCAL_API_KEY="$(oryn auth token)" npx -y oryn-mcp --http
+```
+
 **Connecting a remote MCP client:**
 
 Point any MCP client that supports HTTP transport at the `/mcp` endpoint:
