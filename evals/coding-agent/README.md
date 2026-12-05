@@ -9,9 +9,30 @@ This is an agent eval suite, not a unit-test suite. Every case contains:
 - saved prompt, transcript, candidate patch, grader output, runtime fingerprint, and result;
 - repeated-trial reporting with success rate, `pass@k`, and `pass^k`.
 
-The current app corpus contains 49 git-mined regressions. See
+The current app corpus contains 59 git-mined regressions. See
 [DESIGN.md](./DESIGN.md) for the Anthropic guidance, source contract, and
 history-mining workflow. The companion website manifest uses this same harness.
+
+`app-onboarding-fresh-assignment-login` selects thirteen historical React outcome
+tests for disabled/absent experiment flags, final-identity assignment, pinned
+routes, fresh-login completion across login-screen unmounts, hydration/resume
+exclusion and preserved treatment/control eligibility. The actual page and, for
+the login-transition cases, real login gate run against synthetic settings,
+managed-policy, analytics and native-command ports. Other slides are test doubles.
+The parent fails two intended outcomes and preserves eleven; the reference and
+the matching thirteen tests in current product source pass. Unselected product
+tests are explicitly skipped, not counted as verified outcomes.
+
+Run `bun test evals/coding-agent/calibrate-onboarding-assignment.test.js` with the
+desktop's JavaScript test dependencies installed. Controls reject an unused
+correct page, stale callback acceptance, duplicate or lost completion, hydration
+miscounting, blanket control assignment and false error telemetry, while accepting
+equivalent state naming and distinguishing missing-source setup errors. Only the
+page and login gate are applied by the historical oracle. Dependencies are linked
+only when grading begins; this does not establish execution isolation. No live
+login, PostHog delivery, checkout, recorder or native build is exercised, and no
+model trial is implied. Newer workflow/auth-restore behavior remains outside the
+historical case.
 
 The MCP config symlink case grades Settings-side IO with synthetic files and
 real links on a symlink-capable host. Its platform path-resolution port is
@@ -52,7 +73,7 @@ Grader timeouts and terminating signals cannot establish a failing baseline:
 `--verify` requires a behavioral `fail` followed by an oracle `pass`.
 Known command-unavailable exits (126/127), Rust compiler failures before test execution,
 Bun unhandled test-load errors, and
-Node missing-module/syntax diagnostics and Vitest URL-load or imported-module collection failures
+Node missing-module/syntax diagnostics and Vitest/Vite import-resolution, URL-load or imported-module collection failures
 with zero tests are also reported as `error`, with a
 `grader_error_kind` in the result. A missing import followed by an oracle pass
 therefore cannot certify a regression. Plain failed assertions and successful
@@ -66,9 +87,9 @@ change, caused it. Report error counts and inspect candidate-caused errors befor
 comparing model success rates. No isolation or model-quality claim follows.
 
 Run the synthetic runner controls with `bun test ./evals/coding-agent/run.test.ts`.
-Forty-three end-to-end controls cover baseline/reference timeouts and signals,
+Fifty end-to-end controls cover baseline/reference timeouts and signals,
 missing ESM/CommonJS modules, Node/Bun syntax and Bun import errors, Vitest
-collection failures (including alias imports), missing PostCSS-plugin startup
+collection failures (including alias imports and Vite resolve-import diagnostics), missing PostCSS-plugin startup
 failures, Rust/Cargo compilation failures and assertions quoting compiler output,
 quoted diagnostics followed by real assertions, unavailable or non-executable
 commands, genuine failures, assertions quoting diagnostic words or complete diagnostic blocks,
@@ -276,3 +297,202 @@ effects. It does not prove rendered UI rollback, native filesystem durability,
 cross-process races, or recovery after the final store save fails. No installed
 packages or native build is needed. Source setup errors cannot establish the
 regression. Actual model trials and enforced trial isolation remain separate.
+
+The `ai-gateway-glm-bounded-tool-history` case observes outgoing SDK requests
+from the real GLM and OpenAI provider methods, including streaming. It checks
+Pi-triggered bounds, retained evidence and tool pairing while preserving small
+results, ordinary clients, user/assistant prose, caller inputs and other providers.
+The parent fails twelve intended outcomes and preserves fourteen; the historical
+fix and current gateway/protocol implementation pass all twenty-six.
+
+Run `bun test evals/coding-agent/calibrate-glm-tool-history.test.js` for bypass,
+streaming, boundary, identity-loss and preserved-client controls. A different
+valid head/tail allocation is accepted. The SDK transport and telemetry are
+synthetic; there is no live inference, token-budget sufficiency, encrypted
+transport, gateway authentication, native persistence, model or isolation claim.
+
+
+## GLM response-to-tool conversion
+
+`ai-gateway-glm-tool-call-boundary` exercises actual GLM completion and streaming
+providers with synthetic SDK responses. Forty-two outcomes cover known XML/JSON
+calls, typed arguments, multiple unique IDs, fragmented streams, ordinary text,
+unknown names, malformed arguments, absent tools, existing native calls and
+other OpenAI providers. The broken parent fails fifteen conversions and preserves
+twenty-seven neighbors; the reference and current selected source pass all
+forty-two outcomes (374 assertions).
+
+Run `bun test evals/coding-agent/calibrate-glm-tool-calls.test.js` for fourteen
+controls. These reject unused correct providers, completion/streaming bypasses,
+unknown-name conversion, duplicate IDs, lost argument types, missing converted
+finish reasons and blanket refusal. Equivalent parser naming and additional
+valid finish metadata on unconverted completions are accepted. Missing provider
+source is a setup error. No installed dependencies are required.
+
+The SDK and telemetry ports are synthetic; GLM/OpenAI provider dispatch and
+current shared protocol are real. This does not execute tools or establish live
+model behavior, full schema validation, every malformed XML form, prompt-injection
+resistance, native permission checks, encrypted transport or agent isolation.
+These are corpus and grader checks, not model trials.
+
+
+## Meeting summary completion and saved-note handoff
+
+`app-meeting-summary-handoff` mounts the real NoteView, summary surface and
+Markdown renderer with the real lifecycle, stream reducer and save queue.
+Nine DOM/IO outcomes cover retained streamed text, empty/stale saved reads,
+read failure and recovery, already-saved initial state, execution identity,
+active-run preservation and unmount cleanup. The parent fails five intended
+assertions and preserves four outcomes; reference and selected current source
+pass all nine. Only the two production component files are applied as oracle.
+
+Run `bun test evals/coding-agent/calibrate-meeting-handoff.test.js` with the
+app JavaScript dependencies installed. Calibration distinguishes behavioral
+failures from missing-source setup and rejects an unused helper, stale reads,
+lost completion rendering, early refresh bookkeeping and blanket refusal.
+Equivalent helper naming remains accepted.
+
+API, native, analytics, context, chat and unrelated child UI ports are synthetic.
+The host applies real onSaved callbacks to the meeting prop and permits the
+existing autosave of that same note; this is not proof of backend persistence,
+crash recovery, real generation, native capture or filesystem isolation.
+Dependencies are exposed only during grading. No model trial is implied.
+
+
+## Verified enterprise allowance through gateway metadata
+
+`ai-gateway-enterprise-allowance` joins real authentication, gateway context and
+connection construction with synthetic Clerk and website ports. Twenty outcomes
+cover enterprise precedence only after complete entitlement proof, ordinary
+consumer capacity, rejection boundaries, hashed identity, serialized metadata,
+OpenAI/Anthropic credential removal, cache identity and service/anonymous paths.
+The parent fails five intended assertions and preserves fifteen; reference and
+selected current source pass twenty. Only auth and gateway service are oracle
+patches. This standalone Bun suite needs no installed dependencies.
+
+Run `bun test evals/coding-agent/calibrate-enterprise-allowance.test.js` for
+parent/reference, equivalent naming, auth-only/gateway-only bypass, weak flag,
+early entitlement bypass, blanket Ultra, wrong wire metadata and missing-source
+controls. No website product code is included in this public case.
+
+The actual internal plan policy, model classification and account cache execute;
+an unrelated newer GLM provider import is replaced by an unused constant.
+This verifies connection configuration, not full route dispatch, cryptographic
+verification, website membership computation, real gateway spend enforcement,
+settlement, SDK requests, model outcomes or filesystem isolation.
+
+
+## Restricted enterprise onboarding
+
+`app-restricted-enterprise-onboarding` renders the actual React entitlement gate
+and real entitlement policy. Ten outcomes cover live sign-in, cached identity
+and build-resolution transitions, alongside ordinary/paid/tokenless consumer,
+managed-build and explicit no-auth paths. The parent fails two visibility
+assertions and preserves eight outcomes; reference and current source pass ten.
+Permitted paths also preserve absence of recorder-stop commands.
+
+Run `bun test evals/coding-agent/calibrate-restricted-onboarding.test.js` with
+existing frontend dependencies installed. Calibration rejects blanket onboarding
+access/refusal, premature build classification, lost paid-personal exceptions,
+missing token requirements and ignored restriction flags. Equivalent internal
+names pass; missing source remains setup failure. The grader is installed only
+after an evaluated trajectory. Settings, managed policy, analytics and native
+commands are synthetic. Native auth, recorder durability, persisted enterprise
+policy, live downloads and execution isolation are outside this UI evidence.
+
+
+## Local-only preset preservation
+
+`app-local-preset-preservation` executes the actual settings provider, shared
+settings store and write queue against synthetic native storage and account data.
+Twelve outcomes cover cold loads, repeated reloads, sign-in/subscription/sign-out
+transitions, malformed saved data, invalid mutations, mixed configurations and
+preserved explicit edits. The parent fails eight assertions and preserves four
+outcomes; the historical reference and selected current code pass twelve.
+Only the settings module is applied as the oracle.
+
+Run `bun test evals/coding-agent/calibrate-local-presets.test.js` to check known
+correct/broken, unused-helper, cloud-seeding, account-reset, silent-repair and
+blanket-refusal controls, equivalent helper naming and missing-source errors.
+The standalone grader needs no installed packages. React hooks and native,
+account, event and analytics ports are synthetic; mount effects do not execute.
+It does not prove rendered deletion controls, live account refresh, native
+durability, enforced isolation or model performance. Preset dependency deletion
+recovery remains a separate case.
+
+## Overlapping chat settings and preset outcomes
+
+The `app-chat-overlapping-load-isolation` grader retains all thirteen original
+hook/store outcomes and adds delayed-settings-read races. The saved reopen
+target and emitted preset must belong to the newest chat after an older read
+finishes. The old grader passed a variant with those guards removed; the two
+new outcomes reject it. The historical parent fails three outcomes and preserves
+twelve; the reference and selected current source pass all fifteen.
+
+Run `bun test evals/coding-agent/calibrate-chat-overlap.test.js` with desktop
+JavaScript dependencies installed. Calibration covers the parent, reference,
+the original false pass, separate settings/preset bypasses, equivalent request
+guard naming, missing source and preserved navigation behavior. The fixture
+runs the actual React hook and chat store with synthetic disk, settings and
+event ports; title generation is stubbed to prevent model/native execution.
+
+This proves the selected delayed-read ordering, not native persistence, failures
+or races within the settings writer, the complete rendered chat UI, real model
+selection or enforced agent isolation. No model trial is implied.
+
+## MCP live database boundary
+
+`mcp-live-database-boundary` builds the real historical MCP entrypoint and drives
+its stdio tools through the SDK against a loopback API. A child-process preload
+models CLI failures/results and records selected filesystem/subprocess effects.
+Missing credentials and invalid CLI output must never reach the database; five
+preserved paths cover environment precedence, the legacy key and three CLI
+discovery routes. Repeated calls verify request credentials and visible results.
+
+Run `bun test evals/coding-agent/calibrate-mcp-db-boundary.test.js` with MCP
+dependencies installed. Controls reject the historical fallback, an unused fix,
+SQLite access without an existence probe, swallowed direct reads, lost CLI
+recovery and blanket denial; equivalent helper naming passes. Missing entrypoint
+is retained as a build error rather than intended regression evidence.
+
+Only the entrypoint is the historical oracle. This does not grade instruction
+wording or prove model compliance, native database locking, OS-wide filesystem
+isolation, real CLI/keychain discovery, package publication or other platforms.
+The observed IO ports are synthetic, not a universal access sandbox. Product
+startup tests with supplied credentials do not exercise the missing-key fallback.
+
+## Image cache fields at the provider boundary
+
+`ai-gateway-image-cache-boundary` executes the real OpenAI provider methods
+against a synthetic SDK that snapshots each submitted request. Fourteen outcomes
+cover both streaming modes, three supported image input shapes, image-only
+history, text cache boundaries, disabled history caching and older models.
+The parent has eight intended failures and six preserved passes; the historical
+reference and selected current code pass all fourteen. Returned content is also
+checked, so suppressing provider calls cannot manufacture a pass.
+
+Run `bun test evals/coding-agent/calibrate-image-cache.test.js`. Calibration
+rejects an unused fix, either caller reintroducing image fields, dropped images
+and disabled caching, while accepting equivalent internal predicate naming.
+Missing source remains an import error. Only the provider source is the oracle.
+
+The SDK and error-reporting ports are synthetic; no model or network calls run.
+This does not prove upstream API acceptance, gateway authorization/billing,
+audio/file/refusal normalization, model quality or trial isolation.
+
+## Expired certificate recovery
+
+`app-expired-certificate-recovery` exercises the public provider-error message
+and presentation interfaces. Eleven outcomes cover the escaped expired-TLS
+signature across hosted, remote and local presets, case normalization, raw-error
+suppression, unknown-text fallback and preserved authentication, throttling and
+safety-refusal guidance. The parent fails five intended outcomes and preserves
+six; the historical reference and selected current code pass all eleven.
+
+Run `bun test evals/coding-agent/calibrate-certificate-error.test.js`. Nine
+controls reject an unused fix, blanket connection classification, raw copy,
+nonretryable recovery and divergent message output, while accepting equivalent
+predicate logic and distinguishing missing source from behavior failure.
+Only the error module is the oracle. These synthetic function outcomes do not
+prove rendered UI, actual retry dispatch, TLS recovery or provider availability.
+No network calls, model trials or native builds run.
