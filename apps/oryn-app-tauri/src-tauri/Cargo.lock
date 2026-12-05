@@ -6517,6 +6517,15 @@ dependencies = [
 ]
 
 [[package]]
+name = "jsonc-parser"
+version = "0.33.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "9ff5a48f48971be8e762a6ff955725a0802b6e46c441057992da5a673db9fd3a"
+dependencies = [
+ "serde_json",
+]
+
+[[package]]
 name = "jsonptr"
 version = "0.6.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -11212,7 +11221,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.7.67"
+version = "2.7.69"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -11348,7 +11357,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-audio"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "anyhow",
  "audiopipe",
@@ -11429,7 +11438,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "dirs 6.0.0",
  "oryn-cpu-features",
@@ -11442,7 +11451,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "anyhow",
  "async-imap",
@@ -11489,7 +11498,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -11544,11 +11553,11 @@ dependencies = [
 
 [[package]]
 name = "oryn-cpu-features"
-version = "0.4.50"
+version = "0.4.51"
 
 [[package]]
 name = "oryn-db"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "anyhow",
  "chrono",
@@ -11587,7 +11596,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-engine"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "anyhow",
  "arc-swap",
@@ -11607,6 +11616,7 @@ dependencies = [
  "http-body-util",
  "hyper-util",
  "image 0.25.10",
+ "jsonc-parser",
  "libc",
  "lru",
  "md5 0.7.0",
@@ -11662,7 +11672,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "anyhow",
  "chrono",
@@ -11678,14 +11688,14 @@ dependencies = [
 
 [[package]]
 name = "oryn-fs"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "libc",
 ]
 
 [[package]]
 name = "oryn-overlay-win"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "serde",
  "serde_json",
@@ -11710,7 +11720,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-redact"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "aho-corasick",
  "anyhow",
@@ -11749,7 +11759,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-resource"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "serde",
  "sysinfo",
@@ -11769,7 +11779,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -11837,7 +11847,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-sqlite-coordinator"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "fs2",
  "libsqlite3-sys",
@@ -11852,7 +11862,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-sqlite-recovery"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "cc",
  "libsqlite3-sys",
@@ -11860,7 +11870,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-sync"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
@@ -11880,7 +11890,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-telemetry-wire"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "serde",
  "serde_json",
@@ -11891,7 +11901,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.4.50"
+version = "0.4.51"
 dependencies = [
  "argon2 0.5.3",
  "chacha20poly1305",
