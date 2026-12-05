@@ -1,0 +1,34 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "oryn-cloud",
+  "version": "0.1.0",
+  "description": "Search your synced Oryn history across devices. Requires Data Sync.",
+  "author": { "name": "Oryn", "url": "https://oryn.dev" },
+  "homepage": "https://oryn.dev",
+  "repository": "https://github.com/Harikeshav-R/Oryn",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "keywords": ["oryn", "memory", "search", "data-sync"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Oryn Cloud",
+        "shortDescription": "Search your synced screen and audio history",
+        "longDescription": "Find recorded screen content, audio transcriptions, app data, and memories synced from your Oryn devices. Sign in to Oryn and enable Data Sync on the devices you want to search. This connector reads synced records only; it cannot access unsynced local recordings or control your computer.",
+        "developerName": "Oryn",
+        "category": "Productivity",
+        "capabilities": ["Read"],
+        "websiteURL": "https://oryn.dev",
+        "privacyPolicyURL": "https://oryn.dev/privacy",
+        "termsOfServiceURL": "https://oryn.dev/terms",
+        "brandColor": "#000000",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png",
+        "defaultPrompt": [
+          "Which of my Oryn devices have synced recently?",
+          "Find the pricing discussion from yesterday on my synced devices.",
+          "Find my recent project notes across my synced devices."
+        ]
+      }
+    }
+  }
+}

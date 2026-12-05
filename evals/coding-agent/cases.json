@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "suite": "oryn-app-coding-agent-regressions",
-  "dataset_version": "2026-11-24.3",
+  "dataset_version": "2026-11-24.2",
   "suite_type": "regression",
   "owner": "oryn engineering",
   "policy": {
@@ -3299,6 +3299,234 @@
           }
         ],
         "command": "bun test ./evals/coding-agent/graders/free-evidence.test.ts"
+      }
+    },
+    {
+      "id": "ai-gateway-account-standing-provenance",
+      "name": "Keep temporary sign-in locks and stale account IDs distinct from revocation",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "e8732d64bb543cd17b7cd798e74027fcf168573c"
+      },
+      "base_ref": "a9ddc64913d5a0cee60de9a582cb5293298f6ec7",
+      "oracle_ref": "e8732d64bb543cd17b7cd798e74027fcf168573c",
+      "oracle_paths": [
+        "packages/ai-gateway/src/utils/auth.ts",
+        "packages/ai-gateway/src/utils/clerk-standing.ts",
+        "packages/ai-gateway/src/utils/rate-limiter.ts",
+        "packages/ai-gateway/src/types.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "authentication",
+        "account-standing",
+        "gateway"
+      ],
+      "prompt": "The gateway can refuse an otherwise entitled account because its identity provider temporarily locks new sign-ins, and can treat a stale database account ID as proof of permanent deletion. Repair actual HTTP admission for paid accounts. On GET /anthropic/v1/models, both good and temporarily locked accounts must return 200 with the provider's nonempty model list and exactly one model-list provider call. On that route and POST /v1/chat/completions, a banned account must receive 403 with account_not_in_good_standing and reason banned. A deleted subject verified from this request's signed credential must receive the same 403 error with reason deleted. A provider 404 for a subject obtained only from the website account row must instead return retryable 503 with account_status_unavailable. Preserve the established JSON error envelope. Refused requests must not reach the model provider. Exercise both request-verified and website-row identity paths through the real router, authentication and durable-object admission logic. Identity verification, entitlement/standing responses, provider model listing and durable storage are synthetic ports; other network traffic is refused. Any implementation achieving these outcomes is acceptable, without requiring particular private field names. This case does not cover cryptographic verification, cache migration, live provider behavior, native transcription retries, concurrent admission, model quality or agent isolation.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "packages/ai-gateway/node_modules",
+          "destination_path": "packages/ai-gateway/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/account-standing.fixture.ts.txt",
+            "destination_path": "packages/ai-gateway/src/test/eval-standing-http.test.ts"
+          }
+        ],
+        "command": "cd packages/ai-gateway && \"${BUN_BIN:-bun}\" test src/test/eval-standing-http.test.ts"
+      }
+    },
+    {
+      "id": "app-attachment-owner-handoff",
+      "name": "Keep asynchronous file attachments with their initiating chat",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "f1bcd5bbbb9d838e471cb73e3ec0e88316ef89e7"
+      },
+      "base_ref": "1f35d982415a6ebb5509dcbd8243772cd8a128b9",
+      "oracle_ref": "f1bcd5bbbb9d838e471cb73e3ec0e88316ef89e7",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "chat",
+        "attachments",
+        "ownership"
+      ],
+      "prompt": "File attachments can disappear or reach the wrong chat when file reads finish after a pane closes or the foreground chat changes. Fix the attachment hook so a secondary pane file completion remains in its initiating session draft after unmount. A pending foreground read must complete in its original chat, clear its pending entry, and leave the newly selected chat and its local attachment list untouched. Window-level drops must reach only the pane under their pointer, using physical coordinates and device pixel ratio; keep every file in a multiple-file foreground drop. Cancelled pickers must perform no file read or draft creation. Failed reads must clear pending work without adding an attachment or disturbing another draft. Late completion must not recreate a deleted or hidden chat draft. Keep ordinary successful attachment handling working. Checks exercise the actual hook and in-memory chat store with synthetic native dialog/file/document-extraction and locale ports. Native webview delivery, disk persistence, and rendered composer integration are outside this task. Add or update focused tests as needed.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/attachment-owner.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/components/chat/standalone/hooks/eval-attachment-owner.test.tsx"
+          },
+          {
+            "local_path": "graders/attachment-owner.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/eval-attachment-owner.config.mjs"
+          },
+          {
+            "local_path": "graders/attachment-owner-locale.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-attachment-locale.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && bun x --no-install vitest run --config eval-attachment-owner.config.mjs"
+      },
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/chat/standalone/hooks/use-chat-attachments.ts",
+        "apps/oryn-app-tauri/components/chat/standalone/hooks/use-session-draft-field.ts"
+      ],
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ]
+    },
+    {
+      "id": "ai-gateway-background-request-preservation",
+      "name": "Preserve the complete request when recovering an exhausted background allowance",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "1c0a271403a4128a2238c355e5820b7f18c98eac"
+      },
+      "base_ref": "5eb2bd80952a7302f20f46f561abdbb136950f86",
+      "oracle_ref": "1c0a271403a4128a2238c355e5820b7f18c98eac",
+      "oracle_paths": [
+        "packages/ai-gateway/src/handlers/chat.ts",
+        "packages/ai-gateway/src/services/background-limit-fallback.ts",
+        "packages/ai-gateway/src/index.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "background",
+        "allowance",
+        "request-integrity"
+      ],
+      "prompt": "An already-authorized background request exhausts its hosted allowance. Its recovery attempt can silently lose developer instructions, older context, tool descriptions and schema metadata, or most of its output budget. Repair the existing chat completion handler so an enabled, configured text-only recovery makes one alternate provider attempt with the complete message sequence, roles, tool-call associations, tool schemas, requested output budget, response format and other request options preserved. Do not mutate the caller request. Preserve the real provider response and streamed tool-call result. A model substitution is allowed; no particular private helper name or provider model is required. A successful primary needs no recovery. Disabled or unconfigured recovery and requests with images or files must retain the original allowance refusal without dropping input. If recovery is unavailable, preserve the original hosted_ai_allowance_exceeded 429 response. Ordinary requests-per-minute throttling must not activate allowance recovery; an empty message list must return 400 before provider work. Tests use the existing handler entrypoint with both legacy and current option spellings, synthetic provider and telemetry ports, and denied external network. Authorization and paid-plan HTTP dispatch, safety-refusal recovery policy, actual provider compatibility, concurrent spend accounting and model quality are outside this case. Add focused tests for the outcomes.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "packages/ai-gateway/node_modules",
+          "destination_path": "packages/ai-gateway/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/background-request.fixture.ts.txt",
+            "destination_path": "packages/ai-gateway/src/test/eval-background-request.test.ts"
+          }
+        ],
+        "command": "cd packages/ai-gateway && \"${BUN_BIN:-bun}\" test src/test/eval-background-request.test.ts"
+      }
+    },
+    {
+      "id": "app-canvas-preview-persistence",
+      "name": "Keep unaccepted canvas positions out of saved Live Views",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "d8621a14179173c7eb4df82085d9a209251f4454"
+      },
+      "base_ref": "85ae3c99fc1369b7261667cd5c083730d361ea0e",
+      "oracle_ref": "d8621a14179173c7eb4df82085d9a209251f4454",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/settings/brain-overview.tsx"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/settings/brain-overview.tsx",
+        "apps/oryn-app-tauri/components/settings/live-view-canvas.tsx",
+        "apps/oryn-app-tauri/lib/live-views/canvas-layout.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "canvas",
+        "persistence"
+      ],
+      "prompt": "A Live View with no saved canvas yet can preview an AI-proposed new block before the user accepts it. Canvas viewport changes during that review currently send positions for the unaccepted block to native persistence, which rejects them. Keep previews visible, but send and persist canvas positions only for blocks in the saved view until acceptance. Resetting the zoom and then zooming in during review must successfully persist the viewport without a save-error notification. Preserve the saved block positions and correct view ownership. Keep ordinary viewport editing without proposals working. For an existing canvas, preserve stored notes and allow note-text edits during review without saving the proposed block. Rejecting all proposals must leave the saved view and annotations intact, make no view-definition save, and allow later canvas editing. Accepting all proposals must persist the added block, leave annotations intact and allow later canvas edits with the newly accepted block positions. Preserve the public BrainOverview interface and the synthetic native command boundary. Exact save-call counts, DOM identities, test IDs, CSS and private helper names are not prescribed. Use synthetic data and external ports only; do not perform live model calls or native/customer storage operations.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/canvas-outcome.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-canvas-outcome.test.tsx"
+          },
+          {
+            "local_path": "graders/canvas-outcome.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/eval-canvas-outcome.config.mjs"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-canvas-outcome.config.mjs"
+      }
+    },
+    {
+      "id": "app-onboarding-notification-transport",
+      "name": "Deliver onboarding follow-ups through the app-control server",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "35caddb4562d3bd15fdb0aa3f7928ce20dfed93c",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/5844"
+      },
+      "base_ref": "a7d74fb9adf6c9c286ce9cfa33b2e8c9c62135bc",
+      "oracle_ref": "35caddb4562d3bd15fdb0aa3f7928ce20dfed93c",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/live-views/onboarding-follow-up.ts",
+        "apps/oryn-app-tauri/lib/notifications/app-server.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/live-views/onboarding-follow-up.ts",
+        "apps/oryn-app-tauri/lib/notifications/app-server.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "notifications",
+        "retry",
+        "transport"
+      ],
+      "prompt": "An already scheduled onboarding follow-up dispatches its permitted dashboard work but never delivers its notification because notification requests go to the recording engine. Repair the existing runDueOnboardingLiveViewFollowUp default transport. Keep Pipe runs on the engine transport, deduplicate shared Pipe bindings, and POST notifications to the app-control server using its native runtime port; use localhost:11435 if native configuration lookup fails. Preserve the notification link to the originating Live View. Persist sent status only after notification acceptance, and suppress later duplicate delivery. A rejected notification must remain scheduled for a later retry that can recover and persist sent status. If all engine dispatches fail, schedule a retry without sending a notification. A future deadline or a missing view must perform no transport work. Use synthetic native configuration, storage and network ports. This task fixes delivery of an existing scheduled follow-up; it does not authorize new scheduling, activation of paused work, claim completed Pipe results, or change notification wording or notification policy. Native display, engine completion, multi-window concurrency, recording and live service behavior are outside scope.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/notification-transport.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-notification-transport.test.ts"
+          },
+          {
+            "local_path": "graders/notification-transport.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/eval-notification-transport.config.mjs"
+          },
+          {
+            "local_path": "graders/notification-localization.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-notification-localization.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-notification-transport.config.mjs"
       }
     }
   ]

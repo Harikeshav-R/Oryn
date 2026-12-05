@@ -915,3 +915,63 @@ a setup error. Only URL configuration is mocked. The companion paid-plan-label
 case covers a separate omission invariant. Fixtures are installed at grading;
 no UI/native recording, live provider verification, agent isolation or model
 improvement is established.
+
+## Account-standing provenance
+
+`ai-gateway-account-standing-provenance` exercises the real gateway HTTP router,
+authentication and durable-object admission logic. Twelve synthetic scenarios
+cover temporary sign-in locks, proven deletion versus a stale website account ID,
+banned accounts, preserved model discovery and refusal before provider work.
+With explicit denial reason checks, the historical parent fails ten complete
+outcomes and preserves two; the reference
+passes all twelve. This does not establish live identity verification, cache
+migration, native retry behavior, concurrency safety or model improvement.
+
+Run `bun test evals/coding-agent/calibrate-account-standing.test.js` for the
+known-broken/correct, unused fix, permissive admission, blanket refusal, equivalent
+private field and missing-source controls. Dependency setup errors are separate
+from intended behavior failures. Use the shared runner's `--verify` for the case.
+
+### Attachment owner handoff
+
+`app-attachment-owner-handoff` exercises the actual attachment hook and in-memory chat store across delayed file reads, pane unmount, foreground navigation, pointer-scoped drops, cancellation and read failure. Hidden/deleted owners stay absent and ordinary multiple-file attachment survives. Native file/dialog/extraction and locale ports are synthetic; this does not establish native delivery, disk persistence or full composer integration. Run `bun test evals/coding-agent/calibrate-attachment-owner.test.js` with the desktop test dependencies available. Historical verification and mutation calibration are not model trials or an isolation claim.
+
+### Background allowance request preservation
+
+`ai-gateway-background-request-preservation` drives the existing chat handler through synthetic provider ports. Thirteen outcomes preserve message roles, context, tool schemas, output budgets, response formats and streamed tool results during enabled allowance recovery, plus successful-primary and refusal behavior. Parent verification fails four intended outcomes and preserves nine; the historical fix passes thirteen. Run `bun test evals/coding-agent/calibrate-background-request.test.js`. Paid-plan HTTP admission, safety-refusal policy, actual provider compatibility, concurrent accounting, execution isolation and model performance remain separate. Fixtures and dependency links are installed only when grading starts.
+
+
+## Unaccepted canvas positions
+
+`app-canvas-preview-persistence` renders the real overview and canvas against
+synthetic native, generation and settings ports. Five outcomes check a fresh
+canvas during proposal review, normal editing, existing annotations, rejection
+and acceptance. The parent fails the unaccepted-position assertion and preserves
+four outcomes; the reference and current component pass all five. Native writes
+are copied at invocation and complete asynchronously; stored effects are checked
+without requiring exact call counts, DOM identity or private names.
+
+Run `bun test evals/coding-agent/calibrate-canvas-outcome.test.js` with desktop
+test dependencies installed. Controls cover unused correct code, blanket write
+suppression, dropped annotations and blocked acceptance; equivalent private names
+and test attributes pass. Missing source is a setup error. Hidden fixtures and
+dependencies are installed only at grading. This does not establish native
+storage, browser geometry, agent isolation or model performance.
+
+## Onboarding notification transport
+
+`app-onboarding-notification-transport` exercises the existing follow-up
+orchestration, activation storage, time helper and app-control client with
+synthetic native and transport ports. Six outcomes cover runtime-port delivery,
+configuration fallback, refusal followed by retry, replay suppression, failed
+engine dispatch, future deadlines and missing views. It observes the default
+transport rather than injecting a replacement notification helper. The historical
+parent fails three delivery outcomes and preserves three; the reference and
+current source pass all six.
+
+Run `bun test evals/coding-agent/calibrate-notification-transport.test.js` with
+desktop dependencies installed. Fixtures and dependency links are materialized
+only when grading begins. These checks do not establish native notification
+display, completed Pipe results, policy authority to start work, multi-window
+concurrency, execution isolation or model performance. The task covers an already
+scheduled follow-up and does not authorize activating paused work.
