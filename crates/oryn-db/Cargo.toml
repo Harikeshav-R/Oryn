@@ -34,6 +34,7 @@ oryn-config = { path = "../oryn-config" }
 oryn-semantic = { path = "../oryn-semantic" }
 oryn-resource = { path = "../oryn-resource" }
 oryn-sqlite-coordinator = { path = "../oryn-sqlite-coordinator" }
+oryn-secrets = { path = "../oryn-secrets" }
 zerocopy = { version = "0.7.32" }
 
 tokio = { workspace = true }
@@ -60,7 +61,6 @@ windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_Storage
 
 [dev-dependencies]
 oryn-core = { path = "../oryn-core" }
-oryn-secrets = { path = "../oryn-secrets" }
 
 [[bench]]
 name = "db_benchmarks"

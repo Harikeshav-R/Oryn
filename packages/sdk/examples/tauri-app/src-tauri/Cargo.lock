@@ -7139,6 +7139,7 @@ dependencies = [
  "oryn-config",
  "oryn-fs",
  "oryn-resource",
+ "oryn-secrets",
  "oryn-semantic",
  "oryn-sqlite-coordinator",
  "serde",

@@ -122,7 +122,8 @@ pub(crate) async fn context(
         json!({"revision":value["revision"].as_u64().unwrap_or(0), "now":Utc::now().to_rfc3339(),
         "historyStart":(Utc::now()-ChronoDuration::days(90)).to_rfc3339(), "checkedThrough":value["checkedThrough"],
         "profile":work_profile_payload(profile.as_ref()), "workflows":workflows,
-        "outputContract":include_str!("../../../oryn-core/assets/pipes/workflow-discovery/output.md")}),
+        "outputContract":include_str!("../../../oryn-core/assets/pipes/workflow-discovery/output.md"),
+        "workflowOutputContract":include_str!("../../../oryn-core/assets/pipes/workflow-review/output.md")}),
     ))
 }
 
@@ -590,8 +591,14 @@ fn apply_feedback(workflow: &mut Value, body: &CorrectionRequest) -> Result<(), 
                 "Only small descriptive workflow corrections are allowed.",
             ));
         }
-        if fields.keys().any(|key| workflow["userEdits"].get(key).is_some()) {
-            return Err(error(StatusCode::CONFLICT, "This field was manually edited. Use Edit workflow to change it."));
+        if fields
+            .keys()
+            .any(|key| workflow["userEdits"].get(key).is_some())
+        {
+            return Err(error(
+                StatusCode::CONFLICT,
+                "This field was manually edited. Use Edit workflow to change it.",
+            ));
         }
         for (key, value) in fields {
             workflow[key] = value.clone();

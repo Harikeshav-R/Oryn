@@ -25,6 +25,9 @@ import {
   TRIAL_ACTIVATION_CHECKOUT_STATE_KEY,
   TRIAL_ACTIVATION_UNLOCKED_STEP,
 } from "@/lib/first-run/trial-activation";
+import { useGT } from "gt-react";
+import { useUiLocale } from "@/lib/i18n/provider";
+
 
 const HOSTED_CHECKOUT_URL = orynWebUrl(
   "/onboarding/checkout",
@@ -38,6 +41,9 @@ export function TrialActivationPaywall({
   open: boolean;
   locked: boolean;
 }) {
+
+  const ui = useGT();
+  const locale = useUiLocale();
   const { settings } = useSettings();
   const user = settings.user as AppUser | null | undefined;
   const [checkoutToken, setCheckoutToken] = React.useState<string | null>(
@@ -122,6 +128,7 @@ export function TrialActivationPaywall({
         "pending",
       );
       submitHostedCheckoutStart({
+        locale,
         hostedCheckoutUrl: HOSTED_CHECKOUT_URL,
         token: checkoutToken,
         currentHref: window.location.href,
@@ -132,10 +139,10 @@ export function TrialActivationPaywall({
       setError(
         checkoutError instanceof Error
           ? checkoutError.message
-          : "Secure checkout could not be opened",
+          : ui("Secure checkout could not be opened"),
       );
     }
-  }, [checkoutToken]);
+  }, [checkoutToken, locale]);
 
   React.useEffect(() => {
     if (!open || !tokenResolved || !checkoutToken || returnedWithoutStatus) {

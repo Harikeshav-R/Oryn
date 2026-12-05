@@ -6,7 +6,9 @@
             "hardenedRuntime": true,
             "exceptionDomain": "oryn.dev",
             "provisioningProfile": null,
-            "files": {},
+            "files": {
+                "Resources": "../.localization/macos-resources"
+            },
             "dmg": {
                 "background": "assets/dmg-background.png"
             }

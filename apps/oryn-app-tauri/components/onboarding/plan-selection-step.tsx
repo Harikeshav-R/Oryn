@@ -14,6 +14,9 @@ import {
 } from "@/lib/onboarding-checkout-navigation";
 import type { AppUser } from "@/lib/app-entitlement";
 import { isOnboardingCheckoutResolved } from "@/lib/onboarding-checkout";
+import { useGT } from "gt-react";
+import { useUiLocale } from "@/lib/i18n/provider";
+
 
 const HOSTED_CHECKOUT_URL = orynWebUrl(
   "/onboarding/checkout",
@@ -32,6 +35,9 @@ export default function PlanSelectionStep({
 }: {
   handleNextSlide: () => void | Promise<void>;
 }) {
+
+  const ui = useGT();
+  const locale = useUiLocale();
   const { settings, loadUser } = useSettings();
   const user = settings.user as AppUser | null | undefined;
   const [returnStatus] = useState(checkoutStatus);
@@ -55,7 +61,7 @@ export default function PlanSelectionStep({
     if (submissionStartedRef.current) return;
     if (!userToken) {
       setBusy(false);
-      setError("Sign in to continue");
+      setError(ui("Sign in to continue"));
       return;
     }
 
@@ -67,6 +73,7 @@ export default function PlanSelectionStep({
         destination_type: "hosted_stripe_payment_element",
       });
       submitHostedCheckoutStart({
+        locale,
         hostedCheckoutUrl: HOSTED_CHECKOUT_URL,
         token: userToken,
         currentHref: window.location.href,
@@ -77,10 +84,10 @@ export default function PlanSelectionStep({
       setError(
         checkoutError instanceof Error
           ? checkoutError.message
-          : "Secure checkout could not be opened",
+          : ui("Secure checkout could not be opened"),
       );
     }
-  }, [userToken]);
+  }, [userToken, locale]);
 
   useEffect(() => {
     if (returnStatus !== null) return;
@@ -103,7 +110,7 @@ export default function PlanSelectionStep({
     ) {
       if (returnStatus === "complete" && !userToken) {
         setBusy(false);
-        setError("Sign in to confirm your payment");
+        setError(ui("Sign in to confirm your payment"));
       }
       return;
     }
@@ -146,7 +153,7 @@ export default function PlanSelectionStep({
       if (pollAttemptsRef.current >= CHECKOUT_MAX_POLL_ATTEMPTS) {
         setConfirmationTimedOut(true);
         setBusy(false);
-        setError("Account confirmation is taking longer than expected");
+        setError(ui("Account confirmation is taking longer than expected"));
         posthog.capture("onboarding_card_checkout_confirmation_timed_out", {
           poll_attempts: pollAttemptsRef.current,
         });
@@ -234,7 +241,7 @@ export default function PlanSelectionStep({
             </div>
           ) : (
             <p className="font-mono text-[11px] text-muted-foreground">
-              {busy ? "Checking secure checkout" : "Waiting for confirmation"}
+              {busy ? ui("Checking secure checkout") : ui("Waiting for confirmation")}
             </p>
           )}
         </div>
@@ -263,7 +270,7 @@ export default function PlanSelectionStep({
           disabled={busy}
           className="mt-5 border bg-foreground px-4 py-2 font-mono text-[10px] normal-case tracking-widest text-background transition-opacity hover:opacity-80 disabled:opacity-50"
         >
-          {busy ? "Opening checkout" : "Retry secure checkout"}
+          {busy ? ui("Opening checkout") : ui("Retry secure checkout")}
         </button>
       </div>
     );
@@ -278,7 +285,7 @@ export default function PlanSelectionStep({
         Opening secure checkout
       </h2>
       <p className="mt-3 font-mono text-[11px] text-muted-foreground">
-        {error || "Loading oryn.dev"}
+        {error || ui("Loading oryn.dev")}
       </p>
       {error && (
         <button
