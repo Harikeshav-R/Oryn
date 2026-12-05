@@ -7,7 +7,7 @@ members = ["wer-dump-helper", "windows/persistence-supervisor", "release-router-
 
 [package]
 name = "oryn-app"
-version = "2.7.69"
+version = "2.7.73"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -345,6 +345,9 @@ tauri = { version = "=2.11.2", features = ["test"] }
 # staged_update tests: sign fake update archives with a throwaway key
 minisign = "0.7"
 
+[target.'cfg(windows)'.dev-dependencies]
+audiopipe = { git = "https://github.com/EzraEllette/audiopipe.git", rev = "b099a2e589d0dc4d8f22e3e8351efea9e1a359ac", default-features = false, features = ["parakeet", "directml"] }
+
 
 [package.metadata.cargo-machete]
 # oryn-redact: workspace dep added for async PII reconciliation (PR #3188);
@@ -362,6 +365,7 @@ ignored = ["tauri-utils", "oryn-redact", "thiserror", "oryn-sync", "oryn-telemet
 # Pinned by commit (not branch) for reproducible builds; drop once
 # upstream tauri-apps/muda#361 merges and ships in a released muda.
 muda = { git = "https://github.com/Harikeshav-R/muda", rev = "327f3f8198b0ecdc3d58d7be85dfb83b2fa0d05d" }
+
 
 [profile.release]
 codegen-units = 1

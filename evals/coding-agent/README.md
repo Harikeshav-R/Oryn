@@ -9,9 +9,22 @@ This is an agent eval suite, not a unit-test suite. Every case contains:
 - saved prompt, transcript, candidate patch, grader output, runtime fingerprint, and result;
 - repeated-trial reporting with success rate, `pass@k`, and `pass^k`.
 
-The current app corpus contains 77 git-mined regressions. See
+The current app corpus contains 80 git-mined regressions. See
 [DESIGN.md](./DESIGN.md) for the Anthropic guidance, source contract, and
 history-mining workflow. The companion website manifest uses this same harness.
+
+`app-card-ask-login-hydration` runs the actual provider, controller and dialog
+with synthetic external ports. Nine outcomes cover initial and delayed account
+loading, post-mount sign-in, once-per-install persistence and suppressed prompts.
+The parent fails two intended outcomes and preserves seven; the reference passes
+nine. Run `bun test evals/coding-agent/calibrate-card-login.test.js` with desktop
+test dependencies installed for eight controls, including unused correct code,
+equivalent private names/test attributes, lost suppression or persistence, and
+missing-source setup classification. Current product provider tests separately
+pass twelve outcomes with current rollout controls. This historical configured
+flow does not authorize enabling a rollout. Graders and dependency links are
+installed only when grading starts; no live checkout, native behavior, execution
+isolation or model capability is established.
 
 `app-business-capacity-plan-picker` drives the actual account settings component
 with synthetic native, settings and telemetry ports. Eight outcomes cover visible
@@ -875,3 +888,30 @@ without requiring a particular request flag. Missing source remains a setup
 error. Hidden fixtures and dependencies are materialized only for grading.
 These are corpus checks, not model trials, settings persistence, native/live
 provider acceptance or proof of execution isolation.
+
+## Pipe write permission hook
+
+`app-pipe-write-permission-hook` exercises the actual registered extension hook
+with synthetic permissions and tool events. Eighteen outcomes include outside
+file writes, multi-operand shell writes, expansions and opaque scripts, plus
+permitted writes and reads. No commands are executed. This does not establish
+complete shell analysis, native enforcement, symlink safety or agent isolation.
+Run `bun test evals/coding-agent/calibrate-pipe-write-hook.test.js` for historical,
+current, equivalent-implementation, unused-correct and mutation controls.
+
+## Complete free entitlement evidence
+
+`app-complete-free-entitlement-evidence` executes the real account normalizer and
+policy interfaces against synthetic account values with a fixed clock. Complete
+legacy denial becomes verified free; partial newer evidence remains unknown.
+Twenty-six outcomes preserve offline free policy, identity/token boundaries,
+explicit denial and valid paid plans. The parent fails ten intended assertions
+and preserves sixteen; the historical fix and current source pass all 26.
+
+Run `bun test evals/coding-agent/calibrate-free-evidence.test.js` for ten controls,
+including unused correct code, equivalent private names, missing cloud/feature
+evidence, whitespace authentication and unsupported sources. Missing source is
+a setup error. Only URL configuration is mocked. The companion paid-plan-label
+case covers a separate omission invariant. Fixtures are installed at grading;
+no UI/native recording, live provider verification, agent isolation or model
+improvement is established.

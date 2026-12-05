@@ -352,6 +352,14 @@ jobs:
         run: |
           echo "OPENBLAS_PATH=${{ github.workspace }}/apps/oryn-app-tauri/src-tauri/openblas" >> $GITHUB_ENV
 
+      - name: Install and stage Vulkan for Whisper
+        shell: pwsh
+        run: ./.github/scripts/setup-vulkan-windows.ps1 -Architecture x64 -InstallSdk -StageRuntimeDirectory apps/oryn-app-tauri/src-tauri/onnxruntime-win-x64-1.24.2/lib
+
+      - name: Configure Ninja for Windows native dependencies
+        shell: pwsh
+        run: ./.github/scripts/setup-ninja-windows.ps1
+
       - name: Use enterprise config
         shell: bash
         run: cp -p apps/oryn-app-tauri/src-tauri/tauri.enterprise.conf.json apps/oryn-app-tauri/src-tauri/tauri.conf.json
@@ -447,7 +455,7 @@ jobs:
           GGML_AVX512_BF16: "OFF"
           CMAKE_ARGS: "-DGGML_NATIVE=OFF -DGGML_AVX512=OFF -DGGML_AVX512_VBMI=OFF -DGGML_AVX512_VNNI=OFF -DGGML_AVX512_BF16=OFF"
         with:
-          args: "--target x86_64-pc-windows-msvc --features enterprise-build"
+          args: "--target x86_64-pc-windows-msvc --features enterprise-build,directml,vulkan"
           projectPath: "./apps/oryn-app-tauri"
           tauriScript: bunx tauri -v
           retryAttempts: 3

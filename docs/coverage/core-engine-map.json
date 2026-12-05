@@ -778,6 +778,7 @@
         "tests/meeting_end_generation_test.rs",
         "tests/meeting_end_reason_test.rs",
         "tests/meeting_transcript_dedup_test.rs",
+        "tests/meeting_playback_regression_test.rs",
         "tests/output_audio_liveness_test.rs",
         "tests/single_open_meeting_invariant_test.rs",
         "tests/speaker_benchmark.rs",
@@ -884,6 +885,28 @@
       "confidence": "partial",
       "kind": "mixed",
       "notes": "Batch deferral, cleanup, language detection, result normalization, and real recording/transcription tests. Hardware/model-heavy tests are ignored by default. Also covers ffmpeg encode child reaping on error paths."
+    },
+    {
+      "id": "audio-windows-parakeet-provider",
+      "label": "Windows Parakeet execution provider selection",
+      "crate": "oryn-audio",
+      "files": [
+        "src/transcription/parakeet_windows.rs"
+      ],
+      "platforms": [
+        "windows"
+      ],
+      "layers": [
+        "audio",
+        "transcription"
+      ],
+      "flows": [
+        "audio-record-transcribe"
+      ],
+      "criticality": "high",
+      "confidence": "partial",
+      "kind": "unit",
+      "notes": "Registers existing CPU override, eligible adapter selection, DXGI ordinal, error fallback and adapter determinism tests. Windows-only; manifest registration does not verify execution on physical GPU hardware."
     },
     {
       "id": "audio-device-stream-health",

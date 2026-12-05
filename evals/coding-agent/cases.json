@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "suite": "oryn-app-coding-agent-regressions",
-  "dataset_version": "2026-11-24.1",
+  "dataset_version": "2026-11-24.3",
   "suite_type": "regression",
   "owner": "oryn engineering",
   "policy": {
@@ -3187,6 +3187,118 @@
           }
         ],
         "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-capacity-plan-picker.config.mjs"
+      }
+    },
+    {
+      "id": "app-pipe-write-permission-hook",
+      "name": "Enforce pipe write boundaries at the registered tool hook",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "c630f18d186b62ab826f3956e7963a42ce9f9909"
+      },
+      "base_ref": "47b59ce096d37843b4b04f7401e2ec246ca2e5e3",
+      "oracle_ref": "c630f18d186b62ab826f3956e7963a42ce9f9909",
+      "oracle_paths": [
+        "crates/oryn-core/assets/extensions/oryn-permissions.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "permissions",
+        "pipe-tools"
+      ],
+      "prompt": "A configured pipe can write outside its permitted directory through the extension tool-call hook. Enforce its configured write boundary for built-in write and edit tools, including both tool/name event fields and file_path/path targets, traversal and missing targets. For shell calls, reject an outside target after a permitted first rm or touch operand, runtime-expanded redirect destinations, opaque Python scripts, outside writes inside a nested shell and outside writes after a permitted compound-command segment. Preserve relative file writes, absolute in-directory edits, reads outside the directory, in-directory shell redirects, multiple permitted write targets, literal dollar characters in single-quoted in-directory filenames, read-only shell commands and interpreter version queries. Any implementation achieving these outcomes is acceptable; no helper name, parser architecture or error wording is required. Exercise the actual registered extension hook using synthetic configuration and event inputs. Do not execute the supplied commands or access real user files. This case grades hook decisions for these command forms, not complete shell analysis, native filesystem enforcement, symlink handling or agent isolation.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/pipe-write-hook.fixture.ts",
+            "destination_path": "eval-pipe-write-hook.test.ts"
+          }
+        ],
+        "command": "bun test eval-pipe-write-hook.test.ts"
+      },
+      "trigger_paths": [
+        "crates/oryn-core/assets/extensions/oryn-permissions.ts"
+      ]
+    },
+    {
+      "id": "app-card-ask-login-hydration",
+      "name": "Preserve an eligible login prompt after account hydration",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "1eb83b93c716ca27d7c91bbd74f886ff8e429872"
+      },
+      "base_ref": "36d84b89d54597c1a672eaa00bbfc653f1873ffc",
+      "oracle_ref": "1eb83b93c716ca27d7c91bbd74f886ff8e429872",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/card-ask-provider.tsx"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/card-ask-provider.tsx",
+        "apps/oryn-app-tauri/lib/hooks/use-card-ask.tsx"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "billing",
+        "account-hydration"
+      ],
+      "prompt": "The Home login card prompt can disappear for an entire session when its timing variant resolves before account settings or when a user signs in after Home mounts. For the configured at_login variant, show the existing dialog once an eligible signed-in account without a payment method is available, whether loaded initially or later. Keep it hidden until settings and account identity are available. Preserve once-per-install suppression across unmount and remount with persisted browser storage, suppression for accounts with a payment method, silence in control, silence for a timing variant that does not own login, and silence while the variant is unresolved. Preserve the public CardAskProvider component interface. No particular effect dependencies, private names, data-test attributes, storage representation or modal wording are required. Exercise real provider/controller/dialog behavior with synthetic settings, feature-flag, native-platform and telemetry ports. This is the historical configured login flow; it does not authorize enabling any current rollout or changing payment, recording or native behavior.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/card-login-hydration.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/components/__tests__/eval-card-login-hydration.test.tsx"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && NODE_OPTIONS=--localstorage-file=.eval-localstorage node node_modules/vitest/vitest.mjs run --config vitest.config.ts components/__tests__/eval-card-login-hydration.test.tsx --maxWorkers=1 --minWorkers=1"
+      }
+    },
+    {
+      "id": "app-complete-free-entitlement-evidence",
+      "name": "Accept complete legacy free evidence while rejecting partial account truth",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "e3adc22d1fbd54a0637a3f2fae7ccb379f72ebd0"
+      },
+      "base_ref": "4cc85bdf22649300f41b2e67d492de649ac124cb",
+      "oracle_ref": "e3adc22d1fbd54a0637a3f2fae7ccb379f72ebd0",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/app-entitlement.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/app-entitlement.ts"
+      ],
+      "tags": [
+        "entitlement",
+        "identity",
+        "free-policy",
+        "normalization"
+      ],
+      "prompt": "An authenticated older API response containing a stable account identity and cloud_subscribed=false, with app_entitled, subscription_plan and entitlement omitted, is incorrectly classified as unknown. Normalize that complete legacy denial into verified-free policy, preserving account identity and the supplied session token, without granting paid app access. Partial newer evidence (plan-only or no explicit app-feature boolean) stays unknown; explicit null newer fields must not be treated as legacy omissions. Complete newer free evidence requires explicit cloud_subscribed=false, matching none plan labels, source none, boolean active and app feature evidence, a non-future checked_at, no cloud feature and no future grace. Either true or false app-feature/active values may describe a complete free account; old verified-free evidence remains free offline beyond 72 hours. Missing/null/true cloud denial and subscription,unknown,manual,enterprise,lifetime or dev sources cannot establish free policy. Empty, whitespace-only and null tokens cannot authenticate cached free policy, though cached free classification itself remains valid. Require a nonblank id or clerk_id; preserve clerk identity fallback. Preserve explicit app denial overriding stale paid labels and valid fresh standard,pro and lifetime paid classification. Keep the public normalization/classification interfaces; no private helper name or implementation shape is required. This task covers pure classification, not native recording, UI gates, provider verification or production entitlement safety.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/free-evidence.test.ts",
+            "destination_path": "evals/coding-agent/graders/free-evidence.test.ts"
+          }
+        ],
+        "command": "bun test ./evals/coding-agent/graders/free-evidence.test.ts"
       }
     }
   ]
