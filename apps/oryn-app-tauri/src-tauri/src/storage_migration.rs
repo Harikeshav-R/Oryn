@@ -6,7 +6,7 @@ use oryn_db::storage::{migration_report, MigrationProgress, StorageDescriptor};
 use serde::{Deserialize, Serialize};
 use std::{
     path::{Path, PathBuf},
-    sync::{LazyLock, Mutex},
+    sync::{Arc, LazyLock, Mutex},
     time::Instant,
 };
 use tauri::{Emitter, Manager, State};
@@ -54,6 +54,7 @@ fn clear_migration_error(root: &Path) -> Result<(), String> {
 struct Operation {
     root: Option<PathBuf>,
     busy: bool,
+    recovering: bool,
     message: String,
     error: Option<String>,
     started_at: Option<Instant>,
@@ -71,6 +72,7 @@ impl Operation {
         StorageMigrationActivity {
             root: self.root.as_ref().map(|root| root.display().to_string()),
             busy: self.busy,
+            recovering: self.recovering,
             message: self.message.clone(),
             error: self.error.clone(),
             elapsed_seconds: self
@@ -93,6 +95,7 @@ pub struct StorageMigrationState(Mutex<Operation>);
 pub struct StorageMigrationActivity {
     pub root: Option<String>,
     pub busy: bool,
+    pub recovering: bool,
     pub message: String,
     pub error: Option<String>,
     pub elapsed_seconds: u64,
@@ -226,6 +229,7 @@ fn progress(app: &tauri::AppHandle, update: MigrationProgress) {
 
 pub(crate) struct StartupMigration {
     root: PathBuf,
+    recovering: bool,
     _awake: oryn_engine::power::KeepAwakeGuard,
 }
 
@@ -305,9 +309,43 @@ pub(crate) async fn resume_before_startup(
         if let Err(save_error) = save_migration_error(&root, &error) {
             tracing::error!(%save_error, "failed to save migration retry block");
         }
-        // ServerCore restores a writable resident schema without encoding
-        // another payload batch, then resumes the saved recording preference.
-        return Ok(None);
+        // Own recovery before ServerCore opens the database. It can rebuild a
+        // large index: expose that work and keep retry unavailable until the
+        // server and saved capture preference have actually been restored.
+        let awake =
+            oryn_engine::power::KeepAwakeGuard::acquire().map_err(|e| e.to_string())?;
+        update_operation(app, |operation| {
+            *operation = Operation {
+                root: Some(root.clone()),
+                busy: true,
+                message: "restoring recording after an interrupted migration".into(),
+                recovering: true,
+                started_at: Some(Instant::now()),
+                ..Default::default()
+            };
+        });
+        let result = oryn_db::storage::recover_interrupted_migration_with_progress(
+            &root,
+            settings.to_recording_config(root.clone()).db_config,
+            |update| {
+                crate::health::set_boot_phase("migrating_database", Some(update.message));
+                progress(app, update);
+            },
+        )
+        .await
+        .map_err(|e| e.to_string());
+        if result.is_err() {
+            finish_recovery_operation(app, &root, &result);
+            result?;
+        }
+        update_operation(app, |operation| {
+            operation.message = "starting recording on recovered storage".into();
+        });
+        return Ok(Some(StartupMigration {
+            root,
+            recovering: true,
+            _awake: awake,
+        }));
     }
     if migration_report(&root)
         .map_err(|e| e.to_string())?
@@ -341,22 +379,32 @@ pub(crate) async fn resume_before_startup(
     );
     Ok(Some(StartupMigration {
         root,
+        recovering: false,
         _awake: awake,
     }))
 }
 
 async fn verify_running(app: &tauri::AppHandle, root: &Path) -> Result<(), String> {
-    let recording = app.state::<RecordingState>();
     let descriptor = StorageDescriptor::read(root)
         .map_err(|e| e.to_string())?
         .ok_or("The migrated storage is not active. Saved progress has been kept.")?;
+    verify_recording_ready(app, root, Some(&descriptor)).await
+}
+
+async fn verify_recording_ready(
+    app: &tauri::AppHandle,
+    root: &Path,
+    descriptor: Option<&StorageDescriptor>,
+) -> Result<(), String> {
+    require_selected_root(app, &root.display().to_string())?;
+    let recording = app.state::<RecordingState>();
     {
         let server = recording.server.lock().await;
         let server = server
             .as_ref()
             .ok_or("Oryn has not restarted. Try again to finish migration.")?;
         if server.data_dir.canonicalize().map_err(|e| e.to_string())? != root
-            || server.db.storage_descriptor() != Some(&descriptor)
+            || descriptor.is_some_and(|expected| server.db.storage_descriptor() != Some(expected))
         {
             return Err(
                 "Oryn has not opened the migrated storage. Try again to finish restarting."
@@ -370,7 +418,10 @@ async fn verify_running(app: &tauri::AppHandle, root: &Path) -> Result<(), Strin
             .map_err(|e| e.to_string())?;
     }
     if recording.capture_intended() && recording.capture.lock().await.is_none() {
-        return Err("Your history was migrated, but recording could not resume. Try again to finish restarting.".into());
+        return Err(
+            "Storage opened, but recording could not resume. Try again to finish restarting."
+                .into(),
+        );
     }
     // Keep the preference through storage activation and process restarts. Only
     // the successful application reopen acknowledges it, including a paused user.
@@ -411,11 +462,44 @@ pub(crate) async fn finish_startup(
     result: Result<(), String>,
 ) -> Result<(), String> {
     let result = match result {
+        Ok(()) if migration.recovering => verify_recording_ready(app, &migration.root, None).await,
         Ok(()) => verify_running(app, &migration.root).await,
         error => error,
     };
-    finish_operation(app, &migration.root, &result);
+    if migration.recovering {
+        finish_recovery_operation(app, &migration.root, &result);
+    } else {
+        finish_operation(app, &migration.root, &result);
+    }
     result
+}
+
+fn finish_recovery_operation(app: &tauri::AppHandle, root: &Path, result: &Result<(), String>) {
+    if let Err(error) = result {
+        report_migration_failure(app, root, error);
+        if let Err(save_error) = save_migration_error(root, error) {
+            tracing::error!(%save_error, "failed to save recording recovery error");
+        }
+    }
+    update_operation(app, |operation| {
+        operation.elapsed_seconds = operation.activity().elapsed_seconds;
+        operation.started_at = None;
+        operation.busy = false;
+        // Recovery restores recording; it must never claim archival completed
+        // or clear the durable requirement for an explicit conversion retry.
+        operation.completed = false;
+        operation.error = result
+            .as_ref()
+            .err()
+            .cloned()
+            .or_else(|| saved_migration_error(root));
+        operation.message = if result.is_ok() {
+            "Storage is ready for recording. Migration remains paused."
+        } else {
+            "Recording recovery needs attention. Saved progress has been kept."
+        }
+        .into();
+    });
 }
 
 fn track_completed_migration(app: &tauri::AppHandle, root: &Path) {
@@ -468,7 +552,16 @@ pub async fn get_storage_migration_status(
     app: tauri::AppHandle,
     recording: State<'_, RecordingState>,
 ) -> Result<StorageMigrationStatus, String> {
-    let root = selected_root(&app)?;
+    let lifecycle = recording.server_lifecycle.try_lock();
+    storage_migration_status(&app, &recording, lifecycle.is_err()).await
+}
+
+async fn storage_migration_status(
+    app: &tauri::AppHandle,
+    recording: &RecordingState,
+    lifecycle_busy: bool,
+) -> Result<StorageMigrationStatus, String> {
+    let root = selected_root(app)?;
     let operation = app
         .state::<StorageMigrationState>()
         .0
@@ -492,7 +585,9 @@ pub async fn get_storage_migration_status(
     let source_bytes = std::fs::metadata(root.join("db.sqlite"))
         .map(|m| m.len())
         .unwrap_or(0);
-    let mut blocked_reason = None;
+    let mut blocked_reason = lifecycle_busy.then(|| {
+        "Oryn is restarting or restoring recording. Wait for startup to finish.".into()
+    });
     let mut using_new_storage = None;
     let mut can_delete_source = false;
     {
@@ -590,21 +685,38 @@ pub async fn start_storage_migration(
     start_storage_migration_inner(app, recording, root, false).await
 }
 
+async fn acquire_migration_lifecycle(
+    lifecycle: Arc<tokio::sync::Mutex<()>>,
+    background: bool,
+) -> Option<tokio::sync::OwnedMutexGuard<()>> {
+    if background {
+        // Policy checks must not queue automatic work behind a restart or an
+        // explicit migration. A later check will inspect the resulting state.
+        lifecycle.try_lock_owned().ok()
+    } else {
+        // The user's retry remains requested while startup/recovery owns the
+        // database. Take exclusive ownership when it finishes, without polling
+        // or interrupting the current writer.
+        Some(lifecycle.lock_owned().await)
+    }
+}
+
 async fn start_storage_migration_inner(
     app: tauri::AppHandle,
     recording: State<'_, RecordingState>,
     root: String,
     background: bool,
 ) -> Result<(), String> {
+    require_selected_root(&app, &root)?;
+    let Some(lifecycle) =
+        acquire_migration_lifecycle(recording.server_lifecycle.clone(), background).await
+    else {
+        return Ok(());
+    };
+    // Settings and storage may have changed while the request waited. Never
+    // migrate a different directory using the earlier confirmation.
     let root = require_selected_root(&app, &root)?;
-    let lifecycle = recording
-        .server_lifecycle
-        .clone()
-        .try_lock_owned()
-        .map_err(|_| {
-            "Oryn is already restarting or changing storage. Try again when it finishes."
-        })?;
-    let status = get_storage_migration_status(app.clone(), recording).await?;
+    let status = storage_migration_status(&app, &recording, false).await?;
     if background {
         if let Some(error) = &status.error {
             report_migration_failure(&app, &root, error);
@@ -630,6 +742,15 @@ async fn start_storage_migration_inner(
             return Ok(());
         }
     } else if !status.can_migrate {
+        if status.completed
+            && status.using_new_storage
+            && !status.pending
+            && status.error.is_none()
+            && status.blocked_reason.is_none()
+        {
+            // Another migration may have completed while this click waited.
+            return Ok(());
+        }
         return Err(status
             .blocked_reason
             .unwrap_or_else(|| "Migration is unavailable in the current storage state.".into()));
@@ -841,7 +962,7 @@ pub async fn cancel_storage_migration(
     if is_running(&app) {
         return Err("Migration is still running.".into());
     }
-    let status = get_storage_migration_status(app.clone(), app.state::<RecordingState>()).await?;
+    let status = storage_migration_status(&app, &recording, false).await?;
     if !status.can_cancel {
         return Err("Only an unfinished migration can be cancelled.".into());
     }
@@ -874,7 +995,7 @@ pub async fn delete_original_storage_database(
         .server_lifecycle
         .try_lock()
         .map_err(|_| "Storage is still switching. The original database has been kept.")?;
-    let status = get_storage_migration_status(app.clone(), app.state::<RecordingState>()).await?;
+    let status = storage_migration_status(&app, &recording, false).await?;
     if !status.can_delete_source {
         return Err("Complete migration and switch to the new storage before deleting the original database.".into());
     }
@@ -895,6 +1016,56 @@ pub async fn delete_original_storage_database(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[tokio::test]
+    async fn explicit_retry_waits_for_restart_then_owns_storage_before_later_restarts() {
+        let lifecycle = Arc::new(tokio::sync::Mutex::new(()));
+        let restart = lifecycle.lock().await;
+        let retry = acquire_migration_lifecycle(lifecycle.clone(), false);
+        tokio::pin!(retry);
+        // Poll once to enqueue the click while startup/recovery still owns DB.
+        tokio::select! {
+            biased;
+            _ = &mut retry => panic!("retry must wait for the current restart"),
+            _ = std::future::ready(()) => {}
+        }
+        let later_restart = lifecycle.lock();
+        tokio::pin!(later_restart);
+        tokio::select! {
+            biased;
+            _ = &mut later_restart => panic!("restart must not overlap storage work"),
+            _ = std::future::ready(()) => {}
+        }
+        drop(restart);
+        let migration = tokio::time::timeout(std::time::Duration::from_secs(1), retry)
+            .await
+            .expect("one click must proceed when startup finishes")
+            .unwrap();
+        assert!(lifecycle.try_lock().is_err());
+        drop(migration);
+        let _restart = tokio::time::timeout(std::time::Duration::from_secs(1), later_restart)
+            .await
+            .expect("later restarts must proceed after migration releases storage");
+    }
+
+    #[tokio::test]
+    async fn background_migration_skips_busy_storage_without_queueing_a_retry() {
+        let lifecycle = Arc::new(tokio::sync::Mutex::new(()));
+        let restart = lifecycle.lock().await;
+        assert!(tokio::time::timeout(
+            std::time::Duration::from_secs(1),
+            acquire_migration_lifecycle(lifecycle.clone(), true),
+        )
+        .await
+        .expect("background checks must not wait for startup")
+        .is_none());
+        drop(restart);
+        assert!(
+            lifecycle.try_lock().is_ok(),
+            "no automatic retry was queued"
+        );
+        assert!(acquire_migration_lifecycle(lifecycle, true).await.is_some());
+    }
 
     #[test]
     fn completed_migration_does_not_prompt_during_server_startup_or_restart() {

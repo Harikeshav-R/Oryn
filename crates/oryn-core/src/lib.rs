@@ -47,6 +47,7 @@ pub mod starter_skills;
 pub mod strings;
 pub mod thread_priority;
 pub mod window_pattern;
+pub mod workflows;
 // Thin ffmpeg encoder helpers — moved out of oryn-engine so that
 // downstream consumers (including the commercial @oryn/sdk in
 // oryn/sdk) can reuse the x265 pipeline without pulling the full

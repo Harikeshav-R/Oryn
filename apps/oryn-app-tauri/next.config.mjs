@@ -1,5 +1,20 @@
+// oryn — AI that knows everything you've seen, said, or heard
+// https://oryn.dev
+
+import { fileURLToPath } from "node:url";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    transpilePackages: ['@oryn/workflows-ui'],
+    webpack: (config) => {
+        config.resolve.symlinks = false;
+        // This local file dependency changes without a package version bump.
+        config.snapshot = { ...config.snapshot, unmanagedPaths: [
+            ...(config.snapshot?.unmanagedPaths ?? []),
+            fileURLToPath(new URL("./node_modules/@oryn/workflows-ui", import.meta.url)),
+        ] };
+        return config;
+    },
     output: 'export',
     images: {
         unoptimized: true,
@@ -19,4 +34,3 @@ const nextConfig = {
     productionBrowserSourceMaps: process.env.SHIP_SOURCE_MAPS === '1',
 }
 export default nextConfig;
-
