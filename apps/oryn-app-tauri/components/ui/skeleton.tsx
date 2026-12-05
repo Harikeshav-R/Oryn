@@ -1,3 +1,6 @@
+// oryn — AI that knows everything you've seen, said, or heard
+// https://oryn.dev
+
 import { cn } from "@/lib/utils"
 
 function Skeleton({
@@ -6,7 +9,7 @@ function Skeleton({
 }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("animate-pulse rounded-md bg-muted", className)}
+      className={cn("motion-safe:animate-pulse rounded-md bg-muted", className)}
       {...props}
     />
   )

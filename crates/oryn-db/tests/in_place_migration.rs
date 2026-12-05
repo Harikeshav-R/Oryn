@@ -25,6 +25,206 @@ async fn fixture(root: &std::path::Path) {
 }
 
 #[tokio::test]
+async fn oversized_legacy_bulk_records_do_not_block_migration_or_recording() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("db.sqlite");
+    let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
+        .await
+        .unwrap();
+    db.execute_raw_sql_write("INSERT INTO frames(id,timestamp,full_text) VALUES(1,'2026-11-23','history'); INSERT INTO audio_chunks(id,file_path) VALUES(1,'test.wav');").await.unwrap();
+    db.execute_raw_sql_write(
+        "INSERT INTO meetings(id,meeting_start,meeting_app) VALUES(1,'2026-11-23','test')",
+    )
+    .await
+    .unwrap();
+    let other_payloads = [
+        ("ui_events", "text_content", "INSERT INTO ui_events(id,timestamp,event_type,text_content) VALUES(?1,'2026-11-23','text',?2)"),
+        ("semantic_items", "body", "INSERT INTO semantic_items(id,entity_fingerprint,version_fingerprint,kind,item_key,identity_quality,title,body,metadata_json) VALUES(?1,randomblob(32),randomblob(32),'document','doc-'||?1,'stable','title',?2,'{}')"),
+        ("pipe_executions", "stdout", "INSERT INTO pipe_executions(id,pipe_name,status,finished_at,stdout) VALUES(?1,'test','completed','2026-11-23',?2)"),
+        ("meeting_transcript_segments", "transcript", "INSERT INTO meeting_transcript_segments(id,meeting_id,provider,item_id,transcript,captured_at) VALUES(?1,1,'test','item-'||?1,?2,'2026-11-23')"),
+        ("outputs", "preview", "INSERT INTO outputs(id,source,title,output_path,preview) VALUES(?1,'test','output','test-'||?1,?2)"),
+    ];
+    let large = "oversized searchable 東京 ".repeat(256);
+    let mut tx = db.begin_immediate_with_retry().await.unwrap();
+    for id in 1..=4 {
+        let text = if id == 2 || id == 4 {
+            large.as_str()
+        } else {
+            "ordinary searchable"
+        };
+        sqlx::query("INSERT INTO elements(id,frame_id,source,role,text,properties) VALUES(?,1,'accessibility','AXText',?,?)")
+            .bind(id).bind(text).bind(text).execute(&mut **tx.conn()).await.unwrap();
+        sqlx::query("INSERT INTO audio_transcriptions(id,audio_chunk_id,offset_index,timestamp,transcription,device) VALUES(?,1,?,'2026-11-23',?,'test')")
+            .bind(id).bind(id).bind(format!("{text} {id}")).execute(&mut **tx.conn()).await.unwrap();
+    }
+    for (_, _, sql) in other_payloads {
+        for id in 1..=4 {
+            let text = if id == 2 || id == 4 {
+                large.as_str()
+            } else {
+                "ordinary searchable"
+            };
+            sqlx::query(sql)
+                .bind(id)
+                .bind(text)
+                .execute(&mut **tx.conn())
+                .await
+                .unwrap();
+        }
+    }
+    for table in ["elements", "audio_transcriptions", "ui_events"] {
+        sqlx::query(sqlx::AssertSqlSafe(format!(
+            "UPDATE {table} SET redacted_at=1 WHERE id<4"
+        )))
+        .execute(&mut **tx.conn())
+        .await
+        .unwrap();
+    }
+    tx.commit().await.unwrap();
+    db.close().await;
+    let mut options = MigrationOptions::default();
+    options.privacy.identity = "migration-regression-policy".into();
+    options.privacy.required_surfaces = 1;
+    options.budget.record_bytes = 1024;
+    options.budget.file_bytes = 1024;
+    options.budget.decode_bytes = 2048;
+    options.budget.response_bytes = 1024;
+    options.budget.staging_bytes = 1024;
+    migrate(root.path(), Default::default(), options)
+        .await
+        .unwrap();
+    let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
+        .await
+        .unwrap();
+    db.verify_storage().await.unwrap();
+    for id in [2, 4] {
+        let text: String = sqlx::query_scalar("SELECT text FROM elements WHERE id=?")
+            .bind(id)
+            .fetch_one(&db.pool)
+            .await
+            .unwrap();
+        assert_eq!(text, large);
+        let text: String =
+            sqlx::query_scalar("SELECT transcription FROM audio_transcriptions WHERE id=?")
+                .bind(id)
+                .fetch_one(&db.pool)
+                .await
+                .unwrap();
+        assert_eq!(text, format!("{large} {id}"));
+    }
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM _bulk_element_rows WHERE _archive_deleted=0"
+        )
+        .fetch_one(&db.pool)
+        .await
+        .unwrap(),
+        2
+    );
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM main.audio_transcriptions WHERE _archive_file IS NOT NULL"
+        )
+        .fetch_one(&db.pool)
+        .await
+        .unwrap(),
+        2
+    );
+    for (table, column, _) in other_payloads {
+        for id in [2, 4] {
+            let actual: String = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+                "SELECT {column} FROM {table} WHERE id=?"
+            )))
+            .bind(id)
+            .fetch_one(&db.pool)
+            .await
+            .unwrap();
+            assert_eq!(actual, large);
+        }
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+                "SELECT count(*) FROM main.{table} WHERE _archive_file IS NOT NULL"
+            )))
+            .fetch_one(&db.pool)
+            .await
+            .unwrap(),
+            2
+        );
+    }
+    for table in [
+        "elements",
+        "audio_transcriptions",
+        "ui_events",
+        "semantic_items",
+    ] {
+        assert_eq!(
+            sqlx::query_scalar::<_, i64>(sqlx::AssertSqlSafe(format!(
+                "SELECT count(*) FROM {table}_fts WHERE {table}_fts MATCH 'oversized'"
+            )))
+            .fetch_one(&db.pool)
+            .await
+            .unwrap(),
+            2
+        );
+    }
+    db.execute_raw_sql_write("INSERT INTO frames(id,timestamp,full_text) VALUES(2,'2026-11-23','new recording'); INSERT INTO elements(id,frame_id,source,role,text) VALUES(5,2,'accessibility','AXText','new recording');").await.unwrap();
+    while db.seal_payloads().await.unwrap() != 0 {}
+    db.close().await;
+    let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
+        .await
+        .unwrap();
+    db.verify_storage().await.unwrap();
+    assert_eq!(
+        sqlx::query_scalar::<_, String>("SELECT text FROM elements WHERE id=5")
+            .fetch_one(&db.pool)
+            .await
+            .unwrap(),
+        "new recording"
+    );
+    db.close().await;
+}
+
+#[tokio::test]
+async fn migration_diagnostics_preserve_table_totals_and_verified_completion() {
+    use oryn_db::storage::diagnostics;
+    use std::time::Duration;
+    let root = tempfile::tempdir().unwrap();
+    fixture(root.path()).await;
+    let report = migrate(root.path(), Default::default(), Default::default())
+        .await
+        .unwrap();
+    let snapshot = tokio::time::timeout(Duration::from_secs(3), async {
+        loop {
+            if let Some(snapshot) = diagnostics::recent(root.path())
+                .unwrap()
+                .into_iter()
+                .find(|s| s.status == "completed")
+            {
+                break snapshot;
+            }
+            tokio::time::sleep(Duration::from_millis(10)).await;
+        }
+    })
+    .await
+    .unwrap();
+    assert_eq!(snapshot.kind, "conversion");
+    assert_eq!(snapshot.stage, "saving_completion_receipt");
+    assert_eq!(snapshot.table_records["frames"], report.frames);
+    assert_eq!(snapshot.table_records["elements"], 48);
+    assert_eq!(snapshot.completed_records, Some(96));
+    assert_eq!(snapshot.total_records, Some(96));
+    assert!(snapshot.error.is_none());
+    assert!(root
+        .path()
+        .join("storage-migration-complete.json")
+        .is_file());
+    assert!(!root.path().join("storage-migration.json").exists());
+    let json = serde_json::to_string(&snapshot).unwrap();
+    assert!(!json.contains("searchable element"));
+    assert!(!json.contains("capture detail"));
+}
+
+#[tokio::test]
 #[ignore = "migration throughput benchmark; generates an isolated recording history"]
 async fn migration_throughput() {
     use std::{sync::Mutex, time::Instant};
@@ -886,33 +1086,254 @@ async fn recording_recovery_is_durable_when_interrupted_before_or_after_activati
 }
 
 #[tokio::test]
-async fn oversized_legacy_record_does_not_prevent_recording_recovery() {
+async fn migration_verification_does_not_use_the_response_payload_budget() {
+    for retain_oversized in [false, true] {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("db.sqlite");
+        let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
+            .await
+            .unwrap();
+        let ordinary = "detail 東京\0".repeat(40);
+        let oversized = ordinary.repeat(4);
+        let mut tx = db.begin_immediate_with_retry().await.unwrap();
+        for id in 1..=132 {
+            let detail = if retain_oversized && id == 1 {
+                &oversized
+            } else {
+                &ordinary
+            };
+            sqlx::query("INSERT INTO frames(id,timestamp,full_text,accessibility_tree_json) VALUES(?,'2026-11-23T12:00:00Z','history',?)")
+                .bind(id).bind(detail).execute(&mut **tx.conn()).await.unwrap();
+        }
+        tx.commit().await.unwrap();
+        db.close().await;
+        let mut options = MigrationOptions::default();
+        options.budget.row_group_rows = 1;
+        options.budget.file_rows = 1;
+        options.budget.file_bytes = 1024;
+        options.budget.record_bytes = 1024;
+        options.budget.response_bytes = 1024;
+        assert!(ordinary.len() < options.budget.record_bytes);
+        assert!(oversized.len() > options.budget.response_bytes);
+        let report = migrate(root.path(), Default::default(), options)
+            .await
+            .unwrap();
+        assert_eq!(report.frames, 132);
+        let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
+            .await
+            .unwrap();
+        db.verify_storage().await.unwrap();
+        assert!(db
+            .frame_payloads(&[2, 3], Projection::All)
+            .await
+            .unwrap_err()
+            .to_string()
+            .contains("response payload budget exceeded"));
+        if retain_oversized {
+            let (state, detail): (String, String) = sqlx::query_as("SELECT p.state,f.accessibility_tree_json FROM frames f JOIN frame_payloads p ON p.frame_id=f.id WHERE f.id=1")
+                .fetch_one(&db.pool).await.unwrap();
+            assert_eq!(state, "staged");
+            assert_eq!(detail, oversized);
+        }
+        assert_eq!(
+            db.frame_payloads(&[132], Projection::All).await.unwrap()[&132]
+                .accessibility_tree_json
+                .as_deref(),
+            Some(ordinary.as_str())
+        );
+        db.execute_raw_sql_write("INSERT INTO frames(id,timestamp,full_text) VALUES(133,'2026-11-23T12:01:00Z','recording after verification')").await.unwrap();
+        db.close().await;
+    }
+}
+
+#[tokio::test]
+async fn oversized_legacy_frames_remain_readable_without_blocking_migration_or_capture() {
     let root = tempfile::tempdir().unwrap();
     let path = root.path().join("db.sqlite");
     let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
         .await
         .unwrap();
-    db.execute_raw_sql_write("INSERT INTO frames(id,timestamp,full_text,accessibility_tree_json) VALUES(1,'2026-11-23T12:00:00Z','oversized history',printf('%.*c',2097152,'x'))").await.unwrap();
+    let detail = "legacy detail 東京 ".repeat(160_000);
+    let mut tx = db.begin_immediate_with_retry().await.unwrap();
+    for id in [1, 2] {
+        sqlx::query("INSERT INTO frames(id,timestamp,full_text,accessibility_tree_json) VALUES(?,'2026-11-23T12:00:00Z','oversized history',?)")
+            .bind(id).bind(&detail).execute(&mut **tx.conn()).await.unwrap();
+    }
+    tx.commit().await.unwrap();
+    db.execute_raw_sql_write("INSERT INTO frames(id,timestamp,full_text) VALUES(3,'2026-11-23T12:00:00Z','ordinary history')").await.unwrap();
     db.close().await;
     let mut options = MigrationOptions::default();
+    options.budget.row_group_rows = 1;
+    options.budget.file_rows = 1;
+    options.budget.file_bytes = 64 * 1024;
     options.budget.record_bytes = 1024 * 1024;
-    assert!(migrate(root.path(), Default::default(), options)
-        .await
-        .is_err());
-    oryn_db::storage::recover_interrupted_migration(root.path(), Default::default())
+    options.budget.decode_bytes = 2 * 1024 * 1024;
+    options.budget.staging_bytes = 1024 * 1024;
+    // Each old record exceeds both decode and staging budgets. Migration must
+    // keep it in SQLite rather than loading it or growing the capture backlog.
+    assert!(detail.len() > options.budget.decode_bytes);
+    let report = migrate(root.path(), Default::default(), options)
         .await
         .unwrap();
+    assert_eq!(report.frames, 3);
+    let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
+        .await
+        .unwrap();
+    db.verify_storage().await.unwrap();
+    let mut payloads = db
+        .frame_payloads(&[1, 2, 3], Projection::All)
+        .await
+        .unwrap();
+    for id in [1, 2] {
+        assert_eq!(
+            payloads[&id].accessibility_tree_json.as_deref(),
+            Some(detail.as_str())
+        );
+        assert_eq!(
+            payloads[&id].full_text.as_deref(),
+            Some("oversized history")
+        );
+    }
+    assert_eq!(payloads[&3].full_text.as_deref(), Some("ordinary history"));
+    assert_eq!(
+        sqlx::query_as::<_, (i64, i64)>("SELECT staging_bytes,(SELECT count(*) FROM frame_payloads WHERE state='sealed') FROM storage_metadata")
+            .fetch_one(&db.pool).await.unwrap(),
+        (0, 1)
+    );
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>(
+            "SELECT count(*) FROM frames_fts WHERE frames_fts MATCH 'oversized'"
+        )
+        .fetch_one(&db.pool)
+        .await
+        .unwrap(),
+        2
+    );
+    assert_eq!(db.seal_frame_payloads().await.unwrap(), 0);
+
+    // Metadata and privacy updates must work on retained history. Once reduced
+    // below the encoder limit, it joins the ordinary staging/sealing path.
+    db.execute_raw_sql_write("UPDATE frames SET window_name='renamed window' WHERE id=2")
+        .await
+        .unwrap();
+    let mut payload = payloads.remove(&1).unwrap();
+    payload.accessibility_tree_json = Some("x".repeat(2 * 1024 * 1024));
+    assert!(db
+        .replace_frame_payload(&payload, "", 15, None, None)
+        .await
+        .unwrap());
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT staging_bytes FROM storage_metadata")
+            .fetch_one(&db.pool)
+            .await
+            .unwrap(),
+        0
+    );
+    let mut payload = db
+        .frame_payloads(&[1], Projection::All)
+        .await
+        .unwrap()
+        .remove(&1)
+        .unwrap();
+    payload.accessibility_tree_json = Some("redacted detail".into());
+    assert!(db
+        .replace_frame_payload(&payload, "", 15, None, None)
+        .await
+        .unwrap());
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT staging_bytes FROM storage_metadata")
+            .fetch_one(&db.pool)
+            .await
+            .unwrap(),
+        payload.bytes() as i64
+    );
+    assert_eq!(db.seal_frame_payloads().await.unwrap(), 1);
+    db.execute_raw_sql_write("DELETE FROM frames WHERE id=2; INSERT INTO frames(id,timestamp,full_text) VALUES(4,'2026-11-23T12:01:00Z','new recording')").await.unwrap();
+    assert_eq!(db.seal_frame_payloads().await.unwrap(), 1);
+    db.close().await;
+
     let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
         .await
         .unwrap();
     assert_eq!(
-        db.frame_payloads(&[1], Projection::All).await.unwrap()[&1]
-            .accessibility_tree_json
-            .as_ref()
-            .unwrap()
-            .len(),
-        2097152
+        sqlx::query_scalar::<_, i64>("SELECT staging_bytes FROM storage_metadata")
+            .fetch_one(&db.pool)
+            .await
+            .unwrap(),
+        0
     );
-    db.execute_raw_sql_write("INSERT INTO frames(id,timestamp,full_text) VALUES(2,'2026-11-23T12:01:00Z','new recording')").await.unwrap();
+    assert_eq!(
+        db.frame_payloads(&[4], Projection::Search).await.unwrap()[&4]
+            .full_text
+            .as_deref(),
+        Some("new recording")
+    );
+    db.verify_storage().await.unwrap();
+    db.close().await;
+}
+
+#[cfg(feature = "storage-fault-injection")]
+#[tokio::test]
+async fn oversized_legacy_frame_resumes_after_staging_without_rebuilding_sealed_files() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("db.sqlite");
+    let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
+        .await
+        .unwrap();
+    db.execute_raw_sql_write("INSERT INTO frames(id,timestamp,full_text,accessibility_tree_json) VALUES(1,'2026-11-23T12:00:00Z','first history',NULL),(2,'2026-11-23T12:00:01Z','large history',printf('%.*c',41943040,'x')),(3,'2026-11-23T12:00:02Z','later history',NULL)").await.unwrap();
+    db.close().await;
+    let stopped = std::process::Command::new(env!("CARGO_BIN_EXE_oryn-storage"))
+        .arg("migrate")
+        .arg(root.path())
+        .env("ORYN_STORAGE_CRASH_AT", "migration_batch_staged")
+        .env("ORYN_STORAGE_CRASH_HIT", "2")
+        .output()
+        .unwrap();
+    assert_eq!(
+        stopped.status.code(),
+        Some(86),
+        "{}",
+        String::from_utf8_lossy(&stopped.stderr)
+    );
+    let published: Vec<_> = oryn_db::storage::inventory(root.path())
+        .unwrap()
+        .into_iter()
+        .filter(|p| p.extension().is_some_and(|ext| ext == "parquet"))
+        .map(|p| {
+            let bytes = std::fs::read(&p).unwrap();
+            (p, bytes)
+        })
+        .collect();
+    assert!(!published.is_empty());
+    migrate(root.path(), Default::default(), Default::default())
+        .await
+        .unwrap();
+    for (path, bytes) in published {
+        assert_eq!(std::fs::read(path).unwrap(), bytes);
+    }
+    let db = DatabaseManager::new(path.to_str().unwrap(), Default::default())
+        .await
+        .unwrap();
+    assert_eq!(
+        db.frame_payloads(&[2], Projection::All).await.unwrap()[&2]
+            .accessibility_tree_json
+            .as_deref(),
+        Some("x".repeat(41943040).as_str())
+    );
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT count(*) FROM frame_payloads WHERE state='sealed'")
+            .fetch_one(&db.pool)
+            .await
+            .unwrap(),
+        2
+    );
+    assert_eq!(
+        sqlx::query_scalar::<_, i64>("SELECT staging_bytes FROM storage_metadata")
+            .fetch_one(&db.pool)
+            .await
+            .unwrap(),
+        0
+    );
+    db.verify_storage().await.unwrap();
     db.close().await;
 }
