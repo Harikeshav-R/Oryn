@@ -1,18 +1,17 @@
 // oryn — AI that knows everything you've seen, said, or heard
 // https://oryn.dev
 "use client";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowDown,
   ArrowUp,
-  Check,
   GripVertical,
+  MoreHorizontal,
   Plus,
   Trash2,
   Undo2,
-  X,
 } from "lucide-react";
-import type { WorkflowMap } from "./model";
+import type { WorkflowMap, WorkflowStage } from "./model";
 import {
   moveBlock,
   validWorkflowEdit,
@@ -27,11 +26,13 @@ function Text({
   value,
   onChange,
   title = false,
+  placeholder = label,
 }: {
   label: string;
   value: string;
   onChange: (text: string) => void;
   title?: boolean;
+  placeholder?: string;
 }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useLayoutEffect(() => {
@@ -57,7 +58,7 @@ function Text({
       ref={ref}
       rows={1}
       aria-label={label}
-      placeholder={label}
+      placeholder={placeholder}
       className={title ? styles.title : undefined}
       value={value}
       maxLength={8000}
@@ -66,60 +67,106 @@ function Text({
   );
 }
 
-export function WorkflowEditor({
-  workflow,
-  save,
-  close,
-}: {
+type EditorStage = Omit<StageEdit, "procedure"> & { key: string; procedure: (StageEdit["procedure"][number] & { key: string })[] };
+type EditorDraft = Omit<WorkflowEdit, "stages"> & { stages: EditorStage[] };
+function keyedDraft(draft: WorkflowEdit): EditorDraft {
+  return { ...draft, stages: draft.stages.map(stage => ({ ...stage, key: (stage as EditorStage).key || crypto.randomUUID(), procedure: stage.procedure.map(block => ({ ...block, key: (block as EditorStage["procedure"][number]).key || crypto.randomUUID() })) })) };
+}
+function payload(draft: EditorDraft): WorkflowEdit {
+  return { ...draft, stages: draft.stages.map(({ key, procedure, ...stage }) => ({ ...stage, procedure: procedure.map(({ key, ...block }) => block) })) };
+}
+// Keep local identities while source positions change after each saved reorder.
+function rebase(draft: EditorDraft, sent: EditorDraft, saved: WorkflowMap): EditorDraft {
+  return { ...draft, id: saved.id ?? sent.id, expected_revision: saved.revision ?? 0, stages: draft.stages.map(stage => {
+    const index = sent.stages.findIndex(s => s.key === stage.key);
+    return { ...stage, sourceIndex: index < 0 ? null : index, procedure: stage.procedure.map(block => {
+      const blockIndex = index < 0 ? -1 : sent.stages[index].procedure.findIndex(p => p.key === block.key);
+      return { ...block, sourceIndex: blockIndex < 0 ? null : blockIndex };
+    }) };
+  }) };
+}
+
+export function WorkflowEditor({ workflow, save, actions, renderSource }: {
   workflow: WorkflowMap;
-  save: (draft: WorkflowEdit) => Promise<void>;
-  close: () => void;
+  save: (draft: WorkflowEdit) => Promise<WorkflowMap>;
+  actions?: ReactNode;
+  renderSource?: (stage: WorkflowStage) => ReactNode;
 }) {
   const key = `oryn:workflow-edit:${workflow.id ?? workflow.title}`;
-  const [initial] = useState(() => workflowEdit(workflow));
-  const [draft, setDraft] = useState<WorkflowEdit>(() => {
+  const [initial, setInitial] = useState(() => keyedDraft(workflowEdit(workflow)));
+  const [draft, setDraft] = useState<EditorDraft>(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(key) || "null");
-      if (saved?.id === initial.id && validWorkflowEdit(saved, true))
-        return saved;
-    } catch {
-      /* Optional tab-local recovery. */
-    }
+      if (saved?.id === initial.id && validWorkflowEdit(saved, true)) return keyedDraft(saved);
+    } catch { /* Optional tab-local recovery. */ }
     return initial;
   });
-  const [history, setHistory] = useState<WorkflowEdit[]>([]);
+  const [history, setHistory] = useState<EditorDraft[]>([]);
   const [saving, setSaving] = useState(false);
+  const [savedOnce, setSavedOnce] = useState(false);
   const [error, setError] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const [dragOver, setDragOver] = useState<number | null>(null);
+  const [blockDragOver, setBlockDragOver] = useState<string | null>(null);
+  const [blockMenu, setBlockMenu] = useState<string | null>(null);
+  const blockMenuTrigger = useRef<HTMLButtonElement | null>(null);
+  useEffect(() => {
+    if (!blockMenu) return;
+    const dismiss = (event: PointerEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest("[data-block-actions]")) setBlockMenu(null);
+    };
+    const escape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault(); setBlockMenu(null); blockMenuTrigger.current?.focus();
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("keydown", escape);
+    return () => { document.removeEventListener("pointerdown", dismiss); document.removeEventListener("keydown", escape); };
+  }, [blockMenu]);
+  const editorRoot = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const dismiss = (event: PointerEvent) => {
+      editorRoot.current?.querySelectorAll<HTMLDetailsElement>("details[data-step-actions][open]").forEach(menu => {
+        if (!(event.target instanceof Node) || !menu.contains(event.target)) menu.open = false;
+      });
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, []);
   const dragging = useRef<{ stage: number; detail?: number } | null>(null);
   const busy = useRef(false);
-  const dirty = JSON.stringify(draft) !== JSON.stringify(initial);
+  const mounted = useRef(true);
+  const current = useRef(draft);
+  const baseline = useRef(initial);
+  const dirty = JSON.stringify(payload(draft)) !== JSON.stringify(payload(initial));
   const valid = validWorkflowEdit(draft);
-  useEffect(() => {
+  function remember(next: EditorDraft, base = baseline.current) {
     try {
-      if (dirty) sessionStorage.setItem(key, JSON.stringify(draft));
+      if (JSON.stringify(payload(next)) !== JSON.stringify(payload(base))) sessionStorage.setItem(key, JSON.stringify(next));
       else sessionStorage.removeItem(key);
-    } catch {
-      /* Editing still works when storage is full/disabled. */
-    }
-  }, [draft, dirty, key]);
+    } catch { /* Editing works when storage is unavailable. */ }
+  }
+  useEffect(() => { remember(draft); }, [draft, initial, key]);
   useEffect(() => {
     const warn = (e: BeforeUnloadEvent) => {
-      if (dirty) {
-        e.preventDefault();
-        e.returnValue = "";
-      }
+      if (dirty) { e.preventDefault(); e.returnValue = ""; }
     };
     window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
   }, [dirty]);
-  function change(next: WorkflowEdit) {
-    setHistory((h) => [...h.slice(-49), draft]);
+  function update(next: EditorDraft) {
+    current.current = next;
     setDraft(next);
+    remember(next);
+  }
+  function change(next: EditorDraft) {
+    const previous = current.current;
+    setHistory(h => [...h.slice(-49), previous]);
+    update(next);
     setError("");
   }
-  function stageChange(index: number, next: StageEdit) {
+  function stageChange(index: number, next: EditorStage) {
     change({
       ...draft,
       stages: draft.stages.map((s, i) => (i === index ? next : s)),
@@ -147,35 +194,59 @@ export function WorkflowEditor({
         ?.focus(),
     );
   }
-  function clearDraft() {
-    try {
-      sessionStorage.removeItem(key);
-    } catch {}
+  function useLatest() {
+    const next = keyedDraft(workflowEdit(workflow));
+    baseline.current = next;
+    setInitial(next);
+    update(next);
+    setHistory([]);
+    setError("");
   }
   async function submit() {
-    if (!dirty || !valid || busy.current) return;
+    const sent = current.current;
+    if (!validWorkflowEdit(sent) || busy.current || JSON.stringify(payload(sent)) === JSON.stringify(payload(baseline.current))) return;
     busy.current = true;
     setSaving(true);
     setError("");
+    let succeeded = false;
     try {
-      await save(draft);
-      clearDraft();
-      close();
+      const saved = await save(payload(sent));
+      const base = rebase(sent, sent, saved);
+      baseline.current = base;
+      setInitial(base);
+      const next = rebase(current.current, sent, saved);
+      update(next);
+      setHistory(h => h.map(entry => rebase(entry, sent, saved)));
+      setSavedOnce(true);
+      succeeded = true;
     } catch (e) {
-      setError(
-        e instanceof Error
-          ? e.message
-          : "Could not save. Your draft is still here.",
-      );
+      setError(e instanceof Error ? e.message : "Could not save. Your changes are kept here.");
     } finally {
       busy.current = false;
       setSaving(false);
+      // Finish edits made during a save even if the user has left this page.
+      if (succeeded && !mounted.current) void submit();
     }
   }
+  useEffect(() => {
+    if (!dirty && !saving && draft.expected_revision !== (workflow.revision ?? 0)) useLatest();
+  }, [workflow.revision, dirty, saving]);
+  const flush = useRef(submit);
+  flush.current = submit;
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; void flush.current(); };
+  }, []);
+  useEffect(() => {
+    if (!dirty || !valid || saving || error || draft.expected_revision !== (workflow.revision ?? 0)) return;
+    const timer = setTimeout(() => void flush.current(), 700);
+    return () => clearTimeout(timer);
+  }, [draft, dirty, valid, saving, error, workflow.revision]);
   return (
     <section
+      ref={editorRoot}
       className={styles.editor}
-      aria-label="Edit workflow"
+      aria-label="Workflow document"
       onKeyDown={(e) => {
         if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
           e.preventDefault();
@@ -186,74 +257,34 @@ export function WorkflowEditor({
       }}
     >
       <header className={styles.toolbar}>
+        <div><span role="status" aria-label="Save status">{error ? "Not saved" : saving ? "Saving…" : dirty ? valid ? "Saving…" : "Finish the empty block to save" : savedOnce ? "Saved" : ""}</span></div>
         <div>
-          <strong>Edit workflow</strong>
-          <span role="status">
-            {saving
-              ? "Saving…"
-              : dirty
-                ? "Unsaved changes"
-                : "Your edits stay through AI updates"}
-          </span>
-        </div>
-        <div>
-          <button
-            type="button"
-            title="Undo last edit"
-            aria-label="Undo last edit"
-            disabled={!history.length || saving}
-            onClick={() => {
-              setDraft(history[history.length - 1]);
-              setHistory((h) => h.slice(0, -1));
-              setError("");
-            }}
-          >
-            <Undo2 size={17} />
-          </button>
-          <button
-            type="button"
-            title="Cancel edits"
-            aria-label="Cancel edits"
-            disabled={saving}
-            onClick={() => {
-              clearDraft();
-              close();
-            }}
-          >
-            <X size={17} />
-          </button>
-          <button
-            type="button"
-            className={styles.save}
-            disabled={!dirty || !valid || saving}
-            onClick={() => void submit()}
-          >
-            <Check size={16} />
-            Save
-          </button>
+          {actions}
+          <button type="button" title="Undo last edit" aria-label="Undo last edit" disabled={!history.length} onClick={() => {
+            update(history[history.length - 1]);
+            setHistory(h => h.slice(0, -1));
+            setError("");
+          }}><Undo2 size={17} /></button>
         </div>
       </header>
       {error && (
         <p role="alert" className={styles.error}>
-          {error}
+          {error} <button type="button" onClick={() => void submit()} disabled={saving}>Retry save</button>
         </p>
       )}
-      {draft.expected_revision !== (workflow.revision ?? 0) && (
+      {!saving && draft.expected_revision !== (workflow.revision ?? 0) && (
         <p role="alert" className={styles.error}>
           A newer version is available. Your draft is kept.{" "}
           <button
             type="button"
             disabled={saving}
-            onClick={() => {
-              clearDraft();
-              close();
-            }}
+            onClick={useLatest}
           >
             Discard draft and view latest
           </button>
         </p>
       )}
-      <fieldset disabled={saving}>
+      <fieldset>
         <div className={styles.intro}>
           <Text
             title
@@ -275,15 +306,12 @@ export function WorkflowEditor({
             onChange={(trigger) => change({ ...draft, trigger })}
           />
         </label>
+        <div className={styles.stepsHeading}><strong>Steps</strong></div>
         <div className={styles.steps}>
           {draft.stages.map((stage, index) => (
             <article
               className={`${styles.step} ${dragOver === index ? styles.drop : ""}`}
-              key={
-                stage.sourceIndex === null
-                  ? `new-${index}`
-                  : `source-${stage.sourceIndex}`
-              }
+              key={stage.key}
               aria-label={`Step ${index + 1}`}
               onDragOver={(e) => {
                 if (
@@ -334,7 +362,19 @@ export function WorkflowEditor({
                 <span className={styles.number}>
                   {String(index + 1).padStart(2, "0")}
                 </span>
-                <div className={styles.controls}>
+              <Text
+                title
+                label={`Step ${index + 1} title`}
+                value={stage.name}
+                onChange={(name) => stageChange(index, { ...stage, name })}
+              />
+                <details data-step-actions className={styles.controls} onKeyDown={event => {
+                  if (event.key === "Escape") {
+                    event.preventDefault(); event.stopPropagation();
+                    event.currentTarget.open = false;
+                    event.currentTarget.querySelector<HTMLElement>("summary")?.focus();
+                  }
+                }}><summary aria-label={`Step ${index + 1} actions`} title="Step actions"><MoreHorizontal size={16} /></summary><div className={styles.stepMenu}>
                   <button
                     type="button"
                     aria-label={`Move step ${index + 1} up`}
@@ -367,14 +407,8 @@ export function WorkflowEditor({
                   >
                     <Trash2 size={15} />
                   </button>
-                </div>
+                </div></details>
               </div>
-              <Text
-                title
-                label={`Step ${index + 1} title`}
-                value={stage.name}
-                onChange={(name) => stageChange(index, { ...stage, name })}
-              />
               <Text
                 label={`Step ${index + 1} description`}
                 value={stage.description}
@@ -385,12 +419,8 @@ export function WorkflowEditor({
               <div className={styles.blocks}>
                 {stage.procedure.map((detail, detailIndex) => (
                   <div
-                    className={styles.block}
-                    key={
-                      detail.sourceIndex === null
-                        ? `new-${detailIndex}`
-                        : `source-${detail.sourceIndex}`
-                    }
+                    className={`${styles.block} ${blockDragOver === `${index}:${detailIndex}` ? styles.blockDrop : ""}`}
+                    key={detail.key}
                     onDragOver={(e) => {
                       if (
                         dragging.current?.stage === index &&
@@ -398,6 +428,7 @@ export function WorkflowEditor({
                       ) {
                         e.preventDefault();
                         e.stopPropagation();
+                        setBlockDragOver(`${index}:${detailIndex}`);
                       }
                     }}
                     onDrop={(e) => {
@@ -409,14 +440,19 @@ export function WorkflowEditor({
                         e.stopPropagation();
                         moveDetail(index, dragging.current.detail, detailIndex);
                         dragging.current = null;
+                        setBlockDragOver(null);
                       }
                     }}
                   >
+                    <div className={styles.blockControls} data-block-actions data-open={blockMenu === detail.key || undefined}>
                     <button
                       className={styles.grip}
                       type="button"
                       draggable
-                      title="Drag block. Alt + Up/Down to reorder."
+                      title="Drag to move. Click for block actions."
+                      aria-expanded={blockMenu === detail.key}
+                      aria-haspopup="dialog"
+                      onClick={(event) => { blockMenuTrigger.current = event.currentTarget; setBlockMenu(blockMenu === detail.key ? null : detail.key); }}
                       aria-label={`Move block ${detailIndex + 1} in step ${index + 1}`}
                       onKeyDown={(e) => {
                         if (
@@ -433,6 +469,7 @@ export function WorkflowEditor({
                       }}
                       onDragStart={(e) => {
                         e.stopPropagation();
+                        setBlockMenu(null);
                         dragging.current = {
                           stage: index,
                           detail: detailIndex,
@@ -442,11 +479,15 @@ export function WorkflowEditor({
                       }}
                       onDragEnd={() => {
                         dragging.current = null;
+                        setBlockDragOver(null);
                       }}
                     >
                       <GripVertical size={15} />
                     </button>
+                    {blockMenu === detail.key && <div role="dialog" aria-label={`Actions for block ${detailIndex + 1} in step ${index + 1}`} className={styles.blockMenu}>
+                      <label>Block type
                     <select
+                      autoFocus
                       aria-label={`Block ${detailIndex + 1} type in step ${index + 1}`}
                       value={detail.kind}
                       onChange={(e) =>
@@ -466,8 +507,29 @@ export function WorkflowEditor({
                         ),
                       )}
                     </select>
+                      </label>
+                    <button
+                      type="button"
+                      title="Delete block"
+                      aria-label={`Delete block ${detailIndex + 1} in step ${index + 1}`}
+                      onClick={() => {
+                        setBlockMenu(null);
+                        stageChange(index, {
+                          ...stage,
+                          procedure: stage.procedure.filter(
+                            (_, i) => i !== detailIndex,
+                          ),
+                        });
+                      }}
+                    >
+                      <Trash2 size={14} />Delete block
+                    </button>
+                    </div>}
+                    </div>
+                    {detail.kind !== "action" && <span className={styles.kindLabel}>{detail.kind}</span>}
                     <Text
                       label={`Block ${detailIndex + 1} in step ${index + 1}`}
+                      placeholder="Write a step detail…"
                       value={detail.text}
                       onChange={(text) =>
                         stageChange(index, {
@@ -478,34 +540,22 @@ export function WorkflowEditor({
                         })
                       }
                     />
-                    <button
-                      type="button"
-                      title="Delete block"
-                      aria-label={`Delete block ${detailIndex + 1} in step ${index + 1}`}
-                      onClick={() =>
-                        stageChange(index, {
-                          ...stage,
-                          procedure: stage.procedure.filter(
-                            (_, i) => i !== detailIndex,
-                          ),
-                        })
-                      }
-                    >
-                      <X size={15} />
-                    </button>
+
                   </div>
                 ))}
               </div>
+              {stage.sourceIndex !== null && workflow.stages[stage.sourceIndex] && <div className={styles.source}>{renderSource?.(workflow.stages[stage.sourceIndex])}</div>}
               <button
                 type="button"
                 className={styles.add}
+                title="Add block"
                 disabled={stage.procedure.length >= 100}
                 onClick={() => {
                   stageChange(index, {
                     ...stage,
                     procedure: [
                       ...stage.procedure,
-                      { sourceIndex: null, kind: "action", text: "" },
+                      { key: crypto.randomUUID(), sourceIndex: null, kind: "action", text: "" },
                     ],
                   });
                   focusField(
@@ -528,7 +578,7 @@ export function WorkflowEditor({
               ...draft,
               stages: [
                 ...draft.stages,
-                { sourceIndex: null, name: "", description: "", procedure: [] },
+                { key: crypto.randomUUID(), sourceIndex: null, name: "", description: "", procedure: [] },
               ],
             });
             focusField(`Step ${draft.stages.length + 1} title`);
