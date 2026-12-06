@@ -1,0 +1,15 @@
+{
+  "fps": 30,
+  "durationFrames": 540,
+  "seed": 20261206,
+  "cut": "film2",
+  "clipId": "f2-n7-verify",
+  "scene": "N7",
+  "filmStartFrame": 4320,
+  "anchors": {
+
+  },
+  "events": [
+
+  ]
+}

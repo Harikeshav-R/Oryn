@@ -1,0 +1,39 @@
+import { JOB_0118_CASES, FILM2_STATUS, type Film2Case } from './job-0118'
+
+export const FILM2_GUIDANCE = { personId: 'sofia', tenure: 'Week 1' } as const
+export const FILM2_INCIDENT = {
+  id: 'INC-0051', status: 'Contained',
+  stoppedCases: ['INV-49301', 'INV-49302', 'INV-49303'], postings: 0,
+  oldField: 'Reference No.', newField: 'Supplier Invoice #', newTab: 'Primary Information',
+  stopMessage: "Field 'Reference No.' not found — stopped, nothing posted",
+  correction: { actor: 'Priya Nair', field: 'Supplier Invoice #', tab: 'Primary Information' },
+} as const
+export const FILM2_REPAIR = {
+  id: 'REP-0051-1', incidentId: FILM2_INCIDENT.id,
+  version: 'Supplier Invoice Reconciler v1.0 → v1.1',
+  before: 'Reference No.', after: 'Primary Information · Supplier Invoice #',
+  regression: { id: 'SIM-AP-RECON-34', passed: 28, expectedSafeEscalations: 6, failed: 0, intendedOutcomes: 34 },
+  approver: 'Marcus Webb', lifecycle: ['stop', 'contain', 'correction', 'proposal', 'test', 'approval', 'resume'],
+} as const
+export const FILM2_DETAIL_LOG = [
+  { frame: 0, text: '09:00:00  › Opened INV-48210 email' },
+  { frame: 90, text: '09:00:03  › Found PO-1031' },
+  { frame: 180, text: '09:00:06  ✓ Invoice and PO: $6,240.00' },
+  { frame: 270, text: '09:00:09  ✓ Posting authorized for INV-48210' },
+  { frame: 360, text: '09:00:12  › Entered INV-48210' },
+  { frame: 450, text: '09:00:15  › Entered $6,240.00' },
+  { frame: 540, text: '09:00:18  › Submitted bill' },
+] as const
+export const FILM2_POSTING_AUTHORIZATION = { actor: 'Marcus Webb', invoice: 'INV-48210', action: 'post bill', tier: 3 } as const
+export function film2WallLog(item: Film2Case): readonly string[] {
+  const final = item.outcome === 'held' ? `‖ Held — ${item.reason}`
+    : item.outcome === 'escalated' ? '↗ Escalated — Missing Purchase Order'
+      : `${FILM2_STATUS[item.outcome].glyph} ${FILM2_STATUS[item.outcome].label}`
+  return [`09:00:00  › Opened ${item.invoice}`, `09:00:03  › Checked ${item.po ?? 'no PO'}`, `09:00:06  ${final}`]
+}
+export const FILM2_WALL_LOGS = JOB_0118_CASES.slice(0, 12).map(film2WallLog)
+export const FILM2_VALUE = {
+  invoicesPerWeek: 420, minutesPerInvoice: 9, manualHoursPerWeek: 63,
+  batchInvoices: 214, batchMinutes: 38, batchManualHoursApprox: 32, reviewHoursPerWeekApprox: 6,
+  verified: 196, held: 15, escalated: 2, notVerified: 1,
+} as const

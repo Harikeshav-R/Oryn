@@ -1,5 +1,6 @@
 import { ProductFilmSurface } from '@/product/FilmProduct'
 import { RuntimeCheckSurface, type FilmSurface } from './FilmSurfaces'
+import { Film2PendingSurface } from '@/product/Film2PendingSurface'
 
 /**
  * Capturable surfaces by `<cut>/<clip-id>`. A product clip registers its surface here when the
@@ -27,5 +28,14 @@ export const FILM_SURFACES: Readonly<Record<string, FilmSurface>> = {
   'launch/lk-l9-run': ProductFilmSurface,
   'launch/lk-l10-heal': ProductFilmSurface,
   'launch/lk-l11-breadth': ProductFilmSurface,
+  'film2/f2-n2-work': Film2PendingSurface,
+  'film2/f2-n3-observe': Film2PendingSurface,
+  'film2/f2-n5-learn': Film2PendingSurface,
+  'film2/f2-n6-agent-detail': Film2PendingSurface,
+  'film2/f2-n6-agent-wall': Film2PendingSurface,
+  'film2/f2-n7-verify': Film2PendingSurface,
+  'film2/f2-n8-guide': Film2PendingSurface,
+  'film2/f2-n9-heal': Film2PendingSurface,
+  'film2/f2-n11-value': Film2PendingSurface,
   'sample/shell-tour': ProductFilmSurface,
 }

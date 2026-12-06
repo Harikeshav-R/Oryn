@@ -1,0 +1,15 @@
+{
+  "fps": 30,
+  "durationFrames": 720,
+  "seed": 20261206,
+  "cut": "film2",
+  "clipId": "f2-n6-agent-wall",
+  "scene": "N6",
+  "filmStartFrame": 3600,
+  "anchors": {
+
+  },
+  "events": [
+
+  ]
+}

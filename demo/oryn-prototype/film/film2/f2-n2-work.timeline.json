@@ -1,0 +1,15 @@
+{
+  "fps": 30,
+  "durationFrames": 480,
+  "seed": 20261206,
+  "cut": "film2",
+  "clipId": "f2-n2-work",
+  "scene": "N2",
+  "filmStartFrame": 480,
+  "anchors": {
+
+  },
+  "events": [
+
+  ]
+}

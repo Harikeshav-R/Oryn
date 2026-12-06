@@ -1,0 +1,15 @@
+{
+  "fps": 30,
+  "durationFrames": 420,
+  "seed": 20261206,
+  "cut": "film2",
+  "clipId": "f2-n8-guide",
+  "scene": "N8",
+  "filmStartFrame": 4860,
+  "anchors": {
+
+  },
+  "events": [
+
+  ]
+}

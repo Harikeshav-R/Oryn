@@ -1,0 +1,15 @@
+{
+  "fps": 30,
+  "durationFrames": 540,
+  "seed": 20261206,
+  "cut": "film2",
+  "clipId": "f2-n3-observe",
+  "scene": "N3",
+  "filmStartFrame": 960,
+  "anchors": {
+
+  },
+  "events": [
+
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "fps": 30,
+  "durationFrames": 660,
+  "seed": 20261206,
+  "cut": "film2",
+  "clipId": "f2-n9-heal",
+  "scene": "N9",
+  "filmStartFrame": 5280,
+  "anchors": {
+
+  },
+  "events": [
+
+  ]
+}
