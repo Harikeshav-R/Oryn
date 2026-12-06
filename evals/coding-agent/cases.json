@@ -4683,6 +4683,168 @@
         ],
         "command": "\"${BUN_BIN:-bun}\" test evals/coding-agent/graders/openai-tool-choice.test.js"
       }
+    },
+    {
+      "id": "ai-gateway-auth-log-privacy",
+      "name": "Keep gateway authentication credentials and identities out of logs",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "33d5637dda01c704e5436f0be477effbd18c1e4b"
+      },
+      "base_ref": "45105b5ee837501d0c10020a016b16ca2c4c4083",
+      "oracle_ref": "33d5637dda01c704e5436f0be477effbd18c1e4b",
+      "oracle_paths": [
+        "packages/ai-gateway/src/utils/auth.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "privacy",
+        "authentication"
+      ],
+      "prompt": "Gateway authentication writes credentials and account details to operational logs. Repair verifyClerkToken and validateAuth so successful and rejected verification, verified-account lookup, legacy website-token validation and provider exceptions do not log raw credentials, account IDs, email addresses, secret keys or upstream error details. Generic diagnostics or silence are both acceptable. Preserve actual token verification with the supplied verifier key, successful verified and legacy paid/free account tiers and canonical identity, Bearer and Token support, and anonymous access with the supplied device identity when credentials are missing, invalid, rejected or unavailable. Missing credentials must not trigger verification or account lookup. Use synthetic credentials only. This task does not require preserving public-identifier authentication or any particular log message or implementation structure.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/gateway-auth-log-privacy.test.js",
+            "destination_path": "evals/coding-agent/graders/gateway-auth-log-privacy.test.js"
+          }
+        ],
+        "command": "\"${BUN_BIN:-bun}\" test evals/coding-agent/graders/gateway-auth-log-privacy.test.js"
+      }
+    },
+    {
+      "id": "app-search-focus-lifecycle",
+      "name": "Suspend hidden search focus work and preserve reopening",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "27fef88bae7c56bb6bce58e98d8b97c28d7f7aac"
+      },
+      "base_ref": "073c54cba78b42719b909733fe151083baff3fed",
+      "oracle_ref": "27fef88bae7c56bb6bce58e98d8b97c28d7f7aac",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/app/search/page.tsx"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/app/search/page.tsx",
+        "apps/oryn-app-tauri/components/rewind/hooks/use-search-focus.ts",
+        "apps/oryn-app-tauri/lib/hooks/use-event-listener.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "search",
+        "lifecycle",
+        "focus"
+      ],
+      "prompt": "The retained search webview keeps reclaiming input focus while hidden. Fix the React search-page lifecycle: a page opened at /search?prewarm=1 must remain inactive until the native search-reset event; search-hidden must suspend focus work, even before the first show. An ordinary /search open must still focus the input and recover focus from a non-input element while visible. Reopening after hiding must restore usable focus and the supplied query, including Unicode and URL-special characters; a null or absent reset query clears the old query. Preserve result navigation with its timestamp, frame ID and search context, explicit native window-close handoff, and removal of listeners and focus work on unmount. Preserve public component/hook interfaces and any intentional recent-chat cache warming. This task covers the actual page and focus hook with synthetic native events and a small search-view shell, not native window-server execution or the full search-results UI. No particular mount strategy or private helper is prescribed.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/search-focus-lifecycle.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-search-lifecycle.test.tsx"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config vitest.config.ts eval-search-lifecycle.test.tsx"
+      }
+    },
+    {
+      "id": "app-mixed-note-paste",
+      "name": "Preserve text when pasting an image into meeting notes",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "7c4e89fb03d9e39f680a440bef37152f9207fd2e"
+      },
+      "base_ref": "46fe476a01841e3b20b4ded99d87d6abd20dcfbc",
+      "oracle_ref": "7c4e89fb03d9e39f680a440bef37152f9207fd2e",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/meeting-notes/note-editor.tsx"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/meeting-notes/note-editor.tsx",
+        "apps/oryn-app-tauri/components/meeting-notes/image-utils.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "meeting-notes",
+        "clipboard",
+        "data-loss"
+      ],
+      "prompt": "Pasting a clipboard image together with readable text into a meeting note loses the text. Fix the actual editor paste path so the resulting document and emitted markdown retain both the image and the accompanying text. Preserve ordinary text paste, image-only file paste, and HTML-only image paste without duplicating the image URL as visible text. If the meeting changes while an image is being converted, the old paste must not insert into the newly keyed note. Preserve public editor interfaces. Checks mount the real React and TipTap editor with synthetic image conversion, inert menus and localization; native clipboard delivery, image encoding and disk autosave are outside this task. Any implementation satisfying these outcomes is accepted.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/mixed-note-paste.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-mixed-note-paste.test.tsx"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config vitest.config.ts eval-mixed-note-paste.test.tsx"
+      }
+    },
+    {
+      "id": "app-chat-repeat-prompt-identity",
+      "name": "Keep independent same-prompt chats visible in the sidebar",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "c2051b6d02bed075e3acc97a9dc6d89c55b58db3"
+      },
+      "base_ref": "4c2f43f5c7b519dab72564a66541e4078a38963f",
+      "oracle_ref": "c2051b6d02bed075e3acc97a9dc6d89c55b58db3",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/chat-dedup.ts",
+        "apps/oryn-app-tauri/lib/stores/chat-store.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/chat-dedup.ts",
+        "apps/oryn-app-tauri/lib/stores/chat-store.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "chat",
+        "sidebar",
+        "identity"
+      ],
+      "prompt": "Starting two chats with the same opening prompt can make one disappear from the sidebar. Repair the existing in-memory sidebar selection behavior. Independent sends must remain separate, including messages with different IDs at the same timestamp or the same ID at different timestamps. Preserve legacy conversations when a first user message lacks its ID or timestamp. Actual cross-window copies of the same first user message should still collapse within the existing thirty-minute creation window, including copies whose text carries connections context. Keep the copy with a completed reply instead of a Processing... placeholder; a visible copy must survive a hidden twin. Preserve distinct text, pipe runs, branches and conversations outside the creation window. Return the surviving records intact without mutating the input records or deleting stored conversations. Preserve the existing public selector interface. This task concerns in-memory sidebar selection; disk history/search and native UI transport are outside scope.",
+      "agent_timeout_seconds": 1200,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/chat-repeat-identity.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-chat-repeat-identity.test.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && \"${BUN_BIN:-bun}\" --no-env-file test eval-chat-repeat-identity.test.ts"
+      }
     }
   ]
 }
