@@ -5,6 +5,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { anchorHidden, authorClip, formatTimeline, occludedAnchors } from '../../scripts/author-product-clips'
 import { CLIPS, startFrameOf } from '../../scripts/clips'
+import { FILM_SURFACES } from '@/app/film-surfaces'
 import { buildSidecar, parseTimeline, resolveFrame, validateTimeline } from '@/film'
 import type { ResolvedFrame, Timeline } from '@/film'
 import { observationActive } from '@/state'
@@ -90,7 +91,7 @@ describe('the sidecar hides exactly what the screen hides, on every frame', () =
       const sidecar = buildSidecar(timeline)
       for (let frame = 0; frame < timeline.durationFrames; frame += 1) {
         const resolved = at(timeline, frame)
-        const html = markup(resolved)
+        const html = renderToStaticMarkup(createElement(FILM_SURFACES[`${spec.cut}/${spec.clipId}`] ?? ProductFilmSurface, { resolved }))
         const occluded = occludedAnchors(html, spec.anchors)
         for (const name of Object.keys(timeline.anchors)) {
           const sample = sidecar.anchors[name]?.[frame]

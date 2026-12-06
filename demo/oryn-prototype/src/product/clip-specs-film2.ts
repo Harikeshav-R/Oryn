@@ -1,4 +1,52 @@
+import { OPEN, cut, go } from './clip-spec-kit'
 import type { ClipSpec } from './clip-specs'
+import { FILM2_DETAIL_ANCHORS, FILM2_DETAIL_FRAMES as F, FILM2_DETAIL_POINTS as P } from './film2-detail-layout'
+
+/**
+ * F2-SC-01, f2-n6-agent-detail (S-601 to S-608). The agent cursor opens the invoice email, reads the
+ * invoice, finds PO-1031, compares the totals, rests by the recorded authorization, types the reference
+ * and the amount at about 18 characters a second and presses Submit. Frames are clip-local; the
+ * `agent:cursor` and `agent:running` overlays switch the Film 2 cursor on and make it cyan only while the run executes.
+ * A type event's `charsPerSecond` must sit in the 28 to 34 validator window; `durationFrames: 14` sets the
+ * real pace of the nine characters (8 gaps over 13 frames, 18.5 characters a second).
+ */
+const DETAIL: Pick<ClipSpec, 'startAt' | 'start' | 'anchors' | 'moves' | 'actions' | 'types' | 'overlays' | 'pointer'> = {
+  startAt: 'ST09',
+  start: P.start,
+  anchors: FILM2_DETAIL_ANCHORS,
+  moves: [
+    go(0, 22, P.email, 'invoice-email'),
+    go(45, 20, P.invoice, 'invoice-number'),
+    go(92, 22, P.poNumber, 'po-number'),
+    go(F.match, 18, P.poTotal, 'po-total'),
+    go(246, 22, P.authorization),
+    go(F.reference - 18, 18, P.reference, 'bill-reference'),
+    go(F.amount - 18, 18, P.amount, 'bill-amount'),
+    go(F.submit - 18, 18, P.submit, 'submit-bill', [{ type: 'AGENT_SUBMIT' }]),
+  ],
+  actions: [
+    cut(0, OPEN('SC05'), { type: 'OPEN_MESSAGE', record: 'INV-48210' }, { type: 'AGENT_RUN_BEGIN' }),
+    cut(84, { type: 'AGENT_RUN_STEP', step: 1 }),
+    cut(F.poOpen, { type: 'OPEN_AGENT_PO' }),
+    cut(F.match, { type: 'MATCH_PO' }),
+    cut(F.match + 6, { type: 'AGENT_RUN_STEP', step: 2 }),
+    cut(F.amount + 16, { type: 'AGENT_RUN_STEP', step: 3 }),
+    cut(F.submit + 6, { type: 'AGENT_RUN_STEP', step: 4 }),
+    cut(F.runEnd, { type: 'AGENT_RUN_END' }),
+  ],
+  types: [
+    { frame: F.reference, target: 'bill-reference', text: 'INV-48210', charsPerSecond: 28, seed: 1, durationFrames: 14 },
+    { frame: F.amount, target: 'bill-amount', text: '$6,240.00', charsPerSecond: 28, seed: 2, durationFrames: 14 },
+  ],
+  overlays: [
+    { frame: 0, id: 'agent:cursor', visible: true },
+    { frame: 0, id: 'agent:running', visible: true },
+    { frame: F.runEnd, id: 'agent:running', visible: false },
+    { frame: F.reference + 14, id: 'caret:bill-reference', visible: false },
+    { frame: F.amount + 14, id: 'caret:bill-amount', visible: false },
+  ],
+  pointer: [],
+}
 
 // Surfaces and anchors are supplied by F2-PRT-02 through F2-PRT-07.
 const definitions = [
@@ -16,6 +64,7 @@ const definitions = [
 export const FILM2_CLIP_SPECS: readonly ClipSpec[] = definitions.map(([clipId, scene, filmStartFrame, durationFrames, entries]) => ({
   cut: 'film2', clipId, scene, filmStartFrame, durationFrames, seed: 20261206,
   start: [0, 0], anchors: {}, moves: [], actions: [], pointer: [],
+  ...(clipId === 'f2-n6-agent-detail' ? DETAIL : {}),
   entryAt: (frame) => {
     let current: string = entries[0][1]
     for (const [start, entry] of entries) {

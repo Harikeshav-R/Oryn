@@ -1,3 +1,4 @@
+import { AgentCursor } from '@/components/domain/agent-cursor'
 import type { CSSProperties } from 'react'
 import { ringInk } from './cursor'
 import { FILM_VIEWPORT } from './motion'
@@ -84,6 +85,12 @@ export function FilmOverlays({ view }: { view: FrameView }) {
       ))}
       {view.cursor.visible && (view.overlays['agent:pointer'] ? (
         <AgentPointer cursor={view.cursor} running={view.overlays['agent:running'] === true} />
+      ) : view.overlays['agent:cursor'] ? (
+        // Film 2 agent cursor (F2-CMP-01): arrow plus bot-glyph label, cyan only while `agent:running`.
+        <>
+          <Ring cursor={view.cursor} />
+          <AgentCursor x={view.cursor.x ?? 0} y={view.cursor.y ?? 0} executing={view.overlays['agent:running'] === true} phase={view.cursor.phase} alpha={view.cursor.alpha} pressScale={view.cursor.pressScale} />
+        </>
       ) : (
         <>
           <Ring cursor={view.cursor} />

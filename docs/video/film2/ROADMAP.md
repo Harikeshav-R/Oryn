@@ -156,7 +156,7 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [x] | F2-SB-01 | Draft storyboard (S-101…S-1101…, 0–224) | Draft v0.1 and amendments written; owner approval pending. |
 | [x] | F2-SB-02 | Approve storyboard (all, 0–224) | SB-01; owner approved N1–N11 and locked v1.0 on 2026-12-06. |
 | [x] | F2-PRT-01 | Cut plumbing and data (all product sections) | SB-02; F2-RT-01, F2-DAT-01…06. |
-| [ ] | F2-PRT-02 | Agent detail (N6 S-601…, 96–120) | PRT-01. |
+| [x] | F2-PRT-02 | Agent detail (N6 S-601…, 96–120) | PRT-01. |
 | [ ] | F2-PRT-03 | Agent wall (N6 S-601…, 120–144) | PRT-02. |
 | [ ] | F2-PRT-04 | Verification (N7 S-701…, 144–162) | PRT-01. |
 | [ ] | F2-PRT-05 | Guidance (N8 S-801…, 162–176) | PRT-01. |
@@ -301,8 +301,9 @@ ACCEPTANCE: Every item Done when, exact totals and names, deterministic seeks, e
 ### F2-PRT-02 · Agent detail
 **Why / depends on:** F2-PRT-01; F2-CMP-01/02 and F2-SC-01.
 **Checklist**
-- [ ] Build and inspect detail run, cursor and log.
-- [ ] Verify authorization, fields, anchors and deterministic final state.
+- [x] Build and inspect detail run, cursor and log.
+- [x] Verify authorization, fields, anchors and deterministic final state.
+- Accepted 2026-12-06: typecheck, eslint and `bun test` (1,379) green; browser seeks at 1280×720 DPR 2 matched sidecar anchors and pointer on all 720 frames; forward, reverse and shuffled digests identical; frame 719 is the seam (`FILM2_DETAIL_SEAM`, `film2-detail-model.ts`). Deviations: `demo/oryn-prototype/work/F2-PRT-02-deviations.md`.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.

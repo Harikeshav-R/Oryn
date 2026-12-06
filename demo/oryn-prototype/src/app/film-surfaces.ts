@@ -1,5 +1,6 @@
 import { ProductFilmSurface } from '@/product/FilmProduct'
 import { RuntimeCheckSurface, type FilmSurface } from './FilmSurfaces'
+import { Film2AgentDetailSurface } from '@/product/Film2AgentDetail'
 import { Film2PendingSurface } from '@/product/Film2PendingSurface'
 
 /**
@@ -31,7 +32,7 @@ export const FILM_SURFACES: Readonly<Record<string, FilmSurface>> = {
   'film2/f2-n2-work': Film2PendingSurface,
   'film2/f2-n3-observe': Film2PendingSurface,
   'film2/f2-n5-learn': Film2PendingSurface,
-  'film2/f2-n6-agent-detail': Film2PendingSurface,
+  'film2/f2-n6-agent-detail': Film2AgentDetailSurface,
   'film2/f2-n6-agent-wall': Film2PendingSurface,
   'film2/f2-n7-verify': Film2PendingSurface,
   'film2/f2-n8-guide': Film2PendingSurface,
