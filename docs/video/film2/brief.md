@@ -124,7 +124,7 @@ Storyboard `script/storyboard.md` **v1.0 LOCKED, 2026-12-06**. Owner approved N1
 | N4 How it works | Approved as written (no US-processing footnote). |
 | N5 Learn | Approved as written. |
 | N6 Run | Approved as written. |
-| N7 Check | Approved. Revised during review: S-705 now "A hundred ninety-six verified, fifteen held, two escalated." S-704 ends 158.5, S-705 spans 158.5–162. |
+| N7 Check | Approved. Revised during review: S-705 narration "A hundred ninety-six verified, fifteen held, two escalated." Later amendment A2 (owner-approved): S-704 156–158 "Held, and Priya is notified.", S-705 158–162. A1 retimed N1 (S-101 0–4.5, S-102 4.5–9, S-103 9–16); see `script/amendments.md`. |
 | N8 Guide | Approved as written (AP-RULE-017; Sofia enters the fee on its own line). |
 | N9 Fix | Approved as written. |
 | N10 Built with IBM Bob | Revised: VO is "IBM Bob helped build this product." (deviation 6 resolved). |

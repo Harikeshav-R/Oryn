@@ -155,7 +155,7 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 |---|---|---|---|
 | [x] | F2-SB-01 | Draft storyboard (S-101…S-1101…, 0–224) | Draft v0.1 and amendments written; owner approval pending. |
 | [x] | F2-SB-02 | Approve storyboard (all, 0–224) | SB-01; owner approved N1–N11 and locked v1.0 on 2026-12-06. |
-| [ ] | F2-PRT-01 | Cut plumbing and data (all product sections) | SB-02; F2-RT-01, F2-DAT-01…06. |
+| [x] | F2-PRT-01 | Cut plumbing and data (all product sections) | SB-02; F2-RT-01, F2-DAT-01…06. |
 | [ ] | F2-PRT-02 | Agent detail (N6 S-601…, 96–120) | PRT-01. |
 | [ ] | F2-PRT-03 | Agent wall (N6 S-601…, 120–144) | PRT-02. |
 | [ ] | F2-PRT-04 | Verification (N7 S-701…, 144–162) | PRT-01. |
@@ -172,13 +172,13 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [ ] | F2-CAP-07 | Guide (N8 S-801…, 162–176) | PRT-08. |
 | [ ] | F2-CAP-08 | Heal (N9 S-901…, 176–198) | PRT-08. |
 | [ ] | F2-CAP-09 | Value (N11 S-1101…, 212–218) | PRT-08. |
-| [ ] | F2-FTG-01 | Bob footage (N10 S-1001…, 198–212) | SB-02. |
-| [ ] | F2-KIT-01 | Large captions (all, 0–224) | SB-02; F2-STG-02. |
-| [ ] | F2-KIT-02 | Progress rail (N3, N5–N9) | SB-02; F2-STG-01. |
-| [ ] | F2-KIT-03 | Architecture diagram (N4 S-401…, 50–68) | SB-02; F2-STG-03. |
-| [ ] | F2-KIT-04 | Detail-to-wall transition (N6, 120) | SB-02; F2-STG-04. |
-| [ ] | F2-KIT-05 | Hook, value and close (N1, N11) | SB-02; F2-STG-05/06. |
-| [ ] | F2-VO-01 | AI scratch voice (all, 0–224) | SB-02. |
+| [x] | F2-FTG-01 | Bob footage (N10 S-1001…, 198–212) | SB-02. |
+| [x] | F2-KIT-01 | Large captions (all, 0–224) | SB-02; F2-STG-02. |
+| [x] | F2-KIT-02 | Progress rail (N3, N5–N9) | SB-02; F2-STG-01. |
+| [x] | F2-KIT-03 | Architecture diagram (N4 S-401…, 50–68) | SB-02; F2-STG-03. |
+| [x] | F2-KIT-04 | Detail-to-wall transition (N6, 120) | SB-02; F2-STG-04. |
+| [x] | F2-KIT-05 | Hook, value and close (N1, N11) | SB-02; F2-STG-05/06. |
+| [x] | F2-VO-01 | AI scratch voice (all, 0–224) | SB-02. |
 | [ ] | F2-NV-00 | Film scaffold (all, 0–224) | KIT-01…05. |
 | [ ] | F2-NV-01 | Hook (S-101…, 0–16) | NV-00, CAP-04…06. |
 | [ ] | F2-NV-02 | Priya's work (S-201…, 16–32) | NV-00, CAP-01. |

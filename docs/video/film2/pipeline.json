@@ -6,7 +6,7 @@
     "main"
   ],
   "createdAt": "2026-12-06T20:49:39.294Z",
-  "updatedAt": "2026-12-06T21:21:36.534Z",
+  "updatedAt": "2026-12-06T21:32:50.627Z",
   "stages": {
     "S00": {
       "name": "intake",
@@ -55,18 +55,29 @@
       "deps": [
         "S02"
       ],
-      "status": "pending",
+      "status": "in-progress",
       "outputs": [],
-      "notes": []
+      "notes": [
+        {
+          "at": "2026-12-06T21:32:50.461Z",
+          "note": "F2-PRT-01 done; PRT-02..08 and CAP-01..09 pending"
+        }
+      ],
+      "startedAt": "2026-12-06T21:32:50.461Z"
     },
     "S04": {
       "name": "human-footage",
       "deps": [
         "S02"
       ],
-      "status": "pending",
-      "outputs": [],
-      "notes": []
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/assets/footage/s-1001-bob-code.mp4",
+        "demo/video/film2/assets/footage/s-1002-bob-code.mp4",
+        "demo/video/film2/assets/footage/s-1003-bob-review.mp4"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-06T21:32:50.551Z"
     },
     "S05": {
       "name": "scaffold",
@@ -74,9 +85,15 @@
         "S01",
         "S02"
       ],
-      "status": "pending",
+      "status": "in-progress",
       "outputs": [],
-      "notes": []
+      "notes": [
+        {
+          "at": "2026-12-06T21:32:50.627Z",
+          "note": "KIT-01..05 done; F2-NV-00 pending"
+        }
+      ],
+      "startedAt": "2026-12-06T21:32:50.627Z"
     },
     "S06": {
       "name": "scenes",

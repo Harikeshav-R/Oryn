@@ -205,7 +205,7 @@ Kit source snippets own no timeline; copy needed blocks into the scene template,
 
 ### F2-STG-03 — How-it-works diagram
 - **Description:** N4 four-node stage diagram derived from the existing AI boundary group in `demo/video/stage-kit/README.md:181-200` and `demo/video/stage-kit/snippets/diagrams.html:1-12`.
-- **Exact strings:** `Laptop`, `Capture · exclusions · masking stay here`, `Oryn`, `Cloud AI via Oryn's gateway builds playbooks and agents`, `People`, `Approve before anything runs`, `Your apps`, `Agent works; results checked against the system of record`.
+- **Exact strings:** `Laptop`, `Capture · exclusions · masking stay here`, `Oryn`, `Cloud AI through Oryn's gateway builds playbooks and agents`, `People`, `Approve before anything runs`, `Your apps`, `Agent works; results checked against the system of record`.
 - **Fixtures:** Claim C-17 and `docs/architecture/cloud-inference.md`.
 - **Build notes:** Four nodes left to right with directional connectors and a visible human approval gate; authorized cloud inference supplies suggestions, never authority. Keep all text above caption safe area; no cyan while idle. Extend snippets additively and use one paused scene timeline.
 - **Done when:** Local privacy boundary, cloud gateway, human approval and independent readback are distinct and correctly ordered.
@@ -249,9 +249,9 @@ Every storyboard entry (`script/storyboard.md` v0.1, 55 entries) mapped to the i
 
 | Entry | Film time | Clip or source | Rendered by | Notes |
 |---|---|---|---|---|
-| S-101 | 0–4 | none — stage | F2-STG-05, F2-STG-02 | Kinetic problem line; caption strip owned by F2-STG-02. |
-| S-102 | 4–8.5 | f2-n6-agent-detail f450–f479 | F2-STG-05, F2-SC-01, F2-SC-02, F2-SC-03, F2-CMP-01 | Three remounted flashes of the detail, wall and verify clips (no new capture). |
-| S-103 | 8.5–16 | none — stage | F2-STG-05 | Oryn mark from identity.html plus definition type. |
+| S-101 | 0–4.5 | none — stage | F2-STG-05, F2-STG-02 | Kinetic problem line (amended A1); caption strip owned by F2-STG-02. |
+| S-102 | 4.5–9 | f2-n6-agent-detail f450–f479 | F2-STG-05, F2-SC-01, F2-SC-02, F2-SC-03, F2-CMP-01 | Three remounted flashes of the detail, wall and verify clips (no new capture), cut at 5.5/6.5/7.5. |
+| S-103 | 9–16 | none — stage | F2-STG-05 | Oryn mark (9.5) from identity.html plus definition type. |
 | S-201 | 16–20 | f2-n2-work f0–f119 | F2-SC-06, F2-GAP-01 | Priya in Gmail (INV-48210); stage invoice chip is F2-GAP-01. |
 | S-202 | 20–24 | f2-n2-work f120–f239 | F2-SC-06 | NetSuite PO-1031 comparison. |
 | S-203 | 24–28 | f2-n2-work f240–f359 | F2-SC-06 | Bill post and Google Sheets AP Exceptions Tracker row. |
@@ -287,8 +287,8 @@ Every storyboard entry (`script/storyboard.md` v0.1, 55 entries) mapped to the i
 | S-701 | 144–148 | f2-n7-verify f0–f119 | F2-SC-03, F2-DAT-03 | Readback running, empty evidence rows. |
 | S-702 | 148–152 | f2-n7-verify f120–f239 | F2-SC-03, F2-DAT-03 | BILL-48210, PAY-1207, Outcome Verified. |
 | S-703 | 152–156 | f2-n7-verify f240–f359 | F2-SC-03, F2-DAT-03 | INV-48213 No bill record found; Observed Complete — Not Verified. |
-| S-704 | 156–159 | f2-n7-verify f360–f449 | F2-SC-03, F2-DAT-03 | Held, Priya notified. |
-| S-705 | 159–162 | f2-n7-verify f450–f539 | F2-SC-03, F2-DAT-02, F2-DAT-03 | Batch tally 196 / 15 / 2 / 1. |
+| S-704 | 156–158 | f2-n7-verify f360–f419 | F2-SC-03, F2-DAT-03 | Held, Priya notified (amended A2). |
+| S-705 | 158–162 | f2-n7-verify f420–f539 | F2-SC-03, F2-DAT-02, F2-DAT-03 | Batch tally 196 / 15 / 2 / 1, lands 158.5. |
 | S-801 | 162–166 | f2-n8-guide f0–f119 | F2-SC-04, F2-DAT-01 | Sofia Marin · AP Associate · Week 1; INV-48231 / PO-1051. |
 | S-802 | 166–171 | f2-n8-guide f120–f269 | F2-SC-04 | HUD warning with AP-RULE-017 text. |
 | S-803 | 171–176 | f2-n8-guide f270–f419 | F2-SC-04 | Fee entered on its own line; total $4,213.50. |

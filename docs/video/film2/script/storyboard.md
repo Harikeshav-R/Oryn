@@ -12,12 +12,12 @@ Narration counts (whitespace-delimited words):
 | N4 How it works | 39 | 40 |
 | N5 Learn | 57 | 62 |
 | N6 Run | 76 | 96 |
-| N7 Check | 40 | 40 |
+| N7 Check | 38 | 40 |
 | N8 Guide | 27 | 30 |
 | N9 Fix | 44 | 46 |
 | N10 Built with IBM Bob | 23 | 30 |
 | N11 Value + close | 24 | 26 |
-| Total | 435 | 486 |
+| Total | 433 | 486 |
 
 ## Clip table
 
@@ -39,15 +39,15 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 
 ### S-101
 - start: 0
-- end: 4
+- end: 4.5
 - section: N1 Hook
 - sfx: [{"name":"impact-bass-1","time":0}]
 - music: restrained
 - oncam: false
-- screen: Ink stage with the 24 px dot grid. Kinetic type sets the problem line in white Space Grotesk 700, 56 px, three lines in the upper two thirds; "420" lands as the heaviest word. The last word settles at 1.0 s and the line holds to 4.0 s (3.0 s for 10 words).
+- screen: Ink stage with the 24 px dot grid. Kinetic type sets the problem line in white Space Grotesk 700, 56 px, three lines in the upper two thirds; "420" lands as the heaviest word. The last word settles at 0.7 s and the line holds to 4.5 s (3.8 s; 11 words need 3.3 s).
 - clip: none — stage
 - cursor: none
-- motion: locked off; words type in at 0.1 s steps from 0.0 to 1.0 s, power3.out
+- motion: locked off; words type in at 0.06 s steps from 0.0 to 0.7 s, power3.out
 - transition: opens on frame 0 with the line already forming (no fade-in; every frame postable)
 - text: “Priya and her team match 420 invoices a week by hand.”
 - rail: hidden
@@ -55,34 +55,34 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - vo: Priya and her team match 420 invoices a week by hand.
 
 ### S-102
-- start: 4
-- end: 8.5
+- start: 4.5
+- end: 9
 - section: N1 Hook
-- sfx: [{"name":"whoosh-short","time":5},{"name":"whoosh-short","time":6},{"name":"whoosh-short","time":7},{"name":"riser","time":7.5}]
+- sfx: [{"name":"whoosh-short","time":5.5},{"name":"whoosh-short","time":6.5},{"name":"whoosh-short","time":7.5},{"name":"riser","time":8}]
 - music: restrained
 - oncam: false
-- screen: The question types in at the top (settles at 4.5 s, holds to 8.5 s = 4.0 s for 12 words). Below it a 672×378 product window at [304,208] cuts on the beat through three one-second flashes: 5.0–6.0 the agent cursor typing the amount into NetSuite, 6.0–7.0 the twelve-window wall, 7.0–8.0 the readback with the check glyph and Outcome Verified. At 8.0 the window drops to black over 0.5 s.
+- screen: The question types in at the top (settles at 5.0 s, holds to 9.0 s = 4.0 s for 12 words, 3.6 s needed). Below it a 672×378 product window at [304,208] cuts on the beat through three one-second flashes: 5.5–6.5 the agent cursor typing the amount into NetSuite, 6.5–7.5 the twelve-window wall, 7.5–8.5 the readback with the check glyph and Outcome Verified. At 8.5 the window drops to black over 0.5 s.
 - clip: f2-n6-agent-detail f450–f479; f2-n6-agent-wall f360–f389; f2-n7-verify f150–f179 (remounted media, no new capture)
 - cursor: agent cursor (cyan, labelled) visible inside flash 1 only
 - motion: each flash scales 1.04→1.00 over 1.0 s, power2.out; clips are framed wide, no sidecar anchor needed
-- transition: hard cuts at 5.0, 6.0 and 7.0 on the beat; window drops out 8.0–8.5
+- transition: hard cuts at 5.5, 6.5 and 7.5 on the beat; window drops out 8.5–9.0
 - text: “What if her work could run itself, and check its own work?”
 - rail: hidden
 - claims: C-13, C-23, C-26
 - vo: What if her work could run itself, and check its own work?
 
 ### S-103
-- start: 8.5
+- start: 9
 - end: 16
 - section: N1 Hook
-- sfx: [{"name":"sparkle","time":9}]
+- sfx: [{"name":"sparkle","time":9.5}]
 - music: build
 - oncam: false
-- screen: The open Oryn mark draws on the left at 9.0 s (nothing is executing, so it stays open and neutral). The definition types beside it in white Space Grotesk 500, 40 px, three lines; it settles at 10.0 s and holds to 16.0 s (6.0 s for 19 words).
+- screen: The open Oryn mark draws on the left at 9.5 s (nothing is executing, so it stays open and neutral). The definition types beside it in white Space Grotesk 500, 40 px, three lines; it settles at 10.2 s and holds to 16.0 s (5.8 s; 19 words need 5.7 s).
 - clip: none — stage
 - cursor: none
-- motion: locked off; mark draws 9.0–9.5 s, power2.out
-- transition: continuous from the dropped window at 8.5
+- motion: locked off; mark draws 9.5–10.0 s, power2.out
+- transition: continuous from the dropped window at 9.0
 - text: “Oryn watches how your team really works, turns it into AI agents, checks their work, and keeps them working.”
 - rail: hidden
 - claims: C-25
@@ -697,32 +697,32 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 
 ### S-704
 - start: 156
-- end: 158.5
+- end: 158
 - section: N7 Check
-- sfx: [{"name":"click-soft","time":157},{"name":"notification","time":158}]
+- sfx: [{"name":"click-soft","time":156.5},{"name":"notification","time":157}]
 - music: drive
 - oncam: false
 - screen: The status moves to Held (pause-bar glyph) and a notification row Priya notified appears.
-- clip: f2-n7-verify f360–f434
+- clip: f2-n7-verify f360–f419
 - cursor: none
-- motion: hold-action → priya-notification over 2.0 s, power2.inOut
+- motion: hold-action → priya-notification over 1.5 s, power2.inOut
 - transition: continuous, 0 s
 - text: “Held” · “Priya notified”
 - rail: Check active; done: Watch, Learn, Run; future: Guide, Fix
 - claims: C-08
-- vo: It is held, and Priya is notified.
+- vo: Held, and Priya is notified.
 
 ### S-705
-- start: 158.5
+- start: 158
 - end: 162
 - section: N7 Check
-- sfx: [{"name":"pop","time":159}]
+- sfx: [{"name":"pop","time":158.5}]
 - music: drive
 - oncam: false
-- screen: The batch tally lands at 159.0: 196 Outcome Verified · 15 Held · 2 Escalated · 1 Observed Complete — Not Verified, adding up to 214. Outcome Verified, Held and Observed Complete — Not Verified were read in 150–158; the new words are 196, 15, 2, 1 and Escalated (1.5 s needed, 3.0 s given).
-- clip: f2-n7-verify f435–f539
+- screen: The batch tally lands at 158.5: 196 Outcome Verified · 15 Held · 2 Escalated · 1 Observed Complete — Not Verified, adding up to 214. Outcome Verified, Held and Observed Complete — Not Verified were read in 150–158; the new words are 196, 15, 2, 1 and Escalated (1.5 s needed, 3.5 s given).
+- clip: f2-n7-verify f420–f539
 - cursor: none
-- motion: frame batch-tally, scale 1.00→1.04 over 3.0 s, linear
+- motion: frame batch-tally, scale 1.00→1.04 over 3.5 s, linear
 - transition: hard cut at 162.0 into N8 on the beat
 - text: “196 Outcome Verified” · “15 Held” · “2 Escalated” · “1 Observed Complete — Not Verified”
 - rail: Check active; done: Watch, Learn, Run; future: Guide, Fix
@@ -949,7 +949,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - screen: bob-review.mov 12.0–16.6 s: the real-time end of the review and the held final response, cropped to the Summary and Done lines; the span containing the "28, not 34" remark is cropped out.
 - clip: none — footage: bob-review.mov 12.0–16.6 s (muted, cropped)
 - cursor: original capture cursor only; nothing added
-- motion: crop to the Summary and Done lines over 1.0 s from 208.5, power2.inOut
+- motion: fixed crop to the Summary and Done lines for the whole entry (no animated crop reveal: it would expose the excluded remark)
 - transition: hard cut at 212.0 into the value view on the beat
 - text: “PR 2 review” · “No findings”
 - rail: hidden
