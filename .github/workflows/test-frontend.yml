@@ -20,6 +20,10 @@ on:
       - 'apps/oryn-app-tauri/bun.lock'
       - 'apps/oryn-app-tauri/vitest.config.ts'
       - 'apps/oryn-app-tauri/tsconfig*.json'
+      - 'apps/oryn-app-tauri/src-tauri/capabilities/**'
+      - 'apps/oryn-app-tauri/src-tauri/tauri*.json'
+      - 'apps/oryn-app-tauri/src-tauri/build.rs'
+      - 'apps/oryn-app-tauri/src-tauri/src/**/*.rs'
       - '.github/workflows/test-frontend.yml'
   pull_request:
     paths:
@@ -36,6 +40,10 @@ on:
       - 'apps/oryn-app-tauri/bun.lock'
       - 'apps/oryn-app-tauri/vitest.config.ts'
       - 'apps/oryn-app-tauri/tsconfig*.json'
+      - 'apps/oryn-app-tauri/src-tauri/capabilities/**'
+      - 'apps/oryn-app-tauri/src-tauri/tauri*.json'
+      - 'apps/oryn-app-tauri/src-tauri/build.rs'
+      - 'apps/oryn-app-tauri/src-tauri/src/**/*.rs'
       - '.github/workflows/test-frontend.yml'
 
 concurrency:
