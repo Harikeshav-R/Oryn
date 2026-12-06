@@ -33,7 +33,20 @@ images, blanket paste refusal and missing-source classification. Fixtures and
 dependency links appear only when grading begins. This does not execute native
 clipboard delivery, image encoding, disk autosave, agent isolation or model trials.
 
-The current app corpus contains 80 git-mined regressions. See
+`app-compressed-pending-sqlx-upgrades` runs real temporary SQLite and compressed
+stores through normal database startup. Six outcomes cover pending feature
+migrations, rollback and retry, retained recordings and starred sessions, resident
+revision/privacy hooks, and ordinary SQLite behavior. The historical parent fails
+four upgrade outcomes and preserves two; the reference and current source pass
+six. Run `bun test evals/coding-agent/calibrate-compressed-sqlx-upgrade.test.js`
+for eight controls, including equivalent source, unused correct code, skipped
+migrations, lost sessions, omitted privacy hooks and missing-source classification.
+Fixtures appear only at grading; cold historical arms use the unchanged
+180-second limit without build-cache links. This does not verify production-size
+histories, process-kill recovery, managed migration authority, live recording,
+deployed storage, execution isolation or model performance.
+
+The current app corpus contains 124 git-mined regressions. See
 [DESIGN.md](./DESIGN.md) for the Anthropic guidance, source contract, and
 history-mining workflow. The companion website manifest uses this same harness.
 
@@ -1486,3 +1499,41 @@ refusal, lost reports, ignored hashes, lost pending state and missing source.
 Fixtures appear only at grading. This checks the extension and its local receipts;
 real skill-store durability, native authorization, context privacy filtering,
 execution isolation and model performance remain outside this evidence.
+
+## Active recording storage volume
+
+`app-active-recording-storage-volume` runs the actual React storage hook with
+synthetic native and settings ports. Ten outcomes compare low and healthy active
+volumes against conflicting saved paths, then cover refresh, native reserve
+boundaries, probe failures, disabled checks and late results. The parent fails
+four volume outcomes and preserves six; the historical fix and current hook
+pass all ten. Run `bun test evals/coding-agent/calibrate-active-storage-volume.test.js`
+for twelve controls, including unused correct code, a wrong-volume bypass,
+blanket warning suppression, an equivalent boundary and missing-source errors.
+Fixtures and runtime links appear only when grading begins. This does not test
+real disk space, IPC delivery, native recording or migration policy, execution
+isolation or model performance.
+
+
+`ai-gateway-wif-token-retry` exercises the public Vertex token method with real
+ephemeral RSA signing and synthetic transport. Each exchange recovers from
+transient HTTP and network failures, bounds retries, and refuses permanent
+errors. Signed claims, exchange credentials, valid-token caching and legacy
+authentication remain intact. The parent fails eight outcomes and preserves six;
+the historical fix and current source pass fourteen. Run
+`bun test evals/coding-agent/calibrate-wif-token-retry.test.js` for fourteen
+controls, including equivalent backoff, an unused repair, disconnected exchanges,
+wrong credentials and lost caching. Fixtures appear only at grading and require
+no dependency links. Missing provider source is a setup failure. This does not
+establish real provider availability, gateway HTTP admission, concurrent or
+cross-account cache isolation, execution isolation or model performance.
+
+`app-pipe-run-terminal-preservation` mounts the actual recorder through a synthetic
+event bus and uses its real NDJSON parser. Eight outcomes cover intermediate turns,
+complete terminal transcripts, ordinary completion, disabled history, foreign events,
+foreground ownership and duplicate terminals. The parent fails two outcomes and
+preserves six; the historical recorder fix and current source pass eight. Run
+`bun test evals/coding-agent/calibrate-pipe-run-terminal.test.js` for calibration.
+Storage and settings are synthetic; this does not establish native delivery, disk
+durability, crash recovery, continued-chat behavior, agent isolation or model quality.
+The hidden fixture is installed only when grading begins.

@@ -1,0 +1,21 @@
+{
+  "gateway": {
+    "mode": "local"
+  },
+  "mcp": {
+    "servers": {
+      "oryn": {
+        "command": "/mock/oryn/bun",
+        "args": [
+          "x",
+          "oryn-mcp@latest"
+        ],
+        "env": {
+          "ORYN_MCP_CLIENT": "openclaw",
+          "ORYN_LOCAL_API_KEY": "sp-fixture-only"
+        },
+        "transport": "stdio"
+      }
+    }
+  }
+}

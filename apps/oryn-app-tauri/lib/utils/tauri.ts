@@ -938,6 +938,14 @@ async hideShortcutReminder() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+async hideStarredSessions() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("hide_starred_sessions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async icsCalendarGetEntries() : Promise<Result<IcsCalendarEntry[], string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("ics_calendar_get_entries") };
@@ -3023,6 +3031,14 @@ async testOpenaiCompatibleTranscription(endpoint: string, apiKey: string | null,
     else return { status: "error", error: e  as any };
 }
 },
+async toggleStarredSessions() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("toggle_starred_sessions") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 /**
  * Tauri command: start voice training. Spawns a background task that polls
  * until audio is transcribed, then assigns the speaker. Returns immediately.
@@ -3665,6 +3681,10 @@ availableActions?: string[]; lifecycleNote: string;
  */
 revision?: string | null; updatedAtMs: number | null }
 /**
+ * Scroll checkpoint frequency, independent of text extraction, image quality and audio.
+ */
+export type RecordingDetail = "auto" | "low_impact" | "balanced" | "more_detail"
+/**
  * A skill offered by the curated registry. Installing one downloads its folder
  * (the directory containing `SKILL.md`) from a public GitHub repo into the
  * store, reusing the same store the device/folder importers write to.
@@ -4251,6 +4271,10 @@ port: number;
  * Previously stored in SettingsStore.extra["powerMode"].
  */
 powerMode?: string | null;
+/**
+ * Controls scroll checkpoint frequency without changing text extraction.
+ */
+recordingDetail?: RecordingDetail;
 /**
  * Keep the computer awake while oryn is running.
  * Default off so existing installs keep the OS sleep behavior they chose.
