@@ -1,6 +1,6 @@
 # Film 2 storyboard — F2-SB-01
 
-v0.1 DRAFT · 224 s / 6,720 frames · 30 fps · 120 BPM A minor, beat grid from frame 0. Film intervals are half-open; clip-local frame ranges are inclusive. Author 1280×720, capture 2560×1440, deliver 1920×1080. Essential product content stays above authored y600. Captions: IBM Plex Mono 600, 27 px authored, white on ink, at most two lines, x128–1152, bottom y688 (tokens/tokens.json). Hard cuts and cue times sit on the 0.5 s grid; every entry boundary is a multiple of 1/30 s. Reading holds are counted from the moment the text settles and are stated per entry. Conditional clicks match a visible press; do not add an unmatched click. Log timestamps (HH:MM:SS) are scripted display labels, not wall time. Anchor names are the ones declared in mock-build-inventory-delta.md (F2-SC-01…07). Open for the owner at F2-SB-02: the N10 wording (deviation 6) and the end-card tagline (new in Film 2).
+v1.0 LOCKED (owner-approved section by section at F2-SB-02, 2026-12-06; changes now go through amendments.md) · 224 s / 6,720 frames · 30 fps · 120 BPM A minor, beat grid from frame 0. Film intervals are half-open; clip-local frame ranges are inclusive. Author 1280×720, capture 2560×1440, deliver 1920×1080. Essential product content stays above authored y600. Captions: IBM Plex Mono 600, 27 px authored, white on ink, at most two lines, x128–1152, bottom y688 (tokens/tokens.json). Hard cuts and cue times sit on the 0.5 s grid; every entry boundary is a multiple of 1/30 s. Reading holds are counted from the moment the text settles and are stated per entry. Conditional clicks match a visible press; do not add an unmatched click. Log timestamps (HH:MM:SS) are scripted display labels, not wall time. Anchor names are the ones declared in mock-build-inventory-delta.md (F2-SC-01…07). Owner rule (F2-SB-02): nowhere in the video, spoken or on screen, may the words prototype, mock or fixture appear; Oryn is called a product and everything looks real and functional.
 
 Narration counts (whitespace-delimited words):
 
@@ -12,12 +12,12 @@ Narration counts (whitespace-delimited words):
 | N4 How it works | 39 | 40 |
 | N5 Learn | 57 | 62 |
 | N6 Run | 76 | 96 |
-| N7 Check | 39 | 40 |
+| N7 Check | 40 | 40 |
 | N8 Guide | 27 | 30 |
 | N9 Fix | 44 | 46 |
 | N10 Built with IBM Bob | 23 | 30 |
 | N11 Value + close | 24 | 26 |
-| Total | 434 | 486 |
+| Total | 435 | 486 |
 
 ## Clip table
 
@@ -697,13 +697,13 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 
 ### S-704
 - start: 156
-- end: 159
+- end: 158.5
 - section: N7 Check
 - sfx: [{"name":"click-soft","time":157},{"name":"notification","time":158}]
 - music: drive
 - oncam: false
 - screen: The status moves to Held (pause-bar glyph) and a notification row Priya notified appears.
-- clip: f2-n7-verify f360–f449
+- clip: f2-n7-verify f360–f434
 - cursor: none
 - motion: hold-action → priya-notification over 2.0 s, power2.inOut
 - transition: continuous, 0 s
@@ -713,21 +713,21 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - vo: It is held, and Priya is notified.
 
 ### S-705
-- start: 159
+- start: 158.5
 - end: 162
 - section: N7 Check
 - sfx: [{"name":"pop","time":159}]
 - music: drive
 - oncam: false
 - screen: The batch tally lands at 159.0: 196 Outcome Verified · 15 Held · 2 Escalated · 1 Observed Complete — Not Verified, adding up to 214. Outcome Verified, Held and Observed Complete — Not Verified were read in 150–158; the new words are 196, 15, 2, 1 and Escalated (1.5 s needed, 3.0 s given).
-- clip: f2-n7-verify f450–f539
+- clip: f2-n7-verify f435–f539
 - cursor: none
 - motion: frame batch-tally, scale 1.00→1.04 over 3.0 s, linear
 - transition: hard cut at 162.0 into N8 on the beat
 - text: “196 Outcome Verified” · “15 Held” · “2 Escalated” · “1 Observed Complete — Not Verified”
 - rail: Check active; done: Watch, Learn, Run; future: Guide, Fix
 - claims: C-05, C-07, C-08
-- vo: One ninety-six verified, fifteen held, two escalated.
+- vo: A hundred ninety-six verified, fifteen held, two escalated.
 
 ## N8 Guide
 
@@ -920,7 +920,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “Built with IBM Bob” · “Middle section sped up” · “16×”
 - rail: hidden
 - claims: C-19
-- vo: IBM Bob helped build this prototype.
+- vo: IBM Bob helped build this product.
 
 ### S-1002
 - start: 203

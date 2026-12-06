@@ -92,7 +92,7 @@ Each such prompt begins exactly: `Obey docs/video/film2/ROADMAP.md section 0.4 (
 
 - **SO-O1 Skills.** Invoke `hyperframes`, `hyperframes-cli`, `brag-slim`, `media-use`, `hyperframes-registry`, `better-typography`; read HyperFrames launch, format, motion and runtimes references, plus captions and sound when relevant. Run `npx hyperframes events --skill=hyperframes` once as instructed. Also use the stage-specific skills named in the prompt.
 - **SO-O2 Scope of brag-slim.** Storyboard is the plan. Skip ideation, 15–25 s limit, poster and share copy; keep `work/<STEP-ID>-notes.md` at most 40 lines. Apply readable holds of at least 0.3 s per word after settling, specific truthful visuals, beat-grid sound, pre-render stills including overlap midpoints, and frame-count checks.
-- **SO-O3 Truth.** Use names, numbers and labels only from `facts/claims.md` and Film 2 inventory Part B. Fictional Priya, Jamal, Marcus, Sofia, suppliers and company only. Never say “live”, “in production” or “real data”; invent no customers, traction, secrets or Bob findings. No disclosure tags on screen. Film 2 additions are not IBM Bob work. Glossary terms appear only in UI, never narration. Honor deviation 6 and C-19.
+- **SO-O3 Truth.** Use names, numbers and labels only from `facts/claims.md` and Film 2 inventory Part B. Fictional Priya, Jamal, Marcus, Sofia, suppliers and company only. Never say “live”, “in production” or “real data”; invent no customers, traction, secrets or Bob findings. No disclosure tags on screen. Owner rule (F2-SB-02): the words “prototype”, “mock” and “fixture” never appear in the video, spoken or on screen; Oryn is “the product” and everything looks real and functional. Film 2 additions are not IBM Bob work. Glossary terms appear only in UI, never narration. Honor deviation 6 and C-19.
 - **SO-O4 Design.** Product: bone `#F6F6F3`, white, ink `#0A0A0A`, hairline `#DFDFD8`, radii 8/6/4; IBM Plex Mono, Space Grotesk, Crimson Text. Stage: 24 px dot grid at .12, 2 px outlines, 6 px hard shadows on stage cards only, crop marks. Cyan `#2FD8FF` only during execution; status uses text plus distinct glyph. Captions: IBM Plex Mono 600, 27 px authored / 40.5 px delivered, 1.25 line height, white on ink, maximum two lines, x128–1152, bottom y688; essential UI above y600. Rail y16–44: six 13 px mono pills, active ink/white, done check glyph, future hairline; visible only N3 and N5–N9. Executing agent cursor is cyan arrow, bot glyph and `Agent · Supplier Invoice Reconciler v1.0` label; human cursors are ink and labelled by first name. Fonts are local; `tokens/tokens.json` and `design-and-build-delta.md` are authoritative.
 - **SO-O5 HyperFrames.** Timed elements are `.clip` with seconds in `data-start` and `data-duration`. One paused GSAP timeline per composition, registered under its matching ID. No clock, network, timers, unseeded randomness or infinite repeats; no display/visibility/autoAlpha tween on clips, no CSS transform on a GSAP target, no video seek/play/pause, no filters on footage. Audio has IDs; video is muted unless explicitly carrying authorized audio. Scene markup, style and script live in its template; assets use project-relative paths.
 - **SO-O6 Timing.** Absolute storyboard times become local by subtracting host start; 224 s / 6,720 frames, 30 fps, 120 BPM, 4/4, A minor. Align hard cuts and SFX to half seconds. Product clips are silent 2560×1440; use real sidecar anchors for wrapper scale/translate camera moves and preserve the captured cursor.
@@ -154,7 +154,7 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | Done | Step | Title (S-IDs, film time) | Why / depends on |
 |---|---|---|---|
 | [x] | F2-SB-01 | Draft storyboard (S-101…S-1101…, 0–224) | Draft v0.1 and amendments written; owner approval pending. |
-| [ ] | F2-SB-02 | Approve storyboard (all, 0–224) | SB-01; owner approves each section and N10 wording. |
+| [x] | F2-SB-02 | Approve storyboard (all, 0–224) | SB-01; owner approved N1–N11 and locked v1.0 on 2026-12-06. |
 | [ ] | F2-PRT-01 | Cut plumbing and data (all product sections) | SB-02; F2-RT-01, F2-DAT-01…06. |
 | [ ] | F2-PRT-02 | Agent detail (N6 S-601…, 96–120) | PRT-01. |
 | [ ] | F2-PRT-03 | Agent wall (N6 S-601…, 120–144) | PRT-02. |
@@ -212,7 +212,7 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 **Why / depends on:** S01 foundations; draft is already written by the planning job.
 **Checklist**
 - [x] Draft and empty amendment log written; S02 remains in progress.
-- [ ] Owner approval is F2-SB-02, not this draft gate.
+- [x] Owner approval is F2-SB-02, not this draft gate.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -228,9 +228,9 @@ ACCEPTANCE: Draft parses, sections and VO caps reconcile, every claim resolves, 
 ### F2-SB-02 · Owner storyboard approval
 **Why / depends on:** F2-SB-01; owner approval is a human gate.
 **Checklist**
-- [ ] Ask owner to approve N1 through N11 in order; revise and re-present each changed section.
-- [ ] Confirm deviation 6 N10 Bob wording and deviation 12 end-card tagline explicitly; record all approvals and lock v1.0.
-- [ ] Update S02 state only after every approval and check.
+- [x] Ask owner to approve N1 through N11 in order; revise and re-present each changed section.
+- [x] Confirm deviation 6 N10 Bob wording and deviation 12 end-card tagline explicitly; record all approvals and lock v1.0.
+- [x] Update S02 state only after every approval and check.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.

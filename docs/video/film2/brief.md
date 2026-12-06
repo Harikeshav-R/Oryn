@@ -114,7 +114,23 @@ Done by the planning job: `facts/claims.md`, `tokens/tokens.json`. Asset authori
 
 ### S02 storyboard
 
-Draft `script/storyboard.md` v0.1 written by F2-SB-01. Owner section approval pending (F2-SB-02). Record each section's approval here.
+Storyboard `script/storyboard.md` **v1.0 LOCKED, 2026-12-06**. Owner approved N1–N11 in order at F2-SB-02, each by explicit answer. Stage Q1 (story priority) and Q2 (voice) were already settled by this brief.
+
+| Section | Decision |
+|---|---|
+| N1 Hook | Approved as written. |
+| N2 Priya's work | Approved as written. |
+| N3 Watch | Approved as written. |
+| N4 How it works | Approved as written (no US-processing footnote). |
+| N5 Learn | Approved as written. |
+| N6 Run | Approved as written. |
+| N7 Check | Approved. Revised during review: S-705 now "A hundred ninety-six verified, fifteen held, two escalated." S-704 ends 158.5, S-705 spans 158.5–162. |
+| N8 Guide | Approved as written (AP-RULE-017; Sofia enters the fee on its own line). |
+| N9 Fix | Approved as written. |
+| N10 Built with IBM Bob | Revised: VO is "IBM Bob helped build this product." (deviation 6 resolved). |
+| N11 Value + close | Approved as written; new tagline "Watch · Learn · Run · Check · Guide · Fix" accepted (deviation 12 resolved). |
+
+**Owner rule (new, binding on every step):** nowhere in the video, spoken or on screen, may the words "prototype", "mock" or "fixture" appear. Oryn is called a product and everything looks real and functional, as in the first film. Internal docs, code and the project-page notes may still use those words.
 
 ### S03 product surface
 ### S04 human footage

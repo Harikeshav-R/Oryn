@@ -6,7 +6,7 @@
     "main"
   ],
   "createdAt": "2026-12-06T20:49:39.294Z",
-  "updatedAt": "2026-12-06T21:11:10.590Z",
+  "updatedAt": "2026-12-06T21:21:36.534Z",
   "stages": {
     "S00": {
       "name": "intake",
@@ -36,15 +36,19 @@
       "deps": [
         "S01"
       ],
-      "status": "in-progress",
-      "outputs": [],
+      "status": "done",
+      "outputs": [
+        "docs/video/film2/script/storyboard.md",
+        "docs/video/film2/script/amendments.md"
+      ],
       "notes": [
         {
           "at": "2026-12-06T21:11:10.590Z",
           "note": "Draft written (F2-SB-01); owner section approval pending (F2-SB-02)"
         }
       ],
-      "startedAt": "2026-12-06T21:11:10.590Z"
+      "startedAt": "2026-12-06T21:11:10.590Z",
+      "finishedAt": "2026-12-06T21:21:36.534Z"
     },
     "S03": {
       "name": "product-surface",
