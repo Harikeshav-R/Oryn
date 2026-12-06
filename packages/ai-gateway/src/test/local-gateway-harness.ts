@@ -194,6 +194,7 @@ export class LocalGatewayHarness {
 					...jsonBindings(options.privateCostControls),
 					...(options.ttsStatus !== undefined ? { TTS_ENABLED: 'true', ELEVENLABS_VOICE_ID: 'fictionalVoice123', ELEVENLABS_USD_PER_CHARACTER: '0.0001' } : {}),
 					OPENAI_API_KEY: 'oryn-local-e2e-only',
+					ADMIN_SECRET: 'oryn-local-e2e-admin-only',
 					AI_GATEWAY_SERVICE_TOKEN: LOCAL_GATEWAY_SERVICE_TOKEN,
 					MODEL_GATING_ENABLED: 'true',
 					PIPE_FRONTIER_POLICY: 'reject',
@@ -399,6 +400,15 @@ export class LocalGatewayHarness {
 			activeReservations: reservations?.count ?? 0,
 			aggregatedRequests: aggregate?.count ?? 0,
 		};
+	}
+
+	async readInferenceTelemetry() {
+		if (!this.database) throw new Error('local AI gateway database is not ready');
+		const [costs, health] = await Promise.all([
+			this.database.prepare('SELECT model, SUM(requests) AS requests, SUM(input_tokens) AS input_tokens, SUM(output_tokens) AS output_tokens, SUM(estimated_cost_usd) AS cost FROM cost_daily GROUP BY model').all(),
+			this.database.prepare('SELECT model, outcome, SUM(requests) AS requests FROM model_health_window GROUP BY model, outcome').all(),
+		]);
+		return { costs: costs.results, health: health.results };
 	}
 
 	assertNoUnexpectedOutboundRequests(): void {

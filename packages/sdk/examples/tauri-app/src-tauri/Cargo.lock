@@ -7014,7 +7014,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-config"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "dirs 6.0.0",
  "oryn-cpu-features",
@@ -7026,7 +7026,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-connect"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "anyhow",
  "async-imap",
@@ -7072,7 +7072,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-core"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "accessibility",
  "accessibility-sys",
@@ -7101,6 +7101,7 @@ dependencies = [
  "oryn-cpu-features",
  "oryn-events",
  "oryn-fs",
+ "oryn-resource",
  "serde",
  "serde_json",
  "serde_yaml",
@@ -7116,11 +7117,11 @@ dependencies = [
 
 [[package]]
 name = "oryn-cpu-features"
-version = "0.4.51"
+version = "0.4.52"
 
 [[package]]
 name = "oryn-db"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "anyhow",
  "chrono",
@@ -7159,7 +7160,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-events"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "anyhow",
  "chrono",
@@ -7175,7 +7176,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-fs"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "libc",
 ]
@@ -7202,7 +7203,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-resource"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "serde",
  "sysinfo",
@@ -7211,7 +7212,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-screen"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "accessibility-sys",
  "anyhow",
@@ -7279,7 +7280,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-sqlite-coordinator"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "fs2",
  "libsqlite3-sys",
@@ -7318,7 +7319,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-vault"
-version = "0.4.51"
+version = "0.4.52"
 dependencies = [
  "argon2 0.5.3",
  "chacha20poly1305",

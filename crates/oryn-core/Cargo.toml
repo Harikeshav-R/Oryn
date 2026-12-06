@@ -33,6 +33,7 @@ regex = { workspace = true, optional = true }
 lazy_static = { workspace = true, optional = true }
 
 tracing = { workspace = true }
+oryn-resource = { path = "../oryn-resource" }
 
 
 dirs = { workspace = true }
