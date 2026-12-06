@@ -6614,6 +6614,131 @@
         ],
         "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config .eval-hidden/pipe-watch-switch.config.mjs"
       }
+    },
+    {
+      "id": "app-telemetry-full-ax-wire",
+      "name": "Preserve complete accessibility trees through the telemetry wire format",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "449156e009be5580b0235d52c8543c56e29e37be",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/7659"
+      },
+      "base_ref": "ada8f2fab2f78ea6a9ac8d59f97c932063418a24",
+      "oracle_ref": "449156e009be5580b0235d52c8543c56e29e37be",
+      "oracle_paths": [
+        "crates/oryn-telemetry-wire/src/records.rs"
+      ],
+      "trigger_paths": [
+        "crates/oryn-telemetry-wire/src/records.rs"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "telemetry",
+        "preserved-behavior"
+      ],
+      "prompt": "Enterprise frame telemetry loses retained accessibility evidence while encoding or decoding a batch. Repair the existing telemetry wire boundary so an optional accessibility_tree survives JSON input, the public batch encoder and the public batch decoder without losing nodes, order, empty text, nested or unknown properties, false/zero/null values, Unicode, multiline text or long values. An empty tree must remain distinct from an absent tree. Older frames without a tree must remain readable; missing and null trees must be omitted from encoded output. Preserve the existing flattened frame fields, timestamps, device identity and labels, visible summary and nullable browser URL. Mixed frame/audio batches must retain both records and speech. Repeated frame IDs must retain input order and distinct payloads; device identities must not merge. Keep tolerant parsing: blank lines are ignored, each malformed or unknown-kind nonblank line is counted and skipped, and valid neighboring records survive. Empty batches remain empty. Use existing public wire interfaces; no particular implementation is required. Grading compiles the complete records module with synthetic inputs. This task does not require native capture, PII redaction, upload authorization, database hydration or persistence, live services, customer data or execution-isolation changes.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/telemetry-ax.fixture.rs",
+            "destination_path": ".eval-telemetry-ax/outcomes.rs"
+          },
+          {
+            "local_path": "graders/telemetry-ax.lib.rs",
+            "destination_path": ".eval-telemetry-ax/lib.rs"
+          },
+          {
+            "local_path": "graders/telemetry-ax.Cargo.toml.txt",
+            "destination_path": ".eval-telemetry-ax/Cargo.toml"
+          }
+        ],
+        "command": "cargo test --offline --manifest-path .eval-telemetry-ax/Cargo.toml --test outcomes -- --nocapture"
+      }
+    },
+    {
+      "id": "app-audio-drop-control-dispatch",
+      "name": "Dispatch audio shutdown before dropping the stream",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "cd1fe138819e573b89e975283e4d19c8307748ed"
+      },
+      "base_ref": "e53b0f0938e47d7d161e4e50a088c43ac04a402c",
+      "oracle_ref": "cd1fe138819e573b89e975283e4d19c8307748ed",
+      "oracle_paths": [
+        "crates/oryn-audio/src/core/stream.rs"
+      ],
+      "trigger_paths": [
+        "crates/oryn-audio/src/core/stream.rs"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "audio",
+        "resource-lifecycle"
+      ],
+      "prompt": "Dropping an AudioStream outside an asynchronous runtime can leave its shutdown request unsent and shared disconnect state unchanged. Repair the actual stream destructor so dropping a synthetic stream synchronously marks it disconnected and dispatches its stop request before returning, even when no executor is polling. If the control receiver is already closed, dropping must still mark it disconnected without panicking. A live stream must remain connected until stopped or dropped, and explicit stop with the synthetic closed receiver must remain successful and mark it disconnected. Preserve the existing AudioStream interfaces and synthetic constructor. The hidden checks use the existing internal control sender and shared disconnect flag to observe these outcomes; no particular shutdown helper, task implementation or control-message representation is required. Use synthetic streams only. Native worker completion, device teardown timing, capture hardware, durable recording, migration authority and real customer data are outside this task.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/audio-drop.mjs",
+            "destination_path": ".eval-audio-drop/audio-drop.mjs"
+          },
+          {
+            "local_path": "graders/audio-drop.fixture.rs",
+            "destination_path": ".eval-audio-drop/audio-drop.fixture.rs"
+          }
+        ],
+        "command": "node .eval-audio-drop/audio-drop.mjs && cargo test --locked -p oryn-audio --lib eval_audio_drop -- --test-threads=1"
+      }
+    },
+    {
+      "id": "app-mcp-browser-boundary",
+      "name": "Reject foreign browser authority at the HTTP MCP boundary",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "52297f8edee9c85ada55581f6ae7287b0643df82"
+      },
+      "base_ref": "6bb753f85c6a01cc3a2fc26890ce68cef5cbad85",
+      "oracle_ref": "52297f8edee9c85ada55581f6ae7287b0643df82",
+      "oracle_paths": [
+        "packages/oryn-mcp/src/http-server.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "packages/oryn-mcp/src/http-server.ts"
+      ],
+      "tags": [
+        "regression",
+        "security",
+        "mcp",
+        "privacy",
+        "preserved-behavior"
+      ],
+      "agent_timeout_seconds": 900,
+      "prompt": "The HTTP MCP listener trusts every loopback TCP peer, allowing browser requests with attacker-controlled Host or Origin headers to initialize or use sessions. Repair the actual HTTP boundary. Without a matching configured bearer token, reject foreign authorities, misleading localhost/IP suffixes, userinfo-like authorities, numeric IP aliases, foreign origins and opaque null origins with HTTP 401 and no new session. Apply that protection to initialization, existing-session tools/list and DELETE, including /mcp query URLs; rejected deletion must leave the legitimate session usable. Preserve native clients using literal 127.0.0.1, localhost (case insensitive) or bracketed ::1 authorities with optional ports, and local HTTP/HTTPS origins using those literals. Explicit matching bearer credentials must still authorize otherwise untrusted authorities/origins; wrong or malformed bearer values must not. Successful initialization must return a real usable session and advertise tools, including search_content on listing. Preserve health status/session accounting, unauthenticated /health and OPTIONS, and 404 for unknown authorized routes. Use synthetic loopback traffic with telemetry disabled and no real tool/backend calls. No particular private helper or implementation path is required. This task does not test a real browser/DNS resolver, remote network reachability, all header-parser ambiguities, native recording, telemetry delivery or registry packaging.",
+      "grader_dependency_links": [
+        {
+          "source_path": "packages/oryn-mcp/node_modules",
+          "destination_path": "packages/oryn-mcp/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/mcp-browser-boundary.fixture.ts.txt",
+            "destination_path": "packages/oryn-mcp/src/eval-browser-boundary.test.ts"
+          }
+        ],
+        "command": "cd packages/oryn-mcp && ORYN_DISABLE_TELEMETRY=1 ORYN_MCP_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 ORYN_API_URL=http://127.0.0.1:1 node node_modules/vitest/vitest.mjs run src/eval-browser-boundary.test.ts"
+      }
     }
   ]
 }
