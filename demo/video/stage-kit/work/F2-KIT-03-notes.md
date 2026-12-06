@@ -1,0 +1,10 @@
+# F2-KIT-03 notes
+
+- Added `film2-how-it-works` to `snippets/diagrams.html`; existing groups remain unchanged. Mount inside the world with the stage and diagram style/script blocks, replace `SCENE-`, and append to the scene's single paused GSAP timeline.
+- Call `kitFilm2HowSetup(tl, group)`, then `kitFilm2HowNode` for node 1 at local 0; alternate connectors at 3.5, 7.5, 11.5 with nodes 2–4 at 4, 8, 12. Each takes `{ at, duration: 0.5, reduced }`. Hold through local 18. Reduced motion uses instantaneous scheduled states.
+- Cards are 260×224 at x64/360/656/952, y180; links occupy the 36 px gaps at y292. No rail or captions are part of this group. Laptop fields are opaque; the model has no check or cyan. The People node is the action gate. Setup rejects altered labels and success-mark classes; helpers reject skipped or premature gates.
+- Copy conflict: locked S-402 and design delta specify “through”, whereas inventory says “via”. Used locked storyboard's “through” and inventory's straight apostrophe. Architecture C-17 is a product design, not proof of deployed cloud infrastructure.
+- Harness: `harness/build-film2-kit03.mjs` generates `harness/film2-kit03.html` using GSAP 3.15.0 from `/tmp/film2-kit03-gsap/package`. It is standalone QA, not a composition.
+- Checked seek states at film 50, 54, 58, 62, 67.9: nodes and connectors followed the specified order. At settled frame, text bottoms were ≤364 px; no text overflow. Inspected settled screenshot. Forward and reverse 540 frames plus 300 deterministic random seeks: zero mismatches. Out-of-order human gate rejected.
+- `KIT_GSAP=/tmp/film2-kit03-gsap/package/dist/gsap.min.js node --test demo/video/stage-kit/sync.test.mjs demo/video/stage-kit/camera.test.mjs`: 19 passed. GSAP printed a transformOrigin plugin warning in Node's DOM-less camera test; test passed.
+- Browser timed out when requesting the intermediate screenshot after seek checks; intermediate visual snapshot and HyperFrames lint/check were not completed. Scene integration must verify intermediate stills and caption clearance.

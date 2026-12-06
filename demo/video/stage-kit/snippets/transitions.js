@@ -617,3 +617,57 @@ function kitTrCheck(tl) {
   });
   return { owned: n };
 }
+
+/* Film 2: detail is an untimed 1280x720 clipping viewport containing an untimed
+   1280x720 content wrapper. Wall contains tile 1 and the remaining windows;
+   place it behind detail. Rail and captions remain outside both layers.
+   Tile 1 must show the held detail frame until the handoff. The actual capture
+   seam must be checked separately; this helper cannot establish image equality.
+   Options use scene-local seconds: {at, duration:1, reduced:false}. */
+function kitFilm2DetailToWall(tl, targets, opts) {
+  var H = "kitFilm2DetailToWall", o = kitTrOpts({ at: 0, duration: 1, reduced: false }, opts);
+  var at = kitTrTime(H, o.at, "at"), d = kitTrTime(H, o.duration, "duration");
+  if (d <= 0 || kitTrFrames(H, d, "duration") % 2) kitTrFail(H, "duration must contain a positive even number of frames");
+  var detail = kitTrTarget(H, targets.detail, "detail");
+  var content = kitTrTarget(H, targets.content, "content");
+  var wall = kitTrTarget(H, targets.wall, "wall");
+  var tile = kitTrEl(H, targets.tile, "tile");
+  if (!detail.contains(content) || !wall.contains(tile)) kitTrFail(H, "content and tile must belong to their respective wrappers");
+  var r = kitTrRect(H, opts && opts.tileRect || [48, 128, 284, 142], "tileRect");
+  var scale = r[2] / 1280;
+  if (r[3] > 720 * scale) kitTrFail(H, "tile height exceeds uniformly scaled detail");
+  var end = at + (o.reduced ? 0 : d), fade = at + (o.reduced ? 0 : d / 2);
+  kitTrTween(H, tl, detail, { x: 0, y: 0, width: 1280, height: 720 },
+    { x: r[0], y: r[1], width: r[2], height: r[3] }, at, o.reduced ? 0 : d, "power2.inOut");
+  kitTrTween(H, tl, content, { scale: 1 }, { scale: scale }, at, o.reduced ? 0 : d, "power2.inOut", { transformOrigin: "0 0" });
+  kitTrTween(H, tl, wall, { opacity: 0 }, { opacity: 1 }, fade, o.reduced ? 0 : d / 2, "none");
+  kitTrStep(H, tl, detail, { opacity: 1 }, { opacity: 0 }, end);
+  return { start: at, end: end, tileRect: r };
+}
+
+/* Counter snapshots are authored markup, one complete row per fixture-derived
+   state. Each row has data-film2-at (scene-local seconds); first row starts at
+   scene time zero. The rows are mutually exclusive and safe under random seeks. */
+function kitFilm2Counters(tl, rows) {
+  var H = "kitFilm2Counters", els = Array.from(rows).map(function (row) { return kitTrTarget(H, row, "counter row"); });
+  if (!els.length) kitTrFail(H, "requires counter rows");
+  var times = els.map(function (el) { return kitTrTime(H, Number(el.getAttribute("data-film2-at")), "counter time"); });
+  if (times[0] !== 0 || times.some(function (t, i) { return i && t <= times[i - 1]; })) kitTrFail(H, "counter times must start at zero and increase");
+  els.forEach(function (el, i) {
+    if (i) kitTrStep(H, tl, el, { opacity: 0 }, { opacity: 1 }, times[i]);
+    if (i + 1 < els.length) kitTrStep(H, tl, el, { opacity: 1 }, { opacity: 0 }, times[i + 1]);
+  });
+}
+
+/* The caller positions these untimed, caption-safe stage layers. */
+function kitFilm2TimeBadgeIn(tl, badge, opts) {
+  var H = "kitFilm2TimeBadgeIn", o = kitTrOpts({ at: 0, duration: 0.5, reduced: false }, opts);
+  var at = kitTrTime(H, o.at, "at"), d = kitTrTime(H, o.duration, "duration");
+  kitTrTween(H, tl, kitTrTarget(H, badge, "badge"), { opacity: 0 }, { opacity: 1 }, at, o.reduced ? 0 : d, "power2.out");
+}
+function kitFilm2CompareIn(tl, targets, opts) {
+  var H = "kitFilm2CompareIn", o = kitTrOpts({ at: 0, duration: 0.5, reduced: false }, opts);
+  var at = kitTrTime(H, o.at, "at"), d = kitTrTime(H, o.duration, "duration");
+  kitTrTween(H, tl, kitTrTarget(H, targets.wall, "wall"), { opacity: 1 }, { opacity: 0.6 }, at, o.reduced ? 0 : d, "power2.out");
+  kitTrTween(H, tl, kitTrTarget(H, targets.card, "card"), { opacity: 0 }, { opacity: 1 }, at, o.reduced ? 0 : d, "power2.out");
+}

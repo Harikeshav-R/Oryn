@@ -1,0 +1,11 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const base = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+const stage = readFileSync(resolve(base, 'snippets/stage.html'), 'utf8');
+const diagram = readFileSync(resolve(base, 'snippets/diagrams.html'), 'utf8');
+const block = (s, name) => s.split(`<!-- kit:begin ${name} -->`)[1].split(`<!-- kit:end ${name} -->`)[0];
+const gsap = readFileSync('/tmp/film2-kit03-gsap/package/dist/gsap.min.js', 'utf8');
+const fonts = readFileSync(resolve(base, 'snippets/fonts.css'), 'utf8').replaceAll('assets/kit/fonts/', '../assets/fonts/');
+const html = `<!doctype html><html><head><meta charset="utf-8"><style>${fonts}body{margin:0}${block(stage, 'style').replace(/<\/?style[^>]*>/g, '')}${block(diagram, 'style').replace(/<\/?style[^>]*>/g, '')}</style></head><body><div class="kit-stage" style="--kit-scale:1"><div class="kit-world"><div class="kit-grid"></div>${block(diagram, 'film2-how-it-works')}</div></div><script>${gsap}</script>${block(diagram, 'script')}<script>window.tl=gsap.timeline({paused:true});kitFilm2HowSetup(tl,'#SCENE-f2-how');kitFilm2HowNode(tl,'#SCENE-f2-how',1,{at:0});for(let i=1;i<=3;i++){kitFilm2HowConnector(tl,'#SCENE-f2-how',i,{at:i*4-.5});kitFilm2HowNode(tl,'#SCENE-f2-how',i+1,{at:i*4});}</script></body></html>`;
+writeFileSync(resolve(base, 'harness/film2-kit03.html'), html);

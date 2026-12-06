@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+const kit = resolve('demo/video/stage-kit');
+const old = process.argv.includes('--old');
+const schedule = old ? { problemEnd:4, problemSettle:1, questionStart:4, definitionStart:8.5, definitionSettle:10, flashes:[5,6,7], drop:[8,8.5], mark:9 } : { problemEnd:4.5, problemSettle:0.7, questionStart:4.5, definitionStart:9, definitionSettle:10.2, flashes:[5.5,6.5,7.5], drop:[8.5,9], mark:9.5 };
+const read = (p) => readFileSync(`${kit}/${p}`, 'utf8');
+const block = (file, name) => { const m = read(`snippets/${file}`).match(new RegExp(`<!-- kit:begin ${name} -->\\n([\\s\\S]*?)\\n<!-- kit:end ${name} -->`)); if (!m) throw Error(`${file}: ${name}`); return m[1]; };
+const fonts = read('snippets/fonts.css').replaceAll('assets/kit/fonts/', `file://${kit}/assets/fonts/`);
+const b = (f,n) => block(f,n).replaceAll('SCENE-', 'qa-');
+const html = `<!doctype html><meta charset="utf-8"><style>${fonts} body{margin:0;background:#F6F6F3}.stage{position:relative;width:1280px;height:720px;overflow:hidden}</style>${b('type.html','film2-style')}${b('montage.html','film2-style')}${b('end-card.html','film2-style')}${b('evidence.html','film2-style')}<div class="stage"><div id="world"></div>${b('type.html','film2-subtitle')}${b('type.html','film2-kinetic')}${b('type.html','film2-chip')}${b('type.html','film2-equation')}${b('end-card.html','film2-value')}${b('end-card.html','film2-end')}${b('evidence.html','film2-bob-caption')}</div><script src="file://${resolve('demo/video/hackathon/assets/vendor/gsap.min.js')}"></script>${b('type.html','film2-script')}${b('montage.html','film2-script')}${b('end-card.html','film2-script')}${b('evidence.html','film2-script')}<script>window.schedule=${JSON.stringify(schedule)};window.tl=gsap.timeline({paused:true});kitFilm2TypeIn(tl,'#qa-f2-problem',{at:0,duration:schedule.problemSettle});kitFilm2TypeIn(tl,'#qa-f2-question',{at:schedule.questionStart,duration:0.5});kitFilm2TypeIn(tl,'#qa-f2-definition',{at:schedule.definitionStart,duration:schedule.definitionSettle-schedule.definitionStart});kitFilm2EquationIn(tl,'#qa-f2-equation',{at:2,product:'#world'});kitFilm2ValueIn(tl,'#qa-f2-value',{at:0});kitFilm2BobCaption(tl,'#qa-f2-bob-caption',{at:0});</script>`;
+writeFileSync('/tmp/oryn-film2-kit0105-harness.html', html);
+console.log('/tmp/oryn-film2-kit0105-harness.html');

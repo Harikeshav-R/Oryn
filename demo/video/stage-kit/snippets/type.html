@@ -486,3 +486,100 @@ Timing positions (scene-local seconds; 30 fps; every helper takes { at } and { r
   }
 </script>
 <!-- kit:end script -->
+
+<!-- kit:begin film2-style -->
+<style data-kit="film2-type">
+  .kit-f2-sub { --kit-f2-caption-size:27px; --kit-f2-caption-line-height:1.25; position:absolute; left:128px; bottom:32px; width:1024px; z-index:80; pointer-events:none; }
+  .kit-f2-cue { position:absolute; bottom:0; left:0; width:100%; box-sizing:border-box; margin:0; padding:10px 24px; color:#fff; background:#0A0A0A; font:600 var(--kit-f2-caption-size)/var(--kit-f2-caption-line-height) "IBM Plex Mono",monospace; text-align:center; white-space:pre-wrap; overflow-wrap:normal; }
+  .kit-f2-kinetic { position:absolute; inset:0; z-index:60; pointer-events:none; color:#fff; }
+  .kit-f2-problem, .kit-f2-question, .kit-f2-definition { position:absolute; margin:0; font-family:"Space Grotesk",sans-serif; }
+  .kit-f2-problem { left:128px; top:140px; width:1024px; font-size:56px; line-height:1.12; font-weight:700; }
+  .kit-f2-question { left:128px; top:90px; width:1024px; font-size:40px; line-height:1.15; font-weight:700; }
+  .kit-f2-definition { left:340px; top:175px; width:800px; font-size:40px; line-height:1.2; font-weight:500; }
+  .kit-f2-word { display:inline-block; white-space:pre; }
+  .kit-f2-problem .kit-f2-number { font-size:1.1em; }
+  .kit-f2-chip, .kit-f2-equation { position:absolute; z-index:60; box-sizing:border-box; color:#0A0A0A; background:#fff; border:2px solid #0A0A0A; box-shadow:6px 6px 0 #0A0A0A; font:600 22px/1.3 "IBM Plex Mono",monospace; }
+  .kit-f2-chip { left:128px; top:70px; padding:14px 20px; }
+  .kit-f2-equation { left:128px; top:240px; width:1024px; padding:30px; text-align:center; font-size:36px; }
+</style>
+<!-- kit:end film2-style -->
+
+<!-- kit:begin film2-subtitle -->
+<!-- Mount as a sibling of the camera world. Add timed cues only for voiced intervals. -->
+<div id="SCENE-f2-captions" class="kit-f2-sub" data-layout-allow-caption-zone>
+  <p id="SCENE-f2-cue" class="clip kit-f2-cue" data-start="0" data-duration="2" data-track-index="9" data-var-text="film2-subtitle">Priya opens a supplier invoice.</p>
+</div>
+<!-- kit:end film2-subtitle -->
+
+<!-- kit:begin film2-kinetic -->
+<!-- Scene-local data-start and data-duration are editable timing values; change these with any approved amendment. -->
+<div id="SCENE-f2-type" class="kit-f2-kinetic">
+  <p id="SCENE-f2-problem" class="clip kit-f2-problem" data-start="0" data-duration="4.5" data-track-index="3" data-var-text="film2-problem">Priya and her team match 420 invoices a week by hand.</p>
+  <p id="SCENE-f2-question" class="clip kit-f2-question" data-start="4.5" data-duration="4.5" data-track-index="3" data-var-text="film2-question">What if her work could run itself, and check its own work?</p>
+  <p id="SCENE-f2-definition" class="clip kit-f2-definition" data-start="9" data-duration="7" data-track-index="3" data-var-text="film2-definition">Oryn watches how your team really works, turns it into AI agents, checks their work, and keeps them working.</p>
+</div>
+<!-- kit:end film2-kinetic -->
+
+<!-- kit:begin film2-chip -->
+<div id="SCENE-f2-chip" class="kit-f2-chip" data-var-text="film2-invoice">INV-48210 · Brightwater Industrial · $6,240.00</div>
+<!-- kit:end film2-chip -->
+
+<!-- kit:begin film2-equation -->
+<div id="SCENE-f2-equation" class="kit-f2-equation"><span data-var-text="film2-equation-1">9 min</span> <span data-var-text="film2-equation-2">× 420 / week</span> <span data-var-text="film2-equation-3">= 63 hours</span></div>
+<!-- kit:end film2-equation -->
+
+<!-- kit:begin film2-script -->
+<script data-kit="film2-type">
+  function kitFilm2TypeTarget(target) {
+    var el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el) throw new Error("Film 2 type: target not found");
+    return el;
+  }
+  // Call after local fonts and variable bindings are ready; split overlong cues, never shrink them.
+  function kitFilm2SubtitleFit(host) {
+    var cues = kitFilm2TypeTarget(host).querySelectorAll(".kit-f2-cue"), result = {};
+    cues.forEach(function (cue) {
+      var style = getComputedStyle(cue), line = parseFloat(style.lineHeight);
+      var height = cue.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+      if (parseFloat(style.fontSize) !== 27 || height > line * 2 + 1 || cue.scrollWidth > cue.clientWidth)
+        throw new Error("kitFilm2SubtitleFit: split cue " + cue.id + " at a natural phrase");
+      result[cue.id] = Math.round(height / line);
+    });
+    return result;
+  }
+  // Words are made once at build time; playback only seeks finite timeline tweens.
+  function kitFilm2TypeIn(tl, target, opts) {
+    var o = Object.assign({ at:0, duration:1, reduced:false }, opts), el = kitFilm2TypeTarget(target);
+    var words = el.textContent.trim().split(/\s+/); el.textContent = "";
+    words.forEach(function (word, i) {
+      var span = document.createElement("span"); span.className = "kit-f2-word";
+      if (word === "420") span.classList.add("kit-f2-number");
+      span.textContent = word + (i === words.length - 1 ? "" : " "); el.appendChild(span);
+      var time = o.at + (o.reduced ? 0 : (words.length === 1 ? 0 : i * o.duration / (words.length - 1)));
+      if (i === 0 && o.at === 0) {
+        tl.fromTo(span, { opacity:1 }, { opacity:1, duration:0, immediateRender:true }, 0);
+      } else {
+        tl.fromTo(span, { opacity:0 }, { opacity:0, duration:0, immediateRender:true }, 0);
+        tl.fromTo(span, { opacity:0 }, { opacity:1, duration:0, immediateRender:false }, Math.round(time * 30) / 30);
+      }
+    });
+    return { end:o.at + (o.reduced ? 0 : o.duration) };
+  }
+  function kitFilm2ChipIn(tl, target, opts) {
+    var o = Object.assign({ at:0, reduced:false }, opts), el = kitFilm2TypeTarget(target), d = o.reduced ? 0 : 0.3;
+    tl.fromTo(el, { opacity:0, y:8 }, { opacity:1, y:0, duration:d, ease:"power2.out", immediateRender:true }, o.at);
+    return { end:o.at + d };
+  }
+  function kitFilm2EquationIn(tl, target, opts) {
+    var o = Object.assign({ at:0, reduced:false, product:null }, opts), el = kitFilm2TypeTarget(target);
+    var tokens = el.querySelectorAll("[data-var-text]");
+    if (tokens.length !== 3) throw new Error("kitFilm2EquationIn: expected three tokens");
+    if (o.product) tl.fromTo(kitFilm2TypeTarget(o.product), { opacity:1 }, { opacity:0.35, duration:o.reduced ? 0 : 0.5, immediateRender:true }, o.at);
+    tokens.forEach(function (token, i) {
+      tl.fromTo(token, { opacity:0 }, { opacity:0, duration:0, immediateRender:true }, 0);
+      tl.fromTo(token, { opacity:0 }, { opacity:1, duration:0, immediateRender:false }, o.at + i * 0.5);
+    });
+    return { end:o.at + 1 };
+  }
+</script>
+<!-- kit:end film2-script -->

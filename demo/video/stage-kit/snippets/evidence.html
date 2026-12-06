@@ -1136,3 +1136,34 @@ Timing positions (scene-local seconds; every helper takes { at } and { reduced: 
   }
 </script>
 <!-- kit:end script -->
+
+<!-- kit:begin film2-style -->
+<style data-kit="film2-bob-caption">
+  .kit-f2-bob-caption { position:absolute; left:12px; top:76px; width:164px; color:#0A0A0A; font:600 15px/1.3 "IBM Plex Mono",monospace; }
+  .kit-f2-bob-caption p { margin:0 0 12px; }
+</style>
+<!-- kit:end film2-style -->
+
+<!-- kit:begin film2-bob-caption -->
+<!-- Place outside the recording card, as a sibling of the camera world. -->
+<div id="SCENE-f2-bob-caption" class="kit-f2-bob-caption">
+  <p data-var-text="film2-bob-title">Built with IBM Bob</p>
+  <p data-var-text="film2-bob-speed">Middle section sped up</p>
+  <p id="SCENE-f2-bob-speed16" class="clip" data-start="3.5" data-duration="1.5" data-track-index="4" data-var-text="film2-bob-speed16">16×</p>
+  <p id="SCENE-f2-bob-build" class="clip" data-start="5" data-duration="5" data-track-index="4" data-var-text="film2-bob-build">Build check</p>
+  <p id="SCENE-f2-bob-review" class="clip" data-start="10" data-duration="4" data-track-index="4"><span data-var-text="film2-bob-review">PR 2 review</span><br><span data-var-text="film2-bob-result">No findings</span></p>
+</div>
+<!-- kit:end film2-bob-caption -->
+
+<!-- kit:begin film2-script -->
+<script data-kit="film2-bob-caption">
+  function kitFilm2BobCaption(tl, target, opts) {
+    var o = Object.assign({ at:0, reduced:false }, opts);
+    var el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el || el.closest(".kit-bob-card")) throw new Error("kitFilm2BobCaption: caption must remain outside the recording");
+    if (el.querySelector("[data-var-text='film2-bob-speed']").textContent.trim() !== "Middle section sped up") throw new Error("kitFilm2BobCaption: speed disclosure required");
+    tl.fromTo(el, { opacity:1 }, { opacity:1, duration:0, immediateRender:true }, o.at);
+    return { end:o.at };
+  }
+</script>
+<!-- kit:end film2-script -->
