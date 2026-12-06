@@ -90,6 +90,8 @@
               "search-screen-history",
               "meeting-intelligence",
               "meeting-transcription",
+              "private-meeting-notes",
+              "meeting-recovery",
               "ai-memory",
               "second-brain",
               "for-developers"
@@ -161,6 +163,7 @@
               "vs-littlebird",
               "vs-omi",
               "vs-granola",
+              "vs-grain",
               "vs-rewind",
               "vs-recall",
               "vs-limitless",

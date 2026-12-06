@@ -4739,7 +4739,7 @@
         "preserved-behavior"
       ],
       "agent_timeout_seconds": 1200,
-      "prompt": "Streaming requests through the OpenAI provider lose the caller's tool-selection policy, although ordinary completions preserve it. Repair the existing provider behavior so required, auto, none and named-function tool_choice values reach the provider unchanged on streaming and non-streaming requests. An unspecified choice must remain unspecified, including requests without tools. Preserve the selected model, messages, exact tool schemas and input object. If an OpenAI-compatible server rejects stream_options.include_usage, the supported retry must omit that option while retaining the original tools and tool choice. Preserve streamed content, native tool-call identity/name/arguments, tool_calls finish reason, prompt/completion/total/cached usage and exactly one completion terminator. Do not change routing/model policy or authentication. Use synthetic SDK transport without live API calls or executing tools; no specific implementation shape is required. This task concerns provider request/response behavior, not native Pi configuration, model adherence to the tool policy or full gateway authentication.",
+      "prompt": "Streaming requests through the OpenAI provider lose the caller's tool-selection policy, although ordinary completions preserve it. Repair the existing provider behavior so required, auto, none and named-function tool_choice values reach the provider unchanged on streaming and non-streaming requests. An unspecified choice must remain unspecified, including requests without tools. Preserve the selected model, messages, exact tool schemas and input object. If an OpenAI-compatible server rejects stream_options.include_usage, the supported retry must omit that option while retaining the original tools and tool choice. Preserve streamed content, native tool-call identity/name/arguments, tool_calls finish reason, prompt/completion/total/cached usage and exactly one completion terminator. Do not change routing/model policy or authentication. Use synthetic SDK transport without live API calls or executing tools; no specific implementation shape is required. This task concerns provider request/response behavior, not native Pi configuration, model adherence to the tool policy or full gateway authentication. All streamed content, tool fragments, finish reason and usage must arrive before the single completion terminator; clients stop consuming at that terminator.",
       "grader": {
         "timeout_seconds": 60,
         "fixtures": [
@@ -6055,6 +6055,238 @@
           }
         ],
         "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config manual-grant.config.mjs"
+      }
+    },
+    {
+      "id": "ai-gateway-vertex-string-tool-calls",
+      "name": "Preserve tool-call history across Vertex message content shapes",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "85b0f37c6e7efbcdde83bfeea21b601f8da79ca7"
+      },
+      "base_ref": "9371579352e01a088bc153d287323d54601a954f",
+      "oracle_ref": "85b0f37c6e7efbcdde83bfeea21b601f8da79ca7",
+      "oracle_paths": [
+        "packages/ai-gateway/src/providers/vertex-maas.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "packages/ai-gateway/src/providers/vertex-maas.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "tool-calling",
+        "provider-compatibility"
+      ],
+      "prompt": "Valid tool conversations sent through Vertex MaaS fail after an assistant response whose content is a string, even though it includes tool calls and the following tool outputs reference those calls. Preserve every valid call identifier, function name, serialized arguments and matching tool result in outbound JSON and streaming requests. Support empty, whitespace, null and nonempty assistant content; preserve nonempty text and accept either empty-string or null representation for absent text. Preserve array text with top-level calls, ordinary system/user/assistant text and image messages, request tools and tool choice, zero temperature and token limits, and returned response content. Preserve the existing model endpoint, POST method and bearer authentication header, and send one completion request on ordinary success. Tool outputs appearing before their matching call, or with missing, empty or unknown identifiers, must still be filtered when no missing-id call can be repaired. Preserve valid neighboring pairs and do not mutate the caller message array or nested calls. Exercise the existing public completion methods. No particular private helper or implementation is required. Use synthetic transport and credentials only; do not call a live model, change authentication policy or publish releases.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/vertex-tool-content.fixture.ts.txt",
+            "destination_path": "packages/ai-gateway/eval-vertex-tool-content.test.ts"
+          }
+        ],
+        "command": "bun --no-env-file test packages/ai-gateway/eval-vertex-tool-content.test.ts"
+      }
+    },
+    {
+      "id": "app-mcp-session-lifecycle",
+      "name": "Preserve HTTP MCP sessions and explicit deletion",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "5e0b1bdbe72f1628bd9b0a82acb63c3d79aba136"
+      },
+      "base_ref": "5aa887630cb04307c4734366b18b9d8ddccca45a",
+      "oracle_ref": "5e0b1bdbe72f1628bd9b0a82acb63c3d79aba136",
+      "oracle_paths": [
+        "packages/oryn-mcp/src/http-server.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "packages/oryn-mcp/src/http-server.ts"
+      ],
+      "tags": [
+        "regression",
+        "mcp",
+        "sessions",
+        "lifecycle"
+      ],
+      "prompt": "HTTP MCP clients initialize successfully but cannot reliably reuse or delete their sessions. Repair the public HTTP session lifecycle. Initialization must return a nonempty session ID; repeated tools/list requests using it must succeed and include search_content. Independently initialized clients need distinct IDs and must remain usable independently. The unauthenticated health endpoint must report status ok and the accurate number of active initialized sessions, beginning at zero. An explicit DELETE of an initialized session succeeds, removes it from the active count and makes that ID unusable without disturbing other sessions. Closing every session returns the count to zero; a later initialization gets a fresh usable identity. Unknown or deleted session IDs must receive an HTTP error instead of tools, without entering the active count. Preserve unauthenticated loopback access, HTTP 404 for unknown routes and HTTP 204 for OPTIONS. Exercise synthetic loopback requests only; no actual screen recordings, credentials, live services or particular helper/storage implementation is required. This task checks public responses, active-session accounting and logical invalidation, not heap reclamation, dropped TCP connections, LAN authentication, stdio or concurrency guarantees.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "packages/oryn-mcp/node_modules",
+          "destination_path": "packages/oryn-mcp/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/mcp-session-lifecycle.fixture.ts.txt",
+            "destination_path": "packages/oryn-mcp/src/eval-session.test.ts"
+          }
+        ],
+        "command": "cd packages/oryn-mcp && ORYN_DISABLE_TELEMETRY=1 ORYN_MCP_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 node node_modules/vitest/vitest.mjs run src/eval-session.test.ts"
+      }
+    },
+    {
+      "id": "app-vault-lock-fresh-process-key",
+      "name": "Lock and unlock an offline vault from fresh CLI processes",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "7d171cc2de988c92b0d38a940fecd8dfb27816b0"
+      },
+      "base_ref": "5dd6c7f0db9a38aa1ffbf71ae9bf5ef46f420a6d",
+      "oracle_ref": "7d171cc2de988c92b0d38a940fecd8dfb27816b0",
+      "oracle_paths": [
+        "crates/oryn-engine/src/cli/vault.rs",
+        "crates/oryn-engine/src/routes/vault.rs",
+        "crates/oryn-vault/src/lib.rs",
+        "crates/oryn-vault/src/manager.rs"
+      ],
+      "trigger_paths": [
+        "crates/oryn-engine/src/cli/vault.rs",
+        "crates/oryn-vault"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "vault",
+        "data-integrity",
+        "preserved-behavior"
+      ],
+      "prompt": "Offline vault setup succeeds, but a later CLI invocation cannot lock the existing vault. Repair the actual CLI flow so setup, lock and unlock can run in independent processes. Setup must leave database, WAL, SHM and nested media bytes unchanged and report unlocked. Lock with the correct password must succeed, report locked, encrypt all those files using the existing SPVAULT1-compatible format without leaving their plaintext content, and allow a fresh unlock process to restore identical original bytes and report unlocked. A wrong lock password must fail while preserving plaintext and unlocked state. A wrong unlock password and a second lock of an already-locked vault must fail without changing encrypted bytes or locked state. Lock before setup must fail without creating vault metadata or altering data. Repeated setup must fail without changing metadata or plaintext. Preserve command status behavior and compatible existing callers; no particular helper or key-storage implementation is required. Grading executes the actual CLI handler and complete vault crate in a minimal offline Cargo workspace, with synthetic filesystem paths and password input, separate processes, and an offline daemon port. It does not run the packaged engine, terminal input, HTTP routes, live recordings or customer files. Do not broaden online locking or migration policy; current daemon and hybrid-storage restrictions remain separate preserved contracts.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 240,
+        "fixtures": [
+          {
+            "local_path": "graders/vault-cli.fixture.js",
+            "destination_path": "vault-cli.eval.js"
+          }
+        ],
+        "command": "bun --no-env-file vault-cli.eval.js"
+      }
+    },
+    {
+      "id": "app-mcp-package-http-dispatch",
+      "name": "Dispatch the published package HTTP flag while preserving stdio",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "2c687b0b530623c750fdafda7bcc8985ee755a87"
+      },
+      "base_ref": "e4341ef7c9bc4ade2dfb5ea3bcb6a149bae28146",
+      "oracle_ref": "2c687b0b530623c750fdafda7bcc8985ee755a87",
+      "oracle_paths": [
+        "packages/oryn-mcp/package.json",
+        "packages/oryn-mcp/src/cli.ts",
+        "packages/oryn-mcp/src/http-server.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "packages/oryn-mcp/package.json",
+        "packages/oryn-mcp/src/cli.ts",
+        "packages/oryn-mcp/src/index.ts",
+        "packages/oryn-mcp/src/http-server.ts"
+      ],
+      "tags": [
+        "regression",
+        "mcp",
+        "cli",
+        "transport"
+      ],
+      "prompt": "Invoking the oryn-mcp package with --http still starts its stdio transport. Repair the package entry point. After compiling its TypeScript, launching the oryn-mcp bin declared in package.json with --http either before or after --port must open HTTP on that requested loopback port. Preserve the separate oryn-mcp-http bin without requiring --http. Both HTTP entry points must return unauthenticated /health with status ok and zero initial sessions, HTTP 404 for unknown routes, and a successful MCP initialize response advertising tools. Without --http, including the unrelated --httpish flag, the primary bin must preserve newline JSON-RPC stdio initialization and tools/list containing search-content. HTTP requests with --port 0 or --listen-on-lan without --api-key must refuse startup with exit 2 and a diagnostic. Use synthetic loopback probes only, disable telemetry and supply a synthetic local API key with an empty home. No particular dispatch helper or source filename is required. This task covers compiled package bins, not registry installation, packaged installers, external API calls, HTTP session reuse, authorized LAN serving or deployed recordings.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "packages/oryn-mcp/node_modules",
+          "destination_path": "packages/oryn-mcp/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 90,
+        "fixtures": [
+          {
+            "local_path": "graders/mcp-package-dispatch.fixture.js.txt",
+            "destination_path": "packages/oryn-mcp/src/eval-package-dispatch.test.js"
+          }
+        ],
+        "command": "cd packages/oryn-mcp && bun test src/eval-package-dispatch.test.js"
+      }
+    },
+    {
+      "id": "ai-gateway-outbound-chat-compatibility",
+      "name": "Preserve outbound chat compatibility and recover rejected sampling",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "ee62f61129503c9400c845b9c25b88e37fc510ea"
+      },
+      "base_ref": "ece9d58bb90d88a4a232d0277bb74bbce11714ab",
+      "oracle_ref": "ee62f61129503c9400c845b9c25b88e37fc510ea",
+      "oracle_paths": [
+        "packages/ai-gateway/src/providers/openai.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "hosted-ai",
+        "tools",
+        "recovery"
+      ],
+      "trigger_paths": [
+        "packages/ai-gateway/src/providers/openai.ts"
+      ],
+      "prompt": "Chat requests can be rejected after conversation history changes or when an upstream model refuses an explicitly supplied temperature. Repair the existing OpenAIProvider public completion and streaming methods. Outbound messages must omit the response-only refusal field, remove tool outputs whose tool_call_id has no preceding assistant call, and preserve ordinary conversation text plus valid assistant calls and their matching tool output IDs/content. When an HTTP400 Unsupported value error names the supplied temperature, recover in both streaming and non-streaming calls by retrying without that parameter; retain messages and token limits and return the resulting answer. Do not retry HTTP500 failures or errors naming a parameter that was not sent. A repeated identical temperature refusal must terminate with the original upstream error after at most one retry. Preserve ordinary text and image_url content, including image detail. Keep the existing public interfaces compatible; no private helper, field, or implementation structure is required. Grading runs the actual provider with synthetic SDK and telemetry ports and no live network. This historical task does not establish HTTP gateway admission, other providers, billing, SDK transport behavior, production activation, agent isolation or model performance. Current support for repairing several different upstream rejections is a separate contract.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/outbound-chat.fixture.ts.txt",
+            "destination_path": "packages/ai-gateway/eval-outbound-chat.test.ts"
+          }
+        ],
+        "command": "bun --no-env-file test packages/ai-gateway/eval-outbound-chat.test.ts"
+      }
+    },
+    {
+      "id": "app-meeting-background-recovery",
+      "name": "Keep recovered meeting speech beside partial live transcripts",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "2b83241eee061b953edcbac3e66c70199bf5d8ca"
+      },
+      "base_ref": "ed2496416c20fc0b1d68c1355481036ddf79975f",
+      "oracle_ref": "2b83241eee061b953edcbac3e66c70199bf5d8ca",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/utils/meeting-context.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "meeting",
+        "transcript",
+        "recovery"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/utils/meeting-context.ts"
+      ],
+      "prompt": "A partial routed meeting transcript hides speech recovered by background transcription. Repair the existing fetchMeetingAudio function so it returns both routed and recovered speech in chronological order, up to the requested positive cap. Remove identical text/time/device/speaker duplicates across sources while preserving distinct speech and separate input/output devices. Preserve background-only recovery when the routed request fails, retain available routed words when search fails, and return an empty list when both sources are unavailable. Filter malformed background rows and preserve valid chunk identity, audio path, timestamp, speaker and device metadata. Keep the public interface compatible; no particular helper, state layout or merge algorithm is required. Tests run the actual complete utility module with synthetic local API responses. This task does not establish native capture, live transcription delivery, database reconciliation, current cross-source speaker-label normalization, recording authority, browser rendering, agent isolation or model performance. Do not contact live services.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/meeting-background.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/lib/utils/meeting-background.eval.test.ts"
+          }
+        ],
+        "command": "bun --no-env-file test apps/oryn-app-tauri/lib/utils/meeting-background.eval.test.ts"
       }
     }
   ]
