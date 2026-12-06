@@ -95,6 +95,7 @@ describe('f2-n6-agent-detail clip', () => {
   test('posting is authorized by the recorded approval before Submit exists, and Submit is gated until then', () => {
     const before = surface(FILM2_DETAIL_FRAMES.authorization - 1)
     expect(before).toContain('Awaiting posting authorization')
+    expect(FILM2_DETAIL_FRAMES.authorization).toBe(303)
     expect(before).toContain('aria-disabled="true"')
     const authorized = surface(FILM2_DETAIL_FRAMES.authorization + 40)
     expect(authorized).toContain('data-authorization="recorded"')

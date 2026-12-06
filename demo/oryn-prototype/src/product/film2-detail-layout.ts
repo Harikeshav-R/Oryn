@@ -1,7 +1,7 @@
 import { FILM2_DETAIL_LOG, FILM2_POSTING_AUTHORIZATION } from '@/data/film2'
 import type { Rect, Vec2 } from '@/film'
 import { agentCursorBox, agentLabelSide } from '@/lib/agent-cursor-geometry'
-import { agentLogRowRect } from '@/lib/agent-log-layout'
+import { agentLogCompleteFrame, agentLogRowRect } from '@/lib/agent-log-layout'
 import { inset } from './clip-spec-kit'
 
 /**
@@ -47,7 +47,8 @@ export const DETAIL_BILL_FIELDS = {
 export const FILM2_DETAIL_FRAMES = {
   poOpen: 90,
   match: 180,
-  authorization: FILM2_DETAIL_LOG[3].frame,
+  /** First frame on which the recorded authorization row is fully typed; the form shows it and enables Submit from here, never earlier. */
+  authorization: agentLogCompleteFrame(FILM2_DETAIL_LOG[3].frame, FILM2_DETAIL_LOG[3].text.length),
   reference: 360,
   amount: 450,
   submit: 540,
