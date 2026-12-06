@@ -206,6 +206,41 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [ ] | F2-SUB-03 | Project page from Appendix B | SB-02; final S13 gate follows QA-02. |
 | [ ] | F2-SUB-04 | Upload, replace link and logged-out check | QA-03, SUB-01…03; owner gate. |
 
+## 0.9 Carry-forward decisions and deviations (read before any step)
+
+Recorded 2026-12-06 after F2-SB-02 and the first parallel wave. Every agent reads this section, `script/amendments.md` and `work/F2-SB-01-deviations.md` before starting a step. Step-level deviation files: `demo/oryn-prototype/work/F2-PRT-01-deviations.md`, `demo/video/film2/work/F2-FTG-01-deviations.md`, `…/F2-VO-01-deviations.md`, `demo/video/stage-kit/work/F2-KIT-0x-notes.md`.
+
+**Binding decisions**
+- Storyboard `script/storyboard.md` is LOCKED v1.0 plus amendments A1–A3 (`script/amendments.md`): N1 retimed (S-101 0–4.5, S-102 4.5–9.0 with flashes cut 5.5/6.5/7.5, S-103 9.0–16.0, mark 9.5); S-704 156–158 "Held, and Priya is notified.", S-705 158–162 (tally lands 158.5); S-1003 uses a fixed crop. The storyboard file already contains them; never work from an older copy. Any further change goes through `amendments.md` with owner approval.
+- Owner rule: the words "prototype", "mock" and "fixture" never appear in the video, spoken or on screen. Oryn is "the product". Code, docs and file names may use them.
+- N10 narration is "IBM Bob helped build this product."; end-card tagline is "Watch · Learn · Run · Check · Guide · Fix".
+- Parser contract: every storyboard entry ends with `- vo:` (an empty `vo` is only parseable as the last field).
+
+**Product prototype (S03)**
+- F2-PRT-01 registered the `film2` cut with nine clip specs and timelines. The surfaces are pending placeholders (`Film2PendingSurface.tsx`): no fabricated UI, cursor or anchors exist yet. Steps PRT-02…07 replace them; each owns the anchors named in its inventory item and must remove its placeholder.
+- Sofia is deliberately absent from the role menu (keeps old-cut output unchanged); F2-PRT-05 owns her guidance presentation.
+- INV-48213 is operationally held but stays in the separate not-verified tally (196/15/2/1). F2-PRT-03 must show its "Observed Complete — Not Verified" status only after the readback failure (never in the wall's Held count). INV-49301–49303 belong to the next run, not JOB-0118.
+- The posting authorization in the detail run is a recorded approval line (Tier 3), never implied by AI output (deviation 7).
+- `bun run typecheck` and `bun test` (1,341 tests at 2026-12-06) must stay green; old hackathon/launch specs and timelines stay byte-identical.
+
+**Stage kit (S05)**
+- The harnesses (`demo/video/stage-kit/harness/*film2*`) are standalone stand-ins, not HyperFrames projects: HyperFrames lint/check, snapshots, phone-size (360 px) caption legibility and end-card integration are still owed by F2-NV-00 and the NV scene steps (SO-O8).
+- F2-NV-01: the flash fade at 8.5–9.0 needs a real still of `f2-n7-verify` clip frame 179 extracted after F2-CAP-06 to `assets/clips/f2-n7-verify-f179.png`.
+- F2-NV-06 / F2-CAP-05: the detail f719 versus wall f0 tile 1 pixel continuity is a mandatory gate; the KIT-04 geometry harness only proves the wrapper maths.
+- F2-NV-10: `kitBobFrameBuild` truth guards still expect the five original BOB-14 clips. Adapt additively (do not weaken the old guards) for the three Film 2 excerpts, and keep the caption/labels outside the recording.
+- KIT-03 copy uses "through" (storyboard and design delta win over the older "via" in the inventory; inventory now corrected) with a straight apostrophe.
+
+**Footage (S04)**
+- Excerpts in `demo/video/film2/assets/footage/`: `s-1001-bob-code.mp4` (150 f; 0–3.5 s real time, 3.5–5.0 s is the source's 16× time-lapse), `s-1002-bob-code.mp4` (150 f; real-time end then a held frame, last frame extended 0.1 s), `s-1003-bob-review.mp4` (120 f, fixed crop 1480×120 of the source at x270,y860; Summary and Done lines). Show `16×` only over S-1001 local 3.5–5.0; no `10×` label is needed; keep `Middle section sped up` outside the recording.
+- Banned words in the recordings are masked by tracked opaque black boxes (owner-approved redaction; frames re-inspected 2026-12-06). The macOS short user name `hari` is still visible in some paths (accepted in `bob-review-notes.md`). F2-NV-10 must re-check privacy and legibility at delivery resolution (1920×1080).
+- Never reveal the uncropped S-1003 source (it contains Bob's wrong "28, not 34" remark). Never animate the crop.
+
+**Narration (S09)**
+- AI scratch voice: Kokoro `am_michael` (no voice ID is recorded in the first film's files), generated at 1.15× per entry in `assets/voice-ai/<S-ID>.wav` with `manifest.json`; all 52 voiced entries fit. The owner has not yet listened: a listening check is owed before the AI voice is used beyond timing (do it when F2-NV-00 mounts the scratch audio).
+
+## 0.1b First-step reading list
+Before any step: read section 0.9, `script/amendments.md`, `work/F2-SB-01-deviations.md` and the step's own `### <STEP-ID>` section.
+
 # Part 1 · Storyboard, prototype, capture and stage kit
 
 ### F2-SB-01 · Storyboard draft
@@ -247,8 +282,9 @@ ACCEPTANCE: Eleven explicit approvals, resolved N10 wording, v1.0 lock and recon
 ### F2-PRT-01 · Film cut and fixtures
 **Why / depends on:** F2-SB-02; establishes F2-RT-01 and F2-DAT-01…06.
 **Checklist**
-- [ ] Build and inspect additive cut plumbing and all six fixture groups.
-- [ ] Check deterministic distributions, old-cut preservation and SO-P6; complete SO-P7.
+- [x] Build and inspect additive cut plumbing and all six fixture groups.
+- [x] Check deterministic distributions, old-cut preservation and SO-P6; complete SO-P7.
+- Accepted 2026-12-06: typecheck and `bun test` (1,341) green; 214 = 11 + 203, 196/15/2/1; film2 surfaces are pending placeholders by design (see section 0.9).
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
@@ -270,14 +306,19 @@ ACCEPTANCE: Every item Done when, exact totals and names, deterministic seeks, e
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
-STEP: F2-PRT-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
-SKILLS: demo-video-pipeline product surface, React. SOURCE OF TRUTH: all entries with section N6 Run, S-601…, especially 96–120; F2-CMP-01, F2-CMP-02, F2-SC-01; C-13, C-22 and deviation 7.
-INPUTS: F2-PRT-01. BUILD:
-1. Extend src/product/apps/AgentBill.tsx and src/product/AgentRunBar.tsx additively. Render labelled cyan executing cursor and 320 px right log, 40 chars/s, fields at 18 chars/s; human cursors remain distinct.
-2. Show INV-48210, PO-1031, $6,240.00, Gmail to NetSuite comparison and submission. Show Marcus's specific authorization in the log before Tier 3 posting; keep unverified until readback.
-3. Supply sidecar anchors for all storyboard camera targets; make last frame an unambiguous state reproducible as wall tile 1 frame 0.
-TRAPS: No unauthorized posting or success inferred from clicks. MOUNT: assigned Film 2 components, screen and spec only.
-ACCEPTANCE: Named Done when and SO-P checks; seek frame 719 and inspect text, cursor and state. REPORT: paths, anchor names, checks, deviation and questions.
+FIRST READ, in this order: docs/video/film2/ROADMAP.md section 0.9 (carry-forward decisions); docs/video/film2/script/amendments.md; docs/video/film2/work/F2-SB-01-deviations.md; demo/oryn-prototype/work/F2-PRT-01-deviations.md; docs/video/film2/brief.md; docs/video/film2/facts/claims.md.
+STEP: F2-PRT-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype. Branch demo/new-video (already checked out; do not switch).
+SKILLS: demo-video-pipeline product surface, React. SOURCE OF TRUTH: all storyboard entries with `- section: N6 Run` for 96–120 s (S-601…S-608 in docs/video/film2/script/storyboard.md); docs/video/film2/mock-build-inventory-delta.md items F2-CMP-01, F2-CMP-02, F2-SC-01, F2-DAT-05; docs/video/film2/design-and-build-delta.md sections "Agent presence, typing and state" and "Agent wall and detail-to-wall transition"; claims C-13, C-22; deviation 7.
+INPUTS: F2-PRT-01 (committed). Already in the repo: cut `film2` registered in scripts/clips.ts and src/product/clip-specs.ts; src/product/clip-specs-film2.ts holds the nine clip specs, currently EMPTY placeholders (anchors {}, moves [], actions [], pointer []); film/film2/f2-n6-agent-detail.timeline.json (720 frames, filmStartFrame 2880; entries S-601 f0, S-602 f90, S-603 f180, S-604 f270, S-605 f360, S-606 f450, S-607 f540, S-608 f630); src/data/film2.ts (FILM2_DETAIL_LOG = the seven Agent log lines at frames 0/90/180/270/360/450/540, FILM2_POSTING_AUTHORIZATION, FILM2_WALL_LOGS); src/data/job-0118.ts; src/product/Film2PendingSurface.tsx (the placeholder you replace for this clip only).
+BUILD:
+1. Components (F2-CMP-01, F2-CMP-02): AgentCursor (cyan #2FD8FF arrow + bot glyph + pill label "Agent · Supplier Invoice Reconciler v1.0"; cyan only while executing, ink/neutral when stopped; human cursors stay ink arrows labelled with the first name) and AgentLogPanel (right-docked 320 px authored panel; lines `HH:MM:SS  <glyph> <text>`, newest at bottom, typed at 40 characters per second from the frame each line starts; compact 3-line variant for wall tiles with the same props, because F2-PRT-03 reuses both components). Both are pure functions of the film frame; no timers, randomness or network.
+2. Screen (F2-SC-01): extend src/product/apps/AgentBill.tsx and src/product/AgentRunBar.tsx ADDITIVELY (the first film's agent-run clip `hk-h4f0-agent-run` and its tests must stay byte-identical in output). Render for f2-n6-agent-detail: Gmail on the left showing INV-48210 from Brightwater Industrial, NetSuite PO-1031 opened in the same detail window, invoice total and PO total $6,240.00 compared, the Vendor Bill form where the agent types the reference `INV-48210` then the amount `$6,240.00` at 18 characters per second, then clicks Submit; Agent log lines exactly as FILM2_DETAIL_LOG (7 lines at 0/3/6/9/12/15/18 s), including the recorded Tier 3 posting authorization line before posting (authority comes from the recorded approval by Marcus Webb, never from AI output); the bill stays unverified (no Outcome Verified, no success claim: readback is N7).
+3. Clip spec: fill the `f2-n6-agent-detail` entry in src/product/clip-specs-film2.ts (cursor path per storyboard `- cursor:` fields for S-601…S-608, clicks, typing, outlines) following the structure of the existing clip specs (e.g. src/product/clip-specs-agent-run.ts and clip-spec-kit.ts). Declare ALL sidecar anchors named in F2-SC-01: detail-window, agent-cursor, invoice-email, invoice-number, po-number, po-total, bill-reference, bill-amount, submit-bill, agent-log, authorization-line (kebab-case, authored 1280×720 CSS coordinates, rectangles valid on every frame where the storyboard motion targets them, essential content above authored y600).
+4. Seam: local frame 719 must be an unambiguous, fully-rendered state (whole detail window, complete log, submitted bill, cursor idle at submit-bill) that F2-PRT-03 will reproduce as wall tile 1 frame 0. Make that state a single exported renderer/props function so the wall can reuse it.
+TRAPS: no unauthorized posting, no success inferred from clicks, no cyan once stopped or idle outside execution, no wall-clock/random; the words "prototype", "mock" and "fixture" must not appear in any UI string; do not edit wall, verification, guide, heal, work, observe, learn or value surfaces (other steps own them); do not edit existing hackathon/launch specs, timelines or fixtures.
+MOUNT: only src/product/apps/AgentBill.tsx, src/product/AgentRunBar.tsx, new Film 2 components (AgentCursor, AgentLogPanel), src/product/clip-specs-film2.ts (the f2-n6-agent-detail entry only), film/film2/f2-n6-agent-detail.timeline.json (events if needed), src/app/film-surfaces.ts registration for this clip, and tests for your own components.
+ACCEPTANCE: F2-CMP-01/02 and F2-SC-01 "Done when"; `bun run typecheck` and `bun test` green; view the clip at 1280×720 and DPR 2 through /?view=film-runtime and seek frames 0, 89, 90, 270, 360, 450, 540, 719 plus a random-order and reverse seek check (identical output); read the rendered frames and confirm exact strings, typing progress, cursor positions and that frame 719 is the specified seam state. Do NOT run the capture (F2-CAP-04 does, after PRT-08). SO-P7: commit with the eval `commit` namespace (one item group per commit), tick F2-PRT-02 in the ROADMAP section 0.8 index and its checklist, append any deviations to demo/oryn-prototype/work/F2-PRT-02-deviations.md.
+REPORT: item IDs, files created/changed, anchor names declared, checks run with results, how frame 719 can be reused by F2-PRT-03, deviations, open questions; then stop.
 ```
 
 ### F2-PRT-03 · Agent wall
@@ -540,8 +581,9 @@ ACCEPTANCE: Silent 2560×1440 30 fps pair with exact count and claims. REPORT: p
 ### F2-FTG-01 · Bob footage ingest
 **Why / depends on:** F2-SB-02; S04 is not skipped.
 **Checklist**
-- [ ] Select authentic excerpts and retain approved redactions; log in-points and speed.
-- [ ] Verify footage, rights and absence of excluded remark.
+- [x] Select authentic excerpts and retain approved redactions; log in-points and speed.
+- [x] Verify footage, rights and absence of excluded remark.
+- Accepted 2026-12-06 with owner-approved redaction of banned words (opaque tracked boxes); frames reviewed at source resolution; see section 0.9 for the fixed S-1003 crop and the NV-10 delivery-resolution check.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -562,8 +604,9 @@ All kit steps are additive in `demo/video/stage-kit/` and use `oryn-stage-kit-st
 ### F2-KIT-01 · Large captions
 **Why / depends on:** F2-SB-02; F2-STG-02.
 **Checklist**
-- [ ] Build additive caption style and harness.
-- [ ] Check two-line legibility, safe area and phone-size preview.
+- [x] Build additive caption style and harness.
+- [x] Check two-line legibility, safe area and phone-size preview.
+- Accepted 2026-12-06 on the standalone harness (caption fit, holds); phone-size preview and HyperFrames lint/check happen in F2-NV-00/F2-QA-01 (section 0.9).
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -579,8 +622,9 @@ ACCEPTANCE: F2-STG-02 Done when, legible two-line and phone checks, no overlap, 
 ### F2-KIT-02 · Progress rail
 **Why / depends on:** F2-SB-02; F2-STG-01.
 **Checklist**
-- [ ] Build six-step rail and state harness.
-- [ ] Check N3 and N5–N9 visibility and semantic states.
+- [x] Build six-step rail and state harness.
+- [x] Check N3 and N5–N9 visibility and semantic states.
+- Accepted 2026-12-06: rail geometry, states and enter/exit pass in Chromium; scene integration checks in F2-NV steps.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -596,8 +640,9 @@ ACCEPTANCE: F2-STG-01 Done when and protocol checks pass. REPORT: source, sync/c
 ### F2-KIT-03 · Architecture diagram
 **Why / depends on:** F2-SB-02; F2-STG-03.
 **Checklist**
-- [ ] Build four-node diagram from supported architecture.
-- [ ] Check all labels, reading holds and seek states.
+- [x] Build four-node diagram from supported architecture.
+- [x] Check all labels, reading holds and seek states.
+- Accepted 2026-12-06: seek states 50/54/58/62/67.9 pass; settled and intermediate stills inspected (copy uses "through", straight apostrophe).
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -613,8 +658,9 @@ ACCEPTANCE: F2-STG-03 Done when, supported labels, reading holds and protocol ch
 ### F2-KIT-04 · Detail-to-wall transition
 **Why / depends on:** F2-SB-02; F2-STG-04.
 **Checklist**
-- [ ] Build transition and counter overlay primitives.
-- [ ] Inspect seekable midpoint, seam and counter states in harness.
+- [x] Build transition and counter overlay primitives.
+- [x] Inspect seekable midpoint, seam and counter states in harness.
+- Accepted 2026-12-06 on stand-in geometry; the real detail f719 vs wall f0 tile-1 pixel match is a mandatory F2-CAP-05/F2-NV-06 gate (section 0.9).
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -630,8 +676,9 @@ ACCEPTANCE: F2-STG-04 Done when, seek-safe transition and protocol checks; actua
 ### F2-KIT-05 · Hook, value and end card
 **Why / depends on:** F2-SB-02; F2-STG-05/06.
 **Checklist**
-- [ ] Build kinetic hook, value card and end card variants.
-- [ ] Verify claims, typography and six-second close hold.
+- [x] Build kinetic hook, value card and end card variants.
+- [x] Verify claims, typography and six-second close hold.
+- Accepted 2026-12-06 on the harness with the A1-amended N1 timings; end-card integration and Bob-frame compatibility are F2-NV-11/F2-NV-10 gates (section 0.9).
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -650,8 +697,9 @@ ACCEPTANCE: F2-STG-05/06 Done when and protocol checks; real flash offsets are v
 ### F2-VO-01 · Generate AI scratch narration
 **Why / depends on:** F2-SB-02 locks the words before scratch voice times the picture.
 **Checklist**
-- [ ] Generate and measure each voiced entry; report overlong sentences before scenes.
-- [ ] Preserve the approved voice choice, source clips and timing report.
+- [x] Generate and measure each voiced entry; report overlong sentences before scenes.
+- [x] Preserve the approved voice choice, source clips and timing report.
+- Accepted 2026-12-06: 52 clips, no fit conflicts after A1/A2; human listening approval is still owed by the owner (section 0.9).
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-VO-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1, demo-video-pipeline and hyperframes-ai-voice-variant. SOURCE OF TRUTH: docs/video/film2/script/storyboard.md, brief.md and facts/claims.md. INPUTS: F2-SB-02 locked storyboard and demo/video/hackathon-ai-voice/ assets and metadata.
