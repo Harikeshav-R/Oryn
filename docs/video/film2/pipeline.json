@@ -1,0 +1,165 @@
+{
+  "version": 1,
+  "product": "Oryn",
+  "venue": "hackathon",
+  "cuts": [
+    "main"
+  ],
+  "createdAt": "2026-12-06T20:49:39.294Z",
+  "updatedAt": "2026-12-06T21:11:10.590Z",
+  "stages": {
+    "S00": {
+      "name": "intake",
+      "deps": [],
+      "status": "done",
+      "outputs": [
+        "docs/video/film2/brief.md"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-06T21:11:10.448Z"
+    },
+    "S01": {
+      "name": "foundations",
+      "deps": [
+        "S00"
+      ],
+      "status": "done",
+      "outputs": [
+        "docs/video/film2/facts/claims.md",
+        "docs/video/film2/tokens/tokens.json"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-06T21:11:10.524Z"
+    },
+    "S02": {
+      "name": "storyboard",
+      "deps": [
+        "S01"
+      ],
+      "status": "in-progress",
+      "outputs": [],
+      "notes": [
+        {
+          "at": "2026-12-06T21:11:10.590Z",
+          "note": "Draft written (F2-SB-01); owner section approval pending (F2-SB-02)"
+        }
+      ],
+      "startedAt": "2026-12-06T21:11:10.590Z"
+    },
+    "S03": {
+      "name": "product-surface",
+      "deps": [
+        "S02"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S04": {
+      "name": "human-footage",
+      "deps": [
+        "S02"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S05": {
+      "name": "scaffold",
+      "deps": [
+        "S01",
+        "S02"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S06": {
+      "name": "scenes",
+      "deps": [
+        "S03",
+        "S04",
+        "S05"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S07": {
+      "name": "assemble-polish",
+      "deps": [
+        "S06"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S08": {
+      "name": "score",
+      "deps": [
+        "S07"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S09": {
+      "name": "narration",
+      "deps": [
+        "S07",
+        "S08"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S10": {
+      "name": "captions-conform",
+      "deps": [
+        "S09"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S11": {
+      "name": "mix",
+      "deps": [
+        "S08",
+        "S10"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S12": {
+      "name": "qa-render",
+      "deps": [
+        "S07",
+        "S11"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S13": {
+      "name": "submission-assets",
+      "deps": [
+        "S12"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    },
+    "S14": {
+      "name": "upload",
+      "deps": [
+        "S12",
+        "S13"
+      ],
+      "status": "pending",
+      "outputs": [],
+      "notes": []
+    }
+  }
+}

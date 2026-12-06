@@ -1,0 +1,1141 @@
+# Oryn Film 2 production roadmap
+
+## 0.1 How to use this roadmap
+
+Work in `/Users/hari/Developer/Oryn-demo`, branch `demo/new-video`; never write to the main Oryn checkout. Claude/omp agents execute every production step; the owner performs the named human gates. Preserve the first film, its captures and its documentation.
+
+- [ ] Treat every unchecked box as an unmet gate. Tick only after inspecting the named output, evidence and applicable human approval; a completed prompt is not acceptance.
+- [ ] Finish the prerequisites in **Why / depends on**. If an input is missing, return to its producer; never invent or substitute a take.
+- [ ] Paste each complete prompt, including its first standing-order line. Read its named storyboard entries and inventory items; retain the REPORT, checks and decisions. Record deviations in `demo/video/film2/work/<STEP-ID>-deviations.md`; kit-owned work may also retain its harness evidence under `demo/video/stage-kit/work/`.
+- [ ] At the first step of each pipeline stage, read that stage's `## Stage grill` in `~/.agents/skills/demo-video-pipeline/references/stage-*.md`. Use the question tool with the recommended answer first for unanswered decisions; do not re-ask decisions already answered in `brief.md`. Append answers to the corresponding `### S0x` section of `docs/video/film2/brief.md`. Facts come from evidence, not owner guesses.
+- [ ] At stage start run `node ~/.agents/skills/demo-video-pipeline/assets/scripts/pipeline-state.mjs set --root docs/video/film2 Sxx in-progress`; after all mapped steps and gates pass, run the same command with `done --outputs <comma-separated-paths>`. A repeated `done` marks completed downstream stages stale. Inspect `status` and resolve stale work. Parallel early drafts of S13 do not mark S13 done before S12 and all S13 gates.
+- [ ] Review previews personally. Listen to audio; measurement is not listening. Keep originals, editable files, sidecars, receipts and signed-off outputs. Never publish private footage or unresolved placeholders.
+
+The existing `oryn-hk-scene-step` and `oryn-stage-kit-step` skills hardcode first-film paths. **Paths in this prompt override the skill's.** Never modify those skills to use Film 2.
+
+## 0.2 Decisions and environment
+
+| Decision | Binding choice |
+|---|---|
+| Venue | IBM AI Builders Challenge, North America, AI for Business. Owner confirms the published entry's video link can be replaced. Deadline Thu 2026-12-10 17:00 ET; upload and link replacement by 12:00 ET. |
+| Runtime and risk | One 16:9 main cut, 1920×1080, 30 fps, 224.0 s / 6,720 frames; hard cap 225 s. Official Rules state a three-minute maximum; owner accepts the 3:44 risk. |
+| Story | Calder & Vance Supply Co.; one AP workflow from supplier invoice in Gmail to PO and bill in NetSuite; one continuous story. |
+| Presenter | None on camera; no shoot. |
+| Voice | AI Kokoro first, same voice as `demo/video/hackathon-ai-voice` if identifiable, else `am_michael`; owner voice after picture lock; owner chooses version. |
+| Music | Reuse `demo/video/audio/music/guitar-a-minor-120bpm.mp3` and old SFX library. |
+| Reuse | Additively extend `demo/oryn-prototype`, fixtures, deterministic runtime and capture pipeline, and `demo/video/stage-kit`; old cuts keep working. |
+| Cast | Priya Nair, Jamal Carter, Marcus Webb and existing fictional suppliers; add Sofia Marin, AP Associate, week 1. |
+| Showcase | 48 s of agent action, labelled cursor, actual fixture values and Agent log; pull back to 12 agent windows with rising counters. |
+| Verification | Read back NetSuite bill and payment schedule; one unverified outcome is held and Priya notified. |
+| Guidance | Sofia receives step-by-step HUD guidance and a warning before a common mistake; use AP-RULE-017 and the approved fee treatment in deviation 1. |
+| Repair | NetSuite field changes; agent stops safely, Priya corrects, Oryn proposes and tests repair, Marcus approves and agent resumes. |
+| Claims | Business numbers are illustrative in the ledger only, with no on-screen disclosure tags. No production or traction claim. |
+| Bob | 14 s of reused Bob footage; C-19 and deviation 6 govern wording and speed disclosure. Film 2 additions are never attributed to Bob. |
+| Architecture and privacy | Separate 18 s architecture section; one explicit privacy beat in Watch. |
+| Comprehension | Six-step rail Watch · Learn · Run · Check · Guide · Fix; plain-English narration; glossary terms only in UI. Hook: problem, question, definition by 16 s. No animatic gate. |
+| Captions | Burned in, at least 40 px delivered, at most two lines, plus `.srt` per voice. |
+| Other outputs | New thumbnail, updated slides and project-page copy. No launch cut. |
+| Human gates | Storyboard and picture approvals, voice recording, version choice, upload and link replacement. |
+| State | Roadmap plus `brief.md`, claims, tokens and `pipeline.json`; S04 is Bob-footage ingest, not skipped. |
+
+Editorial order: picture timed to storyboard and AI scratch voice → owner picture lock → score and recording guide → owner recording → transcripts and captions → conform using holds only, never time-stretch speech → two mixes → QA and delivery. Owner-approved changes to the locked storyboard require an amendment and downstream invalidation.
+
+## 0.3 Paths, naming, captures and clock
+
+```text
+docs/video/film2/                        brief.md, pipeline.json, facts/, tokens/, script/, work/
+demo/oryn-prototype/                     deterministic product, timelines and capture scripts
+demo/video/clips/film2/<id>.mp4|json     silent product capture and matching sidecar
+demo/video/stage-kit/                    reusable canonical kit and sync.mjs
+demo/video/film2/                        HyperFrames project
+  index.html                             data-duration="224"; absolute section hosts
+  compositions/n01-hook.html … n11-close.html
+  compositions/n-captions-ai.html       AI captions
+  compositions/n-captions-owner.html    owner captions
+  assets/  work/  audio/  submission/
+  script -> ../../../docs/video/film2/script
+demo/video/renders/film2-draft-*.mp4     review drafts
+demo/video/renders/film2-ai-voice.mp4    AI delivery
+demo/video/renders/film2-owner-voice.mp4 owner delivery
+```
+
+Author at 1280×720 CSS px, capture DPR 2 at 2560×1440, deliver 1920×1080 at 30 fps. Scene-local time is film time minus host start. Use project-relative media paths. Run the existing kit sync with `node demo/video/stage-kit/sync.mjs --target demo/video/film2 --dry-run`, inspect collisions, then repeat without `--dry-run`.
+
+| Clip ID | Section | Film interval seconds | Frames |
+|---|---|---:|---:|
+| f2-n2-work | N2 | 16–32 | 480 |
+| f2-n3-observe | N3 | 32–50 | 540 |
+| f2-n5-learn | N5 | 68–96 | 840 |
+| f2-n6-agent-detail | N6 | 96–120 | 720 |
+| f2-n6-agent-wall | N6 | 120–144 | 720 |
+| f2-n7-verify | N7 | 144–162 | 540 |
+| f2-n8-guide | N8 | 162–176 | 420 |
+| f2-n9-heal | N9 | 176–198 | 660 |
+| f2-n11-value | N11 | 212–218 | 180 |
+
+N1 reuses offsets from the detail, wall and verification clips. N4 is a stage diagram, N10 is Bob footage, and N11 ends with a six-second stage end card from 218–224. At 120 s the detail clip's last frame and tile 1 of wall frame 0 must show the same INV-48210 state.
+
+**Implemented contract.** `demo/oryn-prototype/scripts/contract.ts` checks timeline `cut`, `clipId`, `durationFrames`, `scene`, `filmStartFrame`, every event's `entry`, and safe relative `assets`. `scripts/capture-core.ts` implements sidecar keys `cut`, `clipId`, `fps`, `width`, `height`, `coordinateSpace`, `frameCount`, `durationSeconds`, `cursor` and `anchors`; cursor and each named anchor have one frame-indexed sample per frame, including visibility and nullable geometry when absent. Coordinates use authored CSS space. Read the implementation, not an illustrative schema, for exact nested types; never fabricate an anchor or cursor. Last index is `frameCount - 1`.
+
+| Grid | Time | Frame |
+|---|---:|---:|
+| Bar 1 beats 1, 2, 3, 4 | 0, 0.5, 1, 1.5 | 0, 15, 30, 45 |
+| Bar 2 beat 1 | 2 | 60 |
+| Showcase lift | 96 | 2880 |
+| Last half-second / exclusive end | 223.5 / 224.0 | 6705 / 6720 |
+
+120 BPM, 4/4, A minor from frame 0: one beat is 0.5 s / 15 frames, one bar 2 s / 60 frames. Compute from beat index, not accumulated rounding. Every start and duration is on a 30 fps frame; hard cuts and SFX land on the 0.5 s grid.
+
+## 0.4 Standing orders for every stage and scene prompt (SO-O)
+
+Each such prompt begins exactly: `Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.`
+
+- **SO-O1 Skills.** Invoke `hyperframes`, `hyperframes-cli`, `brag-slim`, `media-use`, `hyperframes-registry`, `better-typography`; read HyperFrames launch, format, motion and runtimes references, plus captions and sound when relevant. Run `npx hyperframes events --skill=hyperframes` once as instructed. Also use the stage-specific skills named in the prompt.
+- **SO-O2 Scope of brag-slim.** Storyboard is the plan. Skip ideation, 15–25 s limit, poster and share copy; keep `work/<STEP-ID>-notes.md` at most 40 lines. Apply readable holds of at least 0.3 s per word after settling, specific truthful visuals, beat-grid sound, pre-render stills including overlap midpoints, and frame-count checks.
+- **SO-O3 Truth.** Use names, numbers and labels only from `facts/claims.md` and Film 2 inventory Part B. Fictional Priya, Jamal, Marcus, Sofia, suppliers and company only. Never say “live”, “in production” or “real data”; invent no customers, traction, secrets or Bob findings. No disclosure tags on screen. Film 2 additions are not IBM Bob work. Glossary terms appear only in UI, never narration. Honor deviation 6 and C-19.
+- **SO-O4 Design.** Product: bone `#F6F6F3`, white, ink `#0A0A0A`, hairline `#DFDFD8`, radii 8/6/4; IBM Plex Mono, Space Grotesk, Crimson Text. Stage: 24 px dot grid at .12, 2 px outlines, 6 px hard shadows on stage cards only, crop marks. Cyan `#2FD8FF` only during execution; status uses text plus distinct glyph. Captions: IBM Plex Mono 600, 27 px authored / 40.5 px delivered, 1.25 line height, white on ink, maximum two lines, x128–1152, bottom y688; essential UI above y600. Rail y16–44: six 13 px mono pills, active ink/white, done check glyph, future hairline; visible only N3 and N5–N9. Executing agent cursor is cyan arrow, bot glyph and `Agent · Supplier Invoice Reconciler v1.0` label; human cursors are ink and labelled by first name. Fonts are local; `tokens/tokens.json` and `design-and-build-delta.md` are authoritative.
+- **SO-O5 HyperFrames.** Timed elements are `.clip` with seconds in `data-start` and `data-duration`. One paused GSAP timeline per composition, registered under its matching ID. No clock, network, timers, unseeded randomness or infinite repeats; no display/visibility/autoAlpha tween on clips, no CSS transform on a GSAP target, no video seek/play/pause, no filters on footage. Audio has IDs; video is muted unless explicitly carrying authorized audio. Scene markup, style and script live in its template; assets use project-relative paths.
+- **SO-O6 Timing.** Absolute storyboard times become local by subtracting host start; 224 s / 6,720 frames, 30 fps, 120 BPM, 4/4, A minor. Align hard cuts and SFX to half seconds. Product clips are silent 2560×1440; use real sidecar anchors for wrapper scale/translate camera moves and preserve the captured cursor.
+- **SO-O7 History.** For HyperFrames project edits, run `npx hyperframes history begin --who opus --label "<STEP-ID>"`, then `history --since mine --who opus`; inspect user work, and end history. Undo failed or worse changes through history, never blindly hand-revert.
+- **SO-O8 Quality.** For applicable HyperFrames projects run lint and `check --json`, fix errors, evaluate warnings, and inspect first/last frames, scene midpoints, frames before/after transition boundaries, and timeline-derived overlap midpoints. Fix collisions, unreadable holds, contrast, overflow and idle cyan; avoid muddy busy-layout crossfades.
+- **SO-O9 Report.** Save only named outputs. Do not commit stage/scene work unless the relevant owner-approved step explicitly requires it. Do not render a final delivery unless requested. Report paths, IDs and timing, checks, snapshot verdicts, deviations and open questions; for renders probe duration and frame count and decode a known frame. Preview must answer HTTP 200.
+- **SO-O10 Scope.** Touch only named compositions and assets. Source of truth is `docs/video/film2/script/storyboard.md` and approved amendments; report conflicts. Stop on missing inputs and identify their producing step.
+
+## 0.5 Standing orders for prototype prompts (SO-P)
+
+Every prototype prompt begins exactly: `Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.`
+
+- **SO-P1 Source.** Read every assigned item in `docs/video/film2/mock-build-inventory-delta.md`, its Done when and Build notes, base `docs/video/mock-build-inventory.md`, claims, deviations and design delta. Apply relevant Part D coverage gaps.
+- **SO-P2 Stack and constraints.** `demo/oryn-prototype/`: Vite + React 18 + TypeScript + Tailwind 3.4 + upstream shadcn/ui (Radix) + Lucide + class-variance-authority + `@xyflow/react`. Use `bun`, never npm or pnpm. No backend, no network calls, no timers or randomness in anything the film captures; everything is a pure function of the fixtures and the film time. The prototype is also a clickable static build.
+- **SO-P3 Additive.** Preserve old hackathon and launch clip specs, fixtures and timelines. `bun test` and `bun run typecheck` stay green. Never copy Oryn code or private data.
+- **SO-P4 Determinism.** Each captured state is a pure function of fixture and film frame; reverse and random-order seeks reproduce it.
+- **SO-P5 Review.** Self-review each diff against every named Done when; correct root causes and report conflicts.
+- **SO-P6 Verify.** Inspect at 1280×720 and DPR 2 through `/?view=film-runtime`; verify exact strings, anchors, privacy, numerical consistency and no idle cyan.
+- **SO-P7 Report and commit.** Report item IDs, files, commands/results, deviations and questions. After acceptance use the eval `commit` namespace, one item group per commit; never stage unrelated changes.
+
+## 0.6 Pipeline mapping
+
+| Stage | Roadmap steps |
+|---|---|
+| S00 intake | brief |
+| S01 foundations | claims and tokens |
+| S02 storyboard | F2-SB-01, F2-SB-02 |
+| S03 product surface | F2-PRT-01…08, F2-CAP-01…09 |
+| S04 human footage | F2-FTG-01 (Bob ingest; no presenter shoot) |
+| S05 scaffold | F2-KIT-01…05, F2-NV-00 |
+| S06 scenes | F2-NV-01…11 |
+| S07 assembly | F2-NV-assemble, F2-NV-polish |
+| S08 score | F2-AUD-01 |
+| S09 narration | F2-VO-01, F2-VO-02 |
+| S10 captions and conform | F2-VO-03, F2-VO-04 |
+| S11 mix | F2-AUD-02 |
+| S12 QA and render | F2-QA-01…03 |
+| S13 submission assets | F2-SUB-01…03 |
+| S14 upload | F2-SUB-04 |
+
+F2-VO-01 is produced early as scratch audio despite S09's later formal dependency; record its output without marking S09 done before S07/S08 and owner recording. Likewise early S13 drafts are not S13 completion.
+
+## 0.7 Calendar and cut order (ET)
+
+| Date | Work |
+|---|---|
+| Sun Dec 6 | Doc set; F2-SB-02 storyboard approval. |
+| Mon Dec 7 | F2-PRT-01…08, F2-KIT-01…05, F2-FTG-01, F2-VO-01. |
+| Tue Dec 8 | F2-CAP-01…09, F2-NV-00…11, F2-NV-assemble. |
+| Wed Dec 9 | F2-NV-polish and owner picture approval by 12:00; F2-AUD-01; F2-VO-02 owner recording afternoon; F2-VO-03/04, F2-AUD-02, F2-QA-01, F2-SUB-01…03 drafts. |
+| Thu Dec 10 | F2-QA-02 renders by 08:00; F2-QA-03 owner choice by 09:00; F2-SUB-04 upload and link replacement by 12:00; logged-out check. |
+
+If behind, seek owner approval and amend in this order: (1) keep old slides/project page; (2) wall 12 → 6 tiles; (3) simplify stage decoration/transition variety; (4) drop owner-voice version and ship AI voice. Never cut 225 s cap, caption legibility, truthful claims, 12:00 buffer or logged-out check.
+
+## 0.8 Master step index
+
+S-ID ranges mean all actual storyboard IDs in that section, not a claim that a particular final index exists. Read the locked storyboard for exact boundaries.
+
+| Done | Step | Title (S-IDs, film time) | Why / depends on |
+|---|---|---|---|
+| [x] | F2-SB-01 | Draft storyboard (S-101…S-1101…, 0–224) | Draft v0.1 and amendments written; owner approval pending. |
+| [ ] | F2-SB-02 | Approve storyboard (all, 0–224) | SB-01; owner approves each section and N10 wording. |
+| [ ] | F2-PRT-01 | Cut plumbing and data (all product sections) | SB-02; F2-RT-01, F2-DAT-01…06. |
+| [ ] | F2-PRT-02 | Agent detail (N6 S-601…, 96–120) | PRT-01. |
+| [ ] | F2-PRT-03 | Agent wall (N6 S-601…, 120–144) | PRT-02. |
+| [ ] | F2-PRT-04 | Verification (N7 S-701…, 144–162) | PRT-01. |
+| [ ] | F2-PRT-05 | Guidance (N8 S-801…, 162–176) | PRT-01. |
+| [ ] | F2-PRT-06 | Repair (N9 S-901…, 176–198) | PRT-02. |
+| [ ] | F2-PRT-07 | Work, observe, learn and value (N2, N3, N5, N11) | PRT-01. |
+| [ ] | F2-PRT-08 | Numerical and continuity audit (all product sections) | PRT-02…07. |
+| [ ] | F2-CAP-01 | Work (N2 S-201…, 16–32) | PRT-08. |
+| [ ] | F2-CAP-02 | Observe (N3 S-301…, 32–50) | PRT-08. |
+| [ ] | F2-CAP-03 | Learn (N5 S-501…, 68–96) | PRT-08. |
+| [ ] | F2-CAP-04 | Agent detail (N6 S-601…, 96–120) | PRT-08. |
+| [ ] | F2-CAP-05 | Agent wall (N6 S-601…, 120–144) | PRT-08; compare CAP-04 seam. |
+| [ ] | F2-CAP-06 | Verify (N7 S-701…, 144–162) | PRT-08. |
+| [ ] | F2-CAP-07 | Guide (N8 S-801…, 162–176) | PRT-08. |
+| [ ] | F2-CAP-08 | Heal (N9 S-901…, 176–198) | PRT-08. |
+| [ ] | F2-CAP-09 | Value (N11 S-1101…, 212–218) | PRT-08. |
+| [ ] | F2-FTG-01 | Bob footage (N10 S-1001…, 198–212) | SB-02. |
+| [ ] | F2-KIT-01 | Large captions (all, 0–224) | SB-02; F2-STG-02. |
+| [ ] | F2-KIT-02 | Progress rail (N3, N5–N9) | SB-02; F2-STG-01. |
+| [ ] | F2-KIT-03 | Architecture diagram (N4 S-401…, 50–68) | SB-02; F2-STG-03. |
+| [ ] | F2-KIT-04 | Detail-to-wall transition (N6, 120) | SB-02; F2-STG-04. |
+| [ ] | F2-KIT-05 | Hook, value and close (N1, N11) | SB-02; F2-STG-05/06. |
+| [ ] | F2-VO-01 | AI scratch voice (all, 0–224) | SB-02. |
+| [ ] | F2-NV-00 | Film scaffold (all, 0–224) | KIT-01…05. |
+| [ ] | F2-NV-01 | Hook (S-101…, 0–16) | NV-00, CAP-04…06. |
+| [ ] | F2-NV-02 | Priya's work (S-201…, 16–32) | NV-00, CAP-01. |
+| [ ] | F2-NV-03 | Watch (S-301…, 32–50) | NV-00, CAP-02. |
+| [ ] | F2-NV-04 | How it works (S-401…, 50–68) | NV-00, KIT-03. |
+| [ ] | F2-NV-05 | Learn (S-501…, 68–96) | NV-00, CAP-03. |
+| [ ] | F2-NV-06 | Run (S-601…, 96–144) | NV-00, CAP-04/05, KIT-04. |
+| [ ] | F2-NV-07 | Check (S-701…, 144–162) | NV-00, CAP-06. |
+| [ ] | F2-NV-08 | Guide (S-801…, 162–176) | NV-00, CAP-07. |
+| [ ] | F2-NV-09 | Fix (S-901…, 176–198) | NV-00, CAP-08. |
+| [ ] | F2-NV-10 | Built with IBM Bob (S-1001…, 198–212) | NV-00, FTG-01, F2-STG-07. |
+| [ ] | F2-NV-11 | Value + close (S-1101…, 212–224) | NV-00, CAP-09, KIT-05. |
+| [ ] | F2-NV-assemble | Assemble all scenes (0–224) | NV-01…11. |
+| [ ] | F2-NV-polish | Polish and owner picture lock (0–224) | NV-assemble; owner approval. |
+| [ ] | F2-AUD-01 | Score, cues and recording guide (0–224) | NV-polish. |
+| [ ] | F2-VO-02 | Owner records narration (0–224) | AUD-01; human gate. |
+| [ ] | F2-VO-03 | Both transcripts, captions and SRT (0–224) | VO-01, VO-02. |
+| [ ] | F2-VO-04 | Conform both voices (0–224) | VO-03; holds only. |
+| [ ] | F2-AUD-02 | Both final mixes (0–224) | VO-04, AUD-01. |
+| [ ] | F2-QA-01 | Review both versions (0–224) | AUD-02. |
+| [ ] | F2-QA-02 | Render and inspect both (0–224) | QA-01. |
+| [ ] | F2-QA-03 | Owner selects version (0–224) | QA-02; human gate. |
+| [ ] | F2-SUB-01 | Thumbnail | QA-02. |
+| [ ] | F2-SUB-02 | Slide deck from Appendix A | SB-02; final S13 gate follows QA-02. |
+| [ ] | F2-SUB-03 | Project page from Appendix B | SB-02; final S13 gate follows QA-02. |
+| [ ] | F2-SUB-04 | Upload, replace link and logged-out check | QA-03, SUB-01…03; owner gate. |
+
+# Part 1 · Storyboard, prototype, capture and stage kit
+
+### F2-SB-01 · Storyboard draft
+**Why / depends on:** S01 foundations; draft is already written by the planning job.
+**Checklist**
+- [x] Draft and empty amendment log written; S02 remains in progress.
+- [ ] Owner approval is F2-SB-02, not this draft gate.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-SB-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo.
+SKILLS: demo-video-pipeline, grilling. SOURCE OF TRUTH: brief.md, facts/claims.md, tokens/tokens.json, work/F2-SB-01-deviations.md and the audio STORYBOARD-FIELDS.md contract under the pipeline skill.
+INPUTS: S01 foundations. BUILD:
+1. Draft every section N1–N11, S-101…S-1101…, contiguous over 0–224 s, with all parser fields, frame-exact timing, claim IDs, clip table, slide and project-page appendices.
+2. Create script/amendments.md; document fixture conflicts. Do not lock without F2-SB-02.
+TRAPS: No unsupported claims, old story or on-screen disclosure tags. MOUNT: docs/video/film2/script/ only.
+ACCEPTANCE: Draft parses, sections and VO caps reconcile, every claim resolves, and all fixture deviations are recorded. REPORT: files, counts, conflicts and open decisions.
+```
+
+### F2-SB-02 · Owner storyboard approval
+**Why / depends on:** F2-SB-01; owner approval is a human gate.
+**Checklist**
+- [ ] Ask owner to approve N1 through N11 in order; revise and re-present each changed section.
+- [ ] Confirm deviation 6 N10 Bob wording and deviation 12 end-card tagline explicitly; record all approvals and lock v1.0.
+- [ ] Update S02 state only after every approval and check.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-SB-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo.
+SKILLS: demo-video-pipeline, grilling. SOURCE OF TRUTH: docs/video/film2/brief.md, script/storyboard.md, script/amendments.md, facts/claims.md and work/F2-SB-01-deviations.md.
+INPUTS: F2-SB-01 draft and owner. BUILD:
+1. Apply the S02 stage grill; do not re-ask settled brief decisions. Use the question tool with a recommended answer first; present N1, then N2 through N11, one section at a time, with action, narration and timing. Revise as requested and obtain explicit approval before advancing.
+2. Explicitly confirm deviation 6's N10 wording against C-19 and actual Bob evidence; never attribute Film 2 additions to Bob. Record each approval, wording decision, date and any remaining question under brief.md ### S02.
+3. Reconcile all entry fields, claims, 30 fps timings, 0–224 contiguous coverage and per-section word caps. Lock storyboard v1.0 only after all approvals; record approved changes in amendments.md and downstream invalidation if applicable. Set S02 done with its outputs.
+TRAPS: Silence is not approval; do not invent an owner decision. MOUNT: storyboard, amendments, brief, pipeline state and deviation record only.
+ACCEPTANCE: Eleven explicit approvals, resolved N10 wording, v1.0 lock and reconciled timings. REPORT: approvals, changes, checks and blockers.
+```
+
+### F2-PRT-01 · Film cut and fixtures
+**Why / depends on:** F2-SB-02; establishes F2-RT-01 and F2-DAT-01…06.
+**Checklist**
+- [ ] Build and inspect additive cut plumbing and all six fixture groups.
+- [ ] Check deterministic distributions, old-cut preservation and SO-P6; complete SO-P7.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
+STEP: F2-PRT-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline product surface, relevant React and test skills. SOURCE OF TRUTH: Film 2 storyboard all product sections, F2-RT-01, F2-DAT-01…06, claims C-01…C-27 and deviations.
+INPUTS: F2-SB-02. BUILD:
+1. Apply S03 grill using settled brief answers. Add film2 to scripts/clips.ts CutName and PRODUCT_CUTS, src/product/clip-specs.ts ClipSpec.cut and CLIP_SPECS; register new film2 spec modules and surfaces in src/app/film-surfaces.ts without altering existing cuts.
+2. Add Sofia; JOB-0118 existing INV-48210…48220 plus deterministic 203 generated INV-49001…49203, integer cents and existing supplier cycle. Existing eleven: seven verified 48210/11/12/14/16/17/20, 48213 unverified, 48219 held, 48215/18 escalated; generated: 189 verified, 14 held. Totals 196/15/2/1, 214 overall.
+3. Add film-only status labels and bill/payment evidence PAY-1207; INC-0051/REP-0051-1 and next-run INV-49301…49303; detail and wall log scripts; value metrics. Keep old fixtures unchanged. Implement required anchors and frame-driven inputs for downstream items.
+TRAPS: 48213's later hold is not a sixteenth item in the 15 Held tally; next-run incident invoices are outside JOB-0118. No random fixture generation. MOUNT: prototype Film 2 plumbing and fixtures only.
+ACCEPTANCE: Every item Done when, exact totals and names, deterministic seeks, existing cuts preserved; SO-P3/6 checks. REPORT: files, item IDs, counts, checks, deviations and questions.
+```
+
+### F2-PRT-02 · Agent detail
+**Why / depends on:** F2-PRT-01; F2-CMP-01/02 and F2-SC-01.
+**Checklist**
+- [ ] Build and inspect detail run, cursor and log.
+- [ ] Verify authorization, fields, anchors and deterministic final state.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
+STEP: F2-PRT-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline product surface, React. SOURCE OF TRUTH: all entries with section N6 Run, S-601…, especially 96–120; F2-CMP-01, F2-CMP-02, F2-SC-01; C-13, C-22 and deviation 7.
+INPUTS: F2-PRT-01. BUILD:
+1. Extend src/product/apps/AgentBill.tsx and src/product/AgentRunBar.tsx additively. Render labelled cyan executing cursor and 320 px right log, 40 chars/s, fields at 18 chars/s; human cursors remain distinct.
+2. Show INV-48210, PO-1031, $6,240.00, Gmail to NetSuite comparison and submission. Show Marcus's specific authorization in the log before Tier 3 posting; keep unverified until readback.
+3. Supply sidecar anchors for all storyboard camera targets; make last frame an unambiguous state reproducible as wall tile 1 frame 0.
+TRAPS: No unauthorized posting or success inferred from clicks. MOUNT: assigned Film 2 components, screen and spec only.
+ACCEPTANCE: Named Done when and SO-P checks; seek frame 719 and inspect text, cursor and state. REPORT: paths, anchor names, checks, deviation and questions.
+```
+
+### F2-PRT-03 · Agent wall
+**Why / depends on:** F2-PRT-02; F2-SC-02.
+**Checklist**
+- [ ] Build twelve deterministic agent windows and counters.
+- [ ] Match tile 1 frame 0 to detail last frame.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
+STEP: F2-PRT-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline product surface, React. SOURCE OF TRUTH: section N6 Run, S-601…, 120–144; F2-SC-02, F2-DAT-02/05, C-04…C-08, C-23.
+INPUTS: F2-PRT-02. BUILD:
+1. Build 4×3 windows with independent cursors, three-line logs and deterministic staggered phases. Header JOB-0118 · 214 invoices; counters Processed / Outcome Verified / Held / Escalated rise consistently to 214 processed.
+2. Show INV-48219 Held because $18,420.00 differs from PO-1042 $17,980.00; never guess. Derive all counter states from the fixed dataset.
+3. Make tile 1 at wall frame 0 visually identical in INV-48210 state to detail frame 719, including cursor and outline; expose transition and camera anchors.
+TRAPS: Preserve the four mutually exclusive final tally buckets; do not imply 214 verified. MOUNT: Film 2 wall surface/spec only.
+ACCEPTANCE: Item Done when, deterministic counter trajectory, seam and SO-P checks. REPORT: frame evidence, anchors, checks and open questions.
+```
+
+### F2-PRT-04 · Verification view
+**Why / depends on:** F2-PRT-01; F2-SC-03.
+**Checklist**
+- [ ] Build evidence readback and final tally.
+- [ ] Verify unverified case, notification and status semantics.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
+STEP: F2-PRT-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline product surface, React. SOURCE OF TRUTH: section N7 Check, S-701…, 144–162; F2-SC-03, F2-DAT-02/03, C-05…C-08, C-24, C-26.
+INPUTS: F2-PRT-01. BUILD:
+1. Extend JobScreen.tsx and JobSummaryScreen.tsx additively with film-only labels and evidence rows NetSuite bill record and Payment schedule PAY-1207.
+2. Show 196 Outcome Verified, 15 Held, 2 Escalated and 1 Observed Complete — Not Verified. For INV-48213 no bill exists: show hollow-circle not-verified state, hold and notify Priya. Distinguish its operational hold from the 15 Held tally bucket.
+3. Supply named anchors for evidence, case and tally; make each state frame-deterministic.
+TRAPS: No verification from click completion; do not change first-film status.ts. MOUNT: Film 2 verification screens/spec only.
+ACCEPTANCE: Item Done when, exact status strings, evidence and tally; SO-P checks. REPORT: files, anchors, checks, conflicts.
+```
+
+### F2-PRT-05 · Sofia guidance
+**Why / depends on:** F2-PRT-01; F2-SC-04.
+**Checklist**
+- [ ] Build Sofia's HUD and fee warning from corrected fixture.
+- [ ] Inspect action and exact values at frame boundaries.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
+STEP: F2-PRT-05. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline product surface, React. SOURCE OF TRUTH: section N8 Guide, S-801…, 162–176; F2-SC-04, F2-DAT-01, C-14 and deviations 1 and 9.
+INPUTS: F2-PRT-01. BUILD:
+1. Extend Hud.tsx additively with Sofia Marin's week-one guidance for INV-48231 / PO-1051. Show $4,213.50 total, $4,175.00 subtotal and $38.50 handling fee.
+2. Warn against keying the PO amount or flagging the covered fee as a mismatch; AP-RULE-017 approved terms cover it, so Sofia enters the fee on its own line. Never show INC-0042 or hold-and-confirm instructions here.
+3. Provide HUD, invoice, PO and fee anchors; deterministic action and human cursor.
+TRAPS: AP-RULE-009 is not the handling-fee rule. MOUNT: Film 2 HUD and guide spec only.
+ACCEPTANCE: F2-SC-04 Done when, correct warning, values and SO-P checks. REPORT: files, anchors, checks and questions.
+```
+
+### F2-PRT-06 · NetSuite change and repair
+**Why / depends on:** F2-PRT-02; F2-SC-05.
+**Checklist**
+- [ ] Build changed layout, containment, correction, test and approval.
+- [ ] Verify no posting and next-run invoice continuity.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
+STEP: F2-PRT-06. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline product surface, React. SOURCE OF TRUTH: section N9 Fix, S-901…, 176–198; F2-SC-05, F2-DAT-04, C-15/16.
+INPUTS: F2-PRT-02. BUILD:
+1. Add NetSuiteView.tsx variant where Reference No. becomes Supplier Invoice # on Primary Information. Show agent searching and stopping on INV-49301–49303, nothing posted, INC-0051 contained.
+2. Extend IncidentScreen.tsx, TeachScreen.tsx, RepairScreen.tsx and ReleaseScreen.tsx additively: Priya corrects, REP-0051-1 changes v1.0 to v1.1, SIM-AP-RECON-34 shows 28 passed, 6 expected safe escalations, 0 failed, Marcus approves and agent resumes.
+3. Anchor field, stop, correction, diff, regression and approval; cyan only during execution.
+TRAPS: Three incident invoices are next queue run, not JOB-0118. MOUNT: Film 2 variant and spec only.
+ACCEPTANCE: F2-SC-05 Done when, exact messages and SO-P checks. REPORT: files, anchors, checks and unresolved issues.
+```
+
+### F2-PRT-07 · Work, watch, learn and value
+**Why / depends on:** F2-PRT-01; F2-SC-06/07 and required clip specs.
+**Checklist**
+- [ ] Build continuity and observed steps, Learn sequence, value view.
+- [ ] Verify fixture-specific privacy, simulation and scope.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
+STEP: F2-PRT-07. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline product surface, React. SOURCE OF TRUTH: sections N2 Priya's work S-201…, N3 Watch S-301…, N5 Learn S-501…, N11 Value + close S-1101…; F2-SC-06/07, F2-RT-01, C-01…03, C-10…12, C-18, C-22.
+INPUTS: F2-PRT-01. BUILD:
+1. Build work and observation continuity: Priya's email, invoice, PO, comparison and tracker; opt-in, excluded personal apps, on-device masked bank field and pause; observed steps build as actions occur. Never put private values behind the mask.
+2. Build Learn flow from D1/D2 Priya and D3 Jamal through playbook, Marcus approval, agent scope Gmail, NetSuite and Google Sheets, stopping rules and approved 28-case simulation 22/6/0 before v1.0 approval.
+3. Adapt CommandScreen.tsx for 63 hours weekly matching versus approximately 6 hours review. Provide all storyboard target anchors and film2 clip specs.
+TRAPS: Fixture wins: three allowed apps, not two; do not confuse 28-case Learn suite with 34-case repair suite. MOUNT: assigned Film 2 views/specs only.
+ACCEPTANCE: Named Done when, privacy, values, frame seeks and SO-P checks. REPORT: files, anchors, checks and conflicts.
+```
+
+### F2-PRT-08 · Numeric and continuity audit
+**Why / depends on:** F2-PRT-02…07; capture gate.
+**Checklist**
+- [ ] Audit every Film 2 spec against claims, storyboard and fixture distributions.
+- [ ] Resolve defects at producing step and record evidence before capture.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
+STEP: F2-PRT-08. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline product surface. SOURCE OF TRUTH: all entries with product clips in N2, N3, N5–N9 and N11; F2-RT-01, F2-DAT-01…06, F2-CMP-01/02 and F2-SC-01…07; claims ledger and deviations.
+INPUTS: F2-PRT-02…07. BUILD:
+1. Audit frame-by-frame event boundaries, source fixtures, exact status labels, invoice amounts and allowed apps; trace 214 = 196 + 15 + 2 + 1 and 48213's operational hold without double counting. Verify 203 generated = 189 verified + 14 held.
+2. Audit AP-RULE-017 fee, 22/6/0 Learn, 28/6/0 repair, JOB-0118 versus next-run incident, agent authorization, privacy and detail-to-wall seam.
+3. Resolve discrepancies in their owning Film 2 item; verify timeline contract, required camera anchors and deterministic reverse seeks; document affected recaptures.
+TRAPS: Never change established fixtures to force agreement. MOUNT: Film 2 corrections and audit evidence only.
+ACCEPTANCE: Every named item Done when and relevant SO-P checks pass; no unresolved data or continuity defects. REPORT: audit table, fixes, checks and remaining blockers.
+```
+
+## Capture protocol
+
+Each capture prompt below uses `demo/oryn-prototype` as working directory and inherits this protocol. Run its exact command. Then run `ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=width,height,r_frame_rate,nb_read_frames -of default=noprint_wrappers=1 ../video/clips/film2/<id>.mp4` and probe streams to confirm no audio. Require 2560×1440, 30 fps, exact listed frame count and duration; compare sidecar identity, `frameCount`, `durationSeconds`, per-frame cursor and named anchor rectangles to `scripts/capture-core.ts`. Inspect first, last, event boundaries and representative actions; required anchors are the exact targets in the locked entries, not invented names. Record geometry, privacy, cyan and text checks. Fix the producer and recapture on any failure. Outputs are `demo/video/clips/film2/<id>.mp4` and `.json`.
+
+### F2-CAP-01 · Priya's work capture
+**Why / depends on:** F2-PRT-08.
+**Checklist**
+- [ ] Capture and verify 480 frames, sidecar and work anchors.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-CAP-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline capture contract. SOURCE OF TRUTH: section N2 Priya's work S-201…, 16–32; F2-SC-06, F2-RT-01 and capture protocol above.
+INPUTS: F2-PRT-08. BUILD:
+1. Run `bun run scripts/capture.ts --cut film2 --clip f2-n2-work`.
+2. Run the capture protocol ffprobe and frame/sidecar checks, including email, invoice, PO and tracker target anchors; expect 480 frames / 16 s.
+TRAPS: Do not fabricate amounts or capture disclosure tags. MOUNT: clip pair in demo/video/clips/film2/.
+ACCEPTANCE: Silent 2560×1440 30 fps pair, exact frame count and target anchors, matching storyboard. REPORT: paths, probe, frame checks and deviations.
+```
+
+### F2-CAP-02 · Observation capture
+**Why / depends on:** F2-PRT-08.
+**Checklist**
+- [ ] Capture and verify 540 frames, privacy and observed-step anchors.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-CAP-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline capture contract. SOURCE OF TRUTH: section N3 Watch S-301…, 32–50; F2-SC-06, F2-RT-01 and capture protocol above.
+INPUTS: F2-PRT-08. BUILD:
+1. Run `bun run scripts/capture.ts --cut film2 --clip f2-n3-observe`.
+2. Run ffprobe and capture protocol checks; expect 540 frames / 18 s. Inspect opt-in, exclusion, mask, pause and observed-step target anchors, with no private value behind the mask.
+TRAPS: Consent precedes observation. MOUNT: clip pair in demo/video/clips/film2/.
+ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count, anchored actions and privacy. REPORT: paths, probe, checks and deviations.
+```
+
+### F2-CAP-03 · Learn capture
+**Why / depends on:** F2-PRT-08.
+**Checklist**
+- [ ] Capture and verify 840 frames, approval and simulation anchors.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-CAP-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline capture contract. SOURCE OF TRUTH: section N5 Learn S-501…, 68–96; F2-RT-01, F2-DAT-02 and capture protocol.
+INPUTS: F2-PRT-08. BUILD:
+1. Run `bun run scripts/capture.ts --cut film2 --clip f2-n5-learn`.
+2. Run ffprobe and protocol checks; expect 840 frames / 28 s. Inspect three demonstrations, playbook, approval, Gmail/NetSuite/Google Sheets scope and 22/6/0 simulation target anchors.
+TRAPS: No 34-case repair result in Learn. MOUNT: clip pair in demo/video/clips/film2/.
+ACCEPTANCE: Silent 2560×1440 30 fps pair and exact count, strings and anchors. REPORT: paths, probe, checks and deviations.
+```
+
+### F2-CAP-04 · Agent detail capture
+**Why / depends on:** F2-PRT-08.
+**Checklist**
+- [ ] Capture and verify 720 frames, agent action and final seam state.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-CAP-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline capture contract. SOURCE OF TRUTH: section N6 Run S-601…, 96–120; F2-SC-01, F2-CMP-01/02 and capture protocol.
+INPUTS: F2-PRT-08. BUILD:
+1. Run `bun run scripts/capture.ts --cut film2 --clip f2-n6-agent-detail`.
+2. Run ffprobe and protocol checks; expect 720 frames / 24 s. Inspect INV-48210, PO-1031, $6,240.00, authorization, agent cursor and log anchors; retain frame 719 for CAP-05 seam comparison.
+TRAPS: Submit needs prior authorization; completion is not verification. MOUNT: clip pair in demo/video/clips/film2/.
+ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count and anchors, reproducible final state. REPORT: paths, probe, checks and deviations.
+```
+
+### F2-CAP-05 · Agent wall capture
+**Why / depends on:** F2-PRT-08; seam comparison uses F2-CAP-04.
+**Checklist**
+- [ ] Capture and verify 720 frames, counters and detail-to-wall seam.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-CAP-05. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline capture contract. SOURCE OF TRUTH: section N6 Run S-601…, 120–144; F2-SC-02, F2-STG-04 and capture protocol.
+INPUTS: F2-PRT-08, F2-CAP-04. BUILD:
+1. Run `bun run scripts/capture.ts --cut film2 --clip f2-n6-agent-wall`.
+2. Run ffprobe and protocol checks; expect 720 frames / 24 s. Inspect 12 windows, INV-48219 hold, header/counter/tile target anchors and final 214 processed.
+3. Compare tile 1 frame 0 with detail frame 719 for identical INV-48210, cursor and outline state; fix producer and recapture both if needed.
+TRAPS: Counter categories must not double-count INV-48213. MOUNT: clip pair in demo/video/clips/film2/.
+ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count, anchors and documented seam. REPORT: paths, probe, seam evidence and deviations.
+```
+
+### F2-CAP-06 · Verification capture
+**Why / depends on:** F2-PRT-08.
+**Checklist**
+- [ ] Capture and verify 540 frames, readback and tally.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-CAP-06. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline capture contract. SOURCE OF TRUTH: section N7 Check S-701…, 144–162; F2-SC-03, F2-DAT-03 and capture protocol.
+INPUTS: F2-PRT-08. BUILD:
+1. Run `bun run scripts/capture.ts --cut film2 --clip f2-n7-verify`.
+2. Run ffprobe and protocol checks; expect 540 frames / 18 s. Inspect bill and payment schedule PAY-1207, INV-48213 no bill, notification, status and 196/15/2/1 tally anchors.
+TRAPS: Operational hold does not add a fifth tally bucket. MOUNT: clip pair in demo/video/clips/film2/.
+ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count, statuses and evidence anchors. REPORT: paths, probe, checks and deviations.
+```
+
+### F2-CAP-07 · Guidance capture
+**Why / depends on:** F2-PRT-08.
+**Checklist**
+- [ ] Capture and verify 420 frames, fee guidance and HUD anchors.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-CAP-07. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline capture contract. SOURCE OF TRUTH: section N8 Guide S-801…, 162–176; F2-SC-04, C-14, deviations 1/9 and capture protocol.
+INPUTS: F2-PRT-08. BUILD:
+1. Run `bun run scripts/capture.ts --cut film2 --clip f2-n8-guide`.
+2. Run ffprobe and protocol checks; expect 420 frames / 14 s. Inspect Sofia, INV-48231, AP-RULE-017, approved $38.50 handling fee and HUD/fee anchors.
+TRAPS: Do not show a hold or AP-RULE-009 for this case. MOUNT: clip pair in demo/video/clips/film2/.
+ACCEPTANCE: Silent 2560×1440 30 fps pair with exact count and correct guidance. REPORT: paths, probe, checks and deviations.
+```
+
+### F2-CAP-08 · Repair capture
+**Why / depends on:** F2-PRT-08.
+**Checklist**
+- [ ] Capture and verify 660 frames, stopped state and repair sequence.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-CAP-08. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline capture contract. SOURCE OF TRUTH: section N9 Fix S-901…, 176–198; F2-SC-05, F2-DAT-04 and capture protocol.
+INPUTS: F2-PRT-08. BUILD:
+1. Run `bun run scripts/capture.ts --cut film2 --clip f2-n9-heal`.
+2. Run ffprobe and protocol checks; expect 660 frames / 22 s. Inspect next-run INV-49301–49303, field change, stop/no post, INC-0051, REP-0051-1, 28/6/0 regression, Marcus approval and target anchors.
+TRAPS: Do not assign incident invoices to JOB-0118. MOUNT: clip pair in demo/video/clips/film2/.
+ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count, states and anchors. REPORT: paths, probe, checks and deviations.
+```
+
+### F2-CAP-09 · Value capture
+**Why / depends on:** F2-PRT-08.
+**Checklist**
+- [ ] Capture and verify 180 frames and value anchors.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-CAP-09. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/oryn-prototype.
+SKILLS: demo-video-pipeline capture contract. SOURCE OF TRUTH: section N11 Value + close S-1101…, 212–218; F2-SC-07, F2-DAT-06 and capture protocol.
+INPUTS: F2-PRT-08. BUILD:
+1. Run `bun run scripts/capture.ts --cut film2 --clip f2-n11-value`.
+2. Run ffprobe and protocol checks; expect 180 frames / 6 s. Inspect value metrics and named target anchors; end card from 218–224 belongs to stage, not this clip.
+TRAPS: No invented measured savings or disclosure tag. MOUNT: clip pair in demo/video/clips/film2/.
+ACCEPTANCE: Silent 2560×1440 30 fps pair with exact count and claims. REPORT: paths, probe, checks and deviations.
+```
+
+### F2-FTG-01 · Bob footage ingest
+**Why / depends on:** F2-SB-02; S04 is not skipped.
+**Checklist**
+- [ ] Select authentic excerpts and retain approved redactions; log in-points and speed.
+- [ ] Verify footage, rights and absence of excluded remark.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-FTG-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo.
+SKILLS: demo-video-pipeline S04, media-use. SOURCE OF TRUTH: section N10 Built with IBM Bob S-1001…, 198–212; C-19, deviation 6, demo/video/footage/bob-review-notes.md, F2-STG-07.
+INPUTS: F2-SB-02, demo/video/footage/bob-code.mov and bob-review.mov. BUILD:
+1. Apply unanswered S04 grill questions; no presenter shoot. Inspect the authorized sources and their notes. Select authentic real-time source excerpts fitting the locked scene; retain original recordings unchanged.
+2. Copy selected excerpts into demo/video/film2/assets/footage/; log source names, exact in/out points, duration, hashes, speed treatment and redactions in work/F2-FTG-01-deviations.md. If footage is sped up in the middle at 16× or 10×, explicitly label that treatment in the Bob frame as C-19 requires.
+3. Exclude the incorrect “28, not 34” remark span and preserve every redaction and privacy limitation in bob-review-notes.md; inspect start/middle/end of each selected excerpt and probe the result.
+TRAPS: Bob's build clip shows checking a finished build, not a code change; never claim film2 additions as Bob's work. MOUNT: film2/assets/footage/ and work records only.
+ACCEPTANCE: Real selected footage, manifest, exact exclusion and redaction evidence, no unauthorized content. REPORT: selections, source times, speed, probes, privacy checks and questions.
+```
+
+## Stage-kit protocol
+
+All kit steps are additive in `demo/video/stage-kit/` and use `oryn-stage-kit-step`; **paths in this prompt override the skill's** old roadmap and film project paths. Read the kit README and applicable existing deviation registers. Search the HyperFrames registry before hand-building effects. Author reusable snippet blocks and helpers, not nested timelines; consumer appends helpers to its one paused timeline. Build a disposable kit-owned harness using `harness/build-harness.mjs --gsap <local gsap.min.js>` or the relevant specialized existing builder. Use real `sync.mjs` in the harness, inspect forward/reverse/random seeks and first/middle/last plus transition midpoint snapshots, run lint and `check --json`, and test sync with `node --test demo/video/stage-kit/sync.test.mjs`. Dry-run `node demo/video/stage-kit/sync.mjs --target demo/video/film2 --dry-run` only when the project exists; never overwrite collisions. Retain notes/deviations, remove disposable harness only after evidence is retained. Do not alter old kit behavior.
+
+### F2-KIT-01 · Large captions
+**Why / depends on:** F2-SB-02; F2-STG-02.
+**Checklist**
+- [ ] Build additive caption style and harness.
+- [ ] Check two-line legibility, safe area and phone-size preview.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-KIT-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo.
+SKILLS: oryn-stage-kit-step, hyperframes captions, registry; paths in this prompt override the skill's. SOURCE OF TRUTH: all sections 0–224, F2-STG-02, tokens/tokens.json and design-and-build-delta.md.
+INPUTS: F2-SB-02 and existing stage kit. BUILD:
+1. Apply S05 grill only where brief is unanswered. Add Film 2 caption style: IBM Plex Mono 600, 27 px authored, 1.25 line height, max two lines, white on ink, x128–1152, bottom y688; keep essential content above y600.
+2. Follow stage-kit protocol, including disposable harness, sync, seek QA, snapshots and a 360 px-wide phone readability check. Preserve silence behavior and old caption style.
+TRAPS: Do not rely on remote fonts or scale captions below 40 px delivery. MOUNT: additive stage-kit snippet and harness only.
+ACCEPTANCE: F2-STG-02 Done when, legible two-line and phone checks, no overlap, protocol checks pass. REPORT: source, sync/check results, snapshots, deviations and questions.
+```
+
+### F2-KIT-02 · Progress rail
+**Why / depends on:** F2-SB-02; F2-STG-01.
+**Checklist**
+- [ ] Build six-step rail and state harness.
+- [ ] Check N3 and N5–N9 visibility and semantic states.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-KIT-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo.
+SKILLS: oryn-stage-kit-step, hyperframes, registry; paths in this prompt override the skill's. SOURCE OF TRUTH: sections N3, N5–N9; F2-STG-01, tokens/tokens.json and design-and-build-delta.md.
+INPUTS: F2-SB-02 and existing stage kit. BUILD:
+1. Add centered rail y16–44 with Watch · Learn · Run · Check · Guide · Fix, IBM Plex Mono 500 13 px; active ink/white, done check, future hairline. Show only N3 and N5–N9.
+2. Follow stage-kit protocol and verify every active/done/future state, seeks, collisions and caption clearance.
+TRAPS: No rail in N1, N2, N4, N10 or N11. MOUNT: additive kit snippet and harness only.
+ACCEPTANCE: F2-STG-01 Done when and protocol checks pass. REPORT: source, sync/check results, snapshots and deviations.
+```
+
+### F2-KIT-03 · Architecture diagram
+**Why / depends on:** F2-SB-02; F2-STG-03.
+**Checklist**
+- [ ] Build four-node diagram from supported architecture.
+- [ ] Check all labels, reading holds and seek states.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-KIT-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo.
+SKILLS: oryn-stage-kit-step, hyperframes, registry; paths in this prompt override the skill's. SOURCE OF TRUTH: section N4 How it works S-401…, 50–68; F2-STG-03, C-17, docs/architecture/cloud-inference.md and existing demo/video/stage-kit/snippets/diagrams.html.
+INPUTS: F2-SB-02 and existing stage kit. BUILD:
+1. Add four nodes Laptop → Oryn → People → Your apps; capture, exclusions and masking remain on device; cloud AI via Oryn gateway; humans approve; system-of-record checks establish result.
+2. Follow stage-kit protocol; inspect timing, exact truth boundaries and no text collision at all intermediate states.
+TRAPS: Product design is not a claim of deployed cloud service; AI output has no authority. MOUNT: additive diagram snippet and harness only.
+ACCEPTANCE: F2-STG-03 Done when, supported labels, reading holds and protocol checks. REPORT: source, sync/check results, snapshots and questions.
+```
+
+### F2-KIT-04 · Detail-to-wall transition
+**Why / depends on:** F2-SB-02; F2-STG-04.
+**Checklist**
+- [ ] Build transition and counter overlay primitives.
+- [ ] Inspect seekable midpoint, seam and counter states in harness.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-KIT-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo.
+SKILLS: oryn-stage-kit-step, hyperframes, registry; paths in this prompt override the skill's. SOURCE OF TRUTH: section N6 Run S-601…, 96–144; F2-STG-04, F2-SC-01/02 and C-23.
+INPUTS: F2-SB-02; actual CAP-04/05 clips may arrive later. BUILD:
+1. Add seek-safe helper scaling the outgoing detail window into tile 1 at 120 s and an editable JOB-0118 processed/verified/held/escalated counter overlay. Preserve outgoing-scene transition ownership and do not animate the world wrapper itself.
+2. Test in a disposable harness using deterministic representative surfaces; later integration must verify actual detail frame 719 against wall tile 1 frame 0. Follow stage-kit protocol, inspect overlap midpoint, no blank frame, caption and rail clearance.
+TRAPS: Never invent final counts or hide an unmatched actual seam. MOUNT: additive transition/helper snippet and harness only.
+ACCEPTANCE: F2-STG-04 Done when, seek-safe transition and protocol checks; actual capture seam is a CAP-05/NV-06 gate. REPORT: helper API, snapshots, checks and questions.
+```
+
+### F2-KIT-05 · Hook, value and end card
+**Why / depends on:** F2-SB-02; F2-STG-05/06.
+**Checklist**
+- [ ] Build kinetic hook, value card and end card variants.
+- [ ] Verify claims, typography and six-second close hold.
+**Prompt**
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-KIT-05. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo.
+SKILLS: oryn-stage-kit-step, hyperframes, registry; paths in this prompt override the skill's. SOURCE OF TRUTH: section N1 Hook S-101…, 0–16 and N11 Value + close S-1101…, 212–224; F2-STG-05/06, C-01/03/10/20/25/27 and deviations.
+INPUTS: F2-SB-02 and existing kit. BUILD:
+1. Add hook kinetic type and montage slots for three actual N6/N7 clip offsets; problem refers to Priya and her team, definition resolves by 16 s.
+2. Add value card showing 63 hours of matching versus approximately 6 hours of review, plus editable Oryn mark, tagline and https://github.com/Harikeshav-R/Oryn end card held 218–224.
+3. Follow stage-kit protocol; inspect text settling and at least 0.3 s per word, montage transitions, caption clearance and final hold. Preserve existing kit behavior.
+TRAPS: Never claim Priya alone handles all 420 invoices or use fabricated footage. MOUNT: additive kit snippets and harness only.
+ACCEPTANCE: F2-STG-05/06 Done when and protocol checks; real flash offsets are verified at NV-01. REPORT: sources, checks, snapshots, deviations and questions.
+```
+
+# Part 2 · Scenes, sound, narration, QA and submission
+
+### F2-VO-01 · Generate AI scratch narration
+**Why / depends on:** F2-SB-02 locks the words before scratch voice times the picture.
+**Checklist**
+- [ ] Generate and measure each voiced entry; report overlong sentences before scenes.
+- [ ] Preserve the approved voice choice, source clips and timing report.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-VO-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1, demo-video-pipeline and hyperframes-ai-voice-variant. SOURCE OF TRUTH: docs/video/film2/script/storyboard.md, brief.md and facts/claims.md. INPUTS: F2-SB-02 locked storyboard and demo/video/hackathon-ai-voice/ assets and metadata.
+BUILD:
+1. Search the existing AI-voice project's assets and metadata for its Kokoro voice ID; if not recorded use the approved fallback am_michael. Record the evidence and choice. Use local Kokoro; preserve exact approved words and punctuation.
+2. Generate sentence clips for each voiced S-ID under demo/video/film2/assets/voice-ai/<S-ID>.wav. Keep a manifest of sentence text, entry time, voice, sample format and measured duration. Silent entries get no fabricated speech.
+3. Compare each clip's measured duration against its entry; report every sentence that cannot fit at speed no greater than 1.15× as an amendment candidate before scene production. Do not silently alter words or boundaries; route amendments through script/amendments.md and owner approval.
+TRAPS: no invented voice ID, glossary terms in narration, or unsupported claims. Scratch speed is not permission to stretch owner speech.
+MOUNT: retain entry-aligned scratch assets for F2-NV-00; no final mix.
+ACCEPTANCE: every voiced entry has an intelligible clip and duration record, and all fit conflicts are surfaced.
+Done when: clips, manifest, timing report and deviations exist; any amendment requiring approval is unresolved visibly, not hidden.
+REPORT: chosen voice and evidence, paths, measurements, conflicts and next gate; stop.
+```
+
+### F2-NV-00 · Scaffold Film 2
+**Why / depends on:** F2-KIT-01–05 supply the stage kit; F2-VO-01 supplies timing scratch.
+**Checklist**
+- [ ] Create the 224-second project, kit sync, script link and scratch voice mounts.
+- [ ] Verify eleven absolute scene slots and local assets.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-00. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: docs/video/film2/ROADMAP.md sections 0.3–0.4, script/storyboard.md, design-and-build-delta.md. INPUTS: F2-KIT-01–05, F2-VO-01, demo/video/stage-kit/README.md and demo/video/hackathon/package.json.
+BUILD:
+1. Scaffold demo/video/film2/ without modifying the old project. Copy the HyperFrames 0.9.85 scripts from demo/video/hackathon/package.json; create assets/, compositions/, audio/ and work/. Create script symlink → ../../../docs/video/film2/script. Sync the kit with node demo/video/stage-kit/sync.mjs --target demo/video/film2; stop on collisions.
+2. Set root index.html to 1920×1080, 30 fps, data-duration="224"; author at 1280×720. Create non-obscuring hosts for n01-hook 0/16, n02-work 16/16, n03-watch 32/18, n04-how 50/18, n05-learn 68/28, n06-run 96/48, n07-check 144/18, n08-guide 162/14, n09-fix 176/22, n10-bob 198/14 and n11-close 212/12. Match host, composition root and registered timeline IDs; one paused timeline per scene, no nested scene timelines.
+3. Mount F2-VO-01 clips at their approved entry starts on scratch-only audio lanes for timing; leave distinct switchable caption and final audio lanes. Keep assets local and reserve the Film 2 caption strip. Do not claim a finished picture.
+TRAPS: preserve old cuts; no external asset URLs, invented media or duplicate narration.
+MOUNT: demo/video/film2/index.html; absolute slots above, root 0–224.
+ACCEPTANCE: kit and licensed fonts load; script link resolves; scratch narration and all slots are inspectable without covering completed scenes.
+Done when: scaffold, symlink, sync manifest, slots and notes exist; missing prerequisites are identified.
+REPORT: paths, host IDs, timing, scratch and sync details, checks and deviations; stop.
+```
+
+### F2-NV-01 · Hook
+**Why / depends on:** F2-NV-00 and F2-CAP-04, F2-CAP-05, F2-CAP-06 supply the reused flash sources.
+**Checklist**
+- [ ] Build and inspect N1 and its incoming/outgoing transitions.
+- [ ] Confirm source offsets, text holds and caption-safe framing.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N1 Hook (S-101 onward), claims ledger, tokens and F2-STG-05. INPUTS: F2-NV-00, f2-n6-agent-detail, f2-n6-agent-wall and f2-n7-verify MP4/JSON pairs.
+BUILD:
+1. Copy required source pairs into project-local assets; use the storyboard's clip-local frames and sidecar anchors to mount each source again at the specified media offset. Build the dark kinetic hook and its three genuine agent, wall and verification flashes; do not fabricate state.
+2. Use F2-STG-05, approved mark, entry timing and incoming transition; implement the outgoing transition into N2 as specified. Keep necessary UI above authored y600 and caption overlay fixed outside the camera world. Retain ≥0.3 s per settled on-screen word where specified.
+TRAPS: 420 is the team's volume, not Priya's alone; no implied production usage, invented status or second product cursor.
+MOUNT: compositions/n01-hook.html, id n01-hook, root slot 0–16; clips silent.
+ACCEPTANCE: all N1 entries, offsets and seam frames match storyboard; first frame and definition are legible.
+Done when: seek-safe scene, transition and deviation notes exist; inspect first/last and transition midpoint.
+REPORT: source offsets, anchors, checks and deviations; stop.
+```
+
+### F2-NV-02 · Priya's work
+**Why / depends on:** F2-NV-00 and F2-CAP-01.
+**Checklist**
+- [ ] Build N2 from the captured work clip and verify counter and seams.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N2 Priya's work (S-201 onward), C-01–C-03 and F2-DAT-06. INPUTS: F2-NV-00, f2-n2-work MP4/JSON and F2-CAP-01.
+BUILD:
+1. Mount the silent capture using each entry's clip-local frames, named sidecar anchors, cursor and camera moves; retain the documented email, purchase order comparison and tracker continuity.
+2. Add the storyboard counter and transitions, with the outgoing handoff to N3; keep essential UI above authored y600, captions viewport-fixed and rail hidden.
+TRAPS: no invented action, values or duplicated cursor; retain reading holds.
+MOUNT: compositions/n02-work.html, id n02-work, 16–32.
+ACCEPTANCE: exact storyboard entries, source frames, counter and transition are legible and seek-safe.
+Done when: scene and deviations exist; inspect first/last, action beats and transition midpoint.
+REPORT: offsets, anchors, checks and deviations; stop.
+```
+
+### F2-NV-03 · Watch
+**Why / depends on:** F2-NV-00 and F2-CAP-02.
+**Checklist**
+- [ ] Build N3 with consent, privacy and observed-step continuity.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N3 Watch (S-301 onward), C-18, F2-SC-06 and F2-STG-01. INPUTS: F2-NV-00 and f2-n3-observe MP4/JSON from F2-CAP-02.
+BUILD:
+1. Use storyboard clip-local frames and sidecar anchors to frame opt-in observation, exclusions, on-device masking, pause and the growing observed-steps list in order.
+2. Mount the Watch-active rail with correct future states; preserve caption-safe framing and storyboard in/out transitions to N4.
+TRAPS: no recoverable sensitive values under a mask, implied cloud capture of protected fields or invented product motion.
+MOUNT: compositions/n03-watch.html, id n03-watch, 32–50.
+ACCEPTANCE: every beat is visible and legible; rail and sidecar frames are correct.
+Done when: scene, seam inspection and deviations are recorded.
+REPORT: anchors, offsets, checks and privacy findings; stop.
+```
+
+### F2-NV-04 · How it works
+**Why / depends on:** F2-NV-00 and F2-KIT-03.
+**Checklist**
+- [ ] Build the four-node architecture diagram and truth-check its labels.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N4 How it works (S-401 onward), C-17 and F2-STG-03. INPUTS: F2-NV-00, F2-KIT-03 and docs/architecture/cloud-inference.md.
+BUILD:
+1. Copy the relevant diagram kit primitives into the scene's single paused timeline. Build the storyboard's Laptop → Oryn → People → Your apps progression with local exclusions/masking, governed cloud inference, human approval and independent readback.
+2. Use storyboard transitions in and out; hide rail and keep labels above caption-safe y600. Inspect settled holds and all connector states.
+TRAPS: model suggestions hold no authority; never imply a deployed service or that cloud inference stays on device.
+MOUNT: compositions/n04-how.html, id n04-how, 50–68.
+ACCEPTANCE: labels and sequence match C-17; no gaps, cropped text or misleading connections.
+Done when: scene and diagram state/seam inspection are documented.
+REPORT: diagram states, sources, checks and deviations; stop.
+```
+
+### F2-NV-05 · Learn
+**Why / depends on:** F2-NV-00 and F2-CAP-03.
+**Checklist**
+- [ ] Build N5 and verify demonstrations, simulation and approval sequence.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-05. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N5 Learn (S-501 onward), C-11, C-12, C-22 and F2-STG-01. INPUTS: F2-NV-00 and f2-n5-learn MP4/JSON from F2-CAP-03.
+BUILD:
+1. Mount storyboard clip-local frames with named sidecar anchors, showing the three demonstrations, candidate, playbook, agent scope, simulation and human approvals in order.
+2. Display Learn-active rail with Watch done. Keep transitions, reading holds and caption-safe framing per storyboard; connect outward to N6.
+TRAPS: allowed applications include Gmail, NetSuite and Google Sheets; passing 28-scenario results are 22 passed, 6 expected safe escalations, 0 failed. Approval is not independent outcome verification.
+MOUNT: compositions/n05-learn.html, id n05-learn, 68–96.
+ACCEPTANCE: precise source frames and approval/simulation states survive all cuts.
+Done when: scene, frame inspections and deviations exist.
+REPORT: source offsets, anchors, checks and deviations; stop.
+```
+
+### F2-NV-06 · Run
+**Why / depends on:** F2-NV-00, F2-CAP-04, F2-CAP-05 and F2-KIT-04.
+**Checklist**
+- [ ] Build the detailed agent run and 12-window wall.
+- [ ] Inspect the frame-exact 120 s detail-to-wall join and counter states.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-06. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N6 Run (S-601 onward), C-04–C-06, C-13, C-22–C-23; F2-SC-01, F2-SC-02, F2-CMP-01, F2-CMP-02, F2-STG-01, F2-STG-04. INPUTS: F2-NV-00, f2-n6-agent-detail and f2-n6-agent-wall MP4/JSON pairs, F2-KIT-04.
+BUILD:
+1. Mount detail frames f0–f719 over 96–120 and wall frames f0–f719 over 120–144. Respect entry-level clip-local offsets, sidecar anchors and cursor; show actual field typing, log and Marcus's authorization before Tier 3 posting.
+2. Use F2-STG-04 to scale the detail window into wall tile 1 at film 120.0; compare detail f719 and wall f0 for identical INV-48210 state, pointer and layout. Use the real wall's 12 windows and counters through 214 processed; show INV-48219 held without guessing.
+3. Mount Run-active rail with Watch and Learn done; preserve entry and outgoing transition to N7, captions safe and a music lift cue at 96 for the later score.
+TRAPS: do not invent processing outcomes, double the cursor, use wall footage as a still, or treat submit as verified.
+MOUNT: compositions/n06-run.html, id n06-run, 96–144; media silent.
+ACCEPTANCE: both frame ranges and the seam match exactly; counters and labels match C-04–C-06 and C-23.
+Done when: first/last, 119.967/120.0/120.033 and transition midpoint stills are inspected; deviations recorded.
+REPORT: seam evidence, offsets, anchors, counter states and checks; stop.
+```
+
+### F2-NV-07 · Check
+**Why / depends on:** F2-NV-00 and F2-CAP-06.
+**Checklist**
+- [ ] Build verification readback and distinguish the unverified case.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-07. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N7 Check (S-701 onward), C-05, C-07, C-08, C-24, F2-SC-03 and F2-STG-01. INPUTS: F2-NV-00 and f2-n7-verify MP4/JSON from F2-CAP-06.
+BUILD:
+1. Follow storyboard clip-local frames and sidecar anchors through bill-record and payment-schedule readback, verified status, INV-48213 missing record, hold and Priya notification.
+2. Show the 196 / 15 / 2 / 1 tally as four mutually exclusive batch categories; INV-48213 is held operationally but remains the separate not-verified category. Mount Check-active rail and storyboard transitions to N8.
+TRAPS: a success click is not proof; do not count INV-48213 twice or replace the exact status strings.
+MOUNT: compositions/n07-check.html, id n07-check, 144–162.
+ACCEPTANCE: evidence and status glyphs are visible above the caption strip; tally and transitions match.
+Done when: key readback, status and seam frames are inspected and deviations recorded.
+REPORT: offsets, anchors, tally, checks and deviations; stop.
+```
+
+### F2-NV-08 · Guide
+**Why / depends on:** F2-NV-00 and F2-CAP-07.
+**Checklist**
+- [ ] Build Sofia's guidance using the resolved handling-fee fixture.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-08. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N8 Guide (S-801 onward), C-14, F2-SC-04, F2-STG-01 and F2-SB-01-deviations.md rows 1 and 9. INPUTS: F2-NV-00 and f2-n8-guide MP4/JSON from F2-CAP-07.
+BUILD:
+1. Follow entry clip-local frames and sidecar anchors for Sofia, INV-48231 and HUD guidance. Show that the $38.50 handling fee is covered under AP-RULE-017 and belongs on its own line; Sofia enters it rather than holding.
+2. Mount Guide-active rail and preserve caption-safe framing, reading holds and storyboard transitions to N9.
+TRAPS: do not show INC-0042, AP-RULE-009 as the fee rule, or a contradictory hold-and-confirm instruction.
+MOUNT: compositions/n08-guide.html, id n08-guide, 162–176.
+ACCEPTANCE: correct fee, rule and action are visible; transitions and source offsets agree.
+Done when: key HUD, entry and seam frames are inspected and deviations recorded.
+REPORT: offsets, anchors, fixture resolution and checks; stop.
+```
+
+### F2-NV-09 · Fix
+**Why / depends on:** F2-NV-00 and F2-CAP-08.
+**Checklist**
+- [ ] Build the stop, correction, regression, approval and resume sequence.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-09. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N9 Fix (S-901 onward), C-15–C-16, F2-SC-05 and F2-STG-01. INPUTS: F2-NV-00 and f2-n9-heal MP4/JSON from F2-CAP-08.
+BUILD:
+1. Mount storyboard clip-local frames and sidecar anchors showing the renamed/moved field, safe stop and INC-0051, Priya's correction, REP-0051-1, regression, Marcus's approval and resumption.
+2. Show the 34 intended outcomes as 28 passed, 6 expected safe escalations, 0 failed. Mount Fix-active rail; cyan only during actual execution; preserve caption-safe framing and in/out transitions.
+TRAPS: INV-49301–49303 belong to the next queue, not JOB-0118; nothing is posted during the stop. Approval is not verification.
+MOUNT: compositions/n09-fix.html, id n09-fix, 176–198.
+ACCEPTANCE: full causal order, exact statuses, rule and frame-local offsets match the ledger.
+Done when: incident, regression, approval and seam frames are inspected and deviations recorded.
+REPORT: offsets, anchors, checks and deviations; stop.
+```
+
+### F2-NV-10 · Built with IBM Bob
+**Why / depends on:** F2-NV-00 and F2-FTG-01.
+**Checklist**
+- [ ] Build the Bob frame with approved footage excerpts and speed disclosure.
+- [ ] Check factual scope and exclude the incorrect remark.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-10. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N10 Built with IBM Bob (S-1001 onward), C-19, F2-STG-07, F2-SB-01-deviations.md row 6 and demo/video/footage/bob-review-notes.md. INPUTS: F2-FTG-01 selected bob-code.mov and bob-review.mov excerpts, in-point log and F2-NV-00.
+BUILD:
+1. Reuse the KIT-05c Bob frame and actual footage excerpts at the logged source in-points and storyboard local times. Add the required sped-up note on the frame outside the recording; preserve genuine recording pixels, source timing and redactions. Do not add a cursor, highlight or claim over the recording.
+2. Use only the owner-approved Bob wording and evidence: footage shows build checking and PR review, not a demonstrated code edit. Exclude the incorrect 28-not-34 remark; show neither Film 2 additions as Bob work nor a fabricated review finding. Rail hidden; keep caption strip clear and transitions into/out of N10 per storyboard.
+TRAPS: footage contains sped-up middle spans; note that fact without changing playback again. No fake evidence or private data.
+MOUNT: compositions/n10-bob.html, id n10-bob, 198–212; footage muted.
+ACCEPTANCE: every chosen source interval is documented and safe; disclosure, framing and factual narration agree with C-19.
+Done when: source in/out points, note, first/last and transition frames inspected; deviations recorded.
+REPORT: footage intervals, source proof, checks, wording and open issues; stop.
+```
+
+### F2-NV-11 · Value and close
+**Why / depends on:** F2-NV-00, F2-CAP-09 and F2-KIT-05.
+**Checklist**
+- [ ] Build value card and final end card; hold end card at least four seconds.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-11. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N11 Value + close (S-1101 onward), C-03, C-10, C-20, C-26 and F2-STG-06. INPUTS: F2-NV-00, F2-KIT-05 and f2-n11-value MP4/JSON from F2-CAP-09.
+BUILD:
+1. Mount storyboard frames of f2-n11-value at 212–218 and use F2-STG-06 for value and end card. Keep claimed savings illustrative in the ledger only, not presented as measured results.
+2. Show the end card at 218–224 with Oryn mark, approved tagline and full repository URL. Hold the settled card at least four seconds, including the final frame; rail hidden. Follow incoming transition and finish without a blank frame.
+TRAPS: every posted bill is checked, not automatically proven; no invented customer result or disclosure tag.
+MOUNT: compositions/n11-close.html, id n11-close, 212–224.
+ACCEPTANCE: source offsets, card copy, end hold and final URL are legible and correct.
+Done when: value, 218 s cut and final frame are inspected; deviations recorded.
+REPORT: offsets, hold duration, checks and deviations; stop.
+```
+
+### F2-NV-assemble · Assemble and inspect continuity
+**Why / depends on:** F2-NV-01–11 must all be complete before picture assembly.
+**Checklist**
+- [ ] Mount each scene once and inspect all joins and overlap midpoints.
+- [ ] Preserve the 224 s clock and scratch-only voice.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-assemble. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all storyboard entries N1–N11, section 0.3 slots and scene deviation registers. INPUTS: F2-NV-01–11 compositions, captures, kit and F2-VO-01 scratch.
+BUILD:
+1. Read actual timeline and history; mount each n01-hook through n11-close once at the section's fixed absolute start and duration. Keep scene root, host and timeline IDs identical; no nested timeline registration.
+2. Inspect first and last frame, each seam at 16, 32, 50, 68, 96, 144, 162, 176, 198 and 212, plus the 120 s detail/wall transition. Inspect one frame before and after each and every actual transition overlap midpoint. Match clip media offsets and outgoing-scene ownership.
+3. Record unresolved missing beats, unsafe text or mismatched states. Fix only mount-level issues; return scene-specific defects to their owning step with history. Preserve scratch and caption/audio lanes.
+TRAPS: no blank frames, duplicated cursor, unscheduled crossfade, reordered approval or fabricated footage.
+MOUNT: index.html, 11 absolute hosts, 0–224.
+ACCEPTANCE: continuous picture, 6720 frames on the timeline, no unexplained seam or missing clip.
+Done when: timeline manifest, inspected seam/midpoint stills and deviations exist.
+REPORT: hosts, offsets, seam verdicts, checks and unresolved issues; stop.
+```
+
+### F2-NV-polish · Picture review and owner lock
+**Why / depends on:** F2-NV-assemble and all F2-NV-01–11 scenes.
+**Checklist**
+- [ ] Audit reading holds, UI safety, story and transition frames.
+- [ ] Owner approves picture by 12:00 ET December 9; record approval before score.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-NV-polish. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: locked storyboard, claims, Film 2 design delta, tokens, assembly and scene deviations. INPUTS: F2-NV-assemble project, sidecars and AI scratch voice.
+BUILD:
+1. Inspect story in order, every settled text hold at ≥0.3 s/word, key sidecar anchors, caption strip x128–1152 bottom y688, no essential UI below y600 and rail visibility. Inspect all seam and actual overlap midpoint frames.
+2. Fix specific picture defects without changing approved meaning, section clock or source footage; preserve generators when scenes are generated. Log unresolved conflicts and amendments, never remove mandatory beats to hide them.
+3. Show the owner the full picture with scratch voice. Obtain explicit picture approval by 12:00 ET December 9 and record date, decisions and remaining issues in work/F2-NV-polish-deviations.md. No approval means the lock gate is open, not passed.
+TRAPS: no score or final caption build yet; never imply the model listened or owner approved without evidence.
+MOUNT: existing 0–224 hosts and scratch voice; no delivery render.
+ACCEPTANCE: owner-approved legible picture, coherent transitions and recorded exceptions.
+Done when: reading and seam reports, preview and actual owner approval are recorded.
+REPORT: changed scenes, findings, checks, approval status and blockers; stop.
+```
+
+### F2-AUD-01 · Score, cue sheet and recording guide
+**Why / depends on:** F2-NV-polish locks picture before the score and owner recording.
+**Checklist**
+- [ ] Edit authorized music to 224 s, with lift at 96.0 s; build causal SFX ledger.
+- [ ] Generate guide and teleprompter; keep guide out of the mix.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-AUD-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, media-use and score-locked-hyperframes-film. SOURCE OF TRUTH: locked picture, all storyboard SFX/music fields, claims and F2-NV-polish approval. INPUTS: demo/video/audio/music/guitar-a-minor-120bpm.mp3, authorized old SFX library, storyboard via script symlink and the skill audio scripts.
+BUILD:
+1. Edit the authorized 120 BPM A minor guitar bed to exactly 224 seconds; use the 0.5 s beat grid from frame 0 and a musical lift at 96.0. Retain source provenance and deterministic assembly. Build SFX cue ledger from storyboard entry IDs and actual pictured actions; conditional clicks only when the press occurs, execution hum only during execution.
+2. Create audio/sources.json and audio/beat-grid.json with source rights, clip offsets, beat positions and decisions. Save separate music and SFX stems and a rebuild recipe. Run the demo-video-pipeline assets/scripts/audio tools with root demo/video/film2: inspect their usage and inputs first; common.mjs reads <root>/script/storyboard.md and <root>/audio. Generate the rehearsal guide and teleprompter with those scripts, matching actual entry starts and preserving any pre-roll outside film time.
+3. Record cues with entry, requested and actual times, source and reason; mount music/SFX as unique root audio clips without adding guide beeps to delivery. Ask a human to listen; report measurements separately from listening.
+TRAPS: never infer audio in silent Bob/product footage, shift speech to the beat or claim subjective listening.
+MOUNT: 224 s music/SFX only; guide and teleprompter are rehearsal-only.
+ACCEPTANCE: source ledger, exact stem lengths, lift, causal cues and usable guide exist.
+Done when: stems, rebuild, source/beat ledgers, cue sheet, guide and teleprompter are recorded.
+REPORT: sources, timings, paths, checks and human-listening status; stop.
+```
+
+### F2-VO-02 · Record owner narration
+**Why / depends on:** F2-AUD-01 provides the locked picture, guide and teleprompter.
+**Checklist**
+- [ ] Owner records the approved narration against the picture on December 9 afternoon.
+- [ ] Preserve originals and a film-aligned speech stem; obtain pickups when needed.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-VO-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, media-use and demo-video-pipeline stage-09. SOURCE OF TRUTH: locked storyboard VO and F2-NV-polish approval. INPUTS: F2-AUD-01 guide, teleprompter, locked picture and owner's microphone and headphones.
+BUILD:
+1. Guide the owner through a quiet-room recording, stable microphone and gain, headphones, clean complete sentences, room tone and pickups where needed. The owner performs the recording; do not synthesize a substitute.
+2. Preserve untouched original takes and create a 224-second film-aligned owner speech stem with an entry/take placement ledger using the skill audio scripts. Check clipping, missing words and timing; flag sentences requiring a pickup rather than time-stretching speech.
+3. Compare actual words with the approved script; seek owner decision and record amendments for any substantive change. Keep guide beeps off final stems.
+TRAPS: do not claim a recording or subjective audio approval before the owner supplies and hears it.
+MOUNT: owner speech as a separate selectable version, never simultaneously with AI speech.
+ACCEPTANCE: complete, intelligible owner speech and placements align with the approved picture.
+Done when: original takes, stem, ledger and owner recording/pickup decision exist.
+REPORT: paths, durations, clipping checks, discrepancies and outstanding owner actions; stop.
+```
+
+### F2-VO-03 · Transcribe and caption both voices
+**Why / depends on:** F2-VO-01 and F2-VO-02 provide both actual voice tracks.
+**Checklist**
+- [ ] Create separate word-timed transcripts, caption compositions and SRT files.
+- [ ] Check Film 2 font, safe area and actual spoken words for both versions.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-VO-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, hyperframes-caption-from-speech and demo-video-pipeline stage-10. SOURCE OF TRUTH: both actual speech stems, locked storyboard and Film 2 tokens/design delta. INPUTS: F2-VO-01, F2-VO-02, F2-AUD-01 and local fonts.
+BUILD:
+1. Transcribe each speech stem independently and preserve separate word-timed transcripts. Check audio-energy segments and seek human listening for uncertain words; remove ASR hallucinations and silence tails. Do not force text to match a different recording.
+2. Build compositions/n-captions-ai.html and compositions/n-captions-owner.html plus one .srt per voice. Use one active caption host per render; IBM Plex Mono 600, 27 authored px (40.5 delivered), line-height 1.25, white on #0A0A0A, x128–1152, bottom y688, maximum two lines. Time cues to actual speech and keep essential UI above y600.
+3. Inspect cue boundaries, overlaps, silent gaps, accurate punctuation and phone readability; record any impossible 0.3 s/word hold rather than cutting speech or inventing words.
+TRAPS: never overlay both caption tracks; silence produces no invented words; no attribution of unverified listening to the model.
+MOUNT: two mutually exclusive root caption hosts, each 0–224 on its own version.
+ACCEPTANCE: both transcripts, SRTs and captions reflect their corresponding actual voice.
+Done when: caption timing, layouts, uncertainties and human review are documented.
+REPORT: paths, counts, timing conflicts, checks and human listening status; stop.
+```
+
+### F2-VO-04 · Conform both voices to shared picture
+**Why / depends on:** F2-VO-03 supplies transcripts and captions for both voices.
+**Checklist**
+- [ ] Conform with holds only; do not stretch either speech track.
+- [ ] Record and obtain approval for any shared-picture amendment.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-VO-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, hyperframes-cli and demo-video-pipeline stage-10. SOURCE OF TRUTH: locked storyboard, actual word-timed transcripts and both caption tracks. INPUTS: F2-VO-03 outputs, F2-NV-polish lock, project timeline and F2-AUD-01 cue ledger.
+BUILD:
+1. Compare each voice's cue words against the same picture by S-ID and frame; record deltas and inspect timeline JSON. Move caption cues to actual speech as needed, never the opposite.
+2. Use only minimal picture holds consuming available slack; never time-stretch speech or remove a mandatory state. Plan and save timeline receipts before editing. If no shared hold fits both voices while retaining 224 s and section boundaries, request an owner pickup or approved storyboard amendment.
+3. Any picture change requires an entry in docs/video/film2/script/amendments.md with before/after, affected IDs, approval and stale steps; apply the same picture change to both versions and recheck music/SFX alignment and both caption tracks.
+TRAPS: do not produce divergent pictures, silently extend runtime or disguise an unapproved change as a hold.
+MOUNT: shared picture, mutually exclusive voice/caption tracks; fixed root 0–224.
+ACCEPTANCE: both voice versions align without cut syllables and every changed seam is inspected.
+Done when: before/after timings, receipts, amendment approvals and remaining pickups are documented.
+REPORT: frame deltas, receipts, checks, approvals and blockers; stop.
+```
+
+### F2-AUD-02 · Mix both deliveries
+**Why / depends on:** F2-VO-04 and F2-AUD-01 provide conformed voices, score and effects.
+**Checklist**
+- [ ] Mix each voice separately to −16 LUFS integrated and −1.5 dBTP maximum.
+- [ ] Retain measurements and owner headphone/phone listening verdicts.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-AUD-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, media-use mixing and demo-video-pipeline stage-11. SOURCE OF TRUTH: conformed picture and speech, F2-AUD-01 cue ledger and Film 2 brief. INPUTS: F2-VO-04 tracks, music/SFX stems and source ledger.
+BUILD:
+1. Assemble AI and owner mixes separately using shared music/SFX; keep voice intelligible, effects causal and guide beeps excluded. Preserve all original stems and select exactly one voice and caption set per version.
+2. Render measurement drafts under demo/video/renders/film2-draft-*.mp4; measure integrated loudness and true peak with ffmpeg ebur128 or loudnorm. Target −16 LUFS integrated and ceiling −1.5 dBTP for each; correct mix and remeasure rather than hiding clipping. Save commands, readings and gain decisions.
+3. Ask the owner to listen to both full versions on headphones and phone; record actual verdicts and address problems.
+TRAPS: never claim subjective listening by the model or change locked picture without the amendment process.
+MOUNT: version-specific root audio selection over shared picture, no rehearsal guide.
+ACCEPTANCE: both measured mixes meet target and owner listening is recorded.
+Done when: independent mix manifests, measurements, stems and listening verdicts exist.
+REPORT: files, actual LUFS/dBTP, clipping, checks and outstanding listening; stop.
+```
+
+### F2-QA-01 · Review both versions
+**Why / depends on:** F2-AUD-02 supplies the two final mixes and conformed captions.
+**Checklist**
+- [ ] Inspect review sheets, 360 px phone views and every seam/midpoint for both versions.
+- [ ] Fix P0 defects and document remaining decisions and human audio review.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-QA-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, hyperframes review/captions/sound and demo-video-pipeline stage-12. SOURCE OF TRUTH: storyboard, claims, tokens, deviations, actual speech and footage evidence. INPUTS: F2-AUD-02 versions, F2-VO-04 conform and F2-NV-polish approval.
+BUILD:
+1. Generate and open beat, cut and phone-size review sheets for each version at 360 px width; inspect every scene boundary and timeline-derived transition midpoint, especially 120 s, plus first and final frames. Record timestamped P0/P1/P2 findings in REVIEW.md.
+2. Audit numbers, statuses, readback, consent/masking, Sofia's approved fee, authorization, next-queue incident, cyan execution-only, safe captions and Bob speed note against claims and deviations. Check every caption against actual speech and user-reviewed uncertain words.
+3. Fix P0 defects, rerun affected checks and record changes; use the amendment process for picture changes. Ask the owner to review and listen to both complete versions; do not report a human verdict without one.
+TRAPS: no invented production claims, private content or claimed listening by the model.
+MOUNT: existing picture and one voice/caption/mix at a time.
+ACCEPTANCE: no unresolved P0, both versions reviewed at full and phone size, findings and actual human verdicts recorded.
+Done when: REVIEW.md, review sheets, seam stills and checks exist.
+REPORT: findings, fixes, evidence paths and open gates; stop.
+```
+
+### F2-QA-02 · Render and inspect deliveries
+**Why / depends on:** F2-QA-01 review and human audio/picture checks.
+**Checklist**
+- [ ] Render and inspect drafts, then both delivery MP4s.
+- [ ] Confirm exactly 6,720 frames, 224.0 s, 30 fps and audio for each.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-QA-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, hyperframes-cli and demo-video-pipeline stage-12. SOURCE OF TRUTH: approved F2-QA-01 review, storyboard, caption and mix manifests. INPUTS: both complete selectable versions, REVIEW.md and owner listening notes.
+BUILD:
+1. Render version-specific drafts to demo/video/renders/film2-draft-*.mp4; inspect actual frames and audio streams, fix issues through owning steps and re-review. Render deliveries to demo/video/renders/film2-ai-voice.mp4 and demo/video/renders/film2-owner-voice.mp4 with only the matching speech and captions enabled.
+2. Use ffprobe -count_frames for each: 1920×1080, 30/1 fps, exactly 6,720 decoded frames, 224.0 seconds and present audio. Check the ≤225 s hard cap. Decode and visually inspect known first, 120 s transition, verification, Bob and last frames; verify last frame contains end-card URL.
+3. Measure each delivered file's integrated LUFS and true peak, retaining command output. Require full human playback and listening; record any mismatch, clipping or inaccessible caption, not just renderer exit code.
+TRAPS: do not substitute the wrong caption/speech set, fake a known-frame inspection or call measured audio heard.
+MOUNT: render selections only; preserve shared source picture.
+ACCEPTANCE: both exact delivery files meet clock, picture, caption and measured audio requirements.
+Done when: ffprobe, frame, audio and human playback evidence for each version is retained.
+REPORT: paths, actual durations/frame counts, checks, measurements and outstanding owner review; stop.
+```
+
+### F2-QA-03 · Owner chooses narration
+**Why / depends on:** F2-QA-02 produces both inspected delivery versions.
+**Checklist**
+- [ ] Owner watches both full deliveries and chooses one by 09:00 ET December 10.
+- [ ] Record actual choice and the exact file to upload.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-QA-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and demo-video-pipeline stage-12. SOURCE OF TRUTH: owner choice, F2-QA-02 evidence and brief. INPUTS: demo/video/renders/film2-ai-voice.mp4 and film2-owner-voice.mp4, QA reports.
+BUILD:
+1. Give the owner both actual delivery files and QA findings. Ask them to watch and listen to each in full, then choose the submission version by 09:00 ET December 10.
+2. Record explicit choice, timestamp, selected exact file and any changes requested. If changes are requested, return to the appropriate owning step and re-render/re-review affected versions; do not infer approval.
+TRAPS: a model preference, a started playback or a preview is not the owner's decision.
+MOUNT: none; do not modify delivery files merely to record the choice.
+ACCEPTANCE: the owner selected one inspected file and open defects are resolved or explicitly decided.
+Done when: work/F2-QA-03-deviations.md records actual owner decision and the submission file.
+REPORT: selected path, decision time and outstanding issues; stop.
+```
+
+### F2-SUB-01 · Create thumbnail
+**Why / depends on:** F2-QA-02 supplies inspected delivery frames.
+**Checklist**
+- [ ] Create and inspect a legible, truthful Film 2 thumbnail.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-SUB-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 and demo-video-pipeline stage-13. SOURCE OF TRUTH: Film 2 storyboard, claims, tokens and approved delivery frames. INPUTS: F2-QA-02 delivery files.
+BUILD:
+1. Select a settled Film 2 frame that conveys Oryn and the workflow; create demo/video/film2/submission/thumbnail.png at a platform-appropriate 16:9 resolution. Use authorized assets and inspect at small and full size.
+2. Confirm correct story, no private content or unsupported claim, and preserve the delivery frame and source film unchanged.
+TRAPS: do not invent traction or fake a product state.
+MOUNT: separate thumbnail asset, not the video.
+ACCEPTANCE: thumbnail is readable, truthful and ready for the owner's upload.
+Done when: image, source frame/time and review notes exist.
+REPORT: path, dimensions, source frame and checks; stop.
+```
+
+### F2-SUB-02 · Update contest slides
+**Why / depends on:** F2-SB-02 locks storyboard Appendix A and its slide copy.
+**Checklist**
+- [ ] Copy the existing editable deck and implement every Appendix A slide and notes.
+- [ ] Export and inspect the new PDF without changing the old deck.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-SUB-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1, slideshow and better-typography. SOURCE OF TRUTH: docs/video/film2/script/storyboard.md Appendix A, claims, tokens and deviations. INPUTS: F2-SB-02 and demo/video/submission/oryn-contest-slides/.
+BUILD:
+1. Copy the editable deck to demo/video/film2/submission/slides/; update each slide's on-slide copy, visual spec and speaker notes from Appendix A, in order. Preserve old submission files untouched and use only authorized visuals.
+2. Export a PDF under demo/video/film2/submission/; open and inspect every slide, its text fit, order, numbers and Bob wording. Confirm editable source retains speaker notes and no private content or unresolved slots appear.
+TRAPS: no invented deployment, customer results or attribution of Film 2 additions to Bob.
+MOUNT: separate deck and PDF, not a video composition.
+ACCEPTANCE: all Appendix A slides and notes exist; PDF opens and matches source.
+Done when: editable copy, PDF and slide-by-slide review exist.
+REPORT: paths, slide count, sources, checks and unresolved questions; stop.
+```
+
+### F2-SUB-03 · Prepare project-page copy
+**Why / depends on:** F2-SB-02 locks storyboard Appendix B.
+**Checklist**
+- [ ] Prepare paste-ready page fields from Appendix B with factual Bob scope.
+- [ ] Mark not-yet-created links as pending, never fabricated.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-SUB-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 and better-typography. SOURCE OF TRUTH: docs/video/film2/script/storyboard.md Appendix B, claims ledger, brief and Bob review notes. INPUTS: F2-SB-02 and actual contest field names where available.
+BUILD:
+1. Write demo/video/film2/submission/project-page.md with Appendix B's problem, approach, AI boundary, Bob use, impact, next steps and team details, mapped to actual portal fields. Keep illustrated metrics contextual and Bob claims within C-19.
+2. Check exact names, statuses and numerical values against claims and deviations. Use the real repository URL; record the selected video link only after actual upload and the slide path only after export. Mark missing inputs pending rather than fabricating a URL.
+TRAPS: no invented production, traction, customer, certificate, Bob finding or Film 2 Bob authorship.
+MOUNT: none; prepare copy only, do not publish.
+ACCEPTANCE: page text matches Appendix B, field limits and verified evidence; pending links are explicit.
+Done when: copy, field mapping and factual checks are recorded.
+REPORT: path, sections, missing inputs and checks; stop.
+```
+
+### F2-SUB-04 · Owner upload and portal link replacement
+**Why / depends on:** F2-QA-03 owner choice and F2-SUB-01–03 submission assets.
+**Checklist**
+- [ ] Owner uploads the chosen video unlisted and replaces the portal link by 12:00 ET December 10.
+- [ ] Owner handles final portal publish/submit; verify changed page, slides and logged-out playback where accessible.
+- [ ] Record observed and owner-reported evidence separately; never fabricate a receipt.
+```text
+Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
+STEP: F2-SUB-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 and demo-video-pipeline stage-14. SOURCE OF TRUTH: owner-selected F2-QA-03 delivery, F2-SUB-01–03 assets, actual portal and demo/video/submission/SUB-03-evidence.md evidence format. INPUTS: selected video, thumbnail, actual updated slide PDF and project-page copy; owner access to YouTube and the existing challenge entry.
+BUILD:
+1. Present the selected exact file and thumbnail to the owner. The owner uploads it to YouTube as unlisted and supplies or shows the actual resulting URL. Confirm platform processing, duration and visibility; never infer an upload from a filename.
+2. With owner authorization, enter verified page text, the actual video URL and updated slides in the existing challenge portal; preserve real certificate and team details. Confirm saved field values and attachment display. The owner alone presses any final Publish or Submit control. Complete upload and link replacement by 12:00 ET December 10.
+3. Open the actual video URL logged out and check beginning, middle, end, captions, availability and duration; have a person listen. Attempt the project page and slides logged out; if the portal requires login, record access denial and separately record what was observed signed in. Never call judge access proven from an authenticated view.
+4. Write private demo/video/film2/submission/F2-SUB-04-evidence.md in the old evidence format: time zone and timestamps; submission status; portal field/value/confirmation table; logged-out verdicts; not verified. Distinguish direct observations from owner reports, cite screenshots/actual confirmation when available, and retain the real URL and selected delivery identity. Do not invent a receipt, confirmation, ID or accessibility verdict.
+TRAPS: the owner accepted the 3:44 versus official 3-minute rule risk; do not claim rules compliance. Do not press final submit, expose secrets or assert audio was heard by the model.
+MOUNT: none; actual platform actions only.
+ACCEPTANCE: owner completed the upload/link replacement, actual saved fields and logged-out checks are evidenced, with any access limitations explicit.
+Done when: owner action and timestamp, selected URL, portal fields, slides verdict, playback verdict and remaining unverified items are recorded.
+REPORT: actual URL, owner actions, field and logged-out verdicts, timestamp, evidence path and blockers; stop.
+```
+
