@@ -236,6 +236,61 @@ async fn build_bundle(files: &[LogFile]) -> String {
 mod tests {
     use super::*;
 
+    #[tokio::test(flavor = "current_thread")]
+    async fn required_pii_failure_survives_rotation_and_support_redaction() {
+        use std::sync::Arc;
+        let root = tempfile::tempdir().unwrap();
+        let logs = root.path().join("logs");
+        std::fs::create_dir(&logs).unwrap();
+        let current = logs.join("oryn.2026-11-30.log");
+        let file = std::fs::File::create(&current).unwrap();
+        let subscriber = tracing_subscriber::fmt()
+            .with_ansi(false)
+            .with_writer(std::sync::Mutex::new(file))
+            .finish();
+        let guard = tracing::subscriber::set_default(subscriber);
+        let db = Arc::new(
+            oryn_db::DatabaseManager::new(
+                root.path().join("db.sqlite").to_str().unwrap(),
+                Default::default(),
+            )
+            .await
+            .unwrap(),
+        );
+        db.configure_release(&oryn_db::privacy_release::ReleasePolicy {
+            identity: "support-test".into(),
+            text: true,
+            images: false,
+        })
+        .await
+        .unwrap();
+        db.execute_raw_sql_write("INSERT INTO frames(id,timestamp,full_text) VALUES(1,'2026-11-30','private-person@example.com')").await.unwrap();
+        db.stage_activity_exports(&[serde_json::json!({"activity_id":"support-activity","end_at":"2026-11-30T10:00:00Z","title":"private-person@example.com"})],"2026-11-30T00:00:00Z").await.unwrap();
+        let worker = oryn_redact::worker::Worker::new_with_writer(
+            db.pool.clone(),
+            db.coordinated_writer(),
+            Arc::new(oryn_redact::Pipeline::regex_only()),
+            Default::default(),
+        )
+        .with_frame_storage(db.clone());
+        assert_eq!(worker.process_release_batch(16).await.unwrap(), 0);
+        db.close().await;
+        drop(guard);
+        std::fs::rename(&current, logs.join("oryn.2026-11-30.1.log")).unwrap();
+        std::fs::write(
+            &current,
+            "INFO recorder restarted contact=private-person@example.com\n",
+        )
+        .unwrap();
+        let report = collect_redacted_from_dirs(&[logs]).await.unwrap();
+        assert!(report.contains("required PII model is unavailable"));
+        assert!(report.contains("retry scheduled"));
+        assert!(report.contains("kind=frames"));
+        assert!(report.contains("kind=exports"));
+        assert!(report.contains("recorder restarted"));
+        assert!(!report.contains("private-person@example.com"));
+    }
+
     #[tokio::test]
     async fn enterprise_access_timeout_survives_support_collection_and_rotation() {
         let dir = tempfile::tempdir().unwrap();
@@ -269,9 +324,82 @@ mod tests {
 
     #[cfg(feature = "enterprise-build")]
     #[tokio::test]
+    async fn ingest_transport_cause_survives_rotation_and_support_redaction() {
+        let dir = tempfile::tempdir().unwrap();
+        crate::enterprise::sync::tests::check_retained_ingest_transport_error(dir.path()).await;
+        for index in 0..7 {
+            tokio::fs::write(
+                dir.path()
+                    .join(format!("oryn-app.2026-12-01.{index}.log")),
+                "INFO recorder restarted\n",
+            )
+            .await
+            .unwrap();
+        }
+        let report = collect_redacted_from_dirs(&[dir.path().to_path_buf()])
+            .await
+            .unwrap();
+        assert!(report.contains("upload telemetry"));
+        assert!(report.to_lowercase().contains("refused"));
+        assert!(report.contains("os error"));
+        assert!(report.contains("pending data retained"));
+        assert!(!report.contains("private-person@example.com"));
+        assert!(!report.contains("private-signature"));
+        assert!(!report.contains("private-license"));
+    }
+
+    #[cfg(feature = "enterprise-build")]
+    #[tokio::test]
     async fn retained_sync_diagnostic_survives_rotation_and_support_redaction() {
         let dir = tempfile::tempdir().unwrap();
         crate::enterprise::sync::tests::check_retained_diagnostic(dir.path()).await;
+    }
+
+    #[tokio::test]
+    async fn storage_revocation_cause_survives_support_rotation_and_redaction() {
+        let dir = tempfile::tempdir().unwrap();
+        let db = oryn_db::DatabaseManager::new_hybrid(
+            dir.path(),
+            Default::default(),
+            Default::default(),
+        )
+        .await
+        .unwrap();
+        db.execute_raw_sql_write("INSERT INTO frames(id,timestamp,full_text) VALUES(1,'2026-11-30','private-person@example.com')").await.unwrap();
+        let export = db.storage_export_token().await.unwrap();
+        db.execute_raw_sql_write("DELETE FROM frames WHERE id=1")
+            .await
+            .unwrap();
+        let error = export.admit(&db.pool).await.unwrap_err();
+        let current = dir.path().join("oryn-app.2026-11-30.log");
+        let subscriber = tracing_subscriber::fmt()
+            .with_ansi(false)
+            .with_writer(std::sync::Mutex::new(
+                std::fs::File::create(&current).unwrap(),
+            ))
+            .finish();
+        tracing::subscriber::with_default(subscriber, || {
+            tracing::warn!(%error, "storage read failed; query remains pending");
+            tracing::info!("contact=private-person@example.com");
+        });
+        drop(export);
+        db.close().await;
+        tokio::fs::rename(&current, dir.path().join("oryn-app.2026-11-30.1.log"))
+            .await
+            .unwrap();
+        tokio::fs::write(&current, "INFO recorder restarted\n")
+            .await
+            .unwrap();
+        let report = collect_redacted_from_dirs(&[dir.path().to_path_buf()])
+            .await
+            .unwrap();
+        assert!(report.contains("frame storage: read revision changed"));
+        assert!(report.contains("cause=hybrid_read_revoke_delete_frames"));
+        assert!(report.contains("expected_revocation="));
+        assert!(report.contains("current_revocation="));
+        assert!(report.contains("query remains pending"));
+        assert!(report.contains("recorder restarted"));
+        assert!(!report.contains("private-person@example.com"));
     }
 
     #[tokio::test]
