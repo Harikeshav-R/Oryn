@@ -1,5 +1,43 @@
 # Coding-agent regression evals
 
+`app-historical-analytics-false-persistence` mounts the historical settings hook
+with synthetic native storage. Fourteen outcomes cover explicit false, zero and
+empty strings, accepted updates across remount, missing/null defaults, ordinary
+values, empty collections and a custom data directory. The exact parent loses
+ten outcomes and preserves four; the complete historical fix passes fourteen.
+Run `bun test evals/coding-agent/calibrate-settings-falsy.test.js` for controls.
+Fixtures and third-party dependency links appear only at grading. The legacy
+scalar fields/default rules are historical, not current-schema requirements.
+Current provider opt-out, opt-in and managed-policy boundaries were checked
+separately. This does not prove native disk durability, real process restart,
+execution isolation or model improvement.
+
+`app-meeting-speaker-source` executes the actual transcript renderer and full
+meeting Markdown builder with synthetic chunks. Twelve outcomes distinguish
+per-stream generic labels while preserving explicit names, grouping, the gap
+boundary, sorting, whitespace, empty speech, notes and stored identities.
+The parent fails five outcomes and preserves seven; the historical fix and
+current source pass twelve. Run
+`bun test evals/coding-agent/calibrate-meeting-speaker-source.test.js` for twelve
+controls, including equivalent code, unused correct code, no-op package scripts,
+wrong source labels, lost grouping and missing-source classification.
+The fixture appears only at grading and needs no dependency links. This does
+not test the live announcement, panel UI, native clipboard, diarization,
+execution isolation or model performance.
+
+`app-acp-declined-warmup` mounts the actual automatic ACP warmup hook with
+synthetic native command replies. Fifteen outcomes cover cancelled, failed and
+pending starts across new chats/remounts, successful handshakes, independent
+presets/agents, feature/provider/start guards, request inputs and late cleanup.
+The parent fails four intended outcomes and preserves eleven; the historical
+fix and current hook pass all fifteen. Run
+`bun test evals/coding-agent/calibrate-acp-warmup.test.js` for twelve controls,
+including an equivalent Map implementation, unused correct code, no-op package
+scripts, blanket suppression, lost guards and missing-source setup errors.
+Fixtures and dependency links appear only at grading. This does not execute
+native sign-in UI, manual retry/send paths, cross-webview persistence, enforced
+agent isolation or model trials.
+
 `ai-gateway-outbound-chat-compatibility` executes the actual provider through its
 completion and streaming methods with synthetic SDK and telemetry ports. Nine
 outcomes cover response-only field removal, orphan and valid tool history,
@@ -1898,3 +1936,7 @@ unresponsive startup stop collection as setup errors. Calibrate with
 ### Meeting background recovery
 
 `app-meeting-background-recovery` executes the actual meeting audio reader with synthetic local API responses. Eight outcomes cover partial live plus recovered speech, ordering/capping, duplicate and distinct-device behavior, source failures, malformed rows and metadata preservation. The known fix changes only the reader for this case; native transcription and database recovery are outside its evidence boundary. Run `bun test evals/coding-agent/calibrate-meeting-background.test.js` for calibration controls.
+
+### Vertex upstream JSON failures
+
+The Vertex upstream JSON case executes public JSON and streaming completion methods with synthetic OAuth and completion transport. Empty or malformed successful bodies must produce status 502 while valid content, reasoning fallback, client refusal and streaming remain intact. It does not prove gateway retry behavior, live provider reliability or agent isolation.

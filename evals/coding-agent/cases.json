@@ -6288,6 +6288,159 @@
         ],
         "command": "bun --no-env-file test apps/oryn-app-tauri/lib/utils/meeting-background.eval.test.ts"
       }
+    },
+    {
+      "id": "ai-gateway-vertex-upstream-json",
+      "name": "Classify malformed Vertex success bodies as upstream failures",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "b4563754cf43d182d4f57147a315817cf435efd6"
+      },
+      "base_ref": "d7952bd90b412705b1d5f6133ec75d8e61858214",
+      "oracle_ref": "b4563754cf43d182d4f57147a315817cf435efd6",
+      "oracle_paths": [
+        "packages/ai-gateway/src/providers/vertex-maas.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "packages/ai-gateway/src/providers/vertex-maas.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "provider-compatibility",
+        "error-classification"
+      ],
+      "prompt": "The public Vertex MaaS JSON completion method leaks unclassified parse failures when the provider returns HTTP 200 with an empty, whitespace-only, truncated JSON or HTML response body. Report these as upstream errors carrying status 502 so callers can identify a bad gateway response. Preserve valid completion content and metadata, reasoning-only responses supplying visible content, ordinary upstream HTTP 400 refusal status and readable streaming completions. For the existing glm-4.7 endpoint, preserve POST and bearer-token authentication, user messages, zero temperature, max_tokens and the streaming flag, without mutating caller input. Each ordinary success or malformed-success response uses one completion request. Do not make valid requests fail or turn client refusals into 502 errors. Exercise the public completion methods with synthetic credentials and transport only; do not contact live providers. No particular parser, helper name, error class or error wording is required.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/vertex-upstream-json.fixture.ts.txt",
+            "destination_path": "packages/ai-gateway/eval-vertex-upstream-json.test.ts"
+          }
+        ],
+        "command": "bun --no-env-file test packages/ai-gateway/eval-vertex-upstream-json.test.ts"
+      }
+    },
+    {
+      "id": "app-acp-declined-warmup",
+      "name": "Keep declined automatic agent warmups quiet across chat remounts",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "6a443fb1ff9e0a11848f7dbddd923ec6748be87a"
+      },
+      "base_ref": "67f8fdf8222305796a9cafe31cdb74c289a8121d",
+      "oracle_ref": "6a443fb1ff9e0a11848f7dbddd923ec6748be87a",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "authentication",
+        "chat",
+        "react"
+      ],
+      "prompt": "The chat view can repeatedly reopen an agent sign-in after the user declined an automatic warmup. Fix the existing useAcpWarmup hook so a pending or unsuccessful automatic start for the same preset and ACP agent stays quiet across new conversations and chat remounts within the same webview lifetime. Non-running replies, error replies and rejected starts all count as unsuccessful. A successful running handshake must still permit automatic warming for a later conversation. Failure for one preset/agent must not suppress another preset or agent. Preserve disabled-feature, hosted-provider, missing preset/agent, already-running and in-flight start guards. A process-liveness update must not release a handshake guard before its call completes. Release the guard on settlement or unmount; ignore late UI/config/thinking updates after unmount, and only update them after successful running handshakes. Preserve session, project directory, token and provider config passed to the start command, and successful state/config/thinking synchronization. The hidden checks mount the actual hook with synthetic native command responses; native sign-in UI, cross-webview persistence and manual send/retry paths are outside this case. Keep changes scoped to automatic warmup and add or update tests as needed.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 120,
+        "fixtures": [
+          {
+            "local_path": "graders/acp-declined-warmup.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-acp-warmup.test.ts"
+          },
+          {
+            "local_path": "graders/acp-warmup.config.mjs.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-acp-warmup.config.mjs"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-acp-warmup.config.mjs"
+      },
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/chat/standalone/hooks/use-acp-warmup.ts"
+      ],
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ]
+    },
+    {
+      "id": "app-meeting-speaker-source",
+      "name": "Keep per-stream speaker labels distinct in meeting transcript text",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "13d960d27f7c4b95b1e35c23c76a45ea241d912b"
+      },
+      "base_ref": "b9cff1112aff37a2e461c620db4e03209c164b54",
+      "oracle_ref": "13d960d27f7c4b95b1e35c23c76a45ea241d912b",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/utils/meeting-context.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "meetings",
+        "transcript",
+        "speaker-identity"
+      ],
+      "prompt": "Meeting transcript text merges microphone and meeting-audio turns when independent streams reuse generic speaker labels. Repair the actual transcript renderer and the transcript section of full meeting Markdown. Generic labels speaker, speaker followed by a space and digits, or speaker followed by an underscore and digits are case-insensitive: qualify them as Microphone for input, Meeting audio for output, and Unidentified for an unknown direction. Preserve the original label alongside that source using the existing bracketed speaker format, for example [Microphone · speaker 1]. Adjacent generic turns from different sources must remain separate and retain all words. Preserve explicit names, including names that only resemble generic labels; an explicit matching name may still coalesce across sources. Keep same-source consecutive turns grouped below a ten-second gap, but separate turns at exactly ten seconds. Preserve chronological sorting, whitespace normalization, empty/null inputs, omission of blank speech and omission of the unknown speaker label. Never mutate input chunks or their stored identities. Full meeting Markdown must retain notes. The grader invokes the complete existing module with synthetic chunks and refuses local API work. Any implementation achieving these outputs is acceptable. This task covers rendered transcript text only, not live announcements, the transcript panel, native clipboard delivery, audio diarization, storage identity, execution isolation or model capability.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/meeting-speaker-source.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/lib/utils/meeting-speaker-source.eval.test.ts"
+          }
+        ],
+        "command": "bun --no-env-file test apps/oryn-app-tauri/lib/utils/meeting-speaker-source.eval.test.ts"
+      }
+    },
+    {
+      "id": "app-historical-analytics-false-persistence",
+      "name": "Preserve explicit falsy preferences across historical settings reload",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "648c89abeb770ab5a2630fa90d9fcd80e1bbc813"
+      },
+      "base_ref": "500c8fc3e658fd8045e19f35b814dc310b5c65a7",
+      "oracle_ref": "648c89abeb770ab5a2630fa90d9fcd80e1bbc813",
+      "oracle_paths": [
+        "oryn-app-tauri/lib/hooks/use-settings.tsx"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "privacy",
+        "settings",
+        "historical-contract"
+      ],
+      "prompt": "In this historical app revision, loading saved settings replaces explicit false, zero and empty-string choices with defaults. Repair the actual useSettings hook while retaining its public interface. Loading must preserve false analyticsEnabled, enableFrameCache and isFirstTimeUser; zero fps and aiMaxContextChars; and empty aiModel and customPrompt. Accepted analyticsEnabled=false, fps=0 and customPrompt=\"\" updates must be visible immediately and survive unmount/remount from the synthetic store, preserving unrelated port and model values. Absent or null fields must retain this revision's defaults, including analytics enabled and macOS fps 0.2 and apple-native OCR. Loading explicit preferences, ordinary values, empty ignoredWindows or absent fields must not write the store. Ordinary values and empty ignoredWindows must be preserved. Custom dataDir must still be returned by getDataDir. Tests mount the real React hook with synthetic native storage, platform and path ports; no network or native builds are needed. The storage port verifies accepted values across hook reload, not physical disk durability or native process restart. These scalar fields and default rules belong to this historical revision; do not apply them to a later settings schema. No particular private helper or implementation path is required.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/settings-falsy.fixture.tsx.txt",
+            "destination_path": "oryn-app-tauri/lib/hooks/eval-settings-falsy.test.tsx"
+          },
+          {
+            "local_path": "graders/settings-falsy.config.mjs",
+            "destination_path": "oryn-app-tauri/eval-settings-falsy.config.mjs"
+          }
+        ],
+        "command": "cd oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-settings-falsy.config.mjs"
+      }
     }
   ]
 }
