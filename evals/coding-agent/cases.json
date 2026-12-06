@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "suite": "oryn-app-coding-agent-regressions",
-  "dataset_version": "2026-11-27-meeting-stop-save-refusal",
+  "dataset_version": "2026-11-27-codex-embedded-images",
   "suite_type": "regression",
   "owner": "oryn engineering",
   "policy": {
@@ -2007,7 +2007,7 @@
             "destination_path": "packages/oryn-mcp/src/eval-team-auth.test.ts"
           }
         ],
-        "command": "cd packages/oryn-mcp && ORYN_DISABLE_TELEMETRY=1 \"${BUN_BIN:-bun}\" run test -- src/eval-team-auth.test.ts"
+        "command": "cd packages/oryn-mcp && ORYN_DISABLE_TELEMETRY=1 node node_modules/vitest/vitest.mjs run src/eval-team-auth.test.ts"
       }
     },
     {
@@ -2407,7 +2407,7 @@
             "destination_path": "packages/oryn-mcp/src/eval-db-boundary.preload.cjs"
           }
         ],
-        "command": "cd packages/oryn-mcp && ORYN_DISABLE_TELEMETRY=1 \"${BUN_BIN:-bun}\" run test -- src/eval-db-boundary.test.ts"
+        "command": "cd packages/oryn-mcp && ORYN_DISABLE_TELEMETRY=1 node node_modules/vitest/vitest.mjs run src/eval-db-boundary.test.ts"
       }
     },
     {
@@ -5692,6 +5692,245 @@
           }
         ],
         "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config keyboard-probe.config.ts"
+      }
+    },
+    {
+      "id": "app-media-file-url-path",
+      "name": "Preserve absolute file URL paths through the media player",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "60d896613c64396e059c07ca03c5c8bb8ceade59"
+      },
+      "base_ref": "0d5a3e726a71f8c22c9162a0db1ea0a9bc86a806",
+      "oracle_ref": "60d896613c64396e059c07ca03c5c8bb8ceade59",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/utils/media-file-path.ts"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/utils/media-file-path.ts",
+        "apps/oryn-app-tauri/components/rewind/media.tsx",
+        "apps/oryn-app-tauri/lib/actions/video-actions.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "media",
+        "preserved-behavior"
+      ],
+      "prompt": "The media player loses the beginning of absolute Unix file paths when it receives a file URL, so local recordings cannot be read. Repair the actual MediaComponent-to-native-media-reader flow. Unix file URLs with one, three or four slashes after file: must retain the full absolute path, including its leading slash, and decode percent-encoded spaces. Outer whitespace and surrounding quotes must not corrupt the path. Preserve ordinary absolute paths containing spaces, Windows drive file URLs with encoded spaces, and paths containing malformed percent escapes without dropping text or throwing. Each successful read must request the intended local path through the existing native media command contract and display the returned bytes with audio controls for WAV files and video controls for ordinary MP4 video. An empty path must not invoke native file reading. Keep the public component and native command contracts compatible. No particular helper or implementation is required. Synthetic native commands and a DOM environment assess player behavior; actual filesystem permission, native decoding, browser playback, Markdown source filtering, cache policy and isolation are separate.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/media-file-url.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/components/rewind/eval-media-file-url.test.tsx"
+          },
+          {
+            "local_path": "graders/media-file-url.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/eval-media-file-url.config.mjs"
+          },
+          {
+            "local_path": "graders/media-file-url-translation.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-media-translation.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-media-file-url.config.mjs"
+      }
+    },
+    {
+      "id": "app-auth-logout-pending-load",
+      "name": "Keep sign-out authoritative over a pending account refresh",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "b19f9c2ae6a55994f5b1057c11ed89c7522e9304"
+      },
+      "base_ref": "32a3db993ea7ac0dc71a7805f20f875ca1281567",
+      "oracle_ref": "b19f9c2ae6a55994f5b1057c11ed89c7522e9304",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/hooks/use-settings.tsx"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/hooks/use-settings.tsx"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "authentication",
+        "preserved-behavior"
+      ],
+      "prompt": "A slow successful account refresh can restore a session after the user signs out. Repair the actual SettingsProvider account-loading flow. Once this window explicitly clears its user, a previously pending account response must not persist that user or reinstall its native cloud token. The same must hold when another window clears the shared user and delivers the existing oryn-auth-signout notification. Preserve successful fresh sign-in: save the returned identity and pass the supplied token to the existing native token setter. Preserve explicit verification requests, a fresh sign-in begun after completed sign-out, and successful pending refreshes across unrelated preference changes. Keep the existing provider, account-request and native command contracts compatible. No particular implementation is required. Grading mounts the provider with synthetic HTTP, native event/storage/token and translation ports; real multi-window event delivery, native credential durability, identity-provider revocation and execution isolation are separate.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/auth-logout.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-auth-logout.test.tsx"
+          },
+          {
+            "local_path": "graders/auth-logout.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/eval-auth-logout.config.mjs"
+          },
+          {
+            "local_path": "graders/auth-logout-translation.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-auth-translation.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-auth-logout.config.mjs"
+      }
+    },
+    {
+      "id": "app-imported-agent-settings",
+      "name": "Persist portable agent settings when importing external chats",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "0f7e2a87d51cde5950aa2160df6fc16774cc78f6"
+      },
+      "base_ref": "ae84199d25c4494ba1ac671a3adcddb7a7e413f5",
+      "oracle_ref": "0f7e2a87d51cde5950aa2160df6fc16774cc78f6",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/chat/external-chat-parser.ts",
+        "apps/oryn-app-tauri/lib/chat/external-chat-import.ts",
+        "apps/oryn-app-tauri/lib/hooks/use-settings.tsx"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/chat/external-chat-parser.ts",
+        "apps/oryn-app-tauri/lib/chat/external-chat-import.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "chat-import",
+        "preserved-behavior"
+      ],
+      "prompt": "Imported external chats lose their portable agent settings before they can be restored. Repair the actual transcript import-and-save flow. For Codex, retain the latest recorded model and reasoning effort, accepting direct effort/reasoning_effort fields and collaboration-mode settings when direct values are absent. For Claude, retain the assistant model and permission mode; synthetic wrapper models and sidechain messages must not override the main conversation. Save these values using the existing importedFrom.config model/reasoningEffort/modeId contract. Do not copy local directories, environment values, sandbox rules or approval authority into that portable configuration. A settings-only change must persist even when automatic sync sees unchanged messages and timestamps. Preserve user-owned titles, selected presets, pins and local continuation messages. A transcript without configuration must not acquire invented settings; a completely unchanged record must avoid unnecessary writes; an unreadable input must report failure without saving. Keep the existing importer and conversation contracts compatible. No particular implementation is required. Grading invokes the importer and real parser with synthetic filesystem, persistence and event ports. Real transcript discovery, filesystem durability, composer selection, enterprise policy enforcement, provider execution and agent isolation are separate.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/imported-agent-settings.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-import-settings.test.ts"
+          },
+          {
+            "local_path": "graders/imported-agent-settings.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/eval-import-settings.config.mjs"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-import-settings.config.mjs"
+      }
+    },
+    {
+      "id": "app-codex-embedded-image-import",
+      "name": "Preserve embedded image attachments during Codex transcript import",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "a8ef9734ad2e852593b787c6272a2a11b85e12b4"
+      },
+      "base_ref": "21b59f57bd16e20196349287de7cbc2da99262eb",
+      "oracle_ref": "a8ef9734ad2e852593b787c6272a2a11b85e12b4",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/chat/external-chat-parser.ts",
+        "apps/oryn-app-tauri/lib/chat/external-chat-import.ts"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/chat/external-chat-parser.ts",
+        "apps/oryn-app-tauri/lib/chat/external-chat-import.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "chat-import",
+        "images",
+        "preserved-behavior"
+      ],
+      "prompt": "Codex transcript imports lose embedded image attachments. Repair the actual import-and-save flow so accepted base64 raster image data reaches the existing saved-message images contract in original order, alongside user text. Retain image-only user messages. Automatic sync must persist missing or changed image bytes even if text, timestamps and image count are unchanged, while avoiding writes for fully unchanged text or image conversations. Matching trailing image transport envelopes must not appear in the saved user text or title; preserve quoted transport syntax as authored text. Reject remote image URLs, non-raster data such as HTML/SVG, and malformed base64 syntax from saved attachments without losing the accompanying text. Preserve chosen titles, presets, pins, local continuation messages and ordinary Claude text imports. Use the existing importer and conversation interfaces; no particular implementation is required. Grading invokes actual import-and-save code with synthetic filesystem, storage and event ports. Path-only attachments, renderer behavior, image decoding, real transcript discovery, native durability, execution isolation and provider access are separate.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/codex-images.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-codex-images.test.ts"
+          },
+          {
+            "local_path": "graders/codex-images.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/eval-codex-images.config.mjs"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-codex-images.config.mjs"
+      }
+    },
+    {
+      "id": "app-zero-channel-downmix",
+      "name": "Keep degenerate audio channel metadata from crashing sample conversion",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "7c3b846ba35d6b90448b4d72b302c3fbb8f85bcc"
+      },
+      "base_ref": "e3cbb57f61c0805accedf97cf0c062880566ad68",
+      "oracle_ref": "7c3b846ba35d6b90448b4d72b302c3fbb8f85bcc",
+      "oracle_paths": [
+        "crates/oryn-audio/src/utils/audio/convert.rs"
+      ],
+      "trigger_paths": [
+        "crates/oryn-audio/src/utils/audio/convert.rs"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "audio",
+        "preserved-behavior"
+      ],
+      "prompt": "Audio conversion can panic when a device reports zero channels. Repair the existing interleaved-f32-to-mono converter so zero-channel metadata returns the original samples unchanged, including an empty buffer, without panicking. Preserve mono passthrough. For positive multichannel counts, average each frame across the declared channel count, preserve sample order and signed values, and retain real silence from cancellation. Preserve high-channel inputs and historical partial-frame behavior: emit the trailing partial frame using the full declared channel count as the denominator, even when the whole input is shorter than a frame. Empty buffers remain empty. Use the existing converter interface; no particular algorithm is required. Grading compiles the actual complete converter module with synthetic buffers. Device configuration rejection, capture callbacks, Windows COM, operating-system recovery, real recording and execution isolation are outside this narrow conversion task. Do not access recording hardware, user recordings or live services.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/zero-channel-downmix.fixture.rs",
+            "destination_path": ".eval-downmix/outcomes.rs"
+          },
+          {
+            "local_path": "graders/zero-channel-downmix.lib.rs",
+            "destination_path": ".eval-downmix/lib.rs"
+          },
+          {
+            "local_path": "graders/zero-channel-downmix.Cargo.toml.txt",
+            "destination_path": ".eval-downmix/Cargo.toml"
+          }
+        ],
+        "command": "cargo test --offline --manifest-path .eval-downmix/Cargo.toml --test outcomes -- --nocapture"
       }
     }
   ]

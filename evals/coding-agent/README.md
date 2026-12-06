@@ -1,5 +1,16 @@
 # Coding-agent regression evals
 
+`app-zero-channel-downmix` compiles the actual complete converter module with
+synthetic buffers. Ten outcomes cover zero-channel passthrough and preserved
+mono, signed multichannel, silence, empty, high-channel and partial-frame behavior.
+The parent fails the two zero-channel outcomes and preserves eight; the historical
+converter fix and current source pass ten. Run
+`bun test evals/coding-agent/calibrate-zero-channel-downmix.test.js` for calibration.
+The dependency-free Cargo fixture is materialized only at grading, with no build
+cache links. This does not run the full audio crate, capture callbacks, device
+configuration gates, Windows COM or real recordings, and establishes neither
+execution isolation nor model improvement.
+
 The unmarked HTML file-preview case executes ViewerFileContent with the actual
 Markdown, code-renderer, iframe and sandbox helper sources. It checks full and
 snippet previews, parsed content/CSP metadata, source toggling, path transitions,
@@ -67,7 +78,7 @@ The hidden fixture appears only at grading and uses no dependency links.
 This does not establish native recording continuity, real authentication,
 account-switch race safety, browser integration, isolation or model performance.
 
-The current app corpus contains 137 git-mined regressions. See
+The current app corpus contains 142 git-mined regressions. See
 [DESIGN.md](./DESIGN.md) for the Anthropic guidance, source contract, and
 history-mining workflow. The companion website manifest uses this same harness.
 
@@ -532,7 +543,7 @@ local API credentials are synthetic. Only the two production source changes
 are applied by the oracle; builds are created inside each grading workspace.
 
 Run `bun test evals/coding-agent/calibrate-mcp-team-reload.test.js` with the MCP
-package dependencies installed. Eight controls retain the parent/reference
+package dependencies installed. Ten controls retain the parent/reference
 contrast, reject an unused-helper fix, cached settings, stale gateway pairing
 and blanket denial, accept equivalent naming, and distinguish a missing-source
 build failure. These are deterministic corpus/grader tests, not model trials.
@@ -1736,3 +1747,61 @@ required. Run `bun test evals/coding-agent/calibrate-keyboard.test.js`. Hidden
 fixtures and runtime links appear only at grading. This does not verify the
 separate live-capture prepend index repair, full timeline rendering, native
 event delivery, recording persistence, enforced isolation or model performance.
+
+The MCP credential-reload and live-database-boundary graders invoke Vitest directly,
+so changing the candidate package’s `test` script cannot skip hidden assertions.
+Their calibration suites reject broken source with a no-op test script and still
+accept correct source with the same script. This closes that command-dispatch
+bypass; it does not establish an execution sandbox or tamper-proof dependencies.
+
+## Media file URL paths
+
+`app-media-file-url-path` mounts the actual media player and media wrapper with
+synthetic native commands, translation and class-name ports. Nine outcomes cover
+Unix URL slash variants, outer quotes and whitespace, encoded spaces, Windows and
+ordinary paths, malformed escapes, empty input, and audio/video presentation.
+The parent loses four paths and preserves five outcomes; the historical fix and
+current source pass nine. Run `bun test evals/coding-agent/calibrate-media-file-url.test.js`
+for broken/correct/equivalent, unused-source, disconnected-caller, refusal,
+preserved-behavior and missing-source controls. Fixtures and runtime links appear
+only at grading. Native file access/decoding, playback, Markdown filtering,
+cache policy, enforced execution isolation and model performance are unverified.
+
+## Sign-out during account refresh
+
+`app-auth-logout-pending-load` mounts the actual SettingsProvider with synthetic
+HTTP, native event/storage/token, analytics and translation ports. Six outcomes
+cover local and peer-window sign-out, fresh sign-in, explicit verification,
+post-sign-out sign-in and unrelated preference updates. The parent restores a
+signed-out session in two cases while preserving four; the historical fix and
+current provider pass six. Run `bun test evals/coding-agent/calibrate-auth-logout.test.js`
+for correct, broken, equivalent, unused-source, refusal and preserved controls.
+This differs from `app-auth-verification-schedule`, which mocks the provider and
+checks AuthGuard scheduling. Actual multi-window delivery, native credential
+durability, provider revocation, enforced isolation and model gains are unverified.
+
+## Imported agent settings
+
+`app-imported-agent-settings` invokes the real transcript importer and parser
+with synthetic filesystem, persistence and event ports. Eight outcomes cover
+portable Codex/Claude configuration, settings-only refreshes, excluded local
+authority metadata, user-owned chat state, absent configuration, unchanged
+records and unreadable input. The parent fails four settings outcomes and
+preserves four; the historical fix and current source pass eight. Run
+`bun test evals/coding-agent/calibrate-imported-agent-settings.test.js` for
+correct, broken, disconnected, equivalent and preserved-behavior controls.
+This does not verify actual transcript discovery, durable native writes,
+composer selection, enterprise policy, provider execution, isolation or model gains.
+
+## Codex embedded image imports
+
+`app-codex-embedded-image-import` executes the actual importer and parser with
+synthetic filesystem, persistence and event ports. Eleven outcomes cover ordered
+embedded images, image-only messages, missing/changed image refreshes, transport
+markup, unchanged records, rejected sources and preserved conversation state.
+The parent fails five attachment outcomes and preserves six; the historical fix
+and current source pass eleven. Run
+`bun test evals/coding-agent/calibrate-codex-images.test.js` for calibration.
+Fixtures and dependency links appear only at grading. This does not establish
+image decoding/rendering, path-only attachment handling, real discovery, native
+durability, enforced isolation or model performance.

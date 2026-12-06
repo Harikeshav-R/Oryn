@@ -79,7 +79,8 @@ fn owned_log_files(files: Vec<LogFile>) -> Vec<LogFile> {
 fn is_oryn_owned_log_name(name: &str) -> bool {
     crate::log_files::is_panic_log(name)
         || name == crate::recording::recovery_log::LOG_NAME
-        || name == crate::update_diagnostics::LOG_NAME
+        || is_enterprise_takeover_log(name)
+        || crate::update_diagnostics::is_update_log(name)
         || matches!(
             name,
             "oryn.log"
@@ -90,6 +91,16 @@ fn is_oryn_owned_log_name(name: &str) -> bool {
         )
         || is_dated_rolling_log(name, "oryn.")
         || is_dated_rolling_log(name, "oryn-app.")
+}
+
+#[cfg(target_os = "windows")]
+fn is_enterprise_takeover_log(name: &str) -> bool {
+    crate::windows_enterprise_takeover::is_takeover_log(name)
+}
+
+#[cfg(not(target_os = "windows"))]
+fn is_enterprise_takeover_log(_name: &str) -> bool {
+    false
 }
 
 fn is_dated_rolling_log(name: &str, prefix: &str) -> bool {
@@ -308,6 +319,33 @@ mod tests {
         assert!(!report.contains("private-person@example.com"));
         assert!(!report.contains("/Users/private"));
         assert!(!report.contains("client-tax-return"));
+    }
+
+    #[cfg(feature = "enterprise-build")]
+    #[tokio::test]
+    async fn full_quality_upload_failure_survives_support_collection_and_rotation() {
+        let dir = tempfile::tempdir().unwrap();
+        crate::enterprise::sync::tests::check_large_frame_upload_failure(dir.path()).await;
+        let current = dir.path().join("oryn-app.2026-11-27.log");
+        tokio::fs::rename(&current, dir.path().join("oryn-app.2026-11-27.1.log"))
+            .await
+            .unwrap();
+        tokio::fs::write(&current, "INFO recorder restarted\n")
+            .await
+            .unwrap();
+        let report = collect_redacted_from_dirs(&[dir.path().to_path_buf()])
+            .await
+            .unwrap();
+        for expected in [
+            "full-quality screenshot upload failed",
+            "screenshot remains pending",
+            "409",
+            "frame_id=1",
+            "4194304",
+            "recorder restarted",
+        ] {
+            assert!(report.contains(expected), "missing {expected}: {report}");
+        }
     }
 
     #[tokio::test]
