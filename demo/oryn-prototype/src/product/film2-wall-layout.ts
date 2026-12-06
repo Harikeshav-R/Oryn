@@ -26,13 +26,16 @@ export const wallTileAnchor = (tile: number): string => `wall-tile-${String(tile
 export const WALL_GRID = r(48, 128, 1184, 454)
 /** Above the grid, clear of the progress rail (y 16 to 44). */
 export const WALL_HEADER = r(48, 60, 1184, 56)
-/** Four counter cells, 200 wide with 12 px gaps, right-aligned to the grid edge. The gap left of them is free for the stage's time badge. */
+/** Four counter cells, 168 wide with 12 px gaps, right-aligned to the grid edge. The space between the title block and the counters is the stage's `38 min` badge slot. */
 export const WALL_COUNTERS = {
-  processed: r(396, 60, 200, 56),
-  verified: r(608, 60, 200, 56),
-  held: r(820, 60, 200, 56),
-  escalated: r(1032, 60, 200, 56),
+  processed: r(524, 60, 168, 56),
+  verified: r(704, 60, 168, 56),
+  held: r(884, 60, 168, 56),
+  escalated: r(1064, 60, 168, 56),
 } as const
+
+/** Free space beside the header title for the stage's `38 min` badge (S-613). Not an anchor: the stage places the badge, the product never draws it. Clear of the title (to x 360) and the counters (from x 524). */
+export const WALL_BADGE_SLOT = r(372, 72, 140, 32)
 
 /** The detail window scales into tile 1 uniformly by tile width over window width; the tile clips the rest (the bottom 80 authored px). */
 export const WALL_TILE_SEAM_SCALE = WALL_TILE_WIDTH / 1280

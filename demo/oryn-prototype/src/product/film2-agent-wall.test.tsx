@@ -17,6 +17,7 @@ import {
   FILM2_WALL_ANCHORS,
   WALL_CURSOR_SCALE,
   WALL_GRID,
+  WALL_BADGE_SLOT,
   WALL_HEADER,
   WALL_TILE_HEIGHT,
   WALL_TILE_POINTS,
@@ -98,6 +99,17 @@ describe('f2-n6-agent-wall clip', () => {
         expect(rect.x + rect.width).toBeLessThanOrEqual(WALL_HEADER.x + WALL_HEADER.width)
       }
     }
+  })
+
+  test('the header leaves a clear slot for the stage badge between the title block and the counters, inside the header and above y600', () => {
+    const slot = WALL_BADGE_SLOT
+    expect(slot.x).toBeGreaterThanOrEqual(360)
+    expect(slot.x + slot.width).toBeLessThanOrEqual(FILM2_WALL_ANCHORS['counter-processed']?.x as number)
+    expect(slot.y).toBeGreaterThanOrEqual(WALL_HEADER.y)
+    expect(slot.y + slot.height).toBeLessThanOrEqual(WALL_HEADER.y + WALL_HEADER.height)
+    // The counters do not overlap one another.
+    const cells = ['counter-processed', 'counter-verified', 'counter-held', 'counter-escalated'].map((name) => FILM2_WALL_ANCHORS[name] as Rect)
+    cells.slice(1).forEach((cell, i) => expect(cell.x).toBeGreaterThanOrEqual((cells[i] as Rect).x + (cells[i] as Rect).width))
   })
 
   test('every anchor rectangle is valid on every frame, except wall-tile-10-held before the agent stops', () => {
