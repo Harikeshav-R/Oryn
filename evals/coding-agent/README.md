@@ -1,5 +1,18 @@
 # Coding-agent regression evals
 
+`ai-gateway-null-model-accounting` executes the complete accounting module's
+existing exports without provider or database calls. Thirteen outcomes cover
+absent model names and preserved unknown-string, measured/estimated token,
+versioned-name, priced-model and free-model behavior. The parent fails six
+missing-model outcomes and preserves seven; the historical fix and current
+source pass thirteen. Run
+`bun test evals/coding-agent/calibrate-null-model-accounting.test.js` for eleven
+controls, including equivalent guards, unused correct code, blanket fallback,
+lost free classification and missing-source setup errors. The fixture appears
+only at grading and needs no dependency links. This does not execute HTTP
+admission, real billing or settlement, and does not establish agent isolation
+or model performance.
+
 `app-zero-channel-downmix` compiles the actual complete converter module with
 synthetic buffers. Ten outcomes cover zero-channel passthrough and preserved
 mono, signed multichannel, silence, empty, high-channel and partial-frame behavior.
@@ -1805,3 +1818,13 @@ and current source pass eleven. Run
 Fixtures and dependency links appear only at grading. This does not establish
 image decoding/rendering, path-only attachment handling, real discovery, native
 durability, enforced isolation or model performance.
+
+### HTTP MCP search evidence
+
+`app-mcp-search-source-evidence` exercises the actual HTTP MCP server and SDK client against a synthetic loopback backend. It checks frame/chunk references, input-event text, bounded and explicitly unlimited reads, pagination, missing IDs, empty results and upstream refusal. The broken parent fails five outcomes while preserving four; the historical reference passes nine.
+
+Run `bun test evals/coding-agent/calibrate-mcp-search-evidence.test.js` to check the historical contrast, current source, equivalent implementation and broken/bypass controls. Dependencies are linked only for grading. This does not establish stdio/native telemetry, disconnect cleanup, live authentication, model performance or enforced host isolation. The existing activity-summary case tests another public tool.
+
+## Fixed-term manual grants
+
+`app-manual-grant-payment-prompts` executes the actual trial and contextual-card eligibility functions with synthetic accounts and a frozen clock. The parent fails four grant outcomes and preserves eighteen; the source-only reference and current source pass all twenty-two. Signup trials, ordinary payers, enterprise accounts, expired/invalid evidence and eligibility refusals remain covered. Run `bun test evals/coding-agent/calibrate-manual-grant.test.js` for correct, broken, equivalent, disconnected-caller, blanket-exemption and missing-source controls. Fixtures and dependencies appear only at grading. This does not establish rendered UI, native recording, live billing, identity-provider verification, enforced agent isolation or model performance.

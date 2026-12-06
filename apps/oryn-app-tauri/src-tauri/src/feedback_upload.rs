@@ -346,6 +346,10 @@ async fn collect_migration_diagnostics_from_root(root: std::path::PathBuf) -> St
             // if the snapshot directory is missing or unreadable.
             json!({
                 "attempts": attempts,
+                "sqlite_planner": match oryn_db::planner_stats::report(&root) {
+                    Ok(report) => json!(report),
+                    Err(_) => json!({"error": "Could not read SQLite planner maintenance diagnostics"}),
+                },
                 "retry_block": crate::storage_migration::saved_migration_error(&root),
             })
         }),
@@ -1359,6 +1363,105 @@ mod tests {
         })
         .await
         .unwrap();
+    }
+
+    #[tokio::test]
+    async fn planner_maintenance_failure_survives_restart_and_reaches_redacted_support() {
+        let root = tempfile::tempdir().unwrap();
+        let path = root.path().join("db.sqlite");
+        let db = oryn_db::DatabaseManager::new(
+            path.to_str().unwrap(),
+            oryn_config::DbConfig { write_pool_max: 1, ..Default::default() },
+        )
+        .await
+        .unwrap();
+        db.execute_raw_sql_write("INSERT INTO frames(timestamp,full_text) VALUES('2026-11-27','private history password=hunter2')").await.unwrap();
+        db.execute_raw_sql_write("PRAGMA query_only=ON").await.unwrap();
+        // A genuine SQLite failure, not a fabricated diagnostic record.
+        let attempt = db.maintain_planner_statistics().await;
+        assert_eq!(attempt.sqlite_code.as_deref(), Some("8"));
+        db.execute_raw_sql_write("PRAGMA query_only=OFF").await.unwrap();
+        db.close().await;
+        // The originating engine and its rolling logs are gone. Collect and
+        // redact the persisted attempt, then inspect the mock support upload.
+        assert_migration_report_uploaded(
+            root.path(),
+            &[
+                "sqlite_planner", "duration_ms", "last_failure", "deferred",
+                "attempt to write a readonly database", "sqlite_code",
+            ],
+        )
+        .await;
+    }
+
+    #[tokio::test]
+    async fn compact_preflight_failure_reaches_support_after_restart_and_rotation() {
+        let root = tempfile::tempdir().unwrap();
+        let mut options = oryn_db::storage::MigrationOptions::default();
+        options.budget.disk_reserve_bytes = 0;
+        let db =
+            oryn_db::DatabaseManager::new_hybrid(root.path(), Default::default(), options)
+                .await
+                .unwrap();
+        let mut descriptor = oryn_db::storage::StorageDescriptor::read(root.path())
+            .unwrap()
+            .unwrap();
+        descriptor.budget.disk_reserve_bytes = u64::MAX;
+        db.execute_raw_sql_write(&format!(
+            "UPDATE storage_metadata SET descriptor='{}'",
+            serde_json::to_string(&descriptor).unwrap().replace('\'', "''"),
+        )).await.unwrap();
+        std::fs::write(
+            root.path().join("storage.json"),
+            serde_json::to_vec(&descriptor).unwrap(),
+        )
+        .unwrap();
+        db.close().await;
+        // Run the real preflight and persist its outcome before collecting it.
+        let error = oryn_db::storage::compact(root.path(), Default::default())
+            .await
+            .unwrap_err();
+        assert!(error
+            .to_string()
+            .contains("insufficient compact disk reserve"));
+        assert!(!root.path().join("storage-maintenance.json").exists());
+        // Subsequent recovery attempts must not displace the compaction cause.
+        for kind in ["recovery1", "recovery2", "recovery3", "recovery4"] {
+            oryn_db::storage::diagnostics::observe(root.path(), kind, |_, _| {}, async {
+                Ok::<_, String>(())
+            })
+            .await
+            .unwrap();
+            tokio::time::timeout(std::time::Duration::from_secs(5), async {
+                loop {
+                    if oryn_db::storage::diagnostics::recent(root.path())
+                        .unwrap()
+                        .iter()
+                        .any(|snapshot| snapshot.kind == kind && snapshot.status == "completed")
+                    {
+                        break;
+                    }
+                    tokio::time::sleep(std::time::Duration::from_millis(10)).await;
+                }
+            })
+            .await
+            .unwrap();
+        }
+        assert_migration_report_uploaded(
+            root.path(),
+            &[
+                "compact",
+                "failed",
+                "compact_copy_preflight",
+                "insufficient compact disk reserve",
+                "available_bytes",
+                "required_bytes",
+                "reserve_bytes",
+                "source retained",
+                "retry compact",
+            ],
+        )
+        .await;
     }
 
     #[tokio::test]

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "suite": "oryn-app-coding-agent-regressions",
-  "dataset_version": "2026-11-27-codex-embedded-images",
+  "dataset_version": "2026-11-28-manual-grant",
   "suite_type": "regression",
   "owner": "oryn engineering",
   "policy": {
@@ -5931,6 +5931,130 @@
           }
         ],
         "command": "cargo test --offline --manifest-path .eval-downmix/Cargo.toml --test outcomes -- --nocapture"
+      }
+    },
+    {
+      "id": "app-mcp-search-source-evidence",
+      "name": "Preserve source evidence through HTTP MCP search",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "fd797a4607f7def147171ac23a6c061cf4920d9f"
+      },
+      "base_ref": "0d082079f354e42ef8b51baafe4bc258b30cded2",
+      "oracle_ref": "fd797a4607f7def147171ac23a6c061cf4920d9f",
+      "oracle_paths": [
+        "packages/oryn-mcp/src/http-server.ts",
+        "packages/oryn-mcp/src/search-result.ts",
+        "packages/oryn-mcp/src/call-observation.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "packages/oryn-mcp/src/**"
+      ],
+      "tags": [
+        "regression",
+        "mcp",
+        "evidence",
+        "pagination"
+      ],
+      "prompt": "HTTP MCP search_content loses the source references needed to inspect returned evidence and can discard input-event text. Repair the existing public tool. Screen and input results with valid backend frame IDs must retain frame_id=<id> and oryn://frame/<id>; audio results must retain chunk_id=<id> and transcription. Preserve zero and other nonnegative safe integer IDs, and never invent references for missing, negative or nonnumeric IDs. Keep source text in the response. Default long screen text must be bounded while preserving its beginning, end and source reference: for one 3008-character result, the complete response must stay below 1500 characters. An explicitly scoped max_content_length:0 read must preserve the full text. Preserve next-page offset hints when more results remain, but do not suggest another offset on a final nonempty page. Keep empty-result messages and upstream HTTP403 failures distinct. Exercise the actual HTTP MCP server with its SDK client and synthetic loopback backend. No private helper name, extraction or formatting outside these public references is required. This task does not establish stdio behavior, native telemetry, real customer retrieval, live authentication or client-disconnection cleanup. Do not call live services.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "packages/oryn-mcp/node_modules",
+          "destination_path": "packages/oryn-mcp/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/mcp-search-evidence.fixture.ts.txt",
+            "destination_path": "packages/oryn-mcp/src/eval-evidence.test.ts"
+          }
+        ],
+        "command": "cd packages/oryn-mcp && ORYN_MCP_TELEMETRY_DISABLED=1 DO_NOT_TRACK=1 node node_modules/vitest/vitest.mjs run src/eval-evidence.test.ts"
+      }
+    },
+    {
+      "id": "ai-gateway-null-model-accounting",
+      "name": "Preserve accounting fallbacks when the model name is absent",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "982e1b2849b81966153cba1cd7d30e07a26ed25b"
+      },
+      "base_ref": "4b8326d778d7ea2ced2a80ea9cf92b63ba59795e",
+      "oracle_ref": "982e1b2849b81966153cba1cd7d30e07a26ed25b",
+      "oracle_paths": [
+        "packages/ai-gateway/src/services/cost-tracker.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "accounting",
+        "missing-input",
+        "preserved-behavior"
+      ],
+      "prompt": "Gateway accounting crashes when the model name is absent. Repair the existing exported getModelCost, isZeroCostModel and inferProvider behavior for undefined and null model names: return the existing unknown-model estimate of 0.01 USD, false for free-model classification, and unknown for provider inference without throwing. The unknown estimate applies with either absent or measured token counts. Preserve the same behavior for empty, whitespace-only and unrecognized model strings. Preserve known-model accounting: the existing gpt-5.4-nano table uses 0.20 USD per million input tokens and 1.25 per million output tokens, gives 0.00045 for 1000 input/200 output, zero for zero tokens, and 0.001025 when both token counts are null. A lone null token count contributes zero when the other is measured. Preserve case-insensitive versioned-name matching and the longest matching price entry, OpenAI provider inference, and the existing oryn-event-classifier free/zero-cost/oryn-vllm behavior. These are repository pricing fixtures, not a claim about current external prices. Any implementation meeting the exported behavior is acceptable; do not require a specific private helper. The grader executes the complete accounting module without database or provider calls. This case does not establish HTTP admission, live billing, settlement durability, deployment, agent isolation or model capability. Add focused tests.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 30,
+        "fixtures": [
+          {
+            "local_path": "graders/null-model-accounting.fixture.ts.txt",
+            "destination_path": "packages/ai-gateway/src/test/eval-null-model-accounting.test.ts"
+          }
+        ],
+        "command": "\"${BUN_BIN:-bun}\" test packages/ai-gateway/src/test/eval-null-model-accounting.test.ts"
+      }
+    },
+    {
+      "id": "app-manual-grant-payment-prompts",
+      "name": "Honor active fixed-term grants across trial and card eligibility",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "b1c2736e8c0d6218be4d8053c84a3920912956cb"
+      },
+      "base_ref": "2670901fe575db4715830fdaa9e39512356d32c0",
+      "oracle_ref": "b1c2736e8c0d6218be4d8053c84a3920912956cb",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/app-entitlement.ts",
+        "apps/oryn-app-tauri/lib/card-ask/gating.ts",
+        "apps/oryn-app-tauri/lib/first-run/trial-activation.ts"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/app-entitlement.ts",
+        "apps/oryn-app-tauri/lib/card-ask/gating.ts",
+        "apps/oryn-app-tauri/lib/first-run/trial-activation.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "entitlement",
+        "preserved-behavior"
+      ],
+      "prompt": "An account with verified, active fixed-term manual app access and no payment card is still sent through trial activation and contextual card requests. Repair the existing account eligibility flow so a consistent paid plan with fresh entitlement evidence, active app feature and a future subscription period end exempts the account from trial activation, new-trial enrollment and contextual card requests. Accept whitespace/case-normalized manual source values. Profile signup trials use expires_at rather than a subscription period end and must retain their ordinary trial/card eligibility. Do not exempt inactive, expired (including exactly at the deadline), invalid or absent period ends, stale checked evidence without grace, missing app features, non-manual or conflicting unpaid source evidence, inconsistent plan truth or explicit app denial. Preserve card-backed subscription and enterprise-account exemptions, signed-out refusal, settings-loading refusal and existing-install trial refusal. Keep existing public interfaces compatible; no particular helper or implementation is required. Grading exercises actual eligibility functions with synthetic accounts and a frozen clock, not rendered UI, native recording, live billing, provider authentication or execution isolation.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/manual-grant.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/lib/first-run/manual-grant.eval.test.ts"
+          },
+          {
+            "local_path": "graders/manual-grant.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/manual-grant.config.mjs"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config manual-grant.config.mjs"
       }
     }
   ]

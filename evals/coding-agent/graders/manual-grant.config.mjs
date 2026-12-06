@@ -1,0 +1,5 @@
+// oryn — AI that knows everything you've seen, said, or heard
+// https://oryn.dev
+import {defineConfig} from "vitest/config";
+import {fileURLToPath} from "node:url";
+export default defineConfig({resolve:{alias:{"@":fileURLToPath(new URL(".",import.meta.url))}},test:{environment:"node",include:["lib/first-run/manual-grant.eval.test.ts"],maxWorkers:1,minWorkers:1}});
