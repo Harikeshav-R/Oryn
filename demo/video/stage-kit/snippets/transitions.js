@@ -645,6 +645,25 @@ function kitFilm2DetailToWall(tl, targets, opts) {
   return { start: at, end: end, tileRect: r };
 }
 
+/* Film 2 detail-to-wall WITHOUT a zoom (owner rule A4; this replaces the scale-into-tile move for the 120.0 handoff).
+   detail and wall are separate untimed full-frame sibling layers: detail holds the last detail frame, wall is the wall clip's
+   layer behind it. The detail layer dissolves out while the wall dissolves in over the same frames, both on power2.inOut so the
+   two opacities always sum to 1 (no dark or washed-out dip). Nothing is scaled, translated or clipped; captions and rail stay
+   outside both layers. Wall tile 1 shows the same window as the detail's last frame, so the dissolve lands on the held state.
+   Options use scene-local seconds: {at, duration:1, reduced:false}; the duration must be a positive even number of frames. */
+function kitFilm2DetailToWallFade(tl, targets, opts) {
+  var H = "kitFilm2DetailToWallFade", o = kitTrOpts({ at: 0, duration: 1, reduced: false }, opts);
+  var at = kitTrTime(H, o.at, "at"), d = kitTrTime(H, o.duration, "duration");
+  if (d <= 0 || kitTrFrames(H, d, "duration") % 2) kitTrFail(H, "duration must contain a positive even number of frames");
+  var detail = kitTrTarget(H, targets.detail, "detail");
+  var wall = kitTrTarget(H, targets.wall, "wall");
+  if (detail === wall || detail.contains(wall) || wall.contains(detail)) kitTrFail(H, "detail and wall must be separate sibling layers, neither inside the other");
+  var span = o.reduced ? 0 : d;
+  kitTrTween(H, tl, wall, { opacity: 0 }, { opacity: 1 }, at, span, "power2.inOut");
+  kitTrTween(H, tl, detail, { opacity: 1 }, { opacity: 0 }, at, span, "power2.inOut");
+  return { start: at, end: at + span };
+}
+
 /* Counter snapshots are authored markup, one complete row per fixture-derived
    state. Each row has data-film2-at (scene-local seconds); first row starts at
    scene time zero. The rows are mutually exclusive and safe under random seeks. */

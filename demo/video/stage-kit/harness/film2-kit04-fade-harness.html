@@ -1,0 +1,39 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body { margin: 0; } .stage { position: relative; width:1280px; height:720px; overflow:hidden; background:#ddd; }
+#wall { position:absolute; inset:0; background:#aaa; } #tile { position:absolute; left:48px; top:128px; width:284px; height:142px; overflow:hidden; background:linear-gradient(90deg,#f6f6f3 50%,#ccc 50%); }
+#detail { position:absolute; left:0; top:0; width:1280px; height:720px; overflow:hidden; z-index:2; background:linear-gradient(90deg,#f6f6f3 50%,#ccc 50%); }
+#rail { position:absolute; top:16px; left:332px; width:616px; height:28px; background:#111; z-index:5; }
+#caption { position:absolute; top:634px; left:128px; width:1024px; height:54px; background:#111; z-index:5; }
+</style></head><body><div class="stage"><div id="wall"><div id="tile"></div></div><div id="detail"></div><div id="rail"></div><div id="caption"></div></div>
+<script src="../../hackathon/assets/vendor/gsap.min.js"></script><script src="../snippets/transitions.js"></script><script>
+const tl = gsap.timeline({paused:true});
+const info = kitFilm2DetailToWallFade(tl, { detail:'#detail', wall:'#wall' }, {at:120});
+kitTrCheck(tl);
+const q = id => document.querySelector(id), op = id => +getComputedStyle(q(id)).opacity, rect = id => { const r = q(id).getBoundingClientRect(); return [r.x, r.y, r.width, r.height] };
+window.testErrors = []; const check = (ok, msg) => { if (!ok) testErrors.push(msg) };
+const base = { detail: rect('#detail'), wall: rect('#wall'), tile: rect('#tile'), rail: rect('#rail'), caption: rect('#caption') };
+check(info.start === 120 && info.end === 121, 'window ' + JSON.stringify(info));
+const samples = {};
+for (const time of [0, 119.967, 120, 120.25, 120.5, 120.75, 121, 121.033, 130, 144]) {
+  tl.seek(time, false);
+  samples[time] = { d: op('#detail'), w: op('#wall') };
+  check(JSON.stringify([rect('#detail'), rect('#wall'), rect('#tile'), rect('#rail'), rect('#caption')]) === JSON.stringify([base.detail, base.wall, base.tile, base.rail, base.caption]), 'geometry changed at ' + time + ' (a fade must not scale, move or clip anything)');
+  check(getComputedStyle(q('#detail')).transform === 'none' && getComputedStyle(q('#wall')).transform === 'none', 'transform written at ' + time);
+  check(Math.abs(samples[time].d + samples[time].w - 1) < 1e-6, 'opacities do not sum to 1 at ' + time + ': ' + JSON.stringify(samples[time]));
+}
+check(samples[119.967].d === 1 && samples[119.967].w === 0, 'detail must be solid before the window');
+check(samples[120].d === 1 && samples[120].w === 0, 'start state');
+check(Math.abs(samples[120.5].d - 0.5) < 1e-6, 'midpoint is not half');
+check(samples[121].d === 0 && samples[121].w === 1, 'end state');
+check(samples[121.033].d === 0 && samples[144].w === 1, 'wall not held after the window');
+check(samples[120.25].d > 0.5 && samples[120.75].d < 0.5, 'not an ease in-out');
+for (const time of [121, 120.1, 0, 120.9, 130]) { tl.seek(time, false); check(Math.abs(op('#detail') + op('#wall') - 1) < 1e-6, 'reverse seek sum ' + time); }
+tl.seek(120.5, false); const mid = op('#detail'); tl.seek(130, false); tl.seek(120.5, false); check(op('#detail') === mid, 'seek order changes the midpoint');
+const bad = (fn) => { try { fn(); return false } catch (e) { return true } };
+check(bad(() => kitFilm2DetailToWallFade(gsap.timeline({paused:true}), { detail:'#wall', wall:'#tile' }, {at:1})), 'nested wall accepted');
+check(bad(() => kitFilm2DetailToWallFade(gsap.timeline({paused:true}), { detail:'#detail', wall:'#wall' }, {at:1, duration:0.5})), 'odd frame count accepted');
+check(bad(() => kitFilm2DetailToWallFade(gsap.timeline({paused:true}), { detail:'#detail', wall:'#wall' }, {at:1.01})), 'off-grid time accepted');
+const reduced = gsap.timeline({paused:true}); kitFilm2DetailToWallFade(reduced, { detail:'#detail', wall:'#wall' }, {at:5, reduced:true}); reduced.seek(5.0001, false);
+check(op('#detail') === 0 && op('#wall') === 1, 'reduced motion does not jump to the end state');
+window.ready = true;
+</script></body></html>
