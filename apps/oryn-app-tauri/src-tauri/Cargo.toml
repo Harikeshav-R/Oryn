@@ -7,7 +7,7 @@ members = ["wer-dump-helper", "windows/persistence-supervisor", "release-router-
 
 [package]
 name = "oryn-app"
-version = "2.7.88"
+version = "2.7.90"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -312,6 +312,7 @@ enterprise-build = [
     "dep:thiserror",
     "dep:oryn-sync",
     "oryn-core/enterprise-build",
+    "oryn-config/enterprise-build",
 ]
 
 qwen3-asr = ["oryn-engine/qwen3-asr"]

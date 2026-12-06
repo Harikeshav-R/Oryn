@@ -42,6 +42,54 @@ pub const STARTER_SKILLS: &[(&str, &str)] = &[
         "oryn-shareable-recap",
         include_str!("../assets/skills/oryn-shareable-recap/SKILL.md"),
     ),
+    (
+        "oryn-decision-history",
+        include_str!("../assets/skills/oryn-decision-history/SKILL.md"),
+    ),
+    (
+        "oryn-project-handoff",
+        include_str!("../assets/skills/oryn-project-handoff/SKILL.md"),
+    ),
+    (
+        "oryn-resume-work",
+        include_str!("../assets/skills/oryn-resume-work/SKILL.md"),
+    ),
+    (
+        "oryn-commitment-review",
+        include_str!("../assets/skills/oryn-commitment-review/SKILL.md"),
+    ),
+    (
+        "oryn-project-status",
+        include_str!("../assets/skills/oryn-project-status/SKILL.md"),
+    ),
+    (
+        "oryn-customer-context",
+        include_str!("../assets/skills/oryn-customer-context/SKILL.md"),
+    ),
+    (
+        "oryn-bug-report",
+        include_str!("../assets/skills/oryn-bug-report/SKILL.md"),
+    ),
+    (
+        "oryn-incident-timeline",
+        include_str!("../assets/skills/oryn-incident-timeline/SKILL.md"),
+    ),
+    (
+        "oryn-workflow-discovery",
+        include_str!("../assets/skills/oryn-workflow-discovery/SKILL.md"),
+    ),
+    (
+        "oryn-process-guide",
+        include_str!("../assets/skills/oryn-process-guide/SKILL.md"),
+    ),
+    (
+        "oryn-interview-synthesis",
+        include_str!("../assets/skills/oryn-interview-synthesis/SKILL.md"),
+    ),
+    (
+        "oryn-writing-context",
+        include_str!("../assets/skills/oryn-writing-context/SKILL.md"),
+    ),
 ];
 const MARKER: &str = ".oryn-starter-v1";
 
@@ -230,7 +278,7 @@ mod tests {
     fn bundle_installs_and_is_idempotent() {
         let t = Temp::new();
         let paths = install(&t.0).unwrap();
-        assert_eq!(paths.len(), 8);
+        assert_eq!(paths.len(), STARTER_SKILLS.len());
         assert_eq!(install(&t.0).unwrap(), paths);
         for ((name, body), path) in STARTER_SKILLS.iter().zip(paths) {
             assert!(body.contains(&format!("name: {name}")));
@@ -286,6 +334,42 @@ mod tests {
         install_store(&t.0).unwrap();
         assert!(!t.0.join(name).exists());
     }
+    #[test]
+    fn expanded_bundle_upgrades_store_without_resurrecting_deleted_or_edited_skills() {
+        let t = Temp::new();
+        // Simulate the original eight-workflow release and its persisted index.
+        let previous = &STARTER_SKILLS[..8];
+        for (name, body) in previous {
+            install_one(&t.0, name, body).unwrap();
+        }
+        fs::write(
+            t.0.join(".oryn-starters-installed-v1"),
+            previous
+                .iter()
+                .map(|(name, _)| format!("{name}\n"))
+                .collect::<String>(),
+        )
+        .unwrap();
+        let deleted = previous[0].0;
+        fs::remove_dir_all(t.0.join(deleted)).unwrap();
+        let edited = t.0.join(previous[1].0).join("SKILL.md");
+        fs::write(&edited, "custom meeting preparation").unwrap();
+
+        install_store(&t.0).unwrap();
+        assert!(!t.0.join(deleted).exists());
+        assert_eq!(
+            fs::read_to_string(edited).unwrap(),
+            "custom meeting preparation"
+        );
+        for (name, body) in &STARTER_SKILLS[8..] {
+            assert_eq!(
+                fs::read_to_string(t.0.join(name).join("SKILL.md")).unwrap(),
+                *body
+            );
+        }
+        assert_eq!(install_store(&t.0).unwrap().len(), STARTER_SKILLS.len() - 1);
+    }
+
     #[test]
     fn reject_unknown_names() {
         let t = Temp::new();

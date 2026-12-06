@@ -6,6 +6,7 @@ import {
   ArrowDown,
   ArrowUp,
   GripVertical,
+  ChevronDown,
   MoreHorizontal,
   Plus,
   Trash2,
@@ -14,12 +15,14 @@ import {
 import type { WorkflowMap, WorkflowStage } from "./model";
 import {
   moveBlock,
+  isUnchangedStage,
   validWorkflowEdit,
   workflowEdit,
   type WorkflowEdit,
   type StageEdit,
 } from "./workflow-edits";
 import { InlineText } from "./inline-text";
+import { TimingDisclosure } from "./timing-disclosure";
 import styles from "./workflow-editor.module.css";
 
 function Text(props: Parameters<typeof InlineText>[0] & { title?: boolean }) {
@@ -60,6 +63,7 @@ export function WorkflowEditor({ workflow, save, actions, renderSource }: {
     } catch { /* Optional tab-local recovery. */ }
     return initial;
   });
+  const unchangedStages = draft.stages.length === workflow.stages.length && draft.stages.every((stage, index) => stage.sourceIndex === index && isUnchangedStage(stage, workflow.stages[index]));
   const [history, setHistory] = useState<EditorDraft[]>([]);
   const [saving, setSaving] = useState(false);
   const [savedOnce, setSavedOnce] = useState(false);
@@ -253,12 +257,16 @@ export function WorkflowEditor({ workflow, save, actions, renderSource }: {
       )}
       <fieldset>
         <div className={styles.intro}>
+          <div className={styles.titleRow}>
           <Text
             title
             label="Workflow title"
             value={draft.title}
             onChange={(title) => change({ ...draft, title })}
           />
+          <TimingDisclosure label="Workflow timing" value={unchangedStages ? workflow.timing : null}
+            measured={unchangedStages && workflow.durationSource === "measured-meeting" ? { minutes: workflow.totalMinutes, samples: workflow.durationSampleCount ?? 0 } : undefined} />
+          </div>
           <Text
             label="Workflow description"
             value={draft.description}
@@ -336,6 +344,10 @@ export function WorkflowEditor({ workflow, save, actions, renderSource }: {
                 value={stage.name}
                 onChange={(name) => stageChange(index, { ...stage, name })}
               />
+                <div className={styles.stepActions}>
+                <TimingDisclosure label={`Timing for step ${index + 1}`} value={stage.sourceIndex !== null &&
+                  isUnchangedStage(stage, workflow.stages[stage.sourceIndex])
+                    ? workflow.stages[stage.sourceIndex]?.timing : null} />
                 <details data-step-actions className={styles.controls} onKeyDown={event => {
                   if (event.key === "Escape") {
                     event.preventDefault(); event.stopPropagation();
@@ -376,6 +388,7 @@ export function WorkflowEditor({ workflow, save, actions, renderSource }: {
                     <Trash2 size={15} />
                   </button>
                 </div></details>
+                </div>
               </div>
               <Text
                 rich
@@ -455,32 +468,10 @@ export function WorkflowEditor({ workflow, save, actions, renderSource }: {
                       <GripVertical size={15} />
                     </button>
                     {blockMenu === detail.key && <div role="dialog" aria-label={`Actions for block ${detailIndex + 1} in step ${index + 1}`} className={styles.blockMenu}>
-                      <label>Block type
-                    <select
-                      autoFocus
-                      aria-label={`Block ${detailIndex + 1} type in step ${index + 1}`}
-                      value={detail.kind}
-                      onChange={(e) =>
-                        stageChange(index, {
-                          ...stage,
-                          procedure: stage.procedure.map((p, i) =>
-                            i === detailIndex
-                              ? { ...p, kind: e.target.value as typeof p.kind }
-                              : p,
-                          ),
-                        })
-                      }
-                    >
-                      {["action", "input", "output", "decision", "check"].map(
-                        (kind) => (
-                          <option key={kind}>{kind}</option>
-                        ),
-                      )}
-                    </select>
-                      </label>
                     <button
                       type="button"
                       title="Delete block"
+                      autoFocus
                       aria-label={`Delete block ${detailIndex + 1} in step ${index + 1}`}
                       onClick={() => {
                         setBlockMenu(null);
@@ -496,7 +487,24 @@ export function WorkflowEditor({ workflow, save, actions, renderSource }: {
                     </button>
                     </div>}
                     </div>
-                    {detail.kind !== "action" && <span className={styles.kindLabel}>{detail.kind}</span>}
+                    <div className={styles.kindLabel} data-kind={detail.kind}>
+                      <select
+                        aria-label={`Block ${detailIndex + 1} type in step ${index + 1}`}
+                        title="Change block type"
+                        value={detail.kind}
+                        onChange={(e) => stageChange(index, {
+                          ...stage,
+                          procedure: stage.procedure.map((p, i) =>
+                            i === detailIndex ? { ...p, kind: e.target.value as typeof p.kind } : p,
+                          ),
+                        })}
+                      >
+                        {["action", "input", "output", "decision", "check"].map(kind =>
+                          <option key={kind} value={kind}>{kind}</option>,
+                        )}
+                      </select>
+                      <ChevronDown size={12} aria-hidden="true" />
+                    </div>
                     <Text
                       rich
                       label={`Block ${detailIndex + 1} in step ${index + 1}`}
