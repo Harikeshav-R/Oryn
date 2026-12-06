@@ -1,0 +1,97 @@
+AUD-03 hackathon mix (2026-12-01)
+=================================
+Picture, captions, transcript, scene files, take files, stems and cue ledger: untouched (picture lock kept).
+Changed: index.html only (root audio lanes + one root attribute). Nothing in this file was heard by the model: every statement is measured.
+
+1. AUDIO OWNERSHIP (checked on `npx hyperframes timeline --json`, work/AUD-03-timeline-before.json before, after identical for the 15 scene hosts)
+   - On-camera voice, once each, as the take's own sound (data-has-audio="true", no gain, no copy anywhere else):
+       hk-h1-intro-presenter  assets/footage/hk-hook.mov   abs 0-10 s     stereo AAC, -15.5 LUFS, true peak -0.4 dBTP (raw take)
+       hk-h5-close-presenter  assets/footage/hk-close.mov  abs 170-175 s   stereo AAC, -14.8 LUFS, true peak -1.2 dBTP (raw take)
+   - Every other <video> (28 more: clips, Bob recordings) is muted. No other <audio> exists. hackathon-guide.wav is not mounted (no guide beeps).
+   - Render proof of "once": render minus the arithmetic sum of the four sources differs by -29 dB (0-10 s, where the limiter acts on the first word)
+     to -37 dB (elsewhere) re the mix; a second copy of a take would sit at 0 dB.
+   - Narration is silent (digital) 0-9.70 s and 170.25-175.25 s (VO-01), so the takes carry those windows alone; no voice is time-stretched.
+
+2. MOUNTED AUDIO (index.html, root, 0-182 s; ids unchanged; no new ids)
+   id        file                              lane  start/dur   data-volume (dB)   other
+   hk-music  assets/audio/hackathon-music.wav  4     0 / 182     0.5   (-6.0)       data-fade-in 0.25, data-fade-out 0.5; mood automation stays baked in the stem
+   hk-sfx    assets/audio/hackathon-sfx.wav    5     0 / 182     0.25  (-12.0)      data-automation volume lane: -3 dB dips (-4 dB at 25.65), see 4.
+   hk-vo     assets/audio/hackathon-vo.wav     6     0 / 182     1.52  (+3.6)       none (no fx, no fades beyond the file's own 50 ms ramps)
+   root #root                                                                       data-fx-chain: truepeak "master-tp" ceiling -1.5 dBTP, lookahead 3 ms, release 120 ms
+   Stems are byte-identical to AUD-01 / VO-01 (sha256 music 58a0a609, sfx 9e0ab55c, vo 6cb5e09c; vo-original.m4a ca871e57 untouched).
+   Before: music 0.4, sfx 0.25, vo 1 (mix -19.0 LUFS in the arithmetic sum). After: music 0.5, sfx 0.25, vo 1.52.
+
+3. RELATIVE LEVELS (final gains; K-weighted, each source alone, stereo)
+   source                        integrated    true peak      note
+   hook take 0-10 s              -15.5 LUFS    -0.4 dBTP      raw, no gain possible (scene file)
+   close take 170-175 s          -14.8 LUFS    -1.2 dBTP      raw
+   hk-vo x1.52                   -16.2 LUFS    +0.7 dBTP      before the master limiter (the file is -3.0 dBTP at gain 1)
+   hk-music x0.5                 -30.6 LUFS    -14.3 dBTP
+   hk-sfx x0.25 with dips        -38.0 LUFS    -20.7 dBTP     sparse: 192 cues
+   Momentary loudness (400 ms), speech frames: narration median -16.4 LUFS (p10-p90 -22.1..-13.8); hook take -16.1; close take -15.3
+   -> narration sits 0.3-1.1 LU under the real speaker (it sat 3.9-4.8 LU under at gain 1; the VO-01 reference measure was 7 dB in rms).
+   Music under narration: -14.2 LU median (-30.5 LUFS). Music under the real speaker: -17.5 LU at 1-9 s, -18.1 LU at 170-175 s (the AUD-01 tuck
+   of about 4 dB under the takes is kept by the stem, not re-automated). Music 175.4-176.6 s: -33.1 LUFS momentary against narration -17.6 rms.
+   Effects: 47 recorded clicks at 82-159 s peak at median -26.6 dBFS (max -21.5): 4.6 dB over the music rms (sound.md 3-6 dB) and 8.1 dB under the
+   narration rms while it speaks. 3 of them fall in narration pauses.
+
+4. EFFECTS KEPT UNDER SPEECH (the one automation)
+   The five loudest cues sat 1-5 dB under the narration rms (hit-hard 25.65, low-thud-contain 51.4, 131.1, 135.2, 153.2: stem peaks -4.8 / -6.3 dBFS).
+   hk-sfx volume lane dips them by 3 dB (4 dB for hit-hard) with 0.1-0.15 s ramps that start and end where the stem is silent or 8-11 dB under the
+   hit's peak: points (t from clip start = film time) 25.3 / 25.45 .. 26.35 / 26.5 (0.631); 51.15 / 51.3 .. 51.85 / 51.95; 130.85 / 131.0 .. 131.8 / 131.95;
+   134.95 / 135.1 .. 135.9 / 136.05; 152.95 / 153.1 .. 153.9 / 154.05 (0.708). The 51.4 dip ends at 51.95, just before the 52.0 cut whoosh's crest.
+   Effects stay picture-timed; nothing was moved. Containment 133-147 s (music dark, low-pass 2.2 kHz in the stem): narration median -20.4 rms,
+   music -33.5, effects -40.7 rms overall; thud 135.2 peaks -21.3 dBFS against narration rms -21.4 (before the dip: -18.3).
+
+5. LIMITING, FADES, JOINS
+   - normalize-audio: the literal `npx hyperframes normalize-audio --lufs=-16 --write` exits "Missing required argument: --target" (v0.10.6). Run as
+     `npx hyperframes normalize-audio --target=hk-vo --lufs=-16 --write --json` (work copy of the output: below). It normalises ONE element to -16 LUFS
+     on its own and stops where that element's own true peak hits the master ceiling: wrote data-volume 1.1885 (+1.5 dB, reached -21.3 LUFS, limitedBy
+     true-peak). That is not the -16 LUFS mix. The tool also reports hk-music (+6.8 dB) and hk-sfx (+3.3 dB) as "limited by true-peak", which would
+     put each stem alone at -16 LUFS: not applied. Final hk-vo gain 1.52 was set by hand from the measured mix (arithmetic sum of the four sources,
+     then the real render) and the master limiter takes the narration peaks above -1.5 dBTP. Tool output:
+       {"ok":true,"wrote":true,"targetId":"hk-vo","targetLufs":-16,"sourceLufs":-22.8,"previousVolume":1,"volume":1.1885,"gainDb":1.5,
+        "reachedLufs":-21.3,"projectedTruePeakDbfs":-1.5,"limitedBy":"true-peak"}
+   - Limiter: root data-fx-chain, one `truepeak` node (lookahead, 4x oversampled estimate), not the plain `limiter` (no lookahead). Gain reduction in
+     the final render (render vs the unlimited sum, 20 ms envelope): at most 2.2 dB at 116.98-117.04 s (the narration's loudest peak, the AAC overshoot
+     VO-01 found at 116.99 s); 1.4 dB at 0.54-0.58 s (the hook take's first word, whose own peak is -0.4 dBFS); 1.0-1.1 dB at 87.66, 178.58 s; every
+     other event 0.8 dB or less; 10 of 9065 envelope frames beyond 1 dB. The take's consonants are not clipped (sample peak -1.50 dBFS, 0 samples at or
+     above 0.99), but the 1.4 dB on "What" at 0.54 s is the one place the on-camera sound is limited.
+   - The render's own delivery guard (audio_lowered) did not engage in any of the three draft renders.
+   - Fades: hk-music 0.25 s in / 0.5 s out (the stem already ends in a 2 s fade, 181.5 s at -46 dB); hk-vo and hk-sfx none (silent at both ends).
+   - Joins, 50 ms rms of the final render, dBFS (the take's room tone and mouth sound stay under the narration):
+       hook -> narration 9.70-10.15 : 9.70:-19 9.75:-21 9.80:-30 9.85:-29 9.90:-25 9.95:-27 10.00:-30 10.05:-26 10.10:-22 10.15:-20
+         (the hook ends at 10.00 with -33 dBFS of mouth sound under the first narration word, first sound 9.89 s: no hole deeper than 5 dB.)
+       narration -> close take 170.00-170.45 : -32 -31 -33 -35 -36 -36 -37 | 170.35:-22 170.40:-13 170.45:-13 (take speaks at 170.35 s; the narration
+         tail "inference." ends 170.11 s; music holds -32..-37 under the gap)
+       close take -> narration 174.80-175.45 : -32 -34 -34 -32 -31 -35 -36 -36 -36 -35 -32 | 175.35:-17 175.40:-16 175.45:-27 (take ends 175.00 s; the
+         narration returns 175.36 s; music and a -31..-36 floor continue; no digital silence)
+       end of narration 176.40-176.85 : -29 -23 -24 -30 -32 -38 -43 -40 -34 -34 (speech ends 176.66 s; the end card's URL ticks follow at 177.0+)
+     No room-tone layer was added: the takes' own sound is the only room tone and no copy of it exists.
+
+6. MEASUREMENTS (draft render, ../renders/hackathon-audio-draft.mp4, `npx hyperframes render --quality draft -o ../renders/hackathon-audio-draft.mp4`)
+   Commands (run from demo/video):
+     ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames,duration,r_frame_rate,width,height -of compact renders/hackathon-audio-draft.mp4
+     ffmpeg -hide_banner -nostats -i renders/hackathon-audio-draft.mp4 -vn -af ebur128=peak=true -f null -
+     ffmpeg -hide_banner -nostats -i renders/hackathon-audio-draft.mp4 -vn -af loudnorm=I=-16:TP=-1:LRA=11:print_format=json -f null -
+     ffmpeg -hide_banner -nostats -i renders/hackathon-audio-draft.mp4 -vn -af astats=metadata=0:reset=0 -f null -
+   Output (final render, after the last edit):
+     video 1920x1080, r_frame_rate 30/1, duration 182.000000, nb_read_frames 5460; audio aac 48000 Hz stereo 182.000000 s 192 kb/s
+     ebur128: Integrated -16.0 LUFS (threshold -26.7), LRA 3.7 LU (low -18.6, high -14.9), True peak -1.5 dBFS (4x oversampled)
+     loudnorm: input_i -16.03, input_tp -1.50, input_lra 3.50, input_thresh -26.76
+     astats: sample peak -1.497 dBFS
+   Target: -16 LUFS integrated, at most -1 dBTP -> -16.0 LUFS (0.0 LU off), -1.5 dBTP (0.5 dB margin). Met.
+   Earlier drafts, same command: vo 1.496 -> -16.1 LUFS / -1.5 dBTP (loudnorm -16.15 / -1.53); the arithmetic sum of the sources predicts the integrated
+   loudness within 0.05 LU (-16.1 vs -16.1; -16.0 vs -16.0 at 1.52).
+   Decoded frame check: frame 2730 (91.0 s) shows the Zoom capture and the caption "Priya corrects and confirms it."; last frame 181.9 s shows the end card.
+
+7. WHAT THE MODEL DID NOT DO
+   No listening. Names, level feel, music against speech on a phone speaker, the clicks, the limiter on "What" (0.54 s) and on the 116.99 s peak, and the
+   joins above are measured only.
+   Please check by ear: a full playthrough; headphones; a phone speaker; the clicks at 82-159 s; the containment section (133-147 s here, 02:13-02:27; the
+   thud at 135.2 s is dipped 3 dB); the final spoken line (close take 170-175 s, then "Explore the project on GitHub." 175.36-176.66 s); the first word at 0.5 s.
+   If any of these is wrong, begin a new history turn and fix it. Candidates: raise or lower data-volume on hk-music (0.5) / hk-sfx (0.25) / hk-vo (1.52), or move
+   the master ceiling (-1.5 dBTP; the loudest narration peak then takes 2.2 dB).
+
+8. OWNER LISTENING (2026-12-02)
+   Owner listened on headphones and on a phone speaker and reported no problems. The model did not listen. The mix is unchanged from section 2.

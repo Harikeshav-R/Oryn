@@ -1,0 +1,78 @@
+VO-05 hackathon conform (2026-12-01). Film clock, 30 fps, 182.000 s = 5460 frames. Source: VO-03 word times (assets/transcripts/hackathon.json), script entries, timeline --json.
+
+RESULT: no host edit (the 15 hosts and every root clip keep their data-start / data-duration). One scene-internal retime, owner-approved after the first report: hk-h1-intro H-007 earlier by 1.0 s (work/build-hk01.mjs, no timeline command can reach it). No receipt exists for it (builder edit, not a `timeline` verb); git history and work/VO-05-h1-qa.json are the record. Six --plan receipts in work/VO-05-hackathon-receipts/ show the host edits that were rejected.
+H-007 (hk-h1-intro, scene-local = film): orbit-to-O morph 12.0-12.6 -> 11.0-11.6; wordmark letters 12.2 -> 11.2 (30 fps frames 366 -> 336); challenge credit fade 12.2-12.6 -> 11.6-12.0 (frame 366 -> 348). Nothing else in the scene moved; the 10.0 cut, the first-frame fix, the zoom-through 17.6-18.0, H-010 (18.0-18.7) and H-011 (20.0) are as before. No SFX or music cue sits on the moved beats (AUD-01 cue sheet: H-007 has none), so the stems are byte-identical (sha256 unchanged).
+
+== 1. Timeline before / after (scene hosts, lane 1) ==
+ref | before start-end | after start-end | delta
+#hk-h1-intro | 0-26 | 0-26 | +0.000/+0.000
+#hk-h2-problem | 26-52 | 26-52 | +0.000/+0.000
+#hk-h3a-lifecycle | 52-62 | 52-62 | +0.000/+0.000
+#hk-h3b-ai | 62-73 | 62-73 | +0.000/+0.000
+#hk-h3c-bob | 73-82 | 73-82 | +0.000/+0.000
+#hk-h4a-enroll | 82-88 | 82-88 | +0.000/+0.000
+#hk-h4b-observe | 88-95 | 88-95 | +0.000/+0.000
+#hk-h4c-playbook | 95-102 | 95-102 | +0.000/+0.000
+#hk-h4d-agent | 102-109 | 102-109 | +0.000/+0.000
+#hk-h4e-simulate | 109-117 | 109-117 | +0.000/+0.000
+#hk-h4f0-agent-run | 117-122 | 117-122 | +0.000/+0.000
+#hk-h4f-job | 122-133 | 122-133 | +0.000/+0.000
+#hk-h4g-heal | 133-147 | 133-147 | +0.000/+0.000
+#hk-h4h-breadth | 147-159 | 147-159 | +0.000/+0.000
+#hk-h5-close | 159-182 | 159-182 | +0.000/+0.000
+hk-captions 0-182, hk-vo 0-182, hk-music 0-182, hk-sfx 0-182: unchanged. Root data-duration 182.
+
+== 2. Speech against the host cuts (a cut is aligned when it falls between the last word of the outgoing scene and the first word of the incoming one) ==
+cut | last word out (end) | first word in (start) | cut inside the gap | speech starts before the cut | handoff in the outgoing slot
+   26 hk-h1-intro -> hk-h2-problem | 25.83 | 26.06 | yes | -0.06 | zoom-through 25.4-26.0 inside hk-h1-intro
+   52 hk-h2-problem -> hk-h3a-lifecycle | 50.93 | 51.31 | no | +0.69 | zoom 51.7-52.0 inside hk-h2-problem
+   62 hk-h3a-lifecycle -> hk-h3b-ai | 61.63 | 61.63 | no | +0.37 | hard cut, no handoff
+   73 hk-h3b-ai -> hk-h3c-bob | 73.20 | 73.20 | no | -0.20 | hard cut, no handoff
+   82 hk-h3c-bob -> hk-h4a-enroll | 78.36 | 81.67 | no | +0.33 | Bob zoom 81.0-81.6 + still to 82.0 inside hk-h3c-bob
+   88 hk-h4a-enroll -> hk-h4b-observe | 85.29 | 87.62 | no | +0.38 | hard cut, no handoff
+   95 hk-h4b-observe -> hk-h4c-playbook | 91.87 | 94.55 | no | +0.45 | hard cut, no handoff
+  102 hk-h4c-playbook -> hk-h4d-agent | 99.89 | 101.54 | no | +0.46 | playbook zoom 101.4-102.0 inside hk-h4c-playbook
+  109 hk-h4d-agent -> hk-h4e-simulate | 108.47 | 108.69 | no | +0.31 | hard cut, no handoff
+  117 hk-h4e-simulate -> hk-h4f0-agent-run | 114.28 | 116.79 | no | +0.21 | hard cut, no handoff
+  122 hk-h4f0-agent-run -> hk-h4f-job | 120.12 | 121.79 | no | +0.21 | hard cut, no handoff
+  133 hk-h4f-job -> hk-h4g-heal | 132.93 | 132.93 | no | +0.07 | frame-exact handoff 132.967=133.0 inside hk-h4f-job
+  147 hk-h4g-heal -> hk-h4h-breadth | 146.28 | 146.46 | no | +0.54 | hard cut, no handoff
+  159 hk-h4h-breadth -> hk-h5-close | 155.41 | 158.96 | yes | +0.04 | hard cut, no handoff
+
+== 3. Speech against the 1 s entry slots, per scene (lead = slot start - first word start; positive = speech earlier than the picture entry) ==
+scene | entries voiced | lead <= 0.35 | lead 0.35-0.70 | lead > 0.70 | lag > 0.35 | largest lead (entry)
+hk-h1-intro | 13 | 7 | 1 | 3 | 2 | +1.00 (H-007)
+hk-h2-problem | 13 | 9 | 4 | 0 | 0 | +0.61 (H-025)
+hk-h3a-lifecycle | 10 | 5 | 5 | 0 | 0 | +0.69 (H-027)
+hk-h3b-ai | 11 | 8 | 3 | 0 | 0 | +0.58 (H-041)
+hk-h3c-bob | 6 | 4 | 0 | 2 | 0 | +1.07 (H-053)
+hk-h4a-enroll | 4 | 3 | 1 | 0 | 0 | +0.61 (H-060)
+hk-h4b-observe | 5 | 0 | 2 | 3 | 0 | +1.03 (H-067)
+hk-h4c-playbook | 6 | 0 | 5 | 1 | 0 | +0.80 (H-075)
+hk-h4d-agent | 7 | 1 | 4 | 2 | 0 | +1.31 (H-079)
+hk-h4e-simulate | 6 | 3 | 3 | 0 | 0 | +0.68 (H-087)
+hk-h4f0-agent-run | 4 | 2 | 2 | 0 | 0 | +0.66 (H-091D)
+hk-h4f-job | 11 | 9 | 2 | 0 | 0 | +0.63 (H-099)
+hk-h4g-heal | 14 | 4 | 9 | 1 | 0 | +0.97 (H-116)
+hk-h4h-breadth | 9 | 1 | 3 | 5 | 0 | +0.94 (H-123)
+hk-h5-close | 17 | 10 | 2 | 0 | 5 | +0.68 (H-134)
+The 1 s grid assumes 144.7 wpm for the whole film; the narration runs faster inside each scene and its pauses sit between scenes, so the lead grows inside a scene (about 0.3 s at the first entry, 0.9-1.3 s at the last) and resets at the next scene. Entries listed in work/VO-05-entry-deltas.json; the ones with lead >= 0.5 s or lag >= 0.3 s print from `python3 work/VO-05-measure.py`.
+
+== 4. Why no host edit is safe (each point checked against files and plans, not assumed) ==
+a) Five cuts carry a handoff that lives inside the outgoing slot and lands frame-exact on the cut (26, 52, 82, 102, 133; HK-assemble notes, HK-polish D7). Trimming the outgoing host removes the end of that zoom or wipe and leaves a visible jump; they can only move together with the whole outgoing scene.
+b) Every product-clip scene is a fixed-length capture that fills its slot exactly (timeline rows: hk-h4a-enroll-clip 82-88 ... hk-h4h-breadth-clip 147-156, matrix 156-158, summary 158-159). A host that starts earlier and keeps its end grows, and the clip ends before its slot (blank frames); a host that starts earlier and ends earlier pushes the same shift onto the next cut, and so on to the end of the film. Plan 02 and plan 04: `timeline move` is refused with 'would overlap' unless the neighbour trims first, and a trimmed tail is lost content (plan 01, 03, 05 are legal trims).
+c) The film cannot absorb a block shift. 159.0 (H5) and 26.0 (H2) are aligned within 0.07 s and their neighbours are handoff-locked; the take at 170-175 s and its transcript/captions are fixed to the stem; root duration stays 182.
+d) Moving a host moves its whole internal timeline, but hk-sfx and hk-music are separate picture-timed stems built by AUD-01 (recorded press clicks, ring-close, per-character URL ticks) and music moods land on bar lines. A 0.2-0.6 s shift leaves them late against their cause and the hard cuts off the 0.5 s grid. VO-05 asks to keep them causal; that needs the AUD-01 cue ledger re-timed, which is AUD-03's step.
+e) The slips that matter are inside scenes (entry beats of scene builders and recorded UI), which `timeline` cannot reach: the clips there are one video per scene and the beats are GSAP tweens in the scene files (not edited: owned by their HK steps).
+
+== 5. Differences by film time, classified ==
+SAFE (no action): cuts inside the speech gap or within 0.07 s: 26.0, 133.0, 159.0 (all three also carry a frame-exact handoff or are aligned); 73.0 lags the speech by 0.20 s (picture leads: 'authority.' ends 73.20).
+HOLD/TRIM possible in principle but blocked by section 4: 62.0 (lead 0.37), 88.0 (0.38), 95.0 (0.45), 109.0 (0.31), 117.0 (0.21), 122.0 (0.21), 147.0 (0.63).
+HANDOFF-LOCKED: 52.0 (0.69), 82.0 (0.33), 102.0 (0.46).
+DONE: H1 H-007 (was +1.00 at 12.0; the wordmark now appears at 11.0-11.6, 0.6 s after 'Oryn' is spoken at 10.37, with the credit at 11.6 as 'AI Builders' is spoken).
+CHECKED, KEPT: H1 H-008 (+0.68 measures from 'North America'; the picture event 'AI for Business' at 14.0-14.5 is 0.5 s before its word 'AI' at 14.53), H-010 (+0.77: an earlier converge needs the zoom-through earlier, which cuts the five chip names to 0.73-0.87 s, below the 0.9 s floor of the 3-word ones), H-011 (+0.88: 'Governed agent' is in place only from 19.17, so H-011 can move to 19.8 at best: 0.2 s gained, not worth a score rebuild).
+PICKUP (scene builder, internal retime or accept): H3c H-052/H-053 (+0.71/+1.07; Bob recording is fixed footage); H4b H-065-H-067 (+0.77 to +1.03); H4d H-078/H-079 (+1.11/+1.31); H4g H-113-H-116 (+0.57 to +0.97); H4h H-118-H-125 (+0.54 to +0.94); H5 H-134 (+0.68); H1 H-010/H-011 as above. Recorded UI captures cannot move; narration there is earlier than the click it describes by up to 1.3 s.
+No retake is requested: every spoken line is shorter than its slot, so no hold needs to grow.
+
+== 6. Captions ==
+Caption groups follow the actual speech (VO-03: one at a time, one line, strip x192-1728 y945-1032 at 1920x1080, silence draws nothing). Nothing moved, so no caption retiming.

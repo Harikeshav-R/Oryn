@@ -1,0 +1,597 @@
+[
+ {
+  "id": "s00",
+  "pieces": [
+   1,
+   2,
+   3
+  ],
+  "first": "H-006",
+  "text": "I built Oryn for the IBM AI Builders Challenge, North America, AI for Business.",
+  "a": 9.95,
+  "b": 15.65,
+  "next": 15.88,
+  "ai": 5.610667,
+  "ratio": 0.9656913941480205
+ },
+ {
+  "id": "s01",
+  "pieces": [
+   4,
+   5,
+   6
+  ],
+  "first": "H-009",
+  "text": "Oryn turns how people work into governed agents that can be tested, supervised, and improved.",
+  "a": 15.88,
+  "b": 21.6,
+  "next": 21.78,
+  "ai": 5.824,
+  "ratio": 1.0076124567474047
+ },
+ {
+  "id": "s02",
+  "pieces": [
+   7
+  ],
+  "first": "H-012",
+  "text": "The standard is not whether an agent clicked.",
+  "a": 21.78,
+  "b": 23.76,
+  "next": 24.01,
+  "ai": 2.496,
+  "ratio": 1.1829383886255922
+ },
+ {
+  "id": "s03",
+  "pieces": [
+   8
+  ],
+  "first": "H-013",
+  "text": "It is whether the business result is right.",
+  "a": 24.01,
+  "b": 25.83,
+  "next": 26.06,
+  "ai": 2.325333,
+  "ratio": 1.2048357512953387
+ },
+ {
+  "id": "s04",
+  "pieces": [
+   9,
+   10,
+   11
+  ],
+  "first": "H-014",
+  "text": "Accounts payable teams move invoices between inboxes, purchase orders, spreadsheets, and messages.",
+  "a": 26.06,
+  "b": 31.2,
+  "next": 31.56,
+  "ai": 5.525333,
+  "ratio": 1.0270135687732342
+ },
+ {
+  "id": "s05",
+  "pieces": [
+   12
+  ],
+  "first": "H-017",
+  "text": "Leaders inherit exceptions.",
+  "a": 31.56,
+  "b": 33.13,
+  "next": 33.63,
+  "ai": 1.877333,
+  "ratio": 0.9627348717948699
+ },
+ {
+  "id": "s06",
+  "pieces": [
+   13,
+   14,
+   15
+  ],
+  "first": "H-018",
+  "text": "Ardent Partners reports an average invoice costs nine dollars and ninety cents to process and takes eleven point six days.",
+  "a": 33.63,
+  "b": 39.48,
+  "next": 39.8,
+  "ai": 5.610667,
+  "ratio": 0.9273829752066125
+ },
+ {
+  "id": "s07",
+  "pieces": [
+   16,
+   17
+  ],
+  "first": "H-021",
+  "text": "Automation can complete every click and still post the wrong result.",
+  "a": 39.8,
+  "b": 43.18,
+  "next": 43.67,
+  "ai": 3.904,
+  "ratio": 1.0410666666666655
+ },
+ {
+  "id": "s08",
+  "pieces": [
+   18,
+   19,
+   20,
+   21
+  ],
+  "first": "H-023",
+  "text": "When a supplier changes its invoice format, a brittle workflow may fail without explaining why. People are left to investigate.",
+  "a": 43.67,
+  "b": 50.93,
+  "next": 51.31,
+  "ai": 7.786667,
+  "ratio": 1.0354610372340425
+ },
+ {
+  "id": "s09",
+  "pieces": [
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30
+  ],
+  "first": "H-027",
+  "text": "So I built a closed loop: observe, understand, review, publish, compile, simulate, authorize, execute, verify, diagnose, correct, repair, re-evaluate, and release.",
+  "a": 51.31,
+  "b": 60.64,
+  "next": 60.9,
+  "ai": 9.045333,
+  "ratio": 0.955156599788807
+ },
+ {
+  "id": "s10",
+  "pieces": [
+   31,
+   32,
+   33
+  ],
+  "first": "H-036",
+  "text": "Private evidence, exclusions, and masking stay local.",
+  "a": 60.9,
+  "b": 63.5,
+  "next": 63.82,
+  "ai": 3.221333,
+  "ratio": 1.1504760714285707
+ },
+ {
+  "id": "s11",
+  "pieces": [
+   34,
+   35,
+   36
+  ],
+  "first": "H-039",
+  "text": "Authorized AI inference travels through a governed cloud gateway.",
+  "a": 63.82,
+  "b": 66.56,
+  "next": 66.88,
+  "ai": 2.922667,
+  "ratio": 0.9941044217687092
+ },
+ {
+  "id": "s12",
+  "pieces": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   42
+  ],
+  "first": "H-042",
+  "text": "AI helps discover workflows, draft agents, generate scenarios, assist verification, and propose repairs; people retain authority.",
+  "a": 66.88,
+  "b": 73.2,
+  "next": 73.2,
+  "ai": 6.144,
+  "ratio": 0.9909677419354828
+ },
+ {
+  "id": "s13",
+  "pieces": [
+   43,
+   44,
+   45
+  ],
+  "first": "H-048",
+  "text": "I used IBM Bob to build and review the prototype.",
+  "a": 73.2,
+  "b": 75.69,
+  "next": 75.98,
+  "ai": 3.114667,
+  "ratio": 1.170927443609022
+ },
+ {
+  "id": "s14",
+  "pieces": [
+   46,
+   47,
+   48
+  ],
+  "first": "H-051",
+  "text": "Here is the review session and its outcome.",
+  "a": 75.98,
+  "b": 78.36,
+  "next": 81.67,
+  "ai": 2.389333,
+  "ratio": 0.42896463195691226
+ },
+ {
+  "id": "s15",
+  "pieces": [
+   49,
+   50,
+   51,
+   52
+  ],
+  "first": "H-057",
+  "text": "Priya enrolls, sees the notice, chooses scope, and can pause.",
+  "a": 81.67,
+  "b": 85.29,
+  "next": 87.62,
+  "ai": 3.498667,
+  "ratio": 0.6001144082332759
+ },
+ {
+  "id": "s16",
+  "pieces": [
+   53,
+   54,
+   55,
+   56,
+   57
+  ],
+  "first": "H-063",
+  "text": "With meeting consent, Oryn proposes a commitment; Priya corrects and confirms it.",
+  "a": 87.62,
+  "b": 91.87,
+  "next": 94.55,
+  "ai": 4.928,
+  "ratio": 0.723641703377387
+ },
+ {
+  "id": "s17",
+  "pieces": [
+   58,
+   59,
+   60
+  ],
+  "first": "H-070",
+  "text": "Three demonstrations become a candidate, not policy.",
+  "a": 94.55,
+  "b": 97.16,
+  "next": 97.54,
+  "ai": 3.221333,
+  "ratio": 1.122415679442505
+ },
+ {
+  "id": "s18",
+  "pieces": [
+   61,
+   62,
+   63
+  ],
+  "first": "H-073",
+  "text": "Marcus reviews evidence and publishes the playbook.",
+  "a": 97.54,
+  "b": 99.89,
+  "next": 101.54,
+  "ai": 2.88,
+  "ratio": 0.7422680412371134
+ },
+ {
+  "id": "s19",
+  "pieces": [
+   64,
+   65,
+   66
+  ],
+  "first": "H-077",
+  "text": "I create a scoped agent with explicit stopping points.",
+  "a": 101.54,
+  "b": 104.46,
+  "next": 104.67,
+  "ai": 3.221333,
+  "ratio": 1.070210299003324
+ },
+ {
+  "id": "s20",
+  "pieces": [
+   67,
+   68,
+   69,
+   70
+  ],
+  "first": "H-080",
+  "text": "Stage three requires verified examples, representative tests, and owner approval.",
+  "a": 104.67,
+  "b": 108.47,
+  "next": 108.69,
+  "ai": 3.690667,
+  "ratio": 0.9463248717948728
+ },
+ {
+  "id": "s21",
+  "pieces": [
+   71,
+   72,
+   73,
+   74
+  ],
+  "first": "H-084",
+  "text": "The simulator catches a boundary error: exactly two percent should be accepted.",
+  "a": 108.69,
+  "b": 112.51,
+  "next": 112.75,
+  "ai": 4.266667,
+  "ratio": 1.08291040609137
+ },
+ {
+  "id": "s22",
+  "pieces": [
+   75,
+   76
+  ],
+  "first": "H-088",
+  "text": "I correct it and rerun the suite.",
+  "a": 112.75,
+  "b": 114.28,
+  "next": 116.79,
+  "ai": 1.834667,
+  "ratio": 0.4680272959183666
+ },
+ {
+  "id": "s23",
+  "pieces": [
+   77,
+   78,
+   79,
+   80
+  ],
+  "first": "H-091A",
+  "text": "The agent reads, fills, matches, and submits.",
+  "a": 116.79,
+  "b": 120.12,
+  "next": 121.79,
+  "ai": 2.816,
+  "ratio": 0.5770491803278688
+ },
+ {
+  "id": "s24",
+  "pieces": [
+   81,
+   82
+  ],
+  "first": "H-092",
+  "text": "Now eleven invoices enter a supervised job.",
+  "a": 121.79,
+  "b": 124.15,
+  "next": 124.15,
+  "ai": 2.496,
+  "ratio": 1.1142857142857145
+ },
+ {
+  "id": "s25",
+  "pieces": [
+   83,
+   84,
+   85,
+   86
+  ],
+  "first": "H-094",
+  "text": "Seven are verified, two escalated, one needs approval, and one is unknown.",
+  "a": 124.15,
+  "b": 127.54,
+  "next": 127.82,
+  "ai": 3.776,
+  "ratio": 1.0636619718309896
+ },
+ {
+  "id": "s26",
+  "pieces": [
+   87,
+   88,
+   89,
+   90
+  ],
+  "first": "H-098",
+  "text": "Daniel reviews the variance and approves; the unknown submission stays held, never blindly retried.",
+  "a": 127.82,
+  "b": 132.251,
+  "next": 132.251,
+  "ai": 4.48,
+  "ratio": 1.0392020412897214
+ },
+ {
+  "id": "s27",
+  "pieces": [
+   91,
+   92
+  ],
+  "first": "H-102",
+  "text": "Next, a supplier changes its layout.",
+  "a": 132.251,
+  "b": 133.78,
+  "next": 133.99,
+  "ai": 2.176,
+  "ratio": 1.3440395305744253
+ },
+ {
+  "id": "s28",
+  "pieces": [
+   93,
+   94,
+   95
+  ],
+  "first": "H-104",
+  "text": "Oryn contains three affected cases before any repair.",
+  "a": 133.99,
+  "b": 136.34,
+  "next": 136.61,
+  "ai": 2.496,
+  "ratio": 0.9983999999999982
+ },
+ {
+  "id": "s29",
+  "pieces": [
+   96,
+   97,
+   98
+  ],
+  "first": "H-107",
+  "text": "Elena explains the handling fee; Marcus checks the scope.",
+  "a": 136.61,
+  "b": 139.32,
+  "next": 139.55,
+  "ai": 3.178667,
+  "ratio": 1.127186879432625
+ },
+ {
+  "id": "s30",
+  "pieces": [
+   99,
+   100
+  ],
+  "first": "H-110",
+  "text": "The correction is evidence, not new policy.",
+  "a": 139.55,
+  "b": 141.31,
+  "next": 141.79,
+  "ai": 2.645333,
+  "ratio": 1.2477985849056719
+ },
+ {
+  "id": "s31",
+  "pieces": [
+   101,
+   102,
+   103,
+   104,
+   105
+  ],
+  "first": "H-112",
+  "text": "A bounded repair passes regression tests, enters limited release, and expands after three verified outcomes.",
+  "a": 141.79,
+  "b": 146.28,
+  "next": 146.46,
+  "ai": 4.842667,
+  "ratio": 1.0643224175824137
+ },
+ {
+  "id": "s32",
+  "pieces": [
+   106,
+   107,
+   108
+  ],
+  "first": "H-117",
+  "text": "The operations map connects the workflow, rules, agent, and incident.",
+  "a": 146.46,
+  "b": 149.73,
+  "next": 149.73,
+  "ai": 3.456,
+  "ratio": 1.0971428571428634
+ },
+ {
+  "id": "s33",
+  "pieces": [
+   109,
+   110,
+   111,
+   112
+  ],
+  "first": "H-120",
+  "text": "Policy changes trigger revalidation; unsafe actions stop for approval.",
+  "a": 149.73,
+  "b": 152.98,
+  "next": 153.4,
+  "ai": 3.498667,
+  "ratio": 0.9855399999999956
+ },
+ {
+  "id": "s34",
+  "pieces": [
+   113,
+   114
+  ],
+  "first": "H-124",
+  "text": "The command center keeps exceptions visible.",
+  "a": 153.4,
+  "b": 155.41,
+  "next": 158.96,
+  "ai": 2.346667,
+  "ratio": 0.4313726102941175
+ },
+ {
+  "id": "s35",
+  "pieces": [
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "first": "H-133",
+  "text": "The aim is fewer repeated investigations and clearer, verifiable decisions, not a dashboard of assumed success.",
+  "a": 158.96,
+  "b": 163.84,
+  "next": 163.84,
+  "ai": 5.141333,
+  "ratio": 1.080111974789917
+ },
+ {
+  "id": "s36",
+  "pieces": [
+   120,
+   121,
+   122,
+   123
+  ],
+  "first": "H-138",
+  "text": "Next I will deepen supported application validation, evidence-backed verification, and controlled releases.",
+  "a": 163.84,
+  "b": 168.05,
+  "next": 168.05,
+  "ai": 4.501333,
+  "ratio": 1.1005704156479197
+ },
+ {
+  "id": "s37",
+  "pieces": [
+   124,
+   125
+  ],
+  "first": "H-142",
+  "text": "Later directions include optional on-device inference.",
+  "a": 168.05,
+  "b": 170.11,
+  "next": 175.36,
+  "ai": 3.306667,
+  "ratio": 0.45989805285118207
+ },
+ {
+  "id": "s38",
+  "pieces": [
+   126,
+   127
+  ],
+  "first": "H-148",
+  "text": "Explore the project on GitHub.",
+  "a": 175.36,
+  "b": 176.66,
+  "next": 182.0,
+  "ai": 2.048,
+  "ratio": 0.31411042944785345
+ }
+]

@@ -1,0 +1,1234 @@
+[
+ {
+  "id": "H-001",
+  "start": 0.0,
+  "end": 2.0,
+  "title": "Question starts",
+  "vo": "“What if your workflows”",
+  "text": "kinetic “What if”; subtitle “What if your workflows”."
+ },
+ {
+  "id": "H-002",
+  "start": 2.0,
+  "end": 4.0,
+  "title": "Learn and prove",
+  "vo": "“could learn, prove their work,”",
+  "text": "“LEARN / PROVE”; subtitle “could learn, prove their work,”."
+ },
+ {
+  "id": "H-003",
+  "start": 4.0,
+  "end": 6.0,
+  "title": "Reality changes",
+  "vo": "“and recover when reality changes?”",
+  "text": "“RECOVER WHEN REALITY CHANGES?”; identical subtitle."
+ },
+ {
+  "id": "H-004",
+  "start": 6.0,
+  "end": 8.0,
+  "title": "Presenter identity",
+  "vo": "“I'm Harikeshav Rameshkumar,”",
+  "text": "“Harikeshav Rameshkumar”; subtitle identical."
+ },
+ {
+  "id": "H-005",
+  "start": 8.0,
+  "end": 10.0,
+  "title": "School",
+  "vo": "“from The Ohio State University.”",
+  "text": "“The Ohio State University”; subtitle identical."
+ },
+ {
+  "id": "H-006",
+  "start": 10.0,
+  "end": 12.0,
+  "title": "Project name",
+  "vo": "“I built Oryn for”",
+  "text": "subtitle “I built Oryn for”."
+ },
+ {
+  "id": "H-007",
+  "start": 12.0,
+  "end": 14.0,
+  "title": "Challenge",
+  "vo": "“the IBM AI Builders Challenge,”",
+  "text": "“Oryn”; “IBM AI Builders Challenge, North America”; subtitle matches VO."
+ },
+ {
+  "id": "H-008",
+  "start": 14.0,
+  "end": 16.0,
+  "title": "Track",
+  "vo": "“North America, AI for Business.”",
+  "text": "“AI for Business”; subtitle matches VO."
+ },
+ {
+  "id": "H-009",
+  "start": 16.0,
+  "end": 18.0,
+  "title": "Product promise",
+  "vo": "“Oryn turns how people work”",
+  "text": "five chip names; subtitle matches VO."
+ },
+ {
+  "id": "H-010",
+  "start": 18.0,
+  "end": 20.0,
+  "title": "Governed agents",
+  "vo": "“into governed agents that can be”",
+  "text": "“Governed agent”; subtitle matches VO."
+ },
+ {
+  "id": "H-011",
+  "start": 20.0,
+  "end": 22.0,
+  "title": "Test and improve",
+  "vo": "“tested, supervised, and improved.”",
+  "text": "“Test / Supervise / Improve”; subtitle matches VO."
+ },
+ {
+  "id": "H-012",
+  "start": 22.0,
+  "end": 24.0,
+  "title": "Clicks are not proof",
+  "vo": "“The standard is not whether an agent clicked.”",
+  "text": "“Clicks complete ≠ verified outcome”; subtitle matches VO."
+ },
+ {
+  "id": "H-013",
+  "start": 24.0,
+  "end": 26.0,
+  "title": "Business result",
+  "vo": "“It is whether the business result is right.”",
+  "text": "“Business result?”; subtitle matches VO."
+ },
+ {
+  "id": "H-014",
+  "start": 26.0,
+  "end": 28.0,
+  "title": "Inbox",
+  "vo": "“Accounts payable teams move invoices”",
+  "text": "“INV-48210”; subtitle matches VO."
+ },
+ {
+  "id": "H-015",
+  "start": 28.0,
+  "end": 30.0,
+  "title": "Cross-app work",
+  "vo": "“between inboxes, purchase orders,”",
+  "text": "“PO-1031”; subtitle matches VO."
+ },
+ {
+  "id": "H-016",
+  "start": 30.0,
+  "end": 32.0,
+  "title": "Messages",
+  "vo": "“spreadsheets, and messages.”",
+  "text": "“AP Exceptions Tracker”; “#ap-escalations”; subtitle matches VO."
+ },
+ {
+  "id": "H-017",
+  "start": 32.0,
+  "end": 34.0,
+  "title": "Who carries exceptions",
+  "vo": "“Leaders inherit exceptions.”",
+  "text": "names and roles; subtitle matches VO."
+ },
+ {
+  "id": "H-018",
+  "start": 34.0,
+  "end": 36.0,
+  "title": "Cost evidence",
+  "vo": "“Ardent Partners reports an average invoice”",
+  "text": "“$9.90 / invoice”; “Ardent Partners · Payables Place · 2026”; subtitle matches VO."
+ },
+ {
+  "id": "H-019",
+  "start": 36.0,
+  "end": 38.0,
+  "title": "Time evidence",
+  "vo": "“costs nine dollars and ninety cents to process”",
+  "text": "“$9.90 / invoice · 11.6 days”; subtitle matches VO."
+ },
+ {
+  "id": "H-020",
+  "start": 38.0,
+  "end": 40.0,
+  "title": "Source holds",
+  "vo": "“and takes eleven point six days.”",
+  "text": "“Ardent Partners · Payables Place · 2026”; subtitle matches VO."
+ },
+ {
+  "id": "H-021",
+  "start": 40.0,
+  "end": 42.0,
+  "title": "False confidence",
+  "vo": "“Automation can complete every click”",
+  "text": "“Clicks complete”; “Result not verified”; subtitle matches VO."
+ },
+ {
+  "id": "H-022",
+  "start": 42.0,
+  "end": 44.0,
+  "title": "Wrong result",
+  "vo": "“and still post the wrong result.”",
+  "text": "“Result not verified”; subtitle matches VO."
+ },
+ {
+  "id": "H-023",
+  "start": 44.0,
+  "end": 46.0,
+  "title": "Supplier changes format",
+  "vo": "“When a supplier changes its invoice format,”",
+  "text": "“Kestrel Components”; “Handling fee $38.50”; subtitle matches VO."
+ },
+ {
+  "id": "H-024",
+  "start": 46.0,
+  "end": 48.0,
+  "title": "Silent break",
+  "vo": "“a brittle workflow may fail”",
+  "text": "“Result not verified”; subtitle matches VO."
+ },
+ {
+  "id": "H-025",
+  "start": 48.0,
+  "end": 50.0,
+  "title": "Unknown cause",
+  "vo": "“without explaining why. People”",
+  "text": "“Why?”; subtitle matches VO."
+ },
+ {
+  "id": "H-026",
+  "start": 50.0,
+  "end": 52.0,
+  "title": "Human investigation",
+  "vo": "“are left to investigate.”",
+  "text": "“Investigation required”; subtitle matches VO."
+ },
+ {
+  "id": "H-027",
+  "start": 52.0,
+  "end": 53.0,
+  "title": "Closed loop",
+  "vo": "“So I built”",
+  "text": "“CLOSED LIFECYCLE”; subtitle “So I built”."
+ },
+ {
+  "id": "H-028",
+  "start": 53.0,
+  "end": 54.0,
+  "title": "Observe",
+  "vo": "“a closed loop:”",
+  "text": "“Observe”; subtitle “a closed loop:”."
+ },
+ {
+  "id": "H-029",
+  "start": 54.0,
+  "end": 55.0,
+  "title": "Understand",
+  "vo": "“observe, understand,”",
+  "text": "“Understand”; subtitle “observe, understand,”."
+ },
+ {
+  "id": "H-030",
+  "start": 55.0,
+  "end": 56.0,
+  "title": "Review",
+  "vo": "“review, publish,”",
+  "text": "“Review · Publish”; subtitle “review, publish,”."
+ },
+ {
+  "id": "H-031",
+  "start": 56.0,
+  "end": 57.0,
+  "title": "Compile and simulate",
+  "vo": "“compile, simulate,”",
+  "text": "“Compile · Simulate”; subtitle matches VO."
+ },
+ {
+  "id": "H-032",
+  "start": 57.0,
+  "end": 58.0,
+  "title": "Authorize",
+  "vo": "“authorize, execute,”",
+  "text": "“Authorize · Execute”; subtitle matches VO."
+ },
+ {
+  "id": "H-033",
+  "start": 58.0,
+  "end": 59.0,
+  "title": "Verify and diagnose",
+  "vo": "“verify, diagnose,”",
+  "text": "“Verify · Diagnose”; subtitle matches VO."
+ },
+ {
+  "id": "H-034",
+  "start": 59.0,
+  "end": 60.0,
+  "title": "Correct and repair",
+  "vo": "“correct, repair,”",
+  "text": "“Correct · Repair”; subtitle matches VO."
+ },
+ {
+  "id": "H-035",
+  "start": 60.0,
+  "end": 61.0,
+  "title": "Re-evaluate",
+  "vo": "“re-evaluate, and release.”",
+  "text": "“Re-evaluate · Release”; subtitle matches VO."
+ },
+ {
+  "id": "H-036",
+  "start": 61.0,
+  "end": 62.0,
+  "title": "Whole loop",
+  "vo": "“Private evidence,”",
+  "text": "all lifecycle labels; subtitle matches VO."
+ },
+ {
+  "id": "H-037",
+  "start": 62.0,
+  "end": 63.0,
+  "title": "Local boundary",
+  "vo": "“exclusions, and masking”",
+  "text": "“LOCAL: private evidence · exclusions · masking”; subtitle matches VO."
+ },
+ {
+  "id": "H-038",
+  "start": 63.0,
+  "end": 64.0,
+  "title": "Local does not mean local AI",
+  "vo": "“stay local.”",
+  "text": "local block labels; subtitle “stay local.”."
+ },
+ {
+  "id": "H-039",
+  "start": 64.0,
+  "end": 65.0,
+  "title": "Authorization",
+  "vo": "“Authorized AI inference”",
+  "text": "“Purpose authorization”; subtitle matches VO."
+ },
+ {
+  "id": "H-040",
+  "start": 65.0,
+  "end": 66.0,
+  "title": "Gateway",
+  "vo": "“travels through a”",
+  "text": "gateway labels; subtitle matches VO."
+ },
+ {
+  "id": "H-041",
+  "start": 66.0,
+  "end": 67.0,
+  "title": "Route controls",
+  "vo": "“governed cloud gateway.”",
+  "text": "route-controls footnote; subtitle matches VO."
+ },
+ {
+  "id": "H-042",
+  "start": 67.0,
+  "end": 68.0,
+  "title": "Inference uses",
+  "vo": "“AI helps discover”",
+  "text": "“Workflow discovery”; subtitle matches VO."
+ },
+ {
+  "id": "H-043",
+  "start": 68.0,
+  "end": 69.0,
+  "title": "Agent definition",
+  "vo": "“workflows, draft agents,”",
+  "text": "“Agent-definition generation”; subtitle matches VO."
+ },
+ {
+  "id": "H-044",
+  "start": 69.0,
+  "end": 70.0,
+  "title": "Test design",
+  "vo": "“generate scenarios,”",
+  "text": "“Scenario generation”; subtitle matches VO."
+ },
+ {
+  "id": "H-045",
+  "start": 70.0,
+  "end": 71.0,
+  "title": "Outcome checking",
+  "vo": "“assist verification,”",
+  "text": "“Verification assistance”; subtitle matches VO."
+ },
+ {
+  "id": "H-046",
+  "start": 71.0,
+  "end": 72.0,
+  "title": "Repair proposal",
+  "vo": "“and propose repairs;”",
+  "text": "“Repair proposals”; subtitle matches VO."
+ },
+ {
+  "id": "H-047",
+  "start": 72.0,
+  "end": 73.0,
+  "title": "Human authority",
+  "vo": "“people retain authority.”",
+  "text": "“Human review and authority”; subtitle matches VO."
+ },
+ {
+  "id": "H-048",
+  "start": 73.0,
+  "end": 74.0,
+  "title": "Bob enters",
+  "vo": "“I used IBM”",
+  "text": "subtitle “I used IBM”."
+ },
+ {
+  "id": "H-049",
+  "start": 74.0,
+  "end": 75.0,
+  "title": "Real build session",
+  "vo": "“Bob to build”",
+  "text": "subtitle “Bob to build”."
+ },
+ {
+  "id": "H-050",
+  "start": 75.0,
+  "end": 76.0,
+  "title": "Review request",
+  "vo": "“and review the prototype.”",
+  "text": "subtitle matches VO."
+ },
+ {
+  "id": "H-051",
+  "start": 76.0,
+  "end": 77.0,
+  "title": "Actual review",
+  "vo": "“Here is”",
+  "text": "subtitle “Here is”."
+ },
+ {
+  "id": "H-052",
+  "start": 77.0,
+  "end": 78.0,
+  "title": "Actual evidence",
+  "vo": "“the review”",
+  "text": "subtitle “the review”."
+ },
+ {
+  "id": "H-053",
+  "start": 78.0,
+  "end": 79.0,
+  "title": "Real outcome",
+  "vo": "“session and its outcome.”",
+  "text": "subtitle matches VO."
+ },
+ {
+  "id": "H-054",
+  "start": 79.0,
+  "end": 80.0,
+  "title": "Bob context holds",
+  "vo": "—",
+  "text": "subtitle clears."
+ },
+ {
+  "id": "H-055",
+  "start": 80.0,
+  "end": 81.0,
+  "title": "Back to Oryn",
+  "vo": "—",
+  "text": "“Oryn”; no subtitle."
+ },
+ {
+  "id": "H-056",
+  "start": 81.0,
+  "end": 82.0,
+  "title": "Demo handoff",
+  "vo": "—",
+  "text": "“Calder & Vance · Employee”; no subtitle."
+ },
+ {
+  "id": "H-057",
+  "start": 82.0,
+  "end": 83.0,
+  "title": "Enrollment notice",
+  "vo": "“Priya enrolls,”",
+  "text": "“Organization notice”; subtitle matches VO."
+ },
+ {
+  "id": "H-058",
+  "start": 83.0,
+  "end": 84.0,
+  "title": "Choice",
+  "vo": "“sees the notice,”",
+  "text": "“I understand”; subtitle matches VO."
+ },
+ {
+  "id": "H-059",
+  "start": 84.0,
+  "end": 85.0,
+  "title": "Scope",
+  "vo": "“chooses scope,”",
+  "text": "“Work applications”; “Excluded windows”; subtitle matches VO."
+ },
+ {
+  "id": "H-060",
+  "start": 85.0,
+  "end": 86.0,
+  "title": "Privacy",
+  "vo": "“and can pause.”",
+  "text": "“My Privacy”; “Pause”; subtitle matches VO."
+ },
+ {
+  "id": "H-061",
+  "start": 86.0,
+  "end": 87.0,
+  "title": "Protected fields",
+  "vo": "—",
+  "text": "“BANK ACCT · TAX ID · CARD”; no subtitle."
+ },
+ {
+  "id": "H-062",
+  "start": 87.0,
+  "end": 88.0,
+  "title": "Visible capture control",
+  "vo": "—",
+  "text": "“Capture active”; “Pause”; no subtitle."
+ },
+ {
+  "id": "H-063",
+  "start": 88.0,
+  "end": 89.0,
+  "title": "Work in context",
+  "vo": "“With meeting consent,”",
+  "text": "“INV-48203”; subtitle matches VO."
+ },
+ {
+  "id": "H-064",
+  "start": 89.0,
+  "end": 90.0,
+  "title": "Cross-app demonstration",
+  "vo": "“Oryn proposes”",
+  "text": "“Demonstration D1 · Priya · Mon 09:15”; subtitle matches VO."
+ },
+ {
+  "id": "H-065",
+  "start": 90.0,
+  "end": 91.0,
+  "title": "Separate meeting consent",
+  "vo": "“a commitment;”",
+  "text": "“Meeting capture: consent required”; subtitle matches VO."
+ },
+ {
+  "id": "H-066",
+  "start": 91.0,
+  "end": 92.0,
+  "title": "Meeting context",
+  "vo": "“Priya corrects”",
+  "text": "Dana quote; subtitle “Priya corrects”."
+ },
+ {
+  "id": "H-067",
+  "start": 92.0,
+  "end": 93.0,
+  "title": "Review proposal",
+  "vo": "“and confirms it.”",
+  "text": "commitment, owner, timestamp, qualifier; subtitle matches VO."
+ },
+ {
+  "id": "H-068",
+  "start": 93.0,
+  "end": 94.0,
+  "title": "Change deadline",
+  "vo": "—",
+  "text": "“Fri 17:01 → Fri 12:01”; “Confirmed Commitment”; no subtitle."
+ },
+ {
+  "id": "H-069",
+  "start": 94.0,
+  "end": 95.0,
+  "title": "Reminder",
+  "vo": "—",
+  "text": "reminder and due time; no subtitle."
+ },
+ {
+  "id": "H-070",
+  "start": 95.0,
+  "end": 96.0,
+  "title": "Three demonstrations",
+  "vo": "“Three demonstrations”",
+  "text": "all three IDs, people and times; subtitle matches VO."
+ },
+ {
+  "id": "H-071",
+  "start": 96.0,
+  "end": 97.0,
+  "title": "Proposed candidate",
+  "vo": "“become a candidate,”",
+  "text": "candidate title; “Suggested”; subtitle matches VO."
+ },
+ {
+  "id": "H-072",
+  "start": 97.0,
+  "end": 98.0,
+  "title": "Uncertainty",
+  "vo": "“not policy.”",
+  "text": "exact uncertainty label; subtitle matches VO."
+ },
+ {
+  "id": "H-073",
+  "start": 98.0,
+  "end": 99.0,
+  "title": "Owner review",
+  "vo": "“Marcus reviews evidence”",
+  "text": "“Marcus Webb · Workflow Owner”; subtitle matches VO."
+ },
+ {
+  "id": "H-074",
+  "start": 99.0,
+  "end": 100.0,
+  "title": "SME check",
+  "vo": "“and publishes”",
+  "text": "rule ID and exact threshold; subtitle matches VO."
+ },
+ {
+  "id": "H-075",
+  "start": 100.0,
+  "end": 101.0,
+  "title": "Publish",
+  "vo": "“the playbook.”",
+  "text": "title, version, “Approved for Guidance”; subtitle matches VO."
+ },
+ {
+  "id": "H-076",
+  "start": 101.0,
+  "end": 102.0,
+  "title": "Playbook evidence",
+  "vo": "—",
+  "text": "“Steps · Decisions · Exceptions · Evidence”; no subtitle."
+ },
+ {
+  "id": "H-077",
+  "start": 102.0,
+  "end": 103.0,
+  "title": "Factory intent",
+  "vo": "“I create”",
+  "text": "“Create Agent”; subtitle matches VO."
+ },
+ {
+  "id": "H-078",
+  "start": 103.0,
+  "end": 104.0,
+  "title": "Type intent",
+  "vo": "“a scoped agent”",
+  "text": "exact intent; subtitle matches VO."
+ },
+ {
+  "id": "H-079",
+  "start": 104.0,
+  "end": 105.0,
+  "title": "Inferred definition",
+  "vo": "“with explicit stopping points.”",
+  "text": "“Unverified branch”; “Stopping points”; subtitle matches VO."
+ },
+ {
+  "id": "H-080",
+  "start": 105.0,
+  "end": 106.0,
+  "title": "Risk and scope",
+  "vo": "“Stage three requires”",
+  "text": "tier labels; subtitle matches VO."
+ },
+ {
+  "id": "H-081",
+  "start": 106.0,
+  "end": 107.0,
+  "title": "Autonomy ladder",
+  "vo": "“verified examples,”",
+  "text": "all six stage labels; subtitle matches VO."
+ },
+ {
+  "id": "H-082",
+  "start": 107.0,
+  "end": 108.0,
+  "title": "Release prerequisites",
+  "vo": "“representative tests,”",
+  "text": "four gate lines; subtitle matches VO."
+ },
+ {
+  "id": "H-083",
+  "start": 108.0,
+  "end": 109.0,
+  "title": "Human evidence",
+  "vo": "“and owner approval.”",
+  "text": "exact example provenance; subtitle matches VO."
+ },
+ {
+  "id": "H-084",
+  "start": 109.0,
+  "end": 110.0,
+  "title": "Simulator suite",
+  "vo": "“The simulator catches”",
+  "text": "“SIM-AP-RECON · 28 scenarios”; subtitle matches VO."
+ },
+ {
+  "id": "H-085",
+  "start": 110.0,
+  "end": 111.0,
+  "title": "First result",
+  "vo": "“a boundary error:”",
+  "text": "exact three results; subtitle matches VO."
+ },
+ {
+  "id": "H-086",
+  "start": 111.0,
+  "end": 112.0,
+  "title": "Boundary replay",
+  "vo": "“exactly two percent”",
+  "text": "scenario ID; “Expected: accept”; “Actual: escalate”; subtitle matches VO."
+ },
+ {
+  "id": "H-087",
+  "start": 112.0,
+  "end": 113.0,
+  "title": "Rule",
+  "vo": "“should be accepted.”",
+  "text": "rule statement; subtitle matches VO."
+ },
+ {
+  "id": "H-088",
+  "start": 113.0,
+  "end": 114.0,
+  "title": "Fix version",
+  "vo": "“I correct it”",
+  "text": "“v0.1 → v0.2”; threshold statement; subtitle matches VO."
+ },
+ {
+  "id": "H-089",
+  "start": 114.0,
+  "end": 115.0,
+  "title": "Rerun",
+  "vo": "“and rerun the suite.”",
+  "text": "scenario names; subtitle matches VO."
+ },
+ {
+  "id": "H-090",
+  "start": 115.0,
+  "end": 116.0,
+  "title": "Passing suite",
+  "vo": "—",
+  "text": "exact results; no subtitle."
+ },
+ {
+  "id": "H-091",
+  "start": 116.0,
+  "end": 117.0,
+  "title": "Stage 3 satisfied",
+  "vo": "—",
+  "text": "“v1.0 · Stage 3 Supervised Assist”; no subtitle."
+ },
+ {
+  "id": "H-091A",
+  "start": 117.0,
+  "end": 118.0,
+  "title": "Agent reads",
+  "vo": "“The agent reads,”",
+  "text": "“INV-48210 · $6,240.00”; subtitle matches VO."
+ },
+ {
+  "id": "H-091B",
+  "start": 118.0,
+  "end": 119.0,
+  "title": "Agent fills",
+  "vo": "“fills,”",
+  "text": "“INV-48210 · $6,240.00”; subtitle matches VO."
+ },
+ {
+  "id": "H-091C",
+  "start": 119.0,
+  "end": 120.0,
+  "title": "Agent matches",
+  "vo": "“matches,”",
+  "text": "“PO-1031 · Matched”; subtitle matches VO."
+ },
+ {
+  "id": "H-091D",
+  "start": 120.0,
+  "end": 122.0,
+  "title": "Agent submits, outcome not yet verified",
+  "vo": "“and submits.”",
+  "text": "“Submitted · Not yet verified”; subtitle matches VO."
+ },
+ {
+  "id": "H-092",
+  "start": 122.0,
+  "end": 123.0,
+  "title": "Queue",
+  "vo": "“Now eleven invoices”",
+  "text": "“JOB-0117 · 11 invoices”; subtitle matches VO."
+ },
+ {
+  "id": "H-093",
+  "start": 123.0,
+  "end": 124.0,
+  "title": "Running cases",
+  "vo": "“enter a supervised job.”",
+  "text": "first case values; subtitle matches VO."
+ },
+ {
+  "id": "H-094",
+  "start": 124.0,
+  "end": 125.0,
+  "title": "Verified",
+  "vo": "“Seven are verified,”",
+  "text": "“7 Verified Complete”; subtitle matches VO."
+ },
+ {
+  "id": "H-095",
+  "start": 125.0,
+  "end": 126.0,
+  "title": "Exceptions",
+  "vo": "“two escalated,”",
+  "text": "“2 Escalated: Missing Purchase Order”; subtitle matches VO."
+ },
+ {
+  "id": "H-096",
+  "start": 126.0,
+  "end": 127.0,
+  "title": "Approval and unknown",
+  "vo": "“one needs approval,”",
+  "text": "four counts and exact status; subtitle matches VO."
+ },
+ {
+  "id": "H-097",
+  "start": 127.0,
+  "end": 128.0,
+  "title": "Unknown is not success",
+  "vo": "“and one is unknown.”",
+  "text": "exact case, amount, PO and held status; subtitle matches VO."
+ },
+ {
+  "id": "H-098",
+  "start": 128.0,
+  "end": 129.0,
+  "title": "Authority check",
+  "vo": "“Daniel reviews”",
+  "text": "amounts, PO and 2.45%; subtitle matches VO."
+ },
+ {
+  "id": "H-099",
+  "start": 129.0,
+  "end": 130.0,
+  "title": "Explicit diff",
+  "vo": "“the variance and approves;”",
+  "text": "exact before/after and approver; subtitle matches VO."
+ },
+ {
+  "id": "H-100",
+  "start": 130.0,
+  "end": 131.0,
+  "title": "Verify after approval",
+  "vo": "“the unknown submission”",
+  "text": "exact updated counts; subtitle matches VO."
+ },
+ {
+  "id": "H-101",
+  "start": 131.0,
+  "end": 132.0,
+  "title": "No blind retry",
+  "vo": "“stays held, never blindly retried.”",
+  "text": "exact held text; subtitle matches VO."
+ },
+ {
+  "id": "H-102",
+  "start": 132.0,
+  "end": 133.0,
+  "title": "Next cycle",
+  "vo": "“Next, a supplier”",
+  "text": "“Kestrel Components · handling $38.50”; subtitle matches VO."
+ },
+ {
+  "id": "H-103",
+  "start": 133.0,
+  "end": 134.0,
+  "title": "Layout changes",
+  "vo": "“changes its layout.”",
+  "text": "invoice, PO and totals; subtitle matches VO."
+ },
+ {
+  "id": "H-104",
+  "start": 134.0,
+  "end": 135.0,
+  "title": "Dark flip",
+  "vo": "“Oryn contains”",
+  "text": "“INC-0042”; subtitle matches VO."
+ },
+ {
+  "id": "H-105",
+  "start": 135.0,
+  "end": 136.0,
+  "title": "Containment first",
+  "vo": "“three affected cases”",
+  "text": "three IDs and “Contained”; subtitle matches VO."
+ },
+ {
+  "id": "H-106",
+  "start": 136.0,
+  "end": 137.0,
+  "title": "Facts versus hypothesis",
+  "vo": "“before any repair.”",
+  "text": "facts and unconfirmed hypothesis; subtitle matches VO."
+ },
+ {
+  "id": "H-107",
+  "start": 137.0,
+  "end": 138.0,
+  "title": "Manual correction",
+  "vo": "“Elena explains”",
+  "text": "Elena's name and exact control; subtitle matches VO."
+ },
+ {
+  "id": "H-108",
+  "start": 138.0,
+  "end": 139.0,
+  "title": "Focused question",
+  "vo": "“the handling fee;”",
+  "text": "full question; “Yes”; subtitle matches VO."
+ },
+ {
+  "id": "H-109",
+  "start": 139.0,
+  "end": 140.0,
+  "title": "Source and scope",
+  "vo": "“Marcus checks the scope.”",
+  "text": "“AP-RULE-017 Supplier handling fees”; subtitle matches VO."
+ },
+ {
+  "id": "H-110",
+  "start": 140.0,
+  "end": 141.0,
+  "title": "Not policy",
+  "vo": "“The correction is evidence,”",
+  "text": "exact scope and distinction; subtitle matches VO."
+ },
+ {
+  "id": "H-111",
+  "start": 141.0,
+  "end": 142.0,
+  "title": "Bounded change",
+  "vo": "“not new policy.”",
+  "text": "proposal ID and bounded step; subtitle matches VO."
+ },
+ {
+  "id": "H-112",
+  "start": 142.0,
+  "end": 143.0,
+  "title": "Regression",
+  "vo": "“A bounded repair”",
+  "text": "“6 new regression cases · 34 total”; subtitle matches VO."
+ },
+ {
+  "id": "H-113",
+  "start": 143.0,
+  "end": 144.0,
+  "title": "Regression result",
+  "vo": "“passes regression tests,”",
+  "text": "exact totals and “v1.1 candidate”; subtitle matches VO."
+ },
+ {
+  "id": "H-114",
+  "start": 144.0,
+  "end": 145.0,
+  "title": "Limited release",
+  "vo": "“enters limited release,”",
+  "text": "exact cohort; subtitle matches VO."
+ },
+ {
+  "id": "H-115",
+  "start": 145.0,
+  "end": 146.0,
+  "title": "Watch",
+  "vo": "“and expands after”",
+  "text": "“3/3 Verified Complete”; subtitle matches VO."
+ },
+ {
+  "id": "H-116",
+  "start": 146.0,
+  "end": 147.0,
+  "title": "Expand and close",
+  "vo": "“three verified outcomes.”",
+  "text": "“Repaired - Validated”; subtitle matches VO."
+ },
+ {
+  "id": "H-117",
+  "start": 147.0,
+  "end": 148.0,
+  "title": "Operations Map",
+  "vo": "“The operations map”",
+  "text": "node names and relationship labels; subtitle matches VO."
+ },
+ {
+  "id": "H-118",
+  "start": 148.0,
+  "end": 149.0,
+  "title": "Relationships",
+  "vo": "“connects the workflow,”",
+  "text": "“Workflow · Rule · Agent · Incident”; subtitle matches VO."
+ },
+ {
+  "id": "H-119",
+  "start": 149.0,
+  "end": 150.0,
+  "title": "Rule connections",
+  "vo": "“rules, agent, and incident.”",
+  "text": "rule and incident IDs; subtitle matches VO."
+ },
+ {
+  "id": "H-120",
+  "start": 150.0,
+  "end": 151.0,
+  "title": "Policy change",
+  "vo": "“Policy changes”",
+  "text": "exact proposed threshold and effective date; subtitle matches VO."
+ },
+ {
+  "id": "H-121",
+  "start": 151.0,
+  "end": 152.0,
+  "title": "Revalidation",
+  "vo": "“trigger revalidation;”",
+  "text": "exact impact counts; subtitle matches VO."
+ },
+ {
+  "id": "H-122",
+  "start": 152.0,
+  "end": 153.0,
+  "title": "Peer guidance",
+  "vo": "“unsafe actions”",
+  "text": "exact HUD copy; subtitle matches VO."
+ },
+ {
+  "id": "H-123",
+  "start": 153.0,
+  "end": 154.0,
+  "title": "Unsafe action",
+  "vo": "“stop for approval.”",
+  "text": "“Requires Tier 3 approval - Daniel Okafor”; “Request approval”; subtitle matches VO."
+ },
+ {
+  "id": "H-124",
+  "start": 154.0,
+  "end": 155.0,
+  "title": "Version history",
+  "vo": "“The command center”",
+  "text": "exact version labels; subtitle matches VO."
+ },
+ {
+  "id": "H-125",
+  "start": 155.0,
+  "end": 156.0,
+  "title": "X-ray",
+  "vo": "“keeps exceptions visible.”",
+  "text": "“Verified outcomes · Exceptions · Incidents · Release”; subtitle matches VO."
+ },
+ {
+  "id": "H-129",
+  "start": 156.0,
+  "end": 157.0,
+  "title": "Application matrix",
+  "vo": "—",
+  "text": "app names; no subtitle."
+ },
+ {
+  "id": "H-130",
+  "start": 157.0,
+  "end": 158.0,
+  "title": "Honest capabilities",
+  "vo": "—",
+  "text": "exact capabilities; unsupported cells “Unavailable”; no subtitle."
+ },
+ {
+  "id": "H-132",
+  "start": 158.0,
+  "end": 159.0,
+  "title": "Command center",
+  "vo": "—",
+  "text": "“8 Verified Complete · 2 Escalated · 0 Approval Required · 1 Outcome Unknown”; no subtitle."
+ },
+ {
+  "id": "H-133",
+  "start": 159.0,
+  "end": 160.0,
+  "title": "Impact",
+  "vo": "“The aim is”",
+  "text": "stage title; subtitle matches VO."
+ },
+ {
+  "id": "H-134",
+  "start": 160.0,
+  "end": 161.0,
+  "title": "Investigation",
+  "vo": "“fewer repeated investigations”",
+  "text": "“Fewer repeated investigations”; subtitle matches VO."
+ },
+ {
+  "id": "H-135",
+  "start": 161.0,
+  "end": 162.0,
+  "title": "Decisions",
+  "vo": "“and clearer, verifiable decisions,”",
+  "text": "“Evidence → Decision”; subtitle matches VO."
+ },
+ {
+  "id": "H-136",
+  "start": 162.0,
+  "end": 163.0,
+  "title": "No assumed success",
+  "vo": "“not a dashboard”",
+  "text": "“Verified · Escalated · Approval · Unknown”; subtitle matches VO."
+ },
+ {
+  "id": "H-137",
+  "start": 163.0,
+  "end": 164.0,
+  "title": "Evidence not assertions",
+  "vo": "“of assumed success.”",
+  "text": "“Outcome Unknown · Held”; subtitle matches VO."
+ },
+ {
+  "id": "H-138",
+  "start": 164.0,
+  "end": 165.0,
+  "title": "Context statistic",
+  "vo": "“Next I will”",
+  "text": "statistic and small mono source; subtitle matches VO."
+ },
+ {
+  "id": "H-139",
+  "start": 165.0,
+  "end": 166.0,
+  "title": "Validation",
+  "vo": "“deepen supported application validation,”",
+  "text": "“Supported application validation”; subtitle matches VO."
+ },
+ {
+  "id": "H-140",
+  "start": 166.0,
+  "end": 167.0,
+  "title": "Verification",
+  "vo": "“evidence-backed verification,”",
+  "text": "“Business postcondition · Evidence”; subtitle matches VO."
+ },
+ {
+  "id": "H-141",
+  "start": 167.0,
+  "end": 168.0,
+  "title": "Controlled release",
+  "vo": "“and controlled releases.”",
+  "text": "“Cohort · Approval · Monitor”; subtitle matches VO."
+ },
+ {
+  "id": "H-142",
+  "start": 168.0,
+  "end": 169.0,
+  "title": "Later capability",
+  "vo": "“Later directions include”",
+  "text": "“Later: optional on-device inference”; subtitle matches VO."
+ },
+ {
+  "id": "H-143",
+  "start": 169.0,
+  "end": 170.0,
+  "title": "Future not current",
+  "vo": "“optional on-device inference.”",
+  "text": "“v1.0: cloud inference via LiteLLM”; subtitle matches VO."
+ },
+ {
+  "id": "H-144",
+  "start": 170.0,
+  "end": 171.0,
+  "title": "Return to founder",
+  "vo": "“I'm building Oryn”",
+  "text": "subtitle matches VO."
+ },
+ {
+  "id": "H-145",
+  "start": 171.0,
+  "end": 172.0,
+  "title": "Operational knowledge",
+  "vo": "“so operational knowledge”",
+  "text": "“OPERATIONAL KNOWLEDGE”; subtitle matches VO."
+ },
+ {
+  "id": "H-146",
+  "start": 172.0,
+  "end": 173.0,
+  "title": "Improvement",
+  "vo": "“can improve without”",
+  "text": "“CAN IMPROVE”; subtitle matches VO."
+ },
+ {
+  "id": "H-147",
+  "start": 173.0,
+  "end": 175.0,
+  "title": "Human control",
+  "vo": "“surrendering human control.”",
+  "text": "“HUMAN CONTROL”; subtitle matches VO."
+ },
+ {
+  "id": "H-148",
+  "start": 175.0,
+  "end": 176.0,
+  "title": "End-card reveal",
+  "vo": "“Explore the project”",
+  "text": "“Oryn”; subtitle matches VO."
+ },
+ {
+  "id": "H-149",
+  "start": 176.0,
+  "end": 177.0,
+  "title": "URL pill",
+  "vo": "“on GitHub.”",
+  "text": "subtitle matches VO."
+ },
+ {
+  "id": "H-150",
+  "start": 177.0,
+  "end": 178.0,
+  "title": "Type URL part one",
+  "vo": "—",
+  "text": "“https://github.com/”; no subtitle."
+ },
+ {
+  "id": "H-151",
+  "start": 178.0,
+  "end": 179.0,
+  "title": "Type URL part two",
+  "vo": "—",
+  "text": "“https://github.com/Harikeshav-R/”; no subtitle."
+ },
+ {
+  "id": "H-152",
+  "start": 179.0,
+  "end": 180.0,
+  "title": "Full address",
+  "vo": "—",
+  "text": "“https://github.com/Harikeshav-R/Oryn”; no subtitle."
+ },
+ {
+  "id": "H-153",
+  "start": 180.0,
+  "end": 181.0,
+  "title": "Challenge credit",
+  "vo": "—",
+  "text": "exact challenge credit; no subtitle."
+ },
+ {
+  "id": "H-154",
+  "start": 181.0,
+  "end": 182.0,
+  "title": "Final frame",
+  "vo": "—",
+  "text": "“Oryn”; “https://github.com/Harikeshav-R/Oryn”; challenge credit."
+ }
+]

@@ -1,0 +1,26 @@
+replace  script=[Harikeshav Rameshkumar,] asr=[Harikesh of Ramesh Kumar] @6.65 H-004
+replace  script=[Accounts] asr=[Account] @25.94 H-014
+insert   script=[] asr=[are] @49.58 H-026
+insert   script=[] asr=[I built] @51.42 H-027
+insert   script=[] asr=[re-evaluate,] @59.40 H-035
+insert   script=[] asr=[and] @69.08 H-044
+insert   script=[] asr=[and] @71.00 H-046
+delete   script=[and] asr=[] @77.44 H-053
+delete   script=[outcome.] asr=[] @81.55 H-053
+replace  script=[chooses] asr=[choose the] @83.55 H-059
+replace  script=[fills,] asr=[fails,] @117.73 H-091B
+insert   script=[] asr=[and] @119.14 H-091D
+delete   script=[a] asr=[] @123.11 H-093
+replace  script=[job.] asr=[jobs.] @123.71 H-093
+insert   script=[] asr=[Daniel] @127.70 H-098
+replace  script=[variance] asr=[variants] @128.52 H-099
+replace  script=[blindly retried. Next, a supplier] asr=[brand-new retry nexus applied] @131.52 H-101
+replace  script=[Oryn] asr=[or it] @133.87 H-104
+replace  script=[A bounded] asr=[Under] @141.67 H-112
+replace  script=[passes] asr=[Passage] @142.33 H-113
+replace  script=[tests,] asr=[Test] @143.20 H-113
+insert   script=[] asr=[agent] @148.60 H-119
+replace  script=[unsafe] asr=[on safe] @151.16 H-122
+replace  script=[and controlled] asr=[control] @167.38 H-141
+replace  script=[Later] asr=[Related] @168.05 H-142
+delete   script=[GitHub.] asr=[] @- H-149

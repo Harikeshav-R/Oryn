@@ -1,0 +1,488 @@
+<!--
+KIT-03 · type.html  (STG-04 presenter lower-thirds + hook type, STG-05 kinetic type, STG-16 presenter framing, FRT-06 subtitle strip)
+
+SOURCE SNIPPET, not a composition. It owns no timeline and registers nothing. Mount like stage.html: copy snippets/fonts.css,
+the stage.html "style" block and this file's "style" block into the scene <style>; copy the markup groups you need; copy the
+stage.html "script" block and this file's "script" block into the scene <script> before your tween statements. Replace every
+`SCENE-` id prefix with the scene id (e.g. `h-hook-`). Append the helper calls to the scene's ONE paused GSAP timeline.
+Never register a second timeline. Authored space is 1280x720 inside `.kit-stage` (scale 1.5 -> 1920x1080).
+
+Layering inside `.kit-stage` (all type is a SIBLING of #SCENE-world, never inside it, so FRT-04 camera moves and the
+FRT-04 1 -> 1.06 footage crop leave type, lower-third and subtitles viewport-fixed):
+  #SCENE-world (z auto)   presenter footage (group "presenter") + dot grid
+  .kit-k-host  (z 60)     kinetic / hook type     (group "kinetic-*")
+  .kit-lt-host (z 70)     presenter lower-third   (group "lower-third-*"); the card is a stage `.kit-card` from stage.html
+  .kit-sub     (z 80)     FRT-06 subtitle strip   (group "subtitle"); one caption host per scene
+Timed elements: the group hosts (.kit-k-host, .kit-lt-host), each cue and the presenter <video> are `class="clip"`. Helpers
+only tween CHILDREN of a clip (lines, words, the card); never display, visibility or autoAlpha.
+
+Framing (STG-04 / STG-16, authored px, [x, y, w, h]; KIT_TYPE_FRAME in the script block):
+  footage   [0,0,1280,720]   presenter subject [700,80,400,500] (face x700-1100)   clear typography area [80,110,520,360]
+  lower-third hackathon [64,506,506,84]   launch [84,516,506,84]   + 6px hard shadow, so it ends at y596 / y606 (< 630)
+  subtitle strip [128,630,1024,58]  (one line; section 4 decision 4 overrides FRT-06's two-line text)
+Footage-tone kinetic blocks must fit the clear area: kitTypeLines/Typewriter/Scramble throw when a footage line is wider than
+520 px or a block runs past y470. Stage-tone blocks (ink on bone) may use the large-statement box [100,160,720,180] (max 720 px).
+Reading time (brag-slim): hold a settled line about 0.5 s + 0.3 s per word where the storyboard entry allows it.
+
+Exact copy (every string is a data-var-text key; a scene with several lines suffixes the key: kinetic-text-2, subtitle-text-3):
+  presenter-name    "Harikeshav Rameshkumar"
+  presenter-school  "The Ohio State University"
+  presenter-credit  "IBM AI Builders Challenge, North America · AI for Business"   (hackathon card only, data-credit="on";
+                    the storyboard H-004/H-005 shows name + school only, so the default is data-credit="off")
+  kinetic-text      hook / statement phrase: hackathon `What if`, `LEARN`, `PROVE`, `RECOVER WHEN REALITY CHANGES?`;
+                    launch `What if`, `your workflows`, `could learn`, `from your people,`, `prove their results,`,
+                    `recover from change?`; STG-05 `Clicks complete ≠ verified outcome`, `Business result?`,
+                    `STOPPING CAN BE CORRECT`, `UNKNOWN ≠ COMPLETE`; P1 mask test `BANK ACCT` -> `*********`,
+                    `TAX ID` -> `******`, `CARD` -> `****` (labels and asterisks only, never a value)
+  subtitle-text     the entry's verbatim, APPROVED narration only (FRT-06); silence = no cue at all (owner, KIT-02 D10)
+Scene variable declaration (on the scene root element):
+  data-composition-variables='[
+    {"id":"presenter-name","type":"string","label":"Presenter name","default":"Harikeshav Rameshkumar"},
+    {"id":"presenter-school","type":"string","label":"Presenter school","default":"The Ohio State University"},
+    {"id":"presenter-credit","type":"string","label":"Presenter credit","default":"IBM AI Builders Challenge, North America · AI for Business"},
+    {"id":"kinetic-text","type":"string","label":"Kinetic text","default":"What if"},
+    {"id":"subtitle-text","type":"string","label":"Subtitle","default":"What if your workflows"}]'
+
+Timing positions (scene-local seconds; 30 fps; every helper takes { at } and { reduced: true } = final state at `at`, no motion):
+  lower-third  kitTypeLowerThirdIn(tl, "#SCENE-lt-card", { at: 0, schoolAt: 2.0 })   card x -20 -> 0 + fade, 0.00 .. 0.50 (expo.out);
+                                                                                     school fade 2.00 .. 2.30
+               launch: { at: 0, schoolAt: 0.2 } (both lines inside the 1 s L-004 beat; school 0.20 .. 0.50)
+               kitTypeLowerThirdOut(tl, "#SCENE-lt-card", { at: 4.0 })                fade 4.00 .. 4.25
+  kinetic      kitTypeTypewriter(tl, ["#SCENE-k-l1"], { at: 0, cps: 30, seed: 1 })   one char per 1/cps s with fixed seeded jitter
+                 (< 0.4 char), 28-34 chars/s; `duration` instead of cps types the whole set in a storyboard window
+                 (H-001 `What if` 0.42 s, L-001 0.60 s, L-002 0.85 s, L-003 0.65 s, H-145 0.70 s, H-147 0.45 s, L-167 0.90 s)
+               kitTypeLines(tl, ["#SCENE-k-l2", "#SCENE-k-l3"], { at: 0.6 })          rise 12 px + fade, 0.50 s each, 0.09 s stagger
+                 (60-120 ms); { dx: -20, dy: 0 } slides in from the left
+               kitTypeWeight(tl, "#SCENE-k-w1", { at: 1.0 })                          400 -> 500 -> 600 -> 700 at +0.05/+0.10/+0.15
+                 (every step is a loaded face; { duration } stretches it, e.g. L-169 0.7 s)
+               kitTypePulse(tl, "#SCENE-k-q", { at: 7.0 })                            scale 1 -> 1.08 -> 1, 0.25 s + 0.25 s
+               kitTypeScramble(tl, "#SCENE-k-s1", { at: 0, cps: 30, seed: 7 })       left-to-right lock at cps, seeded glyph rows
+                 (no letters or digits), finite; with data-kit-from the label shows until `at`
+               kitTypeShift(tl, ["#SCENE-k-l1"], { at: 2.0, dy: -52 })                lines move one row, 0.50 s power2.inOut
+               kitTypeOut(tl, ["#SCENE-k-l1"], { at: 6.0 })                           fade 0.15 s (L-170)
+  subtitle     no tween: each cue is a clip shown over [data-start, data-start + data-duration) = its entry, hard replacement.
+               kitSubtitleFit("#SCENE-captions") once at build: 15 px, else 14/13 px by character count, throws past 13 px.
+  presenter    the <video> is timed; the FRT-04 crop 1 -> 1.06 is kitCameraToAnchor(tl, "#SCENE-world", KIT_CAMERA_FULL,
+               { at, duration: 0.6-0.9, scale: 1.06 }) from camera.js. Never a CSS filter on footage (media-treatment only).
+-->
+
+<!-- kit:begin style -->
+<style data-kit="type">
+  /* Needs fonts.css (real Plex Mono 400/500/600/700, Space Grotesk 700) and the stage.html style block (.kit-card). */
+  .kit-k-host, .kit-lt-host { position: absolute; inset: 0; pointer-events: none; }
+  .kit-k-host { z-index: 60; }
+  .kit-lt-host { z-index: 70; }
+  .kit-k {
+    --kit-k-size: 48px;
+    --kit-k-lh: 52px;
+    --kit-k-track: -0.025em;
+    --kit-k-pad: 12px;
+    position: absolute;
+    left: var(--kit-x, 80px);
+    top: var(--kit-y, 150px);
+    margin: 0;
+    font-family: "IBM Plex Mono", monospace;
+    font-weight: 400;
+    font-size: var(--kit-k-size);
+    line-height: var(--kit-k-lh);
+    letter-spacing: var(--kit-k-track);
+    font-synthesis-weight: none;
+  }
+  /* Over footage: white on a restrained translucent ink backing. On the stage: ink on bone, no backing, no padding. */
+  .kit-k[data-tone="footage"] { color: #FFFFFF; --kit-k-back: rgba(10, 10, 10, .6); }
+  .kit-k[data-tone="stage"] { color: #0A0A0A; --kit-k-back: transparent; --kit-k-pad: 0px; }
+  /* white-space: pre on the line only: on the block it would turn the markup's newlines between lines into rows. */
+  .kit-k-line { display: block; width: max-content; margin: 0; padding: 0 var(--kit-k-pad); background: var(--kit-k-back); white-space: pre; }
+  .kit-k-row { position: relative; }
+  .kit-k-noise, .kit-k-from { position: absolute; left: 0; top: 0; }
+  .kit-k-em { font-weight: 700; }
+  .kit-k-pulse { display: inline-block; transform-origin: 50% 60%; }
+
+  .kit-lt { font-synthesis-weight: none; }
+  .kit-lt-body { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 20px; color: #0A0A0A; }
+  .kit-lt p { margin: 0; white-space: nowrap; }
+  .kit-lt[data-cut="hackathon"] .kit-lt-name { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 22px; line-height: 26px; }
+  .kit-lt[data-cut="launch"] .kit-lt-name { font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 18px; line-height: 24px; }
+  .kit-lt-school { font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 14px; line-height: 20px; }
+  .kit-lt-credit { font-family: "IBM Plex Mono", monospace; font-weight: 400; font-size: 11px; line-height: 16px; }
+  .kit-lt[data-credit="off"] .kit-lt-credit { display: none; }
+
+  /* FRT-06: viewport-fixed host. It draws nothing itself, so silence (no cue in its window) leaves no ink bar. */
+  .kit-sub { position: absolute; left: 128px; top: 630px; width: 1024px; height: 58px; z-index: 80; pointer-events: none; }
+  .kit-sub-cue {
+    position: absolute; inset: 0; margin: 0; box-sizing: border-box; padding: 8px 12px;
+    display: flex; align-items: center; justify-content: center;
+    background: #0A0A0A; color: #FFFFFF;
+    font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 15px; line-height: 20px; letter-spacing: 0;
+    font-synthesis-weight: none; white-space: nowrap; text-align: center;
+  }
+
+  /* STG-16: real presenter footage fills the frame inside the world; the subject sits at [700,80,400,500]. No filters. */
+  .kit-presenter { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover; display: block; }
+</style>
+<!-- kit:end style -->
+
+<!-- kit:begin presenter -->
+<!-- STG-16 real presenter take inside #SCENE-world (replace TAKE with H1-A, H1-B, H5-A, L1-A, L1-B or L12-A and set the
+     window). The take's own sound is the on-camera VO, hence data-has-audio; if voice was recorded on a separate recorder,
+     mute this <video> and place a linked <audio> (data-link) instead. The slate is trimmed off with data-media-start. -->
+<video id="SCENE-presenter" class="clip kit-presenter" data-start="0" data-duration="10" data-media-start="0" data-track-index="1"
+  data-has-audio="true" playsinline src="assets/footage/TAKE.mp4" data-kit-take="TAKE"></video>
+<!-- kit:end presenter -->
+
+<!-- kit:begin kinetic-footage -->
+<!-- Hook type over footage: white on translucent ink, left-aligned in the clear area. One <p> per line; mark a bold word
+     with .kit-k-em (700 from the start) or wrap it in an id'd span for kitTypeWeight. -->
+<div id="SCENE-k" class="clip kit-k-host" data-start="0" data-duration="2" data-track-index="3">
+  <div class="kit-k" data-tone="footage" style="--kit-x:80px; --kit-y:150px; --kit-k-size:48px;">
+    <p id="SCENE-k-l1" class="kit-k-line" data-var-text="kinetic-text">What if</p>
+  </div>
+</div>
+<!-- kit:end kinetic-footage -->
+
+<!-- kit:begin kinetic-stage -->
+<!-- Statement type on the bone stage (ink, no backing), e.g. H-012 / H-013 / L-099 / L-121. -->
+<div id="SCENE-k" class="clip kit-k-host" data-start="0" data-duration="1" data-track-index="3">
+  <div class="kit-k" data-tone="stage" style="--kit-x:100px; --kit-y:160px; --kit-k-size:48px;">
+    <p id="SCENE-k-l1" class="kit-k-line"><span id="SCENE-k-w1" data-var-text="kinetic-text">UNKNOWN</span> ≠ COMPLETE</p>
+  </div>
+</div>
+<!-- kit:end kinetic-stage -->
+
+<!-- kit:begin kinetic-scramble -->
+<!-- Finite seeded scramble (P1). The row holds the final line, three noise rows (filled by kitTypeScramble) and, optionally,
+     the label shown before `at` (data-kit-from on the final line; same length). Only labels and asterisks, never a value. -->
+<div id="SCENE-k" class="clip kit-k-host" data-start="0" data-duration="1" data-track-index="3">
+  <div class="kit-k" data-tone="stage" style="--kit-x:100px; --kit-y:160px; --kit-k-size:48px;">
+    <div class="kit-k-row">
+      <p id="SCENE-k-s1" class="kit-k-line" data-var-text="kinetic-text" data-kit-from="BANK ACCT">*********</p>
+      <p class="kit-k-line kit-k-from" aria-hidden="true"></p>
+      <p class="kit-k-line kit-k-noise" aria-hidden="true"></p>
+      <p class="kit-k-line kit-k-noise" aria-hidden="true"></p>
+      <p class="kit-k-line kit-k-noise" aria-hidden="true"></p>
+    </div>
+  </div>
+</div>
+<!-- kit:end kinetic-scramble -->
+
+<!-- kit:begin lower-third-hackathon -->
+<!-- H-004 name, H-005 school. data-credit="on" adds the exact challenge credit line (not in the storyboard beat). -->
+<div id="SCENE-lt" class="clip kit-lt-host" data-start="0" data-duration="4" data-track-index="4">
+  <div id="SCENE-lt-card" class="kit-card kit-lt" data-cut="hackathon" data-credit="off" style="--kit-x:64px; --kit-y:506px; --kit-w:506px; --kit-h:84px;">
+    <div class="kit-lt-body">
+      <p class="kit-lt-name" data-var-text="presenter-name">Harikeshav Rameshkumar</p>
+      <p id="SCENE-lt-school" class="kit-lt-school" data-var-text="presenter-school">The Ohio State University</p>
+      <p id="SCENE-lt-credit" class="kit-lt-credit" data-var-text="presenter-credit">IBM AI Builders Challenge, North America · AI for Business</p>
+    </div>
+  </div>
+</div>
+<!-- kit:end lower-third-hackathon -->
+
+<!-- kit:begin lower-third-launch -->
+<!-- L-004: name (Plex Mono 700 18/24) above affiliation (Plex Mono 400 14/20). Launch carries no credit line. -->
+<div id="SCENE-lt" class="clip kit-lt-host" data-start="0" data-duration="4" data-track-index="4">
+  <div id="SCENE-lt-card" class="kit-card kit-lt" data-cut="launch" style="--kit-x:84px; --kit-y:516px; --kit-w:506px; --kit-h:84px;">
+    <div class="kit-lt-body">
+      <p class="kit-lt-name" data-var-text="presenter-name">Harikeshav Rameshkumar</p>
+      <p id="SCENE-lt-school" class="kit-lt-school" data-var-text="presenter-school">The Ohio State University</p>
+    </div>
+  </div>
+</div>
+<!-- kit:end lower-third-launch -->
+
+<!-- kit:begin subtitle -->
+<!-- FRT-06 caption host: a sibling of #SCENE-world inside .kit-stage. One cue per voiced entry (window = the entry, later
+     the approved word timings); silent entries get no cue. Text is the approved transcription only, one line. -->
+<div id="SCENE-captions" class="kit-sub" data-layout-allow-caption-zone>
+  <p id="SCENE-cue-1" class="clip kit-sub-cue" data-start="0" data-duration="2" data-track-index="9" data-var-text="subtitle-text">What if your workflows</p>
+</div>
+<!-- kit:end subtitle -->
+
+<!-- kit:begin script -->
+<script data-kit="type">
+  /* Finite, deterministic helpers. They append to the scene's existing timeline; they never create or register one.
+     Every visible change is an explicit fromTo with both ends written out, so any seek (forward, reverse, random)
+     reproduces the same frame. Geometry is computed once at build from CSS values (Plex Mono advance is exactly
+     0.6 em in all four weights), never measured at playback and never from font-dependent layout. */
+  var KIT_TYPE_FRAME = {
+    footage: [0, 0, 1280, 720], subject: [700, 80, 400, 500], typeArea: [80, 110, 520, 360], strip: [128, 630, 1024, 58],
+    lowerThird: { hackathon: [64, 506, 506, 84], launch: [84, 516, 506, 84] }, shadow: 6, stageMaxWidth: 720
+  };
+  var KIT_TYPE_LIMITS = { cpsMin: 28, cpsMax: 34, staggerMin: 0.06, staggerMax: 0.12 };
+  var KIT_TYPE_ADVANCE = 0.6; /* IBM Plex Mono advance width in em (600/1000 units, every weight) */
+  var KIT_TYPE_WEIGHTS = [400, 500, 600, 700]; /* faces loaded by fonts.css; never synthesized */
+  var KIT_TYPE_NOISE = "#%&+=<>/|"; /* scramble glyphs: no letters, no digits, so no value can ever be spelled */
+
+  function kitTypeFail(helper, message) { throw new Error(helper + ": " + message); }
+  function kitTypeEl(helper, target) {
+    var el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el || !el.nodeType) kitTypeFail(helper, "target " + target + " not found");
+    return el;
+  }
+  function kitTypeList(helper, targets) {
+    var list = (Array.isArray(targets) ? targets : [targets]).map(function (t) { return kitTypeEl(helper, t); });
+    if (list.length === 0) kitTypeFail(helper, "no targets");
+    return list;
+  }
+  function kitTypeOpts(defaults, opts) { return Object.assign({}, defaults, opts || {}); }
+  function kitTypeR(n) { return Math.round(n * 1000) / 1000; }
+  /* mulberry32: small seeded PRNG; same seed, same sequence, in every render. */
+  function kitTypeRandom(seed) {
+    var a = (seed >>> 0) || 1;
+    return function () {
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  /* The line's text, preferring the bound variable's value so the count never depends on when bindings are applied. */
+  function kitTypeText(el) {
+    var key = el.getAttribute("data-var-text");
+    var vars = window.__hyperframes && typeof window.__hyperframes.getVariables === "function" ? window.__hyperframes.getVariables() : null;
+    if (key && vars && typeof vars[key] === "string" && vars[key] !== "" && el.textContent !== vars[key]) el.textContent = vars[key];
+    return el.textContent;
+  }
+  /* Authored geometry of one .kit-k-line from CSS values only. */
+  function kitTypeMetrics(helper, line) {
+    if (!line.classList.contains("kit-k-line")) kitTypeFail(helper, "#" + line.id + " is not a .kit-k-line");
+    var cs = getComputedStyle(line);
+    var size = parseFloat(cs.fontSize), track = parseFloat(cs.letterSpacing) || 0;
+    var padL = parseFloat(cs.paddingLeft) || 0, padR = parseFloat(cs.paddingRight) || 0;
+    Array.prototype.forEach.call(line.querySelectorAll("[data-var-text]"), kitTypeText);
+    if (line.hasAttribute("data-var-text")) kitTypeText(line);
+    var n = Array.from(line.textContent).length;
+    var cell = size * KIT_TYPE_ADVANCE + track;
+    return { n: n, cell: cell, padL: padL, padR: padR, width: padL + n * cell + padR };
+  }
+  /* Footage-tone lines must fit the clear typography area so they can never reach the face; stage lines the 720 px box. */
+  function kitTypeCheckBlock(helper, line, m) {
+    var block = line.closest(".kit-k");
+    if (!block) kitTypeFail(helper, "#" + line.id + " is not inside a .kit-k block");
+    var footage = block.getAttribute("data-tone") === "footage";
+    var cs = getComputedStyle(block);
+    var x = parseFloat(cs.left), y = parseFloat(cs.top), lh = parseFloat(cs.lineHeight);
+    var rows = block.querySelectorAll(".kit-k-line:not(.kit-k-noise):not(.kit-k-from)").length;
+    var A = KIT_TYPE_FRAME.typeArea;
+    var max = footage ? A[0] + A[2] - x : KIT_TYPE_FRAME.stageMaxWidth;
+    if (m.width > max + 0.01) kitTypeFail(helper, "#" + line.id + " is " + kitTypeR(m.width) + " px wide; the limit here is " + kitTypeR(max) + " px (break the line or use 44 px)");
+    if (footage && (x < A[0] || y < A[1] || y + rows * lh > A[1] + A[3] + 0.01)) kitTypeFail(helper, "footage block leaves the clear area [80,110,520,360]");
+  }
+  function kitTypeClip(m, chars) {
+    if (chars >= m.n) return "inset(0px 0px 0px 0px)";
+    return "inset(0px " + kitTypeR(m.width - m.padL - chars * m.cell) + "px 0px 0px)";
+  }
+  function kitTypeHidden(m) { return "inset(0px " + kitTypeR(m.width) + "px 0px 0px)"; }
+  /* One instant change with both ends written out (reversible on any seek). GSAP does not re-render a zero-duration
+     tween sitting exactly on the timeline origin when the playhead leaves 0 after a reverse seek, so a step asked for at
+     scene time 0 lands 1 ms later (it first shows on frame 1 either way). */
+  function kitTypeStep(tl, el, prop, from, to, t) {
+    var a = {}, b = { duration: 0, immediateRender: false, lazy: false };
+    a[prop] = from; b[prop] = to;
+    tl.fromTo(el, a, b, Math.max(t, 0.001));
+  }
+  /* The state an element holds from scene time 0 until its first step (rendered at build, so a fresh load and a
+     reverse seek show the same thing). */
+  function kitTypeHold(tl, el, prop, value) {
+    var a = {}, b = { duration: 0, immediateRender: true, lazy: false };
+    a[prop] = value; b[prop] = value;
+    tl.fromTo(el, a, b, 0);
+  }
+
+  /* STG-05 / STG-04 typewriter across one or more .kit-k-line elements, typed in order. Each line is hidden from scene
+     time 0 until its first character. cps 28-34 (default 30) or an explicit storyboard `duration` for the whole set.
+     Fixed jitter: each character after the first lands up to 0.4 of a slot late, from the seeded PRNG. Returns the end. */
+  function kitTypeTypewriter(tl, targets, opts) {
+    var H = "kitTypeTypewriter";
+    var o = kitTypeOpts({ at: 0, cps: 30, duration: null, seed: 1, jitter: 0.4, reduced: false }, opts);
+    var lines = kitTypeList(H, targets).map(function (el) { var m = kitTypeMetrics(H, el); kitTypeCheckBlock(H, el, m); return { el: el, m: m }; });
+    var total = lines.reduce(function (s, l) { return s + l.m.n; }, 0);
+    if (total === 0) kitTypeFail(H, "nothing to type");
+    if (o.duration === null && (o.cps < KIT_TYPE_LIMITS.cpsMin || o.cps > KIT_TYPE_LIMITS.cpsMax)) kitTypeFail(H, "cps must be 28-34, got " + o.cps);
+    if (o.duration !== null && !(o.duration > 0)) kitTypeFail(H, "duration must be > 0");
+    if (o.jitter < 0 || o.jitter >= 0.5) kitTypeFail(H, "jitter must be 0-0.5 of a slot");
+    var slot = o.duration !== null ? o.duration / total : 1 / o.cps;
+    var rnd = kitTypeRandom(o.seed), g = 0;
+    lines.forEach(function (l) {
+      var prev = kitTypeHidden(l.m);
+      kitTypeHold(tl, l.el, "clipPath", prev);
+      if (o.reduced) { kitTypeStep(tl, l.el, "clipPath", prev, kitTypeClip(l.m, l.m.n), o.at); return; }
+      for (var i = 1; i <= l.m.n; i++, g++) {
+        var t = o.at + g * slot + (g > 0 ? rnd() * o.jitter * slot : 0);
+        var next = kitTypeClip(l.m, i);
+        kitTypeStep(tl, l.el, "clipPath", prev, next, kitTypeR(t));
+        prev = next;
+      }
+    });
+    return o.reduced ? o.at : kitTypeR(o.at + total * slot);
+  }
+
+  /* STG-05 stacked lines: each rises (dy) or slides (dx) in and fades over 500 ms, 60-120 ms apart (expo.out). */
+  function kitTypeLines(tl, targets, opts) {
+    var H = "kitTypeLines";
+    var o = kitTypeOpts({ at: 0, duration: 0.5, stagger: 0.09, dx: 0, dy: 12, reduced: false }, opts);
+    var list = kitTypeList(H, targets);
+    if (list.length > 1 && (o.stagger < KIT_TYPE_LIMITS.staggerMin || o.stagger > KIT_TYPE_LIMITS.staggerMax)) kitTypeFail(H, "stagger must be 0.06-0.12 s");
+    var end = o.at;
+    list.forEach(function (el, i) {
+      if (el.classList.contains("kit-k-line")) kitTypeCheckBlock(H, el, kitTypeMetrics(H, el));
+      var t = kitTypeR(o.at + i * o.stagger);
+      if (o.reduced) { kitTypeHold(tl, el, "opacity", 0); kitTypeStep(tl, el, "opacity", 0, 1, o.at); return; }
+      tl.fromTo(el, { opacity: 0, x: o.dx, y: o.dy }, { opacity: 1, x: 0, y: 0, duration: o.duration, ease: "expo.out", immediateRender: true }, t);
+      end = Math.max(end, t + o.duration);
+    });
+    return kitTypeR(end);
+  }
+
+  /* Actual weight swap through the loaded faces (400 -> 500 -> 600 -> 700 by default over 150 ms). Plex Mono keeps the
+     same advance in every weight, so nothing reflows. */
+  function kitTypeWeight(tl, target, opts) {
+    var H = "kitTypeWeight";
+    var o = kitTypeOpts({ at: 0, from: 400, to: 700, duration: 0.15, reduced: false }, opts);
+    var el = kitTypeEl(H, target);
+    var i0 = KIT_TYPE_WEIGHTS.indexOf(o.from), i1 = KIT_TYPE_WEIGHTS.indexOf(o.to);
+    if (i0 < 0 || i1 < 0 || i0 === i1) kitTypeFail(H, "from/to must be different loaded weights " + KIT_TYPE_WEIGHTS.join("/"));
+    kitTypeHold(tl, el, "fontWeight", o.from);
+    if (o.reduced) { kitTypeStep(tl, el, "fontWeight", o.from, o.to, o.at); return o.at; }
+    var dir = i1 > i0 ? 1 : -1, steps = Math.abs(i1 - i0);
+    for (var k = 1; k <= steps; k++) {
+      var t = o.at + (o.duration * k) / steps;
+      kitTypeStep(tl, el, "fontWeight", KIT_TYPE_WEIGHTS[i0 + dir * (k - 1)], KIT_TYPE_WEIGHTS[i0 + dir * k], kitTypeR(t));
+    }
+    return kitTypeR(o.reduced ? o.at : o.at + o.duration);
+  }
+
+  /* STG-05 question-mark scale 1 -> peak -> 1 (L-007: 1.08 over 500 ms). Target is an inline-block .kit-k-pulse span. */
+  function kitTypePulse(tl, target, opts) {
+    var H = "kitTypePulse";
+    var o = kitTypeOpts({ at: 0, peak: 1.08, duration: 0.5, reduced: false }, opts);
+    var el = kitTypeEl(H, target);
+    if (o.reduced) return o.at;
+    kitTypeHold(tl, el, "scale", 1);
+    var half = o.duration / 2;
+    tl.fromTo(el, { scale: 1 }, { scale: o.peak, duration: half, ease: "power2.out", immediateRender: false }, o.at);
+    tl.fromTo(el, { scale: o.peak }, { scale: 1, duration: half, ease: "power2.inOut", immediateRender: false }, kitTypeR(o.at + half));
+    return kitTypeR(o.at + o.duration);
+  }
+
+  /* Move settled lines by whole rows (L-168 "first line shifts upward"). */
+  function kitTypeShift(tl, targets, opts) {
+    var o = kitTypeOpts({ at: 0, dy: -52, duration: 0.5, reduced: false }, opts);
+    kitTypeList("kitTypeShift", targets).forEach(function (el) {
+      kitTypeHold(tl, el, "y", 0);
+      tl.fromTo(el, { y: 0 }, { y: o.dy, duration: o.reduced ? 0 : o.duration, ease: "power2.inOut", immediateRender: false }, o.at);
+    });
+    return kitTypeR(o.at + (o.reduced ? 0 : o.duration));
+  }
+
+  /* Clear type (L-170 "type fades 150 ms"). Exits are shorter than entrances. */
+  function kitTypeOut(tl, targets, opts) {
+    var o = kitTypeOpts({ at: 0, duration: 0.15, reduced: false }, opts);
+    kitTypeList("kitTypeOut", targets).forEach(function (el) {
+      tl.fromTo(el, { opacity: 1 }, { opacity: 0, duration: o.reduced ? 0 : o.duration, ease: "power2.in", immediateRender: false }, o.at);
+    });
+    return kitTypeR(o.at + (o.reduced ? 0 : o.duration));
+  }
+
+  /* Finite seeded scramble: characters lock left to right at cps (28-34); unlocked positions show one of three fixed
+     glyph rows (seeded, spaces kept, no letters or digits). With data-kit-from the label holds until `at`. */
+  function kitTypeScramble(tl, target, opts) {
+    var H = "kitTypeScramble";
+    var o = kitTypeOpts({ at: 0, cps: 30, seed: 1, reduced: false }, opts);
+    if (o.cps < KIT_TYPE_LIMITS.cpsMin || o.cps > KIT_TYPE_LIMITS.cpsMax) kitTypeFail(H, "cps must be 28-34, got " + o.cps);
+    var line = kitTypeEl(H, target);
+    var row = line.parentElement;
+    if (!row || !row.classList.contains("kit-k-row")) kitTypeFail(H, "#" + line.id + " must sit in a .kit-k-row");
+    var m = kitTypeMetrics(H, line);
+    kitTypeCheckBlock(H, line, m);
+    var to = Array.from(line.textContent);
+    var noise = Array.prototype.slice.call(row.querySelectorAll(".kit-k-noise"));
+    if (noise.length !== 3) kitTypeFail(H, "row needs exactly three .kit-k-noise lines");
+    var rnd = kitTypeRandom(o.seed);
+    noise.forEach(function (el) {
+      el.textContent = to.map(function (c) { return c === " " ? " " : KIT_TYPE_NOISE.charAt(Math.floor(rnd() * KIT_TYPE_NOISE.length)); }).join("");
+    });
+    var fromText = line.getAttribute("data-kit-from");
+    var fromEl = row.querySelector(".kit-k-from");
+    if (fromText !== null) {
+      if (Array.from(fromText).length !== m.n) kitTypeFail(H, "data-kit-from must have the same length as the final text");
+      if (!fromEl) kitTypeFail(H, "row needs a .kit-k-from line for data-kit-from");
+      fromEl.textContent = fromText;
+      kitTypeStep(tl, fromEl, "opacity", 1, 0, o.at);
+    } else if (fromEl) {
+      kitTypeHold(tl, fromEl, "opacity", 0);
+    }
+    var hidden = kitTypeHidden(m), full = "inset(0px 0px 0px 0px)";
+    kitTypeHold(tl, line, "clipPath", hidden);
+    noise.forEach(function (el) { kitTypeHold(tl, el, "opacity", 0); kitTypeHold(tl, el, "clipPath", full); });
+    if (o.reduced) { kitTypeStep(tl, line, "clipPath", hidden, kitTypeClip(m, m.n), o.at); return o.at; }
+    /* Step k (k = 0..n) at at + k/cps: k characters locked; noise row k % 3 covers the rest; the previous row hides. */
+    var dt = 1 / o.cps, prevClip = hidden, lastNoiseClip = [full, full, full], active = -1;
+    for (var k = 0; k <= m.n; k++) {
+      var t = kitTypeR(o.at + k * dt);
+      var clip = k === 0 ? hidden : kitTypeClip(m, k);
+      if (clip !== prevClip) kitTypeStep(tl, line, "clipPath", prevClip, clip, t);
+      prevClip = clip;
+      var next = k < m.n ? k % 3 : -1;
+      if (active >= 0) kitTypeStep(tl, noise[active], "opacity", 1, 0, t);
+      if (next >= 0) {
+        var nclip = k === 0 ? full : "inset(0px 0px 0px " + kitTypeR(m.padL + k * m.cell) + "px)";
+        if (nclip !== lastNoiseClip[next]) kitTypeStep(tl, noise[next], "clipPath", lastNoiseClip[next], nclip, t);
+        lastNoiseClip[next] = nclip;
+        kitTypeStep(tl, noise[next], "opacity", 0, 1, t);
+      }
+      active = next;
+    }
+    return kitTypeR(o.at + m.n * dt);
+  }
+
+  /* STG-04 presenter lower-third: the card (name first) slides 20 px right and fades in over 500 ms; the school line
+     (and the optional hackathon credit) fade in over 300 ms at their own times. */
+  function kitTypeLowerThirdIn(tl, card, opts) {
+    var H = "kitTypeLowerThirdIn";
+    var o = kitTypeOpts({ at: 0, schoolAt: null, creditAt: null, duration: 0.5, reduced: false }, opts);
+    var el = kitTypeEl(H, card);
+    if (!el.classList.contains("kit-lt")) kitTypeFail(H, "target must be a .kit-lt card");
+    var cut = el.getAttribute("data-cut"), spec = KIT_TYPE_FRAME.lowerThird[cut];
+    if (!spec) kitTypeFail(H, "data-cut must be hackathon or launch");
+    if (spec[1] + spec[3] + KIT_TYPE_FRAME.shadow >= KIT_TYPE_FRAME.strip[1]) kitTypeFail(H, "card shadow reaches the subtitle strip");
+    var end = o.at;
+    if (o.reduced) { kitTypeHold(tl, el, "opacity", 0); kitTypeStep(tl, el, "opacity", 0, 1, o.at); }
+    else { tl.fromTo(el, { opacity: 0, x: -20 }, { opacity: 1, x: 0, duration: o.duration, ease: "expo.out", immediateRender: true }, o.at); end = o.at + o.duration; }
+    [["kit-lt-school", o.schoolAt], ["kit-lt-credit", o.creditAt]].forEach(function (p) {
+      if (p[1] === null) return;
+      var line = el.querySelector("." + p[0]);
+      if (!line) kitTypeFail(H, "card has no ." + p[0]);
+      if (p[1] < o.at) kitTypeFail(H, p[0] + " cannot land before the name");
+      if (o.reduced) { kitTypeHold(tl, line, "opacity", 0); kitTypeStep(tl, line, "opacity", 0, 1, p[1]); end = Math.max(end, p[1]); return; }
+      tl.fromTo(line, { opacity: 0 }, { opacity: 1, duration: 0.3, ease: "power1.out", immediateRender: true }, p[1]);
+      end = Math.max(end, p[1] + 0.3);
+    });
+    return kitTypeR(end);
+  }
+  function kitTypeLowerThirdOut(tl, card, opts) {
+    var o = kitTypeOpts({ at: 0, duration: 0.25, reduced: false }, opts);
+    var el = kitTypeEl("kitTypeLowerThirdOut", card);
+    tl.fromTo(el, { opacity: 1 }, { opacity: 0, duration: o.reduced ? 0 : o.duration, ease: "power2.in", immediateRender: false }, o.at);
+    return kitTypeR(o.at + (o.reduced ? 0 : o.duration));
+  }
+
+  /* FRT-06: one line per cue. Plex Mono 600 at 15 px fits 111 characters in the 1000 px text box; longer cues step down
+     to 14 / 13 px; anything longer throws (split the entry's caption instead). Returns the size per cue id. */
+  function kitSubtitleFit(host) {
+    var H = "kitSubtitleFit";
+    var el = kitTypeEl(H, host);
+    var inner = KIT_TYPE_FRAME.strip[2] - 24, sizes = {};
+    Array.prototype.forEach.call(el.querySelectorAll(".kit-sub-cue"), function (cue) {
+      var text = kitTypeText(cue);
+      if (/\n/.test(text.trim())) kitTypeFail(H, "#" + cue.id + " has a line break; captions are one line");
+      var n = Array.from(text.trim()).length, size = [15, 14, 13].find(function (s) { return n * s * KIT_TYPE_ADVANCE <= inner; });
+      if (!size) kitTypeFail(H, "#" + cue.id + " (" + n + " chars) does not fit one line at 13 px");
+      if (size !== 15) cue.style.fontSize = size + "px";
+      sizes[cue.id] = size;
+    });
+    return sizes;
+  }
+</script>
+<!-- kit:end script -->
