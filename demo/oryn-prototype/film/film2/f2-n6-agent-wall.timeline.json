@@ -7,9 +7,28 @@
   "scene": "N6",
   "filmStartFrame": 3600,
   "anchors": {
-
+    "agent-wall": {"rect":{"x":48,"y":128,"width":1184,"height":454}},
+    "wall-tile-01": {"rect":{"x":48,"y":128,"width":284,"height":142}},
+    "wall-tile-02": {"rect":{"x":348,"y":128,"width":284,"height":142}},
+    "wall-tile-03": {"rect":{"x":648,"y":128,"width":284,"height":142}},
+    "wall-tile-04": {"rect":{"x":948,"y":128,"width":284,"height":142}},
+    "wall-tile-05": {"rect":{"x":48,"y":284,"width":284,"height":142}},
+    "wall-tile-06": {"rect":{"x":348,"y":284,"width":284,"height":142}},
+    "wall-tile-07": {"rect":{"x":648,"y":284,"width":284,"height":142}},
+    "wall-tile-08": {"rect":{"x":948,"y":284,"width":284,"height":142}},
+    "wall-tile-09": {"rect":{"x":48,"y":440,"width":284,"height":142}},
+    "wall-tile-10": {"rect":{"x":348,"y":440,"width":284,"height":142}},
+    "wall-tile-11": {"rect":{"x":648,"y":440,"width":284,"height":142}},
+    "wall-tile-12": {"rect":{"x":948,"y":440,"width":284,"height":142}},
+    "wall-tile-10-held": {"rect":{"x":348,"y":440,"width":284,"height":142}},
+    "job-header": {"rect":{"x":48,"y":60,"width":1184,"height":56}},
+    "counter-processed": {"rect":{"x":396,"y":60,"width":200,"height":56}},
+    "counter-verified": {"rect":{"x":608,"y":60,"width":200,"height":56}},
+    "counter-held": {"rect":{"x":820,"y":60,"width":200,"height":56}},
+    "counter-escalated": {"rect":{"x":1032,"y":60,"width":200,"height":56}}
   },
   "events": [
-
+    {"frame":0,"seq":100,"entry":"S-609","type":"overlay","id":"anchor:wall-tile-10-held","visible":false},
+    {"frame":345,"seq":100,"entry":"S-612","type":"overlay","id":"anchor:wall-tile-10-held","visible":true}
   ]
 }

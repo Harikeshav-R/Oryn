@@ -1,6 +1,7 @@
 import { OPEN, cut, go } from './clip-spec-kit'
 import type { ClipSpec } from './clip-specs'
 import { FILM2_DETAIL_ANCHORS, FILM2_DETAIL_FRAMES as F, FILM2_DETAIL_POINTS as P } from './film2-detail-layout'
+import { FILM2_WALL_ANCHORS } from './film2-wall-layout'
 
 /**
  * F2-SC-01, f2-n6-agent-detail (S-601 to S-608). The agent cursor opens the invoice email, reads the
@@ -48,6 +49,14 @@ const DETAIL: Pick<ClipSpec, 'startAt' | 'start' | 'anchors' | 'moves' | 'action
   pointer: [],
 }
 
+/**
+ * F2-SC-02, f2-n6-agent-wall (S-609 to S-614). The wall's twelve cursors, logs and counters are drawn by the
+ * surface as a pure function of the clip-local frame, so the spec declares only the anchors: there is no
+ * timeline pointer, action or typing (the sidecar pointer is hidden on every frame, as is the DOM's `data-film-cursor`).
+ * `wall-tile-10-held` is hidden until tile 10's agent stops at frame 345.
+ */
+const WALL: Pick<ClipSpec, 'anchors'> = { anchors: FILM2_WALL_ANCHORS }
+
 // Surfaces and anchors are supplied by F2-PRT-02 through F2-PRT-07.
 const definitions = [
   ['f2-n2-work', 'N2', 480, 480, [[0, 'S-201'], [120, 'S-202'], [240, 'S-203'], [360, 'S-204']]],
@@ -65,6 +74,7 @@ export const FILM2_CLIP_SPECS: readonly ClipSpec[] = definitions.map(([clipId, s
   cut: 'film2', clipId, scene, filmStartFrame, durationFrames, seed: 20261206,
   start: [0, 0], anchors: {}, moves: [], actions: [], pointer: [],
   ...(clipId === 'f2-n6-agent-detail' ? DETAIL : {}),
+  ...(clipId === 'f2-n6-agent-wall' ? WALL : {}),
   entryAt: (frame) => {
     let current: string = entries[0][1]
     for (const [start, entry] of entries) {

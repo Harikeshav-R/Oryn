@@ -99,7 +99,8 @@ describe('the sidecar hides exactly what the screen hides, on every frame', () =
           expect(sample?.rect === null).toBe(!sample?.visible)
         }
         // Passive observation is never the execution cyan; only a running evaluation (BOB-08), a running job (BOB-09) or a running regression (BOB-10) draws it.
-        if (frame % 5 === 0 && !resolved.state.running.simulation && !resolved.state.running.job && !resolved.state.running.regression) expect(html.toLowerCase()).not.toMatch(/2fd8ff|--arc/)
+        // The Film 2 agent wall draws twelve agent cursors in its surface, each cyan only while its own agent executes; film2-agent-wall.test.tsx checks that frame by frame.
+        if (spec.clipId !== 'f2-n6-agent-wall' && frame % 5 === 0 && !resolved.state.running.simulation && !resolved.state.running.job && !resolved.state.running.regression) expect(html.toLowerCase()).not.toMatch(/2fd8ff|--arc/)
       }
     }, 120_000)
   }
