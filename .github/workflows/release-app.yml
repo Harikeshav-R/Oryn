@@ -135,8 +135,8 @@ jobs:
             } >> "$GITHUB_OUTPUT"
           else
             {
-              echo "macos_arm_runner=oryn-release-macos"
-              echo "macos_x64_runner=oryn-release-macos"
+              echo "macos_arm_runner=oryn-release-macos-arm64"
+              echo "macos_x64_runner=oryn-release-macos-x64"
               echo "windows_runner=oryn-release-windows"
               echo "windows_arm_runner=oryn-release-windows-arm64"
               echo "linux_runner=oryn-release-linux"

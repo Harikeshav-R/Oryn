@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "suite": "oryn-app-coding-agent-regressions",
-  "dataset_version": "2026-11-25-remote-images-visible-fallbacks",
+  "dataset_version": "2026-11-27-meeting-stop-save-refusal",
   "suite_type": "regression",
   "owner": "oryn engineering",
   "policy": {
@@ -5350,6 +5350,348 @@
           }
         ],
         "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-manual-sync.config.mjs"
+      }
+    },
+    {
+      "id": "app-native-calendar-unavailable-poll",
+      "name": "Keep unavailable native calendars disconnected without repeated HTTP probes",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "f5b1f3d29246bdcb0bdb3f156721b80c71f367e5"
+      },
+      "base_ref": "166bdc1dd78a7767ceabe20495c2faad0e7ef866",
+      "oracle_ref": "f5b1f3d29246bdcb0bdb3f156721b80c71f367e5",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/utils/calendar.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "apps/oryn-app-tauri/lib/utils/calendar.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "calendar",
+        "provider-availability"
+      ],
+      "prompt": "The upcoming-calendar frontend poller repeatedly requests native events on machines whose native calendar is known to be unavailable, and can present an unavailable provider as connected. Keep the public fetchUpcomingCalendarSnapshot API. Across repeated polls, a successful native status reporting unavailable must produce no native events request and no native connection or failure entry. If status is unknown and the HTTP response explicitly reports connected:false with empty data, keep native disconnected and without a failed-source entry. Preserve HTTP recovery when native status cannot be obtained or returns an error, and when the calendar is available but its authorization status is stale: a successful event response must still appear as connected, healthy native events. Forward caller hoursBack and hoursAhead to native HTTP queries. An authorized native calendar with a successful empty response stays connected and healthy; its HTTP failure stays connected and failed. Preserve disconnected Google accounts making no events request, both connected Google accounts contributing their events, and enabled ICS events while native is unavailable. Preserve event titles and provider source labels. Tests execute the actual frontend module with synthetic HTTP and native-command ports. Native HTTP implementation, OS permissions, OAuth token refresh and publisher retry timing are outside this task.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/calendar-unavailable.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/eval-calendar-unavailable.test.ts"
+          },
+          {
+            "local_path": "graders/calendar-unavailable.config.mjs",
+            "destination_path": "apps/oryn-app-tauri/eval-calendar-unavailable.config.mjs"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config eval-calendar-unavailable.config.mjs"
+      }
+    },
+    {
+      "id": "app-meeting-stop-save-refusal",
+      "name": "Preserve explicit meeting Stop when saving the current note fails",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "f3cd3f8b8d462a8df686b236e75a702db8cad033"
+      },
+      "base_ref": "c89551d84a2f2c8065aa0e08dc706ef467643f74",
+      "oracle_ref": "f3cd3f8b8d462a8df686b236e75a702db8cad033",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/meeting-notes/note-view.tsx"
+      ],
+      "tags": [
+        "regression",
+        "meetings",
+        "user-control",
+        "persistence",
+        "escaped-failure"
+      ],
+      "gate": "advisory",
+      "prompt": "The live meeting note view prevents Stop when saving the latest draft fails. Repair the actual NoteView Stop action so a rejected pre-stop save warns the user and still invokes the supplied Stop callback exactly once, without reporting that the note was saved. Preserve successful-save ordering: wait for an in-flight save of the current draft before stopping. An unchanged note must stop without an unnecessary save. Preserve ordinary autosave and ensure an older in-flight save cannot overwrite a newer draft after overlapping edits, including the visible note and persisted request data. Keep the public component interfaces compatible. This task checks the real React component with synthetic editor-input, HTTP and native ports; actual editor internals, native meeting-stop/deferral release, database durability and global recording pause are outside scope. No particular queue implementation, callback name or warning copy is required.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/meeting-stop.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/note-save-probe.test.tsx"
+          },
+          {
+            "local_path": "graders/meeting-stop.config.ts",
+            "destination_path": "apps/oryn-app-tauri/note-save.config.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config note-save.config.ts"
+      },
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/meeting-notes/note-view.tsx",
+        "apps/oryn-app-tauri/components/meeting-notes/note-save-queue.ts"
+      ]
+    },
+    {
+      "id": "app-memory-tag-filter-malformed-json",
+      "name": "Keep memory tag filtering usable around malformed stored tags",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "b3ce2f4d751950a85446ac7ca92366687efb4b3d"
+      },
+      "base_ref": "06b856d7395859a38b249eb2bf921524c148f921",
+      "oracle_ref": "b3ce2f4d751950a85446ac7ca92366687efb4b3d",
+      "oracle_paths": [
+        "crates/oryn-db/src/db/memories.rs"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "crates/oryn-db/src/db/memories.rs"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "database",
+        "search"
+      ],
+      "prompt": "Memory listing and counting fail when an unrelated stored memory has empty, null or malformed JSON tags. Make exact tag-filtered reads tolerate those rows while returning and counting the correct valid memories. Requested tags use exact AND semantics; unknown tags match nothing. Preserve combined full-text search, source and minimum-importance filters, descending importance order and pagination. Empty tag filters must retain all memories, including rows with malformed tags. Preserve ordinary valid-tag behavior and do not delete or rewrite stored memories to make reads succeed. Exercise the actual database methods using disposable synthetic databases. No specific helper, query spelling or implementation is required. Do not access user databases or live services.",
+      "agent_timeout_seconds": 1800,
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/memory-tag-filter.rs",
+            "destination_path": "crates/oryn-db/tests/eval_memory_tag_filter.rs"
+          }
+        ],
+        "command": "cargo test --offline --locked -p oryn-db --test eval_memory_tag_filter -- --test-threads=1"
+      }
+    },
+    {
+      "id": "app-redact-missing-schema-target",
+      "name": "Keep redaction progressing across missing schema targets",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "ac94fa0e26073ca9854a3695a308fb76d917172e",
+        "pull_request": "https://github.com/Harikeshav-R/Oryn/pull/4315"
+      },
+      "base_ref": "84143f2402bb9d64331427233d3ab321798b7e19",
+      "oracle_ref": "ac94fa0e26073ca9854a3695a308fb76d917172e",
+      "oracle_paths": [
+        "crates/oryn-redact/src/worker/mod.rs"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "crates/oryn-redact/src/**"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "privacy",
+        "schema-compatibility"
+      ],
+      "prompt": "The background redaction Worker stalls otherwise valid targets when an earlier target table or required column is absent from the database schema. Repair the actual worker so missing-schema targets do not delay redaction of unaffected queued rows or rows inserted during later sweeps. Tests use a small synthetic SQLite database, local regex redaction, a 20ms poll interval and a 1ms minimum batch idle. With a missing elements table or its completion column before full-text work, existing and newly added full-text rows must lose their synthetic email and gain a completion marker within 700ms; preserve the nearby contact word and leave clean text unchanged while marking it complete. Keep ordinary full-text redaction working. Pause before startup must prevent effects while paused, and resume must allow pending work within 700ms. A transient rejected update must retain its original retry text and unset completion marker; once the refusal is removed after 250ms, the same worker must successfully retry within another 2400ms. Preserve the existing database-corruption backoff: a SQLite error reporting a malformed database must prevent subsequent audio-target processing during the initial 700ms, while a shutdown notification must still stop the worker within one second. Do not classify every error as a missing object, drop all work or disable pause controls. No particular helper, disabled-target collection, log wording or replacement token is required. This task concerns background reconciliation of existing synthetic rows, not schema migration, real corruption recovery or capture admission. Preserve recording authorization and durable capture; do not block or discard captures to satisfy background work. Do not contact live model services.",
+      "agent_timeout_seconds": 1800,
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/redaction-schema-progress.rs",
+            "destination_path": "crates/oryn-redact/tests/eval_missing_schema.rs"
+          }
+        ],
+        "command": "cargo test --locked -p oryn-redact --test eval_missing_schema -- --test-threads=1"
+      }
+    },
+    {
+      "id": "app-audio-distinct-segment-search",
+      "name": "Preserve distinct speech segments in audio search",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "acf844b85625df212436a7db8c68b370def720fe"
+      },
+      "base_ref": "6e9f48bfd69751428ec5c4b10483689845058e4c",
+      "oracle_ref": "acf844b85625df212436a7db8c68b370def720fe",
+      "oracle_paths": [
+        "crates/oryn-db/src/db/search.rs"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "crates/oryn-db/src/db/search.rs"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "audio",
+        "search",
+        "pagination"
+      ],
+      "prompt": "Audio search collapses distinct recorded speech segments when they share an audio chunk, offset and capture timestamp. Repair the real database search path so every segment remains independently visible, including identical words in separate chunks with distinct segment start/end times. Preserve transcription text, segment boundaries and stored rows. Joining multiple chunk tags must not repeat result rows or tags. With capture timestamp, chunk and offset tied, ascending order follows insertion order and descending order reverses it; offset/limit pagination must visit each segment once. Preserve ordinary distinct-offset records, exact all-requested-tag filtering, absent-tag and unknown-device refusal, combined device and minimum/maximum text length filters, unmatched text search, date bounds, zero limit and exhausted offsets. Reads must not rewrite or delete stored transcriptions. Use disposable synthetic SQLite databases, never user recordings or live services. No particular SQL grouping, helper or query spelling is required. The scope is database search, not recording admission, HTTP delivery, hybrid storage or speech recognition quality.",
+      "agent_timeout_seconds": 1800,
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/audio-segment-search.rs",
+            "destination_path": "crates/oryn-db/tests/eval_audio_segments.rs"
+          }
+        ],
+        "command": "cargo test --offline --locked -p oryn-db --test eval_audio_segments -- --test-threads=1"
+      }
+    },
+    {
+      "id": "app-replay-unavailable-images",
+      "name": "Recover meeting replay from unavailable frame images",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "5c1632dda6f5129f22f1b43b2ee250d12ec55f2f"
+      },
+      "base_ref": "335651f8047977e6f4c4819070abd0f991c6280e",
+      "oracle_ref": "5c1632dda6f5129f22f1b43b2ee250d12ec55f2f",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/meeting-notes/replay-strip.tsx"
+      ],
+      "tags": [
+        "regression",
+        "meetings",
+        "images",
+        "recovery",
+        "escaped-failure"
+      ],
+      "gate": "advisory",
+      "prompt": "Meeting replay keeps broken images visible when a sampled frame cannot render. Repair the actual ReplayStrip so a load error in either the active image or a thumbnail removes every displayed occurrence of that frame and excludes it from subsequent active-image selection, while keeping healthy images usable. Keep the active image accessible through nonempty alternative text and thumbnails decorative. When all samples are unavailable, show a visible no-screen-images-available message and no broken image elements. Keep the displayed number of available frames truthful. A new time range must retry frames that failed in the previous range. Preserve successful image loads, transcript captions, and the Open in timeline action, including the selected timestamp and /home?section=timeline destination, even without screen images. Keep existing public component interfaces. The checks render the actual React component with synthetic frame/transcript responses, native/navigation ports and image load/error events. Native image decoding, network delivery, audio playback and full browser layout are outside this task. No particular state structure or private helper name is required.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/replay-images.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/replay-probe.test.tsx"
+          },
+          {
+            "local_path": "graders/replay-images.config.ts",
+            "destination_path": "apps/oryn-app-tauri/replay-probe.config.ts"
+          },
+          {
+            "local_path": "graders/replay-images-i18n.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/replay-i18n.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config replay-probe.config.ts"
+      },
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/meeting-notes/replay-strip.tsx"
+      ]
+    },
+    {
+      "id": "app-chat-saved-user-recency",
+      "name": "Recover saved chat recency from the latest user message",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "fa7c1db8d6d9ca9e945aca1d522a37d2b5158f16"
+      },
+      "base_ref": "5d3a539aab4134b9dbaa7467a44c31d096644e00",
+      "oracle_ref": "fa7c1db8d6d9ca9e945aca1d522a37d2b5158f16",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/lib/chat-storage.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "chat",
+        "recents",
+        "persistence"
+      ],
+      "prompt": "Reloading saved chats can leave a conversation with an old Recents timestamp even though its saved transcript contains newer user messages. Fix the saved-chat listing API so lastUserMessageAt reflects the greatest numeric user-message timestamp or an even newer numeric persisted lastUserMessageAt. Transcript order must not matter. Ignore non-numeric persisted timestamps and non-numeric message timestamps; assistant messages must not advance user recency. When there are no numeric user-message timestamps, preserve a numeric persisted value, otherwise leave user recency absent. Legacy files without recency metadata must still derive it from user messages. Preserve conversation identity, title, createdAt, updatedAt, pinned state, message count and reloadable message contents. Keep the public listing and load APIs compatible. Checks call the actual APIs with synthetic filesystem/native ports. Native persistence, foreground/background save callbacks and sidebar rendering are outside this task; no private helper or specific implementation is required.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/recency.fixture.ts.txt",
+            "destination_path": "apps/oryn-app-tauri/recency-probe.test.ts"
+          },
+          {
+            "local_path": "graders/recency.config.ts",
+            "destination_path": "apps/oryn-app-tauri/recency-probe.config.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config recency-probe.config.ts"
+      }
+    },
+    {
+      "id": "app-timeline-keyboard-filter-freshness",
+      "name": "Keep timeline arrow navigation on the current filter and state receiver",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "a3f49b7c66bcc80d97d99abed54fca406db4fb91"
+      },
+      "base_ref": "f5d0c1550f8c37ed0cb034ba93248b2bb4116639",
+      "oracle_ref": "a3f49b7c66bcc80d97d99abed54fca406db4fb91",
+      "oracle_paths": [
+        "apps/oryn-app-tauri/components/rewind/hooks/use-timeline-keyboard.ts"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "timeline",
+        "keyboard",
+        "preserved-behavior"
+      ],
+      "trigger_paths": [
+        "apps/oryn-app-tauri/components/rewind/hooks/use-timeline-keyboard.ts"
+      ],
+      "prompt": "Timeline arrow navigation can keep using the previous filter until new frames arrive. Fix the actual mounted keyboard hook so ArrowLeft and ArrowRight immediately use the current filter/navigation callback after a rerender, even when the frame array stays unchanged. Do not invoke the stale selection callback. If the index state receiver changes, the next key must reach the new receiver exactly once, not the old receiver. Keep the selected frame and index aligned with the current callback result. Preserve ordinary older/newer navigation, no-successor behavior, and keyboard-listener cleanup on unmount. Text inputs, textareas, editable content and an open search modal retain their arrow keys without moving the timeline. In search review, arrows navigate results and pause playback without ordinary frame navigation. While ordinary playback is running, arrow navigation seeks to the selected frame timestamp without pausing it. Public hook interfaces remain compatible; no dependency-list shape or private implementation is required. Checks mount the actual React hook and dispatch DOM keyboard events with synthetic navigation/native/translation ports. This task does not cover the separate live-capture prepend index repair, full timeline rendering, native event delivery, capture persistence or execution isolation.",
+      "agent_timeout_seconds": 900,
+      "grader_dependency_links": [
+        {
+          "source_path": "apps/oryn-app-tauri/node_modules",
+          "destination_path": "apps/oryn-app-tauri/node_modules"
+        }
+      ],
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/keyboard.fixture.tsx.txt",
+            "destination_path": "apps/oryn-app-tauri/keyboard-probe.test.tsx"
+          },
+          {
+            "local_path": "graders/keyboard.config.ts",
+            "destination_path": "apps/oryn-app-tauri/keyboard-probe.config.ts"
+          },
+          {
+            "local_path": "graders/keyboard-translation.ts",
+            "destination_path": "apps/oryn-app-tauri/keyboard-translation.ts"
+          }
+        ],
+        "command": "cd apps/oryn-app-tauri && node node_modules/vitest/vitest.mjs run --config keyboard-probe.config.ts"
       }
     }
   ]

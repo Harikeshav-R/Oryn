@@ -873,14 +873,16 @@ jobs:
       matrix:
         include:
           - platform: macos-latest
+            runner: oryn-release-macos-arm64
             target: aarch64-apple-darwin
             features: metal,parakeet-mlx,enterprise-build
             package_arch: arm64
           - platform: macos-26
+            runner: oryn-release-macos-x64
             target: x86_64-apple-darwin
             features: metal,redact-onnx-coreml,enterprise-build
             package_arch: x64
-    runs-on: ${{ inputs.force_github_runners && matrix.platform || 'oryn-release-macos' }}
+    runs-on: ${{ inputs.force_github_runners && matrix.platform || matrix.runner }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
