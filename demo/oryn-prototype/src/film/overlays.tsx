@@ -57,6 +57,13 @@ function humanLabelOf(overlays: FrameView['overlays']): string | null {
   return null
 }
 
+/** A visible `agent:label:<text>` overrides the agent cursor's default pill. */
+const AGENT_LABEL_PREFIX = 'agent:label:'
+function agentLabelOf(overlays: FrameView['overlays']): string | undefined {
+  for (const [id, visible] of Object.entries(overlays)) if (visible && id.startsWith(AGENT_LABEL_PREFIX)) return id.slice(AGENT_LABEL_PREFIX.length)
+  return undefined
+}
+
 const HUMAN_LABEL_HEIGHT = 22
 /** Ink pill with white text, to the lower right of the arrow tip; it flips to the left of the arrow before it would pass the right edge of the canvas. */
 function HumanLabel({ cursor, label }: { cursor: CursorView; label: string }) {
@@ -129,7 +136,7 @@ export function FilmOverlays({ view }: { view: FrameView }) {
         // Film 2 agent cursor (F2-CMP-01): arrow plus bot-glyph label, cyan only while `agent:running`.
         <>
           <Ring cursor={view.cursor} />
-          <AgentCursor x={view.cursor.x ?? 0} y={view.cursor.y ?? 0} executing={view.overlays['agent:running'] === true} phase={view.cursor.phase} alpha={view.cursor.alpha} pressScale={view.cursor.pressScale} />
+          <AgentCursor x={view.cursor.x ?? 0} y={view.cursor.y ?? 0} executing={view.overlays['agent:running'] === true} phase={view.cursor.phase} alpha={view.cursor.alpha} pressScale={view.cursor.pressScale} label={agentLabelOf(view.overlays)} />
         </>
       ) : humanLabel ? (
         // Film 2 human cursor (F2-SC-04): the same ink arrow with a first-name pill. Never cyan: a person is never an executing agent.

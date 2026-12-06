@@ -4,6 +4,7 @@ import { Film2AgentDetailSurface } from '@/product/Film2AgentDetail'
 import { Film2AgentWallSurface } from '@/product/Film2AgentWall'
 import { Film2VerifySurface } from '@/product/Film2Verify'
 import { Film2GuideSurface } from '@/product/Film2Guide'
+import { Film2HealSurface } from '@/product/Film2Heal'
 import { Film2PendingSurface } from '@/product/Film2PendingSurface'
 
 /**
@@ -39,7 +40,7 @@ export const FILM_SURFACES: Readonly<Record<string, FilmSurface>> = {
   'film2/f2-n6-agent-wall': Film2AgentWallSurface,
   'film2/f2-n7-verify': Film2VerifySurface,
   'film2/f2-n8-guide': Film2GuideSurface,
-  'film2/f2-n9-heal': Film2PendingSurface,
+  'film2/f2-n9-heal': Film2HealSurface,
   'film2/f2-n11-value': Film2PendingSurface,
   'sample/shell-tour': ProductFilmSurface,
 }

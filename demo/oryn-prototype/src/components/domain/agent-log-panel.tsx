@@ -30,6 +30,8 @@ export interface AgentLogPanelProps {
   readonly highlightRow?: number
   /** Emit `agent-log` and `authorization-line` film anchors (one panel per canvas). */
   readonly anchored?: boolean
+  /** Rows shown in full as soon as their entry starts. */
+  readonly settledRows?: readonly number[]
 }
 
 const MONO = 'var(--font-mono)'
@@ -38,11 +40,11 @@ function lineStyle(metrics: AgentLogMetrics): CSSProperties {
   return { height: metrics.lineHeight, fontFamily: MONO, fontSize: metrics.fontSize, lineHeight: `${metrics.lineHeight}px`, fontWeight: 500, whiteSpace: 'pre', letterSpacing: 0 }
 }
 
-export function AgentLogPanel({ entries, frame, variant = 'full', rect, notes = {}, highlightRow, anchored = false }: AgentLogPanelProps) {
+export function AgentLogPanel({ entries, frame, variant = 'full', rect, notes = {}, highlightRow, anchored = false, settledRows }: AgentLogPanelProps) {
   const compact = variant === 'compact'
   const metrics = compact ? AGENT_LOG_COMPACT : AGENT_LOG_FULL
   const rows = layoutAgentLog(entries, notes, metrics)
-  const counts = entries.map((entry) => agentLogCharsAt(frame, entry.frame, entry.text.length))
+  const counts = entries.map((entry, i) => settledRows?.includes(i) && frame >= entry.frame ? entry.text.length : agentLogCharsAt(frame, entry.frame, entry.text.length))
   const started = counts.map((count) => count > 0)
   // The compact variant stacks the latest three started rows from the top instead of using the full-height positions.
   const visible = compact ? started.map((_, i) => i).filter((i) => started[i]).slice(-3) : rows.map((row) => row.index).filter((i) => started[i])
@@ -92,7 +94,9 @@ export function AgentLogPanel({ entries, frame, variant = 'full', rect, notes = 
               ...(shown ? {} : { display: 'none' }),
             }}
           >
-            {row.lines.map((line, i) => {
+            {settledRows?.includes(row.index) ? (
+              <div data-agent-log-line="" style={{ ...lineStyle(metrics), height: 'auto', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{shown ? entry.text : ''}</div>
+            ) : row.lines.map((line, i) => {
               const text = shown ? entry.text.slice(line.start, Math.min(line.end, count)) : ''
               // The caret sits at the end of the line holding the latest revealed character.
               const caret = row.index === typing && i === row.lines.reduce((latest, candidate, at) => (count > candidate.start ? at : latest), 0)
@@ -104,7 +108,7 @@ export function AgentLogPanel({ entries, frame, variant = 'full', rect, notes = 
               )
             })}
             {note !== undefined && shown && (
-              <div data-agent-log-note="" style={{ ...lineStyle(metrics), height: metrics.noteHeight, color: 'var(--muted-foreground)', fontSize: compact ? metrics.fontSize : 11, ...(frame >= agentLogCompleteFrame(entry.frame, entry.text.length) ? {} : { visibility: 'hidden' }) }}>
+              <div data-agent-log-note="" style={{ ...lineStyle(metrics), height: metrics.noteHeight, color: 'var(--muted-foreground)', fontSize: compact ? metrics.fontSize : 11, ...(settledRows?.includes(row.index) || frame >= agentLogCompleteFrame(entry.frame, entry.text.length) ? {} : { visibility: 'hidden' }) }}>
                 {note}
               </div>
             )}

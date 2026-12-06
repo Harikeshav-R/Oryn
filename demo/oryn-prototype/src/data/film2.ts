@@ -1,4 +1,5 @@
 import { JOB_0118_CASES, FILM2_STATUS, type Film2Case } from './job-0118'
+import { supplierName } from './people'
 
 export const FILM2_GUIDANCE = { personId: 'sofia', tenure: 'Week 1' } as const
 /** F2-SC-04 N8 guidance: the one next step the HUD lists for Sofia's week-one bill, and the rule that covers the fee. Amounts come from `KESTREL_DOCUMENT`, never from here. */
@@ -17,6 +18,16 @@ export const FILM2_REPAIR = {
   regression: { id: 'SIM-AP-RECON-34', passed: 28, expectedSafeEscalations: 6, failed: 0, intendedOutcomes: 34 },
   approver: 'Marcus Webb', lifecycle: ['stop', 'contain', 'correction', 'proposal', 'test', 'approval', 'resume'],
 } as const
+/**
+ * F2-DAT-04 the three invoices INC-0051 stopped. They belong to the NEXT queue run, never to JOB-0118's 214 (their numbers
+ * lie outside JOB-0118 and no tally counts them). Order and invoice ids match `FILM2_INCIDENT.stoppedCases`; suppliers come
+ * from `SUPPLIERS`; nothing here is first-film (INC-0042, Kestrel) data.
+ */
+export const FILM2_NEXT_RUN = [
+  { invoice: 'INV-49301', supplier: supplierName('harlow'), po: 'PO-31401', amountCents: 318500 },
+  { invoice: 'INV-49302', supplier: supplierName('vantage'), po: 'PO-31402', amountCents: 92400 },
+  { invoice: 'INV-49303', supplier: supplierName('meadowbrook'), po: 'PO-31403', amountCents: 147250 },
+] as const
 export const FILM2_DETAIL_LOG = [
   { frame: 0, text: '09:00:00  › Opened INV-48210 email' },
   { frame: 90, text: '09:00:03  › Found PO-1031' },

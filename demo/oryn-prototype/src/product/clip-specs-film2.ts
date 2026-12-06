@@ -2,6 +2,8 @@ import { OPEN, cut, go, place } from './clip-spec-kit'
 import type { ClipSpec } from './clip-specs'
 import { FILM2_DETAIL_ANCHORS, FILM2_DETAIL_FRAMES as F, FILM2_DETAIL_POINTS as P } from './film2-detail-layout'
 import { FILM2_GUIDE_ANCHORS, GUIDE_POINTS } from './film2-guide-layout'
+import { FILM2_HEAL_ANCHORS, HEAL_POINTS } from './film2-heal-layout'
+import { HEAL_FRAMES, HEAL_TEXT } from './film2-heal-model'
 import { FILM2_VERIFY_ANCHORS } from './film2-verify-layout'
 import { FILM2_WALL_ANCHORS } from './film2-wall-layout'
 
@@ -91,6 +93,51 @@ const GUIDE: Pick<ClipSpec, 'start' | 'anchors' | 'moves' | 'overlays' | 'pointe
   pointer: [],
 }
 
+/**
+ * F2-SC-05, f2-n9-heal (S-901 to S-907). The stopped agent, Priya, Marcus and the resumed agent share one
+ * pointer. It is visible at f0–209, f300–389 and f540–659, and hidden during the intervening screens.
+ * Moves have no target: the stage highlights anchors, so this clip adds no hover outline. Overlays: at most ten before the caret
+ * switch-off, because overlay seq numbers 90-99 stay clear of the visibility events (seq 100 and up).
+ */
+const HEAL: Pick<ClipSpec, 'start' | 'anchors' | 'moves' | 'types' | 'overlays' | 'pointer'> = {
+  start: HEAL_POINTS.referenceOld,
+  anchors: FILM2_HEAL_ANCHORS,
+  moves: [
+    place(0, HEAL_POINTS.referenceOld),
+    go(66, 18, HEAL_POINTS.searchSupplier),
+    go(96, 20, HEAL_POINTS.searchAmount),
+    go(122, 24, HEAL_POINTS.referenceOld),
+    place(HEAL_FRAMES.correction, HEAL_POINTS.priyaStart),
+    go(HEAL_FRAMES.correctionClick - 18, 18, HEAL_POINTS.priyaClick, undefined, []),
+    place(HEAL_FRAMES.approval, HEAL_POINTS.marcusStart),
+    go(HEAL_FRAMES.approve - 22, 22, HEAL_POINTS.marcusApprove, undefined, []),
+    place(HEAL_FRAMES.resume, HEAL_POINTS.resumeStart),
+    go(HEAL_FRAMES.typeStart - 14, 14, HEAL_POINTS.supplierInvoice),
+  ],
+  types: [{ frame: HEAL_FRAMES.typeStart, target: 'supplier-invoice-field', text: HEAL_TEXT.typed, charsPerSecond: 28, seed: 3, durationFrames: HEAL_FRAMES.typeFrames }],
+  overlays: [
+    { frame: 0, id: 'agent:cursor', visible: true },
+    { frame: 0, id: 'agent:running', visible: true },
+    { frame: HEAL_FRAMES.stop, id: 'agent:running', visible: false },
+    { frame: HEAL_FRAMES.contain, id: 'agent:cursor', visible: false },
+    { frame: HEAL_FRAMES.correction, id: `human:label:${HEAL_TEXT.priya.first}`, visible: true },
+    { frame: HEAL_FRAMES.repair, id: `human:label:${HEAL_TEXT.priya.first}`, visible: false },
+    { frame: HEAL_FRAMES.approval, id: `human:label:${HEAL_TEXT.marcus.first}`, visible: true },
+    // Marcus's label needs no switch-off at the resume: `agent:cursor` outranks `human:label:*` in the overlay layer, and one more
+    // overlay before the caret would give the caret seq 101 and the one at f600 seq 100, which the authoring tool's visibility events use.
+    { frame: HEAL_FRAMES.resume, id: 'agent:cursor', visible: true },
+    { frame: HEAL_FRAMES.resume, id: 'agent:running', visible: true },
+    { frame: HEAL_FRAMES.resume, id: `agent:label:${HEAL_TEXT.agentLabelV11}`, visible: true },
+    { frame: HEAL_FRAMES.typeStart + HEAL_FRAMES.typeFrames, id: 'caret:supplier-invoice-field', visible: false },
+  ],
+  pointer: [
+    { frame: HEAL_FRAMES.contain, visible: false },
+    { frame: HEAL_FRAMES.correction, visible: true },
+    { frame: HEAL_FRAMES.repair, visible: false },
+    { frame: HEAL_FRAMES.approval, visible: true },
+  ],
+}
+
 // Surfaces and anchors are supplied by F2-PRT-02 through F2-PRT-07.
 const definitions = [
   ['f2-n2-work', 'N2', 480, 480, [[0, 'S-201'], [120, 'S-202'], [240, 'S-203'], [360, 'S-204']]],
@@ -111,6 +158,7 @@ export const FILM2_CLIP_SPECS: readonly ClipSpec[] = definitions.map(([clipId, s
   ...(clipId === 'f2-n6-agent-wall' ? WALL : {}),
   ...(clipId === 'f2-n7-verify' ? VERIFY : {}),
   ...(clipId === 'f2-n8-guide' ? GUIDE : {}),
+  ...(clipId === 'f2-n9-heal' ? HEAL : {}),
   entryAt: (frame) => {
     let current: string = entries[0][1]
     for (const [start, entry] of entries) {
