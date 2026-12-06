@@ -158,7 +158,7 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [x] | F2-PRT-01 | Cut plumbing and data (all product sections) | SB-02; F2-RT-01, F2-DAT-01…06. |
 | [x] | F2-PRT-02 | Agent detail (N6 S-601…, 96–120) | PRT-01. |
 | [x] | F2-PRT-03 | Agent wall (N6 S-601…, 120–144) | PRT-02. |
-| [ ] | F2-PRT-04 | Verification (N7 S-701…, 144–162) | PRT-01. |
+| [x] | F2-PRT-04 | Verification (N7 S-701…, 144–162) | PRT-01. |
 | [ ] | F2-PRT-05 | Guidance (N8 S-801…, 162–176) | PRT-01. |
 | [ ] | F2-PRT-06 | Repair (N9 S-901…, 176–198) | PRT-02. |
 | [ ] | F2-PRT-07 | Work, observe, learn and value (N2, N3, N5, N11) | PRT-01. |
@@ -226,6 +226,7 @@ Recorded 2026-12-06 after F2-SB-02 and the first parallel wave. Every agent read
 - F2-PRT-02 (accepted 2026-12-06, commit 8e2d9df + follow-up): `f2-n6-agent-detail` is built. Reuse, never rebuild: `AgentCursor` (`src/components/domain/agent-cursor.tsx`, geometry in `src/lib/agent-cursor-geometry.ts`), `AgentLogPanel` (`variant="compact"` is the three-line tile log; maths in `src/lib/agent-log-layout.ts`), `Film2AgentDetailWindow` + `FILM2_DETAIL_SEAM` + `FILM2_DETAIL_SEAM_CURSOR` (`src/product/Film2AgentDetail.tsx`, `film2-detail-model.ts`). Frame 719 = window + film overlay layer (neutral hover outline on `submit-bill`, idle ink cursor on Submit); tile 1 must reproduce all of it. Film 2 surfaces render through `FILM_SURFACES` (the authoring tool and the sidecar test already look the surface up there). Details: `demo/oryn-prototype/work/F2-PRT-02-deviations.md`.
 - F2-PRT-03 (accepted 2026-12-06): `f2-n6-agent-wall` is built (`src/product/Film2AgentWall.tsx`, `film2-wall-layout.ts`, `film2-wall-model.ts`; all 19 F2-SC-02 anchors declared). Tile 1 is the `Film2AgentDetailWindow` of `FILM2_DETAIL_SEAM` plus the overlay outline and idle ink cursor, scaled by 284/1280 and clipped to 284×142, byte-identical until wall frame 60 (a `✓ Outcome Verified` chip appears then). Tiles 2–12 are surface-drawn windows; the sidecar pointer is hidden on every frame. Tile 10 (INV-48219) holds at frame 345; counters settle by frame 476 at 214 / 196 / 15 / 2 (not-verified 1 is not shown). INV-48213's wall tile never shows "Observed Complete — Not Verified" (it ends on "Submitted bill"; N7 reveals the failure). Tile 1 is the only non-cyan cursor, so S-609/S-610's "twelve cyan cursors" reads as eleven plus one neutral. Details: `demo/oryn-prototype/work/F2-PRT-03-deviations.md`.
 - F2-PRT-03 follow-up (2026-12-06, A5): the wall header's counters are 168 px wide at x524/704/884/1064 (y60, h56), leaving a badge slot x372–512, y72–104 (`WALL_BADGE_SLOT`) for the stage's `38 min` badge. The wall clip draws its own header and counters (214 / 196 / 15 / 2): the scene must not mount the kit's `kitFilm2Counters` rows over it (they hold KIT-era stand-in numbers and would double the header). Tile 1 holds the idle ink cursor, so the wall shows eleven cyan cursors (tiles 2–12) plus one neutral. Only the cross-fade needs the tile-1 match now; the pixel check at CAP-05 stays, since the dissolve lands on the held window.
+- F2-PRT-04 (accepted 2026-12-06): `f2-n7-verify` is built (`src/product/Film2Verify.tsx`, `film2-verify-layout.ts`, `film2-verify-model.ts`; all eight F2-SC-03 anchors declared; every frame a pure function of the clip-local frame and `JOB_0118_CASES`). Anchors report hidden when off screen: `outcome-verified` shows on frames 180–239, `not-verified` on 240–359, `hold-action` from 360, `priya-notification` from 390, `batch-tally` from 420 (panel open with em-dash counts; counts and `196 + 15 + 2 + 1 = 214 invoices` land at frame 435, the 158.5 s `pop`). Entries are S-704 f360 and S-705 f420 (the pre-A2 435 start is fixed). INV-48210: evidence rows empty until BILL-48210 (f122) and PAY-1207 (f152), stamp `✓ Outcome Verified` at f180 (chime 150.0 s), cyan ring only f0–179, dark with `Readback complete` after. INV-48213 appears at f240 with its readback already done (`No bill record found`, empty schedule, `○ Observed Complete — Not Verified`, no ring), moves to `‖ Held` at f360 with `Operational hold · Observed Complete — Not Verified`, and `Priya notified` at f390; it stays in the fourth tally bucket only (16 operational holds, Held bucket 15). No cursor, no zoom, no camera: stage highlights use the anchors (S-701 `verification-case`, S-702 the three evidence anchors in order, S-703 `not-verified`, S-704 `hold-action` then `priya-notification`, S-705 `batch-tally`). The scene must not draw its own counters over this screen. Details: `demo/oryn-prototype/work/F2-PRT-04-deviations.md`.
 
 **Stage kit (S05)**
 - The harnesses (`demo/video/stage-kit/harness/*film2*`) are standalone stand-ins, not HyperFrames projects: HyperFrames lint/check, snapshots, phone-size (360 px) caption legibility and end-card integration are still owed by F2-NV-00 and the NV scene steps (SO-O8).
@@ -351,8 +352,8 @@ REPORT: item IDs, files created/changed, anchor names declared, checks run with 
 ### F2-PRT-04 · Verification view
 **Why / depends on:** F2-PRT-01; F2-SC-03.
 **Checklist**
-- [ ] Build evidence readback and final tally.
-- [ ] Verify unverified case, notification and status semantics.
+- [x] Build evidence readback and final tally.
+- [x] Verify unverified case, notification and status semantics.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.5 (SO-P1 to SO-P7) before anything else.
