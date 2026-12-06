@@ -374,6 +374,6 @@ oryn(Oryn, Inc.)가 개발합니다. 2026년에 설립되었으며 미국 캘리
 
 - 창립자: Harikeshav Rameshkumar(@Harikeshav-R)
 - Twitter: @oryn
-- 이메일: louis@oryn.app
+- 이메일: support@oryn.app
 
 </details>

@@ -422,6 +422,6 @@ Built by oryn (Oryn, Inc.). Founded 2026. Based in San Francisco, CA.
 
 - Founder: Harikeshav Rameshkumar (@Harikeshav-R)
 - Twitter: @oryn
-- Email: louis@oryn.app
+- Email: support@oryn.app
 
 </details>

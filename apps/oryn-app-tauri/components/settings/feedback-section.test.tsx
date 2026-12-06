@@ -17,6 +17,7 @@ vi.mock("@/components/share-logs-button", () => ({
 }));
 
 const resources = [
+  ["Talk to the team", "https://cal.com/team/oryn/chat"],
   ["Documentation", "https://docs.oryn.app"],
   ["Video tutorials", "https://www.youtube.com/@oryn/videos"],
   ["Feature ideas", "https://oryn.dev/ideas"],

@@ -397,6 +397,6 @@ oryn в первую очередь использует дерево досту
 
 - Основатель: Harikeshav Rameshkumar (@Harikeshav-R)
 - Twitter: @oryn
-- Электронная почта: louis@oryn.app
+- Электронная почта: support@oryn.app
 
 </details>
