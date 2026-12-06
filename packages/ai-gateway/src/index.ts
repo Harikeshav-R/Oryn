@@ -662,7 +662,9 @@ export async function handleRequest(request: Request, env: Env, ctx: ExecutionCo
 					served_tier: response.headers.get('x-oryn-served-tier'),
 					router_tier: routerTier,
 					workload: latency,
-					gateway_mode: response.headers.has('x-oryn-background-fallback') ? 'direct' : 'cloudflare',
+					gateway_mode: response.headers.has('x-oryn-background-fallback') ? 'direct'
+						: response.headers.get('x-oryn-gateway') === 'experiential' ? 'experiential' : 'cloudflare',
+					gateway_reason: response.headers.get('x-oryn-gateway-reason'),
 					fallback_model: response.headers.get('x-oryn-background-fallback'),
 					fallback_reason: response.headers.get('x-oryn-background-fallback-reason'),
 					latency_ms: latencyMs,
