@@ -2,6 +2,8 @@
 
 v1.0 LOCKED (owner-approved section by section at F2-SB-02, 2026-12-06; changes now go through amendments.md) · 224 s / 6,720 frames · 30 fps · 120 BPM A minor, beat grid from frame 0. Film intervals are half-open; clip-local frame ranges are inclusive. Author 1280×720, capture 2560×1440, deliver 1920×1080. Essential product content stays above authored y600. Captions: IBM Plex Mono 600, 27 px authored, white on ink, at most two lines, x128–1152, bottom y688 (tokens/tokens.json). Hard cuts and cue times sit on the 0.5 s grid; every entry boundary is a multiple of 1/30 s. Reading holds are counted from the moment the text settles and are stated per entry. Conditional clicks match a visible press; do not add an unmatched click. Log timestamps (HH:MM:SS) are scripted display labels, not wall time. Anchor names are the ones declared in mock-build-inventory-delta.md (F2-SC-01…07). Owner rule (F2-SB-02): nowhere in the video, spoken or on screen, may the words prototype, mock or fixture appear; Oryn is called a product and everything looks real and functional.
 
+**A4 (owner, 2026-12-06): no screen zooms.** Product screens are never zoomed, pushed, panned or pulled back; the camera stays at 1.00. Read every `- motion:` of the form `frame <anchor>`, `scale a→b`, `push`, `pan` or `pull back` as "highlight `<anchor>` over the same window, camera locked at 1.00". Details and the open S-609 question: `script/amendments.md` A4.
+
 Narration counts (whitespace-delimited words):
 
 | Section | VO words | Cap |
@@ -533,8 +535,8 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - screen: The camera eases back to the whole detail window with the complete Agent log; this last frame is the seam frame for the wall (frame 719).
 - clip: f2-n6-agent-detail f630–f719
 - cursor: agent cursor (cyan arrow, bot glyph, label Agent · Supplier Invoice Reconciler v1.0) idle at submit-bill
-- motion: pull back submit-bill → detail-window, scale 1.10→1.00 over 1.5 s, power2.inOut
-- transition: continuous into the scale-into-tile move at 120.0
+- motion: locked off at 1.00 (no zoom; amendment A4)
+- transition: continuous into the cross-fade to the wall at 120.0
 - text: “Agent log”
 - rail: Run active; done: Watch, Learn; future: Check, Guide, Fix
 - claims: C-13, C-22
@@ -547,11 +549,11 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - sfx: [{"name":"whoosh-cinematic","time":120}]
 - music: drive
 - oncam: false
-- screen: The detail window scales into wall tile 1 (120.0–121.0, F2-STG-04); eleven more windows and the JOB-0118 header fade in behind it (120.5–121.0); twelve agent cursors start moving.
+- screen: The detail screen dissolves into the wall (120.0–121.0, kitFilm2DetailToWallFade, no zoom; amendment A4). The wall is already complete beneath it: JOB-0118 header, counters and twelve windows, tile 1 holding the same window as the detail's last frame. The agents in tiles 2–12 start moving.
 - clip: f2-n6-agent-wall f0–f89
-- cursor: twelve agent cursors, one per tile (agent-wall); human cursors none
-- motion: detail-window → wall-tile-01 [48,128,284,142], 1.0 s, power2.inOut (kitFilm2DetailToWall)
-- transition: scale-into-tile 120.0–121.0 with matched seam (detail frame 719 = wall frame 0, tile 1)
+- cursor: eleven cyan agent cursors, one per executing tile (tiles 2–12); tile 1 holds the idle ink cursor from the detail run (no cyan outside an executing interval); human cursors none
+- motion: locked off at 1.00; detail layer opacity 1→0 and wall layer opacity 0→1 over 1.0 s, power2.inOut on both (kitFilm2DetailToWallFade)
+- transition: cross-fade 120.0–121.0 (detail frame 719 held; wall frame 0 starts at 120.0; tile 1 shows the same window)
 - text: “JOB-0118 · 214 invoices” · “Processed” · “Outcome Verified” · “Held” · “Escalated”
 - rail: Run active; done: Watch, Learn; future: Check, Guide, Fix
 - claims: C-04, C-23
@@ -566,7 +568,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - oncam: false
 - screen: The wall holds wide: each tile shows a different step (open email, find PO, fill bill) with its own three-line log; the counters begin to climb.
 - clip: f2-n6-agent-wall f90–f209
-- cursor: twelve cyan agent cursors on independent paths
+- cursor: eleven cyan agent cursors on independent paths (tiles 2–12); tile 1's cursor is idle ink
 - motion: frame agent-wall, slow push 1.00→1.04 over 4.0 s, linear
 - transition: continuous, 0 s
 - text: “JOB-0118 · 214 invoices”
@@ -583,7 +585,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - oncam: false
 - screen: Silence on the voice: the counters climb quickly and the tiles cycle through their steps. The eye follows the header counters.
 - clip: f2-n6-agent-wall f210–f329
-- cursor: twelve cyan agent cursors
+- cursor: eleven cyan agent cursors (tiles 2–12; each turns ink when its agent stops)
 - motion: push to job-header 1.04→1.12 over 2.0 s from 127.0, power2.inOut; return to agent-wall by 131.0
 - transition: continuous, 0 s
 - text: “Processed” · “Outcome Verified”

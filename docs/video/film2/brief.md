@@ -38,6 +38,7 @@ Film 2 replaces the video link on the published IBM AI Builders Challenge entry.
 - Product look unchanged from the first film (SO-O4 tokens, `tokens/tokens.json`): bone `#F6F6F3`, ink `#0A0A0A`, hairline `#DFDFD8`, arc cyan `#2FD8FF` only while something executes; IBM Plex Mono / Space Grotesk / Crimson Text. The owner likes the prototype's look; reuse and extend it additively.
 - New for Film 2 (see `design-and-build-delta.md`): large caption strip, persistent six-step progress rail (Watch · Learn · Run · Check · Guide · Fix), labelled agent cursor in arc cyan, plain-English Agent log panel, agent wall.
 - Music: owner's guitar bed `demo/video/audio/music/guitar-a-minor-120bpm.mp3` (561.087 s, 120 BPM, A minor) plus the old SFX library.
+- No zooms (owner rule, 2026-12-06): product screens are never zoomed, pushed, panned or pulled back; the camera stays at 1.00. Highlights (outline on a sidecar anchor, dimming the rest, a callout) direct attention instead. See `script/amendments.md` A4.
 
 ## Video design
 

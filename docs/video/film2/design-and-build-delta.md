@@ -48,7 +48,7 @@ Use a 4-column × 3-row grid of 12 miniature Gmail/NetSuite windows. The wall co
 
 Place `JOB-0118 · 214 invoices` in a header above the grid, with counters `Processed`, `Outcome Verified`, `Held`, `Escalated`. Counters climb from the deterministic JOB-0118 case sequence; 214 processed is the terminal count, not a claim that all were verified. INV-48219 shows `Held — amount differs from PO`; the agent does not guess. Final outcomes are 196 verified, 15 held, 2 escalated and 1 observed complete but not verified. The last case is held operationally but remains a separate tally category, not a sixteenth entry in the 15 held count.
 
-At film 120.0 s, mount the wall clip at local frame 0 and use the last detail frame as the transition image. Wall tile 1 frame 0 must match the detail clip's last frame: INV-48210 in the same visible state. From 120.0 to 121.0 s (30 frames, two beats), scale and translate an untimed 16:9 wrapper from [0,0,1280,720] to tile 1 [48,128,284,142], using `power2.inOut`; clip the wrapper to the destination tile rather than stretching the source's aspect ratio. At 121.0 s switch to the matching wall tile without a visible jump; keep tile 1's underlying opening state matched through that handoff. The other eleven windows and header fade in behind it from 120.5 to 121.0 s. Do not animate the media element itself or move captions and rail. The wall video continues to the section end at 144.0 s.
+At film 120.0 s, mount the wall clip at local frame 0 over the held last detail frame. Wall tile 1 frame 0 must match the detail clip's last frame: INV-48210 in the same visible state. From 120.0 to 121.0 s (30 frames, two beats) cross-fade: the detail layer's opacity goes 1→0 and the wall layer's 0→1, both on `power2.inOut` (the two always sum to 1). Nothing is scaled, translated or clipped (owner rule A4, no zooms). Tile 1 holds the same window throughout, so the dissolve lands on the matched state. Do not animate the media elements themselves or move captions and rail. The wall clip draws its own header and counters; the stage adds only the `38 min` badge (slot x372–512, y72–104, beside the title) and the comparison card. The wall video continues to the section end at 144.0 s.
 
 ## Verification
 
@@ -106,12 +106,16 @@ Snippets are source blocks, not compositions or ES modules. The names below are 
 | Caption strip | `type.html` | `film2-subtitle` group, `--kit-f2-caption-size`, `--kit-f2-caption-line-height`, `kitFilm2SubtitleFit` for two-line fit without font shrinking. |
 | Rail | `stage.html` | `film2-rail` group, `--kit-f2-rail-y`, `kitFilm2RailSetup`, `kitFilm2RailIn`, `kitFilm2RailOut`; viewport sibling of world. |
 | Four-node diagram | `diagrams.html` | `film2-how-it-works` group, `kitFilm2HowSetup`, `kitFilm2HowNode`, `kitFilm2HowConnector`; preserve boundary and human-authority guards. |
-| Detail-to-wall | `transitions.js` | `kitFilm2DetailToWall`, accepting separate untimed wrappers, tile rect and `{ at, duration, reduced }`; retain `kitTrCheck` compatibility. |
+| Detail-to-wall | `transitions.js` | `kitFilm2DetailToWallFade` (Film 2 uses this; no zoom, A4): separate sibling detail and wall layers, `{ at, duration, reduced }`; retain `kitTrCheck` compatibility. The original `kitFilm2DetailToWall` scale-into-tile helper is kept but unused. |
 | Hook and flashes | `type.html`, `montage.html` | `film2-kinetic` / `film2-flash` groups; `kitFilm2TypeIn`, `kitFilm2FlashIn`; media offsets remain scene-owned. |
 | Value and end card | `end-card.html` | `film2-value` and `film2-end` groups; `kitFilm2ValueIn`, `kitFilm2EndLockup`; reuse identity and URL helpers. |
 | Bob frame | `evidence.html` | `film2-bob-caption` group and `kitFilm2BobCaption`; reuse `kitBobFrameBuild` and its recording guards, with caption outside recording. |
 
 Agent cursor, log, wall, evidence and product anchors belong to the prototype Film 2 surfaces, not the stage kit. Existing snippet helper guards may reject new Film 2 content; add independent Film 2 groups/helpers rather than weakening old guards.
+
+## Highlights, not zooms
+
+Owner rule (A4): product screens are never zoomed, pushed, panned or pulled back; the camera stays at 1.00 and `kitCameraFrameAt` is not used on product clips. Direct attention with a highlight on the sidecar anchor named in the storyboard `motion` field: a 2 px ink outline offset 4 px (4 px radius), optionally dimming the rest of the product layer to 0.55, or a small callout label. Use the same anchor, start, end and easing as the old camera move; a pan hands the highlight from one anchor to the next. Highlights are stage-layer wrappers outside the captured clip (sibling of the video, never inside it), and keep captions and the rail untouched. Cyan only when the highlighted thing is executing. Every highlighted rectangle must sit above y600. The anchors table below stays the contract; it now lists highlight targets instead of camera targets.
 
 ## Anchors the stage camera may target
 

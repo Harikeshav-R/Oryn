@@ -212,11 +212,11 @@ Kit source snippets own no timeline; copy needed blocks into the scene template,
 - **Producing step:** F2-KIT-03.
 
 ### F2-STG-04 — Detail-to-wall transition and counters
-- **Description:** At 120 s scale the detail window into wall tile 1, then show JOB-0118 counter overlay.
+- **Description:** At 120 s cross-fade the held detail screen into the wall (no scale, owner rule A4), with the wall's own JOB-0118 counters beneath. The wall clip draws its header and counters itself; do not mount the stage counter rows over it.
 - **Exact strings:** `JOB-0118 · 214 invoices`, `Processed`, `Outcome Verified`, `Held`, `Escalated`, `38 min`, `~32 hours by hand` (F2-GAP-02).
 - **Fixtures:** F2-SC-01, F2-SC-02, F2-DAT-02, F2-DAT-03.
-- **Build notes:** Build an additive Film 2 helper in `demo/video/stage-kit/snippets/transitions.js` or a separate snippet using the transition conventions in `demo/video/stage-kit/README.md:281-296`. Start from detail frame 719 and match wall frame 0 tile 1 exactly; animate an untimed wrapper, not the video element or caption. Reveal deterministic counter snapshots, ending 214 / 196 / 15 / 2 with the separately shown not-verified case. Keep captions fixed. Per F2-GAP-02 also add `kitFilm2TimeBadgeIn` (`38 min` badge at 136.0) and `kitFilm2CompareIn` (comparison card `38 min` vs `~32 hours by hand`, settled by 141.5, wall dimmed to 60%).
-- **Done when:** No cursor, content or scale jump occurs at the seam; counter categories remain consistent and do not count the unverified hold twice.
+- **Build notes:** Additive Film 2 helper `kitFilm2DetailToWallFade` in `demo/video/stage-kit/snippets/transitions.js` (the original `kitFilm2DetailToWall` scale-into-tile helper stays but is not used in Film 2): two separate untimed sibling layers, detail opacity 1→0 and wall opacity 0→1 over 120.0–121.0 on `power2.inOut`, nothing scaled or moved. Start from detail frame 719; wall frame 0 tile 1 holds the same window. Keep captions and rail fixed. Counter overlay rows (`kitFilm2Counters`) are stand-ins: the captured wall already draws 214 / 196 / 15 / 2 with the separately tracked not-verified case, so the scene uses the clip's counters. Per F2-GAP-02 also `kitFilm2TimeBadgeIn` (`38 min` badge at 136.0, placed in the wall's badge slot x372–512, y72–104) and `kitFilm2CompareIn` (comparison card `38 min` vs `~32 hours by hand`, settled by 141.5, wall dimmed to 60%).
+- **Done when:** No cursor or content jump occurs at the seam and nothing is scaled; the dissolve opacities always sum to 1; counter categories remain consistent and do not count the unverified hold twice.
 - **Producing step:** F2-KIT-04.
 
 ### F2-STG-05 — Hook type and product flashes
