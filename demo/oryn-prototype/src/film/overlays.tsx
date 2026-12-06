@@ -50,6 +50,45 @@ function AgentPointer({ cursor, running }: { cursor: CursorView; running: boolea
   )
 }
 
+/** A film overlay `human:label:<Name>` switches the pointer's first-name pill on (`visible: false` switches it off). */
+const HUMAN_LABEL_PREFIX = 'human:label:'
+function humanLabelOf(overlays: FrameView['overlays']): string | null {
+  for (const [id, visible] of Object.entries(overlays)) if (visible && id.startsWith(HUMAN_LABEL_PREFIX)) return id.slice(HUMAN_LABEL_PREFIX.length)
+  return null
+}
+
+const HUMAN_LABEL_HEIGHT = 22
+/** Ink pill with white text, to the lower right of the arrow tip; it flips to the left of the arrow before it would pass the right edge of the canvas. */
+function HumanLabel({ cursor, label }: { cursor: CursorView; label: string }) {
+  const x = cursor.x ?? 0
+  const left = x + 14 + (16 + label.length * 7) + 24 > FILM_VIEWPORT.width
+  return (
+    <div aria-hidden="true" data-film-cursor-label={label} style={{ position: 'absolute', left: x, top: cursor.y ?? 0, width: 0, height: 0, zIndex: 70, opacity: cursor.alpha, pointerEvents: 'none' }}>
+      <div
+        style={{
+          position: 'absolute',
+          top: 18,
+          ...(left ? { right: -14 } : { left: 14 }),
+          height: HUMAN_LABEL_HEIGHT,
+          boxSizing: 'border-box',
+          padding: '0 8px',
+          borderRadius: 11,
+          border: '1px solid #FFFFFF',
+          background: '#0A0A0A',
+          color: '#FFFFFF',
+          fontFamily: 'var(--font-mono)',
+          fontSize: 11,
+          fontWeight: 500,
+          lineHeight: '20px',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {label}
+      </div>
+    </div>
+  )
+}
+
 function Ring({ cursor }: { cursor: CursorView }) {
   if (!cursor.ring || cursor.x === null || cursor.y === null) return null
   const { radius, alpha, progress } = cursor.ring
@@ -74,6 +113,7 @@ function Ring({ cursor }: { cursor: CursorView }) {
 
 /** The film overlay layer over the 1280x720 product canvas. */
 export function FilmOverlays({ view }: { view: FrameView }) {
+  const humanLabel = humanLabelOf(view.overlays)
   return (
     <div
       aria-hidden="true"
@@ -90,6 +130,13 @@ export function FilmOverlays({ view }: { view: FrameView }) {
         <>
           <Ring cursor={view.cursor} />
           <AgentCursor x={view.cursor.x ?? 0} y={view.cursor.y ?? 0} executing={view.overlays['agent:running'] === true} phase={view.cursor.phase} alpha={view.cursor.alpha} pressScale={view.cursor.pressScale} />
+        </>
+      ) : humanLabel ? (
+        // Film 2 human cursor (F2-SC-04): the same ink arrow with a first-name pill. Never cyan: a person is never an executing agent.
+        <>
+          <Ring cursor={view.cursor} />
+          <Arrow cursor={view.cursor} />
+          <HumanLabel cursor={view.cursor} label={humanLabel} />
         </>
       ) : (
         <>

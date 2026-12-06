@@ -1,6 +1,7 @@
-import { OPEN, cut, go } from './clip-spec-kit'
+import { OPEN, cut, go, place } from './clip-spec-kit'
 import type { ClipSpec } from './clip-specs'
 import { FILM2_DETAIL_ANCHORS, FILM2_DETAIL_FRAMES as F, FILM2_DETAIL_POINTS as P } from './film2-detail-layout'
+import { FILM2_GUIDE_ANCHORS, GUIDE_POINTS } from './film2-guide-layout'
 import { FILM2_VERIFY_ANCHORS } from './film2-verify-layout'
 import { FILM2_WALL_ANCHORS } from './film2-wall-layout'
 
@@ -67,6 +68,29 @@ const WALL: Pick<ClipSpec, 'anchors'> = { anchors: FILM2_WALL_ANCHORS }
  */
 const VERIFY: Pick<ClipSpec, 'anchors'> = { anchors: FILM2_VERIFY_ANCHORS }
 
+/**
+ * F2-SC-04, f2-n8-guide (S-801 to S-803). Sofia Marin's pointer is the human ink arrow labelled `Sofia` (the
+ * `human:label:Sofia` overlay); the rest is drawn by the surface as a pure function of the clip-local frame
+ * (`guideViewAt`). Sofia rests in the invoice, clicks its Total row at f60 (164.0 s, a conditional click), travels to the
+ * bill's Total field and pauses there while the warning arrives at f150, travels to the handling fee line from f285
+ * (the highlight handoff), types the fee from f300 (the `key-press` at 172.0 s) and clicks Add at f360 (174.0 s). The
+ * moves carry no `target`: the stage highlights the anchors (A4), so the clip adds no hover outline of its own; the
+ * tests check that the tip stays inside the anchor it names. `handling-fee-warning` is hidden before frame 150.
+ */
+const GUIDE: Pick<ClipSpec, 'start' | 'anchors' | 'moves' | 'overlays' | 'pointer'> = {
+  start: GUIDE_POINTS.start,
+  anchors: FILM2_GUIDE_ANCHORS,
+  moves: [
+    place(0, GUIDE_POINTS.start),
+    go(42, 18, GUIDE_POINTS.invoice, undefined, []),
+    go(105, 24, GUIDE_POINTS.total),
+    go(285, 15, GUIDE_POINTS.fee),
+    go(338, 22, GUIDE_POINTS.add, undefined, []),
+  ],
+  overlays: [{ frame: 0, id: 'human:label:Sofia', visible: true }],
+  pointer: [],
+}
+
 // Surfaces and anchors are supplied by F2-PRT-02 through F2-PRT-07.
 const definitions = [
   ['f2-n2-work', 'N2', 480, 480, [[0, 'S-201'], [120, 'S-202'], [240, 'S-203'], [360, 'S-204']]],
@@ -86,6 +110,7 @@ export const FILM2_CLIP_SPECS: readonly ClipSpec[] = definitions.map(([clipId, s
   ...(clipId === 'f2-n6-agent-detail' ? DETAIL : {}),
   ...(clipId === 'f2-n6-agent-wall' ? WALL : {}),
   ...(clipId === 'f2-n7-verify' ? VERIFY : {}),
+  ...(clipId === 'f2-n8-guide' ? GUIDE : {}),
   entryAt: (frame) => {
     let current: string = entries[0][1]
     for (const [start, entry] of entries) {

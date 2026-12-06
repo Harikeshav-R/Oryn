@@ -1,6 +1,8 @@
 import { JOB_0118_CASES, FILM2_STATUS, type Film2Case } from './job-0118'
 
 export const FILM2_GUIDANCE = { personId: 'sofia', tenure: 'Week 1' } as const
+/** F2-SC-04 N8 guidance: the one next step the HUD lists for Sofia's week-one bill, and the rule that covers the fee. Amounts come from `KESTREL_DOCUMENT`, never from here. */
+export const FILM2_GUIDANCE_STEP = { invoice: 'INV-48231', text: 'Enter the handling fee on its own line', ruleId: 'AP-RULE-017' } as const
 export const FILM2_INCIDENT = {
   id: 'INC-0051', status: 'Contained',
   stoppedCases: ['INV-49301', 'INV-49302', 'INV-49303'], postings: 0,
