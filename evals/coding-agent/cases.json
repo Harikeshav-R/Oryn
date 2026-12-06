@@ -6813,6 +6813,117 @@
         ],
         "command": "bun --no-env-file test packages/ai-gateway/eval-anthropic-json-usage.test.ts"
       }
+    },
+    {
+      "id": "ai-gateway-openrouter-stream-envelope",
+      "name": "Preserve OpenRouter streaming response fields",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "4678cc32842a2992a338016557a7c14e6335a18e"
+      },
+      "base_ref": "f9fc6e488643a798920a1cd72b4dcdf6208ef3e1",
+      "oracle_ref": "4678cc32842a2992a338016557a7c14e6335a18e",
+      "oracle_paths": [
+        "packages/ai-gateway/src/providers/openrouter.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "packages/ai-gateway/src/providers/openrouter.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "ai-gateway",
+        "streaming"
+      ],
+      "prompt": "OpenRouter streaming responses lose fields and omit events without visible text. Repair the existing public streaming completion entrypoint so its SSE output retains response identity, object, creation time, model and each choice index alongside text. Preserve assistant role-only deltas, tool-only identity/name/argument fragments in order, finish-only deltas and finish reasons, usage-only events including zero counts, explicit empty text, and multiple choices. Preserve ordinary Unicode text order, exactly one final [DONE] marker, and empty-stream termination without fabricated chunks. Make one upstream streaming request preserving model, messages, temperature and tools without mutating the caller. An initial provider rejection must still reject; an iterator failure after partial output must retain that text and emit error message/type/string status code before termination. Use synthetic provider responses; no live services. Any implementation meeting these observable outcomes is acceptable. SDK transport, Pi execution, monetary settlement, cancellation and model behavior are outside scope.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/openrouter-stream.fixture.ts.txt",
+            "destination_path": "packages/ai-gateway/eval-openrouter-stream.test.ts"
+          }
+        ],
+        "command": "bun --no-env-file test packages/ai-gateway/eval-openrouter-stream.test.ts"
+      }
+    },
+    {
+      "id": "app-manual-pipe-instruction-preservation",
+      "name": "Preserve pipe instructions across manual and scheduled execution",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "047d2286dbae0b5123f413bb6ae11991ac62789e"
+      },
+      "base_ref": "1b0e072719a157c83050ac92792cba4def7a33ae",
+      "oracle_ref": "047d2286dbae0b5123f413bb6ae11991ac62789e",
+      "oracle_paths": [
+        "crates/oryn-core/src/pipes/mod.rs"
+      ],
+      "trigger_paths": [
+        "crates/oryn-core/src/pipes/**",
+        "crates/oryn-core/src/agents/**"
+      ],
+      "gate": "advisory",
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "pipes",
+        "instruction-preservation"
+      ],
+      "prompt": "A manually started pipe can reach its executor without the instructions authored in pipe.md. Repair both the blocking manual entrypoint and the nonblocking background entrypoint. Preserve scheduled execution. The executor must receive the complete multiline and Unicode pipe body, the selected preset instructions and the configured local API endpoint. These may be carried in either prompt channel; no channel split or rendering helper is required. Preserve extra integration context, the current local date and the existing fresh ISO8601 time range (the preceding hour for an every-1h pipe), selected model/provider/URL/key, explicit history continuation and the default fresh-session behavior. Each invocation must complete once, successfully relay executor output and use that pipe directory. Empty bodies and pipes without a selected preset remain usable without inheriting another preset or body. Keep the existing PipeManager and AgentExecutor interfaces so synthetic executors can exercise the actual foreground, background and scheduler callers. Use only synthetic files and executors; do not run a real model, provider, capture hardware or customer data. Native Pi transport, permission enforcement, durable database effects and model quality are outside this task.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 180,
+        "fixtures": [
+          {
+            "local_path": "graders/pipe-prompt.mjs",
+            "destination_path": ".eval-pipe-prompt/pipe-prompt.mjs"
+          },
+          {
+            "local_path": "graders/pipe-prompt.fixture.rs",
+            "destination_path": ".eval-pipe-prompt/pipe-prompt.fixture.rs"
+          }
+        ],
+        "command": "node .eval-pipe-prompt/pipe-prompt.mjs && cargo test --locked -p oryn-core --lib eval_pipe_prompt -- --test-threads=1"
+      }
+    },
+    {
+      "id": "app-cloud-procedure-terminal-routes",
+      "name": "Retain deliberate terminal destinations when saving a cloud procedure",
+      "source": {
+        "kind": "git_regression",
+        "fix_commit": "d1d5c4cb020159628c0319527b4f7583a883e1e4"
+      },
+      "base_ref": "fea47cbda9708ea6cd84959e145a734e4f4478d9",
+      "oracle_ref": "d1d5c4cb020159628c0319527b4f7583a883e1e4",
+      "oracle_paths": [
+        "packages/workflows-ui/src/cloud-workflow.ts"
+      ],
+      "gate": "advisory",
+      "trigger_paths": [
+        "packages/workflows-ui/src/cloud-workflow.ts"
+      ],
+      "tags": [
+        "regression",
+        "escaped-failure",
+        "workflows",
+        "data-integrity",
+        "routing"
+      ],
+      "prompt": "Saving an existing cloud workflow can erase a deliberate stop and change where the procedure continues. Repair the existing cloud procedure edit API so an ordinary step and either decision branch retain an explicit `end` destination. Preserve links to retained step IDs when steps are reordered, and clear only destinations whose step is missing or deleted. Keep absent routes absent, retain unrelated step, branch and document metadata, apply authored content edits and the expected revision, and leave the original procedure and edit input unchanged.",
+      "agent_timeout_seconds": 900,
+      "grader": {
+        "timeout_seconds": 60,
+        "fixtures": [
+          {
+            "local_path": "graders/cloud-terminal-routes.test.ts",
+            "destination_path": "packages/workflows-ui/src/cloud-terminal-routes.eval.test.ts"
+          }
+        ],
+        "command": "bun test ./packages/workflows-ui/src/cloud-terminal-routes.eval.test.ts"
+      }
     }
   ]
 }
