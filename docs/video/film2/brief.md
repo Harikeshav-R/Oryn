@@ -148,6 +148,9 @@ S04 is not skipped: it is the Bob-footage ingest (F2-FTG-01). No presenter foota
 - Cue timing comes from the locked picture, never from the scratch voice; speech ducking is F2-AUD-02's job (AUD-01 tucks the music by entry state only).
 - **Owner verdict (2026-12-07, F2-AUD-01 form):** score approved; music level "quieter" (applied as -3 dB). The am_adam voice and the nine A6 lines were not rated. Owner request, applied in amendment A8 (film now 232 s; `demo/video/film2/work/A8-notes.md`): a section saying Oryn works for any workflow in any business that can be observed on the screen, the invoice reconciler being only an example; a new screen is allowed and modifying the locked video is authorized. It needs an amendment before F2-VO-02. See `demo/video/film2/work/AUD-01-deviations.md`.
 ### S09 narration
+
+- **Q1 Voice method (decided, owner, 2026-12-07):** the owner records every narration sentence in their own voice. No TTS substitute and no voice cloning for the owner version. The AI version stays the separate scratch/AI track (`am_adam` 1.15x, `assets/voice-ai/`).
+- **Q2 Recording setup (decided, owner, 2026-12-07):** a quiet room, one microphone at a consistent position, and headphones playing `audio/guide.wav`; the guide must not bleed into the microphone. Recording: Wednesday 2026-12-09 afternoon; upload and link replacement by 12:00 ET Thursday 2026-12-10.
 ### S10 captions & conform
 ### S11 mix
 ### S12 QA & render
