@@ -1,0 +1,514 @@
+[
+  {
+    "number": 1,
+    "entry": "S-101",
+    "section": "N1 Hook",
+    "start": 0,
+    "end": 4.5,
+    "text": "Priya and her team match 420 invoices a week by hand."
+  },
+  {
+    "number": 2,
+    "entry": "S-102",
+    "section": "N1 Hook",
+    "start": 4.5,
+    "end": 9,
+    "text": "What if her work could run itself, and check its own work?"
+  },
+  {
+    "number": 3,
+    "entry": "S-103",
+    "section": "N1 Hook",
+    "start": 9,
+    "end": 16,
+    "text": "Oryn watches how your team really works, turns it into AI agents, checks their work, and keeps them working."
+  },
+  {
+    "number": 4,
+    "entry": "S-201",
+    "section": "N2 Priya's work",
+    "start": 16,
+    "end": 20,
+    "text": "Priya opens a supplier invoice from Brightwater Industrial."
+  },
+  {
+    "number": 5,
+    "entry": "S-202",
+    "section": "N2 Priya's work",
+    "start": 20,
+    "end": 24,
+    "text": "She finds its purchase order and compares the lines."
+  },
+  {
+    "number": 6,
+    "entry": "S-203",
+    "section": "N2 Priya's work",
+    "start": 24,
+    "end": 28,
+    "text": "Then she posts the bill and updates a tracker."
+  },
+  {
+    "number": 7,
+    "entry": "S-204",
+    "section": "N2 Priya's work",
+    "start": 28,
+    "end": 32,
+    "text": "Nine minutes each, 420 a week: sixty-three hours."
+  },
+  {
+    "number": 8,
+    "entry": "S-301",
+    "section": "N3 Watch",
+    "start": 32,
+    "end": 36,
+    "text": "With Priya’s permission, Oryn watches her work."
+  },
+  {
+    "number": 9,
+    "entry": "S-302",
+    "section": "N3 Watch",
+    "start": 36,
+    "end": 40,
+    "text": "Personal apps are excluded before anything is captured."
+  },
+  {
+    "number": 10,
+    "entry": "S-303",
+    "section": "N3 Watch",
+    "start": 40,
+    "end": 44,
+    "text": "A bank account field is masked on her device."
+  },
+  {
+    "number": 11,
+    "entry": "S-304",
+    "section": "N3 Watch",
+    "start": 44,
+    "end": 47.72727272727273,
+    "text": "As she works, each step appears in order."
+  },
+  {
+    "number": 12,
+    "entry": "S-304",
+    "section": "N3 Watch",
+    "start": 47.72727272727273,
+    "end": 50,
+    "text": "From email to comparison."
+  },
+  {
+    "number": 13,
+    "entry": "S-401",
+    "section": "N4 How it works",
+    "start": 50,
+    "end": 54,
+    "text": "Capture, exclusions and masking stay on the laptop."
+  },
+  {
+    "number": 14,
+    "entry": "S-402",
+    "section": "N4 How it works",
+    "start": 54,
+    "end": 58,
+    "text": "Cloud AI drafts playbooks and agents, through Oryn’s gateway."
+  },
+  {
+    "number": 15,
+    "entry": "S-403",
+    "section": "N4 How it works",
+    "start": 58,
+    "end": 59,
+    "text": "AI suggests."
+  },
+  {
+    "number": 16,
+    "entry": "S-403",
+    "section": "N4 How it works",
+    "start": 59,
+    "end": 62,
+    "text": "People approve before anything runs."
+  },
+  {
+    "number": 17,
+    "entry": "S-404",
+    "section": "N4 How it works",
+    "start": 62,
+    "end": 68,
+    "text": "Agents work in your apps, and Oryn checks the results against the system of record."
+  },
+  {
+    "number": 18,
+    "entry": "S-501",
+    "section": "N5 Learn",
+    "start": 68,
+    "end": 73,
+    "text": "Three examples from Priya and Jamal show how invoices really get matched."
+  },
+  {
+    "number": 19,
+    "entry": "S-502",
+    "section": "N5 Learn",
+    "start": 73,
+    "end": 76,
+    "text": "Oryn merges them into one draft process."
+  },
+  {
+    "number": 20,
+    "entry": "S-503",
+    "section": "N5 Learn",
+    "start": 76,
+    "end": 80,
+    "text": "Marcus, the AP manager, reviews it and approves the playbook."
+  },
+  {
+    "number": 21,
+    "entry": "S-504",
+    "section": "N5 Learn",
+    "start": 80,
+    "end": 84,
+    "text": "Oryn then drafts an agent, limited to three apps."
+  },
+  {
+    "number": 22,
+    "entry": "S-505",
+    "section": "N5 Learn",
+    "start": 84,
+    "end": 89.1044776119403,
+    "text": "Before it runs, Oryn tests it on twenty-eight past cases."
+  },
+  {
+    "number": 23,
+    "entry": "S-505",
+    "section": "N5 Learn",
+    "start": 89.1044776119403,
+    "end": 90,
+    "text": "None fail."
+  },
+  {
+    "number": 24,
+    "entry": "S-506",
+    "section": "N5 Learn",
+    "start": 90,
+    "end": 92.26086956521739,
+    "text": "Marcus approves the agent."
+  },
+  {
+    "number": 25,
+    "entry": "S-506",
+    "section": "N5 Learn",
+    "start": 92.26086956521739,
+    "end": 96,
+    "text": "Posting still needs separate authorization."
+  },
+  {
+    "number": 26,
+    "entry": "S-601",
+    "section": "N6 Run",
+    "start": 96,
+    "end": 99,
+    "text": "The agent opens the same invoice Priya did."
+  },
+  {
+    "number": 27,
+    "entry": "S-602",
+    "section": "N6 Run",
+    "start": 99,
+    "end": 102,
+    "text": "It finds the matching purchase order."
+  },
+  {
+    "number": 28,
+    "entry": "S-603",
+    "section": "N6 Run",
+    "start": 102,
+    "end": 105,
+    "text": "Both totals match."
+  },
+  {
+    "number": 29,
+    "entry": "S-604",
+    "section": "N6 Run",
+    "start": 105,
+    "end": 108,
+    "text": "Posting is authorized separately."
+  },
+  {
+    "number": 30,
+    "entry": "S-605",
+    "section": "N6 Run",
+    "start": 108,
+    "end": 111,
+    "text": "It enters the bill reference."
+  },
+  {
+    "number": 31,
+    "entry": "S-606",
+    "section": "N6 Run",
+    "start": 111,
+    "end": 114,
+    "text": "Then it enters the amount."
+  },
+  {
+    "number": 32,
+    "entry": "S-607",
+    "section": "N6 Run",
+    "start": 114,
+    "end": 117,
+    "text": "Then it submits the bill in NetSuite."
+  },
+  {
+    "number": 33,
+    "entry": "S-608",
+    "section": "N6 Run",
+    "start": 117,
+    "end": 120,
+    "text": "Every step is logged in plain English."
+  },
+  {
+    "number": 34,
+    "entry": "S-609",
+    "section": "N6 Run",
+    "start": 120,
+    "end": 123,
+    "text": "Now twelve agents work at once."
+  },
+  {
+    "number": 35,
+    "entry": "S-610",
+    "section": "N6 Run",
+    "start": 123,
+    "end": 127,
+    "text": "Each window is one invoice, handled by its own agent."
+  },
+  {
+    "number": 36,
+    "entry": "S-611",
+    "section": "N6 Run",
+    "start": 127,
+    "end": 131,
+    "text": "The counters rise as the windows update."
+  },
+  {
+    "number": 37,
+    "entry": "S-612",
+    "section": "N6 Run",
+    "start": 131,
+    "end": 134.71212121212122,
+    "text": "When an amount doesn’t match, the agent holds it."
+  },
+  {
+    "number": 38,
+    "entry": "S-612",
+    "section": "N6 Run",
+    "start": 134.71212121212122,
+    "end": 136,
+    "text": "It never guesses."
+  },
+  {
+    "number": 39,
+    "entry": "S-613",
+    "section": "N6 Run",
+    "start": 136,
+    "end": 141,
+    "text": "Two hundred fourteen invoices, done in thirty-eight minutes."
+  },
+  {
+    "number": 40,
+    "entry": "S-614",
+    "section": "N6 Run",
+    "start": 141,
+    "end": 144,
+    "text": "By hand, that is about thirty-two hours."
+  },
+  {
+    "number": 41,
+    "entry": "S-701",
+    "section": "N7 Check",
+    "start": 144,
+    "end": 148,
+    "text": "But finishing the clicks is not proof."
+  },
+  {
+    "number": 42,
+    "entry": "S-702",
+    "section": "N7 Check",
+    "start": 148,
+    "end": 152,
+    "text": "Oryn reads back each bill and its payment schedule."
+  },
+  {
+    "number": 43,
+    "entry": "S-703",
+    "section": "N7 Check",
+    "start": 152,
+    "end": 156,
+    "text": "One invoice looked finished, but has no bill record."
+  },
+  {
+    "number": 44,
+    "entry": "S-704",
+    "section": "N7 Check",
+    "start": 156,
+    "end": 158,
+    "text": "Held, and Priya is notified."
+  },
+  {
+    "number": 45,
+    "entry": "S-705",
+    "section": "N7 Check",
+    "start": 158,
+    "end": 162,
+    "text": "A hundred ninety-six verified, fifteen held, two escalated."
+  },
+  {
+    "number": 46,
+    "entry": "S-801",
+    "section": "N8 Guide",
+    "start": 162,
+    "end": 163.76923076923077,
+    "text": "Sofia is new this week."
+  },
+  {
+    "number": 47,
+    "entry": "S-801",
+    "section": "N8 Guide",
+    "start": 163.76923076923077,
+    "end": 166,
+    "text": "Oryn guides her step by step."
+  },
+  {
+    "number": 48,
+    "entry": "S-802",
+    "section": "N8 Guide",
+    "start": 166,
+    "end": 168.83582089552237,
+    "text": "Before a common mistake, it speaks up."
+  },
+  {
+    "number": 49,
+    "entry": "S-802",
+    "section": "N8 Guide",
+    "start": 168.83582089552237,
+    "end": 171,
+    "text": "The warning explains the fee."
+  },
+  {
+    "number": 50,
+    "entry": "S-803",
+    "section": "N8 Guide",
+    "start": 171,
+    "end": 174.5820895522388,
+    "text": "The fee is covered, so she enters it separately."
+  },
+  {
+    "number": 51,
+    "entry": "S-803",
+    "section": "N8 Guide",
+    "start": 174.5820895522388,
+    "end": 176,
+    "text": "The step completes."
+  },
+  {
+    "number": 52,
+    "entry": "S-901",
+    "section": "N9 Fix",
+    "start": 176,
+    "end": 179,
+    "text": "A NetSuite update moves a field."
+  },
+  {
+    "number": 53,
+    "entry": "S-902",
+    "section": "N9 Fix",
+    "start": 179,
+    "end": 180.71428571428572,
+    "text": "The agent can’t find it."
+  },
+  {
+    "number": 54,
+    "entry": "S-902",
+    "section": "N9 Fix",
+    "start": 180.71428571428572,
+    "end": 183,
+    "text": "It stops, and nothing is posted."
+  },
+  {
+    "number": 55,
+    "entry": "S-903",
+    "section": "N9 Fix",
+    "start": 183,
+    "end": 186,
+    "text": "Oryn pauses the three affected invoices."
+  },
+  {
+    "number": 56,
+    "entry": "S-904",
+    "section": "N9 Fix",
+    "start": 186,
+    "end": 189,
+    "text": "Priya shows where the field went."
+  },
+  {
+    "number": 57,
+    "entry": "S-905",
+    "section": "N9 Fix",
+    "start": 189,
+    "end": 194,
+    "text": "Oryn drafts a repair and tests it on thirty-four cases."
+  },
+  {
+    "number": 58,
+    "entry": "S-906",
+    "section": "N9 Fix",
+    "start": 194,
+    "end": 196,
+    "text": "Marcus approves."
+  },
+  {
+    "number": 59,
+    "entry": "S-907",
+    "section": "N9 Fix",
+    "start": 196,
+    "end": 198,
+    "text": "The agent resumes."
+  },
+  {
+    "number": 60,
+    "entry": "S-1001",
+    "section": "N10 Built with IBM Bob",
+    "start": 198,
+    "end": 203,
+    "text": "IBM Bob helped build this product."
+  },
+  {
+    "number": 61,
+    "entry": "S-1002",
+    "section": "N10 Built with IBM Bob",
+    "start": 203,
+    "end": 208,
+    "text": "Here, Bob checks a finished build against its list."
+  },
+  {
+    "number": 62,
+    "entry": "S-1003",
+    "section": "N10 Built with IBM Bob",
+    "start": 208,
+    "end": 212,
+    "text": "And reviews a pull request, reporting no findings."
+  },
+  {
+    "number": 63,
+    "entry": "S-1101",
+    "section": "N11 Value + close",
+    "start": 212,
+    "end": 218,
+    "text": "Sixty-three hours of matching becomes about six hours of review, and every posted bill is checked."
+  },
+  {
+    "number": 64,
+    "entry": "S-1102",
+    "section": "N11 Value + close",
+    "start": 218,
+    "end": 224,
+    "text": "Oryn watches, learns, runs, checks, guides and fixes."
+  }
+]
