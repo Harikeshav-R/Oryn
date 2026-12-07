@@ -16,10 +16,15 @@ retry, account-boundary, and retirement protocol.
 signed/notarized app -> unsigned DMG template -> Worker personalizes app xattr and DMG checksums
   -> Finder copies app -> existing native proof -> claim -> authenticated bind
 
-signed oryn-<UUID>.exe -> NSIS validates filename -> installed token
+signed EXE -> untrusted certificate extension -> Worker patches fixed UUID bytes
+  -> ordinary browser EXE download -> renamed installer -> installed token
   -> Windows credential-store proof -> claim -> authenticated bind
 
 signed oryn-<UUID>.AppImage -> APPIMAGE filename -> credential-store proof
+  -> claim -> authenticated bind
+
+AppImage -> PAX tar with user.oryn.acquisition-grant -> Worker personalizes xattr
+  -> extract preserving xattrs -> APPIMAGE xattr -> existing credential-store proof
   -> claim -> authenticated bind
 ```
 
@@ -78,12 +83,68 @@ Windows host and checks Authenticode, version metadata, and architecture evidenc
 in the versioned release filename. The NSIS bootstrap PE machine is not treated
 as payload architecture. Filename personalization preserves the signed bytes.
 Use `--platform windows` for x86_64 and `--platform windows-arm` for ARM64.
+The release job additionally prepares `oryn-attribution-windows.exe` and
+schema-4 `oryn-attribution-windows.json` with `--windows-certificate`.
+The EXE contains a fixed placeholder in a noncritical extension of an extra
+untrusted certificate under UUID-derived OID
+`2.25.190389607246623950780965390285594181377`. The original signed image digest,
+signer, code and NSIS payload remain unchanged; whole-file SHA-256 changes when
+the website patches only the manifest's 36-byte range. The installer validates
+that embedded UUID first, so ordinary browser download, rename, SmartScreen
+handoff and normal installation require no additional user step.
+
+Legacy browser `HostUrl` and canonical filename carriers remain fallbacks for
+already prepared releases. Windows may consume `Zone.Identifier` before NSIS
+starts, so origin metadata is not considered durable. The incremental parser
+still rejects malformed, duplicated, oversized, query-like, or non-HTTPS origin
+metadata. A closed, privacy-safe diagnostic records the fixed cause,
+measured boundary or Windows I/O error when applicable, and the actual fallback
+and persistence outcome; the app validates that protocol before logging it and
+never logs the URL, grant, installer path, or marker text. `ZoneId` is not
+authorization, and the installed app never searches download directories.
+
+For Linux xattr downloads, use the same versioned AppImage with `--linux-xattr`:
+
+```sh
+python3 scripts/package-attribution-carrier.py \
+  --artifact /path/to/oryn_VERSION_amd64.AppImage --platform linux \
+  --release VERSION --linux-xattr --output /path/to/new-output-directory
+```
+
+This prepares `oryn-attribution.tar` and `oryn-attribution-linux.json`.
+The schema-3 manifest identifies `carrier: linux-xattr`, platform, release, tar
+size/SHA-256, the placeholder and absolute `grant_offset`, and the enclosed
+AppImage name/size/SHA-256. The archive has one executable `oryn.AppImage`
+with PAX `SCHILY.xattr.user.oryn.acquisition-grant` metadata. The website
+replaces only the 36-byte opaque UUID in that metadata. AppImage bytes remain
+unchanged. The consumer Linux release job prepares and uploads these versioned
+artifacts alongside the ordinary AppImage; dry runs retain both as CI artifacts.
+
+A browser cannot directly set this custom xattr on a raw HTTP download. Extract
+the personalized tar with an extractor that preserves Linux xattrs; GNU tar
+requires the explicit flag:
+
+```sh
+tar --xattrs -xf oryn-attribution.tar
+./oryn.AppImage
+```
+
+The app reads the original path from `APPIMAGE`, preferring its xattr to the
+legacy filename grant. Renaming on the same filesystem preserves the xattr.
+Extraction without xattrs or copying to a filesystem that strips them loses
+optional attribution for this archive. Existing personalized raw AppImages
+continue to use their filenames. Missing or malformed carriers do not prevent
+recording; unreadable or invalid attributes report the failure category and
+expected UUID width without logging the grant or local file path. The saved
+proof, consent, account and retirement rules are unchanged.
 
 The script never uploads artifacts or changes publication pointers. Production
 activation and versioned-artifact publication have not been performed. Human
 publication remains required. An ordinary, unpersonalized download installs and
-runs normally without optional attribution. Renaming a personalized Windows or
-Linux download before its first install/launch can lose attribution.
+runs normally without optional attribution. A same-volume rename preserves
+Windows attribution when the browser attached a valid origin stream; filesystems
+or transfer tools that strip the stream fall back to the renamed filename. Renaming
+a personalized raw Linux download before its first launch can lose attribution.
 
 The signature-exempt xattr and ZIP extraction behavior are documented by
 [Apple Developer Technical Support](https://developer.apple.com/forums/thread/796303).
@@ -95,5 +156,8 @@ Before enabling website carrier admission, verify actual production artifacts,
 app startup, restart, login/logout, trial/purchase, updater recovery, and provider
 readback. The macOS test uses an ad-hoc signed fixture; Windows NSIS tests exercise
 the real grant macro but mock installer signature/version metadata boundaries;
-Linux uses a synthetic AppImage header. These local tests do not prove the full
+Linux packaging uses a synthetic AppImage header. The Linux carrier regression
+also runs GNU tar with and without xattrs and checks rename and fresh-process
+readback. Native reader tests exercise filesystem attributes, UUID validation,
+rename and filename compatibility on Unix. These tests do not prove the full
 production download or signing path.

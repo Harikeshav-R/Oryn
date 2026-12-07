@@ -60,8 +60,15 @@ export function artifactKey(scope, version, target, filename) {
 		throw new Error("invalid version");
 	}
 	if (!TARGETS.has(target)) throw new Error("unsupported target");
-	const carrierManifest = scope === "consumer" && target.endsWith("-apple-darwin") &&
-		filename === "oryn-attribution.json";
+	const windowsTarget = target.endsWith("-pc-windows-msvc");
+	const reservedWindowsCarrier = ["oryn-attribution-windows.exe", "oryn-attribution-windows.json"].includes(filename);
+	const carrierArtifact = scope === "consumer" && (
+		((target.endsWith("-apple-darwin") || windowsTarget) &&
+			filename === "oryn-attribution.json") ||
+		(target === "x86_64-unknown-linux-gnu" &&
+			["oryn-attribution.tar", "oryn-attribution-linux.json"].includes(filename)) ||
+		(windowsTarget && reservedWindowsCarrier)
+	);
 	if (
 		!filename ||
 		filename.length > 255 ||
@@ -70,7 +77,7 @@ export function artifactKey(scope, version, target, filename) {
 		filename.includes("/") ||
 		filename.includes("\\") ||
 		filename.includes("\0") ||
-		(!carrierManifest && !ARTIFACT_SUFFIXES.some((suffix) => filename.endsWith(suffix)))
+		(!carrierArtifact && (reservedWindowsCarrier || !ARTIFACT_SUFFIXES.some((suffix) => filename.endsWith(suffix))))
 	) {
 		throw new Error("invalid artifact filename");
 	}

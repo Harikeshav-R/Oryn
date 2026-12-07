@@ -308,6 +308,7 @@
       "crate": "oryn-engine",
       "files": [
         "src/activity_ledger.rs",
+        "src/agent_chats.rs",
         "src/agent_profile.rs",
         "src/agent_skills.rs",
         "src/auth_key.rs",
@@ -586,6 +587,7 @@
         "src/recording_coverage.rs",
         "src/resource_monitor.rs",
         "src/telemetry_context.rs",
+        "src/telemetry_reporting.rs",
         "src/telemetry_tasks.rs"
       ],
       "platforms": [
@@ -1159,6 +1161,7 @@
         "src/snapshot_writer.rs",
         "src/screenshot_privacy.rs",
         "src/screenshot_privacy/scene.rs",
+        "src/screenshot_privacy/macos.rs",
         "src/screenshot_privacy/windows.rs",
         "src/utils.rs",
         "tests/capture_error_test.rs",
