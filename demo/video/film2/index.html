@@ -161,7 +161,10 @@
       <audio class="clip" id="f2-vo-ai-S-1101" data-track-index="6" data-track-kind="audio" data-start="212" data-duration="5.141" src="assets/voice-ai/S-1101.wav"></audio>
       <audio class="clip" id="f2-vo-ai-S-1102" data-track-index="6" data-track-kind="audio" data-start="218" data-duration="2.859" src="assets/voice-ai/S-1102.wav"></audio>
       <!-- Track 7: owner narration reserved, empty. IDs: f2-vo-owner-<S-ID>; filled by F2-VO-02/04. -->
-      <!-- Track 4 music and track 5 sfx are declared later by F2-AUD-01; not mounted. -->
+      <!-- F2-AUD-01 score (draft, owner listening pending): track 4 music bed, track 5 SFX stem; each exactly 224.000 s from film 0, rebuilt by work/AUD-01-assemble.mjs.
+           guide.wav, the teleprompter and the listening preview are rehearsal/review-only and are never mounted. -->
+      <audio class="clip" id="f2-music" data-track-index="4" data-track-kind="audio" data-start="0" data-duration="224" data-volume="1" src="assets/audio/music.wav"></audio>
+      <audio class="clip" id="f2-sfx" data-track-index="5" data-track-kind="audio" data-start="0" data-duration="224" data-volume="1" src="assets/audio/sfx.wav"></audio>
     </div>
     <script>
       // Root timeline stays empty: the runtime drives each scene's own timeline; never add() a scene timeline here.
