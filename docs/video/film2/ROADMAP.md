@@ -194,11 +194,11 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [x] | F2-NV-assemble | Assemble all scenes (0–224) | NV-01…11. |
 | [x] | F2-NV-polish | Polish and owner picture lock (0–224) | NV-assemble; owner approved the picture with exceptions 2026-12-07 (`demo/video/film2/work/F2-NV-polish-deviations.md`). |
 | [x] | F2-AUD-01 | Score, cues and recording guide (0–232) | NV-polish; owner approved the score 2026-12-07 (music -3 dB applied after; `demo/video/film2/work/AUD-01-deviations.md`). The owner's "works for any workflow" request was applied as amendment A8 (film now 232 s; see `demo/video/film2/work/A8-notes.md`); the score was rebuilt for 232 s and still needs the owner's listening of the new section. |
-| [ ] | F2-VO-02 | Owner records narration (0–232) | AUD-01; human gate. |
-| [ ] | F2-VO-03 | Both transcripts, captions and SRT (0–232) | VO-01, VO-02. |
-| [ ] | F2-VO-04 | Conform both voices (0–232) | VO-03; holds only. |
-| [ ] | F2-AUD-02 | Both final mixes (0–232) | VO-04, AUD-01. |
-| [ ] | F2-QA-01 | Review both versions (0–232) | AUD-02. |
+| [ ] | F2-VO-02 | Owner records narration (0–232) | AUD-01; human gate. **Pending owner recording**: prep kit done 2026-12-07 (`demo/video/film2/work/VO-02-*`), owner deferred the recording; gate open. |
+| [ ] | F2-VO-03 | Both transcripts, captions and SRT (0–232) | VO-01, VO-02. **AI version done 2026-12-07** (99 captions, SRT, word ledger; `work/AI-VERSION-notes.md`); owner version pending VO-02. |
+| [ ] | F2-VO-04 | Conform both voices (0–232) | VO-03; holds only. **AI version done 2026-12-07** (no hold needed); owner version pending. |
+| [ ] | F2-AUD-02 | Both final mixes (0–232) | VO-04, AUD-01. **AI mix done 2026-12-07** (premix, -16.0 LUFS / -1.6 dBTP on the draft render; owner listening open); owner mix pending. |
+| [ ] | F2-QA-01 | Review both versions (0–232) | AUD-02. Next: AI version (`docs/video/film2/work/F2-QA-01-prompt.md`); owner version after VO-02. |
 | [ ] | F2-QA-02 | Render and inspect both (0–232) | QA-01. |
 | [ ] | F2-QA-03 | Owner selects version (0–232) | QA-02; human gate. |
 | [ ] | F2-SUB-01 | Thumbnail | QA-02. |
@@ -262,6 +262,7 @@ Recorded 2026-12-06 after F2-SB-02 and the first parallel wave. Every agent read
 - F2-AUD-01 (2026-12-07; five parallel analyses, one build, five independent audits; owner approved the score, "make the music a little quieter"): `demo/video/film2/audio/` holds `music.wav` and `sfx.wav` (224.000 s each, 48 kHz stereo 16-bit; music -28.4 LUFS, peak -11.8 dBFS; sfx -23.8 LUFS, peak -9.4 dBFS), `guide.wav` (227 s, rehearsal-only), `teleprompter.html`, `sources.json`, `beat-grid.json`, `beat-analysis.json`, `cue-ledger.json`, `cue-sheet.md`, `vo-pieces.*`; the stems are mounted as `f2-music` (track 4) and `f2-sfx` (track 5) from `assets/audio/`. Rebuild: `cd demo/video/film2 && node work/AUD-01-assemble.mjs .` (inputs `audio/sources.json`, `audio/beat-grid.json`, `work/AUD-01-cues.json`); two runs are byte-identical. Music = the owner's guitar file at source offset 8.000 s (one loop), bar-line gain and low-pass keyframes, lift ramp 95.0→96.0 (a level/brightness step: the source is a static loop), last bar C faded 222–224. Cues: 78 storyboard cues, 76 placed, 2 dropped (S-505 typing 84.0, S-905 typing 190.5: nothing types); 14 conditional clicks matched sidecar presses; cues follow the pictured action (several sit earlier than the storyboard time; list in `work/AUD-01-notes.md`); N10 carries no footage sound (S-1001 whoosh and S-1003 ping stay as the storyboard says; the S-1101 whoosh starts at the 212.0 cut). Cues over the nine A6 lines are -6 dB. The owner has NOT listened to the am_adam voice or the A6 lines. **Open:** the owner asked for a section stating that Oryn works for any workflow in any business that can be observed on the screen (the invoice reconciler is only an example), with a new screen allowed and authorization to modify the locked video; it is a storyboard amendment (propose A8) plus new narration and picture, done before F2-VO-02; rerun the assembler after any timing change. Guide and teleprompter: `audio/guide.wav` (3 s pre-roll, file time = film time + 3 s), `audio/teleprompter.html`; at 2.6 words/s 13 entries leave under 0.3 s slack (pickups, not stretching). F2-AUD-02 derives ducking from the final speech stem. Notes: `demo/video/film2/work/AUD-01-notes.md`, `AUD-01-deviations.md`, `AUD-01-manifest.json`. Session prompt for the next step: ask for A8 first, then F2-VO-02.
 
 - A8 (2026-12-07, owner request at the F2-AUD-01 form, then "go with your recommendations"; supersedes the **Open** item and the 224 s figures above): amendment A8 inserted a "works for any workflow" screen into N11. Order: S-1101 value view 212–218 (pixels unchanged), **S-1102 218–219.5 "That was one example."**, **S-1103 219.5–226 "Oryn works for any workflow, in any business, that can be observed on a screen."** (headline plus eight generic workflow cards, the first marked "This film", the last a dashed "Your workflow", each with the six-stage dot row; claim C-28), **S-1104 226–232 the end card** (the old S-1102, shifted +8 s, pixels identical). The film is now **232.000 s = 6,960 frames (3:52)**: 7 s over the brief's old 225 s hard cap (owner-authorized; trim options in `demo/video/film2/work/A8-notes.md`, none applied). n11-close is host 212/20, regenerated by `work/build-nv11.mjs` (one OFFSET constant); the captions host and tracks 4/5 run 0–232; track 6 has 57 scratch clips (new S-1102 and S-1103, the old S-1102 wav renamed S-1104, `am_adam` 1.15×, all fit, minimum slack 0.39 s on S-1102); music window is file 8–240 s; the score was rebuilt (81 cues: 79 placed, 2 dropped; stems 232.000 s; guide 235 s; 66 recording pieces; byte-identical rebuild; lift still at 96.0). Gates: lint 0 errors / 9 warnings, `check` ok under 0.10.17 and 0.9.85 with 9 lint + 9 craft warnings (the new card hold carries `data-hold`), audio-check and build-scaffold --check pass, `work/A8-manifest.json` (232 s, 94 rows). Three independent audits (picture, audio, docs) ran; stale 224 s/55-clip references in the brief, design delta, inventory delta, claims, tokens and storyboard header were corrected; completed-step records above are history and keep their old numbers. The owner has not seen or heard the new section. Tight read: S-1102 (4 words in 1.5 s). Next step prompt: `docs/video/film2/work/F2-VO-02-prompt.md`.
+- AI voice version (2026-12-07, owner: skip the owner recording for now, finish the AI captions and mix; then "go with your recommendations"; commits follow this record): F2-VO-03/VO-04/AUD-02 are done for the AI voice only. `audio/ai/vo-ai.wav` (gitignored; `node work/VO-03-ai-stem.mjs .`) is the 57 `am_adam` clips at their entry starts; `compositions/n-captions-ai.html` holds 99 cues (`audio/captions-ai.srt`, `audio/ai/words-ai.json`, `audio/ai/caption-groups-ai.json`; rebuild `work/VO-03-ai-recipe.md`; 14 machine-nonmatch words, mostly the TTS "Oryn" heard as "or in": the owner must listen; 19 cues under 0.30 s/word); the audio is ONE premixed lane `f2-mix-ai` on track 4 (`assets/audio/mix-ai.wav`, rebuilt by `work/AUD-02-mix.mjs`; `index.html` no longer mounts `f2-music`, `f2-sfx` or the 57 `f2-vo-ai-*` clips: the stems and `work/audio-ai-scratch.fragment.html` remain); measured on the draft render `demo/video/renders/film2-draft-ai-mix.mp4` (untracked): 232.000 s, 6,960 frames, -16.0 LUFS, -1.6 dBTP; lint 0 errors/10 warnings. The owner has NOT listened to the voice, the A6/A8 lines, the captions or the mix. The owner version (VO-02 recording, VO-03/04, AUD-02 owner premix on track 7 of `index-owner.html`) is pending; the VO-02 prep kit is done (`work/VO-02-*`). Records: `demo/video/film2/work/AI-VERSION-notes.md`, `AI-VERSION-deviations.md`, `VO-02-notes.md`, `VO-02-deviations.md`. Next step prompt: `docs/video/film2/work/F2-QA-01-prompt.md`.
 
 ## 0.1b First-step reading list
 Before any step: read section 0.9, `script/amendments.md`, `work/F2-SB-01-deviations.md` and the step's own `### <STEP-ID>` section.
@@ -1052,8 +1053,8 @@ REPORT: sources, timings, paths, checks and human-listening status; stop.
 **Why / depends on:** F2-AUD-01 provides the locked picture, guide and teleprompter.
 **Wave prompt.** For the parallelized session use `docs/video/film2/work/F2-VO-02-prompt.md` (prep, owner recording loop with parallel QC, assembly, independent audits, owner form, commits). The film is 232 s after A8: read it as 232 wherever the prompt below says 224.
 **Checklist**
-- [ ] Owner records the approved narration against the picture on December 9 afternoon.
-- [ ] Preserve originals and a film-aligned speech stem; obtain pickups when needed.
+- [ ] Owner records the approved narration against the picture on December 9 afternoon. (Pending: the owner deferred the recording on 2026-12-07; prep kit, checker, words check and fit table are done in `demo/video/film2/work/VO-02-*`.)
+- [ ] Preserve originals and a film-aligned speech stem; obtain pickups when needed. (Pending the recording.)
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-VO-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, media-use and demo-video-pipeline stage-09. SOURCE OF TRUTH: locked storyboard VO and F2-NV-polish approval. INPUTS: F2-AUD-01 guide, teleprompter, locked picture and owner's microphone and headphones.
@@ -1071,8 +1072,8 @@ REPORT: paths, durations, clipping checks, discrepancies and outstanding owner a
 ### F2-VO-03 · Transcribe and caption both voices
 **Why / depends on:** F2-VO-01 and F2-VO-02 provide both actual voice tracks.
 **Checklist**
-- [ ] Create separate word-timed transcripts, caption compositions and SRT files.
-- [ ] Check Film 2 font, safe area and actual spoken words for both versions.
+- [x] AI voice: word-timed transcript, caption composition and SRT (2026-12-07). [ ] Owner voice: same (pending VO-02).
+- [x] AI voice: Film 2 font, safe area and spoken words checked (audits; owner listening list in `work/AI-VERSION-deviations.md`). [ ] Owner voice: same.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-VO-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, hyperframes-caption-from-speech and demo-video-pipeline stage-10. SOURCE OF TRUTH: both actual speech stems, locked storyboard and Film 2 tokens/design delta. INPUTS: F2-VO-01, F2-VO-02, F2-AUD-01 and local fonts.
@@ -1090,8 +1091,8 @@ REPORT: paths, counts, timing conflicts, checks and human listening status; stop
 ### F2-VO-04 · Conform both voices to shared picture
 **Why / depends on:** F2-VO-03 supplies transcripts and captions for both voices.
 **Checklist**
-- [ ] Conform with holds only; do not stretch either speech track.
-- [ ] Record and obtain approval for any shared-picture amendment.
+- [x] AI voice: conformed with no hold (all 57 clips fit their windows). [ ] Owner voice: conform with holds only; do not stretch speech.
+- [x] No shared-picture amendment was needed for the AI voice. [ ] Owner voice: record and obtain approval for any shared-picture amendment.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-VO-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, hyperframes-cli and demo-video-pipeline stage-10. SOURCE OF TRUTH: locked storyboard, actual word-timed transcripts and both caption tracks. INPUTS: F2-VO-03 outputs, F2-NV-polish lock, project timeline and F2-AUD-01 cue ledger.
@@ -1109,8 +1110,8 @@ REPORT: frame deltas, receipts, checks, approvals and blockers; stop.
 ### F2-AUD-02 · Mix both deliveries
 **Why / depends on:** F2-VO-04 and F2-AUD-01 provide conformed voices, score and effects.
 **Checklist**
-- [ ] Mix each voice separately to −16 LUFS integrated and −1.5 dBTP maximum.
-- [ ] Retain measurements and owner headphone/phone listening verdicts.
+- [x] AI mix: -16.0 LUFS integrated, -1.6 dBTP on the measured draft render (premix and measurement in `work/AUD-02-ai-*`). [ ] Owner mix: same (pending).
+- [ ] Retain measurements and owner headphone/phone listening verdicts (AI: measurements kept, listening open; owner: pending).
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-AUD-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, media-use mixing and demo-video-pipeline stage-11. SOURCE OF TRUTH: conformed picture and speech, F2-AUD-01 cue ledger and Film 2 brief. INPUTS: F2-VO-04 tracks, music/SFX stems and source ledger.
@@ -1127,6 +1128,7 @@ REPORT: files, actual LUFS/dBTP, clipping, checks and outstanding listening; sto
 
 ### F2-QA-01 · Review both versions
 **Why / depends on:** F2-AUD-02 supplies the two final mixes and conformed captions.
+**Wave prompt.** For the parallelized session (AI version first) use `docs/video/film2/work/F2-QA-01-prompt.md`.
 **Checklist**
 - [ ] Inspect review sheets, 360 px phone views and every seam/midpoint for both versions.
 - [ ] Fix P0 defects and document remaining decisions and human audio review.

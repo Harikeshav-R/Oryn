@@ -6,7 +6,7 @@
     "main"
   ],
   "createdAt": "2026-12-06T20:49:39.294Z",
-  "updatedAt": "2026-12-07T17:49:12.701Z",
+  "updatedAt": "2026-12-07T19:55:22.823Z",
   "stages": {
     "S00": {
       "name": "intake",
@@ -160,18 +160,30 @@
         "S07",
         "S08"
       ],
-      "status": "pending",
+      "status": "blocked",
       "outputs": [],
-      "notes": []
+      "notes": [
+        {
+          "at": "2026-12-07T19:55:22.661Z",
+          "note": "Owner narration deferred by the owner on 2026-12-07 (AI voice version first). VO-02 prep kit done (work/VO-02-*); resume at the human gate when the owner records."
+        }
+      ],
+      "startedAt": "2026-12-07T19:28:59.677Z"
     },
     "S10": {
       "name": "captions-conform",
       "deps": [
         "S09"
       ],
-      "status": "pending",
+      "status": "in-progress",
       "outputs": [],
-      "notes": []
+      "notes": [
+        {
+          "at": "2026-12-07T19:55:22.752Z",
+          "note": "AI version done 2026-12-07: 99 captions, SRT, word ledger (work/AI-VERSION-notes.md). Owner version (VO-03/04) pending the owner recording."
+        }
+      ],
+      "startedAt": "2026-12-07T19:55:22.752Z"
     },
     "S11": {
       "name": "mix",
@@ -179,9 +191,15 @@
         "S08",
         "S10"
       ],
-      "status": "pending",
+      "status": "in-progress",
       "outputs": [],
-      "notes": []
+      "notes": [
+        {
+          "at": "2026-12-07T19:55:22.823Z",
+          "note": "AI mix done 2026-12-07: premix -16.0 LUFS / -1.7 dBTP, render-measured; owner listening open. Owner mix pending."
+        }
+      ],
+      "startedAt": "2026-12-07T19:55:22.823Z"
     },
     "S12": {
       "name": "qa-render",
