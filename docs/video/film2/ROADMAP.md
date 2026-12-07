@@ -163,15 +163,15 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [x] | F2-PRT-06 | Repair (N9 S-901…, 176–198) | PRT-02. |
 | [x] | F2-PRT-07 | Work, observe, learn and value (N2, N3, N5, N11) | PRT-01. |
 | [x] | F2-PRT-08 | Numerical and continuity audit (all product sections) | PRT-02…07. |
-| [ ] | F2-CAP-01 | Work (N2 S-201…, 16–32) | PRT-08. |
-| [ ] | F2-CAP-02 | Observe (N3 S-301…, 32–50) | PRT-08. |
-| [ ] | F2-CAP-03 | Learn (N5 S-501…, 68–96) | PRT-08. |
-| [ ] | F2-CAP-04 | Agent detail (N6 S-601…, 96–120) | PRT-08. |
-| [ ] | F2-CAP-05 | Agent wall (N6 S-601…, 120–144) | PRT-08; compare CAP-04 seam. |
-| [ ] | F2-CAP-06 | Verify (N7 S-701…, 144–162) | PRT-08. |
-| [ ] | F2-CAP-07 | Guide (N8 S-801…, 162–176) | PRT-08. |
-| [ ] | F2-CAP-08 | Heal (N9 S-901…, 176–198) | PRT-08. |
-| [ ] | F2-CAP-09 | Value (N11 S-1101…, 212–218) | PRT-08. |
+| [x] | F2-CAP-01 | Work (N2 S-201…, 16–32) | PRT-08. |
+| [x] | F2-CAP-02 | Observe (N3 S-301…, 32–50) | PRT-08. |
+| [x] | F2-CAP-03 | Learn (N5 S-501…, 68–96) | PRT-08. |
+| [x] | F2-CAP-04 | Agent detail (N6 S-601…, 96–120) | PRT-08. |
+| [x] | F2-CAP-05 | Agent wall (N6 S-601…, 120–144) | PRT-08; compare CAP-04 seam. |
+| [x] | F2-CAP-06 | Verify (N7 S-701…, 144–162) | PRT-08. |
+| [x] | F2-CAP-07 | Guide (N8 S-801…, 162–176) | PRT-08. |
+| [x] | F2-CAP-08 | Heal (N9 S-901…, 176–198) | PRT-08. |
+| [x] | F2-CAP-09 | Value (N11 S-1101…, 212–218) | PRT-08. |
 | [x] | F2-FTG-01 | Bob footage (N10 S-1001…, 198–212) | SB-02. |
 | [x] | F2-KIT-01 | Large captions (all, 0–224) | SB-02; F2-STG-02. |
 | [x] | F2-KIT-02 | Progress rail (N3, N5–N9) | SB-02; F2-STG-01. |
@@ -231,6 +231,7 @@ Recorded 2026-12-06 after F2-SB-02 and the first parallel wave. Every agent read
 - F2-PRT-06 (accepted 2026-12-06): `f2-n9-heal` is built (`src/product/Film2Heal.tsx` composing `Film2HealForm.tsx`, `Film2HealIncident.tsx`, `Film2HealRepair.tsx`; `film2-heal-model.ts`, `film2-heal-layout.ts`; all eleven F2-SC-05 anchors declared; every frame a pure function of the clip-local frame and `FILM2_INCIDENT` / `FILM2_REPAIR` / the new `FILM2_NEXT_RUN`). Five screens, one at a time: the v2 Vendor Bill with the Agent log (f0–209, `Reference No.` is a vacated dashed slot, `Supplier Invoice #` sits in the Primary Information tab panel, a rename callout), the incident (f210–299: INC-0051 Contained, INV-49301/2/3 Held, Postings 0), Priya's correction (f300–389, filled at the click f330), the repair (f390–599: REP-0051-1 diff, `Supplier Invoice Reconciler v1.0 → v1.1`, SIM-AP-RECON-34 run f435–f524 with a cyan ring, result line `28 passed · 6 expected safe escalations · 0 failed` only from f525, Marcus Webb's card from f540, `Approved` / `v1.1 released` / `Resume` from f570) and the same form with the v1.1 agent (f600–659, typing `INV-49301` into `Supplier Invoice #` f615–f628). The stop row is drawn whole at f150 (an alert, not typed); the stop message is on screen on every frame f150–f659. Anchor windows: `reference-no-old`, `primary-information-tab`, `supplier-invoice-field` f0–209 and f600–659; `agent-stop-message` f150–209 and f600–659; `incident-id`, `affected-invoices` f210–299; `correction-field` f300–389; `repair-diff`, `regression-results` f390–599; `marcus-approval` f540–599; `agent-resume` f600–659. One timeline pointer carries four identities (v1.0 agent f0–209, Priya f300–389, Marcus f540–599, v1.1 agent f600–659; hidden f210–299 and f390–539; no hover targets). Additive overlay `agent:label:<text>` (the v1.1 pill) in `src/film/overlays.tsx`; additive `settledRows` prop on `AgentLogPanel`. SFX frames (clip-local): whoosh-short f0, glitch-1 f30, error f150, click-soft f240, click f330, typing f435, ping f525, click f570, typing f600. Highlight windows: S-901 `reference-no-old` f0–45 then `primary-information-tab` f45–75; S-902 `agent-stop-message` f150–180; S-903 `affected-invoices` f210–240; S-904 `correction-field` f300–330; S-905 `repair-diff` f390–435 then `regression-results` f435–540; S-906 `marcus-approval` f540–570; S-907 `agent-resume` → `supplier-invoice-field` f600–630. No cyan except the executing agent cursor (f0–149, f600–659) and the ring (f435–524); no zoom. Details: `demo/oryn-prototype/work/F2-PRT-06-deviations.md`.
 - F2-PRT-07 (accepted 2026-12-06): `f2-n2-work`, `f2-n3-observe`, `f2-n5-learn` and `f2-n11-value` are built (`Film2Work.tsx`, `Film2Observe.tsx`, `Film2Learn.tsx` composing `Film2LearnCards.tsx` and `Film2LearnRun.tsx`, `Film2Value.tsx`, each with `film2-<work|observe|learn|value>-model.ts` and `-layout.ts`; every frame a pure function of the clip-local frame; `Film2PendingSurface.tsx` is deleted). Anchors: N2 `work-email` f0–239, `work-po` and `work-invoice` f120–479, `work-tracker` f240–479 plus the extra typing target `work-tracker-status`; N3 `observation-toggle` and `pause-observation` f0–539, `excluded-apps` from f120, `masked-bank-account` from f240, `observed-steps` from f360; N5 `demonstration-cards` f0–149, `workflow-candidate` f150–239, `playbook-approval` f240–359, `agent-scope` f360–479, `simulation-results` f480–659, `agent-approval` f660–839; N11 `value-view`, `manual-hours`, `review-hours`, `posted-bills-check` f0–179 (review content from f60, readback line from f120). Additive fixtures in `src/data/film2.ts`: `FILM2_STOP_RULE`, `FILM2_OBSERVED_STEPS`, `FILM2_TRACKER_STATUS`. SFX frames (clip-local, 30 fps): N2 (16.0 s) whoosh-short f0, click f30/f150/f210/f270/f330, pop f360/f375/f390, impact-bass-2 f390; N3 (32.0 s) whoosh-short f0, click f30, click-soft f270, pop f375/f405/f435/f465/f495; N5 (68.0 s) whoosh-short f0 and f150, pop f30/f60/f90, click f300, pop f390/f420/f450, typing f480, ping f570, click f720, riser f780; N11 (212.0 s) whoosh-short f0, pop f60, chime f120. Highlight windows (stage, camera locked at 1.00): N2 `work-email` from f15, `work-email` → `work-po` from f120, `work-invoice` at f210, `work-po` → `work-tracker` from f255; N3 `observation-toggle` from f15, → `excluded-apps` from f120, `masked-bank-account` from f240, `observed-steps` from f360; N5 `demonstration-cards` from f30, `workflow-candidate` f150–239, `playbook-approval` from f255, `agent-scope` f360–479, `simulation-results` f480–659, `agent-approval` from f675; N11 `value-view` f0–179 (the stage card covers y 170–330; the product's headline is at y 336, figures at y 392, readback at y 524). No cyan except the N5 simulator ring f480–f569; the N2/N3 pointer is Priya's ink arrow (N2 f0–359, N3 f0–539), N5's is Marcus's (f240–359, f660–839). Priya's tracker status is typed f336–f344 into `work-tracker-status`. `SCN-022` is an ordinary tile in the approved run. The N2 invoice and PO cards show skeleton line bars (no fixture states line items) and the two `$6,240.00` totals. Decided (record, do not fix): one PNG hash of N2 f82 differed in 1 of 6 repeat captures while the DOM digest matched (pixel diff in the invoice paragraph, x445–451, y345–354); F2-PRT-08 re-measures it and F2-CAP-01 must wait for fonts and a settled paint before each screenshot and compare repeat captures of f82. Also decided: skeleton line bars stay in N2, `Workflow Candidate` text appears at f180, dark is verified by a wrapper override. Details: `demo/oryn-prototype/work/F2-PRT-07-deviations.md`.
 - F2-PRT-08 (accepted 2026-12-06): audit table `demo/oryn-prototype/work/F2-PRT-08-audit.md` (16 rows, none open; sections `-audit-a…f`, `-browser-b1…b5`, `-review`; deviations `F2-PRT-08-deviations.md`). Capture gate: open for F2-CAP-01…09 (all 5,100 frames pass DOM-versus-sidecar, forward/reverse/shuffled digests and PNG hashes in Chrome, light and dark; static scans find no banned word, stray cyan, transform or cross-suite number). Fixes at producing files, text unchanged except one timing: N8 `handling-fee-warning` card is whole on f150 (was a 12-frame settle to f161; storyboard S-802 "settled"), and provenance literals (`D1 · D2 · D3`, tracker `E3`, the detail log/typed bill/seam `INV-48210`, `PO-1031`, `$6,240.00`, N9 `Held`) are now derived from fixtures. Stage hand-off for N5 `agent-approval` is f675 (not f690). No timeline JSON, fixture value or old-cut file changed; no recapture is owed. Carry-forward for the capture steps: wait for fonts, `document.fonts.ready` and two animation frames before each screenshot and compare repeat captures of N2 f82 (40 repeats were identical in PRT-08); ignore the loopback `/favicon.ico` 404 (not blocked by `guard()`); the detail f719 versus wall f0 tile 1 pixel gate stays at F2-CAP-05 (pre-capture mean abs diff 2.569/255 after downscaling); light-theme rings use the product token `--arc-mark` `#0b7d8e`, not stage cyan. No remaining blockers for the capture steps.
+- F2-CAP-01…09 (accepted 2026-12-06, one wave): all nine clips captured to `demo/video/clips/film2/<clip>.mp4|json`, silent H.264 2560×1440 30/1, 5,100 frames in total (480 / 540 / 840 / 720 / 720 / 540 / 420 / 660 / 180; durations 16 / 18 / 28 / 24 / 24 / 18 / 14 / 22 / 6 s), probed by the capture agent, by an independent reviewer and by the integrator (nb_read_frames exact, one video stream, no audio; sidecar identity, cursor and every anchor have one sample per frame; the sidecar is byte-identical to `formatSidecar(buildSidecar(timeline))`). Determinism: a second capture of every clip gives a byte-identical sidecar and identical decoded per-frame hashes (N2 f82 identical, flake not reproduced). Seam gate passed: detail f719 versus wall f0 tile 1 (x48 y128 284×142 CSS), mean abs diff 2.435/255 after Lanczos resampling, same INV-48210 state, outline and ink cursor (`demo/oryn-prototype/work/F2-CAP-deviations.md`). No producer fix, no timeline change; the only code change is the additive capture settle rule (`FilmCapture.tsx` waits for `document.fonts.ready` plus two animation frames per seek). NV steps must know: the N6 detail run bar's `Running` dot is cyan f0–569 (execution state, by design); N8 f360 total and N9 f525 result are faint on their first fade frame; wall tile 1 is neutral, tiles 2–12 cyan only while executing; `demo/video/film2/assets/clips/f2-n7-verify-f179.png` (F2-NV-01 flash still, extracted from f2-n7-verify frame 179) is in place; there is no `--out` flag on `capture.ts` (use `capture({ outDir })`), and the installed ffmpeg needs `-fps_mode passthrough`, not `-vsync`. Reports `demo/oryn-prototype/work/F2-CAP-01…09-report.md`, context `F2-CAP-context.md`, deviations `F2-CAP-deviations.md`.
 
 **Stage kit (S05)**
 - The harnesses (`demo/video/stage-kit/harness/*film2*`) are standalone stand-ins, not HyperFrames projects: HyperFrames lint/check, snapshots, phone-size (360 px) caption legibility and end-card integration are still owed by F2-NV-00 and the NV scene steps (SO-O8).
@@ -476,7 +477,7 @@ Each capture prompt below uses `demo/oryn-prototype` as working directory and in
 ### F2-CAP-01 · Priya's work capture
 **Why / depends on:** F2-PRT-08.
 **Checklist**
-- [ ] Capture and verify 480 frames, sidecar and work anchors.
+- [x] Capture and verify 480 frames, sidecar and work anchors.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -492,7 +493,7 @@ ACCEPTANCE: Silent 2560×1440 30 fps pair, exact frame count and target anchors,
 ### F2-CAP-02 · Observation capture
 **Why / depends on:** F2-PRT-08.
 **Checklist**
-- [ ] Capture and verify 540 frames, privacy and observed-step anchors.
+- [x] Capture and verify 540 frames, privacy and observed-step anchors.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -508,7 +509,7 @@ ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count, anchored actions and pri
 ### F2-CAP-03 · Learn capture
 **Why / depends on:** F2-PRT-08.
 **Checklist**
-- [ ] Capture and verify 840 frames, approval and simulation anchors.
+- [x] Capture and verify 840 frames, approval and simulation anchors.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -524,7 +525,7 @@ ACCEPTANCE: Silent 2560×1440 30 fps pair and exact count, strings and anchors. 
 ### F2-CAP-04 · Agent detail capture
 **Why / depends on:** F2-PRT-08.
 **Checklist**
-- [ ] Capture and verify 720 frames, agent action and final seam state.
+- [x] Capture and verify 720 frames, agent action and final seam state.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -540,7 +541,7 @@ ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count and anchors, reproducible
 ### F2-CAP-05 · Agent wall capture
 **Why / depends on:** F2-PRT-08; seam comparison uses F2-CAP-04.
 **Checklist**
-- [ ] Capture and verify 720 frames, counters and detail-to-wall seam.
+- [x] Capture and verify 720 frames, counters and detail-to-wall seam.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -557,7 +558,7 @@ ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count, anchors and documented s
 ### F2-CAP-06 · Verification capture
 **Why / depends on:** F2-PRT-08.
 **Checklist**
-- [ ] Capture and verify 540 frames, readback and tally.
+- [x] Capture and verify 540 frames, readback and tally.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -573,7 +574,7 @@ ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count, statuses and evidence an
 ### F2-CAP-07 · Guidance capture
 **Why / depends on:** F2-PRT-08.
 **Checklist**
-- [ ] Capture and verify 420 frames, fee guidance and HUD anchors.
+- [x] Capture and verify 420 frames, fee guidance and HUD anchors.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -589,7 +590,7 @@ ACCEPTANCE: Silent 2560×1440 30 fps pair with exact count and correct guidance.
 ### F2-CAP-08 · Repair capture
 **Why / depends on:** F2-PRT-08.
 **Checklist**
-- [ ] Capture and verify 660 frames, stopped state and repair sequence.
+- [x] Capture and verify 660 frames, stopped state and repair sequence.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
@@ -605,7 +606,7 @@ ACCEPTANCE: Silent 2560×1440 30 fps pair, exact count, states and anchors. REPO
 ### F2-CAP-09 · Value capture
 **Why / depends on:** F2-PRT-08.
 **Checklist**
-- [ ] Capture and verify 180 frames and value anchors.
+- [x] Capture and verify 180 frames and value anchors.
 **Prompt**
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
