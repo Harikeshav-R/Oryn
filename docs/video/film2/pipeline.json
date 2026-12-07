@@ -6,7 +6,7 @@
     "main"
   ],
   "createdAt": "2026-12-06T20:49:39.294Z",
-  "updatedAt": "2026-12-06T21:32:50.627Z",
+  "updatedAt": "2026-12-07T05:19:28.799Z",
   "stages": {
     "S00": {
       "name": "intake",
@@ -55,15 +55,19 @@
       "deps": [
         "S02"
       ],
-      "status": "in-progress",
-      "outputs": [],
+      "status": "done",
+      "outputs": [
+        "demo/video/clips/film2",
+        "demo/oryn-prototype/work/F2-PRT-08-audit.md"
+      ],
       "notes": [
         {
           "at": "2026-12-06T21:32:50.461Z",
           "note": "F2-PRT-01 done; PRT-02..08 and CAP-01..09 pending"
         }
       ],
-      "startedAt": "2026-12-06T21:32:50.461Z"
+      "startedAt": "2026-12-06T21:32:50.461Z",
+      "finishedAt": "2026-12-07T05:19:28.584Z"
     },
     "S04": {
       "name": "human-footage",
@@ -85,15 +89,19 @@
         "S01",
         "S02"
       ],
-      "status": "in-progress",
-      "outputs": [],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/index.html",
+        "demo/video/film2/work/F2-NV-00-notes.md"
+      ],
       "notes": [
         {
           "at": "2026-12-06T21:32:50.627Z",
           "note": "KIT-01..05 done; F2-NV-00 pending"
         }
       ],
-      "startedAt": "2026-12-06T21:32:50.627Z"
+      "startedAt": "2026-12-06T21:32:50.627Z",
+      "finishedAt": "2026-12-07T05:19:28.658Z"
     },
     "S06": {
       "name": "scenes",
@@ -102,18 +110,27 @@
         "S04",
         "S05"
       ],
-      "status": "pending",
-      "outputs": [],
-      "notes": []
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/compositions",
+        "demo/video/film2/work/F2-NV-wave-notes.md"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-07T05:19:28.729Z"
     },
     "S07": {
       "name": "assemble-polish",
       "deps": [
         "S06"
       ],
-      "status": "pending",
-      "outputs": [],
-      "notes": []
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/work/F2-NV-polish-manifest.json",
+        "demo/video/film2/work/F2-NV-polish-notes.md",
+        "demo/video/film2/work/F2-NV-polish-deviations.md"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-07T05:19:28.799Z"
     },
     "S08": {
       "name": "score",

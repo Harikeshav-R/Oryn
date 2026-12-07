@@ -33,3 +33,19 @@ Picture approval date: **2026-12-07** (before the 12:00 ET December 9 deadline).
 2. N6: never re-extract `kitFilm2DetailToWallFade` from the kit without the generator patch (it asserts the original line).
 3. The studio preview iframe is sandboxed; drive `__player.renderSeek` from `http://localhost:<p>/api/projects/film2/preview/<token>?hf-doc` with a 1920×1080 viewport (the studio page itself exposes no `__player`).
 4. Highlight fades (N3 etc.) ease in and out by design; measure outline geometry only at full opacity.
+
+## Follow-up decisions (2026-12-07, owner: "go with your recommendations")
+| Open item | Decision | Who acts |
+|---|---|---|
+| Stale draft `demo/video/renders/film2-draft-polish-1.mp4` (old voice, old N6 blend, untracked) | Deleted; superseded. No review render now (this step's render allowance is spent); QA-01/QA-02 render drafts and both deliveries | closed |
+| Owner listening to `am_adam` and the nine A6 lines | Stays the owner's: listen to `work/nvpolish-snaps/film2-scratch-voice-am_adam.m4a` (gitignored; rebuild with the ffmpeg adelay mix of `assets/voice-ai/manifest.json` if missing) or the studio preview; regenerate with F2-VO-01 before F2-VO-03 only if rejected. Never claim it done | owner, before F2-VO-02 |
+| E1–E9 above | Accepted as recorded exceptions; fix only through an amendment with owner approval | QA-01 re-lists them, never "re-finds" them |
+| Pipeline state | S03, S05, S06 and S07 marked done in `docs/video/film2/pipeline.json` (they were stale) | closed |
+
+## Notes for F2-AUD-01 and later agents
+1. **Cue timing comes from the picture, never from the scratch voice.** The owner re-records the narration (F2-VO-02) and conform uses holds only, so speech onsets will move. Time every SFX and music change from storyboard times and sidecar events; do not use `assets/voice-ai` onsets or durations for placement. Leave speech ducking to F2-AUD-02, which derives it from the final speech stem; AUD-01 may tuck the music by entry state only.
+2. **Narration now covers old silences (A6):** S-201, S-304, S-505, S-605, S-606, S-607, S-611, S-802, S-803. Their `- music:`/`- sfx:` fields are unchanged; check that SFX there (typing at 108 and 111, the ping at 132) do not mask the new lines.
+3. **N6 120.0 whoosh** sits on the A7 fade (wall fades in over an opaque detail, detail removed at 121.0), not the A5 cross-fade.
+4. **Recorded exceptions are not defects** (E1–E9). N2 and N3 highlight outlines ease in and out by design.
+5. **Voice mounts:** 55 `f2-vo-ai-<S-ID>` clips on track 6 (durations are true WAV lengths, off the 1/30 s grid by design); owner lane is track 7 (empty). Music is track 4 and SFX track 5; `work/audio-check.mjs` reads `work/audio-ai-scratch.fragment.html`, not `index.html`.
+6. **Tooling:** drive `__player.renderSeek` in the preview iframe document (`/api/projects/film2/preview/<token>?hf-doc`, 1920×1080 viewport); the studio page itself has no `__player`. Browser screenshots of video can differ by 1/255; the CLI snapshot is the reference. The default task agents ran every audit without a rate limit; the `cavecrew-builder` fallback was not needed.
