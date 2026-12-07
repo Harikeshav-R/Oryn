@@ -1,0 +1,4711 @@
+{
+ "film": {
+  "fps": 30,
+  "duration": 182,
+  "bpm": 120,
+  "beat": 0.5,
+  "bar": 2,
+  "key": "A minor"
+ },
+ "rule": "placedTime is where the effect's peak (crest for the riser, end of the click for the snap/stamp) lands; pictureTime is the measured picture action when it differs from the script; scriptTime is the storyboard/cue-sheet time.",
+ "musicStateKeys": [
+  {
+   "t": 0,
+   "gainDbRelative": -5,
+   "lowpassHz": 7000
+  },
+  {
+   "t": 8,
+   "gainDbRelative": -5,
+   "lowpassHz": 7000
+  },
+  {
+   "t": 10,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  },
+  {
+   "t": 24,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  },
+  {
+   "t": 26,
+   "gainDbRelative": -4,
+   "lowpassHz": 3000
+  },
+  {
+   "t": 40,
+   "gainDbRelative": -4,
+   "lowpassHz": 3000
+  },
+  {
+   "t": 42,
+   "gainDbRelative": -5,
+   "lowpassHz": 2200
+  },
+  {
+   "t": 50,
+   "gainDbRelative": -5,
+   "lowpassHz": 2200
+  },
+  {
+   "t": 52,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  },
+  {
+   "t": 71,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  },
+  {
+   "t": 73,
+   "gainDbRelative": -3,
+   "lowpassHz": 9000
+  },
+  {
+   "t": 81,
+   "gainDbRelative": -3,
+   "lowpassHz": 9000
+  },
+  {
+   "t": 82,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  },
+  {
+   "t": 107,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  },
+  {
+   "t": 109,
+   "gainDbRelative": -2,
+   "lowpassHz": 9000
+  },
+  {
+   "t": 120,
+   "gainDbRelative": -2,
+   "lowpassHz": 9000
+  },
+  {
+   "t": 122,
+   "gainDbRelative": -1.5,
+   "lowpassHz": 12000
+  },
+  {
+   "t": 131,
+   "gainDbRelative": -1.5,
+   "lowpassHz": 12000
+  },
+  {
+   "t": 133,
+   "gainDbRelative": -4,
+   "lowpassHz": 3000
+  },
+  {
+   "t": 143,
+   "gainDbRelative": -4,
+   "lowpassHz": 3000
+  },
+  {
+   "t": 145,
+   "gainDbRelative": -2,
+   "lowpassHz": 9000
+  },
+  {
+   "t": 147,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  },
+  {
+   "t": 157,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  },
+  {
+   "t": 159,
+   "gainDbRelative": -1.5,
+   "lowpassHz": 14000
+  },
+  {
+   "t": 168,
+   "gainDbRelative": -1.5,
+   "lowpassHz": 14000
+  },
+  {
+   "t": 170,
+   "gainDbRelative": -5,
+   "lowpassHz": 7000
+  },
+  {
+   "t": 177,
+   "gainDbRelative": -5,
+   "lowpassHz": 7000
+  },
+  {
+   "t": 179,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  },
+  {
+   "t": 180,
+   "gainDbRelative": -1,
+   "lowpassHz": 16000
+  }
+ ],
+ "musicBaseDb": -8,
+ "guitar": {
+  "file": "music/guitar-a-minor-120bpm.mp3",
+  "offset": 14
+ },
+ "cues": [
+  {
+   "id": "AUD01-001",
+   "entry": "H-001",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 0.5,
+   "placedTime": 0.533,
+   "startTime": 0.458,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -18.371,
+   "added": true,
+   "flag": null,
+   "reason": "typed \"What if\" at its measured speech onset 0.5 (not in the cue sheet; added from the typed-line onset list)",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-002",
+   "entry": "H-002",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 2.1,
+   "pictureTime": 1.967,
+   "placedTime": 2,
+   "startTime": 1.922,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -19.078,
+   "added": false,
+   "flag": null,
+   "reason": "LEARN types at the measured onset 1.967 (script 2.10)",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-003",
+   "entry": "H-002",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 2.7,
+   "pictureTime": 2.8,
+   "placedTime": 2.833,
+   "startTime": 2.761,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -18.476,
+   "added": false,
+   "flag": null,
+   "reason": "PROVE types at the measured onset 2.80 (script 2.70)",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-004",
+   "entry": "H-001",
+   "cue": "riser",
+   "kind": "effect",
+   "scriptTime": 0.25,
+   "pictureTime": 4.5,
+   "placedTime": 4.5,
+   "startTime": 0.708,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -22.012,
+   "added": false,
+   "flag": null,
+   "reason": "measured: riser.mp3 builds for about 4 s and crests at 3.98 s, then is silent (the 10 s manifest length is mostly silence). Script start 0.25 s would crest at 4.23, before the hard camera step at 4.5; start moved to 0.52 s so the crest lands on the step",
+   "sources": [
+    "audio/sfx/riser.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-005",
+   "entry": "H-003",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 4,
+   "pictureTime": 4.5,
+   "placedTime": 4.533,
+   "startTime": 4.372,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -12.506,
+   "added": false,
+   "flag": null,
+   "reason": "the hard camera step wide->tight is at 4.5 (f135), not 4.0; the sound follows the picture action",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-006",
+   "entry": "H-003",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 4.733,
+   "placedTime": 4.766,
+   "startTime": 4.691,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -18.359,
+   "added": true,
+   "flag": null,
+   "reason": "typed \"RECOVER\" at its measured speech onset 4.733 (not in the cue sheet; added from the typed-line onset list)",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-007",
+   "entry": "H-003",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 5.133,
+   "placedTime": 5.166,
+   "startTime": 5.088,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -19.048,
+   "added": true,
+   "flag": null,
+   "reason": "typed \"WHEN REALITY\" at its measured speech onset 5.133 (not in the cue sheet; added from the typed-line onset list)",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-008",
+   "entry": "H-003",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 5.7,
+   "placedTime": 5.733,
+   "startTime": 5.661,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -19.598,
+   "added": true,
+   "flag": null,
+   "reason": "typed \"CHANGES?\" at its measured speech onset 5.7 (not in the cue sheet; added from the typed-line onset list)",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-009",
+   "entry": "H-004",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 6.12,
+   "pictureTime": 6.333,
+   "placedTime": 6.366,
+   "startTime": 6.115,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -12.399,
+   "added": false,
+   "flag": null,
+   "reason": "lower-third slide starts at 6.333 with \"I'm\" (script 6.12)",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-010",
+   "entry": "H-006",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 10.16,
+   "pictureTime": null,
+   "placedTime": 10.16,
+   "startTime": 10.041,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -10.158,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-011",
+   "entry": "H-008",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 14.2,
+   "pictureTime": null,
+   "placedTime": 14.2,
+   "startTime": 14.033,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -11.46,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-012",
+   "entry": "H-009",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 16.15,
+   "pictureTime": null,
+   "placedTime": 16.15,
+   "startTime": 16.027,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -10.779,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-013",
+   "entry": "H-010",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 18.7,
+   "pictureTime": null,
+   "placedTime": 18.7,
+   "startTime": 18.44,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -11.222,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-014",
+   "entry": "H-011",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 20.1,
+   "pictureTime": null,
+   "placedTime": 20.1,
+   "startTime": 19.985,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -10.699,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-015",
+   "entry": "H-012",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 22.2,
+   "pictureTime": null,
+   "placedTime": 22.2,
+   "startTime": 22.128,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -14.2,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-016",
+   "entry": "H-013",
+   "cue": "hit-hard",
+   "kind": "effect",
+   "scriptTime": 25.65,
+   "pictureTime": null,
+   "placedTime": 25.65,
+   "startTime": 25.597,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -4.777,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-017",
+   "entry": "H-014",
+   "cue": "paper-slide",
+   "kind": "effect",
+   "scriptTime": 26.2,
+   "pictureTime": null,
+   "placedTime": 26.2,
+   "startTime": 25.962,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -16.058,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-018",
+   "entry": "H-015",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 28.1,
+   "pictureTime": null,
+   "placedTime": 28.1,
+   "startTime": 27.857,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -12.023,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-019",
+   "entry": "H-016",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 30,
+   "pictureTime": null,
+   "placedTime": 30,
+   "startTime": 29.844,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -12.051,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-020",
+   "entry": "H-017",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 32.1,
+   "pictureTime": null,
+   "placedTime": 32.1,
+   "startTime": 31.981,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -10.765,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-021",
+   "entry": "H-018",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 34.1,
+   "pictureTime": null,
+   "placedTime": 34.1,
+   "startTime": 34.025,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -16.081,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-022",
+   "entry": "H-019",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 36.1,
+   "pictureTime": null,
+   "placedTime": 36.1,
+   "startTime": 36.022,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -15.842,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-023",
+   "entry": "H-021",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 40.65,
+   "pictureTime": null,
+   "placedTime": 40.65,
+   "startTime": 40.576,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -14.399,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-024",
+   "entry": "H-022",
+   "cue": "glitch-short",
+   "kind": "effect",
+   "scriptTime": 42.1,
+   "pictureTime": null,
+   "placedTime": 42.1,
+   "startTime": 42.007,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -12.139,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/glitch-3.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-025",
+   "entry": "H-023",
+   "cue": "paper-slide",
+   "kind": "effect",
+   "scriptTime": 44,
+   "pictureTime": null,
+   "placedTime": 44,
+   "startTime": 43.753,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -15.262,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-026",
+   "entry": "H-024",
+   "cue": "glitch-short",
+   "kind": "effect",
+   "scriptTime": 46.5,
+   "pictureTime": null,
+   "placedTime": 46.5,
+   "startTime": 46.405,
+   "rate": 0.965,
+   "variant": 1,
+   "gainDb": -11.712,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/glitch-3.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-027",
+   "entry": "H-025",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 48,
+   "pictureTime": null,
+   "placedTime": 48,
+   "startTime": 47.839,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -12.546,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-028",
+   "entry": "H-026",
+   "cue": "low-thud-contain",
+   "kind": "effect",
+   "scriptTime": 51.4,
+   "pictureTime": null,
+   "placedTime": 51.4,
+   "startTime": 51.345,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -5.645,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-029",
+   "entry": "H-027",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 52,
+   "pictureTime": null,
+   "placedTime": 52,
+   "startTime": 51.833,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -12.662,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-030",
+   "entry": "H-028",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 53.1,
+   "pictureTime": null,
+   "placedTime": 53.1,
+   "startTime": 53.028,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -16.507,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-031",
+   "entry": "H-029",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 54.2,
+   "pictureTime": null,
+   "placedTime": 54.2,
+   "startTime": 54.125,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -15.907,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-032",
+   "entry": "H-030",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 55.15,
+   "pictureTime": null,
+   "placedTime": 55.15,
+   "startTime": 55.027,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -9.536,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-033",
+   "entry": "H-031",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 56.15,
+   "pictureTime": null,
+   "placedTime": 56.15,
+   "startTime": 56.072,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -15.992,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-034",
+   "entry": "H-032",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 57.25,
+   "pictureTime": null,
+   "placedTime": 57.25,
+   "startTime": 57.181,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -14.364,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-035",
+   "entry": "H-033",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 58.2,
+   "pictureTime": null,
+   "placedTime": 58.2,
+   "startTime": 58.128,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -16.751,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-036",
+   "entry": "H-034",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 59.25,
+   "pictureTime": null,
+   "placedTime": 59.25,
+   "startTime": 58.999,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -11.352,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-037",
+   "entry": "H-035",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 60.1,
+   "pictureTime": null,
+   "placedTime": 60.1,
+   "startTime": 60.025,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -16.116,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-038",
+   "entry": "H-036",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 61,
+   "pictureTime": null,
+   "placedTime": 61,
+   "startTime": 60.844,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -12.474,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-039",
+   "entry": "H-037",
+   "cue": "hatch-sweep",
+   "kind": "effect",
+   "scriptTime": 62.2,
+   "pictureTime": null,
+   "placedTime": 62.2,
+   "startTime": 61.922,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -18.587,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-040",
+   "entry": "H-038",
+   "cue": "hatch-sweep",
+   "kind": "effect",
+   "scriptTime": 63,
+   "pictureTime": null,
+   "placedTime": 63,
+   "startTime": 62.712,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -17.674,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-041",
+   "entry": "H-039",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 64.25,
+   "pictureTime": null,
+   "placedTime": 64.25,
+   "startTime": 64.178,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -13.376,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-042",
+   "entry": "H-040",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 65,
+   "pictureTime": null,
+   "placedTime": 65,
+   "startTime": 64.839,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -11.308,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-043",
+   "entry": "H-041",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 66,
+   "pictureTime": null,
+   "placedTime": 66,
+   "startTime": 65.922,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -15.638,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-044",
+   "entry": "H-042",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 67.1,
+   "pictureTime": null,
+   "placedTime": 67.1,
+   "startTime": 66.985,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -9.446,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-045",
+   "entry": "H-043",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 68.1,
+   "pictureTime": null,
+   "placedTime": 68.1,
+   "startTime": 68.028,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -15.798,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-046",
+   "entry": "H-044",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 69.1,
+   "pictureTime": null,
+   "placedTime": 69.1,
+   "startTime": 69.025,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -15.825,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-047",
+   "entry": "H-045",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 70.1,
+   "pictureTime": null,
+   "placedTime": 70.1,
+   "startTime": 70.022,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -16.511,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-048",
+   "entry": "H-046",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 71.1,
+   "pictureTime": null,
+   "placedTime": 71.1,
+   "startTime": 70.981,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -9.633,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-049",
+   "entry": "H-047",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 72.2,
+   "pictureTime": null,
+   "placedTime": 72.2,
+   "startTime": 72.126,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -13.278,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-050",
+   "entry": "H-048",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 73,
+   "pictureTime": null,
+   "placedTime": 73,
+   "startTime": 72.833,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -11.467,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-051",
+   "entry": "H-055",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 80,
+   "pictureTime": null,
+   "placedTime": 80,
+   "startTime": 79.844,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -12.707,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-052",
+   "entry": "H-056",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 81.5,
+   "pictureTime": null,
+   "placedTime": 81.5,
+   "startTime": 81.24,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -11.585,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-053",
+   "entry": "H-057",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 82.55,
+   "pictureTime": 82.367,
+   "placedTime": 82.4,
+   "startTime": 82.331,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -14.2,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4a-enroll frame 11 (82.367); script 82.55",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-054",
+   "entry": "H-057",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 82.9,
+   "placedTime": 82.933,
+   "startTime": 82.861,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -17.495,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4a-enroll frame 27: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-055",
+   "entry": "H-058",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 83.55,
+   "pictureTime": 83.433,
+   "placedTime": 83.466,
+   "startTime": 83.392,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -14.672,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4a-enroll frame 43 (83.433); script 83.55",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-056",
+   "entry": "H-058",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 83.967,
+   "placedTime": 84,
+   "startTime": 83.931,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -17.292,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4a-enroll frame 59: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-057",
+   "entry": "H-059",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 84.4,
+   "pictureTime": 84.5,
+   "placedTime": 84.533,
+   "startTime": 84.461,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -13.379,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4a-enroll frame 75 (84.5); script 84.4",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-058",
+   "entry": "H-060",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 85.033,
+   "placedTime": 85.066,
+   "startTime": 84.992,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -17.45,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4a-enroll frame 91: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-059",
+   "entry": "H-060",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 85.5,
+   "pictureTime": 85.567,
+   "placedTime": 85.6,
+   "startTime": 85.531,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -14.044,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4a-enroll frame 107 (85.567); script 85.5",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-060",
+   "entry": "H-061",
+   "cue": "hatch-sweep",
+   "kind": "effect",
+   "scriptTime": 86.1,
+   "pictureTime": null,
+   "placedTime": 86.1,
+   "startTime": 85.832,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -17.497,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-061",
+   "entry": "H-062",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 87.1,
+   "pictureTime": null,
+   "placedTime": 87.1,
+   "startTime": 86.977,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -10.588,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-062",
+   "entry": "H-062",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 87.4,
+   "placedTime": 87.433,
+   "startTime": 87.361,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -17.715,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4a-enroll frame 162: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-063",
+   "entry": "H-063",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 88.5,
+   "pictureTime": 88.5,
+   "placedTime": 88.533,
+   "startTime": 88.459,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -14.788,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4b-observe frame 15 (88.5); script 88.5",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-064",
+   "entry": "H-064",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 89,
+   "pictureTime": null,
+   "placedTime": 89,
+   "startTime": 88.839,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -11.249,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-065",
+   "entry": "H-065",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 90.55,
+   "pictureTime": 90.567,
+   "placedTime": 90.6,
+   "startTime": 90.531,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -13.362,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4b-observe frame 77 (90.567); script 90.55",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-066",
+   "entry": "H-067",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 92.1,
+   "pictureTime": null,
+   "placedTime": 92.1,
+   "startTime": 91.985,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -9.549,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-067",
+   "entry": "H-067",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 92.9,
+   "placedTime": 92.933,
+   "startTime": 92.861,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -18.279,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4b-observe frame 147: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-068",
+   "entry": "H-068",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 93.1,
+   "pictureTime": null,
+   "placedTime": 93.1,
+   "startTime": 93.028,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -15.657,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-069",
+   "entry": "H-068",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 93.7,
+   "pictureTime": 93.767,
+   "placedTime": 93.8,
+   "startTime": 93.726,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -13.735,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4b-observe frame 173 (93.767); script 93.7",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-070",
+   "entry": "H-069",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 94.2,
+   "pictureTime": null,
+   "placedTime": 94.2,
+   "startTime": 94.081,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -9.964,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-071",
+   "entry": "H-070",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 95.1,
+   "pictureTime": null,
+   "placedTime": 95.1,
+   "startTime": 94.857,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -12.218,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-072",
+   "entry": "H-071",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 96.15,
+   "pictureTime": 96.133,
+   "placedTime": 96.166,
+   "startTime": 96.097,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -13.844,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4c-playbook frame 34 (96.133); script 96.15",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-073",
+   "entry": "H-073",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 98.6,
+   "pictureTime": 98.467,
+   "placedTime": 98.5,
+   "startTime": 98.428,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -14.6,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4c-playbook frame 104 (98.467); script 98.6",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-074",
+   "entry": "H-074",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 99,
+   "placedTime": 99.033,
+   "startTime": 98.959,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -17.638,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4c-playbook frame 120: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-075",
+   "entry": "H-074",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 99.5,
+   "pictureTime": 99.533,
+   "placedTime": 99.566,
+   "startTime": 99.497,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -13.25,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4c-playbook frame 136 (99.533); script 99.5",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-076",
+   "entry": "H-075",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 100.55,
+   "pictureTime": 100.533,
+   "placedTime": 100.566,
+   "startTime": 100.494,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -13.45,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4c-playbook frame 166 (100.533); script 100.55",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-077",
+   "entry": "H-077",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 102.3,
+   "pictureTime": 102.367,
+   "placedTime": 102.4,
+   "startTime": 102.326,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -13.357,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4d-agent frame 11 (102.367); script 102.3",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-078",
+   "entry": "H-078",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 103,
+   "pictureTime": null,
+   "placedTime": 103,
+   "startTime": 102.925,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -16.413,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-079",
+   "entry": "H-079",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 104.1,
+   "pictureTime": null,
+   "placedTime": 104.1,
+   "startTime": 103.977,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -10.766,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-080",
+   "entry": "H-082",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 107.1,
+   "pictureTime": null,
+   "placedTime": 107.1,
+   "startTime": 107.022,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -15.279,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-081",
+   "entry": "H-083",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 108.3,
+   "pictureTime": null,
+   "placedTime": 108.3,
+   "startTime": 108.185,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -9.333,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-082",
+   "entry": "H-083",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 108.467,
+   "placedTime": 108.5,
+   "startTime": 108.431,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -18.172,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4d-agent frame 194: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-HUM-sim-run-1",
+   "entry": "H-084",
+   "cue": "arc-hum",
+   "kind": "effect",
+   "scriptTime": [
+    109.5,
+    110
+   ],
+   "pictureTime": "press f15 109.5; cyan f15-29 (HK-10)",
+   "placedTime": 109.5,
+   "endTime": 110,
+   "gainDb": -26,
+   "added": false,
+   "flag": null,
+   "reason": "script 109.50-110.00 matches the picture",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-083",
+   "entry": "H-084",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 109.4,
+   "pictureTime": 109.5,
+   "placedTime": 109.533,
+   "startTime": 109.461,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -13.757,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4e-simulate frame 15 (109.5); script 109.4",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-084",
+   "entry": "H-085",
+   "cue": "glitch-short",
+   "kind": "effect",
+   "scriptTime": 110.2,
+   "pictureTime": null,
+   "placedTime": 110.2,
+   "startTime": 110.11,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -11.251,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/glitch-3.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-085",
+   "entry": "H-086",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 111.3,
+   "pictureTime": 111.367,
+   "placedTime": 111.4,
+   "startTime": 111.326,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -14.643,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4e-simulate frame 71 (111.367); script 111.3",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-086",
+   "entry": "H-087",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 112.55,
+   "pictureTime": 112.5,
+   "placedTime": 112.533,
+   "startTime": 112.464,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -14.069,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4e-simulate frame 105 (112.5); script 112.55",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-087",
+   "entry": "H-088",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 113.3,
+   "pictureTime": null,
+   "placedTime": 113.3,
+   "startTime": 113.049,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -12.195,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-088",
+   "entry": "H-088",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 113.5,
+   "placedTime": 113.533,
+   "startTime": 113.461,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -18.443,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4e-simulate frame 135: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-HUM-sim-run-2",
+   "entry": "H-089",
+   "cue": "arc-hum",
+   "kind": "effect",
+   "scriptTime": [
+    114.1,
+    115
+   ],
+   "pictureTime": "press f165 114.5; cyan f165-179 (HK-10)",
+   "placedTime": 114.5,
+   "endTime": 115,
+   "gainDb": -26,
+   "added": false,
+   "flag": null,
+   "reason": "start moved 114.1 -> 114.5: nothing runs before the Run press",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-089",
+   "entry": "H-089",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 114.5,
+   "placedTime": 114.533,
+   "startTime": 114.459,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -18.161,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4e-simulate frame 165: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-090",
+   "entry": "H-090",
+   "cue": "stamp-verify",
+   "kind": "effect",
+   "scriptTime": 115.25,
+   "pictureTime": null,
+   "placedTime": 115.25,
+   "startTime": 115.178,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -11.875,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3",
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-091",
+   "entry": "H-091",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 116.5,
+   "pictureTime": 116.4,
+   "placedTime": 116.433,
+   "startTime": 116.364,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -14.424,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4e-simulate frame 222 (116.4); script 116.5",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-092",
+   "entry": "H-091",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 116.967,
+   "placedTime": 117,
+   "startTime": 116.928,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -17.991,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4e-simulate frame 239: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-HUM-agent-run",
+   "entry": "H-091A",
+   "cue": "arc-hum",
+   "kind": "effect",
+   "scriptTime": [
+    117,
+    120.3
+   ],
+   "pictureTime": "cyan f0-98 = 117.0-120.27 (HK-11a)",
+   "placedTime": 117,
+   "endTime": 120.3,
+   "gainDb": -26,
+   "added": false,
+   "flag": null,
+   "reason": "script matches the picture; fades as the agent stops (f99)",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-093",
+   "entry": "H-091A",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 117.4,
+   "pictureTime": 117.4,
+   "placedTime": 117.433,
+   "startTime": 117.359,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -14.296,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4f0-agent-run frame 12 (117.4); script 117.4",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-094",
+   "entry": "H-091B",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 118.1,
+   "pictureTime": null,
+   "placedTime": 118.1,
+   "startTime": 118.028,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -15.627,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-095",
+   "entry": "H-091B",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 118.5,
+   "pictureTime": null,
+   "placedTime": 118.5,
+   "startTime": 118.425,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -16.43,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-096",
+   "entry": "H-091C",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 119.2,
+   "pictureTime": 119.2,
+   "placedTime": 119.233,
+   "startTime": 119.164,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -13.229,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4f0-agent-run frame 66 (119.2); script 119.2",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-097",
+   "entry": "H-091C",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 119.3,
+   "pictureTime": null,
+   "placedTime": 119.3,
+   "startTime": 119.181,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -10.222,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-098",
+   "entry": "H-091D",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 120.1,
+   "pictureTime": 120.1,
+   "placedTime": 120.133,
+   "startTime": 120.061,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -13.748,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4f0-agent-run frame 93 (120.1); script 120.1",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-099",
+   "entry": "H-092",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 122.45,
+   "pictureTime": 122.367,
+   "placedTime": 122.4,
+   "startTime": 122.326,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -13.66,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4f-job frame 11 (122.367); script 122.45",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-HUM-job",
+   "entry": "H-092",
+   "cue": "arc-hum",
+   "kind": "effect",
+   "scriptTime": [
+    122.6,
+    126
+   ],
+   "pictureTime": "Start job press f27 122.9, cyan f29-119, off f120 = 126.0 (HK-11)",
+   "placedTime": 122.9,
+   "endTime": 126,
+   "gainDb": -26,
+   "added": false,
+   "flag": null,
+   "reason": "start moved 122.6 -> 122.9: the job starts at the press",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-100",
+   "entry": "H-092",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 122.9,
+   "placedTime": 122.933,
+   "startTime": 122.864,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -18.234,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4f-job frame 27: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-101",
+   "entry": "H-094",
+   "cue": "ring-close",
+   "kind": "effect",
+   "scriptTime": 124,
+   "pictureTime": null,
+   "placedTime": 124,
+   "startTime": 123.957,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -12.462,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/ping.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-102",
+   "entry": "H-094",
+   "cue": "stamp-verify",
+   "kind": "effect",
+   "scriptTime": 124.15,
+   "pictureTime": null,
+   "placedTime": 124.15,
+   "startTime": 124.076,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -11.416,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3",
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-103",
+   "entry": "H-095",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 125.15,
+   "pictureTime": null,
+   "placedTime": 125.15,
+   "startTime": 125.027,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -10.076,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-104",
+   "entry": "H-097",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 127.3,
+   "pictureTime": 127.367,
+   "placedTime": 127.4,
+   "startTime": 127.328,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -14.762,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4f-job frame 161 (127.367); script 127.3",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-105",
+   "entry": "H-098",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 128.15,
+   "pictureTime": null,
+   "placedTime": 128.15,
+   "startTime": 128.035,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -10.078,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-106",
+   "entry": "H-098",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 128.433,
+   "placedTime": 128.466,
+   "startTime": 128.392,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -18.558,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4f-job frame 193: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-107",
+   "entry": "H-099",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 129.5,
+   "placedTime": 129.533,
+   "startTime": 129.464,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -17.914,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4f-job frame 225: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-108",
+   "entry": "H-099",
+   "cue": "chime-approve",
+   "kind": "effect",
+   "scriptTime": 129.7,
+   "pictureTime": null,
+   "placedTime": 129.7,
+   "startTime": 129.644,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -10.344,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/chime.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-109",
+   "entry": "H-100",
+   "cue": "stamp-verify",
+   "kind": "effect",
+   "scriptTime": 130.3,
+   "pictureTime": null,
+   "placedTime": 130.3,
+   "startTime": 130.231,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -12.565,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3",
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-110",
+   "entry": "H-101",
+   "cue": "low-thud-contain",
+   "kind": "effect",
+   "scriptTime": 131.1,
+   "pictureTime": null,
+   "placedTime": 131.1,
+   "startTime": 131.043,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -6.442,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-111",
+   "entry": "H-102",
+   "cue": "paper-slide",
+   "kind": "effect",
+   "scriptTime": 132,
+   "pictureTime": null,
+   "placedTime": 132,
+   "startTime": 131.77,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -16.019,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-112",
+   "entry": "H-103",
+   "cue": "glitch-short",
+   "kind": "effect",
+   "scriptTime": 133.2,
+   "pictureTime": null,
+   "placedTime": 133.2,
+   "startTime": 133.108,
+   "rate": 1,
+   "variant": 1,
+   "gainDb": -11.515,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/glitch-3.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-113",
+   "entry": "H-104",
+   "cue": "alarm-soft",
+   "kind": "effect",
+   "scriptTime": 134.1,
+   "pictureTime": null,
+   "placedTime": 134.1,
+   "startTime": 133.921,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -13.701,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/error.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-114",
+   "entry": "H-105",
+   "cue": "low-thud-contain",
+   "kind": "effect",
+   "scriptTime": 135.2,
+   "pictureTime": null,
+   "placedTime": 135.2,
+   "startTime": 135.147,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -6.239,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-115",
+   "entry": "H-107",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 137.5,
+   "pictureTime": 137.5,
+   "placedTime": 137.533,
+   "startTime": 137.461,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -13.438,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 135 (137.5); script 137.5",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-116",
+   "entry": "H-108",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 138.6,
+   "pictureTime": 138.6,
+   "placedTime": 138.633,
+   "startTime": 138.559,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -13.359,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 168 (138.6); script 138.6",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-117",
+   "entry": "H-109",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 139.5,
+   "pictureTime": 139.5,
+   "placedTime": 139.533,
+   "startTime": 139.464,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -13.846,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 195 (139.5); script 139.5",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-118",
+   "entry": "H-110",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 140.033,
+   "placedTime": 140.066,
+   "startTime": 139.994,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -18.539,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 211: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-119",
+   "entry": "H-110",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 140.45,
+   "pictureTime": 140.567,
+   "placedTime": 140.6,
+   "startTime": 140.526,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -13.74,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 227 (140.567); script 140.45",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-120",
+   "entry": "H-111",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 141.15,
+   "pictureTime": null,
+   "placedTime": 141.15,
+   "startTime": 140.89,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -12.135,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-121",
+   "entry": "H-111",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 141.433,
+   "placedTime": 141.466,
+   "startTime": 141.397,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -18.356,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 253: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-HUM-regression",
+   "entry": "H-112",
+   "cue": "arc-hum",
+   "kind": "effect",
+   "scriptTime": [
+    142.3,
+    143
+   ],
+   "pictureTime": "Run regression press f281 142.367, cyan bar f282-299 (HK-12)",
+   "placedTime": 142.367,
+   "endTime": 143,
+   "gainDb": -26,
+   "added": false,
+   "flag": null,
+   "reason": "start moved 142.30 -> 142.367 (the press)",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-122",
+   "entry": "H-112",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 142.367,
+   "placedTime": 142.4,
+   "startTime": 142.328,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -18.786,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 281: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-123",
+   "entry": "H-113",
+   "cue": "stamp-verify",
+   "kind": "effect",
+   "scriptTime": 143.25,
+   "pictureTime": null,
+   "placedTime": 143.25,
+   "startTime": 143.178,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -12.345,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3",
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-124",
+   "entry": "H-114",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 144.5,
+   "pictureTime": 144.5,
+   "placedTime": 144.533,
+   "startTime": 144.459,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -14.566,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 345 (144.5); script 144.5",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-125",
+   "entry": "H-115",
+   "cue": "stamp-verify",
+   "kind": "effect",
+   "scriptTime": 145.4,
+   "pictureTime": null,
+   "placedTime": 145.4,
+   "startTime": 145.326,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -11.391,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3",
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-126",
+   "entry": "H-116",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 146.3,
+   "pictureTime": 146.233,
+   "placedTime": 146.266,
+   "startTime": 146.197,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -14.013,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 397 (146.233); script 146.3",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-127",
+   "entry": "H-116",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 146.767,
+   "placedTime": 146.8,
+   "startTime": 146.728,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -18.325,
+   "added": true,
+   "flag": null,
+   "reason": "recorded press in hk-h4g-heal frame 413: not in the script's per-entry list, added so every visible click has its sound",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-128",
+   "entry": "H-117",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 147.45,
+   "pictureTime": 147.467,
+   "placedTime": 147.5,
+   "startTime": 147.426,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -14.564,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4h-breadth frame 14 (147.467); script 147.45",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-129",
+   "entry": "H-118",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 148,
+   "pictureTime": null,
+   "placedTime": 148,
+   "startTime": 147.833,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -11.586,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-130",
+   "entry": "H-119",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 149.2,
+   "pictureTime": null,
+   "placedTime": 149.2,
+   "startTime": 149.081,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -10.653,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-131",
+   "entry": "H-120",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 150.1,
+   "pictureTime": null,
+   "placedTime": 150.1,
+   "startTime": 149.857,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -11.369,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-132",
+   "entry": "H-121",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 151.15,
+   "pictureTime": null,
+   "placedTime": 151.15,
+   "startTime": 151.027,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -10.166,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-133",
+   "entry": "H-122",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 152.5,
+   "pictureTime": 152.5,
+   "placedTime": 152.533,
+   "startTime": 152.464,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -14.469,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4h-breadth frame 165 (152.5); script 152.5",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-134",
+   "entry": "H-123",
+   "cue": "low-thud-contain",
+   "kind": "effect",
+   "scriptTime": 153.2,
+   "pictureTime": null,
+   "placedTime": 153.2,
+   "startTime": 153.145,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -6.792,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/impact-bass-1.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-135",
+   "entry": "H-124",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 154.45,
+   "pictureTime": 154.467,
+   "placedTime": 154.5,
+   "startTime": 154.428,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -13.771,
+   "added": false,
+   "flag": null,
+   "reason": "recorded press in hk-h4h-breadth frame 224 (154.467); script 154.45",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-136",
+   "entry": "H-125",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 155.15,
+   "pictureTime": null,
+   "placedTime": 155.15,
+   "startTime": 155.035,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -9.858,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-137",
+   "entry": "H-129",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 156.1,
+   "pictureTime": null,
+   "placedTime": 156.1,
+   "startTime": 155.981,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -10.095,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-138",
+   "entry": "H-132",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 158.1,
+   "pictureTime": null,
+   "placedTime": 158.1,
+   "startTime": 157.849,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -11.852,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-139",
+   "entry": "H-133",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 159.1,
+   "pictureTime": null,
+   "placedTime": 159.1,
+   "startTime": 158.977,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -9.725,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-140",
+   "entry": "H-134",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 160,
+   "pictureTime": null,
+   "placedTime": 160,
+   "startTime": 159.844,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -12.653,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-141",
+   "entry": "H-135",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 161.1,
+   "pictureTime": null,
+   "placedTime": 161.1,
+   "startTime": 161.022,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -16.767,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-142",
+   "entry": "H-136",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 162.1,
+   "pictureTime": null,
+   "placedTime": 162.1,
+   "startTime": 161.84,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -12.67,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-143",
+   "entry": "H-138",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 164.1,
+   "pictureTime": null,
+   "placedTime": 164.1,
+   "startTime": 163.985,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -9.798,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-144",
+   "entry": "H-139",
+   "cue": "tick-click",
+   "kind": "effect",
+   "scriptTime": 165.25,
+   "pictureTime": null,
+   "placedTime": 165.25,
+   "startTime": 165.176,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -14.313,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-145",
+   "entry": "H-140",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 166.1,
+   "pictureTime": null,
+   "placedTime": 166.1,
+   "startTime": 166.028,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -16.534,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-146",
+   "entry": "H-141",
+   "cue": "slide-snap",
+   "kind": "effect",
+   "scriptTime": 167.15,
+   "pictureTime": null,
+   "placedTime": 167.15,
+   "startTime": 166.907,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -12.148,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3",
+    "audio/sfx/click.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-147",
+   "entry": "H-142",
+   "cue": "pop-card",
+   "kind": "effect",
+   "scriptTime": 168.1,
+   "pictureTime": null,
+   "placedTime": 168.1,
+   "startTime": 167.981,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -9.263,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/pop.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-148",
+   "entry": "H-145",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 171.1,
+   "pictureTime": 171.4,
+   "placedTime": 171.433,
+   "startTime": 171.358,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -18.28,
+   "added": false,
+   "flag": null,
+   "reason": "OPERATIONAL types on \"operational\", measured onset 171.40 (script 171.10)",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-149",
+   "entry": "H-146",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": 172.1,
+   "pictureTime": 172.7,
+   "placedTime": 172.733,
+   "startTime": 172.655,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -18.721,
+   "added": false,
+   "flag": null,
+   "reason": "CAN IMPROVE enters on \"can\", measured onset 172.70 (script 172.10)",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-150",
+   "entry": "H-147",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 173.733,
+   "placedTime": 173.766,
+   "startTime": 173.694,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -19.255,
+   "added": true,
+   "flag": null,
+   "reason": "HUMAN CONTROL types on \"surrendering\", measured onset 173.733 (not in the cue sheet; added from the typed-line onset list)",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-151",
+   "entry": "H-148",
+   "cue": "whoosh-short",
+   "kind": "effect",
+   "scriptTime": 175,
+   "pictureTime": null,
+   "placedTime": 175,
+   "startTime": 174.839,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -12.156,
+   "added": false,
+   "flag": null,
+   "reason": "script per-entry SFX offset",
+   "sources": [
+    "audio/sfx/whoosh-short.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-152",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177,
+   "placedTime": 177.033,
+   "startTime": 176.958,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -23.686,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 1/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-153",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.03125,
+   "placedTime": 177.065,
+   "startTime": 176.987,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -23.185,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 2/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-154",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.0625,
+   "placedTime": 177.096,
+   "startTime": 177.024,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -23.353,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 3/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-155",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.09375,
+   "placedTime": 177.127,
+   "startTime": 177.052,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -22.738,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 4/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-156",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.125,
+   "placedTime": 177.158,
+   "startTime": 177.08,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -22.635,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 5/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-157",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.15625,
+   "placedTime": 177.19,
+   "startTime": 177.118,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -23.154,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 6/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-158",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.1875,
+   "placedTime": 177.221,
+   "startTime": 177.146,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -23.216,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 7/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-159",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.21875,
+   "placedTime": 177.252,
+   "startTime": 177.174,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -22.639,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 8/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-160",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.25,
+   "placedTime": 177.283,
+   "startTime": 177.211,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -22.713,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 9/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-161",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.28125,
+   "placedTime": 177.315,
+   "startTime": 177.24,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -22.944,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 10/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-162",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.3125,
+   "placedTime": 177.346,
+   "startTime": 177.268,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -22.529,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 11/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-163",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.34375,
+   "placedTime": 177.377,
+   "startTime": 177.305,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -23.358,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 12/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-164",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.375,
+   "placedTime": 177.408,
+   "startTime": 177.333,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -22.911,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 13/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-165",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.40625,
+   "placedTime": 177.44,
+   "startTime": 177.362,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -22.808,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 14/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-166",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.4375,
+   "placedTime": 177.471,
+   "startTime": 177.399,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -23.03,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 15/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-167",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.46875,
+   "placedTime": 177.502,
+   "startTime": 177.427,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -23.589,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 16/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-168",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.5,
+   "placedTime": 177.533,
+   "startTime": 177.455,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -23.336,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 17/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-169",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.53125,
+   "placedTime": 177.565,
+   "startTime": 177.493,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -22.609,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 18/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-170",
+   "entry": "H-150",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 177.5625,
+   "placedTime": 177.596,
+   "startTime": 177.521,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -23.08,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 19/19 of the segment starting 177",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-171",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178,
+   "placedTime": 178.033,
+   "startTime": 177.955,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -22.651,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 1/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-172",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.03125,
+   "placedTime": 178.065,
+   "startTime": 177.993,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -22.479,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 2/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-173",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.0625,
+   "placedTime": 178.096,
+   "startTime": 178.021,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -22.98,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 3/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-174",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.09375,
+   "placedTime": 178.127,
+   "startTime": 178.049,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -22.828,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 4/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-175",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.125,
+   "placedTime": 178.158,
+   "startTime": 178.086,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -22.307,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 5/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-176",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.15625,
+   "placedTime": 178.19,
+   "startTime": 178.115,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -23.222,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 6/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-177",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.1875,
+   "placedTime": 178.221,
+   "startTime": 178.143,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -22.458,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 7/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-178",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.21875,
+   "placedTime": 178.252,
+   "startTime": 178.18,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -22.551,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 8/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-179",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.25,
+   "placedTime": 178.283,
+   "startTime": 178.208,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -22.222,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 9/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-180",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.28125,
+   "placedTime": 178.315,
+   "startTime": 178.237,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -22.757,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 10/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-181",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.3125,
+   "placedTime": 178.346,
+   "startTime": 178.274,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -22.254,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 11/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-182",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.34375,
+   "placedTime": 178.377,
+   "startTime": 178.302,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -23.542,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 12/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-183",
+   "entry": "H-151",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 178.375,
+   "placedTime": 178.408,
+   "startTime": 178.33,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -23.765,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 13/13 of the segment starting 178",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-184",
+   "entry": "H-152",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 179,
+   "placedTime": 179.033,
+   "startTime": 178.961,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -23.586,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 1/4 of the segment starting 179",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-185",
+   "entry": "H-152",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 179.03125,
+   "placedTime": 179.065,
+   "startTime": 178.99,
+   "rate": 1,
+   "variant": 0,
+   "gainDb": -22.742,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 2/4 of the segment starting 179",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-186",
+   "entry": "H-152",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 179.0625,
+   "placedTime": 179.096,
+   "startTime": 179.018,
+   "rate": 0.965,
+   "variant": 0,
+   "gainDb": -22.924,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 3/4 of the segment starting 179",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  },
+  {
+   "id": "AUD01-187",
+   "entry": "H-152",
+   "cue": "tick-key",
+   "kind": "effect",
+   "scriptTime": null,
+   "pictureTime": 179.09375,
+   "placedTime": 179.127,
+   "startTime": 179.055,
+   "rate": 1.035,
+   "variant": 0,
+   "gainDb": -22.81,
+   "added": true,
+   "flag": null,
+   "reason": "URL character 4/4 of the segment starting 179",
+   "sources": [
+    "audio/sfx/key-press.mp3"
+   ]
+  }
+ ],
+ "dropped": [
+  {
+   "entry": "H-049",
+   "cue": "tick-key only if recorded typing occurs.",
+   "reason": "conditional on sound/typing present in the Bob recording; the recording is silent (no audio stream), so no sound is added"
+  },
+  {
+   "entry": "H-050",
+   "cue": "tick-click only if recorded.",
+   "reason": "conditional on sound/typing present in the Bob recording; the recording is silent (no audio stream), so no sound is added"
+  },
+  {
+   "entry": "H-053",
+   "cue": "tick-click only when capture contains a click.",
+   "reason": "conditional on sound/typing present in the Bob recording; the recording is silent (no audio stream), so no sound is added"
+  },
+  {
+   "entry": "H-149",
+   "cue": "tick-key@176.2",
+   "reason": "script 176.20 has no typed character: the pill grows 176.0-176.5 and only the caret appears (176.4); typing starts at 177.0"
+  },
+  {
+   "entry": "H-150",
+   "cue": "tick-key@177",
+   "reason": "replaced by one soft tick per typed character (32 characters/s) at the true character times"
+  },
+  {
+   "entry": "H-151",
+   "cue": "tick-key@178",
+   "reason": "replaced by one soft tick per typed character (32 characters/s) at the true character times"
+  },
+  {
+   "entry": "H-152",
+   "cue": "tick-key@179",
+   "reason": "replaced by one soft tick per typed character (32 characters/s) at the true character times"
+  },
+  {
+   "entry": "H-072",
+   "cue": "tick-click@97.5",
+   "reason": "script 97.5: no recorded press within 0.45 s in the capture (the picture shows a hover or nothing); a click needs a real click on screen"
+  },
+  {
+   "entry": "H-080",
+   "cue": "tick-click@105.5",
+   "reason": "script 105.5: no recorded press within 0.45 s in the capture (the picture shows a hover or nothing); a click needs a real click on screen"
+  },
+  {
+   "entry": "H-081",
+   "cue": "tick-click@106.3",
+   "reason": "script 106.3: no recorded press within 0.45 s in the capture (the picture shows a hover or nothing); a click needs a real click on screen"
+  }
+ ],
+ "sheetMismatch": [
+  {
+   "cue": "tick-key",
+   "sheetTime": 176.2
+  }
+ ],
+ "unscoredPresses": [],
+ "guide": {
+  "preRoll": 3,
+  "sectionBeepsAt": [
+   {
+    "section": "H1",
+    "beeps": [
+     -1.5,
+     -1,
+     -0.5
+    ]
+   },
+   {
+    "section": "H2",
+    "beeps": [
+     24.5,
+     25,
+     25.5
+    ]
+   },
+   {
+    "section": "H3",
+    "beeps": [
+     50.5,
+     51,
+     51.5
+    ]
+   },
+   {
+    "section": "H4",
+    "beeps": [
+     80.5,
+     81,
+     81.5
+    ]
+   },
+   {
+    "section": "H5",
+    "beeps": [
+     157.5,
+     158,
+     158.5
+    ]
+   }
+  ],
+  "entries": [
+   {
+    "entry": "H-001",
+    "t": 0,
+    "cue": "take-reference"
+   },
+   {
+    "entry": "H-002",
+    "t": 2,
+    "cue": "take-reference"
+   },
+   {
+    "entry": "H-003",
+    "t": 4,
+    "cue": "take-reference"
+   },
+   {
+    "entry": "H-004",
+    "t": 6,
+    "cue": "take-reference"
+   },
+   {
+    "entry": "H-005",
+    "t": 8,
+    "cue": "take-reference"
+   },
+   {
+    "entry": "H-006",
+    "t": 10,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-007",
+    "t": 12,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-008",
+    "t": 14,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-009",
+    "t": 16,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-010",
+    "t": 18,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-011",
+    "t": 20,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-012",
+    "t": 22,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-013",
+    "t": 24,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-014",
+    "t": 26,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-015",
+    "t": 28,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-016",
+    "t": 30,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-017",
+    "t": 32,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-018",
+    "t": 34,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-019",
+    "t": 36,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-020",
+    "t": 38,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-021",
+    "t": 40,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-022",
+    "t": 42,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-023",
+    "t": 44,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-024",
+    "t": 46,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-025",
+    "t": 48,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-026",
+    "t": 50,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-027",
+    "t": 52,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-028",
+    "t": 53,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-029",
+    "t": 54,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-030",
+    "t": 55,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-031",
+    "t": 56,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-032",
+    "t": 57,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-033",
+    "t": 58,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-034",
+    "t": 59,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-035",
+    "t": 60,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-036",
+    "t": 61,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-037",
+    "t": 62,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-038",
+    "t": 63,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-039",
+    "t": 64,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-040",
+    "t": 65,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-041",
+    "t": 66,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-042",
+    "t": 67,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-043",
+    "t": 68,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-044",
+    "t": 69,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-045",
+    "t": 70,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-046",
+    "t": 71,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-047",
+    "t": 72,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-048",
+    "t": 73,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-049",
+    "t": 74,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-050",
+    "t": 75,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-051",
+    "t": 76,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-052",
+    "t": 77,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-053",
+    "t": 78,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-054",
+    "t": 79,
+    "cue": "none"
+   },
+   {
+    "entry": "H-055",
+    "t": 80,
+    "cue": "none"
+   },
+   {
+    "entry": "H-056",
+    "t": 81,
+    "cue": "none"
+   },
+   {
+    "entry": "H-057",
+    "t": 82,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-058",
+    "t": 83,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-059",
+    "t": 84,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-060",
+    "t": 85,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-061",
+    "t": 86,
+    "cue": "none"
+   },
+   {
+    "entry": "H-062",
+    "t": 87,
+    "cue": "none"
+   },
+   {
+    "entry": "H-063",
+    "t": 88,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-064",
+    "t": 89,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-065",
+    "t": 90,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-066",
+    "t": 91,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-067",
+    "t": 92,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-068",
+    "t": 93,
+    "cue": "none"
+   },
+   {
+    "entry": "H-069",
+    "t": 94,
+    "cue": "none"
+   },
+   {
+    "entry": "H-070",
+    "t": 95,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-071",
+    "t": 96,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-072",
+    "t": 97,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-073",
+    "t": 98,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-074",
+    "t": 99,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-075",
+    "t": 100,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-076",
+    "t": 101,
+    "cue": "none"
+   },
+   {
+    "entry": "H-077",
+    "t": 102,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-078",
+    "t": 103,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-079",
+    "t": 104,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-080",
+    "t": 105,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-081",
+    "t": 106,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-082",
+    "t": 107,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-083",
+    "t": 108,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-084",
+    "t": 109,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-085",
+    "t": 110,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-086",
+    "t": 111,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-087",
+    "t": 112,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-088",
+    "t": 113,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-089",
+    "t": 114,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-090",
+    "t": 115,
+    "cue": "none"
+   },
+   {
+    "entry": "H-091",
+    "t": 116,
+    "cue": "none"
+   },
+   {
+    "entry": "H-091A",
+    "t": 117,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-091B",
+    "t": 118,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-091C",
+    "t": 119,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-091D",
+    "t": 120,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-092",
+    "t": 122,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-093",
+    "t": 123,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-094",
+    "t": 124,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-095",
+    "t": 125,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-096",
+    "t": 126,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-097",
+    "t": 127,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-098",
+    "t": 128,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-099",
+    "t": 129,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-100",
+    "t": 130,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-101",
+    "t": 131,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-102",
+    "t": 132,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-103",
+    "t": 133,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-104",
+    "t": 134,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-105",
+    "t": 135,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-106",
+    "t": 136,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-107",
+    "t": 137,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-108",
+    "t": 138,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-109",
+    "t": 139,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-110",
+    "t": 140,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-111",
+    "t": 141,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-112",
+    "t": 142,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-113",
+    "t": 143,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-114",
+    "t": 144,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-115",
+    "t": 145,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-116",
+    "t": 146,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-117",
+    "t": 147,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-118",
+    "t": 148,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-119",
+    "t": 149,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-120",
+    "t": 150,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-121",
+    "t": 151,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-122",
+    "t": 152,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-123",
+    "t": 153,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-124",
+    "t": 154,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-125",
+    "t": 155,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-129",
+    "t": 156,
+    "cue": "none"
+   },
+   {
+    "entry": "H-130",
+    "t": 157,
+    "cue": "none"
+   },
+   {
+    "entry": "H-132",
+    "t": 158,
+    "cue": "none"
+   },
+   {
+    "entry": "H-133",
+    "t": 159,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-134",
+    "t": 160,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-135",
+    "t": 161,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-136",
+    "t": 162,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-137",
+    "t": 163,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-138",
+    "t": 164,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-139",
+    "t": 165,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-140",
+    "t": 166,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-141",
+    "t": 167,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-142",
+    "t": 168,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-143",
+    "t": 169,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-144",
+    "t": 170,
+    "cue": "take-reference"
+   },
+   {
+    "entry": "H-145",
+    "t": 171,
+    "cue": "take-reference"
+   },
+   {
+    "entry": "H-146",
+    "t": 172,
+    "cue": "take-reference"
+   },
+   {
+    "entry": "H-147",
+    "t": 173,
+    "cue": "take-reference"
+   },
+   {
+    "entry": "H-148",
+    "t": 175,
+    "cue": "sentence"
+   },
+   {
+    "entry": "H-149",
+    "t": 176,
+    "cue": "phrase"
+   },
+   {
+    "entry": "H-150",
+    "t": 177,
+    "cue": "none"
+   },
+   {
+    "entry": "H-151",
+    "t": 178,
+    "cue": "none"
+   },
+   {
+    "entry": "H-152",
+    "t": 179,
+    "cue": "none"
+   },
+   {
+    "entry": "H-153",
+    "t": 180,
+    "cue": "none"
+   },
+   {
+    "entry": "H-154",
+    "t": 181,
+    "cue": "none"
+   }
+  ]
+ }
+}

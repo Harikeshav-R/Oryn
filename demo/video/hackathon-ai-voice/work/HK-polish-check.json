@@ -1,0 +1,2252 @@
+{
+  "ok": true,
+  "strict": false,
+  "browserSkipped": false,
+  "lint": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 31,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 1764 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h1-intro.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 6 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h1-intro.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-pdf-a\"> has data-start=\"2\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-pdf-a",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"2\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-pdf-b\"> has data-start=\"3\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-pdf-b",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"3\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-sheet\"> has data-start=\"2\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-sheet",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"2\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-erp-a\"> has data-start=\"2\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-erp-a",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"2\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-erp-b\"> has data-start=\"3\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-erp-b",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"3\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-trk\"> has data-start=\"4\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-trk",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"4\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-slk\"> has data-start=\"4\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-slk",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"4\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-crop-gm\"> has data-start=\"22\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-crop-gm",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"22\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-crop-ns-a\"> has data-start=\"22\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-crop-ns-a",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"22\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-crop-ns-b\"> has data-start=\"24\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-crop-ns-b",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"24\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h2-problem-v-crop-sl\"> has data-start=\"22\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h2-problem-v-crop-sl",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"22\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching video entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 2299 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 882 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3a-lifecycle.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 1026 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3b-ai.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h3c-bob-bob-v2\"> has data-start=\"1\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h3c-bob-bob-v2",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"1\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h3c-bob-bob-v3\"> has data-start=\"2\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h3c-bob-bob-v3",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"2\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h3c-bob-bob-v4\"> has data-start=\"3\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h3c-bob-bob-v4",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"3\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h3c-bob-bob-v5\"> has data-start=\"5\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h3c-bob-bob-v5",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"5\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 2083 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h3c-bob.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 892 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h4c-playbook.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h4h-breadth-clip-matrix\"> has data-start=\"9\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h4h-breadth-clip-matrix",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h4h-breadth.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"9\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h4h-breadth-clip-summary\"> has data-start=\"11\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h4h-breadth-clip-summary",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h4h-breadth.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"11\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "nested_media_start_basis_ambiguous",
+        "severity": "warning",
+        "message": "<video id=\"hk-h5-close-presenter\"> has data-start=\"11\" inside a sub-composition. Nested media timing is local to its composition by default; a nonzero value can be confused with a legacy root-global timestamp.",
+        "selector": "#hk-h5-close-presenter",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Keep data-start=\"11\" if it is composition-local. If this is a legacy root-global timestamp, add data-hf-media-start-basis=\"global\"; otherwise convert it to local time by subtracting the host start."
+      },
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 6 matching img entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 2 matching img entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "duplicate_media_discovery_risk",
+        "severity": "warning",
+        "message": "Detected 3 matching img entries with the same source/start/duration.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Avoid duplicated media nodes that can be discovered twice during compilation."
+      },
+      {
+        "code": "composition_file_too_large",
+        "severity": "warning",
+        "message": "This HTML composition file has 3325 lines. Smaller sub-compositions are easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Split this sub-composition further into smaller .html files, then mount them from the parent with data-composition-src so each file stays small enough to inspect, revise, and validate independently."
+      },
+      {
+        "code": "timeline_track_too_dense",
+        "severity": "warning",
+        "message": "This HTML file has 16 timed elements. Smaller sub-compositions keep timelines easier to read, iterate on, and diff.",
+        "selector": "[data-composition-id]",
+        "dataAttributes": {},
+        "sourceFile": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 0,
+          "y": 0,
+          "width": 0,
+          "height": 0
+        },
+        "time": 0,
+        "fixHint": "Move coherent scene groups into smaller .html files and mount them from the parent with data-composition-src so the timeline stays easier to inspect, revise, and validate."
+      }
+    ],
+    "filesScanned": 16
+  },
+  "runtime": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "layout": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "duration": 182,
+    "samples": [
+      10.111,
+      30.333,
+      50.556,
+      70.778,
+      91,
+      111.222,
+      131.444,
+      151.667,
+      171.889
+    ],
+    "transitionSamples": [],
+    "transitionSamplesDropped": 0,
+    "tolerance": 2,
+    "totalIssueCount": 0,
+    "truncated": false,
+    "faceCheck": {
+      "ran": true,
+      "candidates": 0,
+      "faces": 0
+    }
+  },
+  "motion": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": false,
+    "samples": 0
+  },
+  "contrast": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": [],
+    "enabled": true,
+    "samples": [
+      10.111,
+      50.556,
+      91,
+      131.444,
+      171.889
+    ],
+    "checked": 3,
+    "passed": 3
+  },
+  "craft": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 21,
+    "infoCount": 0,
+    "findings": [
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 8 text elements stay under it for 0.5 s or more, the smallest \"Supplier Invoice Reconciler\" at 20 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Supplier Invoice Reconciler",
+        "selector": "#hk-h1-intro-chip-1 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h1-intro.html",
+        "bbox": {
+          "x": 390.46,
+          "y": 312.49,
+          "width": 328.55,
+          "height": 26.52
+        },
+        "time": 16.104,
+        "times": [
+          8.204,
+          12.457,
+          14.28,
+          16.104,
+          16.407,
+          16.407,
+          16.407,
+          16.407
+        ],
+        "fontPx": 20.28,
+        "floorPx": 28,
+        "seconds": 1.823,
+        "elements": [
+          {
+            "selector": "#hk-h1-intro-chip-1 > span:nth-of-type(1)",
+            "text": "Supplier Invoice Reconciler",
+            "fontPx": 20.28,
+            "time": 16.104,
+            "seconds": 1.823
+          },
+          {
+            "selector": "#hk-h1-intro-chip-2 > span:nth-of-type(1)",
+            "text": "Order Status Sync",
+            "fontPx": 20.28,
+            "time": 16.407,
+            "seconds": 1.52
+          },
+          {
+            "selector": "#hk-h1-intro-chip-3 > span:nth-of-type(1)",
+            "text": "Support Exception Triage",
+            "fontPx": 20.28,
+            "time": 16.407,
+            "seconds": 1.52
+          },
+          {
+            "selector": "#hk-h1-intro-chip-4 > span:nth-of-type(1)",
+            "text": "Policy Watcher",
+            "fontPx": 20.28,
+            "time": 16.407,
+            "seconds": 1.52
+          },
+          {
+            "selector": "#hk-h1-intro-chip-5 > span:nth-of-type(1)",
+            "text": "Peer Fix Guide",
+            "fontPx": 20.28,
+            "time": 16.407,
+            "seconds": 1.52
+          },
+          {
+            "selector": "#hk-h1-intro-lt-school",
+            "text": "The Ohio State University",
+            "fontPx": 21,
+            "time": 8.204,
+            "seconds": 1.823
+          },
+          {
+            "selector": "#hk-h1-intro-credit-1",
+            "text": "IBM AI Builders Challenge, North America",
+            "fontPx": 21,
+            "time": 12.457,
+            "seconds": 3.647
+          },
+          {
+            "selector": "#hk-h1-intro-credit-2",
+            "text": "AI for Business",
+            "fontPx": 24.06,
+            "time": 14.28,
+            "seconds": 1.824
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Supplier Invoice Reconciler\" (3 words) is on screen 0.23 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Supplier Invoice Reconciler",
+        "selector": "#hk-h1-intro-chip-1 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h1-intro.html",
+        "bbox": {
+          "x": 66.03,
+          "y": 190.17,
+          "width": 574.96,
+          "height": 46.41
+        },
+        "time": 17.775,
+        "words": 3,
+        "seconds": 0.228,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 17.015,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.319,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.623,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.927,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 18.23,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.534,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.838,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Order Status Sync\" (3 words) is on screen 0.23 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Order Status Sync",
+        "selector": "#hk-h1-intro-chip-2 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h1-intro.html",
+        "bbox": {
+          "x": 0,
+          "y": 495.93,
+          "width": 283.36,
+          "height": 46.410000000000025
+        },
+        "time": 17.775,
+        "words": 3,
+        "seconds": 0.228,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 17.015,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.319,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.623,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.927,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 18.23,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.534,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.838,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Support Exception Triage\" (3 words) is on screen 0.23 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Support Exception Triage",
+        "selector": "#hk-h1-intro-chip-3 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h1-intro.html",
+        "bbox": {
+          "x": 1703.22,
+          "y": 495.93,
+          "width": 216.77999999999997,
+          "height": 46.410000000000025
+        },
+        "time": 17.775,
+        "words": 3,
+        "seconds": 0.228,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 17.015,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.319,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.623,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.927,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 18.23,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.534,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.838,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Policy Watcher\" (2 words) is on screen 0.23 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (1.10 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Policy Watcher",
+        "selector": "#hk-h1-intro-chip-4 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h1-intro.html",
+        "bbox": {
+          "x": 1558.53,
+          "y": 190.17,
+          "width": 298.1299999999999,
+          "height": 46.41
+        },
+        "time": 17.775,
+        "words": 2,
+        "seconds": 0.228,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 17.015,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.319,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.623,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.927,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 18.23,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.534,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.838,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Peer Fix Guide\" (3 words) is on screen 0.23 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Peer Fix Guide",
+        "selector": "#hk-h1-intro-chip-5 > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h1-intro.html",
+        "bbox": {
+          "x": 881.49,
+          "y": 747.09,
+          "width": 298.1299999999999,
+          "height": 46.40999999999997
+        },
+        "time": 17.775,
+        "words": 3,
+        "seconds": 0.228,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 17.015,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.319,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.623,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 17.927,
+            "opacity": 1,
+            "heightPx": 46
+          },
+          {
+            "time": 18.23,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.534,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 18.838,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 8 text elements stay under it for 0.5 s or more, the smallest \"Illustrative comparison\" at 18 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Illustrative comparison",
+        "selector": "#hk-h2-problem-fc-tag",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 195,
+          "y": 225,
+          "width": 248.41,
+          "height": 22.5
+        },
+        "time": 40.107,
+        "times": [
+          32.207,
+          32.207,
+          40.107,
+          40.107,
+          40.107,
+          42.234,
+          48.007,
+          50.134
+        ],
+        "fontPx": 18,
+        "floorPx": 28,
+        "seconds": 2.127,
+        "elements": [
+          {
+            "selector": "#hk-h2-problem-fc-tag",
+            "text": "Illustrative comparison",
+            "fontPx": 18,
+            "time": 40.107,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h2-problem-why-src-1",
+            "text": "McKinsey Global Institute, 2012: about 19% of interaction workers' workweek spent searching for and gathering information",
+            "fontPx": 18,
+            "time": 48.007,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h2-problem-fm-tag",
+            "text": "Illustrative comparison",
+            "fontPx": 18.07,
+            "time": 42.234,
+            "seconds": 1.823
+          },
+          {
+            "selector": "#hk-h2-problem-role-1-id > span:nth-of-type(3)",
+            "text": "AP Specialist",
+            "fontPx": 19.5,
+            "time": 32.207,
+            "seconds": 1.823
+          },
+          {
+            "selector": "#hk-h2-problem-role-2-id > span:nth-of-type(3)",
+            "text": "AP Manager",
+            "fontPx": 19.5,
+            "time": 32.207,
+            "seconds": 1.823
+          },
+          {
+            "selector": "#hk-h2-problem-inv-role-id > span:nth-of-type(3)",
+            "text": "AP Specialist",
+            "fontPx": 19.5,
+            "time": 50.134,
+            "seconds": 1.823
+          },
+          {
+            "selector": "#hk-h2-problem-fc-click",
+            "text": "Clicks complete",
+            "fontPx": 27,
+            "time": 40.107,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h2-problem-fc-result > span:nth-of-type(1)",
+            "text": "Result not verified",
+            "fontPx": 27,
+            "time": 40.107,
+            "seconds": 2.127
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"AP Specialist\" (2 words) is on screen 0.13 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (1.10 s here) before it leaves or changes; see references/motion.md.",
+        "text": "AP Specialist",
+        "selector": "#hk-h2-problem-inv-role-id > span:nth-of-type(3)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h2-problem.html",
+        "bbox": {
+          "x": 181.81,
+          "y": 435.66,
+          "width": 224.82999999999998,
+          "height": 37.69
+        },
+        "time": 51.881,
+        "words": 2,
+        "seconds": 0.133,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 51.045,
+            "opacity": 1,
+            "heightPx": 26
+          },
+          {
+            "time": 51.349,
+            "opacity": 1,
+            "heightPx": 26
+          },
+          {
+            "time": 51.653,
+            "opacity": 1,
+            "heightPx": 26
+          },
+          {
+            "time": 51.957,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 52.26,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.564,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 52.868,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 27 text elements stay under it for 0.5 s or more, the smallest \"Suggested\" at 20 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Suggested",
+        "selector": "#hk-h3a-lifecycle-mc-suggested > span:nth-of-type(1)",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h3a-lifecycle.html",
+        "bbox": {
+          "x": 406.61,
+          "y": 295.2,
+          "width": 126.37,
+          "height": 30.6
+        },
+        "time": 55.299,
+        "times": [
+          52.26,
+          53.172,
+          54.083,
+          55.299,
+          55.299,
+          56.21,
+          57.122,
+          57.122,
+          58.337,
+          58.337,
+          59.249,
+          59.249,
+          59.249,
+          60.16,
+          60.16,
+          61.376,
+          61.376,
+          61.376,
+          61.376,
+          61.376,
+          61.376,
+          61.376,
+          61.376,
+          61.376,
+          61.376,
+          61.376,
+          61.376
+        ],
+        "fontPx": 19.5,
+        "floorPx": 28,
+        "seconds": 3.95,
+        "elements": [
+          {
+            "selector": "#hk-h3a-lifecycle-mc-suggested > span:nth-of-type(1)",
+            "text": "Suggested",
+            "fontPx": 19.5,
+            "time": 55.299,
+            "seconds": 3.95
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-mc-owner > span:nth-of-type(1)",
+            "text": "Owner approval",
+            "fontPx": 19.5,
+            "time": 57.122,
+            "seconds": 3.646
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-mc-readback > span:nth-of-type(1)",
+            "text": "Independent readback",
+            "fontPx": 19.5,
+            "time": 58.337,
+            "seconds": 2.431
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-mc-correction > span:nth-of-type(1)",
+            "text": "Human correction",
+            "fontPx": 19.5,
+            "time": 59.249,
+            "seconds": 3.038
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-mc-bounded > span:nth-of-type(1)",
+            "text": "Bounded change",
+            "fontPx": 19.5,
+            "time": 59.249,
+            "seconds": 3.038
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-mc-regression > span:nth-of-type(1)",
+            "text": "Regression suite",
+            "fontPx": 19.5,
+            "time": 60.16,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l1",
+            "text": "Observe",
+            "fontPx": 21,
+            "time": 53.172,
+            "seconds": 9.115
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l2",
+            "text": "Understand",
+            "fontPx": 21,
+            "time": 54.083,
+            "seconds": 8.204
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l3",
+            "text": "Review",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l4",
+            "text": "Publish",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l5",
+            "text": "Compile",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l6",
+            "text": "Simulate",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l7",
+            "text": "Authorize",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l8",
+            "text": "Execute",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l9",
+            "text": "Verify",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l10",
+            "text": "Diagnose",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l11",
+            "text": "Correct",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l12",
+            "text": "Repair",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l13",
+            "text": "Re-evaluate",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-l14",
+            "text": "Release",
+            "fontPx": 21,
+            "time": 61.376,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-heading",
+            "text": "CLOSED LIFECYCLE",
+            "fontPx": 24,
+            "time": 52.26,
+            "seconds": 1.216
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-p2",
+            "text": "Compile · Simulate",
+            "fontPx": 25.19,
+            "time": 56.21,
+            "seconds": 3.343
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-p3",
+            "text": "Authorize · Execute",
+            "fontPx": 25.19,
+            "time": 57.122,
+            "seconds": 4.254
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-p4",
+            "text": "Verify · Diagnose",
+            "fontPx": 25.19,
+            "time": 58.337,
+            "seconds": 3.039
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-p5",
+            "text": "Correct · Repair",
+            "fontPx": 25.19,
+            "time": 59.249,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-p6",
+            "text": "Re-evaluate · Release",
+            "fontPx": 25.19,
+            "time": 60.16,
+            "seconds": 1.216
+          },
+          {
+            "selector": "#hk-h3a-lifecycle-lc-p1",
+            "text": "Review · Publish",
+            "fontPx": 25.2,
+            "time": 55.299,
+            "seconds": 3.342
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 16 text elements stay under it for 0.5 s or more, the smallest \"Suggested\" at 17 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Suggested",
+        "selector": "#hk-h3b-ai-ai-tag",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h3b-ai.html",
+        "bbox": {
+          "x": 1271.81,
+          "y": 747.35,
+          "width": 94.41,
+          "height": 21.85
+        },
+        "time": 71.098,
+        "times": [
+          62.287,
+          63.199,
+          63.199,
+          63.199,
+          64.11,
+          65.326,
+          65.326,
+          66.237,
+          67.452,
+          68.06,
+          68.364,
+          69.275,
+          70.187,
+          70.187,
+          71.098,
+          71.098
+        ],
+        "fontPx": 17.48,
+        "floorPx": 28,
+        "seconds": 2.128,
+        "elements": [
+          {
+            "selector": "#hk-h3b-ai-ai-tag",
+            "text": "Suggested",
+            "fontPx": 17.48,
+            "time": 71.098,
+            "seconds": 2.128
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-note",
+            "text": "US processing · zero content retention after processing · no training",
+            "fontPx": 18,
+            "time": 66.237,
+            "seconds": 6.989
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-sug",
+            "text": "Suggested",
+            "fontPx": 18,
+            "time": 68.364,
+            "seconds": 4.862
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-out-2-label",
+            "text": "Agent-definition generation",
+            "fontPx": 20.19,
+            "time": 68.06,
+            "seconds": 4.558
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-out-5-label",
+            "text": "Repair proposals",
+            "fontPx": 20.39,
+            "time": 71.098,
+            "seconds": 1.52
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-out-4-label",
+            "text": "Verification assistance",
+            "fontPx": 20.79,
+            "time": 70.187,
+            "seconds": 2.431
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-out-3-label",
+            "text": "Scenario generation",
+            "fontPx": 20.96,
+            "time": 69.275,
+            "seconds": 3.343
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-device-head",
+            "text": "LOCAL: private evidence · exclusions · masking",
+            "fontPx": 20.98,
+            "time": 62.287,
+            "seconds": 10.331
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-row-1",
+            "text": "capture",
+            "fontPx": 21,
+            "time": 63.199,
+            "seconds": 9.115
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-row-2",
+            "text": "deterministic validation",
+            "fontPx": 21,
+            "time": 63.199,
+            "seconds": 9.419
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-row-3",
+            "text": "encrypted storage",
+            "fontPx": 21,
+            "time": 63.199,
+            "seconds": 9.419
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-gate-label",
+            "text": "Purpose authorization",
+            "fontPx": 21,
+            "time": 64.11,
+            "seconds": 8.508
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-gateway-label",
+            "text": "Oryn-managed LiteLLM gateway",
+            "fontPx": 21,
+            "time": 65.326,
+            "seconds": 7.292
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-cloud-label",
+            "text": "Approved cloud model",
+            "fontPx": 21,
+            "time": 65.326,
+            "seconds": 7.292
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-out-1-label",
+            "text": "Workflow discovery",
+            "fontPx": 21,
+            "time": 67.452,
+            "seconds": 5.166
+          },
+          {
+            "selector": "#hk-h3b-ai-ai-evidence-label",
+            "text": "Independent evidence",
+            "fontPx": 21,
+            "time": 70.187,
+            "seconds": 2.431
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"deterministic validation\" (2 words) is on screen 0.17 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (1.10 s here) before it leaves or changes; see references/motion.md.",
+        "text": "deterministic validation",
+        "selector": "#hk-h3b-ai-ai-row-2",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h3b-ai.html",
+        "bbox": {
+          "x": 0,
+          "y": 422.7,
+          "width": 229.25,
+          "height": 32.39999999999998
+        },
+        "time": 72.276,
+        "words": 2,
+        "seconds": 0.171,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 71.402,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 71.706,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 72.01,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 72.314,
+            "opacity": 1,
+            "heightPx": 32
+          },
+          {
+            "time": 72.618,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 72.922,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.225,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"encrypted storage\" (2 words) is on screen 0.09 s (±0.01 s), under its 0.40 s floor: hold it about 0.5 s + 0.3 s a word (1.10 s here) before it leaves or changes; see references/motion.md.",
+        "text": "encrypted storage",
+        "selector": "#hk-h3b-ai-ai-row-3",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h3b-ai.html",
+        "bbox": {
+          "x": 0,
+          "y": 516.3,
+          "width": 123.41,
+          "height": 32.39999999999998
+        },
+        "time": 72.276,
+        "words": 2,
+        "seconds": 0.095,
+        "floorSeconds": 0.4,
+        "measured": [
+          {
+            "time": 71.402,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 71.706,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 72.01,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 72.314,
+            "opacity": 1,
+            "heightPx": 32
+          },
+          {
+            "time": 72.618,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 72.922,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.225,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Approved cloud model\" (3 words) is on screen 0.74 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Approved cloud model",
+        "selector": "#hk-h3b-ai-ai-cloud-label",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h3b-ai.html",
+        "bbox": {
+          "x": 1378.35,
+          "y": 266.1,
+          "width": 302.4000000000001,
+          "height": 32.39999999999998
+        },
+        "time": 72.276,
+        "words": 3,
+        "seconds": 0.741,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 71.402,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 71.706,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 72.01,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 72.314,
+            "opacity": 1,
+            "heightPx": 32
+          },
+          {
+            "time": 72.618,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 72.922,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 73.225,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.529,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.833,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Agent-definition generation\" (3 words) is on screen 0.74 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Agent-definition generation",
+        "selector": "#hk-h3b-ai-ai-out-2-label",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h3b-ai.html",
+        "bbox": {
+          "x": 723.15,
+          "y": 622.5,
+          "width": 408.2599999999999,
+          "height": 32.39999999999998
+        },
+        "time": 72.276,
+        "words": 3,
+        "seconds": 0.741,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 71.402,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 71.706,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 72.01,
+            "opacity": 1,
+            "heightPx": 27
+          },
+          {
+            "time": 72.314,
+            "opacity": 1,
+            "heightPx": 32
+          },
+          {
+            "time": 72.618,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 72.922,
+            "opacity": 1,
+            "heightPx": 38
+          },
+          {
+            "time": 73.225,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.529,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 73.833,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and \"Demonstration D1 · Priya · Mon 09:14\" renders at 18 px for 1.22 s: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "Demonstration D1 · Priya · Mon 09:14",
+        "selector": "#hk-h4b-observe-d1",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h4b-observe.html",
+        "bbox": {
+          "x": 947.06,
+          "y": 251.92,
+          "width": 447.13,
+          "height": 25.88
+        },
+        "time": 89.025,
+        "times": [
+          89.025
+        ],
+        "fontPx": 18,
+        "floorPx": 28,
+        "seconds": 1.216,
+        "elements": [
+          {
+            "selector": "#hk-h4b-observe-d1",
+            "text": "Demonstration D1 · Priya · Mon 09:14",
+            "fontPx": 18,
+            "time": 89.025,
+            "seconds": 1.216
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Knowledge stays attached to evidence\" (5 words) is on screen 0.97 s (±0.01 s), under its 1.50 s floor: hold it about 0.5 s + 0.3 s a word (2.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Knowledge stays attached to evidence",
+        "selector": "#hk-h5-close-imp-1-label",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 621.8,
+          "y": 486.84,
+          "width": 676.3799999999999,
+          "height": 46.49999999999994
+        },
+        "time": 159.041,
+        "words": 5,
+        "seconds": 0.969,
+        "floorSeconds": 1.5,
+        "measured": [
+          {
+            "time": 158.301,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 158.604,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 158.908,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 159.212,
+            "opacity": 0.96,
+            "heightPx": 46
+          },
+          {
+            "time": 159.516,
+            "opacity": 1,
+            "heightPx": 47
+          },
+          {
+            "time": 159.82,
+            "opacity": 1,
+            "heightPx": 47
+          },
+          {
+            "time": 160.124,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 160.427,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 160.731,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Fewer repeated investigations\" (3 words) is on screen 1.01 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Fewer repeated investigations",
+        "selector": "#hk-h5-close-imp-2-label",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 697.15,
+          "y": 196.5,
+          "width": 525.68,
+          "height": 46.5
+        },
+        "time": 160.01,
+        "words": 3,
+        "seconds": 1.006,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 159.212,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 159.516,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 159.82,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 160.124,
+            "opacity": 1,
+            "heightPx": 47
+          },
+          {
+            "time": 160.427,
+            "opacity": 1,
+            "heightPx": 47
+          },
+          {
+            "time": 160.731,
+            "opacity": 1,
+            "heightPx": 47
+          },
+          {
+            "time": 161.035,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 161.339,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 161.643,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"19.9% of invoices require manual exception handling\" (7 words) is on screen 0.99 s (±0.01 s), under its 1.95 s floor: hold it about 0.5 s + 0.3 s a word (2.60 s here) before it leaves or changes; see references/motion.md.",
+        "text": "19.9% of invoices require manual exception handling",
+        "selector": "#hk-h5-close-statx-head",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 487.68,
+          "y": 411.23,
+          "width": 606.0799999999999,
+          "height": 115.13
+        },
+        "time": 164.016,
+        "words": 7,
+        "seconds": 0.988,
+        "floorSeconds": 1.95,
+        "measured": [
+          {
+            "time": 163.162,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 163.466,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 163.77,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 164.073,
+            "opacity": 1,
+            "heightPx": 115
+          },
+          {
+            "time": 164.377,
+            "opacity": 1,
+            "heightPx": 117
+          },
+          {
+            "time": 164.681,
+            "opacity": 1,
+            "heightPx": 117
+          },
+          {
+            "time": 164.985,
+            "opacity": 1,
+            "heightPx": 117
+          },
+          {
+            "time": 165.289,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 165.593,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 165.896,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Ardent Partners · Payables Place · 2026\" (5 words) is on screen 0.99 s (±0.01 s), under its 1.50 s floor: hold it about 0.5 s + 0.3 s a word (2.00 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Ardent Partners · Payables Place · 2026",
+        "selector": "#hk-h5-close-statx-source",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 464.06,
+          "y": 687.24,
+          "width": 656.25,
+          "height": 35.41999999999996
+        },
+        "time": 164.016,
+        "words": 5,
+        "seconds": 0.988,
+        "floorSeconds": 1.5,
+        "measured": [
+          {
+            "time": 163.162,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 163.466,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 163.77,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 164.073,
+            "opacity": 1,
+            "heightPx": 35
+          },
+          {
+            "time": 164.377,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 164.681,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 164.985,
+            "opacity": 1,
+            "heightPx": 36
+          },
+          {
+            "time": 165.289,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 165.593,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 165.896,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "line_unread",
+        "severity": "warning",
+        "message": "\"Cohort · Approval · Monitor\" (3 words) is on screen 0.99 s (±0.01 s), under its 1.05 s floor: hold it about 0.5 s + 0.3 s a word (1.40 s here) before it leaves or changes; see references/motion.md.",
+        "text": "Cohort · Approval · Monitor",
+        "selector": "#hk-h5-close-rel-label",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 765.59,
+          "y": 114,
+          "width": 388.80000000000007,
+          "height": 30
+        },
+        "time": 167.017,
+        "words": 3,
+        "seconds": 0.987,
+        "floorSeconds": 1.05,
+        "measured": [
+          {
+            "time": 166.2,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 166.504,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 166.808,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 167.112,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 167.416,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 167.72,
+            "opacity": 1,
+            "heightPx": 30
+          },
+          {
+            "time": 168.023,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 168.327,
+            "opacity": null,
+            "heightPx": null
+          },
+          {
+            "time": 168.631,
+            "opacity": null,
+            "heightPx": null
+          }
+        ]
+      },
+      {
+        "code": "text_below_floor",
+        "severity": "warning",
+        "message": "Type floor is 28 px (2.6% of the 1080 px short side, what a phone can read) and 13 text elements stay under it for 0.5 s or more, the smallest \"LOCAL: private evidence · exclusions ...\" at 21 px: set reading text to at least 28 px, or put data-layout-ignore on text that is texture rather than reading; see references/look.md.",
+        "text": "LOCAL: private evidence · exclusions · masking",
+        "selector": "#hk-h5-close-ai-device-head",
+        "dataAttributes": {},
+        "sourceFile": "compositions/hk-h5-close.html",
+        "bbox": {
+          "x": 252,
+          "y": 298.5,
+          "width": 315,
+          "height": 57
+        },
+        "time": 168.023,
+        "times": [
+          161.339,
+          161.339,
+          167.112,
+          168.023,
+          168.023,
+          168.023,
+          168.023,
+          168.023,
+          168.023,
+          168.023,
+          168.327,
+          169.239,
+          179.569
+        ],
+        "fontPx": 21,
+        "floorPx": 28,
+        "seconds": 2.127,
+        "elements": [
+          {
+            "selector": "#hk-h5-close-ai-device-head",
+            "text": "LOCAL: private evidence · exclusions · masking",
+            "fontPx": 21,
+            "time": 168.023,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h5-close-ai-row-1",
+            "text": "capture",
+            "fontPx": 21,
+            "time": 168.023,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h5-close-ai-row-2",
+            "text": "deterministic validation",
+            "fontPx": 21,
+            "time": 168.023,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h5-close-ai-row-3",
+            "text": "encrypted storage",
+            "fontPx": 21,
+            "time": 168.023,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h5-close-ai-gate-label",
+            "text": "Purpose authorization",
+            "fontPx": 21,
+            "time": 168.023,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h5-close-ai-gateway-label",
+            "text": "Oryn-managed LiteLLM gateway",
+            "fontPx": 21,
+            "time": 168.023,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h5-close-ai-cloud-label",
+            "text": "Approved cloud model",
+            "fontPx": 21,
+            "time": 168.023,
+            "seconds": 2.127
+          },
+          {
+            "selector": "#hk-h5-close-aif-later",
+            "text": "Later: optional on-device inference",
+            "fontPx": 21,
+            "time": 168.327,
+            "seconds": 1.823
+          },
+          {
+            "selector": "#hk-h5-close-aif-route",
+            "text": "v1.0: cloud inference via LiteLLM",
+            "fontPx": 21,
+            "time": 169.239,
+            "seconds": 0.911
+          },
+          {
+            "selector": "#hk-h5-close-imp-ev-label",
+            "text": "Evidence",
+            "fontPx": 24,
+            "time": 161.339,
+            "seconds": 0.912
+          },
+          {
+            "selector": "#hk-h5-close-imp-dec-label",
+            "text": "Decision",
+            "fontPx": 24,
+            "time": 161.339,
+            "seconds": 0.912
+          },
+          {
+            "selector": "#hk-h5-close-rel-label",
+            "text": "Cohort · Approval · Monitor",
+            "fontPx": 24,
+            "time": 167.112,
+            "seconds": 0.912
+          },
+          {
+            "selector": "#hk-h5-close-credit-full",
+            "text": "IBM AI Builders Challenge, North America · AI for Business",
+            "fontPx": 24,
+            "time": 179.569,
+            "seconds": 2.431
+          }
+        ]
+      }
+    ],
+    "enabled": true,
+    "step": 0.30400000000000205,
+    "samples": 599
+  },
+  "audio": {
+    "ok": true,
+    "errorCount": 0,
+    "warningCount": 0,
+    "infoCount": 0,
+    "findings": []
+  },
+  "hdr": {
+    "autoPromotion": null,
+    "inspection": "available"
+  },
+  "snapshots": {
+    "enabled": false,
+    "files": [],
+    "times": [],
+    "findingFiles": []
+  },
+  "saved": {
+    "id": "5cd701d4-3423-4967-b19c-9b6bcd27561f",
+    "revision": "3fb85d2b-a932-4d2a-8af8-d2914a4c43ac",
+    "report": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/checks/5cd701d4-3423-4967-b19c-9b6bcd27561f.json",
+    "attribution": "recorded-revision"
+  },
+  "_meta": {
+    "version": "0.10.4",
+    "updateAvailable": false
+  }
+}

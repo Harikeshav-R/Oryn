@@ -1,0 +1,307 @@
+{
+ "seekMismatches": 0,
+ "mismatchSample": [],
+ "animated": 54,
+ "cyanFrames": 0,
+ "cyanSample": [],
+ "faceHits": 0,
+ "faceSample": [],
+ "stripHits": 0,
+ "camAt": {
+  "0": {
+   "x": -79.5,
+   "y": -132,
+   "s": 1.5
+  },
+  "134": {
+   "x": -79.5,
+   "y": -132,
+   "s": 1.5
+  },
+  "135": {
+   "x": -237.6,
+   "y": -225.2,
+   "s": 1.8
+  },
+  "190": {
+   "x": -305.856,
+   "y": -253.712,
+   "s": 1.908
+  },
+  "299": {
+   "x": -305.856,
+   "y": -253.712,
+   "s": 1.908
+  }
+ },
+ "wordmark": {
+  "rowWidth": 181.47,
+  "oCentre": [
+   579.66,
+   329.98
+  ]
+ },
+ "reading": [
+  {
+   "name": "hk-h1-intro-wm-row ryn",
+   "words": 1,
+   "firstShown": 10,
+   "runSeconds": 7.667,
+   "runEnds": 17.633,
+   "floor03": 0.3,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-credit-1 IBM AI Builders Challenge, North America",
+   "words": 6,
+   "firstShown": 11.967,
+   "runSeconds": 2.367,
+   "runEnds": 14.3,
+   "floor03": 1.8,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-credit-2 AI for Business",
+   "words": 3,
+   "firstShown": 14.467,
+   "runSeconds": 1.033,
+   "runEnds": 15.8,
+   "floor03": 0.9,
+   "ok": true
+  },
+  {
+   "name": "kit-chip-label Supplier Invoice Reconciler",
+   "words": 3,
+   "firstShown": 16.367,
+   "runSeconds": 1.3,
+   "runEnds": 17.633,
+   "floor03": 0.9,
+   "ok": true
+  },
+  {
+   "name": "kit-chip-label Order Status Sync",
+   "words": 3,
+   "firstShown": 16.433,
+   "runSeconds": 1.233,
+   "runEnds": 17.633,
+   "floor03": 0.9,
+   "ok": true
+  },
+  {
+   "name": "kit-chip-label Support Exception Triage",
+   "words": 3,
+   "firstShown": 16.5,
+   "runSeconds": 1.167,
+   "runEnds": 17.633,
+   "floor03": 0.9,
+   "ok": true
+  },
+  {
+   "name": "kit-chip-label Policy Watcher",
+   "words": 2,
+   "firstShown": 16.567,
+   "runSeconds": 1.1,
+   "runEnds": 17.633,
+   "floor03": 0.6,
+   "ok": true
+  },
+  {
+   "name": "kit-chip-label Peer Fix Guide",
+   "words": 3,
+   "firstShown": 16.633,
+   "runSeconds": 1.033,
+   "runEnds": 17.633,
+   "floor03": 0.9,
+   "ok": true
+  },
+  {
+   "name": "kit-chip-label Supplier Invoice Reconciler",
+   "words": 3,
+   "firstShown": 18,
+   "runSeconds": 0.033,
+   "runEnds": 18,
+   "floor03": 0.9,
+   "ok": false
+  },
+  {
+   "name": "kit-chip-label Order Status Sync",
+   "words": 3,
+   "firstShown": 18,
+   "runSeconds": 0.033,
+   "runEnds": 18,
+   "floor03": 0.9,
+   "ok": false
+  },
+  {
+   "name": "kit-chip-label Support Exception Triage",
+   "words": 3,
+   "firstShown": 18,
+   "runSeconds": 0.033,
+   "runEnds": 18,
+   "floor03": 0.9,
+   "ok": false
+  },
+  {
+   "name": "kit-chip-label Policy Watcher",
+   "words": 2,
+   "firstShown": 18,
+   "runSeconds": 0.033,
+   "runEnds": 18,
+   "floor03": 0.6,
+   "ok": false
+  },
+  {
+   "name": "kit-chip-label Peer Fix Guide",
+   "words": 3,
+   "firstShown": 18,
+   "runSeconds": 0.033,
+   "runEnds": 18,
+   "floor03": 0.9,
+   "ok": false
+  },
+  {
+   "name": "hk-h1-intro-ga-label Governed agent",
+   "words": 2,
+   "firstShown": 19.2,
+   "runSeconds": 0.633,
+   "runEnds": 20,
+   "floor03": 0.6,
+   "ok": true
+  },
+  {
+   "name": " Test",
+   "words": 1,
+   "firstShown": 20.3,
+   "runSeconds": 1.7,
+   "runEnds": 21.967,
+   "floor03": 0.3,
+   "ok": true
+  },
+  {
+   "name": " Supervise",
+   "words": 1,
+   "firstShown": 20.4,
+   "runSeconds": 1.6,
+   "runEnds": 21.967,
+   "floor03": 0.3,
+   "ok": true
+  },
+  {
+   "name": " Improve",
+   "words": 1,
+   "firstShown": 20.5,
+   "runSeconds": 1.5,
+   "runEnds": 21.967,
+   "floor03": 0.3,
+   "ok": true
+  },
+  {
+   "name": "hk1-cl-t Clicks complete",
+   "words": 2,
+   "firstShown": 22,
+   "runSeconds": 2.033,
+   "runEnds": 24,
+   "floor03": 0.6,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-neq ≠",
+   "words": 0,
+   "firstShown": 22.5,
+   "runSeconds": 1.533,
+   "runEnds": 24,
+   "floor03": 0,
+   "ok": true
+  },
+  {
+   "name": "hk1-ev-t verified outcome",
+   "words": 2,
+   "firstShown": 22.5,
+   "runSeconds": 1.533,
+   "runEnds": 24,
+   "floor03": 0.6,
+   "ok": true
+  },
+  {
+   "name": "hk1-bz-t Business result?",
+   "words": 2,
+   "firstShown": 24.3,
+   "runSeconds": 1.133,
+   "runEnds": 25.433,
+   "floor03": 0.6,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-k1-l1 What if",
+   "words": 2,
+   "firstShown": 0.9,
+   "runSeconds": 3.6,
+   "runEnds": 4.467,
+   "floor03": 0.6,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-k2-l1 LEARN",
+   "words": 1,
+   "firstShown": 2.267,
+   "runSeconds": 2.233,
+   "runEnds": 4.467,
+   "floor03": 0.3,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-k2-l2 PROVE",
+   "words": 1,
+   "firstShown": 3.1,
+   "runSeconds": 1.4,
+   "runEnds": 4.467,
+   "floor03": 0.3,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-k3-l1 RECOVER",
+   "words": 1,
+   "firstShown": 5.033,
+   "runSeconds": 2.9,
+   "runEnds": 7.9,
+   "floor03": 0.3,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-k3-l2 WHEN REALITY",
+   "words": 2,
+   "firstShown": 5.433,
+   "runSeconds": 2.5,
+   "runEnds": 7.9,
+   "floor03": 0.6,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-k3-l3 CHANGES?",
+   "words": 1,
+   "firstShown": 6,
+   "runSeconds": 1.933,
+   "runEnds": 7.9,
+   "floor03": 0.3,
+   "ok": true
+  },
+  {
+   "name": "kit-lt-name Harikeshav Rameshkumar",
+   "words": 2,
+   "firstShown": 6.633,
+   "runSeconds": 3.367,
+   "runEnds": 9.967,
+   "floor03": 0.6,
+   "ok": true
+  },
+  {
+   "name": "hk-h1-intro-lt-school The Ohio State University",
+   "words": 4,
+   "firstShown": 8.4,
+   "runSeconds": 1.6,
+   "runEnds": 9.967,
+   "floor03": 1.2,
+   "ok": true
+  }
+ ]
+}

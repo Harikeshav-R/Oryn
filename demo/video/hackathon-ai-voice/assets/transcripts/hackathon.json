@@ -1,0 +1,4025 @@
+[
+ {
+  "id": "w0",
+  "text": "What",
+  "start": 0.5,
+  "end": 0.82,
+  "entry": "H-001",
+  "src": "take",
+  "seg": 0.5
+ },
+ {
+  "id": "w1",
+  "text": "if",
+  "start": 0.82,
+  "end": 0.91,
+  "entry": "H-001",
+  "src": "take",
+  "seg": 0.5
+ },
+ {
+  "id": "w2",
+  "text": "your",
+  "start": 0.91,
+  "end": 1.11,
+  "entry": "H-001",
+  "src": "take",
+  "seg": 0.5
+ },
+ {
+  "id": "w3",
+  "text": "workflows",
+  "start": 1.11,
+  "end": 1.9,
+  "entry": "H-001",
+  "src": "take",
+  "seg": 0.5
+ },
+ {
+  "id": "w4",
+  "text": "could",
+  "start": 1.9,
+  "end": 2.21,
+  "entry": "H-002",
+  "src": "take",
+  "seg": 0.5
+ },
+ {
+  "id": "w5",
+  "text": "learn,",
+  "start": 2.21,
+  "end": 2.42,
+  "entry": "H-002",
+  "src": "take",
+  "seg": 0.5
+ },
+ {
+  "id": "w6",
+  "text": "prove",
+  "start": 2.8,
+  "end": 3.2,
+  "entry": "H-002",
+  "src": "take",
+  "seg": 2.8
+ },
+ {
+  "id": "w7",
+  "text": "their",
+  "start": 3.2,
+  "end": 3.38,
+  "entry": "H-002",
+  "src": "take",
+  "seg": 2.8
+ },
+ {
+  "id": "w8",
+  "text": "work,",
+  "start": 3.38,
+  "end": 3.8,
+  "entry": "H-002",
+  "src": "take",
+  "seg": 2.8
+ },
+ {
+  "id": "w9",
+  "text": "and",
+  "start": 3.8,
+  "end": 4.01,
+  "entry": "H-003",
+  "src": "take",
+  "seg": 2.8
+ },
+ {
+  "id": "w10",
+  "text": "recover",
+  "start": 4.01,
+  "end": 4.52,
+  "entry": "H-003",
+  "src": "take",
+  "seg": 2.8
+ },
+ {
+  "id": "w11",
+  "text": "when",
+  "start": 4.52,
+  "end": 4.89,
+  "entry": "H-003",
+  "src": "take",
+  "seg": 2.8
+ },
+ {
+  "id": "w12",
+  "text": "reality",
+  "start": 4.89,
+  "end": 5.54,
+  "entry": "H-003",
+  "src": "take",
+  "seg": 2.8
+ },
+ {
+  "id": "w13",
+  "text": "changes?",
+  "start": 5.54,
+  "end": 5.95,
+  "entry": "H-003",
+  "src": "take",
+  "seg": 2.8
+ },
+ {
+  "id": "w14",
+  "text": "I'm",
+  "start": 6.37,
+  "end": 6.65,
+  "entry": "H-004",
+  "src": "take",
+  "seg": 6.37
+ },
+ {
+  "id": "w15",
+  "text": "Harikeshav",
+  "start": 6.65,
+  "end": 7.331,
+  "entry": "H-004",
+  "src": "take",
+  "seg": 6.37,
+  "asr": "Harikesh of Ramesh Kumar",
+  "flag": "replace"
+ },
+ {
+  "id": "w16",
+  "text": "Rameshkumar,",
+  "start": 7.331,
+  "end": 8.08,
+  "entry": "H-004",
+  "src": "take",
+  "seg": 6.37,
+  "asr": "Harikesh of Ramesh Kumar",
+  "flag": "replace"
+ },
+ {
+  "id": "w17",
+  "text": "from",
+  "start": 8.08,
+  "end": 8.35,
+  "entry": "H-005",
+  "src": "take",
+  "seg": 6.37
+ },
+ {
+  "id": "w18",
+  "text": "The",
+  "start": 8.35,
+  "end": 8.6,
+  "entry": "H-005",
+  "src": "take",
+  "seg": 6.37
+ },
+ {
+  "id": "w19",
+  "text": "Ohio",
+  "start": 8.6,
+  "end": 9.11,
+  "entry": "H-005",
+  "src": "take",
+  "seg": 6.37
+ },
+ {
+  "id": "w20",
+  "text": "State",
+  "start": 9.11,
+  "end": 9.37,
+  "entry": "H-005",
+  "src": "take",
+  "seg": 6.37
+ },
+ {
+  "id": "w21",
+  "text": "University.",
+  "start": 9.37,
+  "end": 9.9,
+  "entry": "H-005",
+  "src": "take",
+  "seg": 6.37
+ },
+ {
+  "id": "w22",
+  "text": "I",
+  "start": 9.96,
+  "end": 10.02,
+  "entry": "H-006",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w23",
+  "text": "built",
+  "start": 10.02,
+  "end": 10.26,
+  "entry": "H-006",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w24",
+  "text": "Oryn",
+  "start": 10.26,
+  "end": 10.7,
+  "entry": "H-006",
+  "src": "vo",
+  "seg": "s00",
+  "asr": "Oren"
+ },
+ {
+  "id": "w25",
+  "text": "for",
+  "start": 10.7,
+  "end": 10.94,
+  "entry": "H-006",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w26",
+  "text": "the",
+  "start": 10.94,
+  "end": 11.18,
+  "entry": "H-007",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w27",
+  "text": "IBM",
+  "start": 11.18,
+  "end": 11.42,
+  "entry": "H-007",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w28",
+  "text": "AI",
+  "start": 11.42,
+  "end": 11.58,
+  "entry": "H-007",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w29",
+  "text": "Builders",
+  "start": 11.58,
+  "end": 12.17,
+  "entry": "H-007",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w30",
+  "text": "Challenge,",
+  "start": 12.2,
+  "end": 13.08,
+  "entry": "H-007",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w31",
+  "text": "North",
+  "start": 13.22,
+  "end": 13.4,
+  "entry": "H-008",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w32",
+  "text": "America,",
+  "start": 13.45,
+  "end": 14.24,
+  "entry": "H-008",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w33",
+  "text": "AI",
+  "start": 14.31,
+  "end": 14.43,
+  "entry": "H-008",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w34",
+  "text": "for",
+  "start": 14.43,
+  "end": 14.72,
+  "entry": "H-008",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w35",
+  "text": "Business.",
+  "start": 14.72,
+  "end": 15.47,
+  "entry": "H-008",
+  "src": "vo",
+  "seg": "s00"
+ },
+ {
+  "id": "w36",
+  "text": "Oryn",
+  "start": 15.53,
+  "end": 15.79,
+  "entry": "H-009",
+  "src": "vo",
+  "seg": "s01",
+  "asr": "Orin"
+ },
+ {
+  "id": "w37",
+  "text": "turns",
+  "start": 15.79,
+  "end": 16.14,
+  "entry": "H-009",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w38",
+  "text": "how",
+  "start": 16.14,
+  "end": 16.35,
+  "entry": "H-009",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w39",
+  "text": "people",
+  "start": 16.35,
+  "end": 16.76,
+  "entry": "H-009",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w40",
+  "text": "work",
+  "start": 16.76,
+  "end": 17.04,
+  "entry": "H-009",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w41",
+  "text": "into",
+  "start": 17.04,
+  "end": 17.32,
+  "entry": "H-010",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w42",
+  "text": "governed",
+  "start": 17.32,
+  "end": 17.87,
+  "entry": "H-010",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w43",
+  "text": "agents",
+  "start": 17.87,
+  "end": 18.28,
+  "entry": "H-010",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w44",
+  "text": "that",
+  "start": 18.28,
+  "end": 18.56,
+  "entry": "H-010",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w45",
+  "text": "can",
+  "start": 18.56,
+  "end": 18.77,
+  "entry": "H-010",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w46",
+  "text": "be",
+  "start": 18.77,
+  "end": 18.91,
+  "entry": "H-010",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w47",
+  "text": "tested,",
+  "start": 18.91,
+  "end": 19.45,
+  "entry": "H-011",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w48",
+  "text": "supervised,",
+  "start": 19.45,
+  "end": 20.27,
+  "entry": "H-011",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w49",
+  "text": "and",
+  "start": 20.27,
+  "end": 20.56,
+  "entry": "H-011",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w50",
+  "text": "improved.",
+  "start": 20.56,
+  "end": 21.25,
+  "entry": "H-011",
+  "src": "vo",
+  "seg": "s01"
+ },
+ {
+  "id": "w51",
+  "text": "The",
+  "start": 21.4,
+  "end": 21.59,
+  "entry": "H-012",
+  "src": "vo",
+  "seg": "s02"
+ },
+ {
+  "id": "w52",
+  "text": "standard",
+  "start": 21.59,
+  "end": 22.09,
+  "entry": "H-012",
+  "src": "vo",
+  "seg": "s02"
+ },
+ {
+  "id": "w53",
+  "text": "is",
+  "start": 22.09,
+  "end": 22.21,
+  "entry": "H-012",
+  "src": "vo",
+  "seg": "s02"
+ },
+ {
+  "id": "w54",
+  "text": "not",
+  "start": 22.21,
+  "end": 22.4,
+  "entry": "H-012",
+  "src": "vo",
+  "seg": "s02"
+ },
+ {
+  "id": "w55",
+  "text": "whether",
+  "start": 22.4,
+  "end": 22.84,
+  "entry": "H-012",
+  "src": "vo",
+  "seg": "s02"
+ },
+ {
+  "id": "w56",
+  "text": "an",
+  "start": 22.84,
+  "end": 22.96,
+  "entry": "H-012",
+  "src": "vo",
+  "seg": "s02"
+ },
+ {
+  "id": "w57",
+  "text": "agent",
+  "start": 22.96,
+  "end": 23.27,
+  "entry": "H-012",
+  "src": "vo",
+  "seg": "s02"
+ },
+ {
+  "id": "w58",
+  "text": "clicked.",
+  "start": 23.27,
+  "end": 23.76,
+  "entry": "H-012",
+  "src": "vo",
+  "seg": "s02"
+ },
+ {
+  "id": "w59",
+  "text": "It",
+  "start": 23.94,
+  "end": 24.06,
+  "entry": "H-013",
+  "src": "vo",
+  "seg": "s03"
+ },
+ {
+  "id": "w60",
+  "text": "is",
+  "start": 24.06,
+  "end": 24.18,
+  "entry": "H-013",
+  "src": "vo",
+  "seg": "s03"
+ },
+ {
+  "id": "w61",
+  "text": "whether",
+  "start": 24.18,
+  "end": 24.63,
+  "entry": "H-013",
+  "src": "vo",
+  "seg": "s03"
+ },
+ {
+  "id": "w62",
+  "text": "the",
+  "start": 24.63,
+  "end": 24.82,
+  "entry": "H-013",
+  "src": "vo",
+  "seg": "s03"
+ },
+ {
+  "id": "w63",
+  "text": "business",
+  "start": 24.82,
+  "end": 25.33,
+  "entry": "H-013",
+  "src": "vo",
+  "seg": "s03"
+ },
+ {
+  "id": "w64",
+  "text": "result",
+  "start": 25.33,
+  "end": 25.71,
+  "entry": "H-013",
+  "src": "vo",
+  "seg": "s03"
+ },
+ {
+  "id": "w65",
+  "text": "is",
+  "start": 25.71,
+  "end": 25.83,
+  "entry": "H-013",
+  "src": "vo",
+  "seg": "s03"
+ },
+ {
+  "id": "w66",
+  "text": "right.",
+  "start": 25.83,
+  "end": 26.0,
+  "entry": "H-013",
+  "src": "vo",
+  "seg": "s03"
+ },
+ {
+  "id": "w67",
+  "text": "Accounts",
+  "start": 26.06,
+  "end": 26.64,
+  "entry": "H-014",
+  "src": "vo",
+  "seg": "s04",
+  "asr": "Account",
+  "flag": "replace"
+ },
+ {
+  "id": "w68",
+  "text": "payable",
+  "start": 26.64,
+  "end": 27.06,
+  "entry": "H-014",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w69",
+  "text": "teams",
+  "start": 27.06,
+  "end": 27.36,
+  "entry": "H-014",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w70",
+  "text": "move",
+  "start": 27.36,
+  "end": 27.6,
+  "entry": "H-014",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w71",
+  "text": "invoices",
+  "start": 27.6,
+  "end": 28.08,
+  "entry": "H-014",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w72",
+  "text": "between",
+  "start": 28.08,
+  "end": 28.5,
+  "entry": "H-015",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w73",
+  "text": "inboxes,",
+  "start": 28.5,
+  "end": 29.04,
+  "entry": "H-015",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w74",
+  "text": "purchase",
+  "start": 29.04,
+  "end": 29.52,
+  "entry": "H-015",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w75",
+  "text": "orders,",
+  "start": 29.52,
+  "end": 30,
+  "entry": "H-015",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w76",
+  "text": "spreadsheets,",
+  "start": 30,
+  "end": 30.84,
+  "entry": "H-016",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w77",
+  "text": "and",
+  "start": 30.84,
+  "end": 31.04,
+  "entry": "H-016",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w78",
+  "text": "messages.",
+  "start": 31.04,
+  "end": 31.49,
+  "entry": "H-016",
+  "src": "vo",
+  "seg": "s04"
+ },
+ {
+  "id": "w79",
+  "text": "Leaders",
+  "start": 31.6,
+  "end": 32.03,
+  "entry": "H-017",
+  "src": "vo",
+  "seg": "s05"
+ },
+ {
+  "id": "w80",
+  "text": "inherit",
+  "start": 32.03,
+  "end": 32.46,
+  "entry": "H-017",
+  "src": "vo",
+  "seg": "s05"
+ },
+ {
+  "id": "w81",
+  "text": "exceptions.",
+  "start": 32.46,
+  "end": 33.2,
+  "entry": "H-017",
+  "src": "vo",
+  "seg": "s05"
+ },
+ {
+  "id": "w82",
+  "text": "Ardent",
+  "start": 33.26,
+  "end": 33.537,
+  "entry": "H-018",
+  "src": "vo",
+  "seg": "s06",
+  "asr": "Arden"
+ },
+ {
+  "id": "w83",
+  "text": "Partners",
+  "start": 33.537,
+  "end": 34.071,
+  "entry": "H-018",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w84",
+  "text": "reports",
+  "start": 34.071,
+  "end": 34.546,
+  "entry": "H-018",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w85",
+  "text": "an",
+  "start": 34.546,
+  "end": 34.675,
+  "entry": "H-018",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w86",
+  "text": "average",
+  "start": 34.675,
+  "end": 35.15,
+  "entry": "H-018",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w87",
+  "text": "invoice",
+  "start": 35.15,
+  "end": 35.624,
+  "entry": "H-018",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w88",
+  "text": "costs",
+  "start": 35.624,
+  "end": 35.961,
+  "entry": "H-019",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w89",
+  "text": "nine",
+  "start": 35.961,
+  "end": 36.088,
+  "entry": "H-019",
+  "src": "vo",
+  "seg": "s06",
+  "asr": "$9.90"
+ },
+ {
+  "id": "w90",
+  "text": "dollars",
+  "start": 36.088,
+  "end": 36.312,
+  "entry": "H-019",
+  "src": "vo",
+  "seg": "s06",
+  "asr": "$9.90"
+ },
+ {
+  "id": "w91",
+  "text": "and",
+  "start": 36.312,
+  "end": 36.407,
+  "entry": "H-019",
+  "src": "vo",
+  "seg": "s06",
+  "asr": "$9.90"
+ },
+ {
+  "id": "w92",
+  "text": "ninety",
+  "start": 36.407,
+  "end": 36.598,
+  "entry": "H-019",
+  "src": "vo",
+  "seg": "s06",
+  "asr": "$9.90"
+ },
+ {
+  "id": "w93",
+  "text": "cents",
+  "start": 36.598,
+  "end": 36.758,
+  "entry": "H-019",
+  "src": "vo",
+  "seg": "s06",
+  "asr": "$9.90"
+ },
+ {
+  "id": "w94",
+  "text": "to",
+  "start": 36.758,
+  "end": 36.822,
+  "entry": "H-019",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w95",
+  "text": "process",
+  "start": 36.822,
+  "end": 37.356,
+  "entry": "H-019",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w96",
+  "text": "and",
+  "start": 37.356,
+  "end": 37.583,
+  "entry": "H-020",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w97",
+  "text": "takes",
+  "start": 37.583,
+  "end": 37.959,
+  "entry": "H-020",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w98",
+  "text": "eleven",
+  "start": 37.959,
+  "end": 38.303,
+  "entry": "H-020",
+  "src": "vo",
+  "seg": "s06",
+  "asr": "11.6"
+ },
+ {
+  "id": "w99",
+  "text": "point",
+  "start": 38.303,
+  "end": 38.589,
+  "entry": "H-020",
+  "src": "vo",
+  "seg": "s06",
+  "asr": "11.6"
+ },
+ {
+  "id": "w100",
+  "text": "six",
+  "start": 38.589,
+  "end": 38.761,
+  "entry": "H-020",
+  "src": "vo",
+  "seg": "s06",
+  "asr": "11.6"
+ },
+ {
+  "id": "w101",
+  "text": "days.",
+  "start": 38.761,
+  "end": 38.82,
+  "entry": "H-020",
+  "src": "vo",
+  "seg": "s06"
+ },
+ {
+  "id": "w102",
+  "text": "Automation",
+  "start": 39.48,
+  "end": 40.08,
+  "entry": "H-021",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w103",
+  "text": "can",
+  "start": 40.08,
+  "end": 40.26,
+  "entry": "H-021",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w104",
+  "text": "complete",
+  "start": 40.26,
+  "end": 40.74,
+  "entry": "H-021",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w105",
+  "text": "every",
+  "start": 40.74,
+  "end": 41.04,
+  "entry": "H-021",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w106",
+  "text": "click",
+  "start": 41.04,
+  "end": 41.34,
+  "entry": "H-021",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w107",
+  "text": "and",
+  "start": 41.34,
+  "end": 41.52,
+  "entry": "H-022",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w108",
+  "text": "still",
+  "start": 41.52,
+  "end": 41.82,
+  "entry": "H-022",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w109",
+  "text": "post",
+  "start": 41.82,
+  "end": 42.06,
+  "entry": "H-022",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w110",
+  "text": "the",
+  "start": 42.06,
+  "end": 42.24,
+  "entry": "H-022",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w111",
+  "text": "wrong",
+  "start": 42.24,
+  "end": 42.54,
+  "entry": "H-022",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w112",
+  "text": "result.",
+  "start": 42.54,
+  "end": 43.05,
+  "entry": "H-022",
+  "src": "vo",
+  "seg": "s07"
+ },
+ {
+  "id": "w113",
+  "text": "When",
+  "start": 43.22,
+  "end": 43.39,
+  "entry": "H-023",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w114",
+  "text": "a",
+  "start": 43.39,
+  "end": 43.45,
+  "entry": "H-023",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w115",
+  "text": "supplier",
+  "start": 43.45,
+  "end": 44,
+  "entry": "H-023",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w116",
+  "text": "changes",
+  "start": 44,
+  "end": 44.48,
+  "entry": "H-023",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w117",
+  "text": "its",
+  "start": 44.48,
+  "end": 44.68,
+  "entry": "H-023",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w118",
+  "text": "invoice",
+  "start": 44.68,
+  "end": 45.16,
+  "entry": "H-023",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w119",
+  "text": "format,",
+  "start": 45.16,
+  "end": 45.7,
+  "entry": "H-023",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w120",
+  "text": "a",
+  "start": 45.7,
+  "end": 45.76,
+  "entry": "H-024",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w121",
+  "text": "brittle",
+  "start": 45.76,
+  "end": 46.24,
+  "entry": "H-024",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w122",
+  "text": "workflow",
+  "start": 46.24,
+  "end": 46.79,
+  "entry": "H-024",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w123",
+  "text": "may",
+  "start": 46.79,
+  "end": 46.99,
+  "entry": "H-024",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w124",
+  "text": "fail",
+  "start": 46.99,
+  "end": 47.26,
+  "entry": "H-024",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w125",
+  "text": "without",
+  "start": 47.26,
+  "end": 47.74,
+  "entry": "H-025",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w126",
+  "text": "explaining",
+  "start": 47.74,
+  "end": 48.52,
+  "entry": "H-025",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w127",
+  "text": "why.",
+  "start": 48.52,
+  "end": 49.52,
+  "entry": "H-025",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w128",
+  "text": "People",
+  "start": 49.52,
+  "end": 49.86,
+  "entry": "H-025",
+  "src": "vo",
+  "seg": "s08",
+  "flag": "retimed"
+ },
+ {
+  "id": "w129",
+  "text": "are",
+  "start": 49.86,
+  "end": 50.03,
+  "entry": "H-026",
+  "src": "vo",
+  "seg": "s08",
+  "flag": "retimed"
+ },
+ {
+  "id": "w130",
+  "text": "left",
+  "start": 50.03,
+  "end": 50.25,
+  "entry": "H-026",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w131",
+  "text": "to",
+  "start": 50.25,
+  "end": 50.36,
+  "entry": "H-026",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w132",
+  "text": "investigate.",
+  "start": 50.36,
+  "end": 50.88,
+  "entry": "H-026",
+  "src": "vo",
+  "seg": "s08"
+ },
+ {
+  "id": "w133",
+  "text": "So",
+  "start": 51.089,
+  "end": 51.198,
+  "entry": "H-027",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w134",
+  "text": "I",
+  "start": 51.198,
+  "end": 51.258,
+  "entry": "H-027",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w135",
+  "text": "built",
+  "start": 51.258,
+  "end": 51.525,
+  "entry": "H-027",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w136",
+  "text": "a",
+  "start": 51.525,
+  "end": 51.585,
+  "entry": "H-028",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w137",
+  "text": "closed",
+  "start": 51.585,
+  "end": 51.912,
+  "entry": "H-028",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w138",
+  "text": "loop:",
+  "start": 51.912,
+  "end": 52.349,
+  "entry": "H-028",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w139",
+  "text": "observe,",
+  "start": 52.349,
+  "end": 52.855,
+  "entry": "H-029",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w140",
+  "text": "understand,",
+  "start": 52.855,
+  "end": 53.53,
+  "entry": "H-029",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w141",
+  "text": "review,",
+  "start": 53.53,
+  "end": 53.976,
+  "entry": "H-030",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w142",
+  "text": "publish,",
+  "start": 53.976,
+  "end": 54.482,
+  "entry": "H-030",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w143",
+  "text": "compile,",
+  "start": 54.482,
+  "end": 54.989,
+  "entry": "H-031",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w144",
+  "text": "simulate,",
+  "start": 54.989,
+  "end": 55.554,
+  "entry": "H-031",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w145",
+  "text": "authorize,",
+  "start": 55.554,
+  "end": 56.169,
+  "entry": "H-032",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w146",
+  "text": "execute,",
+  "start": 56.169,
+  "end": 56.675,
+  "entry": "H-032",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w147",
+  "text": "verify,",
+  "start": 56.675,
+  "end": 57.122,
+  "entry": "H-033",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w148",
+  "text": "diagnose,",
+  "start": 57.122,
+  "end": 57.906,
+  "entry": "H-033",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w149",
+  "text": "correct,",
+  "start": 57.906,
+  "end": 58.501,
+  "entry": "H-034",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w150",
+  "text": "repair,",
+  "start": 58.501,
+  "end": 59.027,
+  "entry": "H-034",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w151",
+  "text": "re-evaluate,",
+  "start": 59.027,
+  "end": 59.821,
+  "entry": "H-035",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w152",
+  "text": "and",
+  "start": 59.821,
+  "end": 59.88,
+  "entry": "H-035",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w153",
+  "text": "release.",
+  "start": 59.88,
+  "end": 59.94,
+  "entry": "H-035",
+  "src": "vo",
+  "seg": "s09"
+ },
+ {
+  "id": "w154",
+  "text": "Private",
+  "start": 60.8,
+  "end": 61.24,
+  "entry": "H-036",
+  "src": "vo",
+  "seg": "s10"
+ },
+ {
+  "id": "w155",
+  "text": "evidence,",
+  "start": 61.24,
+  "end": 61.86,
+  "entry": "H-036",
+  "src": "vo",
+  "seg": "s10"
+ },
+ {
+  "id": "w156",
+  "text": "exclusions,",
+  "start": 61.86,
+  "end": 62.61,
+  "entry": "H-037",
+  "src": "vo",
+  "seg": "s10"
+ },
+ {
+  "id": "w157",
+  "text": "and",
+  "start": 62.61,
+  "end": 62.8,
+  "entry": "H-037",
+  "src": "vo",
+  "seg": "s10"
+ },
+ {
+  "id": "w158",
+  "text": "masking",
+  "start": 62.8,
+  "end": 63.24,
+  "entry": "H-037",
+  "src": "vo",
+  "seg": "s10"
+ },
+ {
+  "id": "w159",
+  "text": "stay",
+  "start": 63.24,
+  "end": 63.49,
+  "entry": "H-038",
+  "src": "vo",
+  "seg": "s10"
+ },
+ {
+  "id": "w160",
+  "text": "local.",
+  "start": 63.49,
+  "end": 63.59,
+  "entry": "H-038",
+  "src": "vo",
+  "seg": "s10"
+ },
+ {
+  "id": "w161",
+  "text": "Authorized",
+  "start": 64.04,
+  "end": 64.44,
+  "entry": "H-039",
+  "src": "vo",
+  "seg": "s11"
+ },
+ {
+  "id": "w162",
+  "text": "AI",
+  "start": 64.44,
+  "end": 64.52,
+  "entry": "H-039",
+  "src": "vo",
+  "seg": "s11"
+ },
+ {
+  "id": "w163",
+  "text": "inference",
+  "start": 64.52,
+  "end": 64.88,
+  "entry": "H-039",
+  "src": "vo",
+  "seg": "s11"
+ },
+ {
+  "id": "w164",
+  "text": "travels",
+  "start": 64.88,
+  "end": 65.16,
+  "entry": "H-040",
+  "src": "vo",
+  "seg": "s11"
+ },
+ {
+  "id": "w165",
+  "text": "through",
+  "start": 65.16,
+  "end": 65.44,
+  "entry": "H-040",
+  "src": "vo",
+  "seg": "s11"
+ },
+ {
+  "id": "w166",
+  "text": "a",
+  "start": 65.44,
+  "end": 65.5,
+  "entry": "H-040",
+  "src": "vo",
+  "seg": "s11"
+ },
+ {
+  "id": "w167",
+  "text": "governed",
+  "start": 65.5,
+  "end": 65.8,
+  "entry": "H-041",
+  "src": "vo",
+  "seg": "s11"
+ },
+ {
+  "id": "w168",
+  "text": "cloud",
+  "start": 65.8,
+  "end": 66,
+  "entry": "H-041",
+  "src": "vo",
+  "seg": "s11"
+ },
+ {
+  "id": "w169",
+  "text": "gateway.",
+  "start": 66,
+  "end": 66.33,
+  "entry": "H-041",
+  "src": "vo",
+  "seg": "s11"
+ },
+ {
+  "id": "w170",
+  "text": "AI",
+  "start": 66.44,
+  "end": 66.54,
+  "entry": "H-042",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w171",
+  "text": "helps",
+  "start": 66.54,
+  "end": 66.79,
+  "entry": "H-042",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w172",
+  "text": "discover",
+  "start": 66.79,
+  "end": 67.19,
+  "entry": "H-042",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w173",
+  "text": "workflows,",
+  "start": 67.19,
+  "end": 67.74,
+  "entry": "H-043",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w174",
+  "text": "draft",
+  "start": 67.74,
+  "end": 67.99,
+  "entry": "H-043",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w175",
+  "text": "agents,",
+  "start": 67.99,
+  "end": 68.39,
+  "entry": "H-043",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w176",
+  "text": "generate",
+  "start": 68.39,
+  "end": 68.79,
+  "entry": "H-044",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w177",
+  "text": "scenarios,",
+  "start": 68.79,
+  "end": 69.34,
+  "entry": "H-044",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w178",
+  "text": "assist",
+  "start": 69.34,
+  "end": 69.64,
+  "entry": "H-045",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w179",
+  "text": "verification,",
+  "start": 69.64,
+  "end": 70.34,
+  "entry": "H-045",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w180",
+  "text": "and",
+  "start": 70.34,
+  "end": 70.52,
+  "entry": "H-046",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w181",
+  "text": "propose",
+  "start": 70.52,
+  "end": 71.03,
+  "entry": "H-046",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w182",
+  "text": "repairs;",
+  "start": 71.03,
+  "end": 71.76,
+  "entry": "H-046",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w183",
+  "text": "people",
+  "start": 71.76,
+  "end": 72.01,
+  "entry": "H-047",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w184",
+  "text": "retain",
+  "start": 72.01,
+  "end": 72.26,
+  "entry": "H-047",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w185",
+  "text": "authority.",
+  "start": 72.26,
+  "end": 72.5,
+  "entry": "H-047",
+  "src": "vo",
+  "seg": "s12"
+ },
+ {
+  "id": "w186",
+  "text": "I",
+  "start": 72.76,
+  "end": 72.83,
+  "entry": "H-048",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w187",
+  "text": "used",
+  "start": 72.83,
+  "end": 73.13,
+  "entry": "H-048",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w188",
+  "text": "IBM",
+  "start": 73.13,
+  "end": 73.35,
+  "entry": "H-048",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w189",
+  "text": "Bob",
+  "start": 73.35,
+  "end": 73.57,
+  "entry": "H-049",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w190",
+  "text": "to",
+  "start": 73.57,
+  "end": 73.72,
+  "entry": "H-049",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w191",
+  "text": "build",
+  "start": 73.72,
+  "end": 74.09,
+  "entry": "H-049",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w192",
+  "text": "and",
+  "start": 74.09,
+  "end": 74.31,
+  "entry": "H-050",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w193",
+  "text": "review",
+  "start": 74.31,
+  "end": 74.76,
+  "entry": "H-050",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w194",
+  "text": "the",
+  "start": 74.76,
+  "end": 74.98,
+  "entry": "H-050",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w195",
+  "text": "prototype.",
+  "start": 74.98,
+  "end": 75.67,
+  "entry": "H-050",
+  "src": "vo",
+  "seg": "s13"
+ },
+ {
+  "id": "w196",
+  "text": "Here",
+  "start": 75.899,
+  "end": 76.397,
+  "entry": "H-051",
+  "src": "vo",
+  "seg": "s14"
+ },
+ {
+  "id": "w197",
+  "text": "is",
+  "start": 76.397,
+  "end": 76.646,
+  "entry": "H-051",
+  "src": "vo",
+  "seg": "s14"
+ },
+ {
+  "id": "w198",
+  "text": "the",
+  "start": 76.646,
+  "end": 77.02,
+  "entry": "H-052",
+  "src": "vo",
+  "seg": "s14"
+ },
+ {
+  "id": "w199",
+  "text": "review",
+  "start": 77.02,
+  "end": 77.625,
+  "entry": "H-052",
+  "src": "vo",
+  "seg": "s14"
+ },
+ {
+  "id": "w200",
+  "text": "session",
+  "start": 77.625,
+  "end": 77.7,
+  "entry": "H-053",
+  "src": "vo",
+  "seg": "s14"
+ },
+ {
+  "id": "w201",
+  "text": "and",
+  "start": 77.7,
+  "end": 77.753,
+  "entry": "H-053",
+  "src": "vo",
+  "seg": "s14",
+  "flag": "unheard"
+ },
+ {
+  "id": "w202",
+  "text": "its",
+  "start": 77.753,
+  "end": 77.807,
+  "entry": "H-053",
+  "src": "vo",
+  "seg": "s14"
+ },
+ {
+  "id": "w203",
+  "text": "outcome.",
+  "start": 77.807,
+  "end": 77.86,
+  "entry": "H-053",
+  "src": "vo",
+  "seg": "s14",
+  "flag": "unheard"
+ },
+ {
+  "id": "w204",
+  "text": "Priya",
+  "start": 81.313,
+  "end": 81.807,
+  "entry": "H-057",
+  "src": "vo",
+  "seg": "s15"
+ },
+ {
+  "id": "w205",
+  "text": "enrolls,",
+  "start": 81.807,
+  "end": 82.496,
+  "entry": "H-057",
+  "src": "vo",
+  "seg": "s15"
+ },
+ {
+  "id": "w206",
+  "text": "sees",
+  "start": 82.496,
+  "end": 82.896,
+  "entry": "H-058",
+  "src": "vo",
+  "seg": "s15"
+ },
+ {
+  "id": "w207",
+  "text": "the",
+  "start": 82.896,
+  "end": 83.194,
+  "entry": "H-058",
+  "src": "vo",
+  "seg": "s15"
+ },
+ {
+  "id": "w208",
+  "text": "notice,",
+  "start": 83.194,
+  "end": 83.995,
+  "entry": "H-058",
+  "src": "vo",
+  "seg": "s15"
+ },
+ {
+  "id": "w209",
+  "text": "chooses",
+  "start": 83.995,
+  "end": 84.443,
+  "entry": "H-059",
+  "src": "vo",
+  "seg": "s15",
+  "asr": "choose the",
+  "flag": "replace"
+ },
+ {
+  "id": "w210",
+  "text": "scope,",
+  "start": 84.443,
+  "end": 84.512,
+  "entry": "H-059",
+  "src": "vo",
+  "seg": "s15"
+ },
+ {
+  "id": "w211",
+  "text": "and",
+  "start": 84.512,
+  "end": 84.568,
+  "entry": "H-060",
+  "src": "vo",
+  "seg": "s15"
+ },
+ {
+  "id": "w212",
+  "text": "can",
+  "start": 84.568,
+  "end": 84.624,
+  "entry": "H-060",
+  "src": "vo",
+  "seg": "s15"
+ },
+ {
+  "id": "w213",
+  "text": "pause.",
+  "start": 84.624,
+  "end": 84.68,
+  "entry": "H-060",
+  "src": "vo",
+  "seg": "s15"
+ },
+ {
+  "id": "w214",
+  "text": "With",
+  "start": 87.276,
+  "end": 87.536,
+  "entry": "H-063",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w215",
+  "text": "meeting",
+  "start": 87.536,
+  "end": 87.999,
+  "entry": "H-063",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w216",
+  "text": "consent,",
+  "start": 87.999,
+  "end": 88.588,
+  "entry": "H-063",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w217",
+  "text": "Oryn",
+  "start": 88.588,
+  "end": 88.848,
+  "entry": "H-064",
+  "src": "vo",
+  "seg": "s16",
+  "asr": "Oren"
+ },
+ {
+  "id": "w218",
+  "text": "proposes",
+  "start": 88.848,
+  "end": 89.378,
+  "entry": "H-064",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w219",
+  "text": "a",
+  "start": 89.378,
+  "end": 89.446,
+  "entry": "H-065",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w220",
+  "text": "commitment;",
+  "start": 89.446,
+  "end": 90.362,
+  "entry": "H-065",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w221",
+  "text": "Priya",
+  "start": 90.362,
+  "end": 90.989,
+  "entry": "H-066",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w222",
+  "text": "corrects",
+  "start": 90.989,
+  "end": 91.856,
+  "entry": "H-066",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w223",
+  "text": "and",
+  "start": 91.856,
+  "end": 91.914,
+  "entry": "H-067",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w224",
+  "text": "confirms",
+  "start": 91.914,
+  "end": 91.972,
+  "entry": "H-067",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w225",
+  "text": "it.",
+  "start": 91.972,
+  "end": 92.03,
+  "entry": "H-067",
+  "src": "vo",
+  "seg": "s16"
+ },
+ {
+  "id": "w226",
+  "text": "Three",
+  "start": 94.28,
+  "end": 94.61,
+  "entry": "H-070",
+  "src": "vo",
+  "seg": "s17"
+ },
+ {
+  "id": "w227",
+  "text": "demonstrations",
+  "start": 94.61,
+  "end": 95.53,
+  "entry": "H-070",
+  "src": "vo",
+  "seg": "s17"
+ },
+ {
+  "id": "w228",
+  "text": "become",
+  "start": 95.53,
+  "end": 95.92,
+  "entry": "H-071",
+  "src": "vo",
+  "seg": "s17"
+ },
+ {
+  "id": "w229",
+  "text": "a",
+  "start": 95.92,
+  "end": 95.98,
+  "entry": "H-071",
+  "src": "vo",
+  "seg": "s17"
+ },
+ {
+  "id": "w230",
+  "text": "candidate,",
+  "start": 95.98,
+  "end": 96.7,
+  "entry": "H-071",
+  "src": "vo",
+  "seg": "s17"
+ },
+ {
+  "id": "w231",
+  "text": "not",
+  "start": 96.7,
+  "end": 96.89,
+  "entry": "H-072",
+  "src": "vo",
+  "seg": "s17"
+ },
+ {
+  "id": "w232",
+  "text": "policy.",
+  "start": 96.89,
+  "end": 97.25,
+  "entry": "H-072",
+  "src": "vo",
+  "seg": "s17"
+ },
+ {
+  "id": "w233",
+  "text": "Marcus",
+  "start": 97.516,
+  "end": 97.956,
+  "entry": "H-073",
+  "src": "vo",
+  "seg": "s18"
+ },
+ {
+  "id": "w234",
+  "text": "reviews",
+  "start": 97.956,
+  "end": 98.475,
+  "entry": "H-073",
+  "src": "vo",
+  "seg": "s18"
+ },
+ {
+  "id": "w235",
+  "text": "evidence",
+  "start": 98.475,
+  "end": 99.072,
+  "entry": "H-073",
+  "src": "vo",
+  "seg": "s18"
+ },
+ {
+  "id": "w236",
+  "text": "and",
+  "start": 99.072,
+  "end": 99.297,
+  "entry": "H-074",
+  "src": "vo",
+  "seg": "s18"
+ },
+ {
+  "id": "w237",
+  "text": "publishes",
+  "start": 99.297,
+  "end": 99.963,
+  "entry": "H-074",
+  "src": "vo",
+  "seg": "s18"
+ },
+ {
+  "id": "w238",
+  "text": "the",
+  "start": 99.963,
+  "end": 100.051,
+  "entry": "H-075",
+  "src": "vo",
+  "seg": "s18"
+ },
+ {
+  "id": "w239",
+  "text": "playbook.",
+  "start": 100.051,
+  "end": 100.11,
+  "entry": "H-075",
+  "src": "vo",
+  "seg": "s18"
+ },
+ {
+  "id": "w240",
+  "text": "I",
+  "start": 101.12,
+  "end": 101.18,
+  "entry": "H-077",
+  "src": "vo",
+  "seg": "s19"
+ },
+ {
+  "id": "w241",
+  "text": "create",
+  "start": 101.18,
+  "end": 101.58,
+  "entry": "H-077",
+  "src": "vo",
+  "seg": "s19"
+ },
+ {
+  "id": "w242",
+  "text": "a",
+  "start": 101.58,
+  "end": 101.64,
+  "entry": "H-078",
+  "src": "vo",
+  "seg": "s19"
+ },
+ {
+  "id": "w243",
+  "text": "scoped",
+  "start": 101.64,
+  "end": 102.04,
+  "entry": "H-078",
+  "src": "vo",
+  "seg": "s19"
+ },
+ {
+  "id": "w244",
+  "text": "agent",
+  "start": 102.04,
+  "end": 102.38,
+  "entry": "H-078",
+  "src": "vo",
+  "seg": "s19"
+ },
+ {
+  "id": "w245",
+  "text": "with",
+  "start": 102.38,
+  "end": 102.65,
+  "entry": "H-079",
+  "src": "vo",
+  "seg": "s19"
+ },
+ {
+  "id": "w246",
+  "text": "explicit",
+  "start": 102.65,
+  "end": 103.19,
+  "entry": "H-079",
+  "src": "vo",
+  "seg": "s19"
+ },
+ {
+  "id": "w247",
+  "text": "stopping",
+  "start": 103.19,
+  "end": 103.73,
+  "entry": "H-079",
+  "src": "vo",
+  "seg": "s19"
+ },
+ {
+  "id": "w248",
+  "text": "points.",
+  "start": 103.73,
+  "end": 104.2,
+  "entry": "H-079",
+  "src": "vo",
+  "seg": "s19"
+ },
+ {
+  "id": "w249",
+  "text": "Stage",
+  "start": 104.4,
+  "end": 104.66,
+  "entry": "H-080",
+  "src": "vo",
+  "seg": "s20"
+ },
+ {
+  "id": "w250",
+  "text": "three",
+  "start": 104.66,
+  "end": 104.81,
+  "entry": "H-080",
+  "src": "vo",
+  "seg": "s20",
+  "asr": "3"
+ },
+ {
+  "id": "w251",
+  "text": "requires",
+  "start": 104.81,
+  "end": 105.23,
+  "entry": "H-080",
+  "src": "vo",
+  "seg": "s20"
+ },
+ {
+  "id": "w252",
+  "text": "verified",
+  "start": 105.23,
+  "end": 105.65,
+  "entry": "H-081",
+  "src": "vo",
+  "seg": "s20"
+ },
+ {
+  "id": "w253",
+  "text": "examples,",
+  "start": 105.65,
+  "end": 106.17,
+  "entry": "H-081",
+  "src": "vo",
+  "seg": "s20"
+ },
+ {
+  "id": "w254",
+  "text": "representative",
+  "start": 106.17,
+  "end": 106.91,
+  "entry": "H-082",
+  "src": "vo",
+  "seg": "s20"
+ },
+ {
+  "id": "w255",
+  "text": "tests,",
+  "start": 106.91,
+  "end": 107.27,
+  "entry": "H-082",
+  "src": "vo",
+  "seg": "s20"
+ },
+ {
+  "id": "w256",
+  "text": "and",
+  "start": 107.27,
+  "end": 107.42,
+  "entry": "H-083",
+  "src": "vo",
+  "seg": "s20"
+ },
+ {
+  "id": "w257",
+  "text": "owner",
+  "start": 107.42,
+  "end": 107.68,
+  "entry": "H-083",
+  "src": "vo",
+  "seg": "s20"
+ },
+ {
+  "id": "w258",
+  "text": "approval.",
+  "start": 107.68,
+  "end": 107.86,
+  "entry": "H-083",
+  "src": "vo",
+  "seg": "s20"
+ },
+ {
+  "id": "w259",
+  "text": "The",
+  "start": 108.32,
+  "end": 108.51,
+  "entry": "H-084",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w260",
+  "text": "simulator",
+  "start": 108.51,
+  "end": 109.1,
+  "entry": "H-084",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w261",
+  "text": "catches",
+  "start": 109.1,
+  "end": 109.56,
+  "entry": "H-084",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w262",
+  "text": "a",
+  "start": 109.56,
+  "end": 109.62,
+  "entry": "H-085",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w263",
+  "text": "boundary",
+  "start": 109.62,
+  "end": 110.14,
+  "entry": "H-085",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w264",
+  "text": "error:",
+  "start": 110.14,
+  "end": 110.59,
+  "entry": "H-085",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w265",
+  "text": "exactly",
+  "start": 110.59,
+  "end": 111.05,
+  "entry": "H-086",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w266",
+  "text": "two",
+  "start": 111.05,
+  "end": 111.125,
+  "entry": "H-086",
+  "src": "vo",
+  "seg": "s21",
+  "asr": "2%"
+ },
+ {
+  "id": "w267",
+  "text": "percent",
+  "start": 111.125,
+  "end": 111.3,
+  "entry": "H-086",
+  "src": "vo",
+  "seg": "s21",
+  "asr": "2%"
+ },
+ {
+  "id": "w268",
+  "text": "should",
+  "start": 111.3,
+  "end": 111.69,
+  "entry": "H-087",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w269",
+  "text": "be",
+  "start": 111.69,
+  "end": 111.82,
+  "entry": "H-087",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w270",
+  "text": "accepted.",
+  "start": 111.82,
+  "end": 112.47,
+  "entry": "H-087",
+  "src": "vo",
+  "seg": "s21"
+ },
+ {
+  "id": "w271",
+  "text": "I",
+  "start": 112.594,
+  "end": 112.712,
+  "entry": "H-088",
+  "src": "vo",
+  "seg": "s22"
+ },
+ {
+  "id": "w272",
+  "text": "correct",
+  "start": 112.712,
+  "end": 113.547,
+  "entry": "H-088",
+  "src": "vo",
+  "seg": "s22"
+ },
+ {
+  "id": "w273",
+  "text": "it",
+  "start": 113.547,
+  "end": 113.783,
+  "entry": "H-088",
+  "src": "vo",
+  "seg": "s22"
+ },
+ {
+  "id": "w274",
+  "text": "and",
+  "start": 113.783,
+  "end": 114.137,
+  "entry": "H-089",
+  "src": "vo",
+  "seg": "s22"
+ },
+ {
+  "id": "w275",
+  "text": "rerun",
+  "start": 114.137,
+  "end": 114.191,
+  "entry": "H-089",
+  "src": "vo",
+  "seg": "s22"
+ },
+ {
+  "id": "w276",
+  "text": "the",
+  "start": 114.191,
+  "end": 114.246,
+  "entry": "H-089",
+  "src": "vo",
+  "seg": "s22"
+ },
+ {
+  "id": "w277",
+  "text": "suite.",
+  "start": 114.246,
+  "end": 114.3,
+  "entry": "H-089",
+  "src": "vo",
+  "seg": "s22"
+ },
+ {
+  "id": "w278",
+  "text": "The",
+  "start": 116.417,
+  "end": 116.743,
+  "entry": "H-091A",
+  "src": "vo",
+  "seg": "s23"
+ },
+ {
+  "id": "w279",
+  "text": "agent",
+  "start": 116.743,
+  "end": 117.289,
+  "entry": "H-091A",
+  "src": "vo",
+  "seg": "s23"
+ },
+ {
+  "id": "w280",
+  "text": "reads,",
+  "start": 117.289,
+  "end": 118.046,
+  "entry": "H-091A",
+  "src": "vo",
+  "seg": "s23"
+ },
+ {
+  "id": "w281",
+  "text": "fills,",
+  "start": 118.046,
+  "end": 118.803,
+  "entry": "H-091B",
+  "src": "vo",
+  "seg": "s23",
+  "asr": "fails,",
+  "flag": "replace"
+ },
+ {
+  "id": "w282",
+  "text": "matches,",
+  "start": 118.803,
+  "end": 118.985,
+  "entry": "H-091C",
+  "src": "vo",
+  "seg": "s23"
+ },
+ {
+  "id": "w283",
+  "text": "and",
+  "start": 118.985,
+  "end": 119.042,
+  "entry": "H-091D",
+  "src": "vo",
+  "seg": "s23"
+ },
+ {
+  "id": "w284",
+  "text": "submits.",
+  "start": 119.042,
+  "end": 119.1,
+  "entry": "H-091D",
+  "src": "vo",
+  "seg": "s23"
+ },
+ {
+  "id": "w285",
+  "text": "Now",
+  "start": 121.44,
+  "end": 121.62,
+  "entry": "H-092",
+  "src": "vo",
+  "seg": "s24"
+ },
+ {
+  "id": "w286",
+  "text": "eleven",
+  "start": 121.62,
+  "end": 121.98,
+  "entry": "H-092",
+  "src": "vo",
+  "seg": "s24",
+  "asr": "11"
+ },
+ {
+  "id": "w287",
+  "text": "invoices",
+  "start": 121.98,
+  "end": 122.46,
+  "entry": "H-092",
+  "src": "vo",
+  "seg": "s24"
+ },
+ {
+  "id": "w288",
+  "text": "enter",
+  "start": 122.46,
+  "end": 122.76,
+  "entry": "H-093",
+  "src": "vo",
+  "seg": "s24"
+ },
+ {
+  "id": "w289",
+  "text": "a",
+  "start": 122.76,
+  "end": 122.82,
+  "entry": "H-093",
+  "src": "vo",
+  "seg": "s24",
+  "flag": "unheard"
+ },
+ {
+  "id": "w290",
+  "text": "supervised",
+  "start": 122.82,
+  "end": 123.42,
+  "entry": "H-093",
+  "src": "vo",
+  "seg": "s24"
+ },
+ {
+  "id": "w291",
+  "text": "job.",
+  "start": 123.42,
+  "end": 123.64,
+  "entry": "H-093",
+  "src": "vo",
+  "seg": "s24",
+  "asr": "jobs.",
+  "flag": "replace"
+ },
+ {
+  "id": "w292",
+  "text": "Seven",
+  "start": 123.7,
+  "end": 123.96,
+  "entry": "H-094",
+  "src": "vo",
+  "seg": "s25",
+  "asr": "7"
+ },
+ {
+  "id": "w293",
+  "text": "are",
+  "start": 123.96,
+  "end": 124.12,
+  "entry": "H-094",
+  "src": "vo",
+  "seg": "s25"
+ },
+ {
+  "id": "w294",
+  "text": "verified,",
+  "start": 124.12,
+  "end": 124.68,
+  "entry": "H-094",
+  "src": "vo",
+  "seg": "s25"
+ },
+ {
+  "id": "w295",
+  "text": "two",
+  "start": 124.68,
+  "end": 124.84,
+  "entry": "H-095",
+  "src": "vo",
+  "seg": "s25",
+  "asr": "2"
+ },
+ {
+  "id": "w296",
+  "text": "escalated,",
+  "start": 124.84,
+  "end": 125.45,
+  "entry": "H-095",
+  "src": "vo",
+  "seg": "s25"
+ },
+ {
+  "id": "w297",
+  "text": "one",
+  "start": 125.45,
+  "end": 125.61,
+  "entry": "H-096",
+  "src": "vo",
+  "seg": "s25",
+  "asr": "1"
+ },
+ {
+  "id": "w298",
+  "text": "needs",
+  "start": 125.61,
+  "end": 125.89,
+  "entry": "H-096",
+  "src": "vo",
+  "seg": "s25"
+ },
+ {
+  "id": "w299",
+  "text": "approval,",
+  "start": 125.89,
+  "end": 126.45,
+  "entry": "H-096",
+  "src": "vo",
+  "seg": "s25"
+ },
+ {
+  "id": "w300",
+  "text": "and",
+  "start": 126.45,
+  "end": 126.61,
+  "entry": "H-097",
+  "src": "vo",
+  "seg": "s25"
+ },
+ {
+  "id": "w301",
+  "text": "one",
+  "start": 126.61,
+  "end": 126.77,
+  "entry": "H-097",
+  "src": "vo",
+  "seg": "s25",
+  "asr": "1"
+ },
+ {
+  "id": "w302",
+  "text": "is",
+  "start": 126.77,
+  "end": 126.88,
+  "entry": "H-097",
+  "src": "vo",
+  "seg": "s25"
+ },
+ {
+  "id": "w303",
+  "text": "unknown.",
+  "start": 126.88,
+  "end": 127.25,
+  "entry": "H-097",
+  "src": "vo",
+  "seg": "s25"
+ },
+ {
+  "id": "w304",
+  "text": "Daniel",
+  "start": 127.37,
+  "end": 127.78,
+  "entry": "H-098",
+  "src": "vo",
+  "seg": "s26",
+  "flag": "retimed"
+ },
+ {
+  "id": "w305",
+  "text": "reviews",
+  "start": 127.78,
+  "end": 128.08,
+  "entry": "H-098",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w306",
+  "text": "the",
+  "start": 128.08,
+  "end": 128.21,
+  "entry": "H-099",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w307",
+  "text": "variance",
+  "start": 128.21,
+  "end": 128.56,
+  "entry": "H-099",
+  "src": "vo",
+  "seg": "s26",
+  "asr": "variants",
+  "flag": "replace"
+ },
+ {
+  "id": "w308",
+  "text": "and",
+  "start": 128.56,
+  "end": 128.69,
+  "entry": "H-099",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w309",
+  "text": "approves;",
+  "start": 128.69,
+  "end": 129.2,
+  "entry": "H-099",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w310",
+  "text": "the",
+  "start": 129.2,
+  "end": 129.34,
+  "entry": "H-100",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w311",
+  "text": "unknown",
+  "start": 129.34,
+  "end": 129.67,
+  "entry": "H-100",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w312",
+  "text": "submission",
+  "start": 129.67,
+  "end": 130.15,
+  "entry": "H-100",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w313",
+  "text": "stays",
+  "start": 130.15,
+  "end": 130.39,
+  "entry": "H-101",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w314",
+  "text": "held,",
+  "start": 130.39,
+  "end": 130.67,
+  "entry": "H-101",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w315",
+  "text": "never",
+  "start": 130.67,
+  "end": 130.91,
+  "entry": "H-101",
+  "src": "vo",
+  "seg": "s26"
+ },
+ {
+  "id": "w316",
+  "text": "blindly",
+  "start": 130.91,
+  "end": 131.24,
+  "entry": "H-101",
+  "src": "vo",
+  "seg": "s26",
+  "asr": "brand-new retry nexus applied",
+  "flag": "replace"
+ },
+ {
+  "id": "w317",
+  "text": "retried.",
+  "start": 131.24,
+  "end": 131.76,
+  "entry": "H-101",
+  "src": "vo",
+  "seg": "s26",
+  "asr": "brand-new retry nexus applied",
+  "flag": "replace"
+ },
+ {
+  "id": "w318",
+  "text": "Next,",
+  "start": 131.83,
+  "end": 132.12,
+  "entry": "H-102",
+  "src": "vo",
+  "seg": "s27",
+  "asr": "brand-new retry nexus applied",
+  "flag": "replace"
+ },
+ {
+  "id": "w319",
+  "text": "a",
+  "start": 132.12,
+  "end": 132.18,
+  "entry": "H-102",
+  "src": "vo",
+  "seg": "s27",
+  "asr": "brand-new retry nexus applied",
+  "flag": "replace"
+ },
+ {
+  "id": "w320",
+  "text": "supplier",
+  "start": 132.18,
+  "end": 132.66,
+  "entry": "H-102",
+  "src": "vo",
+  "seg": "s27",
+  "asr": "brand-new retry nexus applied",
+  "flag": "replace"
+ },
+ {
+  "id": "w321",
+  "text": "changes",
+  "start": 132.66,
+  "end": 133.08,
+  "entry": "H-103",
+  "src": "vo",
+  "seg": "s27"
+ },
+ {
+  "id": "w322",
+  "text": "its",
+  "start": 133.08,
+  "end": 133.26,
+  "entry": "H-103",
+  "src": "vo",
+  "seg": "s27"
+ },
+ {
+  "id": "w323",
+  "text": "layout.",
+  "start": 133.26,
+  "end": 133.74,
+  "entry": "H-103",
+  "src": "vo",
+  "seg": "s27"
+ },
+ {
+  "id": "w324",
+  "text": "Oryn",
+  "start": 133.86,
+  "end": 133.98,
+  "entry": "H-104",
+  "src": "vo",
+  "seg": "s28",
+  "asr": "or it",
+  "flag": "replace"
+ },
+ {
+  "id": "w325",
+  "text": "contains",
+  "start": 133.98,
+  "end": 134.46,
+  "entry": "H-104",
+  "src": "vo",
+  "seg": "s28"
+ },
+ {
+  "id": "w326",
+  "text": "three",
+  "start": 134.46,
+  "end": 134.668,
+  "entry": "H-105",
+  "src": "vo",
+  "seg": "s28"
+ },
+ {
+  "id": "w327",
+  "text": "affected",
+  "start": 134.668,
+  "end": 135.0,
+  "entry": "H-105",
+  "src": "vo",
+  "seg": "s28"
+ },
+ {
+  "id": "w328",
+  "text": "cases",
+  "start": 135,
+  "end": 135.3,
+  "entry": "H-105",
+  "src": "vo",
+  "seg": "s28"
+ },
+ {
+  "id": "w329",
+  "text": "before",
+  "start": 135.3,
+  "end": 135.66,
+  "entry": "H-106",
+  "src": "vo",
+  "seg": "s28"
+ },
+ {
+  "id": "w330",
+  "text": "any",
+  "start": 135.66,
+  "end": 135.84,
+  "entry": "H-106",
+  "src": "vo",
+  "seg": "s28"
+ },
+ {
+  "id": "w331",
+  "text": "repair.",
+  "start": 135.84,
+  "end": 136.2,
+  "entry": "H-106",
+  "src": "vo",
+  "seg": "s28"
+ },
+ {
+  "id": "w332",
+  "text": "Elena",
+  "start": 136.26,
+  "end": 136.75,
+  "entry": "H-107",
+  "src": "vo",
+  "seg": "s29",
+  "asr": "Alina"
+ },
+ {
+  "id": "w333",
+  "text": "explains",
+  "start": 136.75,
+  "end": 137.31,
+  "entry": "H-107",
+  "src": "vo",
+  "seg": "s29"
+ },
+ {
+  "id": "w334",
+  "text": "the",
+  "start": 137.31,
+  "end": 137.52,
+  "entry": "H-108",
+  "src": "vo",
+  "seg": "s29"
+ },
+ {
+  "id": "w335",
+  "text": "handling",
+  "start": 137.52,
+  "end": 138.08,
+  "entry": "H-108",
+  "src": "vo",
+  "seg": "s29"
+ },
+ {
+  "id": "w336",
+  "text": "fee;",
+  "start": 138.08,
+  "end": 138.52,
+  "entry": "H-108",
+  "src": "vo",
+  "seg": "s29"
+ },
+ {
+  "id": "w337",
+  "text": "Marcus",
+  "start": 138.52,
+  "end": 138.78,
+  "entry": "H-109",
+  "src": "vo",
+  "seg": "s29"
+ },
+ {
+  "id": "w338",
+  "text": "checks",
+  "start": 138.78,
+  "end": 139.04,
+  "entry": "H-109",
+  "src": "vo",
+  "seg": "s29"
+ },
+ {
+  "id": "w339",
+  "text": "the",
+  "start": 139.04,
+  "end": 139.17,
+  "entry": "H-109",
+  "src": "vo",
+  "seg": "s29"
+ },
+ {
+  "id": "w340",
+  "text": "scope.",
+  "start": 139.17,
+  "end": 139.33,
+  "entry": "H-109",
+  "src": "vo",
+  "seg": "s29"
+ },
+ {
+  "id": "w341",
+  "text": "The",
+  "start": 139.52,
+  "end": 139.7,
+  "entry": "H-110",
+  "src": "vo",
+  "seg": "s30"
+ },
+ {
+  "id": "w342",
+  "text": "correction",
+  "start": 139.7,
+  "end": 140.32,
+  "entry": "H-110",
+  "src": "vo",
+  "seg": "s30"
+ },
+ {
+  "id": "w343",
+  "text": "is",
+  "start": 140.32,
+  "end": 140.44,
+  "entry": "H-110",
+  "src": "vo",
+  "seg": "s30"
+ },
+ {
+  "id": "w344",
+  "text": "evidence,",
+  "start": 140.44,
+  "end": 141.06,
+  "entry": "H-110",
+  "src": "vo",
+  "seg": "s30"
+ },
+ {
+  "id": "w345",
+  "text": "not",
+  "start": 141.06,
+  "end": 141.24,
+  "entry": "H-111",
+  "src": "vo",
+  "seg": "s30"
+ },
+ {
+  "id": "w346",
+  "text": "new",
+  "start": 141.24,
+  "end": 141.42,
+  "entry": "H-111",
+  "src": "vo",
+  "seg": "s30"
+ },
+ {
+  "id": "w347",
+  "text": "policy.",
+  "start": 141.42,
+  "end": 141.74,
+  "entry": "H-111",
+  "src": "vo",
+  "seg": "s30"
+ },
+ {
+  "id": "w348",
+  "text": "A",
+  "start": 141.8,
+  "end": 141.871,
+  "entry": "H-112",
+  "src": "vo",
+  "seg": "s31",
+  "asr": "Under",
+  "flag": "replace"
+ },
+ {
+  "id": "w349",
+  "text": "bounded",
+  "start": 141.871,
+  "end": 142.37,
+  "entry": "H-112",
+  "src": "vo",
+  "seg": "s31",
+  "asr": "Under",
+  "flag": "replace"
+ },
+ {
+  "id": "w350",
+  "text": "repair",
+  "start": 142.37,
+  "end": 142.66,
+  "entry": "H-112",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w351",
+  "text": "passes",
+  "start": 142.66,
+  "end": 142.95,
+  "entry": "H-113",
+  "src": "vo",
+  "seg": "s31",
+  "asr": "Passage",
+  "flag": "replace"
+ },
+ {
+  "id": "w352",
+  "text": "regression",
+  "start": 142.95,
+  "end": 143.44,
+  "entry": "H-113",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w353",
+  "text": "tests,",
+  "start": 143.44,
+  "end": 143.77,
+  "entry": "H-113",
+  "src": "vo",
+  "seg": "s31",
+  "asr": "Test",
+  "flag": "replace"
+ },
+ {
+  "id": "w354",
+  "text": "enters",
+  "start": 143.77,
+  "end": 144.06,
+  "entry": "H-114",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w355",
+  "text": "limited",
+  "start": 144.06,
+  "end": 144.3,
+  "entry": "H-114",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w356",
+  "text": "release,",
+  "start": 144.3,
+  "end": 144.8,
+  "entry": "H-114",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w357",
+  "text": "and",
+  "start": 144.8,
+  "end": 144.94,
+  "entry": "H-115",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w358",
+  "text": "expands",
+  "start": 144.94,
+  "end": 145.28,
+  "entry": "H-115",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w359",
+  "text": "after",
+  "start": 145.28,
+  "end": 145.52,
+  "entry": "H-115",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w360",
+  "text": "three",
+  "start": 145.52,
+  "end": 145.66,
+  "entry": "H-116",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w361",
+  "text": "verified",
+  "start": 145.66,
+  "end": 146.08,
+  "entry": "H-116",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w362",
+  "text": "outcomes.",
+  "start": 146.08,
+  "end": 146.4,
+  "entry": "H-116",
+  "src": "vo",
+  "seg": "s31"
+ },
+ {
+  "id": "w363",
+  "text": "The",
+  "start": 147.08,
+  "end": 147.21,
+  "entry": "H-117",
+  "src": "vo",
+  "seg": "s32"
+ },
+ {
+  "id": "w364",
+  "text": "operations",
+  "start": 147.21,
+  "end": 147.66,
+  "entry": "H-117",
+  "src": "vo",
+  "seg": "s32"
+ },
+ {
+  "id": "w365",
+  "text": "map",
+  "start": 147.66,
+  "end": 147.79,
+  "entry": "H-117",
+  "src": "vo",
+  "seg": "s32"
+ },
+ {
+  "id": "w366",
+  "text": "connects",
+  "start": 147.79,
+  "end": 148.15,
+  "entry": "H-118",
+  "src": "vo",
+  "seg": "s32"
+ },
+ {
+  "id": "w367",
+  "text": "the",
+  "start": 148.15,
+  "end": 148.28,
+  "entry": "H-118",
+  "src": "vo",
+  "seg": "s32"
+ },
+ {
+  "id": "w368",
+  "text": "workflow,",
+  "start": 148.28,
+  "end": 148.73,
+  "entry": "H-118",
+  "src": "vo",
+  "seg": "s32"
+ },
+ {
+  "id": "w369",
+  "text": "rules,",
+  "start": 148.73,
+  "end": 149.04,
+  "entry": "H-119",
+  "src": "vo",
+  "seg": "s32"
+ },
+ {
+  "id": "w370",
+  "text": "agent,",
+  "start": 149.04,
+  "end": 149.35,
+  "entry": "H-119",
+  "src": "vo",
+  "seg": "s32",
+  "flag": "retimed"
+ },
+ {
+  "id": "w371",
+  "text": "and",
+  "start": 149.35,
+  "end": 149.48,
+  "entry": "H-119",
+  "src": "vo",
+  "seg": "s32"
+ },
+ {
+  "id": "w372",
+  "text": "incident.",
+  "start": 149.48,
+  "end": 149.67,
+  "entry": "H-119",
+  "src": "vo",
+  "seg": "s32"
+ },
+ {
+  "id": "w373",
+  "text": "Policy",
+  "start": 150.04,
+  "end": 150.36,
+  "entry": "H-120",
+  "src": "vo",
+  "seg": "s33"
+ },
+ {
+  "id": "w374",
+  "text": "changes",
+  "start": 150.36,
+  "end": 150.73,
+  "entry": "H-120",
+  "src": "vo",
+  "seg": "s33"
+ },
+ {
+  "id": "w375",
+  "text": "trigger",
+  "start": 150.73,
+  "end": 151.1,
+  "entry": "H-121",
+  "src": "vo",
+  "seg": "s33"
+ },
+ {
+  "id": "w376",
+  "text": "revalidation;",
+  "start": 151.1,
+  "end": 151.88,
+  "entry": "H-121",
+  "src": "vo",
+  "seg": "s33"
+ },
+ {
+  "id": "w377",
+  "text": "unsafe",
+  "start": 151.88,
+  "end": 152.13,
+  "entry": "H-122",
+  "src": "vo",
+  "seg": "s33",
+  "asr": "on safe",
+  "flag": "replace"
+ },
+ {
+  "id": "w378",
+  "text": "actions",
+  "start": 152.13,
+  "end": 152.42,
+  "entry": "H-122",
+  "src": "vo",
+  "seg": "s33"
+ },
+ {
+  "id": "w379",
+  "text": "stop",
+  "start": 152.42,
+  "end": 152.59,
+  "entry": "H-123",
+  "src": "vo",
+  "seg": "s33"
+ },
+ {
+  "id": "w380",
+  "text": "for",
+  "start": 152.59,
+  "end": 152.71,
+  "entry": "H-123",
+  "src": "vo",
+  "seg": "s33"
+ },
+ {
+  "id": "w381",
+  "text": "approval.",
+  "start": 152.71,
+  "end": 153.07,
+  "entry": "H-123",
+  "src": "vo",
+  "seg": "s33"
+ },
+ {
+  "id": "w382",
+  "text": "The",
+  "start": 153.196,
+  "end": 153.574,
+  "entry": "H-124",
+  "src": "vo",
+  "seg": "s34"
+ },
+ {
+  "id": "w383",
+  "text": "command",
+  "start": 153.574,
+  "end": 154.463,
+  "entry": "H-124",
+  "src": "vo",
+  "seg": "s34"
+ },
+ {
+  "id": "w384",
+  "text": "center",
+  "start": 154.463,
+  "end": 155.219,
+  "entry": "H-124",
+  "src": "vo",
+  "seg": "s34"
+ },
+ {
+  "id": "w385",
+  "text": "keeps",
+  "start": 155.219,
+  "end": 155.276,
+  "entry": "H-125",
+  "src": "vo",
+  "seg": "s34"
+ },
+ {
+  "id": "w386",
+  "text": "exceptions",
+  "start": 155.276,
+  "end": 155.333,
+  "entry": "H-125",
+  "src": "vo",
+  "seg": "s34"
+ },
+ {
+  "id": "w387",
+  "text": "visible.",
+  "start": 155.333,
+  "end": 155.39,
+  "entry": "H-125",
+  "src": "vo",
+  "seg": "s34"
+ },
+ {
+  "id": "w388",
+  "text": "The",
+  "start": 158.51,
+  "end": 158.72,
+  "entry": "H-133",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w389",
+  "text": "aim",
+  "start": 158.72,
+  "end": 158.87,
+  "entry": "H-133",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w390",
+  "text": "is",
+  "start": 158.87,
+  "end": 158.97,
+  "entry": "H-133",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w391",
+  "text": "fewer",
+  "start": 158.97,
+  "end": 159.22,
+  "entry": "H-134",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w392",
+  "text": "repeated",
+  "start": 159.22,
+  "end": 159.62,
+  "entry": "H-134",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w393",
+  "text": "investigations",
+  "start": 159.62,
+  "end": 160.33,
+  "entry": "H-134",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w394",
+  "text": "and",
+  "start": 160.33,
+  "end": 160.48,
+  "entry": "H-135",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w395",
+  "text": "clearer,",
+  "start": 160.48,
+  "end": 160.93,
+  "entry": "H-135",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w396",
+  "text": "verifiable",
+  "start": 160.93,
+  "end": 161.43,
+  "entry": "H-135",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w397",
+  "text": "decisions,",
+  "start": 161.43,
+  "end": 162.08,
+  "entry": "H-135",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w398",
+  "text": "not",
+  "start": 162.08,
+  "end": 162.21,
+  "entry": "H-136",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w399",
+  "text": "a",
+  "start": 162.21,
+  "end": 162.27,
+  "entry": "H-136",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w400",
+  "text": "dashboard",
+  "start": 162.27,
+  "end": 162.64,
+  "entry": "H-136",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w401",
+  "text": "of",
+  "start": 162.64,
+  "end": 162.72,
+  "entry": "H-137",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w402",
+  "text": "assumed",
+  "start": 162.72,
+  "end": 163.02,
+  "entry": "H-137",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w403",
+  "text": "success.",
+  "start": 163.02,
+  "end": 163.48,
+  "entry": "H-137",
+  "src": "vo",
+  "seg": "s35"
+ },
+ {
+  "id": "w404",
+  "text": "Next",
+  "start": 163.61,
+  "end": 163.75,
+  "entry": "H-138",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w405",
+  "text": "I",
+  "start": 163.75,
+  "end": 163.81,
+  "entry": "H-138",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w406",
+  "text": "will",
+  "start": 163.81,
+  "end": 163.97,
+  "entry": "H-138",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w407",
+  "text": "deepen",
+  "start": 163.97,
+  "end": 164.25,
+  "entry": "H-139",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w408",
+  "text": "supported",
+  "start": 164.25,
+  "end": 164.67,
+  "entry": "H-139",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w409",
+  "text": "application",
+  "start": 164.67,
+  "end": 165.18,
+  "entry": "H-139",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w410",
+  "text": "validation,",
+  "start": 165.18,
+  "end": 165.74,
+  "entry": "H-139",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w411",
+  "text": "evidence-backed",
+  "start": 165.74,
+  "end": 166.43,
+  "entry": "H-140",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w412",
+  "text": "verification,",
+  "start": 166.43,
+  "end": 167.16,
+  "entry": "H-140",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w413",
+  "text": "and",
+  "start": 167.16,
+  "end": 167.22,
+  "entry": "H-141",
+  "src": "vo",
+  "seg": "s36",
+  "asr": "control",
+  "flag": "replace"
+ },
+ {
+  "id": "w414",
+  "text": "controlled",
+  "start": 167.22,
+  "end": 167.54,
+  "entry": "H-141",
+  "src": "vo",
+  "seg": "s36",
+  "asr": "control",
+  "flag": "replace"
+ },
+ {
+  "id": "w415",
+  "text": "releases.",
+  "start": 167.54,
+  "end": 168.0,
+  "entry": "H-141",
+  "src": "vo",
+  "seg": "s36"
+ },
+ {
+  "id": "w416",
+  "text": "Later",
+  "start": 168.06,
+  "end": 168.831,
+  "entry": "H-142",
+  "src": "vo",
+  "seg": "s37",
+  "asr": "Related",
+  "flag": "replace"
+ },
+ {
+  "id": "w417",
+  "text": "directions",
+  "start": 168.831,
+  "end": 169.935,
+  "entry": "H-142",
+  "src": "vo",
+  "seg": "s37"
+ },
+ {
+  "id": "w418",
+  "text": "include",
+  "start": 169.935,
+  "end": 169.989,
+  "entry": "H-142",
+  "src": "vo",
+  "seg": "s37"
+ },
+ {
+  "id": "w419",
+  "text": "optional",
+  "start": 169.989,
+  "end": 170.042,
+  "entry": "H-143",
+  "src": "vo",
+  "seg": "s37"
+ },
+ {
+  "id": "w420",
+  "text": "on-device",
+  "start": 170.042,
+  "end": 170.096,
+  "entry": "H-143",
+  "src": "vo",
+  "seg": "s37"
+ },
+ {
+  "id": "w421",
+  "text": "inference.",
+  "start": 170.096,
+  "end": 170.15,
+  "entry": "H-143",
+  "src": "vo",
+  "seg": "s37"
+ },
+ {
+  "id": "w422",
+  "text": "I'm",
+  "start": 170.36,
+  "end": 170.76,
+  "entry": "H-144",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w423",
+  "text": "building",
+  "start": 170.76,
+  "end": 170.85,
+  "entry": "H-144",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w424",
+  "text": "Oryn",
+  "start": 170.85,
+  "end": 171.07,
+  "entry": "H-144",
+  "src": "take",
+  "seg": 170.36,
+  "asr": "Oren"
+ },
+ {
+  "id": "w425",
+  "text": "so",
+  "start": 171.07,
+  "end": 171.27,
+  "entry": "H-145",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w426",
+  "text": "operational",
+  "start": 171.27,
+  "end": 171.8,
+  "entry": "H-145",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w427",
+  "text": "knowledge",
+  "start": 171.8,
+  "end": 172.36,
+  "entry": "H-145",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w428",
+  "text": "can",
+  "start": 172.36,
+  "end": 172.57,
+  "entry": "H-146",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w429",
+  "text": "improve",
+  "start": 172.57,
+  "end": 173.1,
+  "entry": "H-146",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w430",
+  "text": "without",
+  "start": 173.1,
+  "end": 173.49,
+  "entry": "H-146",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w431",
+  "text": "surrendering",
+  "start": 173.49,
+  "end": 174.18,
+  "entry": "H-147",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w432",
+  "text": "human",
+  "start": 174.18,
+  "end": 174.47,
+  "entry": "H-147",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w433",
+  "text": "control.",
+  "start": 174.47,
+  "end": 174.66,
+  "entry": "H-147",
+  "src": "take",
+  "seg": 170.36
+ },
+ {
+  "id": "w434",
+  "text": "Explore",
+  "start": 175.6,
+  "end": 176.03,
+  "entry": "H-148",
+  "src": "vo",
+  "seg": "s38"
+ },
+ {
+  "id": "w435",
+  "text": "the",
+  "start": 176.03,
+  "end": 176.21,
+  "entry": "H-148",
+  "src": "vo",
+  "seg": "s38"
+ },
+ {
+  "id": "w436",
+  "text": "project",
+  "start": 176.21,
+  "end": 176.64,
+  "entry": "H-148",
+  "src": "vo",
+  "seg": "s38"
+ },
+ {
+  "id": "w437",
+  "text": "on",
+  "start": 176.64,
+  "end": 176.76,
+  "entry": "H-149",
+  "src": "vo",
+  "seg": "s38"
+ },
+ {
+  "id": "w438",
+  "text": "GitHub.",
+  "start": 176.76,
+  "end": 177.2,
+  "entry": "H-149",
+  "src": "vo",
+  "seg": "s38",
+  "flag": "unheard"
+ }
+]

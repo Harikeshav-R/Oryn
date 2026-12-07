@@ -1,0 +1,10 @@
+{
+  "ok": false,
+  "error": {
+    "code": "refused",
+    "message": "#hk-h4h-breadth would overlap #hk-h4g-heal at 146.367-158.367",
+    "hint": "pass --overwrite or move the named neighbour"
+  },
+  "reason": "#hk-h4h-breadth would overlap #hk-h4g-heal at 146.367-158.367",
+  "fix": "pass --overwrite or move the named neighbour"
+}

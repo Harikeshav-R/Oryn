@@ -1,0 +1,107 @@
+[
+ {
+  "id": "hk-h1-intro",
+  "absStart": 0,
+  "absEnd": 26,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h2-problem",
+  "absStart": 26,
+  "absEnd": 52,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h3a-lifecycle",
+  "absStart": 52,
+  "absEnd": 62,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h3b-ai",
+  "absStart": 62,
+  "absEnd": 73,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h3c-bob",
+  "absStart": 73,
+  "absEnd": 82,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h4a-enroll",
+  "absStart": 82,
+  "absEnd": 88,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h4b-observe",
+  "absStart": 88,
+  "absEnd": 95,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h4c-playbook",
+  "absStart": 95,
+  "absEnd": 102,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h4d-agent",
+  "absStart": 102,
+  "absEnd": 109,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h4e-simulate",
+  "absStart": 109,
+  "absEnd": 117,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h4f0-agent-run",
+  "absStart": 117,
+  "absEnd": 122,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h4f-job",
+  "absStart": 122,
+  "absEnd": 133,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h4g-heal",
+  "absStart": 133,
+  "absEnd": 147,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h4h-breadth",
+  "absStart": 147,
+  "absEnd": 159,
+  "file": "index.html",
+  "kind": "div"
+ },
+ {
+  "id": "hk-h5-close",
+  "absStart": 159,
+  "absEnd": 182,
+  "file": "index.html",
+  "kind": "div"
+ }
+]

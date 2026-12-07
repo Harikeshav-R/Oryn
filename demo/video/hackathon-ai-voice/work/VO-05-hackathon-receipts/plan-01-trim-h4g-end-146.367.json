@@ -1,0 +1,2483 @@
+{
+  "ok": true,
+  "receipt": null,
+  "file": "index.html",
+  "before": [
+    {
+      "id": "hk-h1-intro",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 0,
+      "duration": 26,
+      "end": 26,
+      "absStart": 0,
+      "absEnd": 26,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h1-intro.html",
+      "sourceFile": "compositions/hk-h1-intro.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 0
+        },
+        {
+          "kind": "graphics",
+          "index": 2
+        },
+        {
+          "kind": "graphics",
+          "index": 3
+        },
+        {
+          "kind": "graphics",
+          "index": 6
+        },
+        {
+          "kind": "graphics",
+          "index": 8
+        },
+        {
+          "kind": "graphics",
+          "index": 11
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h1-intro",
+      "warnings": [],
+      "elementId": "hk-h1-intro",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 0,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h2-problem",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 26,
+      "duration": 26,
+      "end": 52,
+      "absStart": 26,
+      "absEnd": 52,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h2-problem.html",
+      "sourceFile": "compositions/hk-h2-problem.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 1
+        },
+        {
+          "kind": "video",
+          "index": 2
+        },
+        {
+          "kind": "video",
+          "index": 3
+        },
+        {
+          "kind": "video",
+          "index": 4
+        },
+        {
+          "kind": "video",
+          "index": 5
+        },
+        {
+          "kind": "video",
+          "index": 6
+        },
+        {
+          "kind": "video",
+          "index": 7
+        },
+        {
+          "kind": "video",
+          "index": 8
+        },
+        {
+          "kind": "graphics",
+          "index": 24
+        },
+        {
+          "kind": "video",
+          "index": 9
+        },
+        {
+          "kind": "video",
+          "index": 10
+        },
+        {
+          "kind": "video",
+          "index": 11
+        },
+        {
+          "kind": "video",
+          "index": 12
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h2-problem",
+      "warnings": [],
+      "elementId": "hk-h2-problem",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 21,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h3a-lifecycle",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 52,
+      "duration": 10,
+      "end": 62,
+      "absStart": 52,
+      "absEnd": 62,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h3a-lifecycle.html",
+      "sourceFile": "compositions/hk-h3a-lifecycle.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-h3a-lifecycle",
+      "warnings": [],
+      "elementId": "hk-h3a-lifecycle",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 35,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h3b-ai",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 62,
+      "duration": 11,
+      "end": 73,
+      "absStart": 62,
+      "absEnd": 73,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h3b-ai.html",
+      "sourceFile": "compositions/hk-h3b-ai.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-h3b-ai",
+      "warnings": [],
+      "elementId": "hk-h3b-ai",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 41,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h3c-bob",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 73,
+      "duration": 9,
+      "end": 82,
+      "absStart": 73,
+      "absEnd": 82,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h3c-bob.html",
+      "sourceFile": "compositions/hk-h3c-bob.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 13
+        },
+        {
+          "kind": "video",
+          "index": 14
+        },
+        {
+          "kind": "video",
+          "index": 15
+        },
+        {
+          "kind": "video",
+          "index": 16
+        },
+        {
+          "kind": "video",
+          "index": 17
+        },
+        {
+          "kind": "graphics",
+          "index": 52
+        },
+        {
+          "kind": "graphics",
+          "index": 53
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h3c-bob",
+      "warnings": [],
+      "elementId": "hk-h3c-bob",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 48,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4a-enroll",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 82,
+      "duration": 6,
+      "end": 88,
+      "absStart": 82,
+      "absEnd": 88,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4a-enroll.html",
+      "sourceFile": "compositions/hk-h4a-enroll.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 18
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4a-enroll",
+      "warnings": [],
+      "elementId": "hk-h4a-enroll",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 55,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4b-observe",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 88,
+      "duration": 7,
+      "end": 95,
+      "absStart": 88,
+      "absEnd": 95,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4b-observe.html",
+      "sourceFile": "compositions/hk-h4b-observe.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 19
+        },
+        {
+          "kind": "graphics",
+          "index": 60
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4b-observe",
+      "warnings": [],
+      "elementId": "hk-h4b-observe",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 58,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4c-playbook",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 95,
+      "duration": 7,
+      "end": 102,
+      "absStart": 95,
+      "absEnd": 102,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4c-playbook.html",
+      "sourceFile": "compositions/hk-h4c-playbook.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 20
+        },
+        {
+          "kind": "graphics",
+          "index": 65
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4c-playbook",
+      "warnings": [],
+      "elementId": "hk-h4c-playbook",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 63,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4d-agent",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 102,
+      "duration": 7,
+      "end": 109,
+      "absStart": 102,
+      "absEnd": 109,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4d-agent.html",
+      "sourceFile": "compositions/hk-h4d-agent.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 21
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4d-agent",
+      "warnings": [],
+      "elementId": "hk-h4d-agent",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 67,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4e-simulate",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 109,
+      "duration": 8,
+      "end": 117,
+      "absStart": 109,
+      "absEnd": 117,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4e-simulate.html",
+      "sourceFile": "compositions/hk-h4e-simulate.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 22
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4e-simulate",
+      "warnings": [],
+      "elementId": "hk-h4e-simulate",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 72,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4f0-agent-run",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 117,
+      "duration": 5,
+      "end": 122,
+      "absStart": 117,
+      "absEnd": 122,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4f0-agent-run.html",
+      "sourceFile": "compositions/hk-h4f0-agent-run.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 23
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4f0-agent-run",
+      "warnings": [],
+      "elementId": "hk-h4f0-agent-run",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 76,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4f-job",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 122,
+      "duration": 11,
+      "end": 133,
+      "absStart": 122,
+      "absEnd": 133,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4f-job.html",
+      "sourceFile": "compositions/hk-h4f-job.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 24
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4f-job",
+      "warnings": [],
+      "elementId": "hk-h4f-job",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 79,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4g-heal",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 133,
+      "duration": 14,
+      "end": 147,
+      "absStart": 133,
+      "absEnd": 147,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4g-heal.html",
+      "sourceFile": "compositions/hk-h4g-heal.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 25
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4g-heal",
+      "warnings": [],
+      "elementId": "hk-h4g-heal",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 87,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4h-breadth",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 147,
+      "duration": 12,
+      "end": 159,
+      "absStart": 147,
+      "absEnd": 159,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4h-breadth.html",
+      "sourceFile": "compositions/hk-h4h-breadth.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 26
+        },
+        {
+          "kind": "video",
+          "index": 27
+        },
+        {
+          "kind": "video",
+          "index": 28
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4h-breadth",
+      "warnings": [],
+      "elementId": "hk-h4h-breadth",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 97,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h5-close",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 159,
+      "duration": 23,
+      "end": 182,
+      "absStart": 159,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h5-close.html",
+      "sourceFile": "compositions/hk-h5-close.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "graphics",
+          "index": 104
+        },
+        {
+          "kind": "video",
+          "index": 29
+        },
+        {
+          "kind": "graphics",
+          "index": 124
+        },
+        {
+          "kind": "graphics",
+          "index": 126
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h5-close",
+      "warnings": [],
+      "elementId": "hk-h5-close",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 103,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-captions",
+      "label": null,
+      "kind": "div",
+      "trackKind": "captions",
+      "start": 0,
+      "duration": 182,
+      "end": 182,
+      "absStart": 0,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 2,
+      "src": "compositions/hk-captions.html",
+      "sourceFile": "compositions/hk-captions.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "graphics",
+          "index": 1
+        },
+        {
+          "kind": "graphics",
+          "index": 4
+        },
+        {
+          "kind": "graphics",
+          "index": 5
+        },
+        {
+          "kind": "graphics",
+          "index": 7
+        },
+        {
+          "kind": "graphics",
+          "index": 9
+        },
+        {
+          "kind": "graphics",
+          "index": 10
+        },
+        {
+          "kind": "graphics",
+          "index": 12
+        },
+        {
+          "kind": "graphics",
+          "index": 13
+        },
+        {
+          "kind": "graphics",
+          "index": 14
+        },
+        {
+          "kind": "graphics",
+          "index": 15
+        },
+        {
+          "kind": "graphics",
+          "index": 16
+        },
+        {
+          "kind": "graphics",
+          "index": 17
+        },
+        {
+          "kind": "graphics",
+          "index": 18
+        },
+        {
+          "kind": "graphics",
+          "index": 20
+        },
+        {
+          "kind": "graphics",
+          "index": 22
+        },
+        {
+          "kind": "graphics",
+          "index": 23
+        },
+        {
+          "kind": "graphics",
+          "index": 25
+        },
+        {
+          "kind": "graphics",
+          "index": 26
+        },
+        {
+          "kind": "graphics",
+          "index": 27
+        },
+        {
+          "kind": "graphics",
+          "index": 28
+        },
+        {
+          "kind": "graphics",
+          "index": 29
+        },
+        {
+          "kind": "graphics",
+          "index": 30
+        },
+        {
+          "kind": "graphics",
+          "index": 31
+        },
+        {
+          "kind": "graphics",
+          "index": 32
+        },
+        {
+          "kind": "graphics",
+          "index": 33
+        },
+        {
+          "kind": "graphics",
+          "index": 34
+        },
+        {
+          "kind": "graphics",
+          "index": 36
+        },
+        {
+          "kind": "graphics",
+          "index": 37
+        },
+        {
+          "kind": "graphics",
+          "index": 38
+        },
+        {
+          "kind": "graphics",
+          "index": 39
+        },
+        {
+          "kind": "graphics",
+          "index": 40
+        },
+        {
+          "kind": "graphics",
+          "index": 42
+        },
+        {
+          "kind": "graphics",
+          "index": 43
+        },
+        {
+          "kind": "graphics",
+          "index": 44
+        },
+        {
+          "kind": "graphics",
+          "index": 45
+        },
+        {
+          "kind": "graphics",
+          "index": 46
+        },
+        {
+          "kind": "graphics",
+          "index": 47
+        },
+        {
+          "kind": "graphics",
+          "index": 49
+        },
+        {
+          "kind": "graphics",
+          "index": 50
+        },
+        {
+          "kind": "graphics",
+          "index": 51
+        },
+        {
+          "kind": "graphics",
+          "index": 54
+        },
+        {
+          "kind": "graphics",
+          "index": 56
+        },
+        {
+          "kind": "graphics",
+          "index": 57
+        },
+        {
+          "kind": "graphics",
+          "index": 59
+        },
+        {
+          "kind": "graphics",
+          "index": 61
+        },
+        {
+          "kind": "graphics",
+          "index": 62
+        },
+        {
+          "kind": "graphics",
+          "index": 64
+        },
+        {
+          "kind": "graphics",
+          "index": 66
+        },
+        {
+          "kind": "graphics",
+          "index": 68
+        },
+        {
+          "kind": "graphics",
+          "index": 69
+        },
+        {
+          "kind": "graphics",
+          "index": 70
+        },
+        {
+          "kind": "graphics",
+          "index": 71
+        },
+        {
+          "kind": "graphics",
+          "index": 73
+        },
+        {
+          "kind": "graphics",
+          "index": 74
+        },
+        {
+          "kind": "graphics",
+          "index": 75
+        },
+        {
+          "kind": "graphics",
+          "index": 77
+        },
+        {
+          "kind": "graphics",
+          "index": 78
+        },
+        {
+          "kind": "graphics",
+          "index": 80
+        },
+        {
+          "kind": "graphics",
+          "index": 81
+        },
+        {
+          "kind": "graphics",
+          "index": 82
+        },
+        {
+          "kind": "graphics",
+          "index": 83
+        },
+        {
+          "kind": "graphics",
+          "index": 84
+        },
+        {
+          "kind": "graphics",
+          "index": 85
+        },
+        {
+          "kind": "graphics",
+          "index": 86
+        },
+        {
+          "kind": "graphics",
+          "index": 88
+        },
+        {
+          "kind": "graphics",
+          "index": 89
+        },
+        {
+          "kind": "graphics",
+          "index": 90
+        },
+        {
+          "kind": "graphics",
+          "index": 91
+        },
+        {
+          "kind": "graphics",
+          "index": 92
+        },
+        {
+          "kind": "graphics",
+          "index": 93
+        },
+        {
+          "kind": "graphics",
+          "index": 94
+        },
+        {
+          "kind": "graphics",
+          "index": 95
+        },
+        {
+          "kind": "graphics",
+          "index": 96
+        },
+        {
+          "kind": "graphics",
+          "index": 98
+        },
+        {
+          "kind": "graphics",
+          "index": 99
+        },
+        {
+          "kind": "graphics",
+          "index": 100
+        },
+        {
+          "kind": "graphics",
+          "index": 101
+        },
+        {
+          "kind": "graphics",
+          "index": 102
+        },
+        {
+          "kind": "graphics",
+          "index": 105
+        },
+        {
+          "kind": "graphics",
+          "index": 112
+        },
+        {
+          "kind": "graphics",
+          "index": 114
+        },
+        {
+          "kind": "graphics",
+          "index": 118
+        },
+        {
+          "kind": "graphics",
+          "index": 122
+        },
+        {
+          "kind": "graphics",
+          "index": 123
+        },
+        {
+          "kind": "graphics",
+          "index": 125
+        },
+        {
+          "kind": "graphics",
+          "index": 127
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-captions",
+      "warnings": [],
+      "elementId": "hk-captions",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 0,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-music",
+      "label": null,
+      "kind": "audio",
+      "trackKind": "audio",
+      "start": 0,
+      "duration": 182,
+      "end": 182,
+      "absStart": 0,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 4,
+      "src": "assets/audio/hackathon-music.wav",
+      "sourceFile": null,
+      "volume": 0.4,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-music",
+      "warnings": [],
+      "elementId": "hk-music",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": 0,
+      "index": 0,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-sfx",
+      "label": null,
+      "kind": "audio",
+      "trackKind": "audio",
+      "start": 0,
+      "duration": 182,
+      "end": 182,
+      "absStart": 0,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 5,
+      "src": "assets/audio/hackathon-sfx.wav",
+      "sourceFile": null,
+      "volume": 0.25,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-sfx",
+      "warnings": [],
+      "elementId": "hk-sfx",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": 0,
+      "index": 1,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-vo",
+      "label": null,
+      "kind": "audio",
+      "trackKind": "audio",
+      "start": 0,
+      "duration": 182,
+      "end": 182,
+      "absStart": 0,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 6,
+      "src": "assets/audio/hackathon-vo.wav",
+      "sourceFile": null,
+      "volume": 1,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-vo",
+      "warnings": [],
+      "elementId": "hk-vo",
+      "hfId": null,
+      "syncOffsetFrames": null,
+      "mediaStart": 0,
+      "index": 2,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    }
+  ],
+  "after": [
+    {
+      "id": "hk-h1-intro",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 0,
+      "duration": 26,
+      "end": 26,
+      "absStart": 0,
+      "absEnd": 26,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h1-intro.html",
+      "sourceFile": "compositions/hk-h1-intro.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 0
+        },
+        {
+          "kind": "graphics",
+          "index": 2
+        },
+        {
+          "kind": "graphics",
+          "index": 3
+        },
+        {
+          "kind": "graphics",
+          "index": 6
+        },
+        {
+          "kind": "graphics",
+          "index": 8
+        },
+        {
+          "kind": "graphics",
+          "index": 11
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h1-intro",
+      "warnings": [],
+      "elementId": "hk-h1-intro",
+      "hfId": "hf-oldf",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 0,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h2-problem",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 26,
+      "duration": 26,
+      "end": 52,
+      "absStart": 26,
+      "absEnd": 52,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h2-problem.html",
+      "sourceFile": "compositions/hk-h2-problem.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 1
+        },
+        {
+          "kind": "video",
+          "index": 2
+        },
+        {
+          "kind": "video",
+          "index": 3
+        },
+        {
+          "kind": "video",
+          "index": 4
+        },
+        {
+          "kind": "video",
+          "index": 5
+        },
+        {
+          "kind": "video",
+          "index": 6
+        },
+        {
+          "kind": "video",
+          "index": 7
+        },
+        {
+          "kind": "video",
+          "index": 8
+        },
+        {
+          "kind": "graphics",
+          "index": 24
+        },
+        {
+          "kind": "video",
+          "index": 9
+        },
+        {
+          "kind": "video",
+          "index": 10
+        },
+        {
+          "kind": "video",
+          "index": 11
+        },
+        {
+          "kind": "video",
+          "index": 12
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h2-problem",
+      "warnings": [],
+      "elementId": "hk-h2-problem",
+      "hfId": "hf-czcl",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 21,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h3a-lifecycle",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 52,
+      "duration": 10,
+      "end": 62,
+      "absStart": 52,
+      "absEnd": 62,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h3a-lifecycle.html",
+      "sourceFile": "compositions/hk-h3a-lifecycle.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-h3a-lifecycle",
+      "warnings": [],
+      "elementId": "hk-h3a-lifecycle",
+      "hfId": "hf-hsxs",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 35,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h3b-ai",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 62,
+      "duration": 11,
+      "end": 73,
+      "absStart": 62,
+      "absEnd": 73,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h3b-ai.html",
+      "sourceFile": "compositions/hk-h3b-ai.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-h3b-ai",
+      "warnings": [],
+      "elementId": "hk-h3b-ai",
+      "hfId": "hf-mk6t",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 41,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h3c-bob",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 73,
+      "duration": 9,
+      "end": 82,
+      "absStart": 73,
+      "absEnd": 82,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h3c-bob.html",
+      "sourceFile": "compositions/hk-h3c-bob.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 13
+        },
+        {
+          "kind": "video",
+          "index": 14
+        },
+        {
+          "kind": "video",
+          "index": 15
+        },
+        {
+          "kind": "video",
+          "index": 16
+        },
+        {
+          "kind": "video",
+          "index": 17
+        },
+        {
+          "kind": "graphics",
+          "index": 52
+        },
+        {
+          "kind": "graphics",
+          "index": 53
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h3c-bob",
+      "warnings": [],
+      "elementId": "hk-h3c-bob",
+      "hfId": "hf-2x3u",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 48,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4a-enroll",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 82,
+      "duration": 6,
+      "end": 88,
+      "absStart": 82,
+      "absEnd": 88,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4a-enroll.html",
+      "sourceFile": "compositions/hk-h4a-enroll.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 18
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4a-enroll",
+      "warnings": [],
+      "elementId": "hk-h4a-enroll",
+      "hfId": "hf-04d5",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 55,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4b-observe",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 88,
+      "duration": 7,
+      "end": 95,
+      "absStart": 88,
+      "absEnd": 95,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4b-observe.html",
+      "sourceFile": "compositions/hk-h4b-observe.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 19
+        },
+        {
+          "kind": "graphics",
+          "index": 60
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4b-observe",
+      "warnings": [],
+      "elementId": "hk-h4b-observe",
+      "hfId": "hf-5qmd",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 58,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4c-playbook",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 95,
+      "duration": 7,
+      "end": 102,
+      "absStart": 95,
+      "absEnd": 102,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4c-playbook.html",
+      "sourceFile": "compositions/hk-h4c-playbook.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 20
+        },
+        {
+          "kind": "graphics",
+          "index": 65
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4c-playbook",
+      "warnings": [],
+      "elementId": "hk-h4c-playbook",
+      "hfId": "hf-r16r",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 63,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4d-agent",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 102,
+      "duration": 7,
+      "end": 109,
+      "absStart": 102,
+      "absEnd": 109,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4d-agent.html",
+      "sourceFile": "compositions/hk-h4d-agent.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 21
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4d-agent",
+      "warnings": [],
+      "elementId": "hk-h4d-agent",
+      "hfId": "hf-cy69",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 67,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4e-simulate",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 109,
+      "duration": 8,
+      "end": 117,
+      "absStart": 109,
+      "absEnd": 117,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4e-simulate.html",
+      "sourceFile": "compositions/hk-h4e-simulate.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 22
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4e-simulate",
+      "warnings": [],
+      "elementId": "hk-h4e-simulate",
+      "hfId": "hf-iezh",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 72,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4f0-agent-run",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 117,
+      "duration": 5,
+      "end": 122,
+      "absStart": 117,
+      "absEnd": 122,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4f0-agent-run.html",
+      "sourceFile": "compositions/hk-h4f0-agent-run.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 23
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4f0-agent-run",
+      "warnings": [],
+      "elementId": "hk-h4f0-agent-run",
+      "hfId": "hf-lr8j",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 76,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4f-job",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 122,
+      "duration": 11,
+      "end": 133,
+      "absStart": 122,
+      "absEnd": 133,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4f-job.html",
+      "sourceFile": "compositions/hk-h4f-job.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 24
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4f-job",
+      "warnings": [],
+      "elementId": "hk-h4f-job",
+      "hfId": "hf-22eg",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 79,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4g-heal",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 133,
+      "duration": 13.36699999999999,
+      "end": 146.367,
+      "absStart": 133,
+      "absEnd": 146.367,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4g-heal.html",
+      "sourceFile": "compositions/hk-h4g-heal.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 25
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4g-heal",
+      "warnings": [],
+      "elementId": "hk-h4g-heal",
+      "hfId": "hf-z2hp",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 87,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h4h-breadth",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 147,
+      "duration": 12,
+      "end": 159,
+      "absStart": 147,
+      "absEnd": 159,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h4h-breadth.html",
+      "sourceFile": "compositions/hk-h4h-breadth.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "video",
+          "index": 26
+        },
+        {
+          "kind": "video",
+          "index": 27
+        },
+        {
+          "kind": "video",
+          "index": 28
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h4h-breadth",
+      "warnings": [],
+      "elementId": "hk-h4h-breadth",
+      "hfId": "hf-x2lb",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 97,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-h5-close",
+      "label": null,
+      "kind": "div",
+      "trackKind": "graphics",
+      "start": 159,
+      "duration": 23,
+      "end": 182,
+      "absStart": 159,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 1,
+      "src": "compositions/hk-h5-close.html",
+      "sourceFile": "compositions/hk-h5-close.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "graphics",
+          "index": 104
+        },
+        {
+          "kind": "video",
+          "index": 29
+        },
+        {
+          "kind": "graphics",
+          "index": 124
+        },
+        {
+          "kind": "graphics",
+          "index": 126
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-h5-close",
+      "warnings": [],
+      "elementId": "hk-h5-close",
+      "hfId": "hf-g5vv",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 103,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-captions",
+      "label": null,
+      "kind": "div",
+      "trackKind": "captions",
+      "start": 0,
+      "duration": 182,
+      "end": 182,
+      "absStart": 0,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 2,
+      "src": "compositions/hk-captions.html",
+      "sourceFile": "compositions/hk-captions.html",
+      "volume": null,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [
+        {
+          "kind": "graphics",
+          "index": 1
+        },
+        {
+          "kind": "graphics",
+          "index": 4
+        },
+        {
+          "kind": "graphics",
+          "index": 5
+        },
+        {
+          "kind": "graphics",
+          "index": 7
+        },
+        {
+          "kind": "graphics",
+          "index": 9
+        },
+        {
+          "kind": "graphics",
+          "index": 10
+        },
+        {
+          "kind": "graphics",
+          "index": 12
+        },
+        {
+          "kind": "graphics",
+          "index": 13
+        },
+        {
+          "kind": "graphics",
+          "index": 14
+        },
+        {
+          "kind": "graphics",
+          "index": 15
+        },
+        {
+          "kind": "graphics",
+          "index": 16
+        },
+        {
+          "kind": "graphics",
+          "index": 17
+        },
+        {
+          "kind": "graphics",
+          "index": 18
+        },
+        {
+          "kind": "graphics",
+          "index": 20
+        },
+        {
+          "kind": "graphics",
+          "index": 22
+        },
+        {
+          "kind": "graphics",
+          "index": 23
+        },
+        {
+          "kind": "graphics",
+          "index": 25
+        },
+        {
+          "kind": "graphics",
+          "index": 26
+        },
+        {
+          "kind": "graphics",
+          "index": 27
+        },
+        {
+          "kind": "graphics",
+          "index": 28
+        },
+        {
+          "kind": "graphics",
+          "index": 29
+        },
+        {
+          "kind": "graphics",
+          "index": 30
+        },
+        {
+          "kind": "graphics",
+          "index": 31
+        },
+        {
+          "kind": "graphics",
+          "index": 32
+        },
+        {
+          "kind": "graphics",
+          "index": 33
+        },
+        {
+          "kind": "graphics",
+          "index": 34
+        },
+        {
+          "kind": "graphics",
+          "index": 36
+        },
+        {
+          "kind": "graphics",
+          "index": 37
+        },
+        {
+          "kind": "graphics",
+          "index": 38
+        },
+        {
+          "kind": "graphics",
+          "index": 39
+        },
+        {
+          "kind": "graphics",
+          "index": 40
+        },
+        {
+          "kind": "graphics",
+          "index": 42
+        },
+        {
+          "kind": "graphics",
+          "index": 43
+        },
+        {
+          "kind": "graphics",
+          "index": 44
+        },
+        {
+          "kind": "graphics",
+          "index": 45
+        },
+        {
+          "kind": "graphics",
+          "index": 46
+        },
+        {
+          "kind": "graphics",
+          "index": 47
+        },
+        {
+          "kind": "graphics",
+          "index": 49
+        },
+        {
+          "kind": "graphics",
+          "index": 50
+        },
+        {
+          "kind": "graphics",
+          "index": 51
+        },
+        {
+          "kind": "graphics",
+          "index": 54
+        },
+        {
+          "kind": "graphics",
+          "index": 56
+        },
+        {
+          "kind": "graphics",
+          "index": 57
+        },
+        {
+          "kind": "graphics",
+          "index": 59
+        },
+        {
+          "kind": "graphics",
+          "index": 61
+        },
+        {
+          "kind": "graphics",
+          "index": 62
+        },
+        {
+          "kind": "graphics",
+          "index": 64
+        },
+        {
+          "kind": "graphics",
+          "index": 66
+        },
+        {
+          "kind": "graphics",
+          "index": 68
+        },
+        {
+          "kind": "graphics",
+          "index": 69
+        },
+        {
+          "kind": "graphics",
+          "index": 70
+        },
+        {
+          "kind": "graphics",
+          "index": 71
+        },
+        {
+          "kind": "graphics",
+          "index": 73
+        },
+        {
+          "kind": "graphics",
+          "index": 74
+        },
+        {
+          "kind": "graphics",
+          "index": 75
+        },
+        {
+          "kind": "graphics",
+          "index": 77
+        },
+        {
+          "kind": "graphics",
+          "index": 78
+        },
+        {
+          "kind": "graphics",
+          "index": 80
+        },
+        {
+          "kind": "graphics",
+          "index": 81
+        },
+        {
+          "kind": "graphics",
+          "index": 82
+        },
+        {
+          "kind": "graphics",
+          "index": 83
+        },
+        {
+          "kind": "graphics",
+          "index": 84
+        },
+        {
+          "kind": "graphics",
+          "index": 85
+        },
+        {
+          "kind": "graphics",
+          "index": 86
+        },
+        {
+          "kind": "graphics",
+          "index": 88
+        },
+        {
+          "kind": "graphics",
+          "index": 89
+        },
+        {
+          "kind": "graphics",
+          "index": 90
+        },
+        {
+          "kind": "graphics",
+          "index": 91
+        },
+        {
+          "kind": "graphics",
+          "index": 92
+        },
+        {
+          "kind": "graphics",
+          "index": 93
+        },
+        {
+          "kind": "graphics",
+          "index": 94
+        },
+        {
+          "kind": "graphics",
+          "index": 95
+        },
+        {
+          "kind": "graphics",
+          "index": 96
+        },
+        {
+          "kind": "graphics",
+          "index": 98
+        },
+        {
+          "kind": "graphics",
+          "index": 99
+        },
+        {
+          "kind": "graphics",
+          "index": 100
+        },
+        {
+          "kind": "graphics",
+          "index": 101
+        },
+        {
+          "kind": "graphics",
+          "index": 102
+        },
+        {
+          "kind": "graphics",
+          "index": 105
+        },
+        {
+          "kind": "graphics",
+          "index": 112
+        },
+        {
+          "kind": "graphics",
+          "index": 114
+        },
+        {
+          "kind": "graphics",
+          "index": 118
+        },
+        {
+          "kind": "graphics",
+          "index": 122
+        },
+        {
+          "kind": "graphics",
+          "index": 123
+        },
+        {
+          "kind": "graphics",
+          "index": 125
+        },
+        {
+          "kind": "graphics",
+          "index": 127
+        }
+      ],
+      "inside": [],
+      "ref": "#hk-captions",
+      "warnings": [],
+      "elementId": "hk-captions",
+      "hfId": "hf-0kys",
+      "syncOffsetFrames": null,
+      "mediaStart": null,
+      "index": 0,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-music",
+      "label": null,
+      "kind": "audio",
+      "trackKind": "audio",
+      "start": 0,
+      "duration": 182,
+      "end": 182,
+      "absStart": 0,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 4,
+      "src": "assets/audio/hackathon-music.wav",
+      "sourceFile": null,
+      "volume": 0.4,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-music",
+      "warnings": [],
+      "elementId": "hk-music",
+      "hfId": "hf-q045",
+      "syncOffsetFrames": null,
+      "mediaStart": 0,
+      "index": 0,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-sfx",
+      "label": null,
+      "kind": "audio",
+      "trackKind": "audio",
+      "start": 0,
+      "duration": 182,
+      "end": 182,
+      "absStart": 0,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 5,
+      "src": "assets/audio/hackathon-sfx.wav",
+      "sourceFile": null,
+      "volume": 0.25,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-sfx",
+      "warnings": [],
+      "elementId": "hk-sfx",
+      "hfId": "hf-obp4",
+      "syncOffsetFrames": null,
+      "mediaStart": 0,
+      "index": 1,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    },
+    {
+      "id": "hk-vo",
+      "label": null,
+      "kind": "audio",
+      "trackKind": "audio",
+      "start": 0,
+      "duration": 182,
+      "end": 182,
+      "absStart": 0,
+      "absEnd": 182,
+      "file": "index.html",
+      "trackIndex": 6,
+      "src": "assets/audio/hackathon-vo.wav",
+      "sourceFile": null,
+      "volume": 1,
+      "lanes": [],
+      "laneError": null,
+      "playbackRate": null,
+      "audioGroup": null,
+      "role": null,
+      "durationAuthored": true,
+      "durationSource": "authored",
+      "pendingReason": null,
+      "children": [],
+      "inside": [],
+      "ref": "#hk-vo",
+      "warnings": [],
+      "elementId": "hk-vo",
+      "hfId": "hf-tp61",
+      "syncOffsetFrames": null,
+      "mediaStart": 0,
+      "index": 2,
+      "nested": false,
+      "host": null,
+      "hostRow": null,
+      "parentRow": null
+    }
+  ],
+  "warnings": [],
+  "planned": true,
+  "_meta": {
+    "version": "0.10.4",
+    "updateAvailable": false,
+    "skillsOutdated": 9,
+    "skillsMissing": 0
+  }
+}

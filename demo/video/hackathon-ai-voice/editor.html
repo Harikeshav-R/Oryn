@@ -1,0 +1,301 @@
+<!doctype html>
+<!--
+KIT-02 · editor.html  (FRT-05 timeline preview player and scrubber, FRT-04 safe-area guides)
+
+Preview and capture tooling only. It never appears in either delivered cut and is never mounted from index.html.
+It does not contain the film: it shows the real composition of the project it is served from, in a same-origin
+iframe, and every frame shown is the HyperFrames runtime's own seek of that composition to an explicit integer frame.
+The editor never touches media, timelines or the composition DOM; it only sends the runtime's parent-control
+messages ({source:"hf-parent", type:"control", action:"seek", frame, fps}).
+
+Install: copy this file to <project>/editor.html (the camera harness builder does) and open it through that
+project's `npx hyperframes preview` server. It must be same-origin with the composition: the preview server
+sandboxes a composition framed by another origin, and its media then fails to load.
+
+  http://localhost:<port>/api/projects/<id>/preview/editor.html
+      [?hackathon=<project api url>&launch=<project api url>][&cut=launch][&frame=2460][&guides=0]
+  project api url = http://localhost:<port>/api/projects/<id>
+Each cut is its own project on its own preview server, so selecting the other cut opens that project's editor at
+the same frame (the explicit frame is retained). A cut with no URL is disabled.
+
+Guides (ACTION SAFE [64,36,1152,648], TITLE SAFE [128,72,1024,576], authored 1280x720) are drawn here, over the
+iframe, so they cannot reach an export. "Capture frame" opens the preview server's own server-side frame render of
+the composition (thumbnail/index.html?t=<frame/30>&format=png), which has no editor chrome and no guides.
+Play advances the frame from an explicit user-started clock and seeks each frame; a paused editor never moves.
+Keys on the slider: arrows step 1 frame, Shift+arrows 30 frames (1 s), Home/End first/last frame; Space toggles play.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Oryn stage kit · timeline preview</title>
+<style>
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 400; font-style: normal; src: url("assets/kit/fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 600; font-style: normal; src: url("assets/kit/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); }
+  :root { --bone: #F6F6F3; --ink: #0A0A0A; --hairline: #DFDFD8; --white: #FFFFFF; --muted: #55554F; --guide: #8A8A83; }
+  html, body { margin: 0; background: var(--bone); color: var(--ink); font-family: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+  #editor { position: relative; width: 1280px; height: 720px; }
+  .toolbar { position: absolute; left: 0; top: 0; width: 1280px; height: 48px; box-sizing: border-box; padding: 0 16px;
+    display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--hairline); background: var(--bone); }
+  .group { display: flex; gap: 4px; }
+  .sep { width: 1px; height: 24px; background: var(--hairline); margin: 0 8px; }
+  .spacer { flex: 1; }
+  button { font: inherit; font-size: 13px; line-height: 1.3846; height: 32px; padding: 0 12px; display: inline-flex; align-items: center; gap: 6px;
+    border: 1px solid var(--hairline); border-radius: 6px; background: var(--white); color: var(--ink); cursor: pointer;
+    transition: background-color 150ms ease-out, border-color 150ms ease-out, color 150ms ease-out; }
+  button.icon { width: 32px; padding: 0; justify-content: center; }
+  button:hover { border-color: var(--ink); }
+  button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bone); }
+  button:disabled { color: var(--muted); border-color: var(--hairline); cursor: default; }
+  button svg { width: 16px; height: 16px; flex: none; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .viewport { position: absolute; left: 160px; top: 64px; width: 960px; height: 540px; overflow: hidden; background: var(--bone);
+    box-shadow: 0 0 0 1px var(--hairline); }
+  .viewport iframe { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; border: 0; transform: scale(0.5); transform-origin: 0 0; }
+  /* Preview-only guides, authored 1280x720 shown at 0.75 (960x540). Never inside the composition. */
+  .guides { position: absolute; inset: 0; pointer-events: none; }
+  .guides[hidden] { display: none; }
+  .guide { position: absolute; box-sizing: border-box; border: 1px dashed var(--guide); }
+  .guide span { position: absolute; left: 4px; top: 2px; padding: 0 4px; font-size: 11px; line-height: 16px; letter-spacing: 0.05em;
+    color: var(--muted); background: rgba(246, 246, 243, 0.85); white-space: nowrap; }
+  .guide.action { left: 48px; top: 27px; width: 864px; height: 486px; }
+  .guide.title { left: 96px; top: 54px; width: 768px; height: 432px; }
+  .timeline { position: absolute; left: 80px; top: 620px; width: 1120px; height: 72px; }
+  #slider { position: absolute; left: 80px; top: 22px; width: 900px; height: 24px; margin: 0; accent-color: var(--ink); cursor: pointer; }
+  .row { position: absolute; left: 80px; top: 50px; width: 900px; height: 22px; display: flex; align-items: center; justify-content: space-between;
+    font-size: 12px; line-height: 1.5; }
+  .row label { display: flex; align-items: center; gap: 8px; }
+  #frame-input { font: inherit; font-size: 12px; width: 64px; height: 20px; box-sizing: border-box; padding: 0 4px; border: 1px solid var(--hairline);
+    border-radius: 4px; background: var(--white); color: var(--ink); font-variant-numeric: tabular-nums; }
+  #readout { font-variant-numeric: tabular-nums; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+</head>
+<body>
+<div id="editor" data-frame="0" data-cut="hackathon">
+  <div class="toolbar" role="toolbar" aria-label="Preview controls">
+    <div class="group" role="group" aria-label="Cut">
+      <button type="button" id="cut-hackathon" data-cut="hackathon" aria-pressed="true">Hackathon</button>
+      <button type="button" id="cut-launch" data-cut="launch" aria-pressed="false">Launch</button>
+    </div>
+    <div class="sep" aria-hidden="true"></div>
+    <div class="group">
+      <button type="button" class="icon" id="first" aria-label="First frame" title="First frame (Home)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" x2="5" y1="19" y2="5"/></svg>
+      </button>
+      <button type="button" id="play">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>Play
+      </button>
+      <button type="button" id="pause" disabled>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>Pause
+      </button>
+      <button type="button" class="icon" id="last" aria-label="Last frame" title="Last frame (End)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" x2="19" y1="5" y2="19"/></svg>
+      </button>
+    </div>
+    <div class="spacer"></div>
+    <button type="button" id="guides-toggle" aria-pressed="true">Safe areas</button>
+    <button type="button" id="capture">Capture frame</button>
+  </div>
+
+  <div class="viewport" id="viewport" data-rendered-frame="">
+    <div class="guides" id="guides" aria-hidden="true">
+      <div class="guide action"><span>ACTION SAFE</span></div>
+      <div class="guide title"><span>TITLE SAFE</span></div>
+    </div>
+  </div>
+
+  <div class="timeline">
+    <input type="range" id="slider" min="0" max="5399" step="1" value="0" aria-label="Frame" aria-valuetext="Frame 0">
+    <div class="row">
+      <label for="frame-input">Frame <input type="number" id="frame-input" min="0" max="5399" step="1" value="0" inputmode="numeric"></label>
+      <output id="readout" aria-live="off">00:00.00 / 03:00.00</output>
+    </div>
+  </div>
+  <div class="sr" id="status" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var FPS = 30;
+  var FILM_FRAMES = 5400; /* whole film at 30 fps: frames 0-5399 */
+  var CUTS = ["hackathon", "launch"];
+  var params = new URLSearchParams(location.search);
+  var $ = function (id) { return document.getElementById(id); };
+  var editor = $("editor"), viewport = $("viewport"), slider = $("slider"), frameInput = $("frame-input");
+  var readout = $("readout"), guidesEl = $("guides"), status = $("status");
+
+  /* This page previews the project it is served from: <base>/preview/editor.html -> <base>/preview. */
+  var own = location.origin + location.pathname.replace(/\/preview\/[^\/]*$/, "");
+  var bases = {};
+  CUTS.forEach(function (c) {
+    var b = params.get(c);
+    bases[c] = b ? b.replace(/\/+$/, "") : null;
+  });
+  var cut = CUTS.indexOf(params.get("cut")) >= 0 ? params.get("cut")
+    : (CUTS.filter(function (c) { return bases[c] === own; })[0] || "hackathon");
+  bases[cut] = own;
+  var frameCount = FILM_FRAMES, rendered;
+  var frame = 0;
+  var guides = params.get("guides") !== "0";
+  var playing = false, raf = 0, origin = null;
+
+  function lastFrame() { return frameCount - 1; }
+  function clampFrame(f) { f = Math.round(Number(f)); return isFinite(f) ? Math.max(0, Math.min(lastFrame(), f)) : 0; }
+  function stamp(f) {
+    var cs = Math.floor(f * 100 / FPS);
+    var m = Math.floor(cs / 6000), s = Math.floor(cs / 100) % 60, c = cs % 100;
+    return (m < 10 ? "0" : "") + m + ":" + (s < 10 ? "0" : "") + s + "." + (c < 10 ? "0" : "") + c;
+  }
+  var iframe = document.createElement("iframe");
+  iframe.title = (cut === "hackathon" ? "Hackathon" : "Launch") + " composition";
+  iframe.setAttribute("tabindex", "-1");
+  iframe.src = own + "/preview";
+  viewport.insertBefore(iframe, guidesEl);
+
+  function post(msg) {
+    if (!iframe.contentWindow) return;
+    msg.source = "hf-parent";
+    msg.type = "control";
+    iframe.contentWindow.postMessage(msg, "*");
+  }
+  function seek() { post({ action: "seek", frame: frame, fps: FPS }); }
+  function query(c) {
+    var q = new URLSearchParams();
+    CUTS.forEach(function (k) { if (bases[k]) q.set(k, bases[k]); });
+    q.set("cut", c);
+    q.set("frame", String(frame));
+    q.set("guides", guides ? "1" : "0");
+    return q;
+  }
+  function cutHref(c) { return bases[c] ? bases[c] + "/preview/editor.html?" + query(c).toString() : ""; }
+
+  function render() {
+    var last = lastFrame();
+    slider.max = String(last);
+    frameInput.max = String(last);
+    slider.value = String(frame);
+    slider.setAttribute("aria-valuetext", "Frame " + frame + " of " + last);
+    if (document.activeElement !== frameInput) frameInput.value = String(frame);
+    readout.textContent = stamp(frame) + " / " + stamp(frameCount);
+    editor.dataset.frame = String(frame);
+    editor.dataset.cut = cut;
+    editor.dataset.lastFrame = String(last);
+    CUTS.forEach(function (c) {
+      var b = $("cut-" + c);
+      b.setAttribute("aria-pressed", String(c === cut));
+      b.disabled = !bases[c];
+      b.dataset.href = c === cut ? "" : cutHref(c);
+    });
+    viewport.dataset.renderedFrame = rendered === undefined ? "" : String(rendered);
+    guidesEl.hidden = !guides;
+    $("guides-toggle").setAttribute("aria-pressed", String(guides));
+    $("play").disabled = playing;
+    $("pause").disabled = !playing;
+  }
+  function persist() {
+    history.replaceState(null, "", "?" + query(cut).toString());
+  }
+  function setFrame(f, fromClock) {
+    var next = clampFrame(f);
+    if (next === frame && fromClock) return;
+    frame = next;
+    seek();
+    render();
+    if (!fromClock) persist();
+  }
+
+  function tick(ts) {
+    if (!playing) return;
+    if (origin.t === null) origin.t = ts;
+    var f = origin.f + Math.floor((ts - origin.t) * FPS / 1000);
+    if (f >= lastFrame()) { setFrame(lastFrame(), true); pause(); return; }
+    setFrame(f, true);
+    raf = requestAnimationFrame(tick);
+  }
+  function play() {
+    if (playing) return;
+    if (frame >= lastFrame()) setFrame(0);
+    playing = true;
+    origin = { f: frame, t: null };
+    raf = requestAnimationFrame(tick);
+    render();
+  }
+  function pause() {
+    if (!playing) return;
+    playing = false;
+    cancelAnimationFrame(raf);
+    render();
+    persist();
+  }
+  function setCut(c) {
+    if (c === cut || !bases[c]) return;
+    pause();
+    persist();
+    location.assign(cutHref(c)); /* the other cut is another project: open its editor at the same frame */
+  }
+  function captureUrl() {
+    return own + "/thumbnail/index.html?t=" + (frame / FPS).toFixed(6) + "&format=png&w=1920&h=1080";
+  }
+  function capture() {
+    pause();
+    var url = captureUrl();
+    editor.dataset.lastCapture = url;
+    status.textContent = "Captured frame " + frame;
+    window.open(url, "_blank", "noopener");
+  }
+
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || d.source !== "hf-preview" || e.source !== iframe.contentWindow) return;
+    if (d.type === "ready") { post({ action: "pause" }); seek(); }
+    if (d.type === "timeline" && d.durationInFrames > 0) {
+      frameCount = d.durationInFrames;
+      frame = clampFrame(frame);
+      seek();
+    }
+    if (d.type === "state" && typeof d.frame === "number") rendered = d.frame;
+    render();
+  });
+
+  document.querySelectorAll("[data-cut]").forEach(function (b) {
+    if (b.tagName === "BUTTON") b.addEventListener("click", function () { setCut(b.dataset.cut); });
+  });
+  $("play").addEventListener("click", play);
+  $("pause").addEventListener("click", pause);
+  $("first").addEventListener("click", function () { pause(); setFrame(0); });
+  $("last").addEventListener("click", function () { pause(); setFrame(lastFrame()); });
+  $("guides-toggle").addEventListener("click", function () { guides = !guides; render(); persist(); });
+  $("capture").addEventListener("click", capture);
+  slider.addEventListener("input", function () { pause(); setFrame(slider.value); });
+  slider.addEventListener("keydown", function (e) {
+    var step = e.shiftKey ? FPS : 1;
+    var next;
+    switch (e.key) {
+      case "ArrowRight": case "ArrowUp": next = frame + step; break;
+      case "ArrowLeft": case "ArrowDown": next = frame - step; break;
+      case "Home": next = 0; break;
+      case "End": next = lastFrame(); break;
+      default: return;
+    }
+    e.preventDefault();
+    pause();
+    setFrame(next);
+  });
+  frameInput.addEventListener("change", function () { pause(); setFrame(frameInput.value); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== " " || e.repeat) return;
+    var t = e.target;
+    if (t.tagName === "BUTTON" || (t.tagName === "INPUT" && t.type !== "range")) return;
+    e.preventDefault();
+    if (playing) pause(); else play();
+  });
+
+  frame = clampFrame(params.get("frame") || 0);
+  render();
+})();
+</script>
+</body>
+</html>
