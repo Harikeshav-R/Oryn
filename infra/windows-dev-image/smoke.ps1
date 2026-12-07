@@ -14,6 +14,7 @@ $required = @(
   'C:\oryn-dev\with-openai-key.ps1',
   'C:\oryn-dev\autonomous-bootstrap.ps1',
   'C:\oryn-dev\autonomous-worker.ps1',
+  'C:\oryn-dev\github-app-token.mjs',
   'C:\oryn-dev\dispatch-autonomous.sh',
   'C:\Users\Public\Desktop\oryn-record-desktop.ps1',
   'C:\Tools\bun\bun.exe',
