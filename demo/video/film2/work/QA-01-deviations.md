@@ -29,3 +29,22 @@ The model did not listen to anything; every verdict above is the owner's answer 
 - **F2-QA-03:** the owner picks the exact file by 09:00 ET Thu 2026-12-10; the form answer "ship the AI version only" makes that the AI delivery, still to be confirmed against the inspected file.
 - **F2-SUB-04:** upload unlisted and replace the link by 12:00 ET Thu 2026-12-10; the owner presses any final submit; the model never claims logged-out playback or audio it did not observe.
 - **Owner-voice path (if ever resumed):** `VO-02-notes.md`, `VO-02-recording-guide.md`; build `index-owner.html` per `captions-switch.md`; the review of that version is a separate QA-01 pass.
+
+## Decisions on the remaining open questions ("go with your recommendations", 2026-12-07)
+| # | Open item | Decision |
+|---|---|---|
+| 1 | QA01-4 empty bone frame at 50.000 | Leave as is: one frame, no black, picture is locked; an amendment would stale the render, captions timing check and the QA gates for no visible gain. |
+| 2 | QA01-5 ten long cue tails, QA01-2 19 short cues | Leave as is: the owner kept the captions; trimming tails would change cue timing against the approved speech. |
+| 3 | QA01-6, QA01-7 | Accepted (E3; N10 path and strip kept at F2-NV-polish). |
+| 4 | R2 "Customer onboarding" as a banned word | Not a defect. The owner's banned words are "prototype", "mock", "fixture"; the generality screen labels are authorized by C-28 and A8. Future audits must not re-file it. |
+| 5 | Second F2-QA-01 checklist line (fix P0 and document decisions) | Ticked for the AI version (no P0; decisions recorded). The owner version is not reviewed and not planned unless VO-02 resumes. |
+| 6 | SUB-02/03 drafts made in this session | Kept; committed as drafts (`a1873c2`) pending the S13 gate after QA-02. Known limits from `slides/REVIEW-SUB-02.md`: slide 2 uses a workspace still instead of three connected windows, slide 5 a source-ID line instead of three cards, screenshot details are small, presenter navigation not tested; slide 9 follows A8/C-28 where Appendix A predates it; the project-page field limits other than the 100-character description are unrecorded. |
+| 7 | Thumbnail F2-SUB-01 | Moves into the QA-02 wave as a parallel task (D6); kept only if the delivery passes D1 and D2. |
+
+## Deviations from the QA-01 prompt (for future agents)
+- No Wave 2 fix batch and no second review batch: no P0 and no cheap P1 existed, and the picture, captions and mix are unchanged (`QA-01-manifest.json` equals `AI-VERSION-manifest.json`).
+- The 120 s A7 identity ("pixel-identical to before") could not be re-proved: no pre-A7 render exists. Instead the 119.9667/120.0 and 120.9667/121.0 frame pairs of the draft were shown identical and 120.5 was viewed.
+- The owner form asked about "S-IDs retakes" in free text only; the owner gave none, so no clip is marked for regeneration.
+- Scratch dirs and sheets lived in /tmp and `work/qa01-snaps/` (gitignored); /tmp was deleted, so a later agent re-derives numbers from the draft or the committed notes (`REVIEW.md`).
+- R1's A7 diff compared different times (not pre/post-A7); ignore its "FAIL"-style numbers for 119.967-121.0.
+- `index.html` mounts one premix lane (AI-VERSION deviation 1); QA-02 must probe the delivery for exactly one audio stream and no doubled captions.

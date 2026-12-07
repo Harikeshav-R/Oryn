@@ -1133,7 +1133,7 @@ REPORT: files, actual LUFS/dBTP, clipping, checks and outstanding listening; sto
 **Wave prompt.** For the parallelized session (AI version first) use `docs/video/film2/work/F2-QA-01-prompt.md`.
 **Checklist**
 - [x] Inspect review sheets, 360 px phone views and every seam/midpoint for both versions. (AI version only, 2026-12-07; the owner version is pending VO-02.)
-- [ ] Fix P0 defects and document remaining decisions and human audio review. (AI version: no P0, decisions and owner answers recorded in REVIEW.md; leave open until the owner version exists.)
+- [x] Fix P0 defects and document remaining decisions and human audio review. (AI version, 2026-12-07: no P0; P1/P2 decisions and the owner's answers are in REVIEW.md and `work/QA-01-deviations.md`. The owner version is not reviewed: VO-02 is deferred, the owner chose to ship the AI version only.)
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-QA-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, hyperframes review/captions/sound and demo-video-pipeline stage-12. SOURCE OF TRUTH: storyboard, claims, tokens, deviations, actual speech and footage evidence. INPUTS: F2-AUD-02 versions, F2-VO-04 conform and F2-NV-polish approval.
@@ -1149,7 +1149,7 @@ REPORT: findings, fixes, evidence paths and open gates; stop.
 ```
 
 ### F2-QA-02 · Render and inspect deliveries
-**Why / depends on:** F2-QA-01 review and human audio/picture checks.
+**Why / depends on:** F2-QA-01 review and human audio/picture checks. **Scope (owner, 2026-12-07): the AI delivery only**; the owner delivery is not rendered unless VO-02 resumes. For the parallelized session use `docs/video/film2/work/F2-QA-02-prompt.md`.
 **Checklist**
 - [ ] Render and inspect drafts, then both delivery MP4s.
 - [ ] Confirm exactly 6,960 frames, 232.0 s, 30 fps and audio for each.
