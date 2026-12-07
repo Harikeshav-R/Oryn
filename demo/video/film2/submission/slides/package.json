@@ -1,0 +1,1 @@
+{"name":"oryn-contest-slides","private":true,"type":"module","scripts":{"build":"node build.mjs","present":"npx --yes hyperframes@0.9.85 present .","check":"npx --yes hyperframes@0.9.85 check --json"}}
