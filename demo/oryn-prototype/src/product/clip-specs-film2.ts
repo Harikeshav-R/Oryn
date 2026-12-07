@@ -4,8 +4,15 @@ import { FILM2_DETAIL_ANCHORS, FILM2_DETAIL_FRAMES as F, FILM2_DETAIL_POINTS as 
 import { FILM2_GUIDE_ANCHORS, GUIDE_POINTS } from './film2-guide-layout'
 import { FILM2_HEAL_ANCHORS, HEAL_POINTS } from './film2-heal-layout'
 import { HEAL_FRAMES, HEAL_TEXT } from './film2-heal-model'
+import { FILM2_LEARN_ANCHORS, LEARN_POINTS } from './film2-learn-layout'
+import { LEARN_FRAMES, LEARN_TEXT } from './film2-learn-model'
+import { FILM2_OBSERVE_ANCHORS, OBSERVE_POINTS } from './film2-observe-layout'
+import { OBSERVE_FRAMES, OBSERVE_TEXT } from './film2-observe-model'
+import { FILM2_VALUE_ANCHORS } from './film2-value-layout'
 import { FILM2_VERIFY_ANCHORS } from './film2-verify-layout'
 import { FILM2_WALL_ANCHORS } from './film2-wall-layout'
+import { FILM2_WORK_ANCHORS, WORK_POINTS } from './film2-work-layout'
+import { WORK_FRAMES, WORK_TEXT } from './film2-work-model'
 
 /**
  * F2-SC-01, f2-n6-agent-detail (S-601 to S-608). The agent cursor opens the invoice email, reads the
@@ -138,7 +145,80 @@ const HEAL: Pick<ClipSpec, 'start' | 'anchors' | 'moves' | 'types' | 'overlays' 
   ],
 }
 
-// Surfaces and anchors are supplied by F2-PRT-02 through F2-PRT-07.
+/**
+ * F2-SC-06, f2-n2-work (S-201 to S-204). Priya's ink pointer opens the email, compares the records, posts the bill
+ * and types the tracker status. Moves have no target because the stage supplies highlights.
+ */
+const WORK: Pick<ClipSpec, 'start' | 'anchors' | 'moves' | 'types' | 'overlays' | 'pointer'> = {
+  start: WORK_POINTS.start,
+  anchors: FILM2_WORK_ANCHORS,
+  moves: [
+    place(0, WORK_POINTS.start),
+    go(12, 18, WORK_POINTS.row, undefined, []),
+    go(126, 24, WORK_POINTS.po, undefined, []),
+    go(186, 24, WORK_POINTS.invoice, undefined, []),
+    go(246, 24, WORK_POINTS.post, undefined, []),
+    go(306, 24, WORK_POINTS.tracker, undefined, []),
+  ],
+  types: [{ frame: WORK_FRAMES.typeStart, target: 'work-tracker-status', text: WORK_TEXT.trackerStatus, charsPerSecond: 28, seed: 4, durationFrames: WORK_FRAMES.typeFrames }],
+  overlays: [
+    { frame: 0, id: `human:label:${WORK_TEXT.person.first}`, visible: true },
+    { frame: WORK_FRAMES.typeStart + WORK_FRAMES.typeFrames, id: 'caret:work-tracker-status', visible: false },
+  ],
+  pointer: [{ frame: WORK_FRAMES.pointerOff, visible: false }],
+}
+
+/**
+ * F2-SC-06, f2-n3-observe (S-301 to S-304). Priya enables observation, visits the exclusions and masked field,
+ * then follows the observed steps. Moves have no target; the stage supplies highlights.
+ */
+const OBSERVE: Pick<ClipSpec, 'start' | 'anchors' | 'moves' | 'overlays' | 'pointer'> = {
+  start: OBSERVE_POINTS.start,
+  anchors: FILM2_OBSERVE_ANCHORS,
+  moves: [
+    place(0, OBSERVE_POINTS.start),
+    go(12, 18, OBSERVE_POINTS.toggle, undefined, []),
+    go(120, 24, OBSERVE_POINTS.excluded),
+    go(246, 24, OBSERVE_POINTS.masked, undefined, []),
+    go(OBSERVE_FRAMES.stepFrames[0] - 24, 24, OBSERVE_POINTS.steps[0]!),
+    go(OBSERVE_FRAMES.stepFrames[1] - 23, 23, OBSERVE_POINTS.steps[1]!),
+    go(OBSERVE_FRAMES.stepFrames[2] - 23, 23, OBSERVE_POINTS.steps[2]!),
+    go(OBSERVE_FRAMES.stepFrames[3] - 23, 23, OBSERVE_POINTS.steps[3]!),
+    go(OBSERVE_FRAMES.stepFrames[4] - 23, 23, OBSERVE_POINTS.steps[4]!),
+  ],
+  overlays: [{ frame: 0, id: `human:label:${OBSERVE_TEXT.person.first}`, visible: true }],
+  pointer: [],
+}
+
+/**
+ * F2-SC-06, f2-n5-learn (S-501 to S-506). Marcus's ink pointer appears only for playbook and release approvals.
+ * Moves have no target because the stage supplies highlights; the surface draws the simulator's running ring.
+ */
+const LEARN: Pick<ClipSpec, 'start' | 'anchors' | 'moves' | 'overlays' | 'pointer'> = {
+  start: LEARN_POINTS.playbookStart,
+  anchors: FILM2_LEARN_ANCHORS,
+  moves: [
+    place(LEARN_FRAMES.playbook, LEARN_POINTS.playbookStart),
+    go(LEARN_FRAMES.playbookApprove - 24, 24, LEARN_POINTS.playbookApprove, undefined, []),
+    place(LEARN_FRAMES.release, LEARN_POINTS.releaseStart),
+    go(LEARN_FRAMES.releaseApprove - 22, 22, LEARN_POINTS.releaseApprove, undefined, []),
+  ],
+  overlays: [{ frame: LEARN_FRAMES.playbook, id: `human:label:${LEARN_TEXT.reviewer.name.split(' ')[0]}`, visible: true }],
+  pointer: [
+    { frame: 0, visible: false },
+    { frame: LEARN_FRAMES.playbook, visible: true },
+    { frame: LEARN_FRAMES.draft, visible: false },
+    { frame: LEARN_FRAMES.release, visible: true },
+  ],
+}
+
+/**
+ * F2-SC-07, f2-n11-value (S-1101). The surface draws the figures as a pure function of frame;
+ * the spec declares only anchors and has no pointer, actions or typing.
+ */
+const VALUE: Pick<ClipSpec, 'anchors'> = { anchors: FILM2_VALUE_ANCHORS }
+
+// All nine clips have surfaces and anchors supplied by F2-PRT-02 through F2-PRT-07.
 const definitions = [
   ['f2-n2-work', 'N2', 480, 480, [[0, 'S-201'], [120, 'S-202'], [240, 'S-203'], [360, 'S-204']]],
   ['f2-n3-observe', 'N3', 960, 540, [[0, 'S-301'], [120, 'S-302'], [240, 'S-303'], [360, 'S-304']]],
@@ -154,11 +234,15 @@ const definitions = [
 export const FILM2_CLIP_SPECS: readonly ClipSpec[] = definitions.map(([clipId, scene, filmStartFrame, durationFrames, entries]) => ({
   cut: 'film2', clipId, scene, filmStartFrame, durationFrames, seed: 20261206,
   start: [0, 0], anchors: {}, moves: [], actions: [], pointer: [],
+  ...(clipId === 'f2-n2-work' ? WORK : {}),
+  ...(clipId === 'f2-n3-observe' ? OBSERVE : {}),
+  ...(clipId === 'f2-n5-learn' ? LEARN : {}),
   ...(clipId === 'f2-n6-agent-detail' ? DETAIL : {}),
   ...(clipId === 'f2-n6-agent-wall' ? WALL : {}),
   ...(clipId === 'f2-n7-verify' ? VERIFY : {}),
   ...(clipId === 'f2-n8-guide' ? GUIDE : {}),
   ...(clipId === 'f2-n9-heal' ? HEAL : {}),
+  ...(clipId === 'f2-n11-value' ? VALUE : {}),
   entryAt: (frame) => {
     let current: string = entries[0][1]
     for (const [start, entry] of entries) {

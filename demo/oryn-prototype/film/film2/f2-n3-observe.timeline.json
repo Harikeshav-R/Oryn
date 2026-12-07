@@ -7,9 +7,28 @@
   "scene": "N3",
   "filmStartFrame": 960,
   "anchors": {
-
+    "observation-toggle": {"rect":{"x":704,"y":112,"width":544,"height":56}},
+    "excluded-apps": {"rect":{"x":704,"y":272,"width":544,"height":150}},
+    "masked-bank-account": {"rect":{"x":56,"y":344,"width":600,"height":96}},
+    "pause-observation": {"rect":{"x":704,"y":216,"width":544,"height":44}},
+    "observed-steps": {"rect":{"x":704,"y":434,"width":544,"height":150}}
   },
   "events": [
-
+    {"frame":0,"seq":0,"entry":"S-301","type":"cursor","from":[640,300],"c1":[640,300],"c2":[640,300],"to":[640,300],"duration":0,"click":false},
+    {"frame":0,"seq":90,"entry":"S-301","type":"overlay","id":"human:label:Priya","visible":true},
+    {"frame":0,"seq":100,"entry":"S-301","type":"overlay","id":"anchor:excluded-apps","visible":false},
+    {"frame":0,"seq":101,"entry":"S-301","type":"overlay","id":"anchor:masked-bank-account","visible":false},
+    {"frame":0,"seq":102,"entry":"S-301","type":"overlay","id":"anchor:observed-steps","visible":false},
+    {"frame":12,"seq":0,"entry":"S-301","type":"cursor","from":[640,300],"c1":[795.6,213.1],"c2":[1061.5,195.6],"to":[1196,140],"duration":18,"click":true,"inert":true},
+    {"frame":120,"seq":0,"entry":"S-302","type":"cursor","from":[1196,140],"c1":[1183.3,186.4],"c2":[1195.9,257.2],"to":[1190,296],"duration":24,"click":false},
+    {"frame":120,"seq":100,"entry":"S-302","type":"overlay","id":"anchor:excluded-apps","visible":true},
+    {"frame":240,"seq":100,"entry":"S-303","type":"overlay","id":"anchor:masked-bank-account","visible":true},
+    {"frame":246,"seq":0,"entry":"S-303","type":"cursor","from":[1190,296],"c1":[1026.5,354.4],"c2":[768.2,328.3],"to":[630,360],"duration":24,"click":true,"inert":true},
+    {"frame":351,"seq":0,"entry":"S-303","type":"cursor","from":[630,360],"c1":[780.5,433.4],"c2":[1030.9,435.9],"to":[1160,481],"duration":24,"click":false},
+    {"frame":360,"seq":100,"entry":"S-304","type":"overlay","id":"anchor:observed-steps","visible":true},
+    {"frame":382,"seq":0,"entry":"S-304","type":"cursor","from":[1160,481],"c1":[1160,481],"c2":[1160,503],"to":[1160,503],"duration":23,"click":false},
+    {"frame":412,"seq":0,"entry":"S-304","type":"cursor","from":[1160,503],"c1":[1160,503],"c2":[1160,525],"to":[1160,525],"duration":23,"click":false},
+    {"frame":442,"seq":0,"entry":"S-304","type":"cursor","from":[1160,525],"c1":[1160,525],"c2":[1160,547],"to":[1160,547],"duration":23,"click":false},
+    {"frame":472,"seq":0,"entry":"S-304","type":"cursor","from":[1160,547],"c1":[1160,547],"c2":[1160,569],"to":[1160,569],"duration":23,"click":false}
   ]
 }

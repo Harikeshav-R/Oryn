@@ -50,3 +50,12 @@ export const FILM2_VALUE = {
   batchInvoices: 214, batchMinutes: 38, batchManualHoursApprox: 32, reviewHoursPerWeekApprox: 6,
   verified: 196, held: 15, escalated: 2, notVerified: 1,
 } as const
+/**
+ * F2-PRT-07 film-only strings for N2, N3 and N5, additive (agent-draft.ts and the first film's fixtures are untouched).
+ * `FILM2_STOP_RULE` is the agent draft's stop rule (S-504; it is not in agent-draft.ts). `FILM2_OBSERVED_STEPS` are the five steps
+ * Oryn lists while Priya works (S-304) and that the Workflow Candidate aligns (S-502). `FILM2_TRACKER_STATUS` is what Priya
+ * types into the AP Exceptions Tracker row of INV-48210 (S-203): her own words, not a STATUS_META label.
+ */
+export const FILM2_STOP_RULE = 'Never guess an amount'
+export const FILM2_OBSERVED_STEPS = ['Opened email', 'Read invoice', 'Found PO', 'Compared', 'Posted'] as const
+export const FILM2_TRACKER_STATUS = 'Posted'
