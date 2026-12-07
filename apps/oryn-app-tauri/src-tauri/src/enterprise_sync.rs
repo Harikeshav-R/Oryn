@@ -462,6 +462,21 @@ mod imp {
 
     #[async_trait::async_trait]
     impl LocalApiClient for OrynLocalClient {
+        fn screenshot_capture_disabled(&self) -> Result<bool, EnterpriseSyncError> {
+            // Missing or unreadable settings fail closed.
+            let settings = crate::store::SettingsStore::get(&self.app)
+                .map_err(|error| {
+                    tracing::warn!(
+                        "enterprise screenshot recovery: recording settings read failed: {error}"
+                    );
+                    EnterpriseSyncError::BackfillImages("screenshot_settings_unavailable")
+                })?
+                .ok_or(EnterpriseSyncError::BackfillImages(
+                    "screenshot_settings_unavailable",
+                ))?;
+            Ok(settings.recording.disable_screenshots)
+        }
+
         fn screenshot_work_accepted(&self) {
             self.screenshot_work.notify_one();
         }
@@ -1153,21 +1168,9 @@ mod imp {
             &self,
             frame_id: i64,
         ) -> Result<Option<Vec<u8>>, EnterpriseSyncError> {
-            // Separate the local recording preference from the org sync mode.
-            // Missing/unreadable settings fail closed and remain retryable too.
-            let settings = crate::store::SettingsStore::get(&self.app)
-                .map_err(|error| {
-                    tracing::warn!(
-                        "enterprise screenshot recovery: recording settings read failed: {error}"
-                    );
-                    EnterpriseSyncError::BackfillImages("screenshot_settings_unavailable")
-                })?
-                .ok_or(EnterpriseSyncError::BackfillImages(
-                    "screenshot_settings_unavailable",
-                ))?;
-            if settings.recording.disable_screenshots {
+            if self.screenshot_capture_disabled()? {
                 return Err(EnterpriseSyncError::BackfillImages(
-                    "screenshot_local_settings_disabled",
+                    ee_sync::SCREENSHOT_LOCAL_SETTINGS_DISABLED,
                 ));
             }
 
@@ -1291,6 +1294,23 @@ mod imp {
             .ok()
             .filter(|s| !s.trim().is_empty())
             .or_else(crate::commands::get_enterprise_license_key)
+    }
+
+    pub(crate) fn recording_stream_endpoint(
+        app: &tauri::AppHandle,
+    ) -> Option<oryn_engine::recording_stream::StreamEndpoint> {
+        if !crate::app_mode::is_managed(app) { return None; }
+        let device = settings_device_id(app)?;
+        let license = license_key_from_env_or_config()?;
+        let file = crate::commands::get_enterprise_file_config();
+        let ingest = std::env::var("ORYN_ENTERPRISE_INGEST_URL").ok()
+            .filter(|url| !url.trim().is_empty()).or(file.ingest_url)
+            .unwrap_or_else(crate::enterprise::sync::default_ingest_url);
+        let origin = crate::enterprise::sync::control_plane_base(&ingest)?;
+        let host = origin.strip_prefix("https://")?;
+        oryn_engine::recording_stream::StreamEndpoint::new(
+            &format!("wss://{host}/api/enterprise/recordings/stream"), &license, &device,
+        ).ok()
     }
 
     /// Default policy endpoint on the baked control-plane base
@@ -2250,6 +2270,8 @@ mod imp {
             if !startup_delay.is_zero() {
                 tokio::time::sleep(startup_delay).await;
             }
+            use crate::enterprise::raw_upload_attestation;
+            let mut raw_upload_check: Option<tokio::task::JoinHandle<()>> = None;
             loop {
                 if !crate::app_mode::is_managed(&app) {
                     tokio::time::sleep(std::time::Duration::from_secs(5)).await;
@@ -2288,6 +2310,18 @@ mod imp {
                         // so AppEntitlementGate cannot perform the usual resume.
                         if settings_prepared {
                             crate::recording::resume_enterprise_recording(&app).await;
+                            if raw_upload_attestation::startup_allowed(
+                                cfg!(feature = "enterprise-build"),
+                                policy.locked_settings.get("cloudProcessing"),
+                            ) && !raw_upload_attestation::startup_verified()
+                                && raw_upload_check.as_ref().is_none_or(|check| check.is_finished())
+                            {
+                                if let Some(token) = crate::commands::get_cloud_token() {
+                                    raw_upload_check = Some(tokio::spawn(
+                                        raw_upload_attestation::check_startup(http.clone(), token),
+                                    ));
+                                }
+                            }
                         }
                         // Hidden installs may never create the migration UI.
                         // This returns after scheduling native maintenance so
@@ -4609,7 +4643,7 @@ pub use imp::{configure_telemetry_context, spawn};
 pub(crate) use imp::device_id_tests::check_protected_upload_revocations;
 
 #[cfg(feature = "enterprise-support")]
-pub(crate) use imp::{authorize_startup, verify_recording_authorization};
+pub(crate) use imp::{authorize_startup, recording_stream_endpoint, verify_recording_authorization};
 
 #[cfg(not(feature = "enterprise-support"))]
 pub fn configure_telemetry_context(_app: &tauri::AppHandle) {}

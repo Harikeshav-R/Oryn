@@ -1,6 +1,6 @@
 {
   "name": "oryn-mcp",
-  "version": "0.20.4",
+  "version": "0.22.0",
   "mcpName": "io.github.oryn/oryn-mcp",
   "description": "MCP server for oryn - search your screen recordings and audio transcriptions",
   "main": "dist/index.js",

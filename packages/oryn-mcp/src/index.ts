@@ -32,12 +32,17 @@ import {
 } from "./qualified-value";
 import { discoverTeamConfig } from "./team-config";
 import { teamFrameContent, teamFramePath } from "./team-frame";
+import { jpegImageContent } from "./frame-image";
 import { CHAT_SEARCH_TOOL, searchChats } from "./chat-search";
 import { WORKFLOW_TOOLS, readWorkflowTool, frameAutomationContent } from "./workflow-tools";
 import { PKG_VERSION } from "./version";
 import { BUNDLED_SKILLS_TOOL, readBundledSkills } from "./bundled-skills";
 import { formatForElementPurpose } from "./element-format";
 import { buildActivitySummaryResult } from "./activity-summary-tool";
+import {
+  handleSearchSyncedContent,
+  handleSyncedDevices,
+} from "./data-sync-tool";
 import {
   localContextDayStarts,
   normalizeTime,
@@ -51,6 +56,7 @@ import {
   zeroHitCoverageText,
 } from "./result-contracts";
 import { resolveOrynApiBase } from "./api-base";
+import { findMeetingScreenRefs, MEETING_LIST_SCREEN_REF_LIMIT } from "./meeting-screen-refs";
 
 initMcpTelemetry({ transport: "stdio" });
 
@@ -134,6 +140,11 @@ async function discoverApiKey(): Promise<string> {
   // spent we stop attempting further fallbacks.
   const PER_CANDIDATE_MS = 30000;
   const OVERALL_DEADLINE = Date.now() + 60000;
+  // Every helper below is a console program run in the background. On Windows,
+  // a host that starts this server without a console (e.g. detached) would make
+  // each helper open its own visible terminal window (#7560). windowsHide keeps
+  // the helper's console hidden whatever console state the host gave us.
+  const HIDE_HELPER_WINDOW = { windowsHide: true } as const;
   const budgetLeft = () => Math.max(0, OVERALL_DEADLINE - Date.now());
 
   // 2. CLI via bundled `bun` shipped with the desktop app. The Tauri
@@ -197,6 +208,7 @@ async function discoverApiKey(): Promise<string> {
       const { stdout } = await execFileAsync(bunPath, ["x", "oryn@latest", "auth", "token"], {
         timeout: Math.min(PER_CANDIDATE_MS, budgetLeft()),
         encoding: "utf-8",
+        ...HIDE_HELPER_WINDOW,
       });
       const token = String(stdout).trim();
       if (token && token.startsWith("sp-")) return token;
@@ -214,6 +226,7 @@ async function discoverApiKey(): Promise<string> {
       const { stdout } = await execFileAsync(npxPath, ["oryn@latest", "auth", "token"], {
         timeout: Math.min(PER_CANDIDATE_MS, budgetLeft()),
         encoding: "utf-8",
+        ...HIDE_HELPER_WINDOW,
       });
       const token = String(stdout).trim();
       if (token && token.startsWith("sp-")) return token;
@@ -227,6 +240,7 @@ async function discoverApiKey(): Promise<string> {
       const { stdout } = await execAsync("npx oryn@latest auth token", {
         timeout: Math.min(PER_CANDIDATE_MS, budgetLeft()),
         encoding: "utf-8",
+        ...HIDE_HELPER_WINDOW,
       });
       const token = String(stdout).trim();
       if (token && token.startsWith("sp-")) return token;
@@ -377,7 +391,7 @@ const TOOLS: Tool[] = [
         max_length: { type: "integer", description: "Max content length in characters" },
         include_frames: {
           type: "boolean",
-          description: "Include base64 screenshots for screen-text results, including accessibility-derived captures. Warning: large response.",
+          description: "Return screenshots as image content for screen results. For visual evidence, use content_type=screen, a narrow time/app/window filter, and limit=1 or 2. If you already have the exact frame_id, use get-screenshot.",
           default: false,
         },
         speaker_ids: { type: "string", description: "Comma-separated speaker IDs to filter audio" },
@@ -438,7 +452,7 @@ const TOOLS: Tool[] = [
       "looking for a meeting with a person or on a topic ('when did I last talk to Noah?'), pass `q` and OMIT start_time. " +
       "Only constrain the time range when the question itself is time-bound. Results are newest-first; without `q`, old " +
       "meetings only surface via time range or offset pagination. Follow up with get-meeting (id from results) for the " +
-      "full note and transcript.",
+      "full note and transcript. Set include_screen_refs=true for one related screenshot/accessibility frame ID per meeting.",
     annotations: { title: "List Meetings", readOnlyHint: true, openWorldHint: false, idempotentHint: true },
     inputSchema: {
       type: "object",
@@ -448,6 +462,7 @@ const TOOLS: Tool[] = [
         q: { type: "string", description: "Case-insensitive substring filter on title, attendees (names/emails), and note. Searches all history." },
         limit: { type: "integer", description: "Max results (default 20)", default: 20 },
         offset: { type: "integer", description: "Pagination offset", default: 0 },
+        include_screen_refs: { type: "boolean", description: "Look up one matching screen frame for each of the first 10 results. Use smaller pages and offset to cover more meetings." },
       },
     },
   },
@@ -465,7 +480,7 @@ const TOOLS: Tool[] = [
       type: "object",
       properties: {
         start_time: { type: "string", description: "ISO 8601, relative (e.g. '3h ago'), or local calendar ('today', 'yesterday', 'tomorrow', 'YYYY-MM-DD')" },
-        end_time: { type: "string", description: "ISO 8601, relative (e.g. 'now'), or local calendar ('today', 'yesterday', 'tomorrow', 'YYYY-MM-DD')" },
+        end_time: { type: "string", description: "ISO 8601, relative (e.g. 'now'), or local calendar ('today', 'yesterday', 'tomorrow', 'YYYY-MM-DD'). Defaults to 'now'." },
         include_starred: { type: "boolean", description: "Include bounded starred-session context (default true; omitted for app/data-restricted reads)." },
         app_name: { type: "string", description: "Optional app name filter to focus on one app" },
         include_parsed_context: {
@@ -482,7 +497,7 @@ const TOOLS: Tool[] = [
           default: 10,
         },
       },
-      required: ["start_time", "end_time"],
+      required: ["start_time"],
     },
   },
   {
@@ -518,10 +533,24 @@ const TOOLS: Tool[] = [
     },
   },
   {
+    name: "get-screenshot",
+    description:
+      "Inspect one exact recorded screen frame as a compact image. Use when the answer depends on visible UI, layout, charts, slides, or a before/after state. " +
+      "Pass the frame_id from search-content, get-meeting, or get-workflow. Use frame-context for captured accessibility text and nodes.",
+    annotations: { title: "Get Screenshot", readOnlyHint: true, openWorldHint: false, idempotentHint: true },
+    inputSchema: {
+      type: "object",
+      properties: {
+        frame_id: { type: "integer", minimum: 1, description: "Exact recorded frame ID" },
+      },
+      required: ["frame_id"],
+    },
+  },
+  {
     name: "frame-context",
     description:
       "Get full accessibility text, parsed tree nodes, and URLs for a specific frame ID. " +
-      "Use after search-content or get-workflow for a specific moment. Set purpose=automation for paginated nodes preserving exact captured bounds and automation properties; these are historical, not live targets.",
+      "Use after search-content or get-workflow for a specific moment. Use get-screenshot for the image. Set purpose=automation for paginated nodes preserving exact captured bounds and automation properties; these are historical, not live targets.",
     annotations: { title: "Frame Context", readOnlyHint: true, openWorldHint: false, idempotentHint: true },
     inputSchema: {
       type: "object",
@@ -773,12 +802,14 @@ const TOOLS: Tool[] = [
     description:
       "Get a meeting by ID: title, attendees, times, and the full note. " +
       "Pass include_transcript=true to also get the speaker-attributed transcript segments — do this when the note is " +
-      "empty and you need to reconstruct what was said (much better than searching raw audio by time range).",
+      "empty and you need to reconstruct what was said (much better than searching raw audio by time range). " +
+      "Set include_screen_refs=true to find candidate frames for a shared slide or demo, then call get-screenshot on the relevant ID.",
     annotations: { title: "Get Meeting", readOnlyHint: true, openWorldHint: false, idempotentHint: true },
     inputSchema: {
       type: "object",
       properties: {
         id: { type: "integer", description: "Meeting ID (from list-meetings results)" },
+        include_screen_refs: { type: "boolean", description: "Look up up to three matching screen frame IDs and screenshot links. Use get-screenshot for the image and frame-context for accessibility." },
         include_transcript: {
           type: "boolean",
           description: "Also return the meeting's transcript segments with speaker names and timestamps.",
@@ -1164,7 +1195,8 @@ server.setRequestHandler(ReadResourceRequestSchema, async (request) => {
 | 1 | activity-summary | Broad questions: "what was I doing?", "which apps?", "how long on X?" |
 | 2 | search-content | Need specific text, transcriptions, memories, or compact app data (use content_type=parsed) |
 | 3 | search-elements | Need UI structure: buttons, links, form fields |
-| 4 | frame-context | Need full detail for a specific moment (use frame_id from step 2) |
+| 4 | frame-context | Need full accessibility text and nodes for a specific frame |
+| 5 | get-screenshot | Need to inspect the pixels of a known frame |
 
 For another/named device or an across-device question, use synced-devices to
 resolve the device name, then search-synced-content. Keep search-content for the
@@ -1181,6 +1213,8 @@ current machine. Synced results must be attributed with their device and timesta
 
 ## Common Patterns
 
+- "What was visible?" → if you have a frame_id, call get-screenshot. Otherwise use search-content with content_type=screen, include_frames=true, and limit=1 or 2 over the relevant time and app/window. For before/after, inspect one frame on each side.
+- "What did they show in the demo?" → get-meeting with include_screen_refs=true, then get-screenshot on the relevant frame. Use the transcript to locate the part of the demo when needed.
 - "What was I doing for the last 2 hours?" → activity-summary with start_time='2h ago'
 - "What did I discuss in my meeting?" → list-meetings to find it, then get-meeting with include_transcript=true
 - "When did I last talk to <person>?" → list-meetings with q=<name or email>, NO start_time (q searches all history)
@@ -1556,66 +1590,11 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => observeCall(r
       }
 
       case "synced-devices": {
-        const response = await callAPI("/data-sync/devices");
-        const data = await response.json();
-        const devices = Array.isArray(data.devices) ? data.devices : [];
-        if (devices.length === 0) {
-          return {
-            content: [{
-              type: "text",
-              text: data.enabled === false
-                ? "Data Sync is off and no synced devices are available. Enable Data Sync in Oryn settings on the devices you want to query."
-                : "No synced devices are available yet. Enable Data Sync and let a device complete its first upload.",
-            }],
-          };
-        }
-        return {
-          content: [{
-            type: "text",
-            text: devices
-              .map((device: any) =>
-                `${device.device_name} (${device.device_id}) — last synced ${device.last_synced_at}` +
-                `${device.platform ? ` — ${device.platform}` : ""}`
-              )
-              .join("\n"),
-          }],
-        };
+        return await handleSyncedDevices(callAPI);
       }
 
       case "search-synced-content": {
-        const params = new URLSearchParams();
-        for (const key of ["q", "device_name", "device_id", "app_name", "since", "until", "since_hours_ago", "limit"]) {
-          const value = args[key];
-          if (value !== null && value !== undefined && value !== "") {
-            params.set(key, String(value));
-          }
-        }
-        const response = await callAPI(`/data-sync/search?${params.toString()}`);
-        const data = await response.json();
-        const results = Array.isArray(data.results) ? data.results : [];
-        if (results.length === 0) {
-          return {
-            content: [{
-              type: "text",
-              text: data.enabled === false
-                ? "No matching synced records. Data Sync is currently off, so no new records are uploading."
-                : "No matching synced records. Try a wider time range, confirm the device with synced-devices, or use a broader query.",
-            }],
-          };
-        }
-        const prefix = data.truncated
-          ? "Results are truncated; narrow the device, time range, or query.\n\n"
-          : "";
-        return {
-          content: [{
-            type: "text",
-            text: prefix + results.map((record: any) => {
-              const content = record.text || record.transcription || record.content || "";
-              return `[${record.device || record.device_id || "unknown device"}] ${record.t || "unknown time"}` +
-                `${record.app ? ` — ${record.app}` : ""}\n${truncateMiddle(String(content), DEFAULT_SEARCH_CONTENT_TRUNCATE)}`;
-            }).join("\n\n"),
-          }],
-        };
+        return await handleSearchSyncedContent(args, callAPI);
       }
 
       case "search-content": {
@@ -1673,14 +1652,20 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => observeCall(r
         const formattedResults: string[] = [];
         const images: Array<{ data: string; context: string }> = [];
         let truncated = false;
+        let hasScreenFrame = false;
 
         for (const result of results) {
           const content = result.content;
           if (!content) continue;
           const hit = formatSearchHit(result, effectiveCap);
           if (hit) { formattedResults.push(hit.text); truncated ||= hit.truncated; }
+          const frameId = normalizePositiveInt(content.frame_id);
+          if (hit && (result.type === "OCR" || result.type === "Parsed") && frameId !== null) {
+            hasScreenFrame = true;
+          }
           if (includeFrames && result.type === "OCR" && content.frame) {
-            images.push({ data: content.frame, context: `${content.app_name} at ${content.timestamp}` });
+            const frameLabel = frameId === null ? "" : ` (frame_id=${frameId})`;
+            images.push({ data: content.frame, context: `${content.app_name} at ${content.timestamp}${frameLabel}` });
           }
         }
 
@@ -1698,9 +1683,12 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => observeCall(r
                 .join(" | ")
             : "";
 
+        const screenshotHint = hasScreenFrame && images.length === 0
+          ? "\nFor visual evidence, inspect a returned frame with get-screenshot(frame_id)."
+          : "";
         contentItems.push({
           type: "text",
-          text: header + "\n\n" + formattedResults.join("\n---\n") + relatedStr,
+          text: header + screenshotHint + "\n\n" + formattedResults.join("\n---\n") + relatedStr,
         });
 
         for (const img of images) {
@@ -1712,7 +1700,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => observeCall(r
       }
 
       case "list-meetings": {
-        const normalized = normalizeTimeFields(args);
+        const { include_screen_refs, ...filters } = args;
+        const normalized = normalizeTimeFields(filters);
         const params = new URLSearchParams();
         for (const [key, value] of Object.entries(normalized)) {
           if (value !== null && value !== undefined) {
@@ -1738,7 +1727,18 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => observeCall(r
 
         qualifiedValue.meetingResult();
 
-        const formatted = meetings.map((m: Record<string, unknown>) => {
+        let meetingRefs: Awaited<ReturnType<typeof findMeetingScreenRefs>>[] | undefined;
+        if (include_screen_refs === true) {
+          meetingRefs = [];
+          const lookupMeetings = meetings.slice(0, MEETING_LIST_SCREEN_REF_LIMIT);
+          for (let i = 0; i < lookupMeetings.length; i += 2) {
+            meetingRefs.push(...await Promise.all(
+              lookupMeetings.slice(i, i + 2).map(m => findMeetingScreenRefs(m, 1, callAPI)),
+            ));
+          }
+        }
+
+        const formatted = meetings.map((m: Record<string, unknown>, i: number) => {
           const start = m.meeting_start as string;
           const end = (m.meeting_end as string) || "ongoing";
           const app = m.meeting_app as string;
@@ -1748,7 +1748,10 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => observeCall(r
           const note = noteStr
             ? `\nNote: ${noteStr.length > 200 ? `${noteStr.slice(0, 200)}…` : noteStr}`
             : "\nNote: (none — use get-meeting with include_transcript to reconstruct)";
-          return `[id ${m.id}] [${m.detection_source}] ${app}${title}\n  ${start} → ${end}${attendees}${note}`;
+          const refs = meetingRefs
+            ? `\nScreen refs: ${JSON.stringify(meetingRefs[i] ?? { screen_refs: [], screen_refs_status: "not_checked" })}`
+            : "";
+          return `[id ${m.id}] [${m.detection_source}] ${app}${title}\n  ${start} → ${end}${attendees}${note}${refs}`;
         });
 
         return {
@@ -1798,6 +1801,31 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => observeCall(r
                 ? text
                 : "No elements found. Try: broader search, different role/source, or wider time range.",
             },
+          ],
+        };
+      }
+
+      case "get-screenshot": {
+        const frameId = normalizePositiveInt(args.frame_id);
+        if (frameId === null) {
+          return { isError: true, content: [{ type: "text", text: "frame_id must be a positive integer." }] };
+        }
+        const [thumbnail, metadata] = await Promise.all([
+          callAPI(`/frames/${frameId}/thumbnail?width=768&fallback=false`),
+          callAPI(`/frames/${frameId}/metadata`),
+        ]);
+        const [image, frame] = await Promise.all([
+          jpegImageContent(thumbnail, name, 300_000),
+          metadata.json(),
+        ]);
+        if (frame?.frame_id !== frameId || typeof frame.timestamp !== "string" || !Number.isFinite(Date.parse(frame.timestamp))) {
+          throw new Error("Screenshot metadata did not identify the requested frame and timestamp.");
+        }
+        qualifiedValue.searchResult();
+        return {
+          content: [
+            { type: "text", text: `Frame ${frameId} at ${frame.timestamp}. Source: oryn://frame/${frameId}` },
+            image,
           ],
         };
       }
@@ -2175,7 +2203,8 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => observeCall(r
         }
         const response = await callAPI(`/meetings/${meetingId}`);
         const meeting = await response.json();
-        let text = JSON.stringify(meeting, null, 2);
+        const refs = args.include_screen_refs === true ? await findMeetingScreenRefs(meeting, 3, callAPI) : undefined;
+        let text = JSON.stringify(refs ? { ...meeting, ...refs } : meeting, null, 2);
 
         if (args.include_transcript) {
           const tRes = await callAPI(`/meetings/${meetingId}/transcript`);

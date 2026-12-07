@@ -21,6 +21,15 @@ describe("isStaleClaudeOrynEntry", () => {
     ).toBe(true);
   });
 
+  it("flags a Windows bundled-bun entry (x --bun) that is missing the key", () => {
+    expect(
+      isStaleClaudeOrynEntry({
+        command: "C:\\Users\\me\\AppData\\Local\\oryn\\bun.exe",
+        args: ["x", "--bun", "oryn-mcp@latest"],
+      }),
+    ).toBe(true);
+  });
+
   it("flags the older README npx snippet (unpinned)", () => {
     expect(isStaleClaudeOrynEntry({ command: "npx", args: ["-y", "oryn-mcp"] })).toBe(true);
   });

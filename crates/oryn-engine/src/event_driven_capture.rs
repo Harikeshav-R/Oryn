@@ -21,8 +21,7 @@ use oryn_a11y::tree::TreeWalkerConfig;
 use oryn_a11y::ActivityFeed;
 use oryn_capture::ocr_gate::OcrGate;
 use oryn_capture::paired_capture::{
-    detach_tree_from_pixels, paired_capture, paired_capture_deferred, CaptureContext,
-    PairedCaptureResult,
+    detach_tree_from_pixels, paired_capture_with_snapshot, CaptureContext, PairedCaptureResult,
 };
 use oryn_capture::{TreeWalkerWorker, TreeWalkerWorkerOutcome};
 use oryn_core::window_pattern::{self, WindowPattern};
@@ -30,7 +29,7 @@ use oryn_db::DatabaseManager;
 use oryn_screen::capture_screenshot_by_window::WindowFilters;
 use oryn_screen::frame_comparison::{FrameComparer, FrameComparisonConfig};
 use oryn_screen::monitor::{list_monitors, SafeMonitor};
-use oryn_screen::screenshot_privacy::capture_monitor_frame_filtered;
+use oryn_screen::screenshot_privacy::capture_monitor_frame_for_snapshot;
 use oryn_screen::snapshot_writer::SnapshotWriter;
 use std::collections::HashMap;
 #[cfg(debug_assertions)]
@@ -581,6 +580,7 @@ pub struct EventDrivenCaptureConfig {
     /// fallback are skipped.
     pub disable_screenshots: bool,
     pub focused_window_screenshots: bool,
+    pub streaming_mode: bool,
     /// User-pinned guaranteed-capture floor (ms). When `Some`, this is an
     /// explicit "always capture at least every N ms" choice and it must
     /// survive PowerProfile transitions — a battery-saver switch (whose
@@ -603,6 +603,7 @@ impl Default for EventDrivenCaptureConfig {
             visual_change_threshold: 0.05,   // ~5% difference triggers capture
             disable_screenshots: false,
             focused_window_screenshots: false,
+            streaming_mode: false,
             idle_capture_interval_override_ms: None, // follow PowerProfile unless pinned
         }
     }
@@ -1040,6 +1041,7 @@ pub(crate) async fn event_driven_capture_loop(
     high_fps_controller: Option<Arc<crate::high_fps_controller::HighFpsController>>,
     semantic_tx: Option<SemanticProjectionSender>,
     recording_detail: Arc<crate::recording_detail::RecordingDetailController>,
+    stream_endpoint: Option<Arc<crate::recording_stream::StreamEndpoint>>,
 ) -> Result<()> {
     info!(
         "event-driven capture started for monitor {} (device: {})",
@@ -1053,6 +1055,7 @@ pub(crate) async fn event_driven_capture_loop(
 
     let screenshots_disabled_by_config = config.disable_screenshots;
     let focused_window_screenshots = config.focused_window_screenshots;
+    let streaming_requested = config.streaming_mode;
     let mut screenshot_disabled = screenshots_disabled_by_config;
     // Publish the effective state so /health can name an intentional pixel
     // pause instead of blaming Screen Recording permission for it (#5808).
@@ -1185,6 +1188,9 @@ pub(crate) async fn event_driven_capture_loop(
             &tree_walker_config.included_windows,
             &tree_walker_config.ignored_urls,
             &tree_walker_config.included_urls,
+        )
+        .with_streaming_mode(
+            streaming_requested && !focused_window_screenshots && !pause_on_drm_content,
         ),
         ignored_patterns: WindowPattern::parse_list(&tree_walker_config.ignored_windows),
         use_pii_removal,
@@ -1193,6 +1199,16 @@ pub(crate) async fn event_driven_capture_loop(
         languages: &languages,
         semantic_tx: semantic_tx.as_ref(),
     };
+
+    if streaming_requested && !capture_params.window_filters.streaming_mode() {
+        tracing::info!(
+            monitor_id,
+            focused_window_screenshots,
+            pause_on_drm_content,
+            screenshot_outcome = "standard_privacy_path",
+            "streaming mode constrained by platform support or strict capture policy"
+        );
+    }
 
     // Capture immediately on startup so the timeline has a frame right away.
     // Also seeds the frame comparer so subsequent visual-change checks work.
@@ -1329,6 +1345,59 @@ pub(crate) async fn event_driven_capture_loop(
     } else {
         false
     };
+
+    // Consume the existing redacted/resized native cache at acquisition cadence,
+    // independently of screenshot persistence, metadata resolution, and OCR.
+    let _recording_stream = stream_endpoint
+        .filter(|_| {
+            capture_params.window_filters.streaming_mode() && !screenshots_disabled_by_config
+        })
+        .map(|endpoint| {
+            let power = power_profile_rx.clone();
+            let stop = stop_signal.clone();
+            let focus = focus_controller.clone();
+            let focus_monitor = monitor.clone();
+            let paused = Arc::new(move || {
+                stop.load(Ordering::Relaxed)
+                    || crate::sleep_monitor::screen_is_locked()
+                    || crate::drm_detector::drm_content_paused()
+                    || crate::schedule_monitor::schedule_paused()
+                    || !matches!(
+                        focus.state_for_monitor(&focus_monitor),
+                        crate::focus_aware_controller::CaptureState::Active
+                    )
+                    || power.as_ref().is_some_and(|rx| {
+                        let profile = rx.borrow();
+                        profile.capture_paused || profile.screenshot_disabled
+                    })
+            });
+            let worker_paused = paused.clone();
+            let monitor = monitor.clone();
+            let filters = capture_params.window_filters.clone();
+            let sources = exclusion_sources(&tree_walker_config);
+            let writer = snapshot_writer.clone();
+            tokio_util::task::AbortOnDropHandle::new(tokio::spawn(async move {
+                let sender = crate::recording_stream::RecordingStream::start(endpoint, move || {
+                    worker_paused()
+                });
+                sender
+                    .capture_at_rate(
+                        &*paused,
+                        oryn_screen::screenshot_rate::current,
+                        || {
+                            capture_monitor_frame_for_snapshot(
+                                &monitor,
+                                &filters,
+                                sources,
+                                &[],
+                                false,
+                                writer.max_width(),
+                            )
+                        },
+                    )
+                    .await;
+            }))
+        });
 
     loop {
         if stop_signal.load(Ordering::Relaxed) {
@@ -3172,6 +3241,9 @@ async fn redacted_focus_check(
         .clone()
         .try_acquire_owned()
     else {
+        if filters.streaming_mode() && pixels_only_permitted {
+            return RedactedFocusDecision::PixelsOnly;
+        }
         return RedactedFocusDecision::Withhold;
     };
     config.ignored_windows.clear();
@@ -3184,6 +3256,17 @@ async fn redacted_focus_check(
         Ok(Ok(Ok(focus))) => Some(focus),
         _ => None,
     };
+    if filters.streaming_mode()
+        && pixels_only_permitted
+        && matches!(
+            focus,
+            None | Some(oryn_a11y::tree::FocusedWindowFilterResult::NotFound)
+        )
+    {
+        // An unavailable geometry observation must not discard the already
+        // masked screenshot or authorize text and URL extraction.
+        return RedactedFocusDecision::PixelsOnly;
+    }
     redacted_focus_decision(filters, focus, pixels_only_permitted)
 }
 
@@ -3242,6 +3325,61 @@ async fn monitor_hosts_focused_window(params: &CaptureParams<'_>) -> bool {
         .flatten();
         focused_window_is_on_monitor(bounds, params.tree_walker_config)
     }
+}
+
+async fn persist_masked_screenshot(
+    params: &CaptureParams<'_>,
+    trigger: &CaptureTrigger,
+    image: image::DynamicImage,
+    captured_at: chrono::DateTime<Utc>,
+    in_meeting: bool,
+    snapshot_image: Option<&image::DynamicImage>,
+) -> Result<CaptureOutput> {
+    if crate::sleep_monitor::screen_is_locked() {
+        return Ok(CaptureOutput {
+            result: None,
+            image,
+            elements_deduped: false,
+            corrupt: None,
+        });
+    }
+    let _ = params
+        .tree_walker
+        .suspend_with_timeout(Duration::from_millis(250))
+        .await;
+    let ctx = CaptureContext {
+        db: params.db,
+        snapshot_writer: params.snapshot_writer,
+        image: Arc::new(image),
+        captured_at,
+        monitor_id: params.monitor_id,
+        device_name: params.device_name,
+        app_name: None,
+        window_name: None,
+        browser_url: None,
+        document_path: None,
+        focused: false,
+        capture_trigger: trigger.as_str(),
+        use_pii_removal: params.use_pii_removal,
+        languages: params.languages.to_vec(),
+        elements_ref_frame_id: None,
+        screenshot_disabled: false,
+        in_meeting,
+        monitor_hosts_focus: false,
+        ax_screenshot_coherent: false,
+        focused_window_bounds: None,
+    };
+    let result = paired_capture_with_snapshot(&ctx, None, None, true, snapshot_image).await?;
+    if let Some(sender) = params.semantic_tx {
+        sender.record_capture_gap(result.frame_id, SemanticCaptureGap::TreeMissing);
+    }
+    let image = Arc::try_unwrap(ctx.image).unwrap_or_else(|arc| (*arc).clone());
+    Ok(CaptureOutput {
+        result: Some(result),
+        image,
+        elements_deduped: false,
+        corrupt: None,
+    })
 }
 
 /// Perform a single event-driven capture.
@@ -3348,6 +3486,7 @@ async fn do_capture(
 
     #[cfg(any(target_os = "macos", target_os = "windows"))]
     let mut native_captured_at = None;
+    let mut snapshot_image = None;
     let image = if screenshot_disabled || skip_pixels_for_unknown_exclusions {
         debug!(
             "screenshot capture skipped for monitor {} (trigger={})",
@@ -3360,12 +3499,13 @@ async fn do_capture(
 
         // macOS selects a prepared stream frame with its own policy and scene.
         // Other platforms retain their existing positive-selection boundary.
-        match capture_monitor_frame_filtered(
+        match capture_monitor_frame_for_snapshot(
             params.monitor,
             &params.window_filters,
             exclusion_sources(params.tree_walker_config),
             &excluded_ids,
             capture_needs_fresh_pixels(trigger, context_changed),
+            params.snapshot_writer.max_width(),
         )
         .await
         {
@@ -3378,6 +3518,7 @@ async fn do_capture(
                 {
                     native_captured_at = Some(frame.captured_at);
                 }
+                snapshot_image = frame.snapshot_image;
                 frame.image
             }
             Err(error)
@@ -3430,7 +3571,10 @@ async fn do_capture(
         if let Some(kind) = frame_corruption_with_privacy_padding(
             &image,
             params.window_filters.has_window_patterns(),
-        ) {
+        )
+        .filter(|kind| {
+            !params.window_filters.streaming_mode() || !matches!(kind, CorruptKind::Black)
+        }) {
             match kind {
                 // Green is the notable, rarer signal — surface it at warn so it
                 // shows up in shared logs. Black is common (DRM / excluded window).
@@ -3486,44 +3630,19 @@ async fn do_capture(
         });
     }
     if focus_decision == RedactedFocusDecision::PixelsOnly {
-        let _ = params
-            .tree_walker
-            .suspend_with_timeout(Duration::from_millis(250))
-            .await;
-        let ctx = CaptureContext {
-            db: params.db,
-            snapshot_writer: params.snapshot_writer,
-            image: Arc::new(image),
-            captured_at,
-            monitor_id: params.monitor_id,
-            device_name: params.device_name,
-            app_name: None,
-            window_name: None,
-            browser_url: None,
-            document_path: None,
-            focused: false,
-            capture_trigger: trigger.as_str(),
-            use_pii_removal: params.use_pii_removal,
-            languages: params.languages.to_vec(),
-            elements_ref_frame_id: None,
-            screenshot_disabled: false,
-            in_meeting,
-            monitor_hosts_focus: false,
-            ax_screenshot_coherent: false,
-            focused_window_bounds: None,
-        };
-        let result = paired_capture_deferred(&ctx).await?;
-        if let Some(sender) = params.semantic_tx {
-            sender.record_capture_gap(result.frame_id, SemanticCaptureGap::TreeMissing);
-        }
-        let image = Arc::try_unwrap(ctx.image).unwrap_or_else(|arc| (*arc).clone());
-        return Ok(CaptureOutput {
-            result: Some(result),
+        return persist_masked_screenshot(
+            params,
+            trigger,
             image,
-            elements_deduped: false,
-            corrupt: None,
-        });
+            captured_at,
+            in_meeting,
+            snapshot_image.as_ref(),
+        )
+        .await;
     }
+    let streaming_pixels = params.window_filters.streaming_mode()
+        && !screenshot_disabled
+        && !skip_pixels_for_unknown_exclusions;
 
     // Walk accessibility tree on blocking thread (AX APIs are synchronous).
     // Apply adaptive budget overrides: expensive apps (Electron/Discord) get
@@ -3770,6 +3889,19 @@ async fn do_capture(
 
     let mut tree_snapshot = match tree_walk_result {
         Some(TreeWalkResult::Found(snap)) => Some(snap),
+        Some(TreeWalkResult::Skipped(oryn_a11y::tree::SkipReason::UserIgnored))
+            if streaming_pixels =>
+        {
+            return persist_masked_screenshot(
+                params,
+                trigger,
+                image,
+                captured_at,
+                in_meeting,
+                snapshot_image.as_ref(),
+            )
+            .await;
+        }
         Some(TreeWalkResult::Skipped(reason)) => {
             if !matches!(reason, oryn_a11y::tree::SkipReason::UrlPending) {
                 let _ = params
@@ -3828,6 +3960,17 @@ async fn do_capture(
             || (foreground_identity_before.is_some()
                 && foreground_identity_before == foreground_identity_after);
         if monitor_hosts_focus && !ax_screenshot_coherent {
+            if streaming_pixels {
+                return persist_masked_screenshot(
+                    params,
+                    trigger,
+                    image,
+                    captured_at,
+                    in_meeting,
+                    snapshot_image.as_ref(),
+                )
+                .await;
+            }
             debug!(
                 before = ?foreground_identity_before,
                 after = ?foreground_identity_after,
@@ -3865,6 +4008,17 @@ async fn do_capture(
             // scoped `App::Title` patterns defer to the post-resolution gate
             // below where the full pair is known.
             if window_pattern::matches_any(&params.ignored_patterns, &app_lower, "") {
+                if streaming_pixels {
+                    return persist_masked_screenshot(
+                        params,
+                        trigger,
+                        image,
+                        captured_at,
+                        in_meeting,
+                        snapshot_image.as_ref(),
+                    )
+                    .await;
+                }
                 debug!(
                     "skipping capture: focused app '{}' matches ignored window on monitor {} (tree walk was NotFound)",
                     app, params.monitor_id
@@ -3977,6 +4131,25 @@ async fn do_capture(
         app_name_owned.as_deref(),
         window_name_owned.as_deref(),
     ) {
+        if streaming_pixels
+            && !resolved_window_matches_privacy_filters(
+                params.tree_walker_config.ignore_incognito_windows,
+                monitor_hosts_focus,
+                &[],
+                app_name_owned.as_deref(),
+                window_name_owned.as_deref(),
+            )
+        {
+            return persist_masked_screenshot(
+                params,
+                trigger,
+                image,
+                captured_at,
+                in_meeting,
+                snapshot_image.as_ref(),
+            )
+            .await;
+        }
         let check_app = app_name_owned.as_deref().unwrap_or_default().to_lowercase();
         let check_win = window_name_owned
             .as_deref()
@@ -4079,10 +4252,13 @@ async fn do_capture(
     // so accessibility bounds, OCR boxes, and replay retain their coordinates.
     // If the platform cannot provide trustworthy bounds, keep the allowed snapshot but
     // suppress pixels and OCR for this frame rather than widening capture.
+    let scope_to_focused_window =
+        params.focused_window_screenshots || params.window_filters.has_url_allowlist();
+    let snapshot_image = snapshot_image.as_ref().filter(|_| !scope_to_focused_window);
     let (image, scoped_pixels_unverified) = apply_screenshot_scope(
         image,
         focused_window_bounds,
-        params.focused_window_screenshots || params.window_filters.has_url_allowlist(),
+        scope_to_focused_window,
         screenshot_disabled || skip_pixels_for_unknown_exclusions,
     );
 
@@ -4125,9 +4301,16 @@ async fn do_capture(
     };
 
     let result = if defer_text_extraction {
-        paired_capture_deferred(&ctx).await?
+        paired_capture_with_snapshot(&ctx, None, None, true, snapshot_image).await?
     } else {
-        paired_capture(&ctx, tree_snapshot.as_ref(), Some(ocr_gate)).await?
+        paired_capture_with_snapshot(
+            &ctx,
+            tree_snapshot.as_ref(),
+            Some(ocr_gate),
+            false,
+            snapshot_image,
+        )
+        .await?
     };
     if let Some(sender) = params.semantic_tx {
         match tree_snapshot {

@@ -61,6 +61,7 @@ export async function getInstalledMcpVersion(): Promise<string | null> {
 const KNOWN_DEFAULT_MCP_ARGS: readonly string[][] = [
   ["-y", "oryn-mcp@latest"], // npx (current)
   ["-y", "oryn-mcp"],        // npx (older README snippet)
+  ["x", "--bun", "oryn-mcp@latest"], // bundled bun on Windows (current)
   ["x", "oryn-mcp@latest"],  // bundled bun / bunx (current)
   ["x", "oryn-mcp"],         // bundled bun / bunx (older)
 ];

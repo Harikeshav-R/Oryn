@@ -65,6 +65,7 @@ pub struct VisionManagerConfig {
     pub capture_max_width: u32,
     /// Preview acquisition rate, independent of HD's encoded frame rate.
     pub screenshot_frame_rate: u32,
+    pub streaming_mode: bool,
     /// Skip screenshot pixels/JPEG/OCR while keeping accessibility-tree capture.
     pub disable_screenshots: bool,
     pub focused_window_screenshots: bool,
@@ -125,6 +126,9 @@ pub struct VisionManager {
     /// recovery from fallback both require replacing that immutable handle.
     #[cfg(target_os = "macos")]
     monitor_configurations: Arc<DashMap<u32, oryn_screen::monitor::CaptureConfiguration>>,
+    /// Clones of active Windows Streaming handles for topology updates.
+    #[cfg(target_os = "windows")]
+    streaming_monitors: Arc<DashMap<u32, oryn_screen::monitor::SafeMonitor>>,
     /// Per-monitor pipeline heartbeat. Aggregate metrics remain in `config` for
     /// `/health`; these independent clocks are exclusively the recovery source
     /// so partial multi-display stalls are observable.
@@ -146,6 +150,7 @@ pub struct VisionManager {
     linker_stop: Arc<AtomicBool>,
     /// Hot frame cache — capture pushes frames here for zero-DB timeline reads.
     hot_frame_cache: Option<Arc<HotFrameCache>>,
+    recording_stream: Option<Arc<crate::recording_stream::StreamEndpoint>>,
     /// Power profile receiver — each monitor gets a clone.
     power_profile_rx: Option<watch::Receiver<PowerProfile>>,
     /// Focus-aware capture controller — always constructed.
@@ -246,12 +251,15 @@ impl VisionManager {
             recording_tasks: Arc::new(DashMap::new()),
             #[cfg(target_os = "macos")]
             monitor_configurations: Arc::new(DashMap::new()),
+            #[cfg(target_os = "windows")]
+            streaming_monitors: Arc::new(DashMap::new()),
             monitor_liveness: Arc::new(DashMap::new()),
             hd_recording_tasks: Arc::new(DashMap::new()),
             trigger_tx,
             linker_tx,
             linker_stop,
             hot_frame_cache: None,
+            recording_stream: None,
             power_profile_rx: None,
             focus_controller,
             high_fps_controller: None,
@@ -268,6 +276,14 @@ impl VisionManager {
     /// hot cache is only consumed by the timeline streaming endpoint).
     pub fn with_hot_frame_cache(mut self, cache: Option<Arc<HotFrameCache>>) -> Self {
         self.hot_frame_cache = cache;
+        self
+    }
+
+    pub fn with_recording_stream(
+        mut self,
+        endpoint: Option<crate::recording_stream::StreamEndpoint>,
+    ) -> Self {
+        self.recording_stream = endpoint.map(Arc::new);
         self
     }
 
@@ -604,6 +620,8 @@ impl VisionManager {
 
         #[cfg(target_os = "macos")]
         let configuration = monitor.capture_configuration();
+        #[cfg(target_os = "windows")]
+        let streaming_monitor = self.config.streaming_mode.then(|| monitor.clone());
         let liveness = Arc::new(PipelineMetrics::new());
         let handle = self
             .start_event_driven_monitor(monitor_id, monitor, liveness.clone())
@@ -613,6 +631,10 @@ impl VisionManager {
         #[cfg(target_os = "macos")]
         self.monitor_configurations
             .insert(monitor_id, configuration);
+        #[cfg(target_os = "windows")]
+        if let Some(monitor) = streaming_monitor {
+            self.streaming_monitors.insert(monitor_id, monitor);
+        }
         self.recording_tasks.insert(monitor_id, handle);
 
         Ok(())
@@ -700,6 +722,7 @@ impl VisionManager {
             jpeg_quality: baseline_q,
             disable_screenshots: self.config.disable_screenshots,
             focused_window_screenshots: self.config.focused_window_screenshots,
+            streaming_mode: self.config.streaming_mode,
             ..EventDrivenCaptureConfig::default()
         };
         // Mitsukeru fork: apply per-parameter CLI / settings overrides if any.
@@ -733,6 +756,13 @@ impl VisionManager {
         // Stop signal
         let stop_signal = Arc::new(AtomicBool::new(false));
 
+        // One display on the wire; never stream stale monitor-allowlist fallback.
+        let stream_endpoint = self.recording_stream.clone().filter(|_| {
+            monitor.is_primary()
+                && !self
+                    .stale_allowlist_fallback
+                    .load(std::sync::atomic::Ordering::Relaxed)
+        });
         let monitor = Arc::new(monitor);
         let vision_metrics = self.config.vision_metrics.clone();
         let hot_frame_cache = self.hot_frame_cache.clone();
@@ -805,6 +835,7 @@ impl VisionManager {
                 high_fps_controller,
                 semantic_tx,
                 recording_detail,
+                stream_endpoint,
             )
             .await
             {
@@ -822,6 +853,8 @@ impl VisionManager {
     /// Stop recording on a specific monitor
     pub async fn stop_monitor(&self, monitor_id: u32) -> Result<()> {
         self.monitor_liveness.remove(&monitor_id);
+        #[cfg(target_os = "windows")]
+        self.streaming_monitors.remove(&monitor_id);
         #[cfg(target_os = "macos")]
         self.monitor_configurations.remove(&monitor_id);
         // Stop the HD recorder first. Aborting drops its ffmpeg stdin, which
@@ -877,6 +910,8 @@ impl VisionManager {
 
         for id in &dead {
             self.monitor_liveness.remove(id);
+            #[cfg(target_os = "windows")]
+            self.streaming_monitors.remove(id);
             #[cfg(target_os = "macos")]
             self.monitor_configurations.remove(id);
             if let Some((_, handle)) = self.recording_tasks.remove(id) {
@@ -921,6 +956,16 @@ impl VisionManager {
                     .should_replace(*active.value())
             })
             .unwrap_or(false)
+    }
+
+    #[cfg(target_os = "windows")]
+    pub(crate) fn refresh_streaming_monitor_geometry(
+        &self,
+        fresh: &oryn_screen::monitor::SafeMonitor,
+    ) {
+        if let Some(active) = self.streaming_monitors.get(&fresh.id()) {
+            active.update_streaming_geometry(fresh);
+        }
     }
 
     /// Independent liveness for each active capture loop. Never derive this
@@ -1085,6 +1130,7 @@ mod tests {
             video_quality: "balanced".to_string(),
             capture_max_width: 0,
             screenshot_frame_rate: oryn_config::DEFAULT_SCREENSHOT_FRAME_RATE,
+            streaming_mode: false,
             disable_screenshots: false,
             focused_window_screenshots: false,
             enable_semantic_context,
