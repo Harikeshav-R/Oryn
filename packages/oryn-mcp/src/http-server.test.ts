@@ -209,6 +209,8 @@ describe("buildHttpServer", () => {
     vi.stubEnv("ORYN_API_URL", `http://127.0.0.1:${apiPort}`);
     vi.stubEnv("ORYN_LOCAL_API_KEY", localKey);
     vi.stubEnv("ORYN_API_KEY", apiKey);
+    vi.stubEnv("CI", "");
+    vi.stubEnv("GITHUB_ACTIONS", "");
     const server = buildHttpServer({
       mcpPort: 0,
       orynPort: apiPort,

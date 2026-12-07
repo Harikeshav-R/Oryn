@@ -68,6 +68,8 @@ mod db_relaunch;
 mod db_self_heal;
 mod deep_link;
 mod dev_isolation;
+#[cfg(feature = "enterprise-support")]
+mod desktop_log_export;
 mod diagnostic_logs;
 mod disk_usage;
 mod storage_migration;
@@ -977,15 +979,18 @@ async fn main() {
         default_hook(info);
     }));
 
-    // Set permanent OLLAMA_ORIGINS env var on Windows if not present
+    // Set permanent OLLAMA_ORIGINS env var on Windows to local desktop origins if not present or wildcard
     #[cfg(target_os = "windows")]
     {
         use std::os::windows::process::CommandExt;
         const CREATE_NO_WINDOW: u32 = 0x08000000;
+        const DESIRED_OLLAMA_ORIGINS: &str =
+            "http://tauri.localhost,https://tauri.localhost,tauri://localhost,http://localhost:1420";
 
-        if env::var("OLLAMA_ORIGINS").is_err() {
+        let current = env::var("OLLAMA_ORIGINS");
+        if current.is_err() || current.as_deref() == Some("*") {
             match std::process::Command::new("setx")
-                .args(&["OLLAMA_ORIGINS", "*"])
+                .args(&["OLLAMA_ORIGINS", DESIRED_OLLAMA_ORIGINS])
                 .creation_flags(CREATE_NO_WINDOW)
                 .output()
             {
@@ -996,7 +1001,7 @@ async fn main() {
                             String::from_utf8_lossy(&output.stderr)
                         );
                     } else {
-                        info!("permanently set OLLAMA_ORIGINS=* for user");
+                        info!("set OLLAMA_ORIGINS to desktop local origins for user");
                     }
                 }
                 Err(e) => {
@@ -1471,11 +1476,12 @@ async fn main() {
                 .with_writer(std::io::stdout)
                 .with_filter(EnvFilter::new(LOG_FILTER));
 
-            // Initialize the tracing subscriber with both layers + optional Sentry layer
-            // The Sentry layer captures error!() and warn!() events (not just panics)
+            // Initialize local logging and the optional remote sinks.
             let registry = tracing_subscriber::registry()
                 .with(file_layer)
                 .with(console_layer);
+            #[cfg(feature = "enterprise-support")]
+            let registry = registry.with(desktop_log_export::layer());
 
             #[cfg(target_os = "macos")]
             let registry = registry.with(OsLogger::new("pe.screenpi", "app"));

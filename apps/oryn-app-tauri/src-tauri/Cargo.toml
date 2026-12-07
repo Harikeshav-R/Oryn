@@ -7,7 +7,7 @@ members = ["wer-dump-helper", "windows/persistence-supervisor", "release-router-
 
 [package]
 name = "oryn-app"
-version = "2.7.203"
+version = "2.7.206"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -97,6 +97,13 @@ reqwest = { version = "0.13", default-features = false, features = ["blocking", 
 tracing = "0.1.40"
 tracing-subscriber = { version = "0.3.18", features = ["env-filter"] }
 tracing-appender = "0.2.3"
+opentelemetry = { version = "0.33", default-features = false, features = ["logs"], optional = true }
+opentelemetry-appender-tracing = { version = "0.33", default-features = false, optional = true }
+opentelemetry-http = { version = "0.33", default-features = false, optional = true }
+opentelemetry-otlp = { version = "0.33", default-features = false, features = ["logs", "http-proto", "reqwest-client"], optional = true }
+opentelemetry_sdk = { version = "0.33", default-features = false, features = ["logs", "internal-logs"], optional = true }
+opentelemetry-proto = { version = "0.33", default-features = false, features = ["logs", "gen-tonic-messages"], optional = true }
+prost = { version = "0.14", optional = true }
 
 
 sha2 = "0.10"
@@ -148,6 +155,7 @@ async-trait = "0.1"
 
 # Cloud sync utilities
 hostname = "0.4"
+redb = { version = "=4.1.0", optional = true }
 
 # Oryn core (for sync)
 oryn-core = { path = "../../../crates/oryn-core", features = ["cloud-sync", "secrets", "acp"] }
@@ -318,7 +326,22 @@ official-build = []
 
 # The standard app includes managed capabilities; account/config selects them
 # at runtime. Keep the legacy package feature for existing MDM installations.
-enterprise-support = ["dep:thiserror", "dep:oryn-sync", "dep:aws-lc-rs", "dep:rsa", "dep:zeroize", "oryn-core/enterprise-build"]
+enterprise-support = [
+  "dep:opentelemetry",
+  "dep:opentelemetry-appender-tracing",
+  "dep:opentelemetry-http",
+  "dep:opentelemetry-otlp",
+  "dep:opentelemetry_sdk",
+  "dep:opentelemetry-proto",
+  "dep:prost",
+  "dep:thiserror",
+  "dep:oryn-sync",
+  "dep:aws-lc-rs",
+  "dep:rsa",
+  "dep:zeroize",
+  "dep:redb",
+  "oryn-core/enterprise-build",
+]
 enterprise-build = [
     "enterprise-support",
     "oryn-config/enterprise-build",
