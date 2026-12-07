@@ -471,6 +471,8 @@ ACCEPTANCE: every named item Done when (F2-SC-01…07, F2-DAT-01…06, F2-CMP-01
 
 Each capture prompt below uses `demo/oryn-prototype` as working directory and inherits this protocol. Run its exact command. Then run `ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=width,height,r_frame_rate,nb_read_frames -of default=noprint_wrappers=1 ../video/clips/film2/<id>.mp4` and probe streams to confirm no audio. Require 2560×1440, 30 fps, exact listed frame count and duration; compare sidecar identity, `frameCount`, `durationSeconds`, per-frame cursor and named anchor rectangles to `scripts/capture-core.ts`. Inspect first, last, event boundaries and representative actions; required anchors are the exact targets in the locked entries, not invented names. Record geometry, privacy, cyan and text checks. Fix the producer and recapture on any failure. Outputs are `demo/video/clips/film2/<id>.mp4` and `.json`.
 
+**Wave prompt.** F2-CAP-01…09 may run as one parallel wave from a single session: use `docs/video/film2/work/F2-CAP-wave-prompt.md` (it inherits this protocol and each step's TRAPS and ACCEPTANCE below; the per-step prompts stay valid for running a single clip).
+
 ### F2-CAP-01 · Priya's work capture
 **Why / depends on:** F2-PRT-08.
 **Checklist**
