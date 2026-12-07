@@ -79,6 +79,7 @@ const demonstrations = DEMONSTRATIONS.map((demo) => {
 /** Exact strings of F2-SC-06 for N5, built from the fixtures; a surface never types one twice. */
 export const LEARN_TEXT = {
   demonstrations,
+  demonstrationIds: demonstrations.map((demo) => demo.id).join(' · '),
   candidateTitle: 'Workflow Candidate',
   candidateSubtitle: CANDIDATE.title,
   /** The five steps the three demonstrations share (the same labels N3 lists), aligned in the candidate. */

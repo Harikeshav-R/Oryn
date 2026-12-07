@@ -54,7 +54,7 @@ export function Film2LearnCards({ frame, view }: { frame: number; view: LearnVie
             <div className="absolute type-data text-muted-foreground" style={{ left: 24, top: 48 }}>{LEARN_TEXT.candidateSubtitle}</div>
             <span className="absolute rounded-full bg-surface-2 px-3 py-1 type-micro" style={{ right: 24, top: 22 }}>Draft</span>
             {LEARN_CANDIDATE_ROWS.map((rect, index) => <div key={rect.y} className="flex items-center justify-between rounded-md bg-surface-2 px-4 type-data" style={at(within(LEARN_CANDIDATE, rect))}>
-              <span>{LEARN_TEXT.steps[index]}</span><span className="text-muted-foreground">D1 · D2 · D3</span>
+              <span>{LEARN_TEXT.steps[index]}</span><span className="text-muted-foreground">{LEARN_TEXT.demonstrationIds}</span>
             </div>)}
           </div>}
         </>}

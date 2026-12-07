@@ -38,6 +38,8 @@ describe('f2-n5-learn storyboard strings', () => {
   test('fixture-derived copy matches the storyboard and suite arithmetic', () => {
     expect(FILM_SURFACES['film2/f2-n5-learn']).toBe(Film2LearnSurface)
     expect(LEARN_TEXT.demonstrations.map((demo) => demo.title)).toEqual([...oracle.demos])
+    expect(LEARN_TEXT.demonstrationIds).toBe('D1 · D2 · D3')
+    for (const frame of [180, 239]) expect(text(screen(frame))).toContain(LEARN_TEXT.demonstrationIds)
     expect([LEARN_TEXT.candidateTitle, LEARN_TEXT.approved, LEARN_TEXT.stopRule, LEARN_TEXT.suiteId, LEARN_TEXT.resultLine, LEARN_TEXT.agent, LEARN_TEXT.stage]).toEqual([oracle.candidate, oracle.guidance, oracle.stop, oracle.suite, oracle.result, oracle.agent, oracle.stage])
     expect(LEARN_TEXT.scope).toEqual([...oracle.apps])
     const totals = suiteTotals('v0.2')

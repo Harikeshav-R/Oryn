@@ -1,4 +1,5 @@
 import { FILM2_INCIDENT, FILM2_NEXT_RUN, FILM2_REPAIR } from '@/data/film2'
+import { FILM2_STATUS } from '@/data/job-0118'
 import { formatCents } from '@/data/invoices'
 import { PEOPLE } from '@/data/people'
 import { AGENT_CURSOR_LABEL } from '@/lib/agent-cursor-geometry'
@@ -77,7 +78,7 @@ export const HEAL_TEXT = {
   moveCallout: `Moved to ${FILM2_INCIDENT.newTab}`,
   /** Postings are read from the incident, never typed. */
   postings: FILM2_INCIDENT.postings,
-  held: 'Held',
+  held: FILM2_STATUS.held.label,
   invoices: FILM2_NEXT_RUN.map((item) => ({ invoice: item.invoice, supplier: item.supplier, po: item.po, amount: formatCents(item.amountCents) })),
   priya: { name: priya.name, title: priya.title, first: priya.name.split(' ')[0] as string },
   marcus: { name: marcus.name, title: marcus.title, first: marcus.name.split(' ')[0] as string },

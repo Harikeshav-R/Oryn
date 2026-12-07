@@ -15,9 +15,9 @@ import { KESTREL_DOCUMENT } from '@/data/work-records'
 
 /** Clip-local frames (30 fps); storyboard S-801 f0, S-802 f120, S-803 f270 (clip starts at 162.0 s). */
 export const GUIDE_FRAMES = {
-  /** S-802: the HUD raises the warning card at 167.0 s (`notification` SFX); it is fully in 12 frames later and held to the end of the clip. */
+  /** S-802: the HUD raises the settled warning card at 167.0 s (`notification` SFX) and holds it to the end of the clip. */
   warning: 150,
-  warningEnterFrames: 12,
+  warningEnterFrames: 1,
   /** S-803: the highlight hands `guided-total` to `handling-fee-line` from 171.5 s while the pointer travels to the fee line. */
   handoff: 285,
   /** The `key-press` SFX at 172.0 s: the first character of the fee lands. */
@@ -61,9 +61,9 @@ export const GUIDE_TEXT = {
 } as const
 
 export interface GuideView {
-  /** The warning card: absent before 167.0 s, then entering for `warningEnterFrames`, then settled. */
+  /** The warning card: absent before 167.0 s, then settled. */
   readonly warning: 'hidden' | 'entering' | 'shown'
-  /** 0 to 1 entry progress of the warning card (opacity and a 10 px settle). */
+  /** 0 to 1 entry progress of the warning card. */
   readonly warningProgress: number
   /** The fee as typed so far into its own line. */
   readonly fee: { readonly text: string; readonly caret: boolean; readonly complete: boolean }

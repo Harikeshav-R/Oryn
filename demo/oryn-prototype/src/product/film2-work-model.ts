@@ -46,6 +46,8 @@ const priya = PEOPLE.find((person) => person.id === 'priya')
 if (!priya) throw new Error('Priya is not in PEOPLE.')
 const trackerRowIndex = TRACKER_ROWS.findIndex((row) => row.invoice === record.id)
 if (trackerRowIndex !== 1) throw new Error('The INV-48210 tracker row must be row 1 (the authored State cell sits at y 220).')
+const trackerHeaders = [TRACKER_HEADERS.invoice, TRACKER_HEADERS.supplier, TRACKER_HEADERS.issue, TRACKER_HEADERS.owner, TRACKER_HEADERS.state] as const
+const trackerStateColumnIndex = trackerHeaders.indexOf(TRACKER_HEADERS.state)
 
 /** Exact strings of F2-SC-06 for N2, built from the fixtures; a surface never types one twice. */
 export const WORK_TEXT = {
@@ -66,8 +68,9 @@ export const WORK_TEXT = {
   trackerTitle: 'AP Exceptions Tracker',
   trackerApp: 'Google Sheets',
   trackerStatus: FILM2_TRACKER_STATUS,
+  trackerCellAddress: `${String.fromCharCode('A'.charCodeAt(0) + trackerStateColumnIndex)}${trackerRowIndex + 2}`,
   /** Header cells and the six rows of the tracker as the sheet shows them; INV-48210's State cell is empty (an em dash) until Priya types. */
-  trackerHeaders: [TRACKER_HEADERS.invoice, TRACKER_HEADERS.supplier, TRACKER_HEADERS.issue, TRACKER_HEADERS.owner, TRACKER_HEADERS.state] as const,
+  trackerHeaders,
   trackerRows: TRACKER_ROWS.map((row) => ({ invoice: row.invoice, cells: [trackerCellText(row, 'invoice'), trackerCellText(row, 'supplier'), trackerCellText(row, 'issue'), trackerCellText(row, 'owner'), trackerCellText(row, 'state')] as const })),
   person: { name: priya.name, title: priya.title, first: priya.name.split(' ')[0] as string },
 } as const

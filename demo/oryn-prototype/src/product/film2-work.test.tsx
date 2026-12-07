@@ -63,6 +63,8 @@ describe('f2-n2-work', () => {
     expect(text(elementOf(screen(120), 'work-po'))).toContain(centsOrDash(record.poTotalCents))
     expect(text(elementOf(screen(120), 'work-invoice'))).toContain(centsOrDash(record.totalCents))
     expect(text(screen(240))).toContain(WORK_TEXT.trackerTitle)
+    for (const frame of [240, 479]) expect(text(screen(frame))).toContain(WORK_TEXT.trackerCellAddress)
+    expect(WORK_TEXT.trackerCellAddress).toBe('E3')
     expect(text(elementOf(screen(269), 'work-invoice'))).toContain(WORK_TEXT.postButton)
     expect(text(elementOf(screen(270), 'work-invoice'))).toContain(WORK_TEXT.posted)
   })

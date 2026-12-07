@@ -179,13 +179,9 @@ describe('the warning comes before the mistake', () => {
     }
   })
 
-  test('the HUD raises the card from frame 150 with a deterministic entry that settles inside 0.5 s', () => {
+  test('the HUD raises the settled card on frame 150', () => {
     expect(guideViewAt(149)).toMatchObject({ warning: 'hidden', warningProgress: 0 })
-    expect(guideViewAt(150).warning).toBe('entering')
-    expect(guideViewAt(150).warningProgress).toBeGreaterThan(0)
-    expect(guideViewAt(150).warningProgress).toBeLessThan(1)
-    const settled = FRAMES.find((frame) => guideViewAt(frame).warning === 'shown') as number
-    expect(settled - GUIDE_FRAMES.warning).toBeLessThanOrEqual(15)
+    expect(guideViewAt(150)).toMatchObject({ warning: 'shown', warningProgress: 1 })
     // Opacity never falls, and the rectangle the sidecar samples never moves.
     let last = 0
     for (let frame = 150; frame < 420; frame += 1) {

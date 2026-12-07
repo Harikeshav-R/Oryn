@@ -102,7 +102,7 @@ export function Film2Work({ frame, typed }: { frame: number; typed: TypedView | 
       <div {...anchored('work-tracker', WORK_TRACKER, trackerVisible)} className="overflow-hidden bg-surface">
         {trackerVisible && <div style={{ position: 'absolute', inset: 0, opacity: view.tracker.opacity }}>
           <div className="type-data flex items-center gap-4 px-4 shadow-[inset_0_-1px_0_0_var(--border)]" style={at(within(WORK_TRACKER, WORK_SHEET_FORMULA))}>
-            <span className="text-muted-foreground">E3</span><span className="text-muted-foreground">fx</span><span>{typed ? typed.text : WORK_TEXT.trackerRows[1]?.cells[4]}</span>
+            <span className="text-muted-foreground">{WORK_TEXT.trackerCellAddress}</span><span className="text-muted-foreground">fx</span><span>{typed ? typed.text : WORK_TEXT.trackerRows[1]?.cells[4]}</span>
           </div>
           <div className="flex bg-surface-2 shadow-[inset_0_-1px_0_0_var(--border)]" style={at(within(WORK_TRACKER, WORK_SHEET_HEADER))}>
             {WORK_TEXT.trackerHeaders.map((header, index) => <div key={header} className="type-micro flex min-w-0 items-center truncate px-2 shadow-[inset_-1px_0_0_0_var(--border)]" style={{ width: WORK_SHEET_COLUMNS[index] }}>{header}</div>)}

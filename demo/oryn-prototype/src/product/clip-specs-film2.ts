@@ -47,8 +47,8 @@ const DETAIL: Pick<ClipSpec, 'startAt' | 'start' | 'anchors' | 'moves' | 'action
     cut(F.runEnd, { type: 'AGENT_RUN_END' }),
   ],
   types: [
-    { frame: F.reference, target: 'bill-reference', text: 'INV-48210', charsPerSecond: 28, seed: 1, durationFrames: 14 },
-    { frame: F.amount, target: 'bill-amount', text: '$6,240.00', charsPerSecond: 28, seed: 2, durationFrames: 14 },
+    { frame: F.reference, target: 'bill-reference', text: F.referenceText, charsPerSecond: 28, seed: 1, durationFrames: 14 },
+    { frame: F.amount, target: 'bill-amount', text: F.amountText, charsPerSecond: 28, seed: 2, durationFrames: 14 },
   ],
   overlays: [
     { frame: 0, id: 'agent:cursor', visible: true },

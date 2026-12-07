@@ -1,4 +1,4 @@
-import { centsOrDash, workRecord } from '@/data/work-records'
+import { FILM2_DETAIL_AMOUNT, FILM2_DETAIL_INVOICE } from '@/data/film2'
 import type { CursorPhase, ResolvedFrame, TypedView } from '@/film'
 import type { State } from '@/state'
 import { FILM2_DETAIL_FRAMES, FILM2_DETAIL_POINTS } from './film2-detail-layout'
@@ -35,8 +35,8 @@ const typed = (target: string, text: string): TypedView => ({ target, text, full
 export const FILM2_DETAIL_SEAM: Film2DetailModel = {
   frame: FILM2_DETAIL_FRAMES.seam,
   run: { active: true, running: false, poOpen: true, status: 'submitted', step: 4 },
-  reference: typed('bill-reference', 'INV-48210'),
-  amount: typed('bill-amount', centsOrDash(workRecord('INV-48210').totalCents)),
+  reference: typed('bill-reference', FILM2_DETAIL_INVOICE.id),
+  amount: typed('bill-amount', FILM2_DETAIL_AMOUNT),
 }
 
 export const FILM2_DETAIL_SEAM_CURSOR: Film2DetailCursor = {

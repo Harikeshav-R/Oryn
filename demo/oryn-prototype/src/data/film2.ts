@@ -1,5 +1,6 @@
 import { JOB_0118_CASES, FILM2_STATUS, type Film2Case } from './job-0118'
 import { supplierName } from './people'
+import { centsOrDash, workRecord } from './work-records'
 
 export const FILM2_GUIDANCE = { personId: 'sofia', tenure: 'Week 1' } as const
 /** F2-SC-04 N8 guidance: the one next step the HUD lists for Sofia's week-one bill, and the rule that covers the fee. Amounts come from `KESTREL_DOCUMENT`, never from here. */
@@ -28,16 +29,18 @@ export const FILM2_NEXT_RUN = [
   { invoice: 'INV-49302', supplier: supplierName('vantage'), po: 'PO-31402', amountCents: 92400 },
   { invoice: 'INV-49303', supplier: supplierName('meadowbrook'), po: 'PO-31403', amountCents: 147250 },
 ] as const
+export const FILM2_DETAIL_INVOICE = workRecord('INV-48210')
+export const FILM2_DETAIL_AMOUNT = centsOrDash(FILM2_DETAIL_INVOICE.totalCents)
 export const FILM2_DETAIL_LOG = [
-  { frame: 0, text: '09:00:00  › Opened INV-48210 email' },
-  { frame: 90, text: '09:00:03  › Found PO-1031' },
-  { frame: 180, text: '09:00:06  ✓ Invoice and PO: $6,240.00' },
-  { frame: 270, text: '09:00:09  ✓ Posting authorized for INV-48210' },
-  { frame: 360, text: '09:00:12  › Entered INV-48210' },
-  { frame: 450, text: '09:00:15  › Entered $6,240.00' },
+  { frame: 0, text: `09:00:00  › Opened ${FILM2_DETAIL_INVOICE.id} email` },
+  { frame: 90, text: `09:00:03  › Found ${FILM2_DETAIL_INVOICE.po}` },
+  { frame: 180, text: `09:00:06  ✓ Invoice and PO: ${FILM2_DETAIL_AMOUNT}` },
+  { frame: 270, text: `09:00:09  ✓ Posting authorized for ${FILM2_DETAIL_INVOICE.id}` },
+  { frame: 360, text: `09:00:12  › Entered ${FILM2_DETAIL_INVOICE.id}` },
+  { frame: 450, text: `09:00:15  › Entered ${FILM2_DETAIL_AMOUNT}` },
   { frame: 540, text: '09:00:18  › Submitted bill' },
 ] as const
-export const FILM2_POSTING_AUTHORIZATION = { actor: 'Marcus Webb', invoice: 'INV-48210', action: 'post bill', tier: 3 } as const
+export const FILM2_POSTING_AUTHORIZATION = { actor: 'Marcus Webb', invoice: FILM2_DETAIL_INVOICE.id, action: 'post bill', tier: 3 } as const
 export function film2WallLog(item: Film2Case): readonly string[] {
   const final = item.outcome === 'held' ? `‖ Held — ${item.reason}`
     : item.outcome === 'escalated' ? '↗ Escalated — Missing Purchase Order'

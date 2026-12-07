@@ -1,4 +1,4 @@
-import { FILM2_DETAIL_LOG, FILM2_POSTING_AUTHORIZATION } from '@/data/film2'
+import { FILM2_DETAIL_AMOUNT, FILM2_DETAIL_INVOICE, FILM2_DETAIL_LOG, FILM2_POSTING_AUTHORIZATION } from '@/data/film2'
 import type { Rect, Vec2 } from '@/film'
 import { agentCursorBox, agentLabelSide } from '@/lib/agent-cursor-geometry'
 import { agentLogCompleteFrame, agentLogRowRect } from '@/lib/agent-log-layout'
@@ -50,6 +50,8 @@ export const FILM2_DETAIL_FRAMES = {
   /** First frame on which the recorded authorization row is fully typed; the form shows it and enables Submit from here, never earlier. */
   authorization: agentLogCompleteFrame(FILM2_DETAIL_LOG[3].frame, FILM2_DETAIL_LOG[3].text.length),
   reference: 360,
+  referenceText: FILM2_DETAIL_INVOICE.id,
+  amountText: FILM2_DETAIL_AMOUNT,
   amount: 450,
   submit: 540,
   runEnd: 570,
