@@ -1,0 +1,1142 @@
+<!--
+KIT-05e · end-card.html  (STG-14 typed intent pill and candidate; STG-15 end card, project URL, credit, impact and next steps;
+GAP-STG-H-impact / -url / -credit, GAP-STG-L-14)
+
+SOURCE SNIPPET, not a composition. It owns no timeline and registers nothing. Mount like stage.html: copy snippets/fonts.css,
+the stage.html "style" block, the type.html "style" block (captions), the identity.html "style" block (end-card lockup) and this
+file's "style" block into the scene <style>; copy the groups you need INSIDE #SCENE-world (world content: camera.js moves them);
+copy the stage.html "script" block, camera.js (if the scene moves the camera), the identity.html "script" block (lockup only) and
+this file's "script" block into the scene <script> before your calls. Replace every `SCENE-` id prefix with the scene id. Append
+the helper calls to the scene's ONE paused GSAP timeline. Never register a second timeline. Captions stay siblings of the world.
+The `Oryn` wordmark and the orbit are identity.html's `wordmark` / `orbit` groups, consumed here, never redrawn.
+
+Beats drawn by this file (kit stage graphics only):
+  hackathon  H-133-H-135 `impact` (158-161 s); H-148-H-154 end card: identity `wordmark` + `url` + `credit` + `end-marks` (173-180 s)
+  launch     L-075-L-079 `intent` pill and candidate (72-77 s); L-171-L-176 end card: identity `orbit` + `wordmark` + `credit` +
+             `url` + `end-marks` (172-180 s)
+  product-owned (not here): H-077-H-079 SC17 flat intent field (GAP-STG-H-intent), H-136/H-137/H-139-H-141 product crops,
+             H-138 diagrams.html `stat-exception`, H-142/H-143 diagrams.html `ai-future`, H-144-H-147 and L-166-L-170 presenter +
+             type.html, L-080 SC17 unverified branch.
+
+Geometry (authored px, 1280x720 inside .kit-stage, delivered x1.5). Pills and cards are clip-layer shells: a shadow layer (offset
+6 px), an ink layer and a white face inset 2 px, each clipped with `clip-path: inset(... round 8px / 6px)`. Growth tweens the
+insets only, so the 2 px outline and 6 px shadow never scale, and nothing tweens width, height or border.
+  intent       title `Create Agent` Space Grotesk 700 24/30 at [230,262]; pill [230,310,820,72], 24 px horizontal padding,
+               IBM Plex Mono 500 16/24, two fixed lines (wrap computed once at build from the bound value; the pill never changes
+               height), caret 2x20 at the first baseline, original outlined send glyph 28 px centred (1014,346).
+               Candidate card [230,140,820,440] (same shell), seven flat rows 55 px with 1 px #DFDFD8 dividers; the seventh row is
+               `Unverified branch` beside KIT-05a's outlined question circle (never a triangle, never a hatch).
+  url          hackathon (data-kit-cut="hackathon"): pill [300,470,680,52], 18/24 mono, grows from the centre;
+               launch (data-kit-cut="launch"): pill [330,470,620,52], 15/20 mono, grows from its left edge (the caret is
+               inside the 240 px pill from the first frame). The text starts where the COMPLETE address is centred on x640, so no
+               character moves while typing. One line; caret 2 px x 22 / 18 px.
+  credit       hackathon `end-credit-2` 13/18 mono centred, top 544 (baseline about y558) below the URL;
+               launch `end-credit` 15/20 mono centred, top 360 (STG-15 "credit at y370"), above the URL. Exactly one shows.
+  end-marks    stage.html free crop marks around the end card: hackathon [264,300,752,288], launch [300,200,680,360].
+  lockup       hackathon: identity `wordmark` centred, style `--kit-wm-cx:640px; --kit-wm-cy:372px;` (H-148 centred open-ring mark).
+               launch: identity `orbit` style `--kit-cx:480px; --kit-cy:285px;` and `wordmark` data-align="start" style
+               `--kit-wm-x:590px; --kit-wm-cy:285px;` (L-171: mark at (480,285), `Oryn` at its right, 51 px gap as KIT-04 L-031).
+  impact       one group, three compositions in sequence (GAP-STG-H-impact): 1 centred card [320,290,640,100] (24 px Space Grotesk);
+               2 heading y132, evidence cards [180,210/314/418,220,72] -> reviewed procedure card [820,270,280,160], three 1.5 px
+               ink links; 3 labels `Evidence` [340,250,220,60] -> `Decision` [720,250,220,60] (16 px mono, ink arrow) above an
+               outlined person [608,372,64,64] (authority, never a check). data-kit-form="inventory" adds the STG-15 heading.
+  next-steps   variant, no storyboard beat: three stage cards [340,170/254/338,600,64]; the future item is a flat 2 px DASHED
+               card [340,446,600,56], no shadow, detached (>= 24 px), never connected.
+
+Colour: ink #0A0A0A, white, bone, hairline #DFDFD8. No cyan anywhere (nothing executes here; L-079's cyan generation glyph is
+overridden by KIT-04 D24 and not drawn). No CSS filters, logos, badges, numbers, traction, ROI, check marks or seals.
+
+Exact copy (data-var-text keys; every other string is fixed exact content):
+  agent-intent    "Reconcile supplier invoices against purchase orders and stage the result in the ERP."   (84 characters)
+  project-url     "https://github.com/Harikeshav-R/Oryn"                                                     (36 characters)
+  end-credit      "IBM AI Builders Challenge · AI for Business"                    (launch L-172, STG-15)
+  end-credit-2    "IBM AI Builders Challenge, North America · AI for Business"     (hackathon H-153, GAP-STG-H-credit)
+  impact-label    "Knowledge stays attached to evidence"   impact-label-2  "Fewer repeated investigations"
+  impact-label-3  "Evidence"   impact-label-4  "Decision"   impact-label-5  "Clearer, verifiable decisions" (inventory form only)
+  next-step       "Application-specific validation"   next-step-2  "Evidence-backed verification"
+  next-step-3     "Controlled releases"               next-step-4  "Optional on-device inference" (future, dashed, detached)
+  fixed           `Create Agent`; candidate rows `Purpose`, `Inputs`, `Actions`, `Rules`, `Outputs`, `Stopping points`,
+                  `Unverified branch`; `Oryn` comes from identity.html's `wordmark` key.
+  The builders refuse any other intent, URL or credit value (no shortened, redirected or suffixed address), digits, traction,
+  model names or selectors, links, and the words verified / approved / released / deployed / live / in production / real data.
+Scene variable declaration (on the scene root element; keep only the keys the scene uses):
+  data-composition-variables='[
+    {"id":"agent-intent","type":"string","label":"Agent intent","default":"Reconcile supplier invoices against purchase orders and stage the result in the ERP."},
+    {"id":"project-url","type":"string","label":"Project URL","default":"https://github.com/Harikeshav-R/Oryn"},
+    {"id":"end-credit","type":"string","label":"End credit","default":"IBM AI Builders Challenge · AI for Business"},
+    {"id":"end-credit-2","type":"string","label":"End credit (hackathon)","default":"IBM AI Builders Challenge, North America · AI for Business"},
+    {"id":"impact-label","type":"string","label":"Impact 1","default":"Knowledge stays attached to evidence"},
+    {"id":"impact-label-2","type":"string","label":"Impact 2","default":"Fewer repeated investigations"},
+    {"id":"impact-label-3","type":"string","label":"Impact evidence","default":"Evidence"},
+    {"id":"impact-label-4","type":"string","label":"Impact decision","default":"Decision"},
+    {"id":"impact-label-5","type":"string","label":"Impact 3 heading","default":"Clearer, verifiable decisions"},
+    {"id":"next-step","type":"string","label":"Next step 1","default":"Application-specific validation"},
+    {"id":"next-step-2","type":"string","label":"Next step 2","default":"Evidence-backed verification"},
+    {"id":"next-step-3","type":"string","label":"Next step 3","default":"Controlled releases"},
+    {"id":"next-step-4","type":"string","label":"Next step 4 (future)","default":"Optional on-device inference"},
+    {"id":"wordmark","type":"string","label":"Wordmark","default":"Oryn"}]'
+
+Timing positions (scene-local seconds, 30 fps; every helper takes { at } and { reduced: true } = end state at `at`, no motion).
+Setup helpers write every starting value as a hold at scene time 0; later helpers continue from the recorded value (they throw on
+a discontinuity or overlap), appended in time order. Instant changes snap to the 30 fps grid (0.4667 -> 14/30).
+  intent (L-075 = 0)  kitIntentSetup(tl, "#SCENE-intent", { state: "empty", width: 320 })     once, first; states empty |
+                        focused | partial (count) | full | submitted | candidate
+                      kitIntentGrow(tl, "#SCENE-intent", { at: 0, duration: 0.7 })            L-075 pill 320 -> 820 from the centre
+                      kitIntentFocus(tl, "#SCENE-intent", { at: 0.4667 })                      L-075 click 450 ms -> caret (frame 14)
+                      kitIntentType(tl, "#SCENE-intent", { at: 1, cps: 30, first: "at-start", until: 3.8 })
+                        L-076 +0: character n at +(n-1)/30 s, so the boundary frames show 31 (L-077 +0) and 61 (L-078 +0)
+                        characters, the 84th lands at L-078 +0.767 s, one frame before the send click. cps 30-32 only;
+                        `until` refuses a window too short (start earlier = preroll, or setup `count` = existing prefix).
+                      kitIntentSubmit(tl, "#SCENE-intent", { at: 3.8 })                        L-078 +800 ms, 150 ms press
+                      kitIntentCandidate(tl, "#SCENE-intent", { at: 4, rowsAt: 4.2, stagger: 0.08 })
+                        L-079: pill -> card 700 ms, seven rows 80 ms apart (0.15 s each); `Unverified branch` last, complete 4.83 s
+  url (H-148 = 0)     kitUrlSetup(tl, "#SCENE-url", { visible: false, width: 180 })            hidden until H-149
+                      kitUrlGrow(tl, "#SCENE-url", { at: 1, duration: 0.5 })                   H-149 180 -> 680, centre
+                      kitUrlCaret(tl, "#SCENE-url", { at: 1.4, duration: 0.1 })                H-149 caret fades in at 400 ms
+                      kitUrlType(tl, "#SCENE-url", { cps: 32, segments: [{ at: 2, count: 19 }, { at: 3, count: 13 }, { at: 4, count: 4 }] })
+                        GAP-STG-H-url: character k of a segment at +k/32 s (first on +1 frame, nothing at H-150 +0);
+                        19 / 32 / 36 characters by the ends of H-150 / H-151, all 36 by H-152 +0.133 s
+                      kitUrlCaret(tl, "#SCENE-url", { at: 6, to: 0 })                          H-154 caret disappears
+      (L-171 = 0)     kitUrlSetup(tl, "#SCENE-url", { visible: false, width: 240 }); kitUrlGrow(tl, "#SCENE-url", { at: 2, duration: 0.5 })
+                      kitUrlCaret(tl, "#SCENE-url", { at: 2 }); kitUrlType(tl, "#SCENE-url", { cps: 30, segments: [{ at: 2, count: 36 }] })
+                        GAP-STG-L-14: count = min(36, elapsed frames) from L-173 +0; 27 by +0.9 s, 36 by L-174 +0.2 s; caret stops
+  credit              kitEndCreditIn(tl, "#SCENE-credit", { at: 5, duration: 0.4 })           H-153 (launch L-172: at 1, 0.5)
+  lockup              kitEndLockup(tl, { cut: "hackathon", wordmark: "#SCENE-wm", at: 0 })     H-148 wordmark .9 -> 1, 700 ms
+                      kitEndLockup(tl, { cut: "launch", orbit: "#SCENE-orbit", wordmark: "#SCENE-wm", at: 0 })
+                        L-171 mark .9 -> 1, 500 ms; letters from the right, 60 ms stagger (identity kitWordmarkIn)
+                      kitEndMarkClosed(["#SCENE-orbit", "#SCENE-wm"], { event: "cohort-3-of-3", readbacks: 3, verified: 3,
+                        entry: "L-142" }, { cut: "launch" })   static closed variant, launch only, after L-142; never default
+  impact (H-133 = 0)  kitImpactSetup(tl, "#SCENE-impact", { show: 1 }); kitImpactRise(tl, "#SCENE-impact", { at: 0 })   rise 10 px, 0.5 s
+                      kitImpactShow(tl, "#SCENE-impact", { at: 1, n: 2 }); kitImpactLinks(tl, "#SCENE-impact", { at: 1 })   links 0.5 s
+                      kitImpactShow(tl, "#SCENE-impact", { at: 2, n: 3 }); kitImpactLabels(tl, "#SCENE-impact", { at: 2 })  0.3 s
+  next-steps          kitEndNextIn(tl, "#SCENE-next", { at: 0, duration: 0.5, stagger: 0.08 })
+-->
+
+<!-- kit:begin style -->
+<style data-kit="end-card">
+  .kit-end { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; }
+  .kit-end, .kit-end p, .kit-end span { font-synthesis-weight: none; font-synthesis-style: none; }
+  .kit-end p { margin: 0; }
+  /* Visually hidden bound source: the exact string stays in the DOM, the builders render it. */
+  .kit-end-src { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Clip-layer shell: shadow, ink outline and white face are three layers clipped to the current size. */
+  .kit-end-shell { position: absolute; left: var(--kit-x); top: var(--kit-y); width: var(--kit-w); height: var(--kit-h); }
+  .kit-end-shadow, .kit-end-ink, .kit-end-face { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+  .kit-end-shadow { left: 6px; top: 6px; background: var(--kit-ink, #0A0A0A); clip-path: inset(0px 0px 0px 0px round 8px); }
+  .kit-end-ink { background: var(--kit-ink, #0A0A0A); clip-path: inset(0px 0px 0px 0px round 8px); }
+  .kit-end-face { background: #FFFFFF; clip-path: inset(2px 2px 2px 2px round 6px); overflow: hidden; }
+  /* Typed line(s): monospace, advance exactly 0.6 em in every weight; revealed per character by clip-path. */
+  .kit-end-text {
+    position: absolute; left: 26px; top: 12px;
+    font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: var(--kit-end-fs, 16px); line-height: var(--kit-end-lh, 24px);
+    letter-spacing: 0; color: var(--kit-ink, #0A0A0A); white-space: pre;
+  }
+  .kit-end-line { display: block; height: var(--kit-end-lh, 24px); white-space: pre; clip-path: inset(0px 0px 0px 0px); }
+  .kit-end-caret {
+    position: absolute; left: 0; top: calc((var(--kit-end-lh, 24px) - var(--kit-end-ch, 20px)) / 2);
+    width: 2px; height: var(--kit-end-ch, 20px); background: var(--kit-ink, #0A0A0A); opacity: 0;
+  }
+  .kit-end-intent { --kit-end-fs: 16px; --kit-end-lh: 24px; --kit-end-ch: 20px; }
+  .kit-end-title { position: absolute; left: 230px; top: 262px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 24px; line-height: 30px; color: var(--kit-ink, #0A0A0A); white-space: nowrap; }
+  .kit-end-send { position: absolute; right: 22px; top: 50%; width: 28px; height: 28px; margin-top: -14px; display: block; }
+  .kit-end-send svg { display: block; width: 28px; height: 28px; overflow: visible; }
+  .kit-end-send circle { fill: #FFFFFF; stroke: var(--kit-ink, #0A0A0A); stroke-width: 2; }
+  .kit-end-send path { fill: none; stroke: var(--kit-ink, #0A0A0A); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .kit-end-send[data-kit-state="submitted"] circle { fill: var(--kit-ink, #0A0A0A); }
+  .kit-end-send[data-kit-state="submitted"] path { stroke: #FFFFFF; }
+  .kit-end-cand { opacity: 0; }
+  .kit-end-rows { position: absolute; left: 2px; top: 2px; right: 2px; bottom: 2px; padding: 24px 24px 0; }
+  .kit-end-row { position: relative; height: 55px; box-sizing: border-box; border-bottom: 1px solid #DFDFD8; display: flex; align-items: center; gap: 12px; }
+  .kit-end-row:last-child { border-bottom: 0; }
+  .kit-end-row-label { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 16px; line-height: 24px; color: var(--kit-ink, #0A0A0A); white-space: nowrap; }
+  .kit-end-glyph { display: block; width: 20px; height: 20px; flex: none; overflow: visible; }
+  .kit-end-glyph circle, .kit-end-glyph path { fill: none; stroke: var(--kit-ink, #0A0A0A); stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .kit-end-glyph .kit-end-dot { fill: var(--kit-ink, #0A0A0A); stroke: none; }
+  /* URL pill per cut (GAP-STG-H-url / GAP-STG-L-14). */
+  .kit-end-url[data-kit-cut="hackathon"] { --kit-end-fs: 18px; --kit-end-lh: 24px; --kit-end-ch: 22px; }
+  .kit-end-url[data-kit-cut="launch"] { --kit-end-fs: 15px; --kit-end-lh: 20px; --kit-end-ch: 18px; }
+  .kit-end-url[data-kit-cut="hackathon"] .kit-end-shell { --kit-x: 300px; --kit-y: 470px; --kit-w: 680px; --kit-h: 52px; }
+  .kit-end-url[data-kit-cut="launch"] .kit-end-shell { --kit-x: 330px; --kit-y: 470px; --kit-w: 620px; --kit-h: 52px; }
+  .kit-end-url .kit-end-text { top: calc((var(--kit-h) - var(--kit-end-lh)) / 2); }
+  /* Credit: exactly one line per cut. */
+  .kit-end-credit-line { position: absolute; left: 140px; width: 1000px; text-align: center; font-family: "IBM Plex Mono", monospace; font-weight: 400; color: var(--kit-ink, #0A0A0A); white-space: nowrap; }
+  .kit-end-credit--full { top: 544px; font-size: 13px; line-height: 18px; }
+  .kit-end-credit--short { top: 360px; font-size: 15px; line-height: 20px; }
+  .kit-end-credit[data-kit-cut="hackathon"] .kit-end-credit--short, .kit-end-credit[data-kit-cut="launch"] .kit-end-credit--full { display: none; }
+  .kit-end-marks[data-kit-cut="hackathon"] { --kit-x: 264px; --kit-y: 300px; --kit-w: 752px; --kit-h: 288px; }
+  .kit-end-marks[data-kit-cut="launch"] { --kit-x: 300px; --kit-y: 200px; --kit-w: 680px; --kit-h: 360px; }
+  /* Impact compositions (GAP-STG-H-impact). */
+  .kit-end-comp { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; }
+  .kit-end-h { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 24px; line-height: 30px; color: var(--kit-ink, #0A0A0A); white-space: nowrap; }
+  .kit-end-imp-card .kit-end-h { position: absolute; left: 0; right: 0; top: 50%; margin-top: -15px; text-align: center; }
+  .kit-end-imp-head { position: absolute; left: 140px; width: 1000px; top: 132px; text-align: center; }
+  .kit-end-impact[data-kit-form="storyboard"] .kit-end-imp-inv { display: none; }
+  .kit-end-mark { position: absolute; display: block; height: 6px; border-radius: 3px; background: #DFDFD8; }
+  .kit-end-sq { position: absolute; display: block; width: 8px; height: 8px; box-sizing: border-box; border: 1.5px solid var(--kit-ink, #0A0A0A); }
+  .kit-end-card-glyph { position: absolute; left: 16px; top: 24px; }
+  .kit-end-svg { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; overflow: visible; }
+  .kit-end-link { fill: none; stroke: var(--kit-ink, #0A0A0A); stroke-width: 1.5; stroke-linecap: butt; stroke-dasharray: 360; stroke-dashoffset: 0; }
+  .kit-end-arrow, .kit-end-arrow-head { stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .kit-end-arrow-head { fill: none; stroke: var(--kit-ink, #0A0A0A); }
+  .kit-end-label { display: flex; align-items: center; justify-content: center; }
+  .kit-end-label p { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 16px; line-height: 24px; color: var(--kit-ink, #0A0A0A); white-space: nowrap; }
+  .kit-end-human { position: absolute; left: 608px; top: 372px; width: 64px; height: 64px; overflow: visible; }
+  .kit-end-human circle, .kit-end-human path { fill: none; stroke: var(--kit-ink, #0A0A0A); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+  /* Next steps (STG-15 variant): the future item is flat, dashed, detached. */
+  .kit-end-next-card { display: flex; align-items: center; padding: 0 24px; }
+  .kit-end-next-card p, .kit-end-future p { font-family: "IBM Plex Mono", monospace; font-weight: 500; font-size: 16px; line-height: 24px; color: var(--kit-ink, #0A0A0A); white-space: nowrap; }
+  .kit-end-future { position: absolute; box-sizing: border-box; display: flex; align-items: center; padding: 0 24px; background: #FFFFFF; border: 2px dashed var(--kit-ink, #0A0A0A); border-radius: 8px; box-shadow: none; }
+</style>
+<!-- kit:end style -->
+
+<!-- kit:begin intent -->
+<!-- STG-14 / L-075-L-079: `Create Agent`, fixed-height stage pill, two typed lines, caret, send glyph; candidate card with seven rows. -->
+<div id="SCENE-intent" class="kit-end kit-end-intent" data-kit-phase="empty">
+  <p id="SCENE-intent-src" class="kit-end-src" data-var-text="agent-intent">Reconcile supplier invoices against purchase orders and stage the result in the ERP.</p>
+  <p id="SCENE-intent-title" class="kit-end-title">Create Agent</p>
+  <div id="SCENE-intent-shell" class="kit-end-shell" style="--kit-x:230px; --kit-y:310px; --kit-w:820px; --kit-h:72px;">
+    <i id="SCENE-intent-shadow" class="kit-end-shadow" aria-hidden="true" data-layout-ignore data-layout-allow-overflow></i>
+    <i id="SCENE-intent-ink" class="kit-end-ink" aria-hidden="true"></i>
+    <div id="SCENE-intent-face" class="kit-end-face">
+      <div id="SCENE-intent-text" class="kit-end-text" aria-hidden="true"><span id="SCENE-intent-line-1" class="kit-end-line"></span><span id="SCENE-intent-line-2" class="kit-end-line"></span><i id="SCENE-intent-caret" class="kit-end-caret"></i></div>
+      <span id="SCENE-intent-send" class="kit-end-send" data-kit-state="idle" aria-hidden="true"><svg viewBox="0 0 28 28" focusable="false"><circle cx="14" cy="14" r="13"/><path d="M14 20V8M9 13l5-5 5 5"/></svg></span>
+    </div>
+  </div>
+  <div id="SCENE-cand" class="kit-end-shell kit-end-cand" style="--kit-x:230px; --kit-y:140px; --kit-w:820px; --kit-h:440px;">
+    <i id="SCENE-cand-shadow" class="kit-end-shadow" aria-hidden="true" data-layout-ignore data-layout-allow-overflow></i>
+    <i id="SCENE-cand-ink" class="kit-end-ink" aria-hidden="true"></i>
+    <div id="SCENE-cand-face" class="kit-end-face">
+      <div class="kit-end-rows">
+        <div id="SCENE-cand-row-1" class="kit-end-row" data-kit-row="purpose"><p class="kit-end-row-label">Purpose</p></div>
+        <div id="SCENE-cand-row-2" class="kit-end-row" data-kit-row="inputs"><p class="kit-end-row-label">Inputs</p></div>
+        <div id="SCENE-cand-row-3" class="kit-end-row" data-kit-row="actions"><p class="kit-end-row-label">Actions</p></div>
+        <div id="SCENE-cand-row-4" class="kit-end-row" data-kit-row="rules"><p class="kit-end-row-label">Rules</p></div>
+        <div id="SCENE-cand-row-5" class="kit-end-row" data-kit-row="outputs"><p class="kit-end-row-label">Outputs</p></div>
+        <div id="SCENE-cand-row-6" class="kit-end-row" data-kit-row="stopping"><p class="kit-end-row-label">Stopping points</p></div>
+        <div id="SCENE-cand-row-7" class="kit-end-row" data-kit-row="unverified"><svg class="kit-end-glyph kit-end-q" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.25"/><path d="M7.7 7.7a2.4 2.4 0 1 1 3.5 2.2c-.8.4-1.2.9-1.2 1.8v.4"/><circle class="kit-end-dot" cx="10" cy="14.6" r="1"/></svg><p class="kit-end-row-label">Unverified branch</p></div>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- kit:end intent -->
+
+<!-- kit:begin url -->
+<!-- STG-15 / GAP-STG-H-url / GAP-STG-L-14: white stage URL pill; data-kit-cut picks the per-cut geometry and type size. -->
+<div id="SCENE-url" class="kit-end kit-end-url" data-kit-cut="hackathon" data-kit-phase="empty">
+  <p id="SCENE-url-src" class="kit-end-src" data-var-text="project-url">https://github.com/Harikeshav-R/Oryn</p>
+  <div id="SCENE-url-shell" class="kit-end-shell">
+    <i id="SCENE-url-shadow" class="kit-end-shadow" aria-hidden="true" data-layout-ignore data-layout-allow-overflow></i>
+    <i id="SCENE-url-ink" class="kit-end-ink" aria-hidden="true"></i>
+    <div id="SCENE-url-face" class="kit-end-face">
+      <div id="SCENE-url-text" class="kit-end-text" aria-hidden="true"><span id="SCENE-url-line-1" class="kit-end-line"></span><i id="SCENE-url-caret" class="kit-end-caret"></i></div>
+    </div>
+  </div>
+</div>
+<!-- kit:end url -->
+
+<!-- kit:begin credit -->
+<!-- STG-15 / GAP-STG-H-credit: one exact credit per cut (launch short above the URL, hackathon full below it). -->
+<div id="SCENE-credit" class="kit-end kit-end-credit" data-kit-cut="hackathon">
+  <p id="SCENE-credit-short" class="kit-end-credit-line kit-end-credit--short" data-var-text="end-credit">IBM AI Builders Challenge · AI for Business</p>
+  <p id="SCENE-credit-full" class="kit-end-credit-line kit-end-credit--full" data-var-text="end-credit-2">IBM AI Builders Challenge, North America · AI for Business</p>
+</div>
+<!-- kit:end credit -->
+
+<!-- kit:begin end-marks -->
+<!-- H-148 / L-175 crop marks (stage.html .kit-marks--free) framing the end card; geometry per cut. -->
+<span id="SCENE-end-marks" class="kit-marks kit-marks--free kit-end-marks" data-kit-cut="hackathon" aria-hidden="true" data-layout-ignore data-layout-allow-overflow><i class="h tl-h"></i><i class="v tl-v"></i><i class="h tr-h"></i><i class="v tr-v"></i><i class="h bl-h"></i><i class="v bl-v"></i><i class="h br-h"></i><i class="v br-v"></i></span>
+<!-- kit:end end-marks -->
+
+<!-- kit:begin impact -->
+<!-- GAP-STG-H-impact / H-133-H-135: three compositions in sequence; abstract cards, no numbers, no source identifiers. -->
+<div id="SCENE-impact" class="kit-end kit-end-impact" data-kit-form="storyboard">
+  <div id="SCENE-imp-1" class="kit-end-comp">
+    <div id="SCENE-imp-card" class="kit-card kit-end-imp-card" style="--kit-x:320px; --kit-y:290px; --kit-w:640px; --kit-h:100px;"><p id="SCENE-imp-1-label" class="kit-end-h" data-var-text="impact-label">Knowledge stays attached to evidence</p></div>
+  </div>
+  <div id="SCENE-imp-2" class="kit-end-comp">
+    <p id="SCENE-imp-2-label" class="kit-end-h kit-end-imp-head" data-var-text="impact-label-2">Fewer repeated investigations</p>
+    <div id="SCENE-imp-ev-1" class="kit-card kit-end-ev" style="--kit-x:180px; --kit-y:210px; --kit-w:220px; --kit-h:72px;"><svg class="kit-end-glyph kit-end-card-glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25v11H5Z"/><path d="M11.5 2.75v3.5H15M7.75 10.5h4.5M7.75 13.5h4.5"/></svg><i class="kit-end-mark" style="left:48px; top:24px; width:120px;"></i><i class="kit-end-mark" style="left:48px; top:38px; width:84px;"></i></div>
+    <div id="SCENE-imp-ev-2" class="kit-card kit-end-ev" style="--kit-x:180px; --kit-y:314px; --kit-w:220px; --kit-h:72px;"><svg class="kit-end-glyph kit-end-card-glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25v11H5Z"/><path d="M11.5 2.75v3.5H15M7.75 10.5h4.5M7.75 13.5h4.5"/></svg><i class="kit-end-mark" style="left:48px; top:24px; width:104px;"></i><i class="kit-end-mark" style="left:48px; top:38px; width:136px;"></i></div>
+    <div id="SCENE-imp-ev-3" class="kit-card kit-end-ev" style="--kit-x:180px; --kit-y:418px; --kit-w:220px; --kit-h:72px;"><svg class="kit-end-glyph kit-end-card-glyph" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25v11H5Z"/><path d="M11.5 2.75v3.5H15M7.75 10.5h4.5M7.75 13.5h4.5"/></svg><i class="kit-end-mark" style="left:48px; top:24px; width:128px;"></i><i class="kit-end-mark" style="left:48px; top:38px; width:96px;"></i></div>
+    <div id="SCENE-imp-proc" class="kit-card kit-end-proc" style="--kit-x:820px; --kit-y:270px; --kit-w:280px; --kit-h:160px;"><svg class="kit-end-glyph kit-end-card-glyph" style="top:18px;" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 2.75h6.5L15 6.25v11H5Z"/><path d="M11.5 2.75v3.5H15M7.75 10.5h4.5M7.75 13.5h4.5"/></svg><i class="kit-end-mark" style="left:48px; top:25px; width:150px;"></i><i class="kit-end-sq" style="left:20px; top:62px;"></i><i class="kit-end-mark" style="left:38px; top:63px; width:180px;"></i><i class="kit-end-sq" style="left:20px; top:84px;"></i><i class="kit-end-mark" style="left:38px; top:85px; width:150px;"></i><i class="kit-end-sq" style="left:20px; top:106px;"></i><i class="kit-end-mark" style="left:38px; top:107px; width:170px;"></i><i class="kit-end-sq" style="left:20px; top:128px;"></i><i class="kit-end-mark" style="left:38px; top:129px; width:120px;"></i></div>
+    <svg id="SCENE-imp-svg" class="kit-end-svg" viewBox="0 0 1280 720" aria-hidden="true">
+      <path id="SCENE-imp-link-1" class="kit-end-link" d="M400 246C610 246 610 310 820 310" pathLength="360" data-kit-from="imp-ev-1" data-kit-to="imp-proc"/>
+      <path id="SCENE-imp-link-2" class="kit-end-link" d="M400 350C610 350 610 350 820 350" pathLength="360" data-kit-from="imp-ev-2" data-kit-to="imp-proc"/>
+      <path id="SCENE-imp-link-3" class="kit-end-link" d="M400 454C610 454 610 390 820 390" pathLength="360" data-kit-from="imp-ev-3" data-kit-to="imp-proc"/>
+    </svg>
+  </div>
+  <div id="SCENE-imp-3" class="kit-end-comp">
+    <p id="SCENE-imp-3-head" class="kit-end-h kit-end-imp-head kit-end-imp-inv" style="top:150px;" data-var-text="impact-label-5">Clearer, verifiable decisions</p>
+    <div id="SCENE-imp-ev" class="kit-card kit-end-label" style="--kit-x:340px; --kit-y:250px; --kit-w:220px; --kit-h:60px;"><p id="SCENE-imp-ev-label" data-var-text="impact-label-3">Evidence</p></div>
+    <div id="SCENE-imp-dec" class="kit-card kit-end-label" style="--kit-x:720px; --kit-y:250px; --kit-w:220px; --kit-h:60px;"><p id="SCENE-imp-dec-label" data-var-text="impact-label-4">Decision</p></div>
+    <svg id="SCENE-imp-arrow-svg" class="kit-end-svg" viewBox="0 0 1280 720" aria-hidden="true">
+      <path id="SCENE-imp-arrow" class="kit-end-link kit-end-arrow" d="M572 280H707" pathLength="360" data-kit-from="imp-ev" data-kit-to="imp-dec"/>
+      <path id="SCENE-imp-arrow-head" class="kit-end-arrow-head" d="M698 271L708 280L698 289"/>
+    </svg>
+    <svg id="SCENE-imp-human" class="kit-end-human" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="6.75" r="3.5"/><path d="M3.75 17.25a6.25 6.25 0 0 1 12.5 0"/></svg>
+  </div>
+</div>
+<!-- kit:end impact -->
+
+<!-- kit:begin next-steps -->
+<!-- STG-15 next-step variant (no storyboard beat): three current directions, then the detached, dashed future item. -->
+<div id="SCENE-next" class="kit-end kit-end-next">
+  <div id="SCENE-next-1" class="kit-card kit-end-next-card" style="--kit-x:340px; --kit-y:170px; --kit-w:600px; --kit-h:64px;"><p data-var-text="next-step">Application-specific validation</p></div>
+  <div id="SCENE-next-2" class="kit-card kit-end-next-card" style="--kit-x:340px; --kit-y:254px; --kit-w:600px; --kit-h:64px;"><p data-var-text="next-step-2">Evidence-backed verification</p></div>
+  <div id="SCENE-next-3" class="kit-card kit-end-next-card" style="--kit-x:340px; --kit-y:338px; --kit-w:600px; --kit-h:64px;"><p data-var-text="next-step-3">Controlled releases</p></div>
+  <div id="SCENE-next-4" class="kit-end-future" data-kit-future="later" style="left:340px; top:446px; width:600px; height:56px;"><p data-var-text="next-step-4">Optional on-device inference</p></div>
+</div>
+<!-- kit:end next-steps -->
+
+<!-- kit:begin script -->
+<script data-kit="end-card">
+  /* Finite, deterministic helpers. They append to the scene's existing timeline; they never create or register one.
+     Every change is an explicit fromTo with both ends written out (identity.html's kitIdTween / evidence.html's kitEvTween
+     primitive, copied as kitEndTween), so a forward, reverse or random seek reproduces the same frame. Text is never written
+     at playback: builders render the bound value once, typing reveals it per character with stepped clip-path insets and
+     moves the caret with stepped transforms. Geometry comes from the constants below and inline styles read once at build;
+     nothing is measured at playback, no onUpdate, no timers, no randomness. Truth rules live here: the helpers throw
+     instead of drawing an untruthful frame. The lockup helpers need identity.html's script block. */
+  var KIT_END = {
+    fps: 30, eps: 1 / 60, adv: 0.6, outline: 2, radius: 8, pad: 24, sendReserve: 44,
+    intent: "Reconcile supplier invoices against purchase orders and stage the result in the ERP.",
+    url: "https://github.com/Harikeshav-R/Oryn",
+    credit: { "end-credit": "IBM AI Builders Challenge · AI for Business", "end-credit-2": "IBM AI Builders Challenge, North America · AI for Business" },
+    creditKey: { hackathon: "end-credit-2", launch: "end-credit" },
+    title: "Create Agent",
+    rows: ["Purpose", "Inputs", "Actions", "Rules", "Outputs", "Stopping points", "Unverified branch"],
+    intentBox: { x: 230, y: 310, w: 820, h: 72, fs: 16, lh: 24, ch: 20 },
+    candBox: { x: 230, y: 140, w: 820, h: 440 },
+    urlCut: {
+      hackathon: { x: 300, y: 470, w: 680, h: 52, fs: 18, lh: 24, ch: 22, grow: "center", credit: { top: 544, size: 13 } },
+      launch: { x: 330, y: 470, w: 620, h: 52, fs: 15, lh: 20, ch: 18, grow: "left", credit: { top: 360, size: 15 } }
+    },
+    intentCps: [30, 32], urlCps: [28, 34], growRange: [0.5, 0.9], rowStagger: [0.06, 0.08],
+    impact: { "impact-label": "Knowledge stays attached to evidence", "impact-label-2": "Fewer repeated investigations", "impact-label-3": "Evidence", "impact-label-4": "Decision", "impact-label-5": "Clearer, verifiable decisions" },
+    next: { "next-step": "Application-specific validation", "next-step-2": "Evidence-backed verification", "next-step-3": "Controlled releases", "next-step-4": "Optional on-device inference" },
+    closing: { event: "cohort-3-of-3", readbacks: 3, verified: 3, entry: "L-142" }
+  };
+  var KIT_END_TRACK = new WeakMap(); /* timeline -> Map(element -> {prop: {end, value}}); build-time only */
+  var KIT_END_STATE = new WeakMap(); /* timeline -> Map(group root -> state record); build-time only */
+  var KIT_END_BUILT = new WeakMap(); /* group root -> build record */
+  var KIT_END_CLOSED = new WeakSet(); /* identity roots closed through kitEndMarkClosed */
+  var KIT_END_WORDS = /\b(verified|verify|certified|certification|seal|sealed|approved|released|deployed|deployment|shipped|live|in production|real data|guaranteed|compliant|success|successful)\b|✓|✔|☑/i;
+  var KIT_END_TRACTION = /\b(users?|customers?|clients?|roi|revenue|traction|downloads?|stars|growth|savings?|saved|faster|cheaper|percent|uplift|adoption|signups?|waitlist|award|winner|featured)\b|[%$€£]|\d/i;
+  var KIT_END_MODEL = /\b(model|models|gpt|claude|llm|gemini|granite|llama|mistral|watsonx)\b/i;
+
+  function kitEndFail(helper, message) { throw new Error(helper + ": " + message); }
+  function kitEndEl(helper, target) {
+    var el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el || !el.nodeType) kitEndFail(helper, "target " + target + " not found");
+    return el;
+  }
+  function kitEndList(helper, targets) {
+    var raw = typeof targets === "string" ? Array.prototype.slice.call(document.querySelectorAll(targets)) : (Array.isArray(targets) ? targets : [targets]);
+    var list = raw.map(function (t) { return kitEndEl(helper, t); });
+    if (list.length === 0) kitEndFail(helper, "no targets");
+    return list;
+  }
+  function kitEndOpts(defaults, opts) { return Object.assign({}, defaults, opts || {}); }
+  function kitEndR(n) { return Math.round(n * 1000) / 1000; }
+  function kitEndOnFrame(t) { return Math.abs(t * KIT_END.fps - Math.round(t * KIT_END.fps)) < 1e-6; }
+  /* A time written to 3-4 decimals (0.4667) snaps to its frame (14/30); anything further off the grid is refused. */
+  function kitEndSnap(helper, t) {
+    var f = Math.round(t * KIT_END.fps);
+    if (Math.abs(t * KIT_END.fps - f) > 0.01) kitEndFail(helper, "instant change at " + t + " s is not on the 30 fps frame grid");
+    return f / KIT_END.fps;
+  }
+  /* The first frame at or after an ideal time (a character appears on the frame its time has been reached). */
+  function kitEndCeilFrame(t) { return Math.ceil(t * KIT_END.fps - 1e-6) / KIT_END.fps; }
+  function kitEndSame(a, b) { return typeof a === "number" && typeof b === "number" ? Math.abs(a - b) < 1e-6 : String(a) === String(b); }
+  function kitEndVars(obj) {
+    var v = {};
+    Object.keys(obj).forEach(function (k) {
+      if (k.indexOf("attr:") === 0) { v.attr = v.attr || {}; v.attr[k.slice(5)] = obj[k]; } else v[k] = obj[k];
+    });
+    return v;
+  }
+  function kitEndHoldVars(tl, el, obj, extra) {
+    var a = Object.assign(kitEndVars(obj), extra || {});
+    var b = Object.assign(kitEndVars(obj), extra || {}, { duration: 0, immediateRender: true, lazy: false });
+    tl.fromTo(el, a, b, 0);
+  }
+  /* One change of one element (kitIdTween / kitEvTween, copied). The first change of a property also writes its starting
+     value as a hold at scene time 0; later changes must start where the previous one ended and may not overlap it; an
+     instant change at 0 IS the hold, any other instant change sits on a frame. */
+  function kitEndTween(helper, tl, el, from, to, at, duration, ease, extra) {
+    if (!tl || typeof tl.fromTo !== "function") kitEndFail(helper, "needs the scene's GSAP timeline");
+    if (typeof at !== "number" || !(at >= 0)) kitEndFail(helper, "at must be a scene-local time >= 0, got " + at);
+    if (el.classList && el.classList.contains("clip")) kitEndFail(helper, "#" + el.id + " is a .clip; animate an untimed wrapper");
+    if (/^(VIDEO|AUDIO|IMG)$/i.test(el.tagName)) kitEndFail(helper, "#" + el.id + " is media; animate its untimed wrapper");
+    var byEl = KIT_END_TRACK.get(tl);
+    if (!byEl) { byEl = new Map(); KIT_END_TRACK.set(tl, byEl); }
+    var rec = byEl.get(el);
+    if (!rec) { rec = {}; byEl.set(el, rec); }
+    var keys = Object.keys(to), hold = {}, fresh = 0;
+    keys.forEach(function (k) {
+      var r = rec[k];
+      if (!r) { hold[k] = from[k]; fresh++; return; }
+      if (at < r.end - 1e-6) kitEndFail(helper, "#" + el.id + " " + k + " changes at " + kitEndR(at) + " s before its previous change ends at " + kitEndR(r.end) + " s");
+      if (!kitEndSame(r.value, from[k])) kitEndFail(helper, "#" + el.id + " " + k + " starts from " + from[k] + " but was left at " + r.value);
+      if (duration === 0 && r.instant !== null && Math.abs(at - r.instant) < 1e-6) kitEndFail(helper, "#" + el.id + " " + k + " already changes instantly at " + kitEndR(at) + " s; two steps on one frame do not reverse cleanly");
+    });
+    if (duration === 0 && at < KIT_END.eps) {
+      if (fresh !== keys.length) kitEndFail(helper, "#" + el.id + ": only the first change of a property can sit at scene time 0");
+      keys.forEach(function (k) { hold[k] = to[k]; });
+      kitEndHoldVars(tl, el, hold, extra);
+    } else {
+      if (duration === 0 && !kitEndOnFrame(at)) kitEndFail(helper, "instant change at " + at + " s is not on the 30 fps frame grid");
+      if (fresh) kitEndHoldVars(tl, el, hold, extra);
+      var a = Object.assign(kitEndVars(from), extra || {});
+      var b = Object.assign(kitEndVars(to), extra || {}, { duration: duration, ease: ease || "none", immediateRender: false, lazy: false });
+      tl.fromTo(el, a, b, at);
+    }
+    keys.forEach(function (k) { rec[k] = { end: at + duration, value: to[k], instant: duration === 0 ? at : null }; });
+  }
+  /* A hold at scene time 0 (the state a setup helper establishes). */
+  function kitEndHold(helper, tl, el, obj) { kitEndTween(helper, tl, el, obj, obj, 0, 0); }
+  /* An instant change on a frame (both ends written out). */
+  function kitEndStep(helper, tl, el, from, to, at) { kitEndTween(helper, tl, el, from, to, at, 0); }
+  /* The bound text, preferring the variable's value so the result never depends on when bindings are applied. */
+  function kitEndText(el) {
+    var key = el.getAttribute("data-var-text");
+    var vars = window.__hyperframes && typeof window.__hyperframes.getVariables === "function" ? window.__hyperframes.getVariables() : null;
+    if (key && vars && typeof vars[key] === "string" && vars[key] !== "" && el.textContent !== vars[key]) el.textContent = vars[key];
+    return el.textContent;
+  }
+  function kitEndState(tl, root) {
+    var m = KIT_END_STATE.get(tl);
+    if (!m) { m = new Map(); KIT_END_STATE.set(tl, m); }
+    return m.get(root);
+  }
+  function kitEndSetState(tl, root, st) {
+    var m = KIT_END_STATE.get(tl);
+    if (!m) { m = new Map(); KIT_END_STATE.set(tl, m); }
+    m.set(root, st);
+  }
+  function kitEndPx(el, name, fallback) {
+    var v = parseFloat(el.style.getPropertyValue(name));
+    return isFinite(v) ? v : fallback;
+  }
+
+  /* ------------------------------------------------------------------ truth rules shared by every group */
+  /* Visible words only: digits, traction, verification / release wording, model names, selectors, links, cyan, triangles. */
+  function kitEndCheck(helper, root) {
+    if (root.classList.contains("clip")) kitEndFail(helper, "#" + root.id + " is a .clip; groups are untimed wrappers");
+    var text = root.textContent.replace(/\s+/g, " ");
+    var m;
+    if ((m = text.match(KIT_END_WORDS))) kitEndFail(helper, "no check, seal, verification, approval, release or deployment wording (\"" + m[0] + "\")");
+    if ((m = text.match(KIT_END_TRACTION))) kitEndFail(helper, "no numbers, traction, ROI or claims (\"" + m[0] + "\")");
+    if ((m = text.match(KIT_END_MODEL))) kitEndFail(helper, "no model picker or model name (\"" + m[0] + "\")");
+    if (root.querySelector("select, option, input, textarea, button, a, [href], [onclick], [role='listbox'], [role='combobox'], [role='menu'], [role='button']"))
+      kitEndFail(helper, "no model selector, control, link or navigation inside the film group");
+    if (root.querySelector("polygon, .kit-triangle, [data-kit-glyph='triangle']")) kitEndFail(helper, "no warning triangle (decision 9)");
+    if (root.querySelector("img, video, canvas, [data-var-src]")) kitEndFail(helper, "no logo, badge, image or media in an end-card group");
+    var styled = [root].concat(Array.prototype.slice.call(root.querySelectorAll("[style], [fill], [stroke]")));
+    styled.forEach(function (n) {
+      var s = (n.getAttribute("style") || "") + " " + (n.getAttribute("fill") || "") + " " + (n.getAttribute("stroke") || "");
+      if (/2FD8FF|47,\s*216,\s*255/i.test(s)) kitEndFail(helper, "no cyan: nothing executes in an end-card group");
+      if (/filter\s*:/i.test(s)) kitEndFail(helper, "no CSS filters");
+    });
+  }
+  /* The exact value of a bound element (variables stay editable, but only the approved string renders). */
+  function kitEndExact(helper, el, want, what) {
+    var got = kitEndText(el);
+    if (got !== want) kitEndFail(helper, what + " must be exactly \"" + want + "\", got \"" + got + "\" (no shortened, redirected or suffixed value)");
+    return got;
+  }
+
+  /* ------------------------------------------------------------------ clip-layer shells (pill and card growth) */
+  function kitEndShellParts(helper, shell) {
+    var parts = { shell: shell, shadow: shell.querySelector(":scope > .kit-end-shadow"), ink: shell.querySelector(":scope > .kit-end-ink"), face: shell.querySelector(":scope > .kit-end-face") };
+    if (!parts.shadow || !parts.ink || !parts.face) kitEndFail(helper, "#" + shell.id + " is not a clip-layer shell (shadow, ink, face)");
+    return parts;
+  }
+  /* Insets {t, r, b, l} of the visible box inside the shell's full box. */
+  function kitEndClip(i, grow) {
+    var g = grow || 0;
+    return "inset(" + kitEndR(i.t + g) + "px " + kitEndR(i.r + g) + "px " + kitEndR(i.b + g) + "px " + kitEndR(i.l + g) + "px round " + (KIT_END.radius - g) + "px)";
+  }
+  function kitEndInsetsForWidth(W, w, anchor) {
+    var d = W - w;
+    return anchor === "left" ? { t: 0, r: d, b: 0, l: 0 } : { t: 0, r: d / 2, b: 0, l: d / 2 };
+  }
+  function kitEndShellHold(helper, tl, parts, ins) {
+    kitEndHold(helper, tl, parts.shadow, { clipPath: kitEndClip(ins) });
+    kitEndHold(helper, tl, parts.ink, { clipPath: kitEndClip(ins) });
+    kitEndHold(helper, tl, parts.face, { clipPath: kitEndClip(ins, KIT_END.outline) });
+  }
+  function kitEndShellMove(helper, tl, parts, a, b, at, duration, ease) {
+    kitEndTween(helper, tl, parts.shadow, { clipPath: kitEndClip(a) }, { clipPath: kitEndClip(b) }, at, duration, ease);
+    kitEndTween(helper, tl, parts.ink, { clipPath: kitEndClip(a) }, { clipPath: kitEndClip(b) }, at, duration, ease);
+    kitEndTween(helper, tl, parts.face, { clipPath: kitEndClip(a, KIT_END.outline) }, { clipPath: kitEndClip(b, KIT_END.outline) }, at, duration, ease);
+  }
+  /* Visible face span [left, right] (shell-local px) at time t, from the recorded growth (build-time arithmetic only). */
+  function kitEndFaceSpan(st, t) {
+    var g = st.grow, W = st.box.w, w = st.w;
+    if (g && t < g.at + g.duration - 1e-9) {
+      var p = t <= g.at ? 0 : g.ease((t - g.at) / g.duration);
+      w = g.from + (g.to - g.from) * p;
+    }
+    var ins = kitEndInsetsForWidth(W, w, st.anchor);
+    return [ins.l + KIT_END.outline, W - ins.r - KIT_END.outline];
+  }
+  function kitEndGrowRecord(helper, st, at, duration, from, to, ease) {
+    var fn = gsap.parseEase(ease);
+    if (typeof fn !== "function") kitEndFail(helper, "unknown ease " + ease);
+    st.grow = { at: at, duration: duration, from: from, to: to, ease: fn };
+    st.w = to;
+  }
+
+  /* ------------------------------------------------------------------ typed lines and caret */
+  /* Render the bound string into fixed lines (greedy word wrap at `cap` characters, trailing space kept on its line). */
+  function kitEndWrap(helper, text, cap, maxLines) {
+    var lines = [], line = "";
+    text.split(/(?<= )/).forEach(function (word) {
+      if (Array.from(line + word).length <= cap) { line += word; return; }
+      if (line === "") kitEndFail(helper, "a word is longer than the line");
+      lines.push(line); line = word;
+    });
+    if (line) lines.push(line);
+    if (Array.from(lines[lines.length - 1]).length > cap) kitEndFail(helper, "the last line does not fit");
+    if (lines.length > maxLines) kitEndFail(helper, "the text needs " + lines.length + " lines; the fixed-height pill holds " + maxLines + " (it never grows)");
+    return lines;
+  }
+  function kitEndRenderLines(helper, textEl, lineEls, lines, adv) {
+    var start = 0;
+    return lineEls.map(function (el, i) {
+      var s = lines[i] || "";
+      if (el.textContent !== s) el.textContent = s; /* build only */
+      var n = Array.from(s).length;
+      el.style.width = kitEndR(n * adv) + "px";
+      var rec = { el: el, start: start, n: n, width: kitEndR(n * adv) };
+      start += n;
+      return rec;
+    });
+  }
+  function kitEndLineClip(line, visible) { return "inset(0px " + kitEndR((line.n - visible) * line.adv) + "px 0px 0px)"; }
+  /* Caret cell (row, column) after `count` characters: the caret sits right after the last visible character. */
+  function kitEndCaretAt(lines, count) {
+    for (var i = 0; i < lines.length; i++) {
+      if (count <= lines[i].start + lines[i].n || i === lines.length - 1) return { row: i, col: count - lines[i].start };
+    }
+    return { row: 0, col: 0 };
+  }
+  function kitEndTypeHold(helper, tl, rec, count) {
+    rec.lines.forEach(function (l) { kitEndHold(helper, tl, l.el, { clipPath: kitEndLineClip(l, Math.max(0, Math.min(l.n, count - l.start))) }); });
+    var c = kitEndCaretAt(rec.lines, count);
+    kitEndHold(helper, tl, rec.caret, { x: kitEndR(c.col * rec.adv), y: c.row * rec.lh });
+  }
+  /* Step the lines and the caret from count `a` to count `b` at frame time t. */
+  function kitEndTypeStep(helper, tl, rec, a, b, t) {
+    rec.lines.forEach(function (l) {
+      var va = Math.max(0, Math.min(l.n, a - l.start)), vb = Math.max(0, Math.min(l.n, b - l.start));
+      if (va !== vb) kitEndStep(helper, tl, l.el, { clipPath: kitEndLineClip(l, va) }, { clipPath: kitEndLineClip(l, vb) }, t);
+    });
+    var ca = kitEndCaretAt(rec.lines, a), cb = kitEndCaretAt(rec.lines, b);
+    if (ca.col !== cb.col || ca.row !== cb.row) kitEndStep(helper, tl, rec.caret, { x: kitEndR(ca.col * rec.adv), y: ca.row * rec.lh }, { x: kitEndR(cb.col * rec.adv), y: cb.row * rec.lh }, t);
+  }
+  /* Character times: `first` "at-start" puts character 1 on `at` (character n at at + (n-1)/cps); "next-frame" puts
+     character k at at + k/cps (GAP-STG-L-14 / GAP-STG-H-url: nothing on the cue frame itself). Each lands on the first
+     frame its time has been reached, so a rate above 30 may show two characters on one frame; the rate never changes. */
+  function kitEndCharTimes(at, count, cps, first) {
+    var out = [];
+    for (var k = 1; k <= count; k++) out.push(kitEndCeilFrame(at + (first === "at-start" ? k - 1 : k) / cps));
+    return out;
+  }
+  /* Apply a list of character times from count `from`; refuses any visible character outside the visible pill. */
+  function kitEndTypeRun(helper, tl, rec, st, from, times) {
+    var count = from, i = 0;
+    while (i < times.length) {
+      var t = times[i], next = count;
+      while (i < times.length && Math.abs(times[i] - t) < 1e-9) { next++; i++; }
+      var span = kitEndFaceSpan(st, t), c = kitEndCaretAt(rec.lines, next);
+      var right = rec.origin[0] + c.col * rec.adv, left = rec.origin[0];
+      if (left < span[0] - 0.5 || right + 2 > span[1] + 0.5) kitEndFail(helper, "character " + next + " at " + kitEndR(t) + " s would be outside the visible pill [" + kitEndR(span[0]) + ", " + kitEndR(span[1]) + "]");
+      kitEndTypeStep(helper, tl, rec, count, next, t);
+      count = next;
+    }
+    return count;
+  }
+  function kitEndPhase(helper, tl, root, st, phase, at) {
+    if (st.phase === phase) return;
+    kitEndStep(helper, tl, root, { "attr:data-kit-phase": st.phase }, { "attr:data-kit-phase": phase }, at);
+    st.phase = phase;
+  }
+
+  /* ------------------------------------------------------------------ STG-14 intent pill and candidate */
+  function kitIntentBuild(group) {
+    var H = "kitIntentBuild";
+    var root = kitEndEl(H, group);
+    if (!root.classList.contains("kit-end-intent")) kitEndFail(H, "#" + root.id + " is not the intent group");
+    var src = root.querySelector(".kit-end-src"), title = root.querySelector(".kit-end-title");
+    var shell = root.querySelector(".kit-end-shell:not(.kit-end-cand)"), cand = root.querySelector(".kit-end-cand");
+    if (!src || !title || !shell || !cand) kitEndFail(H, "#" + root.id + " is missing its source, title, pill or candidate");
+    var text = kitEndExact(H, src, KIT_END.intent, "the agent intent");
+    if (title.textContent !== KIT_END.title) kitEndFail(H, "the pill title is `" + KIT_END.title + "`");
+    kitEndCheck(H, root);
+    var B = KIT_END.intentBox, C = KIT_END.candBox;
+    var box = { x: kitEndPx(shell, "--kit-x", NaN), y: kitEndPx(shell, "--kit-y", NaN), w: kitEndPx(shell, "--kit-w", NaN), h: kitEndPx(shell, "--kit-h", NaN) };
+    var cbox = { x: kitEndPx(cand, "--kit-x", NaN), y: kitEndPx(cand, "--kit-y", NaN), w: kitEndPx(cand, "--kit-w", NaN), h: kitEndPx(cand, "--kit-h", NaN) };
+    if (box.x !== B.x || box.y !== B.y || box.w !== B.w || box.h !== B.h) kitEndFail(H, "the STG-14 pill is [230,310,820,72], got [" + [box.x, box.y, box.w, box.h] + "]");
+    if (cbox.x !== C.x || cbox.y !== C.y || cbox.w !== C.w || cbox.h !== C.h) kitEndFail(H, "the candidate card is [230,140,820,440]");
+    var rows = Array.prototype.slice.call(cand.querySelectorAll(".kit-end-row"));
+    var labels = rows.map(function (r) { var p = r.querySelector(".kit-end-row-label"); return p ? p.textContent : ""; });
+    if (labels.join("|") !== KIT_END.rows.join("|")) kitEndFail(H, "candidate rows must be " + KIT_END.rows.join(", ") + " in order, got " + labels.join(", "));
+    var unv = rows[rows.length - 1], q = unv.querySelector("svg.kit-end-q");
+    if (!q || q.querySelectorAll("circle").length < 2 || !q.querySelector("path")) kitEndFail(H, "`Unverified branch` carries the outlined question circle (status = text + glyph)");
+    if (cand.querySelector(".kit-end-hatch, .kit-ev-hatch, [data-kit-unknown]")) kitEndFail(H, "the unverified branch is not an FX-04 hatch");
+    var adv = B.fs * KIT_END.adv, lh = B.lh;
+    var cap = Math.floor((B.w - 2 * KIT_END.outline - 2 * KIT_END.pad - KIT_END.sendReserve) / adv + 1e-9);
+    var textEl = root.querySelector(".kit-end-text"), caret = root.querySelector(".kit-end-caret"), send = root.querySelector(".kit-end-send");
+    var lineEls = Array.prototype.slice.call(textEl.querySelectorAll(".kit-end-line"));
+    var maxLines = Math.floor((B.h - 2 * KIT_END.outline) / lh);
+    if (lineEls.length !== maxLines) kitEndFail(H, "the pill renders " + maxLines + " fixed lines");
+    var lines = kitEndRenderLines(H, textEl, lineEls, kitEndWrap(H, text, cap, maxLines), adv);
+    lines.forEach(function (l) { l.adv = adv; });
+    var padTop = (B.h - lines.length * lh) / 2;
+    textEl.style.left = (KIT_END.outline + KIT_END.pad) + "px";
+    textEl.style.top = kitEndR(padTop) + "px";
+    var rec = {
+      root: root, src: src, title: title, parts: kitEndShellParts(H, shell), cand: kitEndShellParts(H, cand), rows: rows, send: send,
+      text: textEl, caret: caret, lines: lines, adv: adv, lh: lh, n: Array.from(text).length, full: text, box: box, cbox: cbox,
+      origin: [KIT_END.outline + KIT_END.pad, padTop]
+    };
+    KIT_END_BUILT.set(root, rec);
+    return rec;
+  }
+  /* Once per intent group, first. Writes every starting value as a hold at scene time 0.
+     state: empty (pill, no caret) | focused (caret) | partial (count) | full | submitted | candidate. */
+  function kitIntentSetup(tl, group, opts) {
+    var H = "kitIntentSetup";
+    var o = kitEndOpts({ state: "empty", count: null, width: null }, opts);
+    var rec = kitIntentBuild(group), root = rec.root;
+    if (kitEndState(tl, root)) kitEndFail(H, "#" + root.id + " is already set up on this timeline");
+    var states = ["empty", "focused", "partial", "full", "submitted", "candidate"];
+    if (states.indexOf(o.state) < 0) kitEndFail(H, "state must be one of " + states.join(", "));
+    var count = o.state === "partial" ? o.count : (o.state === "empty" || o.state === "focused" ? 0 : rec.n);
+    if (o.state === "partial" && !(count >= 1 && count < rec.n)) kitEndFail(H, "partial needs 1 <= count < " + rec.n);
+    var w = o.width === null ? rec.box.w : o.width;
+    if (w !== rec.box.w && o.state !== "empty") kitEndFail(H, "only the empty pill starts narrower than 820 px");
+    if (!(w >= 2 * KIT_END.radius + 4 && w <= rec.box.w)) kitEndFail(H, "width must be 20-" + rec.box.w + " px");
+    var caretOn = o.state !== "empty" && o.state !== "candidate";
+    var cand = o.state === "candidate";
+    var st = { phase: o.state, w: w, anchor: "center", box: rec.box, count: count, caret: caretOn ? 1 : 0, caretAt: caretOn ? 0 : null, lastChar: count === rec.n ? 0 : null, submitted: o.state === "submitted" || cand ? 0 : null, candidate: cand ? 0 : null, grow: null };
+    kitEndHold(H, tl, root, { "attr:data-kit-phase": o.state });
+    kitEndShellHold(H, tl, rec.parts, kitEndInsetsForWidth(rec.box.w, w, "center"));
+    kitEndHold(H, tl, rec.parts.shell, { opacity: cand ? 0 : 1 });
+    kitEndHold(H, tl, rec.title, { opacity: cand ? 0 : 1 });
+    kitEndHold(H, tl, rec.caret, { opacity: st.caret });
+    kitEndTypeHold(H, tl, rec, count);
+    kitEndHold(H, tl, rec.send, { "attr:data-kit-state": st.submitted !== null ? "submitted" : "idle" });
+    kitEndHold(H, tl, rec.send, { scale: 1 });
+    kitEndHold(H, tl, rec.cand.shell, { opacity: cand ? 1 : 0 });
+    kitEndShellHold(H, tl, rec.cand, cand ? { t: 0, r: 0, b: 0, l: 0 } : kitIntentPillInsets(rec));
+    rec.rows.forEach(function (r) { kitEndHold(H, tl, r, { opacity: cand ? 1 : 0, y: cand ? 0 : 8 }); });
+    kitEndSetState(tl, root, st);
+    return { state: o.state, count: count, lines: rec.lines.map(function (l) { return l.el.textContent; }) };
+  }
+  function kitIntentPillInsets(rec) {
+    var t = rec.box.y - rec.cbox.y, b = rec.cbox.y + rec.cbox.h - (rec.box.y + rec.box.h);
+    var l = rec.box.x - rec.cbox.x, r = rec.cbox.x + rec.cbox.w - (rec.box.x + rec.box.w);
+    if (t < 0 || b < 0 || l < 0 || r < 0) kitEndFail("kitIntentBuild", "the pill must sit inside the candidate card's box");
+    return { t: t, r: r, b: b, l: l };
+  }
+  function kitIntentRec(helper, tl, group) {
+    var root = kitEndEl(helper, group), rec = KIT_END_BUILT.get(root), st = kitEndState(tl, root);
+    if (!rec || !st) kitEndFail(helper, "call kitIntentSetup first");
+    return { rec: rec, st: st };
+  }
+  /* STG-14 / L-075: the pill grows to 820 px (default from the centre) over 700 ms; outline and shadow never scale. */
+  function kitIntentGrow(tl, group, opts) {
+    var H = "kitIntentGrow";
+    var o = kitEndOpts({ at: 0, duration: 0.7, ease: "expo.out", anchor: "center", reduced: false }, opts);
+    var x = kitIntentRec(H, tl, group), rec = x.rec, st = x.st;
+    if (st.phase !== "empty" && st.phase !== "focused") kitEndFail(H, "the pill grows before any text is typed");
+    if (!o.reduced && !(o.duration >= KIT_END.growRange[0] - 1e-9 && o.duration <= KIT_END.growRange[1] + 1e-9)) kitEndFail(H, "growth takes 0.5-0.9 s (STG-14: 700 ms)");
+    if (o.anchor !== st.anchor) kitEndFail(H, "the intent pill grows from its centre");
+    var d = o.reduced ? 0 : o.duration, at = d === 0 ? kitEndSnap(H, o.at) : o.at;
+    var a = kitEndInsetsForWidth(rec.box.w, st.w, st.anchor), b = kitEndInsetsForWidth(rec.box.w, rec.box.w, st.anchor);
+    kitEndShellMove(H, tl, rec.parts, a, b, at, d, o.ease);
+    kitEndGrowRecord(H, st, at, d, st.w, rec.box.w, o.ease);
+    return { end: at + d };
+  }
+  /* STG-14 focused: the caret appears at the text origin (the click lands at 450 ms in L-075 -> frame 14). */
+  function kitIntentFocus(tl, group, opts) {
+    var H = "kitIntentFocus";
+    var o = kitEndOpts({ at: 0 }, opts);
+    var x = kitIntentRec(H, tl, group), rec = x.rec, st = x.st;
+    if (st.caret === 1) kitEndFail(H, "the field is already focused");
+    var at = kitEndSnap(H, o.at), span = kitEndFaceSpan(st, at);
+    if (rec.origin[0] < span[0] || rec.origin[0] + 2 > span[1]) kitEndFail(H, "the caret would be outside the visible pill at " + kitEndR(at) + " s");
+    kitEndStep(H, tl, rec.caret, { opacity: 0 }, { opacity: 1 }, at);
+    kitEndPhase(H, tl, rec.root, st, "focused", at);
+    st.caret = 1; st.caretAt = at;
+    return { at: at };
+  }
+  /* STG-14 typing at 30-32 characters/s (never faster to fit a window). `first`: "at-start" (character 1 on `at`) or
+     "next-frame". `until` = the end of the allocated window: a sequence that cannot finish by then throws; start earlier
+     (preroll) or set up with an existing prefix instead. */
+  function kitIntentType(tl, group, opts) {
+    var H = "kitIntentType";
+    var o = kitEndOpts({ at: 0, cps: 30, first: "at-start", to: null, until: null, reduced: false }, opts);
+    var x = kitIntentRec(H, tl, group), rec = x.rec, st = x.st;
+    var to = o.to === null ? rec.n : o.to;
+    if (!(o.cps >= KIT_END.intentCps[0] - 1e-9 && o.cps <= KIT_END.intentCps[1] + 1e-9)) kitEndFail(H, "the intent types at 30-32 characters/s (STG-14), got " + o.cps + "; never type faster to fit a shot");
+    if (o.first !== "at-start" && o.first !== "next-frame") kitEndFail(H, "first must be at-start or next-frame");
+    if (st.caret !== 1) kitEndFail(H, "focus the field first: the caret is part of every typed frame");
+    if (!(to > st.count && to <= rec.n)) kitEndFail(H, "types from " + st.count + " to at most " + rec.n + " characters");
+    if (st.submitted !== null) kitEndFail(H, "the intent is already submitted");
+    var at = kitEndSnap(H, o.at);
+    if (at < st.caretAt - 1e-9) kitEndFail(H, "typing starts after the caret appears");
+    var times = o.reduced ? [at] : kitEndCharTimes(at, to - st.count, o.cps, o.first);
+    if (o.reduced) { for (var k = 1; k < to - st.count; k++) times.push(at); }
+    var last = times[times.length - 1];
+    if (o.until !== null && last > o.until - 1e-9) kitEndFail(H, "typing " + (to - st.count) + " characters at " + o.cps + "/s ends at " + kitEndR(last) + " s, after the window ends at " + o.until + " s; start earlier (preroll) or keep an existing prefix");
+    var from = st.count;
+    kitEndPhase(H, tl, rec.root, st, to === rec.n && times[0] === last ? "full" : "partial", times[0]);
+    st.count = kitEndTypeRun(H, tl, rec, st, from, times);
+    if (st.count === rec.n) { if (last > times[0]) kitEndPhase(H, tl, rec.root, st, "full", last); st.lastChar = last; }
+    return { first: times[0], last: last, count: st.count };
+  }
+  /* L-078 send click: 150 ms press, then `submitted` (never released, deployed or approved). */
+  function kitIntentSubmit(tl, group, opts) {
+    var H = "kitIntentSubmit";
+    var o = kitEndOpts({ at: 0, press: 0.15, reduced: false }, opts);
+    var x = kitIntentRec(H, tl, group), rec = x.rec, st = x.st;
+    if (st.count !== rec.n || st.lastChar === null) kitEndFail(H, "only the complete intent can be submitted");
+    if (st.submitted !== null) kitEndFail(H, "already submitted");
+    var at = kitEndSnap(H, o.at);
+    if (at < st.lastChar + 1 / KIT_END.fps - 1e-9) kitEndFail(H, "the send click follows the last character (caret at text) by at least one frame");
+    kitEndStep(H, tl, rec.send, { "attr:data-kit-state": "idle" }, { "attr:data-kit-state": "submitted" }, at);
+    if (!o.reduced) {
+      kitEndTween(H, tl, rec.send, { scale: 1 }, { scale: 0.9 }, at, o.press / 2, "power2.out");
+      kitEndTween(H, tl, rec.send, { scale: 0.9 }, { scale: 1 }, at + o.press / 2, o.press / 2, "power2.out");
+    }
+    kitEndPhase(H, tl, rec.root, st, "submitted", at);
+    st.submitted = at;
+    return { at: at, end: at + (o.reduced ? 0 : o.press) };
+  }
+  /* L-079: the pill grows into the candidate card (700 ms, three clip layers), the title leaves, seven rows arrive 60-80 ms
+     apart; the last row is always `Unverified branch` with its question circle. Submission is not deployment. */
+  function kitIntentCandidate(tl, group, opts) {
+    var H = "kitIntentCandidate";
+    var o = kitEndOpts({ at: 0, duration: 0.7, rowsAt: null, stagger: 0.08, rowDuration: 0.15, ease: "expo.out", reduced: false }, opts);
+    var x = kitIntentRec(H, tl, group), rec = x.rec, st = x.st;
+    if (st.submitted === null) kitEndFail(H, "the candidate follows a submission");
+    if (st.candidate !== null) kitEndFail(H, "the candidate is already shown");
+    var at = kitEndSnap(H, o.at);
+    if (at < st.submitted - 1e-9) kitEndFail(H, "the candidate cannot appear before the submission");
+    if (!o.reduced && !(o.stagger >= KIT_END.rowStagger[0] - 1e-9 && o.stagger <= KIT_END.rowStagger[1] + 1e-9)) kitEndFail(H, "rows stagger 60-80 ms (STG-14 / L-079)");
+    if (!o.reduced && !(Math.abs(o.duration - 0.7) < 0.1 + 1e-9)) kitEndFail(H, "the pill grows into the card in 700 ms (L-079)");
+    var d = o.reduced ? 0 : o.duration;
+    kitEndStep(H, tl, rec.parts.shell, { opacity: 1 }, { opacity: 0 }, at);
+    kitEndStep(H, tl, rec.cand.shell, { opacity: 0 }, { opacity: 1 }, at);
+    kitEndShellMove(H, tl, rec.cand, kitIntentPillInsets(rec), { t: 0, r: 0, b: 0, l: 0 }, at, d, o.ease);
+    kitEndTween(H, tl, rec.title, { opacity: 1 }, { opacity: 0 }, at, o.reduced ? 0 : 0.2, "power1.out");
+    var rowsAt = o.reduced ? at : (o.rowsAt === null ? at + 0.2 : o.rowsAt);
+    var end = at + d;
+    rec.rows.forEach(function (r, i) {
+      var t = o.reduced ? at : rowsAt + i * o.stagger;
+      kitEndTween(H, tl, r, { opacity: 0, y: 8 }, { opacity: 1, y: 0 }, t, o.reduced ? 0 : o.rowDuration, "power2.out");
+      end = Math.max(end, t + (o.reduced ? 0 : o.rowDuration));
+    });
+    kitEndPhase(H, tl, rec.root, st, "candidate", at);
+    st.candidate = at;
+    return { at: at, unverifiedAt: o.reduced ? at : rowsAt + (rec.rows.length - 1) * o.stagger, end: end };
+  }
+
+  /* ------------------------------------------------------------------ STG-15 URL pill */
+  function kitUrlBuild(group) {
+    var H = "kitUrlBuild";
+    var root = kitEndEl(H, group);
+    if (!root.classList.contains("kit-end-url")) kitEndFail(H, "#" + root.id + " is not the URL group");
+    var cut = root.getAttribute("data-kit-cut"), G = KIT_END.urlCut[cut];
+    if (!G) kitEndFail(H, "data-kit-cut must be hackathon or launch");
+    var src = root.querySelector(".kit-end-src");
+    var text = kitEndExact(H, src, KIT_END.url, "the project URL");
+    kitEndCheck(H, root);
+    var shell = root.querySelector(".kit-end-shell");
+    [["--kit-x", G.x], ["--kit-y", G.y], ["--kit-w", G.w], ["--kit-h", G.h]].forEach(function (p) { shell.style.setProperty(p[0], p[1] + "px"); });
+    root.style.setProperty("--kit-end-fs", G.fs + "px"); root.style.setProperty("--kit-end-lh", G.lh + "px"); root.style.setProperty("--kit-end-ch", G.ch + "px");
+    var adv = G.fs * KIT_END.adv, n = Array.from(text).length;
+    var textEl = root.querySelector(".kit-end-text"), caret = root.querySelector(".kit-end-caret");
+    var lines = kitEndRenderLines(H, textEl, Array.prototype.slice.call(textEl.querySelectorAll(".kit-end-line")), [text], adv);
+    lines.forEach(function (l) { l.adv = adv; });
+    var startX = (G.w - n * adv) / 2, top = (G.h - G.lh) / 2;
+    if (startX < KIT_END.outline + 16) kitEndFail(H, "the address needs at least 16 px of padding inside the pill");
+    textEl.style.left = kitEndR(startX) + "px";
+    textEl.style.top = kitEndR(top) + "px";
+    var rec = { root: root, cut: cut, geo: G, src: src, parts: kitEndShellParts(H, shell), text: textEl, caret: caret, lines: lines, adv: adv, lh: G.lh, n: n, full: text,
+      box: { x: G.x, y: G.y, w: G.w, h: G.h }, origin: [startX, top], anchor: root.getAttribute("data-kit-grow") || G.grow };
+    if (rec.anchor !== "center" && rec.anchor !== "left") kitEndFail(H, "data-kit-grow must be center or left");
+    KIT_END_BUILT.set(root, rec);
+    return rec;
+  }
+  /* Once per URL group, first. visible: the pill shows at scene time 0; width: starting width; count / caret: a state
+     still (reduced motion = { count: 36 }). */
+  function kitUrlSetup(tl, group, opts) {
+    var H = "kitUrlSetup";
+    var o = kitEndOpts({ visible: true, width: null, count: 0, caret: false }, opts);
+    var rec = kitUrlBuild(group), root = rec.root;
+    if (kitEndState(tl, root)) kitEndFail(H, "#" + root.id + " is already set up on this timeline");
+    var w = o.width === null ? rec.box.w : o.width;
+    if (!(w >= 2 * KIT_END.radius + 4 && w <= rec.box.w)) kitEndFail(H, "width must be 20-" + rec.box.w + " px");
+    if (!(o.count >= 0 && o.count <= rec.n)) kitEndFail(H, "count must be 0-" + rec.n);
+    if (o.count > 0 && (w !== rec.box.w || !o.visible)) kitEndFail(H, "typed text needs the full, visible pill");
+    var st = { phase: o.count === rec.n ? "full" : (o.count ? "partial" : "empty"), w: w, anchor: rec.anchor, box: rec.box, count: o.count, caret: o.caret ? 1 : 0, caretAt: o.caret ? 0 : null, visible: o.visible ? 0 : null, grow: null, lastChar: o.count === rec.n ? 0 : null };
+    kitEndHold(H, tl, root, { "attr:data-kit-phase": st.phase });
+    kitEndHold(H, tl, rec.parts.shell, { opacity: o.visible ? 1 : 0 });
+    kitEndShellHold(H, tl, rec.parts, kitEndInsetsForWidth(rec.box.w, w, rec.anchor));
+    kitEndHold(H, tl, rec.caret, { opacity: st.caret });
+    kitEndTypeHold(H, tl, rec, o.count);
+    kitEndSetState(tl, root, st);
+    return { cut: rec.cut, width: w, count: o.count };
+  }
+  function kitUrlRec(helper, tl, group) {
+    var root = kitEndEl(helper, group), rec = KIT_END_BUILT.get(root), st = kitEndState(tl, root);
+    if (!rec || !st || !root.classList.contains("kit-end-url")) kitEndFail(helper, "call kitUrlSetup first");
+    return { rec: rec, st: st };
+  }
+  /* H-149 (180 -> box, centre) / L-173 (240 -> 620, left edge): 500-700 ms. A hidden pill appears at `at`. */
+  function kitUrlGrow(tl, group, opts) {
+    var H = "kitUrlGrow";
+    var o = kitEndOpts({ at: 0, duration: 0.5, ease: "expo.out", reduced: false }, opts);
+    var x = kitUrlRec(H, tl, group), rec = x.rec, st = x.st;
+    if (!o.reduced && !(o.duration >= 0.5 - 1e-9 && o.duration <= 0.7 + 1e-9)) kitEndFail(H, "the URL pill grows over 500-700 ms (STG-15)");
+    if (st.w >= rec.box.w) kitEndFail(H, "the pill is already at full width");
+    var at = kitEndSnap(H, o.at), d = o.reduced ? 0 : o.duration;
+    if (st.visible === null) { kitEndStep(H, tl, rec.parts.shell, { opacity: 0 }, { opacity: 1 }, at); st.visible = at; }
+    kitEndShellMove(H, tl, rec.parts, kitEndInsetsForWidth(rec.box.w, st.w, st.anchor), kitEndInsetsForWidth(rec.box.w, rec.box.w, st.anchor), at, d, o.ease);
+    kitEndGrowRecord(H, st, at, d, st.w, rec.box.w, o.ease);
+    return { end: at + d };
+  }
+  /* Caret on (H-149 fades in over 0.1 s at 400 ms; L-173 instant at +0) or off (H-154 instant). Never outside the pill. */
+  function kitUrlCaret(tl, group, opts) {
+    var H = "kitUrlCaret";
+    var o = kitEndOpts({ at: 0, to: 1, duration: 0 }, opts);
+    var x = kitUrlRec(H, tl, group), rec = x.rec, st = x.st;
+    if (o.to !== 0 && o.to !== 1) kitEndFail(H, "to is 1 (on) or 0 (off)");
+    if (st.caret === o.to) kitEndFail(H, "the caret is already " + (o.to ? "on" : "off"));
+    var at = o.duration === 0 ? kitEndSnap(H, o.at) : o.at;
+    if (o.to === 1) {
+      if (st.visible === null || at < st.visible - 1e-9) kitEndFail(H, "the caret appears inside a visible pill");
+      var span = kitEndFaceSpan(st, at), c = kitEndCaretAt(rec.lines, st.count), cx = rec.origin[0] + c.col * rec.adv;
+      if (cx < span[0] || cx + 2 > span[1]) kitEndFail(H, "the caret would be outside the visible pill at " + kitEndR(at) + " s");
+      st.caretAt = at + o.duration;
+    }
+    kitEndTween(H, tl, rec.caret, { opacity: st.caret }, { opacity: o.to }, at, o.duration, "power1.out");
+    st.caret = o.to;
+    return { end: at + o.duration };
+  }
+  /* GAP-STG-H-url / GAP-STG-L-14 deterministic typing: segments [{ at, count }] at one rate (28-34 characters/s), character k
+     of a segment at at + k/cps ("next-frame", the default) or at + (k-1)/cps ("at-start"). A segment must finish before the
+     next begins; no segment may be compressed to fit. Reduced: the whole address at the first segment's `at`. */
+  function kitUrlType(tl, group, opts) {
+    var H = "kitUrlType";
+    var o = kitEndOpts({ cps: 30, segments: null, first: "next-frame", reduced: false }, opts);
+    var x = kitUrlRec(H, tl, group), rec = x.rec, st = x.st;
+    if (!(o.cps >= KIT_END.urlCps[0] - 1e-9 && o.cps <= KIT_END.urlCps[1] + 1e-9)) kitEndFail(H, "the URL types at 28-34 characters/s (STG-15), got " + o.cps + "; never type faster to fit a shot");
+    if (!Array.isArray(o.segments) || o.segments.length === 0) kitEndFail(H, "segments [{ at, count }] are required");
+    if (st.caret !== 1) kitEndFail(H, "the caret must be visible while the address types");
+    var total = o.segments.reduce(function (s, g) { return s + g.count; }, 0);
+    if (st.count + total > rec.n) kitEndFail(H, "the address has " + rec.n + " characters; nothing is appended");
+    var times = [], prevLast = -1, first0 = kitEndSnap(H, o.segments[0].at);
+    o.segments.forEach(function (g, i) {
+      if (!(g.count >= 1)) kitEndFail(H, "segment " + (i + 1) + " types at least one character");
+      var at = kitEndSnap(H, g.at);
+      if (at < st.caretAt - 1e-9) kitEndFail(H, "typing starts after the caret is visible");
+      var ts = o.reduced ? Array(g.count).fill(first0) : kitEndCharTimes(at, g.count, o.cps, o.first);
+      if (!o.reduced && ts[0] <= prevLast + 1e-9) kitEndFail(H, "segment " + (i + 1) + " starts before the previous one has finished (" + kitEndR(prevLast) + " s); the rate never rises to fit");
+      times = times.concat(ts);
+      prevLast = ts[ts.length - 1];
+    });
+    var from = st.count;
+    kitEndPhase(H, tl, rec.root, st, from + total === rec.n && times[0] === times[times.length - 1] ? "full" : "partial", times[0]);
+    st.count = kitEndTypeRun(H, tl, rec, st, from, times);
+    var last = times[times.length - 1];
+    if (st.count === rec.n) { if (last > times[0]) kitEndPhase(H, tl, rec.root, st, "full", last); st.lastChar = last; }
+    return { first: times[0], last: last, count: st.count, times: times };
+  }
+
+  /* ------------------------------------------------------------------ STG-15 credit, marks and lockup */
+  function kitEndCreditBuild(group) {
+    var H = "kitEndCreditBuild";
+    var root = kitEndEl(H, group);
+    if (!root.classList.contains("kit-end-credit")) kitEndFail(H, "#" + root.id + " is not the credit group");
+    var cut = root.getAttribute("data-kit-cut"), key = KIT_END.creditKey[cut];
+    if (!key) kitEndFail(H, "data-kit-cut must be hackathon or launch");
+    kitEndCheck(H, root);
+    var shown = root.querySelector("[data-var-text='" + key + "']");
+    var other = Array.prototype.slice.call(root.querySelectorAll("[data-var-text]")).filter(function (e) { return e !== shown; });
+    if (!shown) kitEndFail(H, "the " + cut + " credit line (" + key + ") is missing");
+    kitEndExact(H, shown, KIT_END.credit[key], "the " + cut + " credit");
+    other.forEach(function (e) { e.style.display = "none"; });
+    shown.style.display = "block";
+    var G = KIT_END.urlCut[cut].credit;
+    shown.style.top = G.top + "px";
+    shown.style.fontSize = G.size + "px";
+    var rec = { root: root, cut: cut, line: shown, key: key };
+    KIT_END_BUILT.set(root, rec);
+    return rec;
+  }
+  /* H-153 credit fades in 400 ms; L-172 500 ms. Only the cut's exact credit, never both. */
+  function kitEndCreditIn(tl, group, opts) {
+    var H = "kitEndCreditIn";
+    var o = kitEndOpts({ at: 0, duration: 0.4, reduced: false }, opts);
+    var rec = kitEndCreditBuild(group);
+    if (!o.reduced && !(o.duration >= 0.3 - 1e-9 && o.duration <= 0.6 + 1e-9)) kitEndFail(H, "the credit fades in over 300-600 ms");
+    var d = o.reduced ? 0 : o.duration, at = d === 0 ? kitEndSnap(H, o.at) : o.at;
+    kitEndTween(H, tl, rec.line, { opacity: 0 }, { opacity: 1 }, at, d, "power1.out");
+    return { end: at + d, key: rec.key };
+  }
+  /* The static closed end-card variant (section 4 decision 2): launch only, only with the visible L-142 3/3 verified cohort
+     readback. Never the default, never a ring-close animation here (that is kitVerifiedRingClose at L-142). */
+  function kitEndMarkClosed(targets, verification, opts) {
+    var H = "kitEndMarkClosed";
+    var o = kitEndOpts({ cut: null }, opts);
+    var v = verification, C = KIT_END.closing;
+    if (o.cut !== "launch") kitEndFail(H, "only the launch end card may close the mark; the hackathon end card stays open (H-148)");
+    if (!v || typeof v !== "object") kitEndFail(H, "pass the verified release event { event, readbacks, verified, entry }");
+    if (v.event !== C.event || v.readbacks !== C.readbacks || v.verified !== C.verified || v.entry !== C.entry)
+      kitEndFail(H, "the end-card mark closes only after the visible 3/3 verified cohort readback at L-142 (a submission, approval or release click is not verification)");
+    var list = kitEndList(H, targets);
+    list.forEach(function (el) {
+      if (!el.classList.contains("kit-orbit") && !el.classList.contains("kit-wm")) kitEndFail(H, "#" + el.id + " is not an identity orbit or wordmark");
+      el.setAttribute("data-kit-closed", "verified-release");
+      KIT_END_CLOSED.add(el);
+    });
+    return { closed: list.map(function (e) { return e.id; }), event: v.event };
+  }
+  /* H-148: centred wordmark grows .9 -> 1 over 700 ms. L-171: mark .9 -> 1 over 500 ms, letters from the right 60 ms apart.
+     Consumes identity.html (kitWordmarkBuild / kitWordmarkIn); refuses a closed mark that did not go through kitEndMarkClosed. */
+  function kitEndLockup(tl, opts) {
+    var H = "kitEndLockup";
+    var o = kitEndOpts({ cut: null, wordmark: null, orbit: null, at: 0, reduced: false }, opts);
+    if (typeof kitWordmarkIn !== "function" || typeof kitWordmarkBuild !== "function") kitEndFail(H, "copy identity.html's script block before this one");
+    if (o.cut !== "hackathon" && o.cut !== "launch") kitEndFail(H, "cut must be hackathon or launch");
+    var wm = kitEndEl(H, o.wordmark), orbit = o.orbit ? kitEndEl(H, o.orbit) : null;
+    [wm, orbit].forEach(function (el) {
+      if (!el) return;
+      if (el.hasAttribute("data-kit-closed") && !KIT_END_CLOSED.has(el)) kitEndFail(H, "#" + el.id + " is closed without kitEndMarkClosed and the verified release");
+      if (o.cut === "hackathon" && el.hasAttribute("data-kit-closed")) kitEndFail(H, "the hackathon end-card mark stays open (H-148)");
+    });
+    var cells = kitWordmarkBuild(wm);
+    if (cells.map(function (c) { return c.getAttribute("data-kit-letter") || c.textContent; }).join("") !== "Oryn") kitEndFail(H, "the end-card wordmark is `Oryn`");
+    var end = o.at;
+    if (o.cut === "hackathon") {
+      if (orbit) kitEndFail(H, "H-148 centres the wordmark alone (its O is the open-ring mark)");
+      var d = o.reduced ? 0 : 0.7;
+      if (o.reduced) kitEndHold(H, tl, wm, { scale: 1 }); else kitEndTween(H, tl, wm, { scale: 0.9 }, { scale: 1 }, o.at, d, "expo.out");
+      end = o.at + d;
+    } else {
+      if (!orbit) kitEndFail(H, "L-171 places the orbit mark at (480,285) with `Oryn` at its right");
+      if (wm.getAttribute("data-align") !== "start") kitEndFail(H, "the launch wordmark is start-aligned right of the mark");
+      if (o.reduced) kitEndHold(H, tl, orbit, { scale: 1 }); else kitEndTween(H, tl, orbit, { scale: 0.9 }, { scale: 1 }, o.at, 0.5, "expo.out");
+      var r = kitWordmarkIn(tl, wm, { at: o.at, direction: "right", distance: 20, duration: 0.3, stagger: 0.06, reduced: o.reduced });
+      end = Math.max(o.at + (o.reduced ? 0 : 0.5), r.end);
+    }
+    return { end: end };
+  }
+
+  /* ------------------------------------------------------------------ GAP-STG-H-impact */
+  function kitImpactBuild(group) {
+    var H = "kitImpactBuild";
+    var root = kitEndEl(H, group);
+    if (!root.classList.contains("kit-end-impact")) kitEndFail(H, "#" + root.id + " is not the impact group");
+    kitEndCheck(H, root);
+    var comps = [1, 2, 3].map(function (n) { return root.querySelector("[id$='imp-" + n + "']"); });
+    if (comps.some(function (c) { return !c; })) kitEndFail(H, "three compositions are required (GAP-STG-H-impact)");
+    var human = root.querySelector(".kit-end-human");
+    if (!human || human.querySelectorAll("path").length !== 1 || human.querySelector("polyline, line, .kit-end-check")) kitEndFail(H, "the human glyph is an outlined person with no check (authority, not automatic approval)");
+    Array.prototype.forEach.call(root.querySelectorAll("path.kit-end-link"), function (p) {
+      var to = p.getAttribute("data-kit-to") || "";
+      if (/human/.test(to) || /human/.test(p.getAttribute("data-kit-from") || "")) kitEndFail(H, "nothing connects to the human glyph");
+    });
+    var form = root.getAttribute("data-kit-form");
+    if (form !== "storyboard" && form !== "inventory") kitEndFail(H, "data-kit-form is storyboard or inventory");
+    var rec = {
+      root: root, comps: comps, card: root.querySelector(".kit-end-imp-card"),
+      links: Array.prototype.slice.call(comps[1].querySelectorAll("path.kit-end-link")),
+      ev: comps[2].querySelector("[id$='imp-ev']"), dec: comps[2].querySelector("[id$='imp-dec']"), arrow: comps[2].querySelector(".kit-end-arrow"), head: comps[2].querySelector(".kit-end-arrow-head"), form: form
+    };
+    if (rec.links.length !== 3) kitEndFail(H, "three evidence links converge on the procedure card");
+    KIT_END_BUILT.set(root, rec);
+    return rec;
+  }
+  /* Once, first: composition `show` (1-3) visible, the others hidden; links undrawn, labels hidden (or `drawn` = end state). */
+  function kitImpactSetup(tl, group, opts) {
+    var H = "kitImpactSetup";
+    var o = kitEndOpts({ show: 1, drawn: false }, opts);
+    var rec = kitImpactBuild(group);
+    if (kitEndState(tl, rec.root)) kitEndFail(H, "already set up");
+    if ([1, 2, 3].indexOf(o.show) < 0) kitEndFail(H, "show is 1, 2 or 3");
+    rec.comps.forEach(function (c, i) { kitEndHold(H, tl, c, { opacity: i + 1 === o.show ? 1 : 0 }); });
+    kitEndHold(H, tl, rec.card, { opacity: o.drawn ? 1 : 0, y: o.drawn ? 0 : 10 });
+    rec.links.forEach(function (p) { kitEndHold(H, tl, p, { strokeDashoffset: o.drawn ? 0 : 360 }); });
+    kitEndHold(H, tl, rec.ev, { opacity: o.drawn ? 1 : 0 });
+    kitEndHold(H, tl, rec.dec, { opacity: o.drawn ? 1 : 0 });
+    kitEndHold(H, tl, rec.arrow, { strokeDashoffset: o.drawn ? 0 : 360 });
+    kitEndHold(H, tl, rec.head, { opacity: o.drawn ? 1 : 0 });
+    kitEndSetState(tl, rec.root, { show: o.show, shownAt: 0, rose: o.drawn, linked: o.drawn, labelled: o.drawn });
+  }
+  function kitImpactRec(helper, tl, group) {
+    var root = kitEndEl(helper, group), rec = KIT_END_BUILT.get(root), st = kitEndState(tl, root);
+    if (!rec || !st) kitEndFail(helper, "call kitImpactSetup first");
+    return { rec: rec, st: st };
+  }
+  /* H-133: the card rises 10 px over 500 ms. */
+  function kitImpactRise(tl, group, opts) {
+    var H = "kitImpactRise";
+    var o = kitEndOpts({ at: 0, distance: 10, duration: 0.5, reduced: false }, opts);
+    var x = kitImpactRec(H, tl, group);
+    if (x.st.show !== 1 || x.st.rose) kitEndFail(H, "the H-133 card rises once, while composition 1 shows");
+    var d = o.reduced ? 0 : o.duration;
+    kitEndTween(H, tl, x.rec.card, { opacity: 0, y: o.distance }, { opacity: 1, y: 0 }, o.reduced ? kitEndSnap(H, o.at) : o.at, d, "expo.out");
+    x.st.rose = true;
+    return { end: o.at + d };
+  }
+  /* Hard swap to composition n on a frame (three distinct compositions in sequence). */
+  function kitImpactShow(tl, group, opts) {
+    var H = "kitImpactShow";
+    var o = kitEndOpts({ at: 0, n: 2 }, opts);
+    var x = kitImpactRec(H, tl, group), st = x.st;
+    if (o.n !== st.show + 1) kitEndFail(H, "compositions appear in sequence: " + st.show + " -> " + (st.show + 1));
+    var at = kitEndSnap(H, o.at);
+    kitEndStep(H, tl, x.rec.comps[st.show - 1], { opacity: 1 }, { opacity: 0 }, at);
+    kitEndStep(H, tl, x.rec.comps[o.n - 1], { opacity: 0 }, { opacity: 1 }, at);
+    st.show = o.n; st.shownAt = at;
+    return { at: at };
+  }
+  /* H-134: the three links draw 500 ms (stroke-dashoffset on pathLength 360). */
+  function kitImpactLinks(tl, group, opts) {
+    var H = "kitImpactLinks";
+    var o = kitEndOpts({ at: 0, duration: 0.5, reduced: false }, opts);
+    var x = kitImpactRec(H, tl, group);
+    if (x.st.show !== 2 || o.at < x.st.shownAt - 1e-9 || x.st.linked) kitEndFail(H, "the links draw once, while composition 2 shows");
+    var d = o.reduced ? 0 : o.duration;
+    x.rec.links.forEach(function (p) { kitEndTween(H, tl, p, { strokeDashoffset: 360 }, { strokeDashoffset: 0 }, o.reduced ? kitEndSnap(H, o.at) : o.at, d, "power2.inOut"); });
+    x.st.linked = true;
+    return { end: o.at + d };
+  }
+  /* H-135: `Evidence`, the arrow, then `Decision` reveal within 300 ms; the person glyph is present from the swap. */
+  function kitImpactLabels(tl, group, opts) {
+    var H = "kitImpactLabels";
+    var o = kitEndOpts({ at: 0, duration: 0.3, reduced: false }, opts);
+    var x = kitImpactRec(H, tl, group), rec = x.rec;
+    if (x.st.show !== 3 || o.at < x.st.shownAt - 1e-9 || x.st.labelled) kitEndFail(H, "the labels reveal once, while composition 3 shows");
+    if (o.reduced) {
+      var at = kitEndSnap(H, o.at);
+      kitEndStep(H, tl, rec.ev, { opacity: 0 }, { opacity: 1 }, at); kitEndStep(H, tl, rec.arrow, { strokeDashoffset: 360 }, { strokeDashoffset: 0 }, at); kitEndStep(H, tl, rec.head, { opacity: 0 }, { opacity: 1 }, at); kitEndStep(H, tl, rec.dec, { opacity: 0 }, { opacity: 1 }, at);
+    } else {
+      var s = o.duration / 2;
+      kitEndTween(H, tl, rec.ev, { opacity: 0 }, { opacity: 1 }, o.at, s, "power1.out");
+      kitEndTween(H, tl, rec.arrow, { strokeDashoffset: 360 }, { strokeDashoffset: 0 }, o.at + s / 2, s, "power2.inOut");
+      kitEndTween(H, tl, rec.head, { opacity: 0 }, { opacity: 1 }, o.at + s / 2 + s - 0.05, 0.05, "none");
+      kitEndTween(H, tl, rec.dec, { opacity: 0 }, { opacity: 1 }, o.at + s, s, "power1.out");
+    }
+    x.st.labelled = true;
+    return { end: o.at + (o.reduced ? 0 : o.duration) };
+  }
+
+  /* ------------------------------------------------------------------ STG-15 next steps (variant) */
+  function kitEndNextBuild(group) {
+    var H = "kitEndNextBuild";
+    var root = kitEndEl(H, group);
+    if (!root.classList.contains("kit-end-next")) kitEndFail(H, "#" + root.id + " is not the next-steps group");
+    kitEndCheck(H, root);
+    var cards = Array.prototype.slice.call(root.querySelectorAll(":scope > .kit-card, :scope > .kit-end-future"));
+    var keys = ["next-step", "next-step-2", "next-step-3", "next-step-4"];
+    if (cards.length !== 4) kitEndFail(H, "three current directions and one future item");
+    cards.forEach(function (c, i) {
+      var p = c.querySelector("[data-var-text]");
+      if (!p || p.getAttribute("data-var-text") !== keys[i]) kitEndFail(H, "card " + (i + 1) + " binds " + keys[i]);
+      kitEndText(p);
+    });
+    var fut = cards[3];
+    if (!fut.classList.contains("kit-end-future") || fut.classList.contains("kit-card") || fut.getAttribute("data-kit-future") !== "later")
+      kitEndFail(H, "the last item is the future card: flat, dashed, data-kit-future=\"later\", never a stage card");
+    if (!/dashed/.test(fut.style.borderStyle || "") && !/dashed/.test(getComputedStyle(fut).borderTopStyle)) kitEndFail(H, "the future card is dashed");
+    if (/\b(v1\.0|current|now|today|available|included|ships?)\b/i.test(fut.textContent)) kitEndFail(H, "the future item is never presented as current v1.0");
+    if (root.querySelector("path, line, polyline, .kit-end-link")) kitEndFail(H, "no connector reaches the future card");
+    var fb = [kitEndPx(fut, "left", parseFloat(fut.style.left)), parseFloat(fut.style.top), parseFloat(fut.style.width), parseFloat(fut.style.height)];
+    cards.slice(0, 3).forEach(function (c) {
+      var b = [kitEndPx(c, "--kit-x", 0), kitEndPx(c, "--kit-y", 0), kitEndPx(c, "--kit-w", 0), kitEndPx(c, "--kit-h", 0)];
+      var gapY = fb[1] - (b[1] + b[3] + 6), gapX = Math.max(fb[0] - (b[0] + b[2] + 6), b[0] - (fb[0] + fb[2]));
+      if (gapY < 24 && gapX < 24) kitEndFail(H, "the future card stays detached (>= 24 px from every current card)");
+    });
+    var rec = { root: root, cards: cards };
+    KIT_END_BUILT.set(root, rec);
+    return rec;
+  }
+  function kitEndNextIn(tl, group, opts) {
+    var H = "kitEndNextIn";
+    var o = kitEndOpts({ at: 0, duration: 0.5, stagger: 0.08, rise: 10, reduced: false }, opts);
+    var rec = kitEndNextBuild(group);
+    var end = o.at;
+    rec.cards.forEach(function (c, i) {
+      var t = o.reduced ? kitEndSnap(H, o.at) : o.at + i * o.stagger + (i === 3 ? o.stagger : 0);
+      kitEndTween(H, tl, c, { opacity: 0, y: o.rise }, { opacity: 1, y: 0 }, t, o.reduced ? 0 : o.duration, "expo.out");
+      end = Math.max(end, t + (o.reduced ? 0 : o.duration));
+    });
+    return { end: end };
+  }
+</script>
+<!-- kit:end script -->
+
+<!-- kit:begin film2-style -->
+<style data-kit="film2-end">
+  .kit-f2-value { position:absolute; left:128px; top:170px; width:1024px; box-sizing:border-box; padding:28px 32px; border:2px solid #0A0A0A; background:#fff; box-shadow:6px 6px 0 #0A0A0A; color:#0A0A0A; }
+  .kit-f2-value p { margin:0; font:700 36px/1.25 "Space Grotesk",sans-serif; }
+  .kit-f2-value p + p { margin-top:24px; font:600 25px/1.25 "IBM Plex Mono",monospace; }
+  .kit-f2-end { position:absolute; inset:0; color:#0A0A0A; }
+  .kit-f2-tagline, .kit-f2-url { position:absolute; left:128px; width:1024px; margin:0; text-align:center; font:600 22px/1.25 "IBM Plex Mono",monospace; }
+  .kit-f2-tagline { top:390px; }
+  .kit-f2-url { top:470px; font-size:20px; }
+</style>
+<!-- kit:end film2-style -->
+
+<!-- kit:begin film2-value -->
+<div id="SCENE-f2-value" class="kit-f2-value">
+  <p id="SCENE-f2-value-main" data-var-text="film2-value">63 hours a week of matching → ~6 hours of review</p>
+  <p id="SCENE-f2-value-check" data-var-text="film2-value-check">Every posted bill checked</p>
+</div>
+<!-- kit:end film2-value -->
+
+<!-- kit:begin film2-end -->
+<!-- Copy identity.html's wordmark alongside this group at centre x640, y285. -->
+<div id="SCENE-f2-end" class="kit-f2-end">
+  <p id="SCENE-f2-tagline" class="kit-f2-tagline" data-var-text="film2-tagline">Watch · Learn · Run · Check · Guide · Fix</p>
+  <p id="SCENE-f2-url" class="kit-f2-url" data-var-text="film2-url">https://github.com/Harikeshav-R/Oryn</p>
+</div>
+<!-- kit:end film2-end -->
+
+<!-- kit:begin film2-script -->
+<script data-kit="film2-end">
+  function kitFilm2EndTarget(target) {
+    var el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el) throw new Error("Film 2 end card: target not found");
+    return el;
+  }
+  function kitFilm2ValueIn(tl, target, opts) {
+    var o = Object.assign({ at:0, reduced:false }, opts), root = kitFilm2EndTarget(target);
+    var main = root.querySelector("[data-var-text='film2-value']"), check = root.querySelector("[data-var-text='film2-value-check']");
+    if (!main || !check) throw new Error("kitFilm2ValueIn: value and check lines required");
+    tl.fromTo(check, { opacity:0 }, { opacity:0, duration:0, immediateRender:true }, 0);
+    tl.fromTo(check, { opacity:0 }, { opacity:1, duration:0, immediateRender:false }, o.at + 4);
+    return { end:o.at + 4 };
+  }
+  // Identity's open wordmark and the existing exact URL are reused, not redrawn.
+  function kitFilm2EndLockup(tl, targets, opts) {
+    var o = Object.assign({ at:0, reduced:false }, opts), root = kitFilm2EndTarget(targets.end);
+    var tagline = root.querySelector("[data-var-text='film2-tagline']"), url = root.querySelector("[data-var-text='film2-url']");
+    if (!tagline || !url || url.textContent.trim() !== "https://github.com/Harikeshav-R/Oryn") throw new Error("kitFilm2EndLockup: exact repository URL required");
+    kitWordmarkIn(tl, targets.wordmark, { at:o.at, duration:0.5, reduced:o.reduced });
+    [tagline, url].forEach(function (el, i) {
+      var at = o.at + (i === 0 ? 1 : 2);
+      tl.fromTo(el, { clipPath:"inset(0 100% 0 0)" }, { clipPath:"inset(0 0% 0 0)", duration:o.reduced ? 0 : (i === 0 ? 1.5 : 1), ease:"steps(36)", immediateRender:true }, at);
+    });
+    return { end:o.at + 3 };
+  }
+</script>
+<!-- kit:end film2-script -->

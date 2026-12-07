@@ -3,6 +3,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { FILM_SURFACES } from '@/app/film-surfaces'
 import { ProductFilmSurface } from '@/product/FilmProduct'
 import { CLIP_SPECS } from '@/product/clip-specs'
 import type { ClipSpec } from '@/product/clip-specs'
@@ -159,7 +160,8 @@ export function visibilityEvents(spec: ClipSpec, timeline: Timeline): OverlayEve
   const overlays: OverlayEvent[] = []
   const hidden = new Map<string, boolean>(Object.keys(spec.anchors).map((name) => [name, false]))
   for (let frame = 0; frame < spec.durationFrames; frame += 1) {
-    const markup = renderToStaticMarkup(createElement(ProductFilmSurface, { resolved: resolveFrame(timeline, frame) }))
+    const Surface = FILM_SURFACES[`${spec.cut}/${spec.clipId}`] ?? ProductFilmSurface
+    const markup = renderToStaticMarkup(createElement(Surface, { resolved: resolveFrame(timeline, frame) }))
     const occluded = occludedAnchors(markup, spec.anchors)
     for (const name of Object.keys(spec.anchors)) {
       const now = anchorHidden(markup, name) || occluded.has(name)

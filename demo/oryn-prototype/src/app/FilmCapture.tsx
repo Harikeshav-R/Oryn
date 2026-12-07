@@ -121,6 +121,11 @@ export function FilmCapture() {
         }
         flushSync(() => setLoaded({ timeline, frame }))
         await document.fonts.ready
+        // Capture harness settle, not film state: let the browser paint the committed frame twice before it is measured and screenshotted.
+        const settled = Promise.withResolvers<void>()
+        // eslint-disable-next-line no-restricted-globals
+        requestAnimationFrame(() => requestAnimationFrame(() => settled.resolve()))
+        await settled.promise
         const imageFailures = await decodedFailures()
         const canvas = document.querySelector<HTMLElement>('[data-film-canvas]')
         if (!canvas) return { ok: false, message: 'The film canvas is not mounted.' }

@@ -50,7 +50,8 @@ const BELL = { x: 1184, y: 12, width: 32, height: 32 } as const
 const PALETTE = { x: 320, y: 120, width: 640, height: 480 } as const
 /** H-073: choosing a viewpoint closes the role menu over 150 ms (frames 0 to 4 of the choice). */
 const MENU_CLOSE_FRAMES = 4
-const ROLE_OPTION_ANCHORS = ROLES.flatMap((roleName) => PEOPLE.filter((person) => person.role === roleName)).map((person) => `role-option-${person.id}`)
+const ROLE_PEOPLE = PEOPLE.filter((person) => person.id !== 'sofia')
+const ROLE_OPTION_ANCHORS = ROLES.flatMap((roleName) => ROLE_PEOPLE.filter((person) => person.role === roleName)).map((person) => `role-option-${person.id}`)
 
 const abs = (rect: { x: number; y: number; width: number; height: number }) => ({ position: 'absolute', left: rect.x, top: rect.y, width: rect.width, height: rect.height }) as const
 
@@ -191,7 +192,7 @@ export function Shell(props: ProductProps & { children?: ReactNode }) {
           {ROLES.map((roleName) => (
             <div key={roleName} role="group" aria-label={roleName}>
               <p className="px-3 pb-1 pt-2 type-micro text-muted-foreground">{roleName}</p>
-              {PEOPLE.filter((person) => person.role === roleName).map((person) => (
+              {ROLE_PEOPLE.filter((person) => person.role === roleName).map((person) => (
                 <button
                   key={person.id}
                   type="button"

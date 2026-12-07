@@ -1,0 +1,297 @@
+<!-- AI voice captions; VO-03 supplies the approved, voice-specific cues. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-Medium.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-Bold.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/kit/fonts/SpaceGrotesk-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/kit/fonts/SpaceGrotesk-Medium.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/kit/fonts/SpaceGrotesk-Bold.woff2") format("woff2"); }
+    @font-face { font-family: "Crimson Text"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/kit/fonts/CrimsonText-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "Crimson Text"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/kit/fonts/CrimsonText-SemiBold.woff2") format("woff2"); }
+    @font-face { font-family: "Crimson Text"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/kit/fonts/CrimsonText-Bold.woff2") format("woff2"); }
+    #n-captions-ai-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform: scale(1.5); transform-origin: 0 0; pointer-events: none; }
+    .kit-f2-sub { --kit-f2-caption-size:27px; --kit-f2-caption-line-height:1.25; position:absolute; left:128px; bottom:32px; width:1024px; z-index:80; pointer-events:none; }
+    .kit-f2-cue { position:absolute; bottom:0; left:0; width:100%; box-sizing:border-box; margin:0; padding:10px 24px; color:#fff; background:#0A0A0A; font:600 var(--kit-f2-caption-size)/var(--kit-f2-caption-line-height) "IBM Plex Mono",monospace; text-align:center; white-space:pre-wrap; overflow-wrap:normal; }
+  </style>
+  <div id="root" data-composition-id="n-captions-ai" data-width="1920" data-height="1080">
+    <div id="n-captions-ai-stage" class="kit-stage">
+      <div id="n-captions-ai-f2-captions" class="kit-f2-sub" data-layout-allow-caption-zone>
+        <p class="clip kit-f2-cue" id="cap-ai-001" data-start="0.033333" data-duration="1.866667" data-track-index="1">Priya and her team match 420</p>
+        <p class="clip kit-f2-cue" id="cap-ai-002" data-start="1.900000" data-duration="1.500000" data-track-index="1">invoices a week by hand.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-003" data-start="4.533333" data-duration="1.333333" data-track-index="1">What if her work could run itself,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-004" data-start="5.866666" data-duration="1.500000" data-track-index="1">and check its own work?</p>
+        <p class="clip kit-f2-cue" id="cap-ai-005" data-start="9.000000" data-duration="2.100000" data-track-index="1">Oryn watches how your team really works,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-006" data-start="11.200000" data-duration="1.500000" data-track-index="1">turns it into AI agents,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-007" data-start="12.900000" data-duration="2.100000" data-track-index="1">checks their work, and keeps them working.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-008" data-start="16.066666" data-duration="3.000000" data-track-index="1">Priya opens a supplier invoice from Brightwater Industrial.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-009" data-start="20.033333" data-duration="1.100000" data-track-index="1">She finds its purchase</p>
+        <p class="clip kit-f2-cue" id="cap-ai-010" data-start="21.133333" data-duration="1.500000" data-track-index="1">order and compares the lines.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-011" data-start="24.033333" data-duration="0.966667" data-track-index="1">Then she posts the bill</p>
+        <p class="clip kit-f2-cue" id="cap-ai-012" data-start="25.000000" data-duration="1.200000" data-track-index="1">and updates a tracker.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-013" data-start="28.033333" data-duration="1.800000" data-track-index="1">Nine minutes each, 420 a week:</p>
+        <p class="clip kit-f2-cue" id="cap-ai-014" data-start="30.200000" data-duration="1.000000" data-track-index="1">sixty-three hours.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-015" data-start="32.000000" data-duration="1.100000" data-track-index="1">With Priya’s permission,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-016" data-start="33.233333" data-duration="1.200000" data-track-index="1">Oryn watches her work.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-017" data-start="36.000000" data-duration="2.666666" data-track-index="1">Personal apps are excluded before anything is captured.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-018" data-start="40.033333" data-duration="1.000000" data-track-index="1">A bank account field</p>
+        <p class="clip kit-f2-cue" id="cap-ai-019" data-start="41.033333" data-duration="1.500000" data-track-index="1">is masked on her device.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-020" data-start="44.033333" data-duration="0.633333" data-track-index="1">As she works,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-021" data-start="44.666666" data-duration="1.400000" data-track-index="1">each step appears in order.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-022" data-start="46.066666" data-duration="1.366667" data-track-index="1">From email to comparison.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-023" data-start="50.033333" data-duration="2.533333" data-track-index="1">Capture, exclusions and masking stay on the laptop.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-024" data-start="54.033333" data-duration="2.066667" data-track-index="1">Cloud AI drafts playbooks and agents,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-025" data-start="56.300000" data-duration="1.100000" data-track-index="1">through Oryn’s gateway.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-026" data-start="58.000000" data-duration="0.666666" data-track-index="1">AI suggests.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-027" data-start="58.666666" data-duration="2.133334" data-track-index="1">People approve before anything runs.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-028" data-start="62.000000" data-duration="1.433333" data-track-index="1">Agents work in your apps,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-029" data-start="63.433333" data-duration="1.300000" data-track-index="1">and Oryn checks the results</p>
+        <p class="clip kit-f2-cue" id="cap-ai-030" data-start="64.733333" data-duration="1.500000" data-track-index="1">against the system of record.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-031" data-start="68.033333" data-duration="1.833333" data-track-index="1">Three examples from Priya and Jamal</p>
+        <p class="clip kit-f2-cue" id="cap-ai-032" data-start="70.133333" data-duration="1.800000" data-track-index="1">show how invoices really get matched.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-033" data-start="73.000000" data-duration="2.200000" data-track-index="1">Oryn merges them into one draft process.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-034" data-start="76.000000" data-duration="1.500000" data-track-index="1">Marcus, the AP manager, reviews</p>
+        <p class="clip kit-f2-cue" id="cap-ai-035" data-start="77.700000" data-duration="1.533333" data-track-index="1">it and approves the playbook.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-036" data-start="80.000000" data-duration="1.500000" data-track-index="1">Oryn then drafts an agent,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-037" data-start="81.566666" data-duration="1.200000" data-track-index="1">limited to three apps.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-038" data-start="84.033333" data-duration="0.800000" data-track-index="1">Before it runs,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-039" data-start="84.833333" data-duration="2.100000" data-track-index="1">Oryn tests it on twenty-eight past cases.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-040" data-start="87.133333" data-duration="0.666667" data-track-index="1">None fail.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-041" data-start="90.000000" data-duration="1.366666" data-track-index="1">Marcus approves the agent.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-042" data-start="91.700000" data-duration="2.100000" data-track-index="1">Posting still needs separate authorization.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-043" data-start="96.033333" data-duration="2.400000" data-track-index="1">The agent opens the same invoice Priya did.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-044" data-start="99.033333" data-duration="1.800000" data-track-index="1">It finds the matching purchase order.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-045" data-start="102.033333" data-duration="1.033333" data-track-index="1">Both totals match.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-046" data-start="105.033333" data-duration="1.633333" data-track-index="1">Posting is authorized separately.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-047" data-start="108.000000" data-duration="1.500000" data-track-index="1">It enters the bill reference.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-048" data-start="111.033333" data-duration="1.500000" data-track-index="1">Then it enters the amount.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-049" data-start="114.000000" data-duration="2.100000" data-track-index="1">Then it submits the bill in NetSuite.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-050" data-start="117.000000" data-duration="2.100000" data-track-index="1">Every step is logged in plain English.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-051" data-start="120.000000" data-duration="1.800000" data-track-index="1">Now twelve agents work at once.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-052" data-start="123.000000" data-duration="1.500000" data-track-index="1">Each window is one invoice,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-053" data-start="124.766666" data-duration="1.500000" data-track-index="1">handled by its own agent.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-054" data-start="127.000000" data-duration="2.100000" data-track-index="1">The counters rise as the windows update.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-055" data-start="131.033333" data-duration="1.300000" data-track-index="1">When an amount doesn’t match,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-056" data-start="132.333333" data-duration="1.066667" data-track-index="1">the agent holds it.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-057" data-start="133.400000" data-duration="0.900000" data-track-index="1">It never guesses.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-058" data-start="136.000000" data-duration="1.466666" data-track-index="1">Two hundred fourteen invoices,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-059" data-start="137.700000" data-duration="1.200000" data-track-index="1">done in thirty-eight minutes.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-060" data-start="141.033333" data-duration="2.100000" data-track-index="1">By hand, that is about thirty-two hours.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-061" data-start="144.033333" data-duration="2.100000" data-track-index="1">But finishing the clicks is not proof.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-062" data-start="148.000000" data-duration="0.966666" data-track-index="1">Oryn reads back each</p>
+        <p class="clip kit-f2-cue" id="cap-ai-063" data-start="148.966666" data-duration="1.533334" data-track-index="1">bill and its payment schedule.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-064" data-start="152.000000" data-duration="1.233333" data-track-index="1">One invoice looked finished,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-065" data-start="153.400000" data-duration="1.500000" data-track-index="1">but has no bill record.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-066" data-start="156.066666" data-duration="1.500000" data-track-index="1">Held, and Priya is notified.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-067" data-start="158.033333" data-duration="1.366667" data-track-index="1">A hundred ninety-six verified,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-068" data-start="159.666666" data-duration="1.466667" data-track-index="1">fifteen held, two escalated.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-069" data-start="162.100000" data-duration="1.400000" data-track-index="1">Sofia is new this week.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-070" data-start="163.500000" data-duration="1.800000" data-track-index="1">Oryn guides her step by step.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-071" data-start="166.033333" data-duration="1.966667" data-track-index="1">Before a common mistake, it speaks up.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-072" data-start="168.000000" data-duration="1.500000" data-track-index="1">The warning explains the fee.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-073" data-start="171.000000" data-duration="0.766666" data-track-index="1">The fee is covered,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-074" data-start="171.766666" data-duration="1.500000" data-track-index="1">so she enters it separately.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-075" data-start="173.266666" data-duration="0.900000" data-track-index="1">The step completes.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-076" data-start="176.033333" data-duration="1.800000" data-track-index="1">A NetSuite update moves a field.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-077" data-start="179.033333" data-duration="1.100000" data-track-index="1">The agent can’t find it.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-078" data-start="180.133333" data-duration="0.300000" data-track-index="1">It</p>
+        <p class="clip kit-f2-cue" id="cap-ai-079" data-start="180.466666" data-duration="1.566667" data-track-index="1">stops, and nothing is posted.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-080" data-start="183.000000" data-duration="2.166666" data-track-index="1">Oryn pauses the three affected invoices.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-081" data-start="186.033333" data-duration="1.800000" data-track-index="1">Priya shows where the field went.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-082" data-start="189.000000" data-duration="1.200000" data-track-index="1">Oryn drafts a repair</p>
+        <p class="clip kit-f2-cue" id="cap-ai-083" data-start="190.433333" data-duration="1.800000" data-track-index="1">and tests it on thirty-four cases.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-084" data-start="194.000000" data-duration="0.966666" data-track-index="1">Marcus approves.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-085" data-start="196.033333" data-duration="1.100000" data-track-index="1">The agent resumes.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-086" data-start="198.000000" data-duration="1.933333" data-track-index="1">IBM Bob helped build this product.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-087" data-start="203.033333" data-duration="1.300000" data-track-index="1">Here, Bob checks a finished</p>
+        <p class="clip kit-f2-cue" id="cap-ai-088" data-start="204.333333" data-duration="1.200000" data-track-index="1">build against its list.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-089" data-start="208.000000" data-duration="1.433333" data-track-index="1">And reviews a pull request,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-090" data-start="209.433333" data-duration="1.266667" data-track-index="1">reporting no findings.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-091" data-start="212.033333" data-duration="1.800000" data-track-index="1">Sixty-three hours of matching becomes</p>
+        <p class="clip kit-f2-cue" id="cap-ai-092" data-start="213.833333" data-duration="1.500000" data-track-index="1">about six hours of review,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-093" data-start="215.433333" data-duration="1.800000" data-track-index="1">and every posted bill is checked.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-094" data-start="218.033333" data-duration="1.200000" data-track-index="1">That was one example.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-095" data-start="219.500000" data-duration="1.500000" data-track-index="1">Oryn works for any workflow,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-096" data-start="221.200000" data-duration="0.733333" data-track-index="1">in any business,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-097" data-start="221.933333" data-duration="2.100000" data-track-index="1">that can be observed on a screen.</p>
+        <p class="clip kit-f2-cue" id="cap-ai-098" data-start="226.000000" data-duration="1.133333" data-track-index="1">Oryn watches, learns,</p>
+        <p class="clip kit-f2-cue" id="cap-ai-099" data-start="227.133333" data-duration="1.666667" data-track-index="1">runs, checks, guides and fixes.</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    function kitFilm2TypeTarget(target) {
+      var el = typeof target === "string" ? document.querySelector(target) : target;
+      if (!el) throw new Error("Film 2 type: target not found");
+      return el;
+    }
+    // Call after local fonts and variable bindings are ready; split overlong cues, never shrink them.
+    function kitFilm2SubtitleFit(host) {
+      var cues = kitFilm2TypeTarget(host).querySelectorAll(".kit-f2-cue"), result = {};
+      cues.forEach(function (cue) {
+        var style = getComputedStyle(cue), line = parseFloat(style.lineHeight);
+        var height = cue.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        if (parseFloat(style.fontSize) !== 27 || height > line * 2 + 1 || cue.scrollWidth > cue.clientWidth)
+          throw new Error("kitFilm2SubtitleFit: split cue " + cue.id + " at a natural phrase");
+        result[cue.id] = Math.round(height / line);
+      });
+      return result;
+    }
+    window.kitFilm2SubtitleFit = kitFilm2SubtitleFit;
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+    tl.fromTo("#cap-ai-001", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 0.033333);
+    tl.fromTo("#cap-ai-002", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 3.300000);
+    tl.fromTo("#cap-ai-003", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 4.533333);
+    tl.fromTo("#cap-ai-004", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 7.266666);
+    tl.fromTo("#cap-ai-005", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 9.000000);
+    tl.fromTo("#cap-ai-005", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 11.000000);
+    tl.fromTo("#cap-ai-006", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 11.200000);
+    tl.fromTo("#cap-ai-006", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 12.600000);
+    tl.fromTo("#cap-ai-007", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 12.900000);
+    tl.fromTo("#cap-ai-007", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 14.900000);
+    tl.fromTo("#cap-ai-008", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 16.066666);
+    tl.fromTo("#cap-ai-008", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 18.966666);
+    tl.fromTo("#cap-ai-009", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 20.033333);
+    tl.fromTo("#cap-ai-010", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 22.533333);
+    tl.fromTo("#cap-ai-011", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 24.033333);
+    tl.fromTo("#cap-ai-012", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 26.100000);
+    tl.fromTo("#cap-ai-013", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 28.033333);
+    tl.fromTo("#cap-ai-013", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 29.733333);
+    tl.fromTo("#cap-ai-014", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 30.200000);
+    tl.fromTo("#cap-ai-014", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 31.100000);
+    tl.fromTo("#cap-ai-015", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 32.000000);
+    tl.fromTo("#cap-ai-015", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 33.000000);
+    tl.fromTo("#cap-ai-016", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 33.233333);
+    tl.fromTo("#cap-ai-016", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 34.333333);
+    tl.fromTo("#cap-ai-017", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 36.000000);
+    tl.fromTo("#cap-ai-017", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 38.566666);
+    tl.fromTo("#cap-ai-018", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 40.033333);
+    tl.fromTo("#cap-ai-019", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 42.433333);
+    tl.fromTo("#cap-ai-020", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 44.033333);
+    tl.fromTo("#cap-ai-022", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 47.333333);
+    tl.fromTo("#cap-ai-023", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 50.033333);
+    tl.fromTo("#cap-ai-023", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 52.466666);
+    tl.fromTo("#cap-ai-024", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 54.033333);
+    tl.fromTo("#cap-ai-024", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 56.000000);
+    tl.fromTo("#cap-ai-025", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 56.300000);
+    tl.fromTo("#cap-ai-025", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 57.300000);
+    tl.fromTo("#cap-ai-026", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 58.000000);
+    tl.fromTo("#cap-ai-027", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 60.700000);
+    tl.fromTo("#cap-ai-028", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 62.000000);
+    tl.fromTo("#cap-ai-030", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 66.133333);
+    tl.fromTo("#cap-ai-031", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 68.033333);
+    tl.fromTo("#cap-ai-031", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 69.766666);
+    tl.fromTo("#cap-ai-032", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 70.133333);
+    tl.fromTo("#cap-ai-032", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 71.833333);
+    tl.fromTo("#cap-ai-033", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 73.000000);
+    tl.fromTo("#cap-ai-033", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 75.100000);
+    tl.fromTo("#cap-ai-034", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 76.000000);
+    tl.fromTo("#cap-ai-034", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 77.400000);
+    tl.fromTo("#cap-ai-035", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 77.700000);
+    tl.fromTo("#cap-ai-035", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 79.133333);
+    tl.fromTo("#cap-ai-036", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 80.000000);
+    tl.fromTo("#cap-ai-036", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 81.400000);
+    tl.fromTo("#cap-ai-037", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 81.566666);
+    tl.fromTo("#cap-ai-037", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 82.666666);
+    tl.fromTo("#cap-ai-038", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 84.033333);
+    tl.fromTo("#cap-ai-039", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 86.833333);
+    tl.fromTo("#cap-ai-040", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 87.133333);
+    tl.fromTo("#cap-ai-040", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 87.700000);
+    tl.fromTo("#cap-ai-041", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 90.000000);
+    tl.fromTo("#cap-ai-041", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 91.266666);
+    tl.fromTo("#cap-ai-042", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 91.700000);
+    tl.fromTo("#cap-ai-042", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 93.700000);
+    tl.fromTo("#cap-ai-043", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 96.033333);
+    tl.fromTo("#cap-ai-043", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 98.333333);
+    tl.fromTo("#cap-ai-044", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 99.033333);
+    tl.fromTo("#cap-ai-044", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 100.733333);
+    tl.fromTo("#cap-ai-045", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 102.033333);
+    tl.fromTo("#cap-ai-045", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 102.966666);
+    tl.fromTo("#cap-ai-046", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 105.033333);
+    tl.fromTo("#cap-ai-046", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 106.566666);
+    tl.fromTo("#cap-ai-047", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 108.000000);
+    tl.fromTo("#cap-ai-047", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 109.400000);
+    tl.fromTo("#cap-ai-048", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 111.033333);
+    tl.fromTo("#cap-ai-048", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 112.433333);
+    tl.fromTo("#cap-ai-049", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 114.000000);
+    tl.fromTo("#cap-ai-049", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 116.000000);
+    tl.fromTo("#cap-ai-050", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 117.000000);
+    tl.fromTo("#cap-ai-050", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 119.000000);
+    tl.fromTo("#cap-ai-051", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 120.000000);
+    tl.fromTo("#cap-ai-051", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 121.700000);
+    tl.fromTo("#cap-ai-052", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 123.000000);
+    tl.fromTo("#cap-ai-052", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 124.400000);
+    tl.fromTo("#cap-ai-053", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 124.766666);
+    tl.fromTo("#cap-ai-053", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 126.166666);
+    tl.fromTo("#cap-ai-054", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 127.000000);
+    tl.fromTo("#cap-ai-054", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 129.000000);
+    tl.fromTo("#cap-ai-055", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 131.033333);
+    tl.fromTo("#cap-ai-057", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 134.200000);
+    tl.fromTo("#cap-ai-058", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 136.000000);
+    tl.fromTo("#cap-ai-058", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 137.366666);
+    tl.fromTo("#cap-ai-059", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 137.700000);
+    tl.fromTo("#cap-ai-059", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 138.800000);
+    tl.fromTo("#cap-ai-060", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 141.033333);
+    tl.fromTo("#cap-ai-060", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 143.033333);
+    tl.fromTo("#cap-ai-061", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 144.033333);
+    tl.fromTo("#cap-ai-061", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 146.033333);
+    tl.fromTo("#cap-ai-062", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 148.000000);
+    tl.fromTo("#cap-ai-063", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 150.400000);
+    tl.fromTo("#cap-ai-064", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 152.000000);
+    tl.fromTo("#cap-ai-064", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 153.133333);
+    tl.fromTo("#cap-ai-065", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 153.400000);
+    tl.fromTo("#cap-ai-065", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 154.800000);
+    tl.fromTo("#cap-ai-066", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 156.066666);
+    tl.fromTo("#cap-ai-066", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 157.466666);
+    tl.fromTo("#cap-ai-067", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 158.033333);
+    tl.fromTo("#cap-ai-067", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 159.300000);
+    tl.fromTo("#cap-ai-068", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 159.666666);
+    tl.fromTo("#cap-ai-068", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 161.033333);
+    tl.fromTo("#cap-ai-069", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 162.100000);
+    tl.fromTo("#cap-ai-070", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 165.200000);
+    tl.fromTo("#cap-ai-071", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 166.033333);
+    tl.fromTo("#cap-ai-072", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 169.400000);
+    tl.fromTo("#cap-ai-073", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 171.000000);
+    tl.fromTo("#cap-ai-075", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 174.066666);
+    tl.fromTo("#cap-ai-076", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 176.033333);
+    tl.fromTo("#cap-ai-076", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 177.733333);
+    tl.fromTo("#cap-ai-077", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 179.033333);
+    tl.fromTo("#cap-ai-078", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 180.333333);
+    tl.fromTo("#cap-ai-079", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 180.466666);
+    tl.fromTo("#cap-ai-079", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 181.933333);
+    tl.fromTo("#cap-ai-080", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 183.000000);
+    tl.fromTo("#cap-ai-080", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 185.066666);
+    tl.fromTo("#cap-ai-081", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 186.033333);
+    tl.fromTo("#cap-ai-081", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 187.733333);
+    tl.fromTo("#cap-ai-082", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 189.000000);
+    tl.fromTo("#cap-ai-082", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 190.100000);
+    tl.fromTo("#cap-ai-083", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 190.433333);
+    tl.fromTo("#cap-ai-083", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 192.133333);
+    tl.fromTo("#cap-ai-084", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 194.000000);
+    tl.fromTo("#cap-ai-084", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 194.866666);
+    tl.fromTo("#cap-ai-085", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 196.033333);
+    tl.fromTo("#cap-ai-085", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 197.033333);
+    tl.fromTo("#cap-ai-086", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 198.000000);
+    tl.fromTo("#cap-ai-086", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 199.833333);
+    tl.fromTo("#cap-ai-087", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 203.033333);
+    tl.fromTo("#cap-ai-088", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 205.433333);
+    tl.fromTo("#cap-ai-089", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 208.000000);
+    tl.fromTo("#cap-ai-090", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 210.600000);
+    tl.fromTo("#cap-ai-091", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 212.033333);
+    tl.fromTo("#cap-ai-092", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 215.233333);
+    tl.fromTo("#cap-ai-093", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 215.433333);
+    tl.fromTo("#cap-ai-093", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 217.133333);
+    tl.fromTo("#cap-ai-094", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 218.033333);
+    tl.fromTo("#cap-ai-094", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 219.133333);
+    tl.fromTo("#cap-ai-095", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 219.500000);
+    tl.fromTo("#cap-ai-095", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 220.900000);
+    tl.fromTo("#cap-ai-096", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 221.200000);
+    tl.fromTo("#cap-ai-097", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 223.933333);
+    tl.fromTo("#cap-ai-098", { opacity: 0 }, { opacity: 1, duration: 0.1, immediateRender: false }, 226.000000);
+    tl.fromTo("#cap-ai-099", { opacity: 1 }, { opacity: 0, duration: 0.1, immediateRender: false }, 228.700000);
+    window.__timelines["n-captions-ai"] = tl;
+  </script>
+</template>

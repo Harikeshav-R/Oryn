@@ -1,0 +1,48 @@
+<!-- Owner voice captions; VO-03 supplies the approved, voice-specific cues. -->
+<template>
+  <style>
+    #root { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-Medium.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-Bold.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/kit/fonts/SpaceGrotesk-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/kit/fonts/SpaceGrotesk-Medium.woff2") format("woff2"); }
+    @font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/kit/fonts/SpaceGrotesk-Bold.woff2") format("woff2"); }
+    @font-face { font-family: "Crimson Text"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/kit/fonts/CrimsonText-Regular.woff2") format("woff2"); }
+    @font-face { font-family: "Crimson Text"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/kit/fonts/CrimsonText-SemiBold.woff2") format("woff2"); }
+    @font-face { font-family: "Crimson Text"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/kit/fonts/CrimsonText-Bold.woff2") format("woff2"); }
+    #n-captions-owner-stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform: scale(1.5); transform-origin: 0 0; pointer-events: none; }
+    .kit-f2-sub { --kit-f2-caption-size:27px; --kit-f2-caption-line-height:1.25; position:absolute; left:128px; bottom:32px; width:1024px; z-index:80; pointer-events:none; }
+    .kit-f2-cue { position:absolute; bottom:0; left:0; width:100%; box-sizing:border-box; margin:0; padding:10px 24px; color:#fff; background:#0A0A0A; font:600 var(--kit-f2-caption-size)/var(--kit-f2-caption-line-height) "IBM Plex Mono",monospace; text-align:center; white-space:pre-wrap; overflow-wrap:normal; }
+  </style>
+  <div id="root" data-composition-id="n-captions-owner" data-width="1920" data-height="1080">
+    <div id="n-captions-owner-stage" class="kit-stage">
+      <div id="n-captions-owner-f2-captions" class="kit-f2-sub" data-layout-allow-caption-zone>
+        <!-- VO-03: replace this comment with timed, approved caption cue elements. -->
+      </div>
+    </div>
+  </div>
+  <script>
+    function kitFilm2TypeTarget(target) {
+      var el = typeof target === "string" ? document.querySelector(target) : target;
+      if (!el) throw new Error("Film 2 type: target not found");
+      return el;
+    }
+    // Call after local fonts and variable bindings are ready; split overlong cues, never shrink them.
+    function kitFilm2SubtitleFit(host) {
+      var cues = kitFilm2TypeTarget(host).querySelectorAll(".kit-f2-cue"), result = {};
+      cues.forEach(function (cue) {
+        var style = getComputedStyle(cue), line = parseFloat(style.lineHeight);
+        var height = cue.scrollHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
+        if (parseFloat(style.fontSize) !== 27 || height > line * 2 + 1 || cue.scrollWidth > cue.clientWidth)
+          throw new Error("kitFilm2SubtitleFit: split cue " + cue.id + " at a natural phrase");
+        result[cue.id] = Math.round(height / line);
+      });
+      return result;
+    }
+    window.__timelines = window.__timelines || {};
+    var tl = gsap.timeline({ paused: true });
+    window.__timelines["n-captions-owner"] = tl;
+  </script>
+</template>

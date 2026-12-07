@@ -1,0 +1,34 @@
+{
+  "version": 2,
+  "note": "STG-13 slot ledger. The files below are online blurred stand-ins. They are NOT user-supplied screenshots and carry no per-image authorization. On 2026-11-22 the owner accepted them as the final textures for the video (see work/KIT-01-deviations.md D1). They must never be presented as source evidence, customer data or an external session, and must stay dimmed to 15-25% opacity.",
+  "slots": [
+    {
+      "id": "memory-1",
+      "label": "[USER SCREENSHOT 1: approved work-app overview, redacted]",
+      "file": "texture-1-work-app.png",
+      "required": true,
+      "userSupplied": false,
+      "authorization": "none recorded; owner accepted the stand-in as final on 2026-11-22",
+      "status": "accepted-standin-final"
+    },
+    {
+      "id": "memory-2",
+      "label": "[USER SCREENSHOT 2: approved spreadsheet or workflow artifact, redacted]",
+      "file": "texture-2-grid.png",
+      "required": false,
+      "requiredBy": "GAP-STG-H-memory (H-128) overrides: both slots required for that shot",
+      "userSupplied": false,
+      "authorization": "none recorded; owner accepted the stand-in as final on 2026-11-22",
+      "status": "accepted-standin-final"
+    },
+    {
+      "id": "memory-3",
+      "label": "[USER SCREENSHOT 3: approved business communication texture, redacted]",
+      "file": "texture-3-comms.png",
+      "required": false,
+      "userSupplied": false,
+      "authorization": "none recorded; owner accepted the stand-in as final on 2026-11-22",
+      "status": "accepted-standin-final"
+    }
+  ]
+}

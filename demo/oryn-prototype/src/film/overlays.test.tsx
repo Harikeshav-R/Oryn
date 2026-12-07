@@ -45,6 +45,37 @@ describe('film overlay layer', () => {
     expect(html).toContain('left:200px;top:276px')
     expect(html).not.toContain('data-film-ring')
   })
+
+  test('a visible agent label replaces the running cursor pill without changing its cyan', () => {
+    const view = resolveFrame(sample, 31).view
+    const html = renderToStaticMarkup(<FilmOverlays view={{ ...view, overlays: { 'agent:cursor': true, 'agent:running': true, 'agent:label:Agent · Supplier Invoice Reconciler v1.1': true } }} />)
+    expect(html).toContain('Agent · Supplier Invoice Reconciler v1.1')
+    expect(html).not.toContain('Agent · Supplier Invoice Reconciler v1.0')
+    expect(html).toContain('data-agent-cursor="executing"')
+    expect(html.toLowerCase()).toContain('#2fd8ff')
+  })
+
+  test('an absent or invisible agent label keeps the default pill', () => {
+    const view = resolveFrame(sample, 31).view
+    for (const label of [{}, { 'agent:label:Agent · Supplier Invoice Reconciler v1.1': false }] as readonly Record<string, boolean>[]) {
+      const html = renderToStaticMarkup(<FilmOverlays view={{ ...view, overlays: { 'agent:cursor': true, ...label } }} />)
+      expect(html).toContain('Agent · Supplier Invoice Reconciler v1.0')
+      expect(html).not.toContain('Agent · Supplier Invoice Reconciler v1.1')
+    }
+  })
+
+  test('human labels and plain arrows remain available without agent overlays', () => {
+    const view = resolveFrame(sample, 31).view
+    const human = renderToStaticMarkup(<FilmOverlays view={{ ...view, overlays: { 'human:label:Priya': true } }} />)
+    const arrow = renderToStaticMarkup(<FilmOverlays view={{ ...view, overlays: {} }} />)
+    expect(human).toContain('Priya')
+    expect(human).toContain('data-film-cursor="press"')
+    expect(human).not.toContain('data-agent-cursor=')
+    expect(arrow).toContain('data-film-cursor="press"')
+    expect(arrow).toContain('fill="#000"')
+    expect(arrow).not.toContain('Priya')
+    expect(arrow).not.toContain('data-agent-cursor=')
+  })
 })
 
 describe('typed text', () => {

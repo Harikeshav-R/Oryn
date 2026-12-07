@@ -5,7 +5,7 @@ import type { Role } from './labels'
  * `role` is the demo viewpoint, never an authorization: a role confers no authority.
  * Dana Whitfield is an external supplier representative and has no internal role.
  */
-export type PersonId = 'priya' | 'jamal' | 'marcus' | 'elena' | 'daniel' | 'tomas' | 'dana'
+export type PersonId = 'priya' | 'jamal' | 'marcus' | 'elena' | 'daniel' | 'tomas' | 'dana' | 'sofia'
 
 export interface Person {
   id: string
@@ -24,6 +24,7 @@ export const PEOPLE: readonly Person[] = [
   { id: 'daniel', name: 'Daniel Okafor', title: 'Controller', role: 'Approver' },
   { id: 'tomas', name: 'Tomas Reyes', title: 'IT/Security Admin', role: 'Admin' },
   { id: 'dana', name: 'Dana Whitfield', title: 'Kestrel Components', role: null, supplierId: 'kestrel' },
+  { id: 'sofia', name: 'Sofia Marin', title: 'AP Associate', role: 'Employee' },
 ]
 
 export const ORGANIZATION = 'Calder & Vance Supply Co.'

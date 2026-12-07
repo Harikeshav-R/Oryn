@@ -1,0 +1,58 @@
+<!-- F2-NV-01: Hook, 0–16 seconds. Product captures remain at their recorded framing. -->
+<template>
+<style>
+@font-face { font-family:'Space Grotesk'; font-style:normal; font-weight:500; src:url('assets/kit/fonts/SpaceGrotesk-Medium.woff2') format('woff2'); }
+@font-face { font-family:'Space Grotesk'; font-style:normal; font-weight:700; src:url('assets/kit/fonts/SpaceGrotesk-Bold.woff2') format('woff2'); }
+#root { position:absolute; inset:0; overflow:hidden; background:#0A0A0A; }
+#n01-stage { position:absolute; left:0; top:0; width:1280px; height:720px; transform:scale(1.5); transform-origin:0 0; background-color:#0A0A0A; background-image:radial-gradient(circle,rgba(255,255,255,.12) 1px,transparent 1px); background-size:24px 24px; }
+.kit-f2-kinetic { position:absolute; inset:0; z-index:2; pointer-events:none; color:#fff; }
+.kit-f2-problem,.kit-f2-question,.kit-f2-definition { position:absolute; margin:0; font-family:'Space Grotesk',sans-serif; }
+.kit-f2-problem { left:128px; top:140px; width:1024px; font-size:56px; line-height:1.12; font-weight:700; }
+.kit-f2-question { left:128px; top:90px; width:1024px; font-size:40px; line-height:1.15; font-weight:700; }
+.kit-f2-definition { left:340px; top:175px; width:800px; font-size:40px; line-height:1.2; font-weight:500; }
+.kit-f2-word { display:inline-block; white-space:pre; }
+.kit-f2-problem .kit-f2-number { font-size:1.1em; }
+.kit-f2-flash { position:absolute; left:304px; top:208px; width:672px; height:378px; overflow:hidden; background:#0A0A0A; }
+.kit-f2-flash-window { position:absolute; inset:0; }
+.kit-f2-flash video,.kit-f2-flash img { width:100%; height:100%; object-fit:contain; }
+#n01-mark { position:absolute; left:145px; top:180px; width:110px; height:110px; }
+#n01-mark circle { fill:none; stroke:#fff; stroke-width:15.278; stroke-linecap:butt; stroke-dasharray:328 32; stroke-dashoffset:44; }
+</style>
+<div id="root" data-composition-id="n01-hook" data-width="1920" data-height="1080">
+<div id="n01-stage">
+<div id="n01-flash" class="kit-f2-flash">
+<div class="kit-f2-flash-window"><video id="n01-detail" class="clip" data-start="5.5" data-duration="1" data-media-start="15" data-track-index="1" src="assets/clips/f2-n6-agent-detail.mp4" muted playsinline></video></div>
+<div class="kit-f2-flash-window"><video id="n01-wall" class="clip" data-start="6.5" data-duration="1" data-media-start="12" data-track-index="1" src="assets/clips/f2-n6-agent-wall.mp4" muted playsinline></video></div>
+<div class="kit-f2-flash-window"><video id="n01-verify" class="clip" data-start="7.5" data-duration="1" data-media-start="5" data-track-index="1" src="assets/clips/f2-n7-verify.mp4" muted playsinline></video></div>
+<img id="n01-hold" class="clip" data-start="8.5" data-duration="0.5" data-track-index="1" src="assets/clips/f2-n7-verify-f179.png" alt="">
+</div>
+<div class="kit-f2-kinetic">
+<p id="n01-problem" class="clip kit-f2-problem" data-start="0" data-duration="4.5" data-track-index="3">Priya and her team match 420 invoices a week by hand.</p>
+<p id="n01-question" class="clip kit-f2-question" data-start="4.5" data-duration="4.5" data-track-index="3">What if her work could run itself, and check its own work?</p>
+<p id="n01-definition" class="clip kit-f2-definition" data-start="9" data-duration="7" data-track-index="3">Oryn watches how your team really works, turns it into AI agents, checks their work, and keeps them working.</p>
+</div>
+<svg id="n01-mark" viewBox="0 0 100 100" aria-hidden="true"><circle id="n01-ring" cx="50" cy="50" r="42.361" pathLength="360" /></svg>
+</div></div>
+<script>
+window.__timelines = window.__timelines || {};
+var tl = gsap.timeline({paused:true});
+function kitFilm2TypeIn(tl, selector, at, duration) {
+  var el = document.querySelector(selector), words = el.textContent.trim().split(/\s+/); el.textContent = '';
+  words.forEach(function(word,i) {
+    var span = document.createElement('span'); span.className = 'kit-f2-word' + (word === '420' ? ' kit-f2-number' : '');
+    span.textContent = word + (i === words.length-1 ? '' : ' '); el.appendChild(span);
+    var time = Math.round((at + i * duration / (words.length-1))*30)/30;
+    if (i === 0 && at === 0) tl.set(span,{opacity:1},0);
+    else { tl.set(span,{opacity:0},0); tl.set(span,{opacity:1},time); }
+  });
+}
+kitFilm2TypeIn(tl,'#n01-problem',0,0.7);
+kitFilm2TypeIn(tl,'#n01-question',4.5,0.5);
+kitFilm2TypeIn(tl,'#n01-definition',9,1.2);
+tl.fromTo('#n01-flash',{opacity:1},{opacity:0,duration:0.5,ease:'none',immediateRender:false},8.5);
+tl.set('#n01-mark',{opacity:0},0);
+tl.set('#n01-mark',{opacity:1},9.5);
+tl.fromTo('#n01-ring',{strokeDasharray:'0 360'},{strokeDasharray:'328 32',duration:0.5,ease:'power2.out',immediateRender:false},9.5);
+window.__timelines['n01-hook'] = tl;
+</script>
+</template>

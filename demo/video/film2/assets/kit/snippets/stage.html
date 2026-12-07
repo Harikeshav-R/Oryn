@@ -1,0 +1,293 @@
+<!--
+KIT-01 · stage.html  (STG-01 dotted stage, stage card, registration marks)
+
+SOURCE SNIPPET, not a composition. It owns no timeline and registers nothing.
+Mount (roadmap 1.3 integration table): copy the blocks you need into the scene file's <template>:
+  - <style> ... </style>       -> scene <style>   (block "style")
+  - one markup block           -> scene root, inside the scene template (block "empty" | "card" | "collage")
+  - the helper functions       -> scene <script>, before your tween statements (block "script")
+Then replace every `SCENE-` id prefix with your scene id (e.g. `h-problem-`) in markup and tween calls.
+Append the tween statements to the scene's ONE paused GSAP timeline. Never register a second timeline.
+Authored space is 1280x720; `.kit-stage` scales it by var(--kit-scale) (1.5 -> 1920x1080).
+Wrappers (.kit-stage, .kit-world, .kit-card) are untimed: never give them class="clip". Timed media/text goes in the scene.
+
+Named CSS variables (set on .kit-stage, override per scene on that element):
+  --kit-bone          field colour                         #F6F6F3
+  --kit-ink           outlines, crop marks, hard shadow    #0A0A0A
+  --kit-grid-step     dot pitch                            24px
+  --kit-card-offset   hard shadow offset (stage cards only) 6px
+  also: --kit-dot-alpha .12, --kit-card-border 2px, --kit-card-radius 8px, --kit-mark-arm 12px,
+        --kit-mark-gap 8px, --kit-world-bleed 1296px (54 grid steps; keep a multiple of --kit-grid-step), --kit-scale 1.5
+No text default. Crop marks carry no labels, numbers or branding.
+
+World space: the dots are a background of `.kit-grid`, a child of `.kit-world`. The camera (KIT-02) transforms `.kit-world`,
+so the grid moves, scales and pans WITH the world. It is never viewport-attached (no background-attachment: fixed, no
+transform on the grid itself). The grid extends --kit-world-bleed past the 1280x720 frame on every side, so pans up to that
+distance expose no edge. Use kitStageAssertPan(dx, dy) when you author a pan.
+
+Hard shadow exists ONLY on `.kit-card` (stage cards). Product interiors placed inside `.kit-card-body` stay flat: 1px hairlines,
+no offset shadow, no gradients, no cyan dots.
+
+Example finite tween positions (scene-local seconds, 30 fps):
+  empty   : no tween (static field)
+  card    : kitStageEnter(tl, ["#SCENE-card"], { at: 0.5 })                              -> 0.5 .. 1.2
+  collage : kitStageEnter(tl, ["#SCENE-c1", "#SCENE-c2", "#SCENE-c3", "#SCENE-marks"], { at: 0.5 })
+            -> starts 0.5 / 0.56 / 0.62 / 0.68, each 0.7 s, last ends 1.38
+Entrances are 500-900 ms, stagger 60 ms capped at 360 ms. { reduced: true } fixes the end pose (no motion).
+-->
+
+<!-- kit:begin style -->
+<style data-kit="stage">
+  .kit-stage {
+    --kit-bone: #F6F6F3;
+    --kit-ink: #0A0A0A;
+    --kit-white: #FFFFFF;
+    --kit-hairline: #DFDFD8;
+    --kit-grid-step: 24px;
+    --kit-dot-alpha: .12;
+    --kit-card-offset: 6px;
+    --kit-card-border: 2px;
+    --kit-card-radius: 8px;
+    --kit-mark-arm: 12px;
+    --kit-mark-gap: 8px;
+    --kit-world-bleed: 1296px;
+    --kit-scale: 1.5;
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+    transform: scale(var(--kit-scale));
+    transform-origin: 0 0;
+    pointer-events: none;
+  }
+  /* Camera target. GSAP may transform this element; nothing else in the stack carries a CSS transform. */
+  .kit-world {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1280px;
+    height: 720px;
+  }
+  /* World-space bone field with 1px dots every --kit-grid-step. The conic stop paints exactly one pixel per tile. */
+  .kit-grid {
+    position: absolute;
+    inset: calc(var(--kit-world-bleed) * -1);
+    background-color: var(--kit-bone);
+    background-image: conic-gradient(at 1px 1px, transparent 270deg, rgba(10, 10, 10, var(--kit-dot-alpha)) 270deg);
+    background-size: var(--kit-grid-step) var(--kit-grid-step);
+    background-attachment: scroll;
+  }
+  /* Stage card: the ONLY element with a hard offset shadow. Geometry from --kit-x/--kit-y/--kit-w/--kit-h. */
+  .kit-card {
+    position: absolute;
+    left: var(--kit-x, 48px);
+    top: var(--kit-y, 40px);
+    width: var(--kit-w, 1184px);
+    height: var(--kit-h, 640px);
+    box-sizing: border-box;
+    background: var(--kit-white);
+    border: var(--kit-card-border) solid var(--kit-ink);
+    border-radius: var(--kit-card-radius);
+    box-shadow: var(--kit-card-offset) var(--kit-card-offset) 0 var(--kit-ink);
+    pointer-events: auto;
+  }
+  .kit-card-body {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: calc(var(--kit-card-radius) - var(--kit-card-border));
+  }
+  /* Registration marks: 1px ink arms, 12px long, starting 8px outside the card's outer border edge, lying on the
+     extension of each edge line. As a child of .kit-card they ride its entrance. */
+  .kit-marks {
+    position: absolute;
+    inset: calc(var(--kit-card-border) * -1);
+    pointer-events: none;
+  }
+  .kit-marks--free {
+    inset: auto;
+    left: var(--kit-x);
+    top: var(--kit-y);
+    width: var(--kit-w);
+    height: var(--kit-h);
+  }
+  .kit-marks i { position: absolute; display: block; background: var(--kit-ink); }
+  .kit-marks .h { width: var(--kit-mark-arm); height: 1px; }
+  .kit-marks .v { width: 1px; height: var(--kit-mark-arm); }
+  .kit-marks .tl-h { right: calc(100% + var(--kit-mark-gap)); top: 0; }
+  .kit-marks .tl-v { bottom: calc(100% + var(--kit-mark-gap)); left: 0; }
+  .kit-marks .tr-h { left: calc(100% + var(--kit-mark-gap)); top: 0; }
+  .kit-marks .tr-v { bottom: calc(100% + var(--kit-mark-gap)); right: 0; }
+  .kit-marks .bl-h { right: calc(100% + var(--kit-mark-gap)); bottom: 0; }
+  .kit-marks .bl-v { top: calc(100% + var(--kit-mark-gap)); left: 0; }
+  .kit-marks .br-h { left: calc(100% + var(--kit-mark-gap)); bottom: 0; }
+  .kit-marks .br-v { top: calc(100% + var(--kit-mark-gap)); right: 0; }
+</style>
+<!-- kit:end style -->
+
+<!-- kit:begin empty -->
+<!-- State: empty bone field. Untimed wrappers. -->
+<div id="SCENE-stage" class="kit-stage" data-kit-state="empty">
+  <div id="SCENE-world" class="kit-world">
+    <div class="kit-grid" aria-hidden="true" data-layout-ignore data-layout-allow-overflow></div>
+  </div>
+</div>
+<!-- kit:end empty -->
+
+<!-- kit:begin card -->
+<!-- State: one stage card, nominal [48,40,1184,640], with registration marks. Put content inside .kit-card-body. -->
+<div id="SCENE-stage" class="kit-stage" data-kit-state="card">
+  <div id="SCENE-world" class="kit-world">
+    <div class="kit-grid" aria-hidden="true" data-layout-ignore data-layout-allow-overflow></div>
+    <div id="SCENE-card" class="kit-card" style="--kit-x:48px; --kit-y:40px; --kit-w:1184px; --kit-h:640px;">
+      <div class="kit-card-body"><!-- scene content (product interior stays flat) --></div>
+      <span class="kit-marks" aria-hidden="true" data-layout-ignore data-layout-allow-overflow><i class="h tl-h"></i><i class="v tl-v"></i><i class="h tr-h"></i><i class="v tr-v"></i><i class="h bl-h"></i><i class="v bl-v"></i><i class="h br-h"></i><i class="v br-v"></i></span>
+    </div>
+  </div>
+</div>
+<!-- kit:end card -->
+
+<!-- kit:begin collage -->
+<!-- State: multiframe collage. Three overlapping stage cards inside the action box [64,36,1152,648];
+     one free registration-mark group frames the collage bounds [96,72,1088,572]. -->
+<div id="SCENE-stage" class="kit-stage" data-kit-state="collage">
+  <div id="SCENE-world" class="kit-world">
+    <div class="kit-grid" aria-hidden="true" data-layout-ignore data-layout-allow-overflow></div>
+    <div id="SCENE-c1" class="kit-card" style="--kit-x:96px; --kit-y:72px; --kit-w:520px; --kit-h:300px;"><div class="kit-card-body"></div></div>
+    <div id="SCENE-c2" class="kit-card" style="--kit-x:392px; --kit-y:224px; --kit-w:520px; --kit-h:300px;"><div class="kit-card-body"></div></div>
+    <div id="SCENE-c3" class="kit-card" style="--kit-x:664px; --kit-y:364px; --kit-w:520px; --kit-h:280px;"><div class="kit-card-body"></div></div>
+    <span id="SCENE-marks" class="kit-marks kit-marks--free" style="--kit-x:96px; --kit-y:72px; --kit-w:1088px; --kit-h:572px;" aria-hidden="true" data-layout-ignore data-layout-allow-overflow><i class="h tl-h"></i><i class="v tl-v"></i><i class="h tr-h"></i><i class="v tr-v"></i><i class="h bl-h"></i><i class="v bl-v"></i><i class="h br-h"></i><i class="v br-v"></i></span>
+  </div>
+</div>
+<!-- kit:end collage -->
+
+<!-- kit:begin script -->
+<script data-kit="stage">
+  /* Finite, deterministic helpers. They append to the scene's existing timeline; they never create or register one. */
+  var KIT_STAGE_BLEED = 1296; /* authored px of grid beyond the 1280x720 frame; must equal --kit-world-bleed */
+
+  /* Enter stage elements: opacity 0->1 and rise->0 over 500-900 ms, 60 ms stagger capped at 360 ms.
+     targets: selector strings or elements. Returns the end time of the last entrance. */
+  function kitStageEnter(tl, targets, opts) {
+    var o = Object.assign({ at: 0, duration: 0.7, stagger: 0.06, staggerCap: 0.36, rise: 16, reduced: false }, opts || {});
+    if (o.duration < 0.5 || o.duration > 0.9) throw new Error("kitStageEnter: duration must be 0.5-0.9 s, got " + o.duration);
+    var list = Array.isArray(targets) ? targets : [targets];
+    if (list.length === 0) throw new Error("kitStageEnter: no targets");
+    var end = o.at;
+    list.forEach(function (t, i) {
+      var start = o.at + Math.min(i * o.stagger, o.staggerCap);
+      if (o.reduced) {
+        tl.set(t, { opacity: 1, y: 0 }, start);
+        end = Math.max(end, start);
+        return;
+      }
+      tl.fromTo(t, { opacity: 0, y: o.rise }, { opacity: 1, y: 0, duration: o.duration, ease: "expo.out" }, start);
+      end = Math.max(end, start + o.duration);
+    });
+    return end;
+  }
+
+  /* Throw when a world pan (authored px, applied to .kit-world) would expose the edge of the dot grid. */
+  function kitStageAssertPan(dx, dy) {
+    if (Math.abs(dx) > KIT_STAGE_BLEED || Math.abs(dy) > KIT_STAGE_BLEED) {
+      throw new Error("kitStageAssertPan: pan (" + dx + "," + dy + ") exceeds the " + KIT_STAGE_BLEED + "px grid bleed");
+    }
+    return true;
+  }
+</script>
+<!-- kit:end script -->
+
+<!-- kit:begin film2-rail-style -->
+<style data-kit="film2-rail">
+  .kit-f2-rail {
+    --kit-f2-rail-y: 16px;
+    position: absolute; left: 332px; top: var(--kit-f2-rail-y);
+    width: 616px; height: 28px; z-index: 70; opacity: 0;
+    pointer-events: none;
+    font: 500 13px/1 "IBM Plex Mono", monospace;
+  }
+  .kit-f2-rail-state { position: absolute; inset: 0; display: flex; gap: 8px; opacity: 0; }
+  .kit-f2-rail-pill {
+    position: relative; box-sizing: border-box; height: 28px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; border-radius: 4px; color: #0A0A0A;
+  }
+  .kit-f2-rail-pill[data-state="future"] { border-color: #DFDFD8; }
+  .kit-f2-rail-pill[data-state="active"] { background: #0A0A0A; color: #FFFFFF; }
+  .kit-f2-rail-glyph { position: absolute; left: 7px; width: 12px; text-align: center; font-size: 12px; }
+</style>
+<!-- kit:end film2-rail-style -->
+
+<!-- kit:begin film2-rail -->
+<!-- Mount inside .kit-stage, as a sibling AFTER .kit-world, never inside the camera world. -->
+<div id="SCENE-rail" class="kit-f2-rail" aria-label="Workflow progress"></div>
+<!-- kit:end film2-rail -->
+
+<!-- kit:begin film2-rail-script -->
+<script data-kit="film2-rail">
+  /* Copy the film2-rail style, markup and script with fonts.css. Setup once on the
+     scene's paused timeline. Times are scene-local; state changes are hard cuts.
+     Example: kitFilm2RailSetup(tl, "#SCENE-rail", [{at:0, active:"Learn"},
+       {at:28, active:"Run"}]); kitFilm2RailIn(tl, "#SCENE-rail", {at:0});
+     Use separate In/Out calls only at the N3 and N5–N9 exterior boundaries.
+     Pass {reduced:true} to In/Out for immediate destination poses. */
+  function kitFilm2RailSetup(tl, target, changes) {
+    var root = typeof target === "string" ? document.querySelector(target) : target;
+    var names = ["Watch", "Learn", "Run", "Check", "Guide", "Fix"];
+    var widths = [100, 100, 72, 100, 100, 104];
+    if (!root || !Array.isArray(changes) || !changes.length || changes[0].at !== 0) {
+      throw new Error("kitFilm2RailSetup: target and initial state at 0 required");
+    }
+    changes.forEach(function (change, index) {
+      if (names.indexOf(change.active) < 0 || !Number.isFinite(change.at) ||
+          change.at < 0 || (index && change.at <= changes[index - 1].at)) {
+        throw new Error("kitFilm2RailSetup: invalid state schedule");
+      }
+    });
+    root.replaceChildren();
+    changes.forEach(function (change, index) {
+      var layer = document.createElement("div");
+      layer.className = "kit-f2-rail-state";
+      layer.dataset.active = change.active;
+      names.forEach(function (name, i) {
+        var pill = document.createElement("div");
+        var current = names.indexOf(change.active);
+        pill.className = "kit-f2-rail-pill";
+        pill.style.width = widths[i] + "px";
+        pill.dataset.state = i < current ? "done" : i === current ? "active" : "future";
+        if (i < current) {
+          var glyph = document.createElement("span");
+          glyph.className = "kit-f2-rail-glyph";
+          glyph.setAttribute("aria-hidden", "true");
+          glyph.textContent = "✓";
+          pill.appendChild(glyph);
+        }
+        var label = document.createElement("span");
+        label.textContent = name;
+        pill.appendChild(label);
+        layer.appendChild(pill);
+      });
+      root.appendChild(layer);
+      var from = index === 0 ? 1 : 0;
+      tl.fromTo(layer, {opacity: from}, {opacity: from, duration: 0, immediateRender: true}, 0);
+      if (index) {
+        tl.fromTo(layer, {opacity: 0}, {opacity: 1, duration: 0, immediateRender: false}, change.at);
+      }
+      if (index + 1 < changes.length) {
+        tl.fromTo(layer, {opacity: 1}, {opacity: 0, duration: 0, immediateRender: false}, changes[index + 1].at);
+      }
+    });
+  }
+  function kitFilm2RailIn(tl, target, opts) {
+    var o = Object.assign({at: 0, reduced: false}, opts || {});
+    tl.fromTo(target, {opacity: o.reduced ? 1 : 0, y: o.reduced ? 0 : -8},
+      {opacity: 1, y: 0, duration: o.reduced ? 0 : 0.5, ease: "power2.out", immediateRender: false}, o.at);
+  }
+  function kitFilm2RailOut(tl, target, opts) {
+    var o = Object.assign({at: 0, reduced: false}, opts || {});
+    tl.fromTo(target, {opacity: o.reduced ? 0 : 1, y: o.reduced ? -8 : 0},
+      {opacity: 0, y: -8, duration: o.reduced ? 0 : 0.5, ease: "power2.in", immediateRender: false}, o.at);
+  }
+</script>
+<!-- kit:end film2-rail-script -->

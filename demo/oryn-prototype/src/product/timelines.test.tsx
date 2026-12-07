@@ -5,6 +5,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { anchorHidden, authorClip, formatTimeline, occludedAnchors } from '../../scripts/author-product-clips'
 import { CLIPS, startFrameOf } from '../../scripts/clips'
+import { FILM_SURFACES } from '@/app/film-surfaces'
 import { buildSidecar, parseTimeline, resolveFrame, validateTimeline } from '@/film'
 import type { ResolvedFrame, Timeline } from '@/film'
 import { observationActive } from '@/state'
@@ -90,7 +91,7 @@ describe('the sidecar hides exactly what the screen hides, on every frame', () =
       const sidecar = buildSidecar(timeline)
       for (let frame = 0; frame < timeline.durationFrames; frame += 1) {
         const resolved = at(timeline, frame)
-        const html = markup(resolved)
+        const html = renderToStaticMarkup(createElement(FILM_SURFACES[`${spec.cut}/${spec.clipId}`] ?? ProductFilmSurface, { resolved }))
         const occluded = occludedAnchors(html, spec.anchors)
         for (const name of Object.keys(timeline.anchors)) {
           const sample = sidecar.anchors[name]?.[frame]
@@ -98,7 +99,11 @@ describe('the sidecar hides exactly what the screen hides, on every frame', () =
           expect(sample?.rect === null).toBe(!sample?.visible)
         }
         // Passive observation is never the execution cyan; only a running evaluation (BOB-08), a running job (BOB-09) or a running regression (BOB-10) draws it.
-        if (frame % 5 === 0 && !resolved.state.running.simulation && !resolved.state.running.job && !resolved.state.running.regression) expect(html.toLowerCase()).not.toMatch(/2fd8ff|--arc/)
+        // The Film 2 agent wall draws twelve agent cursors in its surface, each cyan only while its own agent executes; film2-agent-wall.test.tsx checks that frame by frame.
+        // The Film 2 verification view draws Oryn's ring cyan only while the readback runs (frames 0 to 179); film2-verify.test.tsx checks that frame by frame.
+        // The Film 2 learn simulator draws its running ring in the surface; film2-learn-sequence checks it frame by frame.
+        const drawsOwnCyan = spec.clipId === 'f2-n6-agent-wall' || spec.clipId === 'f2-n7-verify' || spec.clipId === 'f2-n9-heal' || spec.clipId === 'f2-n5-learn'
+        if (!drawsOwnCyan && frame % 5 === 0 && !resolved.state.running.simulation && !resolved.state.running.job && !resolved.state.running.regression) expect(html.toLowerCase()).not.toMatch(/2fd8ff|--arc/)
       }
     }, 120_000)
   }

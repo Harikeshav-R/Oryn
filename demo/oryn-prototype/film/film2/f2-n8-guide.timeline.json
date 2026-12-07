@@ -1,0 +1,28 @@
+{
+  "fps": 30,
+  "durationFrames": 420,
+  "seed": 20261206,
+  "cut": "film2",
+  "clipId": "f2-n8-guide",
+  "scene": "N8",
+  "filmStartFrame": 4860,
+  "anchors": {
+    "sofia-identity": {"rect":{"x":48,"y":60,"width":520,"height":56}},
+    "guided-invoice": {"rect":{"x":48,"y":128,"width":400,"height":252}},
+    "guided-po": {"rect":{"x":48,"y":396,"width":400,"height":164}},
+    "guidance-hud": {"rect":{"x":904,"y":128,"width":328,"height":432}},
+    "handling-fee-warning": {"rect":{"x":920,"y":296,"width":296,"height":248}},
+    "handling-fee-line": {"rect":{"x":488,"y":350,"width":376,"height":48}},
+    "guided-total": {"rect":{"x":488,"y":422,"width":376,"height":72}}
+  },
+  "events": [
+    {"frame":0,"seq":0,"entry":"S-801","type":"cursor","from":[290,238],"c1":[290,238],"c2":[290,238],"to":[290,238],"duration":0,"click":false},
+    {"frame":0,"seq":90,"entry":"S-801","type":"overlay","id":"human:label:Sofia","visible":true},
+    {"frame":0,"seq":100,"entry":"S-801","type":"overlay","id":"anchor:handling-fee-warning","visible":false},
+    {"frame":42,"seq":0,"entry":"S-801","type":"cursor","from":[290,238],"c1":[284.7,269.6],"c2":[257.3,308.9],"to":[250,334],"duration":18,"click":true,"inert":true},
+    {"frame":105,"seq":0,"entry":"S-801","type":"cursor","from":[250,334],"c1":[342.3,385.9],"c2":[500.2,396.8],"to":[580,430],"duration":24,"click":false},
+    {"frame":150,"seq":100,"entry":"S-802","type":"overlay","id":"anchor:handling-fee-warning","visible":true},
+    {"frame":285,"seq":0,"entry":"S-803","type":"cursor","from":[580,430],"c1":[593.4,406],"c2":[626.8,382.2],"to":[640,364],"duration":15,"click":false},
+    {"frame":338,"seq":0,"entry":"S-803","type":"cursor","from":[640,364],"c1":[688.7,380.4],"c2":[764.9,371.4],"to":[806,380],"duration":22,"click":true,"inert":true}
+  ]
+}

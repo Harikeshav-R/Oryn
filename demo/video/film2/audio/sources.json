@@ -1,0 +1,583 @@
+{
+  "generatedBy": "demo/video/film2/work/AUD-01-assemble.mjs",
+  "note": "Inputs authored for F2-AUD-01; every path relative to audio/. No timestamps.",
+  "music": {
+    "file": "../../audio/music/guitar-a-minor-120bpm.mp3",
+    "rights": "Owner's own performance (owner statement). No third-party loop, sample or backing known. Content ID / distributor registration not checked.",
+    "credit": "Project owner (guitar performance); individual name not recorded in the audio rights ledger.",
+    "origin": "Recorded by the project owner on guitar; supplied by the owner on 2026-11-30 as \"a minor 120 bpm.mp3\" (Downloads).",
+    "sha256": "8e60abd21caeb3ed471bbed92799ddb69c69b35ae8db3a3c0cb1e3885ca22ca0",
+    "offset": 8,
+    "gainDb": -11,
+    "fadeIn": 0.4,
+    "fadeOut": 2,
+    "automation": [
+      {
+        "time": 0,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 8,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 10,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 14,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 16,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 48,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 50,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 94,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 95,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 96,
+        "gainDb": -1,
+        "lowpassHz": 16000
+      },
+      {
+        "time": 118,
+        "gainDb": -1,
+        "lowpassHz": 16000
+      },
+      {
+        "time": 120,
+        "gainDb": -2,
+        "lowpassHz": 14000
+      },
+      {
+        "time": 160,
+        "gainDb": -2,
+        "lowpassHz": 14000
+      },
+      {
+        "time": 162,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 174,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 176,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 194,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 196,
+        "gainDb": -2,
+        "lowpassHz": 14000
+      },
+      {
+        "time": 198,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 210,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 212,
+        "gainDb": -4,
+        "lowpassHz": 9000
+      },
+      {
+        "time": 232,
+        "gainDb": -4,
+        "lowpassHz": 9000
+      }
+    ],
+    "role": "music bed (only musical material in the film)",
+    "usagePermission": "Owner-approved for Film 2 (docs/video/film2/brief.md, S08 Q1); Content ID / distributor registration not checked.",
+    "sourceWindow": "file 8.000-240.000 s -> film 0-232 s (offset is 4 bars = 1 chord loop G-Am-F-C; film bar 0 and film bar 48 (96.0 s, frame 2,880) both start a loop on G; extended from 224 s to 232 s by amendment A8)",
+    "arcNote": "Filter-and-gain arc only (volume + cascaded low-pass keyframes on bar lines). The source is a single static loop with no arrangement change; the lift at 96.0 is a brightening and level step, not a new musical part. Not speech-aware; speech ducking belongs to F2-AUD-02.",
+    "levelNote": "Bed gain -8 dB until the owner form of F2-AUD-01 (music level under speech: \"quieter\"), now -11 dB. Automation (-5 .. -1 dB) is applied on top."
+  },
+  "sfx": {
+    "impact-bass-1": {
+      "file": "../../audio/sfx/impact-bass-1.mp3",
+      "sha256": "634d5eda5eb7b501aca98393a64f3815eccf24157cd1d95df55aaec1b5000bd7",
+      "offset": 0.02,
+      "duration": 1.1,
+      "peakDb": -12,
+      "anchor": 0.05341666666666667,
+      "fadeIn": 0.004,
+      "fadeOut": 0.3,
+      "filter": "lowpass=f=900",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "impact-bass-2": {
+      "file": "../../audio/sfx/impact-bass-2.mp3",
+      "sha256": "fb832995477784f44ba8533359d20caf706195b52117ecc2a33b3e63e3c1307b",
+      "offset": 0,
+      "duration": 1.5,
+      "peakDb": -12,
+      "anchor": 0.3266875,
+      "fadeIn": 0.004,
+      "fadeOut": 0.3,
+      "filter": "lowpass=f=1200",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "whoosh-short": {
+      "file": "../../audio/sfx/whoosh-short.mp3",
+      "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+      "offset": 0.04,
+      "duration": 0.43,
+      "peakDb": -17,
+      "anchor": 0.12145833333333333,
+      "fadeIn": 0.005,
+      "fadeOut": 0.08,
+      "filter": "lowpass=f=9000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 0.43
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.387
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.344
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "whoosh-cinematic": {
+      "file": "../../audio/sfx/whoosh-cinematic.mp3",
+      "sha256": "0a0f3505856fdfa84ac6b86b3c55ccd0ef1eb4ff0907d7b6934002218a73404e",
+      "offset": 0.1,
+      "duration": 4.5,
+      "peakDb": -17,
+      "anchor": 2.447208333333333,
+      "fadeIn": 0.03,
+      "fadeOut": 0.4,
+      "filter": "lowpass=f=9000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "riser": {
+      "file": "../../audio/sfx/riser.mp3",
+      "sha256": "d2f29d49f27dee7d3b25af22ffe5bebc39390cc5d5fb3b3e1c433499c77f3d1d",
+      "offset": 0,
+      "duration": 5.5,
+      "peakDb": -17,
+      "anchor": 3.9718958333333334,
+      "fadeIn": 0.04,
+      "fadeOut": 0.4,
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "sparkle": {
+      "file": "../../audio/sfx/sparkle.mp3",
+      "sha256": "a66b2829a307bcb5b1f6551d7cdc72fe45bbe9a91abfb994d28db8d5e4e42ea8",
+      "offset": 0,
+      "duration": 1.3,
+      "peakDb": -17,
+      "anchor": 0.025375,
+      "fadeIn": 0.002,
+      "fadeOut": 0.3,
+      "filter": "lowpass=f=9000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "click": {
+      "file": "../../audio/sfx/click.mp3",
+      "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+      "offset": 0.03,
+      "duration": 0.23,
+      "peakDb": -18,
+      "anchor": 0.041791666666666664,
+      "fadeIn": 0.002,
+      "fadeOut": 0.04,
+      "filter": "highpass=f=300,lowpass=f=8000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 0.23
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.207
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.184
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "click-soft": {
+      "file": "../../audio/sfx/click-soft.mp3",
+      "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+      "offset": 0.03,
+      "duration": 0.23,
+      "peakDb": -19,
+      "anchor": 0.041791666666666664,
+      "fadeIn": 0.002,
+      "fadeOut": 0.04,
+      "filter": "highpass=f=300,lowpass=f=8000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "pop": {
+      "file": "../../audio/sfx/pop.mp3",
+      "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+      "offset": 0,
+      "duration": 0.4,
+      "peakDb": -17,
+      "anchor": 0.118625,
+      "fadeIn": 0.003,
+      "fadeOut": 0.1,
+      "filter": "lowpass=f=9000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 0.4
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.36
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.32
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "ping": {
+      "file": "../../audio/sfx/ping.mp3",
+      "sha256": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
+      "offset": 0.27,
+      "duration": 0.75,
+      "peakDb": -17,
+      "anchor": 0.052958333333333336,
+      "fadeIn": 0.003,
+      "fadeOut": 0.15,
+      "filter": "lowpass=f=7000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 0.75
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.675
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.6
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "chime": {
+      "file": "../../audio/sfx/chime.mp3",
+      "sha256": "74823b1b27703c56e0652db838f503c150ce9c2442d47d27430af3d5121d6d12",
+      "offset": 0.35,
+      "duration": 1.4,
+      "peakDb": -17,
+      "anchor": 0.06627083333333333,
+      "fadeIn": 0.003,
+      "fadeOut": 0.3,
+      "filter": "lowpass=f=6500",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "notification": {
+      "file": "../../audio/sfx/notification.mp3",
+      "sha256": "b1559967dedb7994a82371f10cec9f7f3992e6b147b4cd88d62112bcdc3f9ba3",
+      "offset": 0.08,
+      "duration": 1.35,
+      "peakDb": -17,
+      "anchor": 0.14727083333333332,
+      "fadeIn": 0.003,
+      "fadeOut": 0.25,
+      "filter": "lowpass=f=7000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "typing": {
+      "file": "../../audio/sfx/typing.mp3",
+      "sha256": "944160652faeb7b32acc9341ede4d735a5c9a4ce3fe8509ef7eab91efb430487",
+      "offset": 0.04,
+      "duration": 1.4,
+      "peakDb": -19,
+      "anchor": 0.41520833333333335,
+      "fadeIn": 0.003,
+      "fadeOut": 0.08,
+      "filter": "highpass=f=300,lowpass=f=8000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 1.4
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 1.26
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 1.12
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "key-press": {
+      "file": "../../audio/sfx/key-press.mp3",
+      "sha256": "bcc892df0898bf466162f14233c3e92a8c1ea351f6affd8a3a7e56c9a760bb72",
+      "offset": 0.06,
+      "duration": 0.16,
+      "peakDb": -19,
+      "anchor": 0.025395833333333333,
+      "fadeIn": 0.002,
+      "fadeOut": 0.04,
+      "filter": "highpass=f=400,lowpass=f=9000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "error": {
+      "file": "../../audio/sfx/error.mp3",
+      "sha256": "b4882e3941ca496b5038e7c7d64318419da9f69d3da9540a1c693adc639cf121",
+      "offset": 0.56,
+      "duration": 0.45,
+      "peakDb": -17,
+      "anchor": 0.17891666666666667,
+      "fadeIn": 0.03,
+      "fadeOut": 0.15,
+      "filter": "lowpass=f=2600",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "glitch-1": {
+      "file": "../../audio/sfx/glitch-1.mp3",
+      "sha256": "760b72bdaad71f83350e2ef3a9d037daf58f44855a05a6cce25d990f1ffb888a",
+      "offset": 0.1,
+      "duration": 1.3,
+      "peakDb": -15,
+      "anchor": 0.7195625,
+      "fadeIn": 0.005,
+      "fadeOut": 0.2,
+      "filter": "lowpass=f=8000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    }
+  },
+  "clicks": [
+    {
+      "time": 17.0,
+      "clip": "f2-n2-work",
+      "frame": 30
+    },
+    {
+      "time": 21.0,
+      "clip": "f2-n2-work",
+      "frame": 150
+    },
+    {
+      "time": 23.0,
+      "clip": "f2-n2-work",
+      "frame": 210
+    },
+    {
+      "time": 25.0,
+      "clip": "f2-n2-work",
+      "frame": 270
+    },
+    {
+      "time": 27.0,
+      "clip": "f2-n2-work",
+      "frame": 330
+    },
+    {
+      "time": 33.0,
+      "clip": "f2-n3-observe",
+      "frame": 30
+    },
+    {
+      "time": 41.0,
+      "clip": "f2-n3-observe",
+      "frame": 270
+    },
+    {
+      "time": 78.0,
+      "clip": "f2-n5-learn",
+      "frame": 300
+    },
+    {
+      "time": 92.0,
+      "clip": "f2-n5-learn",
+      "frame": 720
+    },
+    {
+      "time": 114.0,
+      "clip": "f2-n6-agent-detail",
+      "frame": 540
+    },
+    {
+      "time": 164.0,
+      "clip": "f2-n8-guide",
+      "frame": 60
+    },
+    {
+      "time": 174.0,
+      "clip": "f2-n8-guide",
+      "frame": 360
+    },
+    {
+      "time": 187.0,
+      "clip": "f2-n9-heal",
+      "frame": 330
+    },
+    {
+      "time": 195.0,
+      "clip": "f2-n9-heal",
+      "frame": 570
+    }
+  ],
+  "musicStatesNote": "Storyboard states restrained/build/lift/drive/resolve are realised by music.automation only (restrained -5 dB / 7 kHz, build -3 dB / 10 kHz, lift -1 dB / 16 kHz, drive -2 dB / 14 kHz, resolve -4 dB / 9 kHz, all after the -8 dB bed gain); musicStates is intentionally absent so the two mechanisms never stack.",
+  "rejected": [
+    {
+      "file": "../../audio/music/tunetank-dreamy-soft-house-348246.mp3",
+      "reason": "owner replaced it with the guitar recording; never used (ROADMAP 0.2)"
+    }
+  ]
+}

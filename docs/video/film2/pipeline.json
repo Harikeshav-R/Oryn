@@ -1,0 +1,270 @@
+{
+  "version": 1,
+  "product": "Oryn",
+  "venue": "hackathon",
+  "cuts": [
+    "main"
+  ],
+  "createdAt": "2026-12-06T20:49:39.294Z",
+  "updatedAt": "2026-12-07T21:12:39.206Z",
+  "stages": {
+    "S00": {
+      "name": "intake",
+      "deps": [],
+      "status": "done",
+      "outputs": [
+        "docs/video/film2/brief.md"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-06T21:11:10.448Z"
+    },
+    "S01": {
+      "name": "foundations",
+      "deps": [
+        "S00"
+      ],
+      "status": "done",
+      "outputs": [
+        "docs/video/film2/facts/claims.md",
+        "docs/video/film2/tokens/tokens.json"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-06T21:11:10.524Z"
+    },
+    "S02": {
+      "name": "storyboard",
+      "deps": [
+        "S01"
+      ],
+      "status": "done",
+      "outputs": [
+        "docs/video/film2/script/storyboard.md",
+        "docs/video/film2/script/amendments.md"
+      ],
+      "notes": [
+        {
+          "at": "2026-12-06T21:11:10.590Z",
+          "note": "Draft written (F2-SB-01); owner section approval pending (F2-SB-02)"
+        }
+      ],
+      "startedAt": "2026-12-06T21:11:10.590Z",
+      "finishedAt": "2026-12-06T21:21:36.534Z"
+    },
+    "S03": {
+      "name": "product-surface",
+      "deps": [
+        "S02"
+      ],
+      "status": "done",
+      "outputs": [
+        "demo/video/clips/film2",
+        "demo/oryn-prototype/work/F2-PRT-08-audit.md"
+      ],
+      "notes": [
+        {
+          "at": "2026-12-06T21:32:50.461Z",
+          "note": "F2-PRT-01 done; PRT-02..08 and CAP-01..09 pending"
+        }
+      ],
+      "startedAt": "2026-12-06T21:32:50.461Z",
+      "finishedAt": "2026-12-07T05:19:28.584Z"
+    },
+    "S04": {
+      "name": "human-footage",
+      "deps": [
+        "S02"
+      ],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/assets/footage/s-1001-bob-code.mp4",
+        "demo/video/film2/assets/footage/s-1002-bob-code.mp4",
+        "demo/video/film2/assets/footage/s-1003-bob-review.mp4"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-06T21:32:50.551Z"
+    },
+    "S05": {
+      "name": "scaffold",
+      "deps": [
+        "S01",
+        "S02"
+      ],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/index.html",
+        "demo/video/film2/work/F2-NV-00-notes.md"
+      ],
+      "notes": [
+        {
+          "at": "2026-12-06T21:32:50.627Z",
+          "note": "KIT-01..05 done; F2-NV-00 pending"
+        }
+      ],
+      "startedAt": "2026-12-06T21:32:50.627Z",
+      "finishedAt": "2026-12-07T05:19:28.658Z"
+    },
+    "S06": {
+      "name": "scenes",
+      "deps": [
+        "S03",
+        "S04",
+        "S05"
+      ],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/compositions",
+        "demo/video/film2/work/F2-NV-wave-notes.md"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-07T05:19:28.729Z"
+    },
+    "S07": {
+      "name": "assemble-polish",
+      "deps": [
+        "S06"
+      ],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/work/F2-NV-polish-manifest.json",
+        "demo/video/film2/work/F2-NV-polish-notes.md",
+        "demo/video/film2/work/F2-NV-polish-deviations.md"
+      ],
+      "notes": [],
+      "finishedAt": "2026-12-07T05:19:28.799Z"
+    },
+    "S08": {
+      "name": "score",
+      "deps": [
+        "S07"
+      ],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/audio/music.wav",
+        "demo/video/film2/audio/sfx.wav",
+        "demo/video/film2/audio/guide.wav",
+        "demo/video/film2/audio/sources.json",
+        "demo/video/film2/audio/beat-grid.json",
+        "demo/video/film2/audio/beat-analysis.json",
+        "demo/video/film2/audio/cue-ledger.json",
+        "demo/video/film2/audio/cue-sheet.md",
+        "demo/video/film2/audio/teleprompter.html",
+        "demo/video/film2/work/AUD-01-notes.md"
+      ],
+      "notes": [],
+      "startedAt": "2026-12-07T05:24:03.086Z",
+      "finishedAt": "2026-12-07T17:49:12.701Z"
+    },
+    "S09": {
+      "name": "narration",
+      "deps": [
+        "S07",
+        "S08"
+      ],
+      "status": "blocked",
+      "outputs": [],
+      "notes": [
+        {
+          "at": "2026-12-07T19:55:22.661Z",
+          "note": "Owner narration deferred by the owner on 2026-12-07 (AI voice version first). VO-02 prep kit done (work/VO-02-*); resume at the human gate when the owner records."
+        }
+      ],
+      "startedAt": "2026-12-07T19:28:59.677Z"
+    },
+    "S10": {
+      "name": "captions-conform",
+      "deps": [
+        "S09"
+      ],
+      "status": "in-progress",
+      "outputs": [],
+      "notes": [
+        {
+          "at": "2026-12-07T19:55:22.752Z",
+          "note": "AI version done 2026-12-07: 99 captions, SRT, word ledger (work/AI-VERSION-notes.md). Owner version (VO-03/04) pending the owner recording."
+        }
+      ],
+      "startedAt": "2026-12-07T19:55:22.752Z"
+    },
+    "S11": {
+      "name": "mix",
+      "deps": [
+        "S08",
+        "S10"
+      ],
+      "status": "in-progress",
+      "outputs": [],
+      "notes": [
+        {
+          "at": "2026-12-07T19:55:22.823Z",
+          "note": "AI mix done 2026-12-07: premix -16.0 LUFS / -1.7 dBTP, render-measured; owner listening open. Owner mix pending."
+        }
+      ],
+      "startedAt": "2026-12-07T19:55:22.823Z"
+    },
+    "S12": {
+      "name": "qa-render",
+      "deps": [
+        "S07",
+        "S11"
+      ],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/REVIEW.md",
+        "demo/video/film2/work/QA-02-notes.md",
+        "demo/video/film2/work/QA-02-deviations.md"
+      ],
+      "notes": [
+        {
+          "at": "2026-12-07T20:18:01.158Z",
+          "note": "F2-QA-01 AI version reviewed 2026-12-07 (no P0, owner approved, ship AI only); QA-02 AI delivery render, SUB-01 thumbnail, QA-03, SUB-04 pending"
+        },
+        {
+          "at": "2026-12-07T20:37:42.062Z",
+          "note": "F2-QA-02 AI delivery inspected 2026-12-07; owner approved playback on the form; owner delivery not rendered; F2-QA-03 and F2-SUB-01 open"
+        }
+      ],
+      "startedAt": "2026-12-07T20:20:55.408Z",
+      "finishedAt": "2026-12-07T20:37:42.062Z"
+    },
+    "S13": {
+      "name": "submission-assets",
+      "deps": [
+        "S12"
+      ],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/submission/thumbnail.png",
+        "demo/video/film2/submission/oryn-film2-slides.pdf",
+        "demo/video/film2/submission/project-page.md"
+      ],
+      "notes": [
+        {
+          "at": "2026-12-07T20:44:15.363Z",
+          "note": "Thumbnail v2 owner-approved 2026-12-07; slides PDF and page copy drafted, owner review at SUB-04 start; video link pending upload"
+        }
+      ],
+      "finishedAt": "2026-12-07T20:44:15.363Z"
+    },
+    "S14": {
+      "name": "upload",
+      "deps": [
+        "S12",
+        "S13"
+      ],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/submission/upload-sheet.md",
+        "demo/video/film2/submission/F2-SUB-04-evidence.md",
+        "demo/video/film2/work/S14-notes.md"
+      ],
+      "notes": [
+        {
+          "at": "2026-12-07T21:12:39.206Z",
+          "note": "Upload R_G1uy-wW08 unlisted; portal fields saved; thumbnail and SRT open; final receipt unconfirmed"
+        }
+      ],
+      "startedAt": "2026-12-07T20:45:29.122Z",
+      "finishedAt": "2026-12-07T21:12:39.206Z"
+    }
+  }
+}

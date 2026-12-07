@@ -442,6 +442,17 @@ Timing positions (scene-local s; every ai helper needs kitAiSetup first and take
   .kit-aic .kit-ai-g, .kit-aips .kit-ai-g { left: 16px; }
   .kit-aic .kit-ai-label, .kit-aips .kit-ai-label { left: 46px; }
   .kit-aips-rule { position: absolute; left: 640px; top: 210px; width: 1px; height: 300px; background: var(--kit-ink); }
+  /* F2-STG-03: scene-local 0, 4, 8, 12 s nodes; connectors start 0.5 s before nodes 2–4. */
+  .kit-f2-how-card { --kit-y:180px; --kit-w:260px; --kit-h:224px; }
+  .kit-f2-how-card:nth-of-type(1) { --kit-x:64px; }
+  .kit-f2-how-card:nth-of-type(2) { --kit-x:360px; }
+  .kit-f2-how-card:nth-of-type(3) { --kit-x:656px; }
+  .kit-f2-how-card:nth-of-type(4) { --kit-x:952px; }
+  .kit-f2-how-card h3 { margin:20px 20px 0; font:700 24px/1.2 "Space Grotesk",sans-serif; }
+  .kit-f2-how-card p { margin:18px 20px 0; font:500 16px/1.4 "IBM Plex Mono",monospace; }
+  .kit-f2-how-icon { display:block; width:42px; height:32px; margin:16px 20px 0; fill:none; stroke:#0A0A0A; stroke-width:1.5; }
+  .kit-f2-how-link { position:absolute; top:284px; width:36px; height:16px; overflow:visible; transform-origin:0 50%; }
+  .kit-f2-how-link line, .kit-f2-how-link path { fill:none; stroke:#0A0A0A; stroke-width:1.5; }
 </style>
 <!-- kit:end style -->
 
@@ -758,6 +769,35 @@ Timing positions (scene-local s; every ai helper needs kitAiSetup first and take
   </div>
 </div>
 <!-- kit:end ai-private-shared -->
+
+<!-- kit:begin film2-how-it-works -->
+<!-- Mount inside the world. Setup, then nodes at 0/4/8/12 and connectors at 3.5/7.5/11.5 scene-local seconds. -->
+<div id="SCENE-f2-how" class="kit-dg kit-f2-how">
+  <div id="SCENE-f2-how-node-1" class="kit-card kit-f2-how-card">
+    <h3 data-var-text="film2-how-laptop">Laptop</h3>
+    <svg class="kit-f2-how-icon" viewBox="0 0 42 32" aria-hidden="true"><rect x="5" y="2" width="32" height="22" rx="2"/><path d="M2 28h38"/><rect x="10" y="8" width="22" height="4" fill="#0A0A0A" stroke="none"/><rect x="10" y="15" width="17" height="4" fill="#0A0A0A" stroke="none"/></svg>
+    <p data-var-text="film2-how-laptop-copy">Capture · exclusions · masking stay here</p>
+  </div>
+  <div id="SCENE-f2-how-node-2" class="kit-card kit-f2-how-card">
+    <h3 data-var-text="film2-how-oryn">Oryn</h3>
+    <svg class="kit-f2-how-icon" viewBox="0 0 42 32" aria-hidden="true"><path d="M9 23h24a6 6 0 0 0 0-12 10 10 0 0 0-19-2 7 7 0 0 0-5 14Z"/><path d="M19 16h8m-4-4v8"/></svg>
+    <p data-var-text="film2-how-oryn-copy">Cloud AI through Oryn's gateway builds playbooks and agents</p>
+  </div>
+  <div id="SCENE-f2-how-node-3" class="kit-card kit-f2-how-card">
+    <h3 data-var-text="film2-how-people">People</h3>
+    <svg class="kit-f2-how-icon" viewBox="0 0 42 32" aria-hidden="true"><circle cx="21" cy="9" r="5"/><path d="M11 28v-3a10 10 0 0 1 20 0v3M4 26V13m34 13V13M4 13h7m20 0h7"/></svg>
+    <p data-var-text="film2-how-people-copy">Approve before anything runs</p>
+  </div>
+  <div id="SCENE-f2-how-node-4" class="kit-card kit-f2-how-card">
+    <h3 data-var-text="film2-how-apps">Your apps</h3>
+    <svg class="kit-f2-how-icon" viewBox="0 0 42 32" aria-hidden="true"><rect x="4" y="3" width="34" height="26" rx="2"/><path d="M4 10h34M10 16h22M10 21h15"/></svg>
+    <p data-var-text="film2-how-apps-copy">Agent works; results checked against the system of record</p>
+  </div>
+  <svg id="SCENE-f2-how-link-1" class="kit-f2-how-link" style="left:324px" viewBox="0 0 36 16" aria-hidden="true"><line x1="0" y1="8" x2="36" y2="8"/><path d="M30 3l6 5-6 5"/></svg>
+  <svg id="SCENE-f2-how-link-2" class="kit-f2-how-link" style="left:620px" viewBox="0 0 36 16" aria-hidden="true"><line x1="0" y1="8" x2="36" y2="8"/><path d="M30 3l6 5-6 5"/></svg>
+  <svg id="SCENE-f2-how-link-3" class="kit-f2-how-link" style="left:916px" viewBox="0 0 36 16" aria-hidden="true"><line x1="0" y1="8" x2="36" y2="8"/><path d="M30 3l6 5-6 5"/></svg>
+</div>
+<!-- kit:end film2-how-it-works -->
 
 <!-- kit:begin script -->
 <script data-kit="diagrams">
@@ -1438,6 +1478,34 @@ Timing positions (scene-local s; every ai helper needs kitAiSetup first and take
       kitDgTween(H, tl, e[0], { opacity: R ? 1 : 0 }, { opacity: 1 }, o.at, R ? 0 : o.fade, "power1.out");
     });
     return kitDgR(o.at + (R ? 0 : o.duration));
+  }
+  /* F2-STG-03: retain the human gate and the exact approved architecture labels. */
+  var KIT_F2_HOW = new WeakMap();
+  function kitFilm2HowSetup(tl, group) {
+    var H = "kitFilm2HowSetup", root = kitDgBound(kitDgEl(H, group));
+    if (!tl || typeof tl.fromTo !== "function" || !root.classList.contains("kit-f2-how")) kitDgFail(H, "needs a timeline and Film 2 diagram");
+    var cards = Array.from(root.querySelectorAll(".kit-f2-how-card"));
+    var links = Array.from(root.querySelectorAll(".kit-f2-how-link"));
+    var expected = ["Laptop", "Capture · exclusions · masking stay here", "Oryn", "Cloud AI through Oryn's gateway builds playbooks and agents", "People", "Approve before anything runs", "Your apps", "Agent works; results checked against the system of record"];
+    if (cards.length !== 4 || links.length !== 3 || cards.some(function (card, i) {
+      return !card.classList.contains("kit-card") || card.querySelector("h3").textContent !== expected[i * 2] || card.querySelector("p").textContent !== expected[i * 2 + 1];
+    })) kitDgFail(H, "privacy, advisory model, human approval and readback labels must remain intact");
+    if (root.querySelector(".kit-dg-check, [data-kit-success]")) kitDgFail(H, "no success mark on model output");
+    KIT_F2_HOW.set(tl, { root: root, cards: cards, links: links, nodes: [], connectors: [] });
+  }
+  function kitFilm2HowNode(tl, group, index, opts) {
+    var H = "kitFilm2HowNode", p = KIT_F2_HOW.get(tl), o = kitDgOpts({ at: 0, duration: 0.5, reduced: false }, opts);
+    if (!p || p.root !== kitDgEl(H, group) || index < 1 || index > 4 || !Number.isInteger(index) || p.nodes[index - 1] !== undefined) kitDgFail(H, "setup and a unique node 1–4 are required");
+    if (index > 1 && (p.connectors[index - 2] === undefined || p.connectors[index - 2] > o.at)) kitDgFail(H, "the incoming connector must finish first");
+    kitDgTween(H, tl, p.cards[index - 1], { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1 }, o.at, o.reduced ? 0 : o.duration, "power2.out");
+    p.nodes[index - 1] = o.at + (o.reduced ? 0 : o.duration);
+  }
+  function kitFilm2HowConnector(tl, group, index, opts) {
+    var H = "kitFilm2HowConnector", p = KIT_F2_HOW.get(tl), o = kitDgOpts({ at: 0, duration: 0.5, reduced: false }, opts);
+    if (!p || p.root !== kitDgEl(H, group) || index < 1 || index > 3 || !Number.isInteger(index) || p.connectors[index - 1] !== undefined) kitDgFail(H, "setup and a unique connector 1–3 are required");
+    if (p.nodes[index - 1] === undefined || p.nodes[index - 1] > o.at) kitDgFail(H, "the preceding node must settle first");
+    kitDgTween(H, tl, p.links[index - 1], { scaleX: 0 }, { scaleX: 1 }, o.at, o.reduced ? 0 : o.duration, "none", { transformOrigin: "0% 50%" });
+    p.connectors[index - 1] = o.at + (o.reduced ? 0 : o.duration);
   }
 </script>
 <!-- kit:end script -->

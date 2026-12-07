@@ -1083,3 +1083,60 @@ a discontinuity or overlap), appended in time order. Instant changes snap to the
   }
 </script>
 <!-- kit:end script -->
+
+<!-- kit:begin film2-style -->
+<style data-kit="film2-end">
+  .kit-f2-value { position:absolute; left:128px; top:170px; width:1024px; box-sizing:border-box; padding:28px 32px; border:2px solid #0A0A0A; background:#fff; box-shadow:6px 6px 0 #0A0A0A; color:#0A0A0A; }
+  .kit-f2-value p { margin:0; font:700 36px/1.25 "Space Grotesk",sans-serif; }
+  .kit-f2-value p + p { margin-top:24px; font:600 25px/1.25 "IBM Plex Mono",monospace; }
+  .kit-f2-end { position:absolute; inset:0; color:#0A0A0A; }
+  .kit-f2-tagline, .kit-f2-url { position:absolute; left:128px; width:1024px; margin:0; text-align:center; font:600 22px/1.25 "IBM Plex Mono",monospace; }
+  .kit-f2-tagline { top:390px; }
+  .kit-f2-url { top:470px; font-size:20px; }
+</style>
+<!-- kit:end film2-style -->
+
+<!-- kit:begin film2-value -->
+<div id="SCENE-f2-value" class="kit-f2-value">
+  <p id="SCENE-f2-value-main" data-var-text="film2-value">63 hours a week of matching → ~6 hours of review</p>
+  <p id="SCENE-f2-value-check" data-var-text="film2-value-check">Every posted bill checked</p>
+</div>
+<!-- kit:end film2-value -->
+
+<!-- kit:begin film2-end -->
+<!-- Copy identity.html's wordmark alongside this group at centre x640, y285. -->
+<div id="SCENE-f2-end" class="kit-f2-end">
+  <p id="SCENE-f2-tagline" class="kit-f2-tagline" data-var-text="film2-tagline">Watch · Learn · Run · Check · Guide · Fix</p>
+  <p id="SCENE-f2-url" class="kit-f2-url" data-var-text="film2-url">https://github.com/Harikeshav-R/Oryn</p>
+</div>
+<!-- kit:end film2-end -->
+
+<!-- kit:begin film2-script -->
+<script data-kit="film2-end">
+  function kitFilm2EndTarget(target) {
+    var el = typeof target === "string" ? document.querySelector(target) : target;
+    if (!el) throw new Error("Film 2 end card: target not found");
+    return el;
+  }
+  function kitFilm2ValueIn(tl, target, opts) {
+    var o = Object.assign({ at:0, reduced:false }, opts), root = kitFilm2EndTarget(target);
+    var main = root.querySelector("[data-var-text='film2-value']"), check = root.querySelector("[data-var-text='film2-value-check']");
+    if (!main || !check) throw new Error("kitFilm2ValueIn: value and check lines required");
+    tl.fromTo(check, { opacity:0 }, { opacity:0, duration:0, immediateRender:true }, 0);
+    tl.fromTo(check, { opacity:0 }, { opacity:1, duration:0, immediateRender:false }, o.at + 4);
+    return { end:o.at + 4 };
+  }
+  // Identity's open wordmark and the existing exact URL are reused, not redrawn.
+  function kitFilm2EndLockup(tl, targets, opts) {
+    var o = Object.assign({ at:0, reduced:false }, opts), root = kitFilm2EndTarget(targets.end);
+    var tagline = root.querySelector("[data-var-text='film2-tagline']"), url = root.querySelector("[data-var-text='film2-url']");
+    if (!tagline || !url || url.textContent.trim() !== "https://github.com/Harikeshav-R/Oryn") throw new Error("kitFilm2EndLockup: exact repository URL required");
+    kitWordmarkIn(tl, targets.wordmark, { at:o.at, duration:0.5, reduced:o.reduced });
+    [tagline, url].forEach(function (el, i) {
+      var at = o.at + (i === 0 ? 1 : 2);
+      tl.fromTo(el, { clipPath:"inset(0 100% 0 0)" }, { clipPath:"inset(0 0% 0 0)", duration:o.reduced ? 0 : (i === 0 ? 1.5 : 1), ease:"steps(36)", immediateRender:true }, at);
+    });
+    return { end:o.at + 3 };
+  }
+</script>
+<!-- kit:end film2-script -->

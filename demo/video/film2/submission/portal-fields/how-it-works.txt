@@ -1,0 +1,3 @@
+1. Watch and learn: With permission, observe work and turn examples into a reviewed playbook and scoped agent.
+2. Run and check: Test and authorize the agent, then check results against the system of record and hold uncertain cases.
+3. Guide and fix: Guide people through work; use corrections, testing and human approval to repair a changed workflow.

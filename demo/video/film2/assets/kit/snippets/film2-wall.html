@@ -1,0 +1,35 @@
+<!-- Film 2 wall overlays. Copy the style and needed blocks into the scene, replace
+     SCENE- IDs, and load transitions.js after other kit scripts. The counter rows
+     use scene-local times for an N6 host beginning at film time 96 s. They are
+     snapshots of the ordered JOB-0118 cases, not interpolated category totals.
+     Call kitFilm2Counters(tl, document.querySelectorAll('#SCENE-counters .kit-f2-counter-row'));
+     kitFilm2TimeBadgeIn(tl, '#SCENE-time-badge', {at:40});
+     kitFilm2CompareIn(tl, {wall:'#SCENE-wall',card:'#SCENE-compare'}, {at:45});
+     Keep counters within the fading wall wrapper. Keep badge and card outside it.
+     Put captions and rail outside all wall/detail wrappers. -->
+<!-- kit:begin style -->
+<style>
+.kit-f2-counter-header { position:absolute; left:48px; top:58px; width:760px; height:60px; color:#0a0a0a; font:500 13px/1.25 'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
+.kit-f2-counter-title { font-weight:700; margin-bottom:5px; }
+.kit-f2-counter-row { position:absolute; display:flex; gap:22px; white-space:nowrap; }
+.kit-f2-counter-row strong { font-weight:700; }
+.kit-f2-badge,.kit-f2-compare { position:absolute; box-sizing:border-box; background:#f6f6f3; color:#0a0a0a; border:2px solid #0a0a0a; box-shadow:6px 6px 0 #0a0a0a; font-family:'IBM Plex Mono',monospace; font-variant-numeric:tabular-nums; }
+.kit-f2-badge { left:1000px; top:72px; padding:8px 14px; font-size:19px; font-weight:700; }
+.kit-f2-compare { left:385px; top:225px; width:510px; padding:25px 32px; font-size:28px; font-weight:700; line-height:1.4; text-align:center; }
+</style>
+<!-- kit:end style -->
+<!-- kit:begin counters -->
+<div id="SCENE-counters" class="kit-f2-counter-header">
+  <div class="kit-f2-counter-title" data-var-text="job-title">JOB-0118 · 214 invoices</div>
+  <div class="kit-f2-counter-row" data-film2-at="0"><span>Processed <strong>0</strong></span><span>Outcome Verified <strong>0</strong></span><span>Held <strong>0</strong></span><span>Escalated <strong>0</strong></span></div>
+  <div class="kit-f2-counter-row" data-film2-at="27"><span>Processed <strong>11</strong></span><span>Outcome Verified <strong>7</strong></span><span>Held <strong>1</strong></span><span>Escalated <strong>2</strong></span></div>
+  <div class="kit-f2-counter-row" data-film2-at="31"><span>Processed <strong>106</strong></span><span>Outcome Verified <strong>102</strong></span><span>Held <strong>1</strong></span><span>Escalated <strong>2</strong></span></div>
+  <div class="kit-f2-counter-row" data-film2-at="40"><span>Processed <strong>214</strong></span><span>Outcome Verified <strong>196</strong></span><span>Held <strong>15</strong></span><span>Escalated <strong>2</strong></span></div>
+</div>
+<!-- kit:end counters -->
+<!-- kit:begin time-badge -->
+<div id="SCENE-time-badge" class="kit-f2-badge" data-var-text="time-badge">38 min</div>
+<!-- kit:end time-badge -->
+<!-- kit:begin comparison -->
+<div id="SCENE-compare" class="kit-f2-compare"><span data-var-text="agent-time">38 min</span><br>vs<br><span data-var-text="manual-time">~32 hours by hand</span></div>
+<!-- kit:end comparison -->

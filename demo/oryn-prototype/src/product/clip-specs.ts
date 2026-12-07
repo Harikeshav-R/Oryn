@@ -12,6 +12,7 @@ import { LK_L9 } from './clip-specs-job-launch'
 import { HK_H4G, LK_L10 } from './clip-specs-heal'
 import { BREADTH_CLIP_SPECS } from './clip-specs-breadth'
 import { HK_H4F0 } from './clip-specs-agent-run'
+import { FILM2_CLIP_SPECS } from './clip-specs-film2'
 
 /**
  * BOB-04 clip specs: what each product clip does, declared once. `scripts/author-product-clips.ts`
@@ -65,7 +66,7 @@ export interface OverlaySpec {
 }
 
 export interface ClipSpec {
-  readonly cut: 'hackathon' | 'launch' | 'sample'
+  readonly cut: 'hackathon' | 'launch' | 'sample' | 'film2'
   readonly clipId: string
   readonly scene: string
   readonly filmStartFrame: number
@@ -282,4 +283,4 @@ const SHELL_TOUR: ClipSpec = {
   entryAt: () => 'RT-03',
 }
 
-export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR, ...WORK_CLIP_SPECS, ...DISCOVERY_CLIP_SPECS, ...AGENT_CLIP_SPECS, ...SIMULATE_CLIP_SPECS, HK_H4F0, HK_H4F, LK_L9, HK_H4G, LK_L10, ...BREADTH_CLIP_SPECS]
+export const CLIP_SPECS: readonly ClipSpec[] = [HACKATHON, LAUNCH, SHELL_TOUR, ...WORK_CLIP_SPECS, ...DISCOVERY_CLIP_SPECS, ...AGENT_CLIP_SPECS, ...SIMULATE_CLIP_SPECS, HK_H4F0, HK_H4F, LK_L9, HK_H4G, LK_L10, ...BREADTH_CLIP_SPECS, ...FILM2_CLIP_SPECS]

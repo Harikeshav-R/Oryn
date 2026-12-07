@@ -6,7 +6,7 @@
 
 export const FPS = 30
 
-export type CutName = 'hackathon' | 'launch' | 'sample'
+export type CutName = 'hackathon' | 'launch' | 'sample' | 'film2'
 
 export interface ClipSpec {
   readonly cut: CutName
@@ -24,6 +24,7 @@ const L = /^L-\d{3}$/
 
 const hackathon = (clipId: string, startSeconds: number, frames: number): ClipSpec => ({ cut: 'hackathon', clipId, startSeconds, frames, entry: H })
 const launch = (clipId: string, startSeconds: number, frames: number): ClipSpec => ({ cut: 'launch', clipId, startSeconds, frames, entry: L })
+const film2 = (clipId: string, startSeconds: number, frames: number): ClipSpec => ({ cut: 'film2', clipId, startSeconds, frames, entry: /^S-\d+$/ })
 
 export const CLIPS: readonly ClipSpec[] = [
   hackathon('hk-h2-problem', 26, 780),
@@ -45,11 +46,20 @@ export const CLIPS: readonly ClipSpec[] = [
   launch('lk-l9-run', 106, 525),
   launch('lk-l10-heal', 123.5, 615),
   launch('lk-l11-breadth', 144, 600),
+  film2('f2-n2-work', 16, 480),
+  film2('f2-n3-observe', 32, 540),
+  film2('f2-n5-learn', 68, 840),
+  film2('f2-n6-agent-detail', 96, 720),
+  film2('f2-n6-agent-wall', 120, 720),
+  film2('f2-n7-verify', 144, 540),
+  film2('f2-n8-guide', 162, 420),
+  film2('f2-n9-heal', 176, 660),
+  film2('f2-n11-value', 212, 180),
   { cut: 'sample', clipId: 'runtime-check', startSeconds: 0, frames: null, entry: /^(RT|FRT)-\d{2}$/ },
   { cut: 'sample', clipId: 'shell-tour', startSeconds: 0, frames: null, entry: /^(RT|FRT)-\d{2}$/ },
 ]
 
-export const PRODUCT_CUTS = ['hackathon', 'launch'] as const
+export const PRODUCT_CUTS = ['hackathon', 'launch', 'film2'] as const
 
 export const startFrameOf = (clip: ClipSpec): number => Math.round(clip.startSeconds * FPS)
 

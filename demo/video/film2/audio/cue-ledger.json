@@ -1,0 +1,3305 @@
+{
+  "film": {
+    "duration": 232,
+    "bpm": 120,
+    "meter": "4/4",
+    "key": "A minor",
+    "fps": 30,
+    "offset": 0
+  },
+  "recipe": "cd demo/video/film2 && node work/AUD-01-assemble.mjs . && node ~/.agents/skills/demo-video-pipeline/assets/scripts/audio/teleprompter.mjs .",
+  "tools": {
+    "common.mjs": "a95fdd70fcdac3f562a22c1081226b6c6bcb04aa0fa68b3103132133d6ef4143",
+    "cue-score.mjs": "eaad5721b99271c9e9deeb27c9aadb232d03209d8a3ab7977003c2206c8b27cc",
+    "cue-recipes.mjs": "a93e48a7d5273f1db1c70e43aa3b3374f1ac2385d9547f971eb9ce0856f5f42b",
+    "cue-render.mjs": "0c49d6926b158aa0501ac7495a63d6a8584746a06d3ec7fd1c90c7cdb52b74f2",
+    "cue-dither.mjs": "69df10cc422ffd4415c61b84cd8042c3675f553ea92c0f2f4531f7d5b9b64dcd"
+  },
+  "music": {
+    "file": "../../audio/music/guitar-a-minor-120bpm.mp3",
+    "rights": "Owner's own performance (owner statement). No third-party loop, sample or backing known. Content ID / distributor registration not checked.",
+    "credit": "Project owner (guitar performance); individual name not recorded in the audio rights ledger.",
+    "origin": "Recorded by the project owner on guitar; supplied by the owner on 2026-11-30 as \"a minor 120 bpm.mp3\" (Downloads).",
+    "sha256": "8e60abd21caeb3ed471bbed92799ddb69c69b35ae8db3a3c0cb1e3885ca22ca0",
+    "offset": 8,
+    "gainDb": -11,
+    "fadeIn": 0.4,
+    "fadeOut": 2,
+    "automation": [
+      {
+        "time": 0,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 8,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 10,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 14,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 16,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 48,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 50,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 94,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 95,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 96,
+        "gainDb": -1,
+        "lowpassHz": 16000
+      },
+      {
+        "time": 118,
+        "gainDb": -1,
+        "lowpassHz": 16000
+      },
+      {
+        "time": 120,
+        "gainDb": -2,
+        "lowpassHz": 14000
+      },
+      {
+        "time": 160,
+        "gainDb": -2,
+        "lowpassHz": 14000
+      },
+      {
+        "time": 162,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 174,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 176,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 194,
+        "gainDb": -3,
+        "lowpassHz": 10000
+      },
+      {
+        "time": 196,
+        "gainDb": -2,
+        "lowpassHz": 14000
+      },
+      {
+        "time": 198,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 210,
+        "gainDb": -5,
+        "lowpassHz": 7000
+      },
+      {
+        "time": 212,
+        "gainDb": -4,
+        "lowpassHz": 9000
+      },
+      {
+        "time": 232,
+        "gainDb": -4,
+        "lowpassHz": 9000
+      }
+    ],
+    "role": "music bed (only musical material in the film)",
+    "usagePermission": "Owner-approved for Film 2 (docs/video/film2/brief.md, S08 Q1); Content ID / distributor registration not checked.",
+    "sourceWindow": "file 8.000-240.000 s -> film 0-232 s (offset is 4 bars = 1 chord loop G-Am-F-C; film bar 0 and film bar 48 (96.0 s, frame 2,880) both start a loop on G; extended from 224 s to 232 s by amendment A8)",
+    "arcNote": "Filter-and-gain arc only (volume + cascaded low-pass keyframes on bar lines). The source is a single static loop with no arrangement change; the lift at 96.0 is a brightening and level step, not a new musical part. Not speech-aware; speech ducking belongs to F2-AUD-02.",
+    "levelNote": "Bed gain -8 dB until the owner form of F2-AUD-01 (music level under speech: \"quieter\"), now -11 dB. Automation (-5 .. -1 dB) is applied on top."
+  },
+  "peaksDbfs": {
+    "music": -11.8,
+    "sfx": -9.4
+  },
+  "outputs": {
+    "audio/music.wav": {
+      "sha256": "ab0acabccf9630daa174eda60a3e7096c3073fe84c1086a61574eff218547a3c",
+      "seconds": 232
+    },
+    "audio/sfx.wav": {
+      "sha256": "30534c1d9805497ca02afe0f17102c3953da44211a464d626035fc1af222928c",
+      "seconds": 232
+    },
+    "audio/guide.wav": {
+      "sha256": "3a502ffafbe6048dbfec7d17bbea90558c4c425ae8b3d60ffc2a89c94f806c4e",
+      "seconds": 235
+    },
+    "assets/audio/music.wav": {
+      "sha256": "ab0acabccf9630daa174eda60a3e7096c3073fe84c1086a61574eff218547a3c",
+      "mounted": true
+    },
+    "assets/audio/sfx.wav": {
+      "sha256": "30534c1d9805497ca02afe0f17102c3953da44211a464d626035fc1af222928c",
+      "mounted": true
+    }
+  },
+  "effects": {
+    "impact-bass-1": {
+      "file": "../../audio/sfx/impact-bass-1.mp3",
+      "sha256": "634d5eda5eb7b501aca98393a64f3815eccf24157cd1d95df55aaec1b5000bd7",
+      "offset": 0.02,
+      "duration": 1.1,
+      "peakDb": -12,
+      "anchor": 0.05341666666666667,
+      "fadeIn": 0.004,
+      "fadeOut": 0.3,
+      "filter": "lowpass=f=900",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "whoosh-short": {
+      "file": "../../audio/sfx/whoosh-short.mp3",
+      "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+      "offset": 0.04,
+      "duration": 0.43,
+      "peakDb": -17,
+      "anchor": 0.12145833333333333,
+      "fadeIn": 0.005,
+      "fadeOut": 0.08,
+      "filter": "lowpass=f=9000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 0.43
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.387
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.344
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "riser": {
+      "file": "../../audio/sfx/riser.mp3",
+      "sha256": "d2f29d49f27dee7d3b25af22ffe5bebc39390cc5d5fb3b3e1c433499c77f3d1d",
+      "offset": 0,
+      "duration": 5.5,
+      "peakDb": -17,
+      "anchor": 3.9718958333333334,
+      "fadeIn": 0.04,
+      "fadeOut": 0.4,
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "sparkle": {
+      "file": "../../audio/sfx/sparkle.mp3",
+      "sha256": "a66b2829a307bcb5b1f6551d7cdc72fe45bbe9a91abfb994d28db8d5e4e42ea8",
+      "offset": 0,
+      "duration": 1.3,
+      "peakDb": -17,
+      "anchor": 0.025375,
+      "fadeIn": 0.002,
+      "fadeOut": 0.3,
+      "filter": "lowpass=f=9000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "click": {
+      "file": "../../audio/sfx/click.mp3",
+      "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+      "offset": 0.03,
+      "duration": 0.23,
+      "peakDb": -18,
+      "anchor": 0.041791666666666664,
+      "fadeIn": 0.002,
+      "fadeOut": 0.04,
+      "filter": "highpass=f=300,lowpass=f=8000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 0.23
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.207
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.184
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "pop": {
+      "file": "../../audio/sfx/pop.mp3",
+      "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+      "offset": 0,
+      "duration": 0.4,
+      "peakDb": -17,
+      "anchor": 0.118625,
+      "fadeIn": 0.003,
+      "fadeOut": 0.1,
+      "filter": "lowpass=f=9000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 0.4
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.36
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.32
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "impact-bass-2": {
+      "file": "../../audio/sfx/impact-bass-2.mp3",
+      "sha256": "fb832995477784f44ba8533359d20caf706195b52117ecc2a33b3e63e3c1307b",
+      "offset": 0,
+      "duration": 1.5,
+      "peakDb": -12,
+      "anchor": 0.3266875,
+      "fadeIn": 0.004,
+      "fadeOut": 0.3,
+      "filter": "lowpass=f=1200",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "click-soft": {
+      "file": "../../audio/sfx/click-soft.mp3",
+      "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+      "offset": 0.03,
+      "duration": 0.23,
+      "peakDb": -19,
+      "anchor": 0.041791666666666664,
+      "fadeIn": 0.002,
+      "fadeOut": 0.04,
+      "filter": "highpass=f=300,lowpass=f=8000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "ping": {
+      "file": "../../audio/sfx/ping.mp3",
+      "sha256": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
+      "offset": 0.27,
+      "duration": 0.75,
+      "peakDb": -17,
+      "anchor": 0.052958333333333336,
+      "fadeIn": 0.003,
+      "fadeOut": 0.15,
+      "filter": "lowpass=f=7000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 0.75
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.675
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 0.6
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "typing": {
+      "file": "../../audio/sfx/typing.mp3",
+      "sha256": "944160652faeb7b32acc9341ede4d735a5c9a4ce3fe8509ef7eab91efb430487",
+      "offset": 0.04,
+      "duration": 1.4,
+      "peakDb": -19,
+      "anchor": 0.41520833333333335,
+      "fadeIn": 0.003,
+      "fadeOut": 0.08,
+      "filter": "highpass=f=300,lowpass=f=8000",
+      "variants": [
+        {
+          "layers": [
+            {
+              "duration": 1.4
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 1.26
+            }
+          ]
+        },
+        {
+          "layers": [
+            {
+              "duration": 1.12
+            }
+          ]
+        }
+      ],
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "whoosh-cinematic": {
+      "file": "../../audio/sfx/whoosh-cinematic.mp3",
+      "sha256": "0a0f3505856fdfa84ac6b86b3c55ccd0ef1eb4ff0907d7b6934002218a73404e",
+      "offset": 0.1,
+      "duration": 4.5,
+      "peakDb": -17,
+      "anchor": 2.447208333333333,
+      "fadeIn": 0.03,
+      "fadeOut": 0.4,
+      "filter": "lowpass=f=9000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "chime": {
+      "file": "../../audio/sfx/chime.mp3",
+      "sha256": "74823b1b27703c56e0652db838f503c150ce9c2442d47d27430af3d5121d6d12",
+      "offset": 0.35,
+      "duration": 1.4,
+      "peakDb": -17,
+      "anchor": 0.06627083333333333,
+      "fadeIn": 0.003,
+      "fadeOut": 0.3,
+      "filter": "lowpass=f=6500",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "notification": {
+      "file": "../../audio/sfx/notification.mp3",
+      "sha256": "b1559967dedb7994a82371f10cec9f7f3992e6b147b4cd88d62112bcdc3f9ba3",
+      "offset": 0.08,
+      "duration": 1.35,
+      "peakDb": -17,
+      "anchor": 0.14727083333333332,
+      "fadeIn": 0.003,
+      "fadeOut": 0.25,
+      "filter": "lowpass=f=7000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "key-press": {
+      "file": "../../audio/sfx/key-press.mp3",
+      "sha256": "bcc892df0898bf466162f14233c3e92a8c1ea351f6affd8a3a7e56c9a760bb72",
+      "offset": 0.06,
+      "duration": 0.16,
+      "peakDb": -19,
+      "anchor": 0.025395833333333333,
+      "fadeIn": 0.002,
+      "fadeOut": 0.04,
+      "filter": "highpass=f=400,lowpass=f=9000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "glitch-1": {
+      "file": "../../audio/sfx/glitch-1.mp3",
+      "sha256": "760b72bdaad71f83350e2ef3a9d037daf58f44855a05a6cce25d990f1ffb888a",
+      "offset": 0.1,
+      "duration": 1.3,
+      "peakDb": -15,
+      "anchor": 0.7195625,
+      "fadeIn": 0.005,
+      "fadeOut": 0.2,
+      "filter": "lowpass=f=8000",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    },
+    "error": {
+      "file": "../../audio/sfx/error.mp3",
+      "sha256": "b4882e3941ca496b5038e7c7d64318419da9f69d3da9540a1c693adc639cf121",
+      "offset": 0.56,
+      "duration": 0.45,
+      "peakDb": -17,
+      "anchor": 0.17891666666666667,
+      "fadeIn": 0.03,
+      "fadeOut": 0.15,
+      "filter": "lowpass=f=2600",
+      "rights": "Pixabay Content License (per audio/sfx/CREDITS.md; permits commercial use and modification, no attribution required)",
+      "credit": "Pixabay; individual author not recorded.",
+      "origin": "Pixabay sound effects; individual source page not recorded.",
+      "licenseUrl": "https://pixabay.com/service/license-summary/",
+      "usagePermission": "Commercial and non-commercial use, modification and remixing, and redistribution as part of derivative works; no attribution required. CREDITS.md records the licence for the directory only."
+    }
+  },
+  "cues": [
+    {
+      "entry": "S-101",
+      "name": "impact-bass-1",
+      "requested": 0,
+      "placed": 0.03333333333333333,
+      "pictureTime": 0,
+      "status": "placed",
+      "reason": "Picture t=0 (first word appears on frame 0); peak one frame later; source trimmed to start at the attack so the cue begins at sample 0.",
+      "id": "CUE-001",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 0.0049375,
+      "gainMode": "peak",
+      "peakGainDb": -12,
+      "layers": [
+        {
+          "file": "../../audio/sfx/impact-bass-1.mp3",
+          "sha256": "634d5eda5eb7b501aca98393a64f3815eccf24157cd1d95df55aaec1b5000bd7",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-102",
+      "name": "whoosh-short",
+      "requested": 5.5,
+      "placed": 5.533333333333333,
+      "pictureTime": 5.5,
+      "status": "placed",
+      "reason": "Agent detail flash begins.",
+      "id": "CUE-002",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 5.411875,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-102",
+      "name": "whoosh-short",
+      "requested": 6.5,
+      "placed": 6.533333333333333,
+      "pictureTime": 6.5,
+      "status": "placed",
+      "reason": "Agent wall flash begins.",
+      "id": "CUE-003",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 6.411875,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-102",
+      "name": "whoosh-short",
+      "requested": 7.5,
+      "placed": 7.533333333333333,
+      "pictureTime": 7.5,
+      "status": "placed",
+      "reason": "Verification flash begins.",
+      "id": "CUE-004",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 7.411875,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-102",
+      "name": "riser",
+      "requested": 8,
+      "placed": 9,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Peak at end of flash fade 8.5–9.0.",
+      "id": "CUE-005",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 5.028104166666667,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/riser.mp3",
+          "sha256": "d2f29d49f27dee7d3b25af22ffe5bebc39390cc5d5fb3b3e1c433499c77f3d1d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-103",
+      "name": "sparkle",
+      "requested": 9.5,
+      "placed": 9.533333333333333,
+      "pictureTime": 9.5,
+      "status": "placed",
+      "reason": "Oryn open mark begins drawing.",
+      "id": "CUE-006",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 9.507958333333333,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/sparkle.mp3",
+          "sha256": "a66b2829a307bcb5b1f6551d7cdc72fe45bbe9a91abfb994d28db8d5e4e42ea8",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-201",
+      "name": "whoosh-short",
+      "requested": 16,
+      "placed": 16,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Product cut, no window-slide tween; A6 collision, tuck 8 dB.",
+      "id": "CUE-007",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 15.878541666666667,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-201",
+      "name": "click",
+      "requested": 17,
+      "placed": 17.033333333333335,
+      "pictureTime": 17,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 17,
+        "clip": "f2-n2-work",
+        "frame": 30
+      },
+      "id": "CUE-008",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 16.991541666666667,
+      "gainMode": "peak",
+      "peakGainDb": -24,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-202",
+      "name": "click",
+      "requested": 21,
+      "placed": 21.033333333333335,
+      "pictureTime": 21,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 21,
+        "clip": "f2-n2-work",
+        "frame": 150
+      },
+      "id": "CUE-009",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 20.991541666666667,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-202",
+      "name": "click",
+      "requested": 23,
+      "placed": 23.033333333333335,
+      "pictureTime": 23,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 23,
+        "clip": "f2-n2-work",
+        "frame": 210
+      },
+      "id": "CUE-010",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 22.991541666666667,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-203",
+      "name": "click",
+      "requested": 25,
+      "placed": 25.033333333333335,
+      "pictureTime": 25,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 25,
+        "clip": "f2-n2-work",
+        "frame": 270
+      },
+      "id": "CUE-011",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 24.991541666666667,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-203",
+      "name": "click",
+      "requested": 27,
+      "placed": 27.033333333333335,
+      "pictureTime": 27,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 27,
+        "clip": "f2-n2-work",
+        "frame": 330
+      },
+      "id": "CUE-012",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 26.991541666666667,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-204",
+      "name": "pop",
+      "requested": 28,
+      "placed": 28.033333333333335,
+      "pictureTime": 28,
+      "status": "placed",
+      "reason": "Equation token 9 min appears.",
+      "id": "CUE-013",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 27.914708333333333,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-204",
+      "name": "pop",
+      "requested": 28.5,
+      "placed": 28.533333333333335,
+      "pictureTime": 28.5,
+      "status": "placed",
+      "reason": "Equation token × 420 / week appears.",
+      "id": "CUE-014",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 28.414708333333333,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-204",
+      "name": "impact-bass-2",
+      "requested": 29,
+      "placed": 29.033333333333335,
+      "pictureTime": 29,
+      "status": "placed",
+      "reason": "Final equation result; tuck stacked impact 6 dB.",
+      "id": "CUE-015",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 28.706645833333333,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/impact-bass-2.mp3",
+          "sha256": "fb832995477784f44ba8533359d20caf706195b52117ecc2a33b3e63e3c1307b",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-204",
+      "name": "pop",
+      "requested": 29,
+      "placed": 29.033333333333335,
+      "pictureTime": 29,
+      "status": "placed",
+      "reason": "Equation token = 63 hours appears.",
+      "id": "CUE-016",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 28.914708333333333,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-301",
+      "name": "whoosh-short",
+      "requested": 32,
+      "placed": 32.03333333333333,
+      "pictureTime": 32,
+      "status": "placed",
+      "reason": "Watch rail slides in 32–32.5.",
+      "id": "CUE-017",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 31.911875,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-301",
+      "name": "click",
+      "requested": 33,
+      "placed": 33.03333333333333,
+      "pictureTime": 33,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 33,
+        "clip": "f2-n3-observe",
+        "frame": 30
+      },
+      "id": "CUE-018",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 32.99154166666667,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-303",
+      "name": "click-soft",
+      "requested": 41,
+      "placed": 41.03333333333333,
+      "pictureTime": 41,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 41,
+        "clip": "f2-n3-observe",
+        "frame": 270
+      },
+      "id": "CUE-019",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 40.99154166666667,
+      "gainMode": "peak",
+      "peakGainDb": -19,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click-soft.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-304",
+      "name": "pop",
+      "requested": 44.5,
+      "placed": 44.53333333333333,
+      "pictureTime": 44.5,
+      "status": "placed",
+      "reason": "Observed step Opened email fades in; A6 collision, tuck 9 dB.",
+      "id": "CUE-020",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 44.41470833333333,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-304",
+      "name": "pop",
+      "requested": 45.5,
+      "placed": 45.53333333333333,
+      "pictureTime": 45.5,
+      "status": "placed",
+      "reason": "Observed step Read invoice fades in; A6 collision, tuck 9 dB.",
+      "id": "CUE-021",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 45.41470833333333,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-304",
+      "name": "pop",
+      "requested": 46.5,
+      "placed": 46.53333333333333,
+      "pictureTime": 46.5,
+      "status": "placed",
+      "reason": "Observed step Found PO fades in; A6 collision, tuck 9 dB.",
+      "id": "CUE-022",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 46.41470833333333,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-304",
+      "name": "pop",
+      "requested": 47.5,
+      "placed": 47.53333333333333,
+      "pictureTime": 47.5,
+      "status": "placed",
+      "reason": "Observed step Compared fades in; A6 collision, tuck 9 dB.",
+      "id": "CUE-023",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 47.41470833333333,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-304",
+      "name": "pop",
+      "requested": 48.5,
+      "placed": 48.53333333333333,
+      "pictureTime": 48.5,
+      "status": "placed",
+      "reason": "Observed step Posted fades in; A6 collision, tuck 9 dB.",
+      "id": "CUE-024",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 48.41470833333333,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-401",
+      "name": "whoosh-short",
+      "requested": 50,
+      "placed": 49.53333333333333,
+      "pictureTime": 49.5,
+      "status": "placed",
+      "reason": "Watch rail slides out 49.5–50.0, before N4.",
+      "id": "CUE-025",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 49.411875,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-402",
+      "name": "pop",
+      "requested": 54,
+      "placed": 54.03333333333333,
+      "pictureTime": 54,
+      "status": "placed",
+      "reason": "Oryn card reveal starts. Click-soft at 58 is a card accent, not a press.",
+      "id": "CUE-026",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 53.91470833333333,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-403",
+      "name": "click-soft",
+      "requested": 58,
+      "placed": 58.03333333333333,
+      "pictureTime": 58,
+      "status": "placed",
+      "reason": "People approval card reveal starts. Click-soft at 58 is a card accent, not a press.",
+      "id": "CUE-027",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 57.99154166666667,
+      "gainMode": "peak",
+      "peakGainDb": -19,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click-soft.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-404",
+      "name": "ping",
+      "requested": 62,
+      "placed": 62.03333333333333,
+      "pictureTime": 62,
+      "status": "placed",
+      "reason": "Your apps card reveal starts. Click-soft at 58 is a card accent, not a press.",
+      "id": "CUE-028",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 61.980375,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/ping.mp3",
+          "sha256": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-501",
+      "name": "whoosh-short",
+      "requested": 68,
+      "placed": 68.03333333333333,
+      "pictureTime": 68,
+      "status": "placed",
+      "reason": "Learn rail slides in 68–68.5.",
+      "id": "CUE-029",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 67.911875,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-501",
+      "name": "pop",
+      "requested": 69,
+      "placed": 69.03333333333333,
+      "pictureTime": 69,
+      "status": "placed",
+      "reason": "Demonstration D1 card fades in.",
+      "id": "CUE-030",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 68.91470833333334,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-501",
+      "name": "pop",
+      "requested": 70,
+      "placed": 70.03333333333333,
+      "pictureTime": 70,
+      "status": "placed",
+      "reason": "Demonstration D2 card fades in.",
+      "id": "CUE-031",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 69.91470833333334,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-501",
+      "name": "pop",
+      "requested": 71,
+      "placed": 71.03333333333333,
+      "pictureTime": 71,
+      "status": "placed",
+      "reason": "Demonstration D3 card fades in.",
+      "id": "CUE-032",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 70.91470833333334,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-502",
+      "name": "whoosh-short",
+      "requested": 73,
+      "placed": 73.03333333333333,
+      "pictureTime": 73,
+      "status": "placed",
+      "reason": "Three cards slide together.",
+      "id": "CUE-033",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 72.911875,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-503",
+      "name": "click",
+      "requested": 78,
+      "placed": 78.03333333333333,
+      "pictureTime": 78,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 78,
+        "clip": "f2-n5-learn",
+        "frame": 300
+      },
+      "id": "CUE-034",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 77.99154166666666,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-504",
+      "name": "pop",
+      "requested": 81,
+      "placed": 81.03333333333333,
+      "pictureTime": 81,
+      "status": "placed",
+      "reason": "Gmail scope chip fades in.",
+      "id": "CUE-035",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 80.91470833333334,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-504",
+      "name": "pop",
+      "requested": 82,
+      "placed": 82.03333333333333,
+      "pictureTime": 82,
+      "status": "placed",
+      "reason": "NetSuite scope chip fades in.",
+      "id": "CUE-036",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 81.91470833333334,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-504",
+      "name": "pop",
+      "requested": 83,
+      "placed": 83.03333333333333,
+      "pictureTime": 83,
+      "status": "placed",
+      "reason": "Google Sheets scope chip fades in.",
+      "id": "CUE-037",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 82.91470833333334,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-505",
+      "name": "typing",
+      "requested": 84,
+      "placed": 84,
+      "pictureTime": null,
+      "status": "dropped",
+      "reason": "No typing or visible cursor during simulator run; drop. A6 overlap avoided.",
+      "id": "CUE-038"
+    },
+    {
+      "entry": "S-505",
+      "name": "ping",
+      "requested": 87,
+      "placed": 87.03333333333333,
+      "pictureTime": 87,
+      "status": "placed",
+      "reason": "Simulator completes and results appear; A6 collision, tuck 9 dB.",
+      "id": "CUE-039",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 86.980375,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/ping.mp3",
+          "sha256": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-506",
+      "name": "click",
+      "requested": 92,
+      "placed": 92.03333333333333,
+      "pictureTime": 92,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 92,
+        "clip": "f2-n5-learn",
+        "frame": 720
+      },
+      "id": "CUE-040",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 91.99154166666666,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-601",
+      "name": "impact-bass-1",
+      "requested": 96,
+      "placed": 96,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Hard cut into detail, open invoice and run start; downbeat.",
+      "id": "CUE-041",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 95.94658333333334,
+      "gainMode": "peak",
+      "peakGainDb": -12,
+      "layers": [
+        {
+          "file": "../../audio/sfx/impact-bass-1.mp3",
+          "sha256": "634d5eda5eb7b501aca98393a64f3815eccf24157cd1d95df55aaec1b5000bd7",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-506",
+      "name": "riser",
+      "requested": 94,
+      "placed": 96,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Riser peaks at 96 Run cut, not static 94 release card; tuck under release narration.",
+      "id": "CUE-042",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 92.02810416666667,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/riser.mp3",
+          "sha256": "d2f29d49f27dee7d3b25af22ffe5bebc39390cc5d5fb3b3e1c433499c77f3d1d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-603",
+      "name": "ping",
+      "requested": 103,
+      "placed": 103,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Matched PO totals highlighted; hold lands at 103.",
+      "id": "CUE-043",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 102.94704166666666,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/ping.mp3",
+          "sha256": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-604",
+      "name": "click-soft",
+      "requested": 106,
+      "placed": 105.03333333333333,
+      "pictureTime": 105,
+      "status": "placed",
+      "reason": "Authorization highlight begins at 105; state accent, not a claimed mouse press.",
+      "id": "CUE-044",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 104.99154166666666,
+      "gainMode": "peak",
+      "peakGainDb": -19,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click-soft.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-605",
+      "name": "typing",
+      "requested": 108,
+      "placed": 108.033333,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "A6 entry. Cyan agent types f360-f373 (108.000-108.467 s); burst starts one frame after the first character and is trimmed to 0.43 s so no key sound outlives the typing; tucked 8 dB under the narration. Ledger `placed` is the burst ONSET (anchor 0); the burst peak falls 0.415 s later, still inside the visible typing interval.",
+      "id": "CUE-045",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 108.03333333333333,
+      "gainMode": "peak",
+      "peakGainDb": -25,
+      "layers": [
+        {
+          "file": "../../audio/sfx/typing.mp3",
+          "sha256": "944160652faeb7b32acc9341ede4d735a5c9a4ce3fe8509ef7eab91efb430487",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-606",
+      "name": "typing",
+      "requested": 111,
+      "placed": 111.033333,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "A6 entry. Cyan agent types f450-f463 (111.000-111.467 s); burst starts one frame after the first character and is trimmed to 0.43 s so no key sound outlives the typing; tucked 8 dB under the narration. Ledger `placed` is the burst ONSET (anchor 0); the burst peak falls 0.415 s later, still inside the visible typing interval.",
+      "id": "CUE-046",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 111.03333333333333,
+      "gainMode": "peak",
+      "peakGainDb": -25,
+      "layers": [
+        {
+          "file": "../../audio/sfx/typing.mp3",
+          "sha256": "944160652faeb7b32acc9341ede4d735a5c9a4ce3fe8509ef7eab91efb430487",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-607",
+      "name": "click",
+      "requested": 114,
+      "placed": 114.03333333333333,
+      "pictureTime": 114,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 114,
+        "clip": "f2-n6-agent-detail",
+        "frame": 540
+      },
+      "id": "CUE-047",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 113.99154166666666,
+      "gainMode": "peak",
+      "peakGainDb": -24,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-609",
+      "name": "whoosh-cinematic",
+      "requested": 120,
+      "placed": 121,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Swell sample peak 2.5021875 s, 100ms RMS crest 2.55 s; align crest to completed wall fade at 121, not fade start; source starts 118.4978 using measured sample peak.",
+      "id": "CUE-048",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 118.55279166666666,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-cinematic.mp3",
+          "sha256": "0a0f3505856fdfa84ac6b86b3c55ccd0ef1eb4ff0907d7b6934002218a73404e",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-612",
+      "name": "ping",
+      "requested": 132,
+      "placed": 131.53333333333333,
+      "pictureTime": 131.5,
+      "status": "placed",
+      "reason": "Tile 10 hold first appears f345=131.5; request is 0.5 s late.",
+      "id": "CUE-049",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 131.480375,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/ping.mp3",
+          "sha256": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-613",
+      "name": "impact-bass-2",
+      "requested": 138,
+      "placed": 136.03333333333333,
+      "pictureTime": 136,
+      "status": "placed",
+      "reason": "Counters settled at 136, rather than 138 where badge and counters already hold; separate from badge pop.",
+      "id": "CUE-050",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 135.70664583333334,
+      "gainMode": "peak",
+      "peakGainDb": -12,
+      "layers": [
+        {
+          "file": "../../audio/sfx/impact-bass-2.mp3",
+          "sha256": "fb832995477784f44ba8533359d20caf706195b52117ecc2a33b3e63e3c1307b",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-613",
+      "name": "pop",
+      "requested": 136,
+      "placed": 136.5,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "38 min badge starts fading at 136 and settles at 136.5.",
+      "id": "CUE-051",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 136.381375,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-701",
+      "name": "whoosh-short",
+      "requested": 144,
+      "placed": 144,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Hard cut to Check with rail already in place; transition accent.",
+      "id": "CUE-052",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 143.87854166666668,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-702",
+      "name": "chime",
+      "requested": 150,
+      "placed": 150.03333333333333,
+      "pictureTime": 150,
+      "status": "placed",
+      "reason": "Outcome Verified stamp first appears f180.",
+      "id": "CUE-053",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 149.9670625,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/chime.mp3",
+          "sha256": "74823b1b27703c56e0652db838f503c150ce9c2442d47d27430af3d5121d6d12",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-703",
+      "name": "ping",
+      "requested": 153,
+      "placed": 152.03333333333333,
+      "pictureTime": 152,
+      "status": "placed",
+      "reason": "Not Verified appears f240=152; requested time is 1 s late.",
+      "id": "CUE-054",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 151.980375,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/ping.mp3",
+          "sha256": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-704",
+      "name": "click-soft",
+      "requested": 156.5,
+      "placed": 156.03333333333333,
+      "pictureTime": 156,
+      "status": "placed",
+      "reason": "Held status first appears f360; state accent, not cursor press.",
+      "id": "CUE-055",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 155.99154166666668,
+      "gainMode": "peak",
+      "peakGainDb": -19,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click-soft.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-704",
+      "name": "notification",
+      "requested": 157,
+      "placed": 157.03333333333333,
+      "pictureTime": 157,
+      "status": "placed",
+      "reason": "Priya notification row begins at f390.",
+      "id": "CUE-056",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 156.8860625,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/notification.mp3",
+          "sha256": "b1559967dedb7994a82371f10cec9f7f3992e6b147b4cd88d62112bcdc3f9ba3",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-705",
+      "name": "pop",
+      "requested": 158.5,
+      "placed": 158.5,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Tally container begins f420=158; tally values visually settle by 158.5.",
+      "id": "CUE-057",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 158.381375,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-801",
+      "name": "whoosh-short",
+      "requested": 162,
+      "placed": 162,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Hard cut to Guide with rail already in place.",
+      "id": "CUE-058",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 161.87854166666668,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-801",
+      "name": "click",
+      "requested": 164,
+      "placed": 164.03333333333333,
+      "pictureTime": 164,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 164,
+        "clip": "f2-n8-guide",
+        "frame": 60
+      },
+      "id": "CUE-059",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 163.99154166666668,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-802",
+      "name": "notification",
+      "requested": 167,
+      "placed": 167.03333333333333,
+      "pictureTime": 167,
+      "status": "placed",
+      "reason": "A6: warning visible f150; keep short, tuck under narration.",
+      "id": "CUE-060",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 166.8860625,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/notification.mp3",
+          "sha256": "b1559967dedb7994a82371f10cec9f7f3992e6b147b4cd88d62112bcdc3f9ba3",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-803",
+      "name": "key-press",
+      "requested": 172,
+      "placed": 172.03333333333333,
+      "pictureTime": 172,
+      "status": "placed",
+      "reason": "A6: first fee character appears f300; human typing, not agent execution; short tucked single key.",
+      "id": "CUE-061",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 172.0079375,
+      "gainMode": "peak",
+      "peakGainDb": -25,
+      "layers": [
+        {
+          "file": "../../audio/sfx/key-press.mp3",
+          "sha256": "bcc892df0898bf466162f14233c3e92a8c1ea351f6affd8a3a7e56c9a760bb72",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-803",
+      "name": "click",
+      "requested": 174,
+      "placed": 174.03333333333333,
+      "pictureTime": 174,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 174,
+        "clip": "f2-n8-guide",
+        "frame": 360
+      },
+      "id": "CUE-062",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 173.99154166666668,
+      "gainMode": "peak",
+      "peakGainDb": -24,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-901",
+      "name": "glitch-1",
+      "requested": 177,
+      "placed": 176.03333333333333,
+      "pictureTime": 176,
+      "status": "placed",
+      "reason": "At 177 the empty old field and rename callout are already visible; no new glitch or failure occurs. Anchor the cue to the cut revealing the changed form.",
+      "id": "CUE-063",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 175.31377083333334,
+      "gainMode": "peak",
+      "peakGainDb": -21,
+      "layers": [
+        {
+          "file": "../../audio/sfx/glitch-1.mp3",
+          "sha256": "760b72bdaad71f83350e2ef3a9d037daf58f44855a05a6cce25d990f1ffb888a",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-901",
+      "name": "whoosh-short",
+      "requested": 176,
+      "placed": 176.03333333333333,
+      "pictureTime": 176,
+      "status": "placed",
+      "reason": "Cut to Fix; rail is already in place, not an entrance.",
+      "id": "CUE-064",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 175.911875,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-902",
+      "name": "error",
+      "requested": 181,
+      "placed": 181.03333333333333,
+      "pictureTime": 181,
+      "status": "placed",
+      "reason": "Clip f150: stop message appears whole and cyan cursor turns ink.",
+      "id": "CUE-065",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 180.85441666666668,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/error.mp3",
+          "sha256": "b4882e3941ca496b5038e7c7d64318419da9f69d3da9540a1c693adc639cf121",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-903",
+      "name": "click-soft",
+      "requested": 184,
+      "placed": 183.03333333333333,
+      "pictureTime": 183,
+      "status": "placed",
+      "reason": "Incident screen and three Held marks appear at f210; no click is visible. Treat nonconditional cue as soft reveal accent.",
+      "id": "CUE-066",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 182.99154166666668,
+      "gainMode": "peak",
+      "peakGainDb": -19,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click-soft.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-904",
+      "name": "click",
+      "requested": 187,
+      "placed": 187.03333333333333,
+      "pictureTime": 187,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 187,
+        "clip": "f2-n9-heal",
+        "frame": 330
+      },
+      "id": "CUE-067",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 186.99154166666668,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-905",
+      "name": "typing",
+      "requested": 190.5,
+      "placed": 190.5,
+      "pictureTime": null,
+      "status": "dropped",
+      "reason": "At f435 regression begins; no text is being typed. Correction field fills at f330 in the prior entry, not as typed characters. Do not move typing across entries or invent typing for a running progress meter.",
+      "id": "CUE-068"
+    },
+    {
+      "entry": "S-905",
+      "name": "ping",
+      "requested": 193.5,
+      "placed": 193.53333333333333,
+      "pictureTime": 193.5,
+      "status": "placed",
+      "reason": "Clip f525: regression completes and results line appears.",
+      "id": "CUE-069",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 193.480375,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/ping.mp3",
+          "sha256": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-906",
+      "name": "click",
+      "requested": 195,
+      "placed": 195.03333333333333,
+      "pictureTime": 195,
+      "status": "placed",
+      "reason": "one frame after visible press",
+      "press": {
+        "time": 195,
+        "clip": "f2-n9-heal",
+        "frame": 570
+      },
+      "id": "CUE-070",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 194.99154166666668,
+      "gainMode": "peak",
+      "peakGainDb": -18,
+      "layers": [
+        {
+          "file": "../../audio/sfx/click.mp3",
+          "sha256": "075e17bdac5c13662a1c9530050e0046f81d4138e00eb3bf30427a7b4404103d",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-907",
+      "name": "typing",
+      "requested": 196,
+      "placed": 196.533333,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Cursor types INV-49301 only f615-f628 (196.500-196.967 s); burst starts one frame after the first character and is trimmed to 0.43 s inside that interval. Ledger `placed` is the burst ONSET (anchor 0); the burst peak falls 0.415 s later, still inside the visible typing interval.",
+      "id": "CUE-071",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 196.53333333333333,
+      "gainMode": "peak",
+      "peakGainDb": -19,
+      "layers": [
+        {
+          "file": "../../audio/sfx/typing.mp3",
+          "sha256": "944160652faeb7b32acc9341ede4d735a5c9a4ce3fe8509ef7eab91efb430487",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1001",
+      "name": "whoosh-short",
+      "requested": 198,
+      "placed": 198.03333333333333,
+      "pictureTime": 198,
+      "status": "placed",
+      "reason": "Cut to Bob scene; footage remains muted and gets no sound of its own.",
+      "id": "CUE-072",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 197.911875,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1003",
+      "name": "ping",
+      "requested": 210,
+      "placed": 210,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Review summary is already visible at scene cut 208; use requested 210 as restrained summary accent, not a newly appearing footage event. Footage remains muted.",
+      "id": "CUE-073",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 209.94704166666668,
+      "gainMode": "peak",
+      "peakGainDb": -21,
+      "layers": [
+        {
+          "file": "../../audio/sfx/ping.mp3",
+          "sha256": "c54d088fa2709e6b3c9ce87594a9187d0d5338d3a8c683271f9c4353a8ee8c91",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1101",
+      "name": "whoosh-short",
+      "requested": 212,
+      "placed": 212.121458333,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Cut to the value view at 212.0. N10 (Bob footage) carries no sound, so the whoosh starts exactly at 212.000 and its peak lands 0.1215 s (about 4 frames) after the cut.",
+      "id": "CUE-074",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 212,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1101",
+      "name": "pop",
+      "requested": 214,
+      "placed": 214.03333333333333,
+      "pictureTime": 214,
+      "status": "placed",
+      "reason": "Review-hours value begins fading in at clip f60; highlight hands off f57–74.",
+      "id": "CUE-075",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 213.91470833333332,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1101",
+      "name": "chime",
+      "requested": 216,
+      "placed": 216.03333333333333,
+      "pictureTime": 216,
+      "status": "placed",
+      "reason": "Second stage card line appears at film 216; posted-bills highlight begins f120.",
+      "id": "CUE-076",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 215.9670625,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/chime.mp3",
+          "sha256": "74823b1b27703c56e0652db838f503c150ce9c2442d47d27430af3d5121d6d12",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1102",
+      "name": "whoosh-short",
+      "requested": 218,
+      "placed": 218.121458333,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Cut from the value view to the generality screen at 218.0; A8. Whoosh starts exactly at the cut, peak 0.1215 s later (about 4 frames).",
+      "id": "CUE-077",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 218,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1103",
+      "name": "pop",
+      "requested": 220.6,
+      "placed": 220.63333333333333,
+      "pictureTime": 220.6,
+      "status": "placed",
+      "reason": "A8: first workflow card (Invoice matching, the film's example) pops in.",
+      "id": "CUE-078",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 220.51470833333335,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1103",
+      "name": "pop",
+      "requested": 222,
+      "placed": 222.03333333333333,
+      "pictureTime": 222,
+      "status": "placed",
+      "reason": "A8: the dashed Your workflow card pops in last.",
+      "id": "CUE-079",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 221.91470833333332,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1104",
+      "name": "whoosh-short",
+      "requested": 226,
+      "placed": 226.121458333,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Cut from the generality screen to the end card at 226.0; whoosh starts at the cut, peak about 4 frames later.",
+      "id": "CUE-080",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 226,
+      "gainMode": "peak",
+      "peakGainDb": -21,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1104",
+      "name": "sparkle",
+      "requested": 227,
+      "placed": 227.03333333333333,
+      "pictureTime": 227,
+      "status": "placed",
+      "reason": "End card tagline begins to type (227.0); the card is the same as before A8, shifted +8 s.",
+      "id": "CUE-081",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 227.00795833333333,
+      "gainMode": "peak",
+      "peakGainDb": -23,
+      "layers": [
+        {
+          "file": "../../audio/sfx/sparkle.mp3",
+          "sha256": "a66b2829a307bcb5b1f6551d7cdc72fe45bbe9a91abfb994d28db8d5e4e42ea8",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    }
+  ],
+  "unscoredPresses": [],
+  "guide": {
+    "preRoll": 3,
+    "rehearsalOnly": true,
+    "sections": [
+      {
+        "section": "N1 Hook",
+        "time": 0
+      },
+      {
+        "section": "N2 Priya's work",
+        "time": 16
+      },
+      {
+        "section": "N3 Watch",
+        "time": 32
+      },
+      {
+        "section": "N4 How it works",
+        "time": 50
+      },
+      {
+        "section": "N5 Learn",
+        "time": 68
+      },
+      {
+        "section": "N6 Run",
+        "time": 96
+      },
+      {
+        "section": "N7 Check",
+        "time": 144
+      },
+      {
+        "section": "N8 Guide",
+        "time": 162
+      },
+      {
+        "section": "N9 Fix",
+        "time": 176
+      },
+      {
+        "section": "N10 Built with IBM Bob",
+        "time": 198
+      },
+      {
+        "section": "N11 Value + close",
+        "time": 212
+      }
+    ],
+    "events": [
+      {
+        "entry": "S-101",
+        "filmTime": -1.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-101",
+        "filmTime": -1,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-101",
+        "filmTime": -0.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-101",
+        "filmTime": 0,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-102",
+        "filmTime": 4.5,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-103",
+        "filmTime": 9,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-201",
+        "filmTime": 14.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-201",
+        "filmTime": 15,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-201",
+        "filmTime": 15.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-201",
+        "filmTime": 16,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-202",
+        "filmTime": 20,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-203",
+        "filmTime": 24,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-204",
+        "filmTime": 28,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-301",
+        "filmTime": 30.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-301",
+        "filmTime": 31,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-301",
+        "filmTime": 31.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-301",
+        "filmTime": 32,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-302",
+        "filmTime": 36,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-303",
+        "filmTime": 40,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-304",
+        "filmTime": 44,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-401",
+        "filmTime": 48.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-401",
+        "filmTime": 49,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-401",
+        "filmTime": 49.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-401",
+        "filmTime": 50,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-402",
+        "filmTime": 54,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-403",
+        "filmTime": 58,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-404",
+        "filmTime": 62,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-501",
+        "filmTime": 66.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-501",
+        "filmTime": 67,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-501",
+        "filmTime": 67.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-501",
+        "filmTime": 68,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-502",
+        "filmTime": 73,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-503",
+        "filmTime": 76,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-504",
+        "filmTime": 80,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-505",
+        "filmTime": 84,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-506",
+        "filmTime": 90,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-601",
+        "filmTime": 94.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-601",
+        "filmTime": 95,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-601",
+        "filmTime": 95.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-601",
+        "filmTime": 96,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-602",
+        "filmTime": 99,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-603",
+        "filmTime": 102,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-604",
+        "filmTime": 105,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-605",
+        "filmTime": 108,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-606",
+        "filmTime": 111,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-607",
+        "filmTime": 114,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-608",
+        "filmTime": 117,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-609",
+        "filmTime": 120,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-610",
+        "filmTime": 123,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-611",
+        "filmTime": 127,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-612",
+        "filmTime": 131,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-613",
+        "filmTime": 136,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-614",
+        "filmTime": 141,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-701",
+        "filmTime": 142.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-701",
+        "filmTime": 143,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-701",
+        "filmTime": 143.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-701",
+        "filmTime": 144,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-702",
+        "filmTime": 148,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-703",
+        "filmTime": 152,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-704",
+        "filmTime": 156,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-705",
+        "filmTime": 158,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-801",
+        "filmTime": 160.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-801",
+        "filmTime": 161,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-801",
+        "filmTime": 161.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-801",
+        "filmTime": 162,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-802",
+        "filmTime": 166,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-803",
+        "filmTime": 171,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-901",
+        "filmTime": 174.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-901",
+        "filmTime": 175,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-901",
+        "filmTime": 175.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-901",
+        "filmTime": 176,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-902",
+        "filmTime": 179,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-903",
+        "filmTime": 183,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-904",
+        "filmTime": 186,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-905",
+        "filmTime": 189,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-906",
+        "filmTime": 194,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-907",
+        "filmTime": 196,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-1001",
+        "filmTime": 196.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-1001",
+        "filmTime": 197,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-1001",
+        "filmTime": 197.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-1001",
+        "filmTime": 198,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-1002",
+        "filmTime": 203,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-1003",
+        "filmTime": 208,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-1101",
+        "filmTime": 210.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-1101",
+        "filmTime": 211,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-1101",
+        "filmTime": 211.5,
+        "frequency": 880,
+        "duration": 0.09,
+        "gainDb": -12,
+        "kind": "section"
+      },
+      {
+        "entry": "S-1101",
+        "filmTime": 212,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-1102",
+        "filmTime": 218,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-1103",
+        "filmTime": 219.5,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-1104",
+        "filmTime": 226,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      }
+    ]
+  }
+}

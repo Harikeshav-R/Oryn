@@ -197,3 +197,97 @@ Entrances are 500-900 ms, stagger 60 ms capped at 360 ms. { reduced: true } fixe
   }
 </script>
 <!-- kit:end script -->
+
+<!-- kit:begin film2-rail-style -->
+<style data-kit="film2-rail">
+  .kit-f2-rail {
+    --kit-f2-rail-y: 16px;
+    position: absolute; left: 332px; top: var(--kit-f2-rail-y);
+    width: 616px; height: 28px; z-index: 70; opacity: 0;
+    pointer-events: none;
+    font: 500 13px/1 "IBM Plex Mono", monospace;
+  }
+  .kit-f2-rail-state { position: absolute; inset: 0; display: flex; gap: 8px; opacity: 0; }
+  .kit-f2-rail-pill {
+    position: relative; box-sizing: border-box; height: 28px; flex: none;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid transparent; border-radius: 4px; color: #0A0A0A;
+  }
+  .kit-f2-rail-pill[data-state="future"] { border-color: #DFDFD8; }
+  .kit-f2-rail-pill[data-state="active"] { background: #0A0A0A; color: #FFFFFF; }
+  .kit-f2-rail-glyph { position: absolute; left: 7px; width: 12px; text-align: center; font-size: 12px; }
+</style>
+<!-- kit:end film2-rail-style -->
+
+<!-- kit:begin film2-rail -->
+<!-- Mount inside .kit-stage, as a sibling AFTER .kit-world, never inside the camera world. -->
+<div id="SCENE-rail" class="kit-f2-rail" aria-label="Workflow progress"></div>
+<!-- kit:end film2-rail -->
+
+<!-- kit:begin film2-rail-script -->
+<script data-kit="film2-rail">
+  /* Copy the film2-rail style, markup and script with fonts.css. Setup once on the
+     scene's paused timeline. Times are scene-local; state changes are hard cuts.
+     Example: kitFilm2RailSetup(tl, "#SCENE-rail", [{at:0, active:"Learn"},
+       {at:28, active:"Run"}]); kitFilm2RailIn(tl, "#SCENE-rail", {at:0});
+     Use separate In/Out calls only at the N3 and N5–N9 exterior boundaries.
+     Pass {reduced:true} to In/Out for immediate destination poses. */
+  function kitFilm2RailSetup(tl, target, changes) {
+    var root = typeof target === "string" ? document.querySelector(target) : target;
+    var names = ["Watch", "Learn", "Run", "Check", "Guide", "Fix"];
+    var widths = [100, 100, 72, 100, 100, 104];
+    if (!root || !Array.isArray(changes) || !changes.length || changes[0].at !== 0) {
+      throw new Error("kitFilm2RailSetup: target and initial state at 0 required");
+    }
+    changes.forEach(function (change, index) {
+      if (names.indexOf(change.active) < 0 || !Number.isFinite(change.at) ||
+          change.at < 0 || (index && change.at <= changes[index - 1].at)) {
+        throw new Error("kitFilm2RailSetup: invalid state schedule");
+      }
+    });
+    root.replaceChildren();
+    changes.forEach(function (change, index) {
+      var layer = document.createElement("div");
+      layer.className = "kit-f2-rail-state";
+      layer.dataset.active = change.active;
+      names.forEach(function (name, i) {
+        var pill = document.createElement("div");
+        var current = names.indexOf(change.active);
+        pill.className = "kit-f2-rail-pill";
+        pill.style.width = widths[i] + "px";
+        pill.dataset.state = i < current ? "done" : i === current ? "active" : "future";
+        if (i < current) {
+          var glyph = document.createElement("span");
+          glyph.className = "kit-f2-rail-glyph";
+          glyph.setAttribute("aria-hidden", "true");
+          glyph.textContent = "✓";
+          pill.appendChild(glyph);
+        }
+        var label = document.createElement("span");
+        label.textContent = name;
+        pill.appendChild(label);
+        layer.appendChild(pill);
+      });
+      root.appendChild(layer);
+      var from = index === 0 ? 1 : 0;
+      tl.fromTo(layer, {opacity: from}, {opacity: from, duration: 0, immediateRender: true}, 0);
+      if (index) {
+        tl.fromTo(layer, {opacity: 0}, {opacity: 1, duration: 0, immediateRender: false}, change.at);
+      }
+      if (index + 1 < changes.length) {
+        tl.fromTo(layer, {opacity: 1}, {opacity: 0, duration: 0, immediateRender: false}, changes[index + 1].at);
+      }
+    });
+  }
+  function kitFilm2RailIn(tl, target, opts) {
+    var o = Object.assign({at: 0, reduced: false}, opts || {});
+    tl.fromTo(target, {opacity: o.reduced ? 1 : 0, y: o.reduced ? 0 : -8},
+      {opacity: 1, y: 0, duration: o.reduced ? 0 : 0.5, ease: "power2.out", immediateRender: false}, o.at);
+  }
+  function kitFilm2RailOut(tl, target, opts) {
+    var o = Object.assign({at: 0, reduced: false}, opts || {});
+    tl.fromTo(target, {opacity: o.reduced ? 0 : 1, y: o.reduced ? -8 : 0},
+      {opacity: 0, y: -8, duration: o.reduced ? 0 : 0.5, ease: "power2.in", immediateRender: false}, o.at);
+  }
+</script>
+<!-- kit:end film2-rail-script -->
