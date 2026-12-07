@@ -6,7 +6,7 @@
     "main"
   ],
   "createdAt": "2026-12-06T20:49:39.294Z",
-  "updatedAt": "2026-12-07T20:44:15.363Z",
+  "updatedAt": "2026-12-07T21:12:39.206Z",
   "stages": {
     "S00": {
       "name": "intake",
@@ -251,9 +251,20 @@
         "S12",
         "S13"
       ],
-      "status": "pending",
-      "outputs": [],
-      "notes": []
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/submission/upload-sheet.md",
+        "demo/video/film2/submission/F2-SUB-04-evidence.md",
+        "demo/video/film2/work/S14-notes.md"
+      ],
+      "notes": [
+        {
+          "at": "2026-12-07T21:12:39.206Z",
+          "note": "Upload R_G1uy-wW08 unlisted; portal fields saved; thumbnail and SRT open; final receipt unconfirmed"
+        }
+      ],
+      "startedAt": "2026-12-07T20:45:29.122Z",
+      "finishedAt": "2026-12-07T21:12:39.206Z"
     }
   }
 }
