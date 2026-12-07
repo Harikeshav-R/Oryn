@@ -90,8 +90,10 @@ function f2Hl(tl, options) {
     setBox(parts.right, r.x + r.width, r.y, 1280 - r.x - r.width, r.height, alpha, time);
     setBox(parts.label, r.x, Math.max(0, r.y - 28), 'auto', 'auto', o.label ? 1 : 0, time, { textContent: o.label });
   }
+  /* The hide lands a hair before the next frame so a window that starts on that frame never ties with it: equal-time sets resolve by seek direction. */
   var end = context.clipStart + (last + 1) / 30;
-  [parts.outline, parts.top, parts.bottom, parts.left, parts.right, parts.label].forEach(function (el) { tl.set(el, { opacity: 0 }, end); });
+  var hideAt = end - 1e-4;
+  [parts.outline, parts.top, parts.bottom, parts.left, parts.right, parts.label].forEach(function (el) { tl.set(el, { opacity: 0 }, hideAt); });
   return { first: context.clipStart + first / 30, last: context.clipStart + last / 30, end: end };
 }
 var f2HlExports = { f2HlBuild: f2HlBuild, f2Hl: f2Hl, f2HlRect: f2HlRect, f2HlGuard: f2HlGuard };

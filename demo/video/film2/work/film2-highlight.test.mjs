@@ -58,3 +58,22 @@ test('real GSAP reproduces poses after shuffled and reverse seeks', () => {
     gsap.ticker.sleep();
   }
 });
+
+test('back-to-back windows keep the outline on the shared frame after reverse and shuffled seeks', () => {
+  const sandbox = { console, setTimeout, clearTimeout };
+  vm.runInNewContext(readFileSync(new URL('../assets/vendor/gsap.min.js', import.meta.url), 'utf8'), sandbox);
+  const gsap = sandbox.window.gsap;
+  const { context, children } = fixture();
+  for (const child of Object.values(children)) Object.assign(child, { left: 0, top: 0, width: 0, height: 0, opacity: 0, borderColor: '', textContent: '' });
+  const tl = gsap.timeline({ paused: true });
+  f2Hl(tl, { anchor: context.anchor('a'), from: 0, to: 1 / 30, ease: 'none' });
+  f2Hl(tl, { anchor: context.anchor('b'), from: 2 / 30, to: 2 / 30, ease: 'none' });
+  for (const time of [2 / 30, 0, 2 / 30, 1 / 30, 2 / 30, 0.5, 2 / 30]) {
+    tl.seek(time, false);
+    if (time === 0.5) assert.equal(children.outline.opacity, 0);
+    else assert.equal(children.outline.opacity, 1);
+    gsap.ticker.sleep();
+  }
+  tl.seek(0, false); tl.seek(2 / 30, false);
+  assert.equal(children.outline.left, 116);
+});

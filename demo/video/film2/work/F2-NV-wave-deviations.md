@@ -2,7 +2,7 @@
 
 Per-scene registers: `work/NV-01-deviations.md` … `NV-11-deviations.md` (each D-list with decision and notes for future agents). Items below need the owner or NV-assemble.
 
-**D1 · Shared highlight helper tie (all chained scenes).** `f2Hl` hides at (last+1)/30; a next window on that frame ties at one timeline time and reverse/shuffled seeks drop the outline. Worked around locally in N5, N6, N8, N9, N11 (registers NV-05 D4, NV-06 D4, NV-08 D3, NV-09 D3, NV-11 D3). Decision: leave helper unchanged this wave; add a `chain` option and regenerate before the render. Note: N3 D3 also needs `will-change: opacity` on the wrapper for byte-stable fades.
+**D1 · Shared highlight helper tie (all chained scenes).** `f2Hl` hid at (last+1)/30; a next window on that frame tied at one timeline time and reverse/shuffled seeks dropped the outline. Worked around locally in N5, N6, N8, N9, N11 (registers NV-05 D4, NV-06 D4, NV-08 D3, NV-09 D3, NV-11 D3). **Resolved in the helper (2026-12-06):** the hide now lands 1e-4 s before the next frame; the new test fails on the old helper and passes on the new one (8/8). The five scenes keep their inline copies and workarounds, which remain valid; do not regenerate them for this. Note: N3 D3 also needs `will-change: opacity` on the wrapper for byte-stable fades.
 
 **D2 · Kit rail glyph and rail label size.** The kit `✓` (U+2713) is absent from IBM Plex Mono and falls back to a system glyph (NV-05 D5, NV-08 D5); check flags the rail label at 19.5 px delivered below the 28 px floor (6 warnings). Rail is kit-owned and identical across N3/N5–N9, so kept. Fix belongs to the kit plus re-sync.
 
@@ -25,3 +25,22 @@ Per-scene registers: `work/NV-01-deviations.md` … `NV-11-deviations.md` (each 
 **D11 · Verification gap.** Independent V3/V4 runs failed on provider rate limits; V3 was redone statically by the integrator, V4 only for N1's third offset. Builders' own hold/offset tables stand in; NV-assemble repeats the audit.
 
 **D12 · Lint warnings accepted.** 6 nested_media_start_basis_ambiguous (local starts intended), 2 composition_file_too_large (N6, N11 inline kit copies), 1 timeline_track_too_dense (N1).
+
+## Owner decisions (2026-12-06: "go with your recommendations")
+
+Each open question takes the recommendation below; none changes the locked storyboard or a clip.
+
+| Item | Decision | Who acts |
+|---|---|---|
+| D1 helper tie | Fix in the helper (done); keep scene workarounds | closed |
+| D2 rail ✓ glyph and rail label under 28 px | Keep the kit rail as is: it is identical in N3/N5–N9 and a kit change forces a re-sync and regeneration of six scenes. Log as an accepted `check` warning; revisit only if the polish review finds the glyph unreadable | NV-polish |
+| D3 rail 1/255 compositing | Accept; confirm on the real render in QA-02 | QA-02 |
+| D4 N1 flash predates the stamp | Keep; no status invented | closed |
+| D5 N2 card over the INV-48210 row | Keep (product is dimmed to 35% there); move the card only if the owner picture review objects | NV-polish |
+| D6 N4/N5/N11 opening frames | Keep (build-in starts the storyboard describes) | NV-polish |
+| D7 N6 rail plate, midpoint blend, card position | Keep; if the midpoint looks muddy, the fix is an A5-compatible helper variant that holds the detail opaque and fades only the wall in | NV-polish |
+| D8 short holds inside captured clips (N9 S-902, N5 Sheets chip, N8 warning card) | Do not recapture; list for the owner and decide by amendment at polish | NV-polish |
+| D9 N10 review strip legibility | Owner decides at picture review; do not enlarge or reveal the uncropped source | NV-polish |
+| D10 added highlights | Keep | NV-polish |
+| D11 verification gap | NV-assemble re-runs the truth, hold and offset audits independently | NV-assemble |
+| D12 lint warnings | Accepted | closed |
