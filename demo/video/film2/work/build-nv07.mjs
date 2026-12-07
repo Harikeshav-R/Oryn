@@ -17,7 +17,8 @@ const hlScript = readFileSync('work/film2-highlight.js', 'utf8').trim();
 const clip = JSON.parse(readFileSync('assets/clips/f2-n7-verify.json', 'utf8'));
 
 /* Highlight calls. f = clip-local frame (clip starts at scene 0, so scene seconds = f / 30). Windows follow the
-   storyboard's old camera windows, clamped to the frames where the sidecar says the anchor is visible. */
+   storyboard's old camera windows, clamped to the frames where the sidecar says the anchor is visible.
+   Adjacent windows chain directly; the current helper hides 1e-4 s before the next frame to avoid seek-order ties. */
 const calls = [
   { id: 'S701', anchor: 'verification-case', f0: 0, f1: 60, dim: 0.6, ease: 'power2.out' },
   { id: 'S702a', anchor: 'bill-record-evidence', f0: 120, f1: 149, dim: 0.6 },
