@@ -179,7 +179,7 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [x] | F2-KIT-04 | Detail-to-wall transition (N6, 120) | SB-02; F2-STG-04. |
 | [x] | F2-KIT-05 | Hook, value and close (N1, N11) | SB-02; F2-STG-05/06. |
 | [x] | F2-VO-01 | AI scratch voice (all, 0–224) | SB-02. |
-| [ ] | F2-NV-00 | Film scaffold (all, 0–224) | KIT-01…05. |
+| [x] | F2-NV-00 | Film scaffold (all, 0–224) | KIT-01…05. |
 | [ ] | F2-NV-01 | Hook (S-101…, 0–16) | NV-00, CAP-04…06. |
 | [ ] | F2-NV-02 | Priya's work (S-201…, 16–32) | NV-00, CAP-01. |
 | [ ] | F2-NV-03 | Watch (S-301…, 32–50) | NV-00, CAP-02. |
@@ -247,6 +247,9 @@ Recorded 2026-12-06 after F2-SB-02 and the first parallel wave. Every agent read
 
 **Narration (S09)**
 - AI scratch voice: Kokoro `am_michael` (no voice ID is recorded in the first film's files), generated at 1.15× per entry in `assets/voice-ai/<S-ID>.wav` with `manifest.json`; all 52 voiced entries fit. The owner has not yet listened: a listening check is owed before the AI voice is used beyond timing (do it when F2-NV-00 mounts the scratch audio).
+
+**Film scaffold (S05)**
+- F2-NV-00 (2026-12-06): `demo/video/film2/` scaffolded and lint/check clean (0 errors, 0 warnings; preview HTTP 200; 10/10 local fonts; no network). Files: `index.html` (root `main`, 224 s, 30 fps, 1920×1080), `package.json`/`hyperframes.json`/`.gitignore`/`AGENTS.md`/`CLAUDE.md` (copied from the hackathon project), `assets/vendor/gsap.min.js` (3.15.0), `assets/kit/` + `compositions/kit/` (kit synced, 42 files, manifest `assets/kit/.kit-sync.json`; re-run `node demo/video/stage-kit/sync.mjs --target demo/video/film2` after a kit change), `script` → `docs/video/film2/script`, `work/`. Eleven absolute hosts on graphics track 1, host id = `data-composition-id` = `#root` id = timeline key = `compositions/<id>.html`: `n01-hook` 0/16, `n02-work` 16/16, `n03-watch` 32/18, `n04-how` 50/18, `n05-learn` 68/28, `n06-run` 96/48, `n07-check` 144/18, `n08-guide` 162/14, `n09-fix` 176/22, `n10-bob` 198/14, `n11-close` 212/12. Each scene file is a generated slot shell (`work/build-scaffold.mjs`; marker `(F2-NV-00 slot shell)`): the NV step replaces its whole file (template, `#root`, fonts, one paused timeline), keeps the id, adds its own `data-composition-variables` and copies its clip pair into `assets/clips/` itself; the slate and slot-clock rule must not survive. Track map: 1 scenes · 2 captions · 4 music and 5 sfx (F2-AUD-01, comment only) · 6 AI scratch narration (52 `f2-vo-ai-<S-ID>` clips at the manifest entry starts) · 7 owner narration (reserved). The scratch voice is timing only (owner listening still owed); tight fits S-204 0.096 s, S-402 0.053 s, S-705 0.053 s; `work/audio-check.mjs` re-verifies. Captions: `n-captions-ai` mounted (z 80, empty), `n-captions-owner` reserved; one host and one narration lane per render, recipe in `work/captions-switch.md` (`index-owner.html` + `--composition`). Scenes do not draw captions or the rail host: the rail is a scene-local viewport sibling (kit `film2-rail`). Ledger of every NV input (clip pairs with sha256, frame counts, SFX frames, kit line ranges, traps, missing items): `demo/video/film2/work/F2-NV-00-inputs.md`. Notes and deviations (D1…D13): `demo/video/film2/work/F2-NV-00-notes.md`, `…-deviations.md`. Slate text and any new reading text stay ≥28 px (`check` raises `text_below_floor`). Pinned CLI is 0.9.85 in `package.json`, PATH CLI is 0.10.17; both pass.
 
 ## 0.1b First-step reading list
 Before any step: read section 0.9, `script/amendments.md`, `work/F2-SB-01-deviations.md` and the step's own `### <STEP-ID>` section.
@@ -758,8 +761,9 @@ REPORT: chosen voice and evidence, paths, measurements, conflicts and next gate;
 ### F2-NV-00 · Scaffold Film 2
 **Why / depends on:** F2-KIT-01–05 supply the stage kit; F2-VO-01 supplies timing scratch.
 **Checklist**
-- [ ] Create the 224-second project, kit sync, script link and scratch voice mounts.
-- [ ] Verify eleven absolute scene slots and local assets.
+- [x] Create the 224-second project, kit sync, script link and scratch voice mounts.
+- [x] Verify eleven absolute scene slots and local assets.
+- Accepted 2026-12-06: scaffold, lint/check, preview, snapshots and static audit pass; no finished picture claimed. Register: `demo/video/film2/work/F2-NV-00-deviations.md`.
 
 **Wave prompt.** For the parallelized session use `docs/video/film2/work/F2-NV-00-prompt.md` (it inherits the prompt below, adds the wave plan, traps and verification; the prompt below stays valid for a single-agent run).
 ```text
