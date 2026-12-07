@@ -318,7 +318,15 @@ test("legacy Enterprise Intel packaging restores the consumer ONNX runtime", () 
   expect(build.run).toContain('ort_dylib="$artifact_dir/libonnxruntime.dylib"');
   expect(build.run).toContain('download/stable/$version/$TARGET/oryn.app.tar.gz');
   expect(build.run).toContain('codesign --verify --deep --strict "$consumer/oryn.app"');
+  expect(build.run).toContain('lipo -archs "$ort_dylib" | grep -qw x86_64');
   expect(build.run).toContain('install -m 0755 "$ort_dylib" apps/oryn-app-tauri/src-tauri/libonnxruntime.dylib');
+});
+
+test("the Enterprise Intel smoke test runs on a native Intel host", () => {
+  const job = app.jobs["release-enterprise-macos"];
+  const intel = job.strategy.matrix.include.find((entry: any) => entry.target === "x86_64-apple-darwin");
+  expect(intel.platform).toBe("macos-26-intel");
+  expect(job["runs-on"]).toContain("shared_native == 'true' && matrix.target == 'x86_64-apple-darwin'");
 });
 
 test("every desktop target packages the shared export from its pinned release inputs", () => {

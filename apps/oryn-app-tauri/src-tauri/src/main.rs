@@ -56,7 +56,6 @@ mod audio_exclusions;
 mod whisper_vulkan_tests;
 mod auth_token;
 mod acquisition_handoff;
-mod brain_views;
 mod calendar;
 mod capture_session;
 mod chat_control;
@@ -772,6 +771,10 @@ async fn main() {
     // recover dumps produced by a previous run.
     #[cfg(target_os = "windows")]
     windows_crash_dump::install();
+
+    if let Err(error) = commands::finish_workspace_switch() {
+        eprintln!("oryn: could not finish workspace switch: {error}");
+    }
 
     // Check if telemetry is disabled via store setting (analyticsEnabled)
     let store_path = oryn_core::paths::default_oryn_data_dir().join("store.bin");

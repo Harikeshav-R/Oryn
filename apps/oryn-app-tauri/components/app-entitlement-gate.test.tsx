@@ -435,6 +435,7 @@ describe("AppEntitlementGate", () => {
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(mocks.stopOryn).not.toHaveBeenCalled();
 
+    mocks.state.user = baseUser();
     mocks.enterprise.authenticationState = "authenticated";
     mocks.enterprise.isManagedAuthenticated = true;
     rerender(<AppEntitlementGate>{protectedApp}</AppEntitlementGate>);
@@ -480,7 +481,7 @@ describe("AppEntitlementGate", () => {
     },
   );
 
-  it("offers account and enterprise-key routes in the fallback gate", () => {
+  it("offers browser sign-in in the managed fallback gate", () => {
     mocks.enterprise = {
       isManagedDeployment: true,
       isManagedDeploymentResolved: true,
@@ -491,11 +492,10 @@ describe("AppEntitlementGate", () => {
 
     render(<AppEntitlementGate>{protectedApp}</AppEntitlementGate>);
 
-    fireEvent.click(screen.getByRole("button", { name: /use enterprise key/i }));
-    expect(mocks.selectAuthenticationMethod).toHaveBeenCalledWith("license_key");
+    expect(screen.queryByRole("button", { name: /use enterprise key/i })).not.toBeInTheDocument();
 
     fireEvent.click(
-      screen.getByRole("button", { name: /sign in with enterprise account/i })
+      screen.getByRole("button", { name: /^sign in$/i })
     );
     expect(mocks.selectAuthenticationMethod).toHaveBeenCalledWith("account");
     expect(mocks.openLoginWindow).toHaveBeenCalled();
@@ -523,8 +523,7 @@ describe("AppEntitlementGate", () => {
     expect(mocks.openLoginWindow).toHaveBeenCalled();
   });
 
-  it("does not force enterprise sign-in after key authentication", () => {
-    vi.stubEnv("TAURI_ENV_DEBUG", "true");
+  it("locks the app after account logout even when the enterprise key is still valid", () => {
     mocks.enterprise = {
       isManagedDeployment: true,
       isManagedDeploymentResolved: true,
@@ -532,12 +531,23 @@ describe("AppEntitlementGate", () => {
       authenticationError: null,
       isManagedAuthenticated: true,
     };
-    mocks.state.user = null;
+    mocks.state.user = baseUser();
 
-    render(<AppEntitlementGate>{protectedApp}</AppEntitlementGate>);
-
+    const { rerender } = render(<AppEntitlementGate>{protectedApp}</AppEntitlementGate>);
     expect(screen.getByTestId("protected-app")).toBeInTheDocument();
+
+    mocks.state.user = null;
+    rerender(<AppEntitlementGate>{protectedApp}</AppEntitlementGate>);
+    expect(screen.queryByTestId("protected-app")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Sign in required" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Use enterprise key" })).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+    expect(mocks.openLoginWindow).toHaveBeenCalledWith(null, null);
     expect(mocks.stopOryn).not.toHaveBeenCalled();
+
+    mocks.state.user = baseUser();
+    rerender(<AppEntitlementGate>{protectedApp}</AppEntitlementGate>);
+    expect(screen.getByTestId("protected-app")).toBeInTheDocument();
   });
 
   it("opens the app for a signed-in free account", () => {
@@ -896,6 +906,13 @@ describe("AppEntitlementGate", () => {
     }
   });
 
+  it("lets a signed-out user explicitly choose another browser account", async () => {
+    mocks.state.user = null;
+    render(<AppEntitlementGate>{protectedApp}</AppEntitlementGate>);
+    fireEvent.click(await screen.findByRole("button", { name: "Use a different account" }));
+    expect(mocks.openLoginWindow).toHaveBeenCalledWith(true, null);
+  });
+
   it("uses enterprise authentication instead of consumer subscription gating", () => {
     mocks.enterprise = {
       isManagedDeployment: true,
@@ -932,7 +949,7 @@ describe("AppEntitlementGate", () => {
     }
   });
 
-  it("routes enterprise accounts away from the consumer app", async () => {
+  it("retries workspace verification from the installed app", async () => {
     mocks.state.user = baseUser({
       app_entitled: true,
       cloud_subscribed: true,
@@ -957,15 +974,9 @@ describe("AppEntitlementGate", () => {
     expect(screen.getByText(/belongs to Bungalow/i)).toBeInTheDocument();
     expect(screen.queryByTestId("protected-app")).not.toBeInTheDocument();
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /download oryn/i }),
-    );
-
-    const downloadUrl = String(mocks.open.mock.calls.at(-1)?.[0] ?? "");
-    expect(downloadUrl).toContain("/api/download");
-    expect(downloadUrl).toContain("token=verified");
-    expect(downloadUrl).toContain("channel=enterprise");
-    expect(downloadUrl).toContain("platform=windows");
+    fireEvent.click(screen.getByRole("button", { name: /refresh workspace access/i }));
+    await waitFor(() => expect(mocks.loadUser).toHaveBeenCalled());
+    expect(mocks.open).not.toHaveBeenCalled();
   });
 
   it("clears app auth and opens a fresh browser session when switching accounts", async () => {
@@ -1001,7 +1012,7 @@ describe("AppEntitlementGate", () => {
     expect(mocks.openLoginWindow).toHaveBeenCalledWith(true, null);
   });
 
-  it("does not route enterprise members away when they also have a consumer app subscription", () => {
+  it("waits for workspace policy when the member also has a personal subscription", () => {
     mocks.state.user = baseUser({
       app_entitled: true,
       cloud_subscribed: true,
@@ -1024,9 +1035,8 @@ describe("AppEntitlementGate", () => {
 
     expect(
       screen.queryByText(/workspace access required/i),
-    ).not.toBeInTheDocument();
-    expect(screen.getByTestId("protected-app")).toBeInTheDocument();
-    expect(mocks.stopOryn).not.toHaveBeenCalled();
+    ).toBeInTheDocument();
+    expect(screen.queryByTestId("protected-app")).not.toBeInTheDocument();
   });
 
   it("routes restricted enterprise members away even with a consumer subscription", () => {
@@ -1056,7 +1066,7 @@ describe("AppEntitlementGate", () => {
   });
 
   it.each(["pro_max", "pro_ultra"] as const)(
-    "does not route an enterprise workspace admin with a %s consumer plan away",
+    "waits for workspace authorization even with a %s personal plan",
     (plan) => {
       mocks.state.user = baseUser({
         app_entitled: true,
@@ -1080,9 +1090,8 @@ describe("AppEntitlementGate", () => {
 
       expect(
         screen.queryByText(/workspace access required/i),
-      ).not.toBeInTheDocument();
-      expect(screen.getByTestId("protected-app")).toBeInTheDocument();
-      expect(mocks.stopOryn).not.toHaveBeenCalled();
+      ).toBeInTheDocument();
+      expect(screen.queryByTestId("protected-app")).not.toBeInTheDocument();
     },
   );
 

@@ -5,25 +5,18 @@
 "use client";
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Building2, CreditCard, Download, KeyRound, LogIn, RefreshCw } from "lucide-react";
+import { Building2, CreditCard, LogIn, RefreshCw } from "lucide-react";
 import posthog from "posthog-js";
 import { open as openUrl } from "@tauri-apps/plugin-shell";
-import {
-  arch as getOsArch,
-  platform as getOsPlatform,
-} from "@tauri-apps/plugin-os";
 import { Button } from "@/components/ui/button";
 import {
   AppUser,
-  ENTERPRISE_BUILDS_URL,
-  ENTERPRISE_DOWNLOAD_URL,
   getDeviceLimitStatus,
   getEnterpriseAccount,
   getLocalPlanPolicy,
   getOrgSeatAvailable,
   getPaidPlanPolicyDeadlineMs,
   hasAppEntitlement,
-  hasConsumerAppSubscription,
   isDevBillingBypassEnabled,
   isDevLoginSkipEnabled,
   isDevLoginEnabled,
@@ -38,9 +31,10 @@ import {
 } from "@/lib/app-entitlement";
 import { useSettings } from "@/lib/hooks/use-settings";
 import { useManagedPolicy } from "@/lib/hooks/use-managed-policy";
+import { invalidateEnterpriseBuildStatus } from "@/lib/hooks/use-is-enterprise-build";
 import { isPrimaryWindow } from "@/lib/utils/is-primary-window";
 import { commands } from "@/lib/utils/tauri";
-import { EnterpriseLicensePrompt } from "@/components/enterprise-license-prompt";
+import { SwitchToPersonalAccount } from "@/components/switch-to-personal-account";
 import { StartupLoader } from "@/components/startup-loader";
 import { useGT } from "gt-react";
 
@@ -60,31 +54,6 @@ export type StartupAuthenticationStatus =
 
 export const StartupAuthenticationContext =
   React.createContext<StartupAuthenticationStatus>("authenticated");
-
-function getDownloadPlatform(): string | null {
-  try {
-    const os = getOsPlatform();
-    if (os === "windows")
-      return getOsArch() === "aarch64" ? "windows-arm" : "windows";
-    if (os === "macos")
-      return getOsArch() === "aarch64" ? "macos-arm" : "macos-intel";
-    if (os === "linux") return "linux";
-  } catch {}
-  return null;
-}
-
-function getEnterpriseDownloadUrl() {
-  try {
-    const url = new URL(ENTERPRISE_DOWNLOAD_URL);
-    url.searchParams.set("token", "verified");
-    url.searchParams.set("channel", "enterprise");
-    const platform = getDownloadPlatform();
-    if (platform) url.searchParams.set("platform", platform);
-    return url.toString();
-  } catch {
-    return ENTERPRISE_BUILDS_URL;
-  }
-}
 
 function EntitlementShell({
   title,
@@ -134,13 +103,7 @@ export function AppEntitlementGate({
     authenticationError,
     isManagedAuthenticated,
     selectAuthenticationMethod,
-    submitLicenseKey,
-    policy: managedPolicy,
   } = useManagedPolicy();
-  // When the org policy requires account sign-in, the license key can't
-  // authenticate — don't offer it. Best-effort: known from the last fetched
-  // or cached policy, and always known right after a key was refused.
-  const licenseKeyAllowed = !managedPolicy?.requireAccountLogin;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
   const [seatRequestSubmitting, setSeatRequestSubmitting] = useState(false);
@@ -172,7 +135,6 @@ export function AppEntitlementGate({
   // them; computing it last could observe "expired" after they observed paid.
   const paidPolicyDeadlineMs = getPaidPlanPolicyDeadlineMs(user, Date.now());
   const isEntitled = hasAppEntitlement(user);
-  const hasConsumerSubscription = hasConsumerAppSubscription(user);
   const localPlanPolicy = getLocalPlanPolicy(user);
   const needsRefresh = needsAppEntitlementRefresh(user);
   const enterpriseAccount = getEnterpriseAccount(user);
@@ -267,8 +229,13 @@ export function AppEntitlementGate({
   // read failure, getCloudToken() may return nothing while verified plan truth
   // remains in store.bin. Keep retrying locally, but gate unknown evidence
   // immediately so restarting the webview cannot reset an access grace period.
+  // A device key can authorize managed recording independently of the
+  // person using the desktop. Opening the desktop still requires a session.
+  const needsManagedAccountSession =
+    isManagedDeployment && isManagedAuthenticated && !user?.token;
   const shouldGateForEnterpriseLogin =
-    isManagedDeployment && authenticationState === "account";
+    isManagedDeployment &&
+    (authenticationState === "account" || needsManagedAccountSession);
   const shouldGateForConsumerLogin =
     !devBypass &&
     !devLoginSkip &&
@@ -286,9 +253,7 @@ export function AppEntitlementGate({
     !devLoginSkip &&
     !isManagedDeployment &&
     Boolean(user?.token) &&
-    enterpriseAccount?.requires_enterprise_app === true &&
-    (!hasConsumerSubscription ||
-      enterpriseAccount.restrict_consumer_build_access === true);
+    enterpriseAccount?.requires_enterprise_app === true;
   const shouldGateForOrgSeat =
     !devBypass &&
     !devLoginSkip &&
@@ -317,7 +282,7 @@ export function AppEntitlementGate({
     : !isManagedDeploymentResolved
       ? true
       : isManagedDeployment
-        ? !isManagedAuthenticated
+        ? !isManagedAuthenticated || needsManagedAccountSession
         : shouldGateForEnterpriseApp ||
           shouldGateForOrgSeat ||
           shouldGateForDeviceLimit ||
@@ -551,14 +516,6 @@ export function AppEntitlementGate({
     }
     commands.openLoginWindow(true, null);
   }, [updateSettings]);
-
-  const downloadOryn = useCallback(() => {
-    const url = getEnterpriseDownloadUrl();
-    posthog.capture("app_entitlement_enterprise_download_clicked", {
-      org_name: enterpriseAccount?.org_name ?? null,
-    });
-    openUrl(url).catch(() => window.open(url, "_blank"));
-  }, [enterpriseAccount?.org_name]);
 
   const requestOrgSeat = useCallback(async () => {
     const token = user?.token;
@@ -837,11 +794,11 @@ export function AppEntitlementGate({
     );
   }
 
-  if (isManagedDeployment && authenticationState === "choice") {
+  if (isManagedDeployment && (authenticationState === "choice" || authenticationState === "license_key")) {
     return (
       <EntitlementShell
         title={ui("Enterprise access")}
-        description={ui("Use your organization account or the enterprise key provided by your administrator.")}
+        description={ui("Sign in with your workspace account.")}
       >
         <div className="flex flex-col gap-3">
           <Button
@@ -852,38 +809,11 @@ export function AppEntitlementGate({
             className="w-full gap-2"
           >
             <LogIn className="h-4 w-4" />
-            Sign in with enterprise account
+            Sign in
           </Button>
-          {licenseKeyAllowed && (
-            <Button
-              onClick={() => selectAuthenticationMethod("license_key")}
-              variant="outline"
-              className="w-full gap-2"
-            >
-              <KeyRound className="h-4 w-4" />
-              Use enterprise key
-            </Button>
-          )}
+          <SwitchToPersonalAccount />
         </div>
         {devLoginBlock}
-      </EntitlementShell>
-    );
-  }
-
-  if (isManagedDeployment && authenticationState === "license_key") {
-    return (
-      <EntitlementShell
-        title={ui("Enterprise key")}
-        description={authenticationError || ui("Enter the key provided by your administrator.")}
-      >
-        <EnterpriseLicensePrompt
-          embedded
-          onSubmit={submitLicenseKey}
-          onSignIn={() => {
-            selectAuthenticationMethod("account");
-            openLogin();
-          }}
-        />
       </EntitlementShell>
     );
   }
@@ -906,16 +836,7 @@ export function AppEntitlementGate({
             <LogIn className="h-4 w-4" />
             {signedIn ? ui("Use different account") : ui("Sign in")}
           </Button>
-          {licenseKeyAllowed && (
-            <Button
-              onClick={() => selectAuthenticationMethod("license_key")}
-              variant="outline"
-              className="w-full gap-2"
-            >
-              <KeyRound className="h-4 w-4" />
-              Use enterprise key
-            </Button>
-          )}
+          <SwitchToPersonalAccount />
         </div>
         {devLoginBlock}
       </EntitlementShell>
@@ -926,25 +847,25 @@ export function AppEntitlementGate({
     return (
       <EntitlementShell
         title={ui("Workspace access required")}
-        description={ui("{value1} belongs to {value2}. Install the latest Oryn and sign in to apply your workspace’s recording and upload policies.", { value1: email, value2: enterpriseOrgName })}
+        description={ui("{value1} belongs to {value2}. Oryn is verifying your workspace’s recording and upload policies.", { value1: email, value2: enterpriseOrgName })}
       >
         <div className="flex flex-col gap-3">
-          <Button onClick={downloadOryn} className="w-full gap-2">
-            <Download className="h-4 w-4" />
-            Download Oryn
-          </Button>
           <Button
-            onClick={() =>
-              openUrl(ENTERPRISE_BUILDS_URL).catch(() =>
-                window.open(ENTERPRISE_BUILDS_URL, "_blank"),
-              )
-            }
-            variant="outline"
+            onClick={() => {
+              invalidateEnterpriseBuildStatus();
+              void refreshUser();
+            }}
+            disabled={isRefreshing}
             className="w-full gap-2"
           >
-            <Building2 className="h-4 w-4" />
-            Open workspace downloads
+            <RefreshCw className="h-4 w-4" />
+            {ui("Refresh workspace access")}
           </Button>
+          {refreshError && (
+            <p role="alert" className="text-xs text-destructive">
+              {refreshError}
+            </p>
+          )}
           <Button
             onClick={useDifferentAccount}
             variant="ghost"
@@ -1074,6 +995,9 @@ export function AppEntitlementGate({
           <Button onClick={openLogin} className="w-full gap-2">
             <LogIn className="h-4 w-4" />
             Sign in
+          </Button>
+          <Button variant="outline" onClick={() => commands.openLoginWindow(true, null)}>
+            {ui("Use a different account")}
           </Button>
         </div>
         {devLoginBlock}

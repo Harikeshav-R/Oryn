@@ -1618,6 +1618,8 @@ mod imp {
         Unavailable(String),
     }
 
+    const POLICY_REFRESH_SUPERSEDED: &str = "enterprise_policy_refresh_superseded";
+
     #[derive(Deserialize)]
     struct EnterpriseErrorResponse {
         code: Option<String>,
@@ -1705,7 +1707,7 @@ mod imp {
         // enrollment. Paused and hidden devices must remain manageable.
         if !apply_runtime_policy(&mut policy) {
             return Err(NativePolicyFetchError::Unavailable(
-                "superseded enterprise policy response; latest refresh owns desired state".into(),
+                POLICY_REFRESH_SUPERSEDED.into(),
             ));
         }
         Ok(policy)
@@ -2072,7 +2074,7 @@ mod imp {
                 }
                 Ok(())
             })
-            .ok_or("enterprise authorization superseded by a newer policy refresh")?
+            .ok_or(POLICY_REFRESH_SUPERSEDED)?
     }
 
     fn revoke_current_policy(app: &tauri::AppHandle, request: u64, reason: &'static str) {
@@ -2263,6 +2265,9 @@ mod imp {
                 "enterprise credential was rejected".into(),
             ),
             Err(NativePolicyFetchError::Unavailable(error)) => {
+                if error == POLICY_REFRESH_SUPERSEDED {
+                    return Err(error);
+                }
                 return Err(format!("enterprise policy is unavailable: {error}"))
             }
         };
@@ -2613,20 +2618,11 @@ mod imp {
                         .await
                     {
                         Ok(remote) => {
-                            info!(
-                                "enterprise sync: device auto-configured from {} (org={})",
-                                url,
-                                remote.org_name.as_deref().unwrap_or("?")
-                            );
-                            if let Err(e) = crate::commands::persist_enterprise_device_config(
-                                Some(&remote.license_key),
-                                remote.ingest_url.as_deref(),
-                            ) {
-                                warn!("enterprise sync: failed to persist device config: {e}");
+                            if crate::commands::get_cloud_token().as_deref()
+                                != Some(token.as_str())
+                            {
+                                continue;
                             }
-                            // Loop around immediately: the file (or the
-                            // in-memory values on persist failure) now
-                            // satisfies from_env_with_fallback.
                             if let Some(cfg) = EnterpriseSyncConfig::from_env_with_fallback(
                                 app_data_dir.clone(),
                                 device_id.clone(),
@@ -2634,7 +2630,26 @@ mod imp {
                                 Some(remote.license_key.clone()),
                                 remote.ingest_url.clone(),
                             ) {
-                                break cfg;
+                                // Record the boundary before persisting enrollment credentials.
+                                // Personal capture may already exist on a device switching modes.
+                                let cursor = ee_sync::Cursor::for_account_enrollment(chrono::Utc::now());
+                                match cursor.save(&cfg.cursor_path) {
+                                    Ok(()) => {
+                                        if let Err(error) = crate::commands::persist_sign_in_enrollment(
+                                            &remote.license_key,
+                                            remote.ingest_url.as_deref(),
+                                        ) {
+                                            warn!("enterprise sync: failed to persist device config: {error}");
+                                            tokio::time::sleep(std::time::Duration::from_secs(CONFIG_POLL_SECS)).await;
+                                            continue;
+                                        }
+                                        info!("enterprise sync: device auto-configured from verified workspace sign-in");
+                                        break cfg;
+                                    }
+                                    Err(error) => {
+                                        warn!("enterprise sync: could not persist the workspace upload boundary: {error}");
+                                    }
+                                }
                             }
                         }
                         Err(e) => {
@@ -4358,6 +4373,32 @@ mod imp {
             assert!(old_result.is_ok());
             assert!(new_result.is_ok());
             assert!(!policy.snapshot().allowed);
+        }
+
+        #[tokio::test]
+        async fn superseded_policy_response_requests_an_authorization_retry() {
+            use wiremock::{matchers::path, Mock, MockServer, ResponseTemplate};
+            let server = MockServer::start().await;
+            Mock::given(path("/policy"))
+                .respond_with(ResponseTemplate::new(200).set_body_json(serde_json::json!({})))
+                .mount(&server)
+                .await;
+            let refresh = crate::enterprise::managed_settings::PolicyRefresh::default();
+            let older = refresh.begin();
+            refresh.begin();
+            let result = super::fetch_and_apply_native_policy(
+                &reqwest::Client::new(),
+                &format!("{}/policy", server.uri()),
+                "fixture-device",
+                &super::EnterprisePolicyCredential::LicenseKey("fixture-key".into()),
+                |_| refresh.apply(older, || panic!("stale policy applied")).is_some(),
+            )
+            .await;
+            assert!(matches!(
+                result,
+                Err(NativePolicyFetchError::Unavailable(code))
+                    if code == super::POLICY_REFRESH_SUPERSEDED
+            ));
         }
 
         #[tokio::test]
