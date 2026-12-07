@@ -2083,18 +2083,6 @@ async redactPiiForFeedback(text: string, settingsJson: string) : Promise<Result<
 }
 },
 /**
- * Strict contribution redaction. No regex-only fallback, no content-bearing
- * errors, no capture settings, and no chunk boundaries through identifiers.
- */
-async redactWorkflowContribution(text: string) : Promise<Result<string, string>> {
-    try {
-    return { status: "ok", data: await TAURI_INVOKE("redact_workflow_contribution", { text }) };
-} catch (e) {
-    if(e instanceof Error) throw e;
-    else return { status: "error", error: e  as any };
-}
-},
-/**
  * Tauri command: re-encrypt store.bin after frontend saves.
  *
  * Runs on a blocking worker. The previous sync command ran `fsync` of a
@@ -4478,7 +4466,7 @@ export type SyncStatusResponse = { enabled: boolean; isSyncing: boolean; lastSyn
  * subdomain, and exception semantics without introducing a second setting.
  */
 export type UrlRule = string | DomainRule
-export type User = { id: string | null; name: string | null; email: string | null; image: string | null; token: string | null; clerk_id: string | null; api_key: string | null; credits: Credits | null; stripe_connected: boolean | null; stripe_account_status: string | null; github_username: string | null; bio: string | null; website: string | null; contact: string | null; cloud_subscribed: boolean | null; credits_balance: number | null; app_entitled: boolean | null; subscription_plan: string | null; entitlement: JsonValue | null; enterprise_account: JsonValue | null }
+export type User = { id: string | null; name: string | null; email: string | null; image: string | null; token: string | null; clerk_id: string | null; api_key: string | null; credits: Credits | null; stripe_connected: boolean | null; stripe_account_status: string | null; github_username: string | null; bio: string | null; website: string | null; contact: string | null; cloud_subscribed: boolean | null; credits_balance: number | null; app_entitled: boolean | null; subscription_plan: string | null; entitlement: JsonValue | null; enterprise_account: JsonValue | null; recording_block_reason: string | null }
 export type ViewerContent = { kind: "text"; text: string; name: string; path: string; truncated: boolean; total_bytes: number } | { kind: "image"; data_url: string; name: string; path: string } |
 /**
  * Non-text, non-image file (random binary). The UI surfaces a

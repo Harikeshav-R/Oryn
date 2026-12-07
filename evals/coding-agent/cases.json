@@ -4460,10 +4460,6 @@
         "apps/oryn-app-tauri/components/workflows/workflow-tasks-prompt.tsx"
       ],
       "gate": "advisory",
-      "trigger_paths": [
-        "apps/oryn-app-tauri/components/workflows/workflow-tasks-prompt.tsx",
-        "apps/oryn-app-tauri/components/workflows/workflow-sharing-controls.tsx"
-      ],
       "tags": [
         "regression",
         "escaped-failure",

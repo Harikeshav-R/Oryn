@@ -207,6 +207,9 @@ pub(crate) fn server_access_allowed(app: &tauri::AppHandle, store: &SettingsStor
 /// Personal accounts may record on a verified free plan. Managed accounts and
 /// deployments require native organization policy and seat authorization.
 pub(crate) fn recording_access_allowed(app: &tauri::AppHandle, store: &SettingsStore) -> bool {
+    if !crate::app_mode::for_settings(store) && basic_domain_blocks_capture(&store.user) {
+        return false;
+    }
     let trial_activation_paywall = !crate::should_skip_onboarding()
         && OnboardingStore::get(app)
             .ok()
@@ -241,6 +244,11 @@ pub(crate) fn recording_access_allowed(app: &tauri::AppHandle, store: &SettingsS
         trial_activation_paywall,
         authentication_status,
     )
+}
+
+fn basic_domain_blocks_capture(user: &crate::store::User) -> bool {
+    user.subscription_plan.as_deref() == Some("standard")
+        && user.recording_block_reason.as_deref() == Some("basic_domain_limit")
 }
 
 fn require_recording_access(app: &tauri::AppHandle, store: &SettingsStore) -> Result<(), String> {
@@ -427,6 +435,34 @@ fn history_access_restricted(is_enterprise_build: bool, free_or_unattributed: bo
 
 fn capture_intended_now(wants_recording: &AtomicBool) -> bool {
     wants_recording.load(Ordering::SeqCst)
+}
+
+/// The verified cloud-processing grant enables the ledger, regardless of
+/// installer identity. Hold the slot while checking intent and starting capture.
+pub(crate) async fn start_raw_capture_before_database(
+    app: &tauri::AppHandle,
+    config: &RecordingConfig,
+    capture: &Mutex<Option<CaptureSession>>,
+    wants_recording: &AtomicBool,
+) -> Option<tokio::sync::oneshot::Receiver<()>> {
+    let mut slot = capture.lock().await;
+    if !oryn_core::raw_capture_ledger::is_enabled()
+        || !capture_intended_now(wants_recording)
+        || slot.is_some()
+    {
+        return None;
+    }
+    match CaptureSession::start_without_database(app, config).await {
+        Ok(mut session) => {
+            let shutdown = session.hold_runtime_until_stopped();
+            install_capture_session(&mut slot, session);
+            Some(shutdown)
+        }
+        Err(error) => {
+            warn!(%error, "could not start capture before SQLite");
+            None
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -1784,23 +1820,13 @@ async fn spawn_oryn_after_migration(
 
             server_runtime.block_on(async move {
                 let (runtime_lifetime, runtime_finished) = tokio::sync::oneshot::channel();
-                // Enterprise source capture precedes the derived database. It
-                // uses the normal recording intent and native permissions.
-                let mut early_shutdown = None;
-                if crate::app_mode::is_enterprise_package()
-                    && crate::app_mode::is_managed(&app_for_capture)
-                {
-                    let mut slot = capture_arc.lock().await;
-                    if capture_intended_now(&wants_recording) && slot.is_none() {
-                        match CaptureSession::start_without_database(&app_for_capture, &recording_config).await {
-                            Ok(mut capture) => {
-                                early_shutdown = Some(capture.hold_runtime_until_stopped());
-                                install_capture_session(&mut slot, capture);
-                            }
-                            Err(error) => warn!(%error, "could not start capture before SQLite"),
-                        }
-                    }
-                }
+                let early_shutdown = start_raw_capture_before_database(
+                    &app_for_capture,
+                    &recording_config,
+                    &capture_arc,
+                    &wants_recording,
+                )
+                .await;
 
                 // The history reserve does not apply to the raw spool. Do not
                 // open or reattach history while an authorized raw session is running below it.
@@ -2296,6 +2322,20 @@ mod spawn_lifecycle_lock_tests {
 
 #[cfg(test)]
 mod capture_intent_tests {
+    #[test]
+    fn basic_domain_blocks_capture_only_for_basic_with_the_explicit_decision() {
+        let mut user = crate::store::User {
+            subscription_plan: Some("standard".into()),
+            ..Default::default()
+        };
+        assert!(!super::basic_domain_blocks_capture(&user));
+        user.recording_block_reason = Some("basic_domain_limit".into());
+        let saved = serde_json::to_value(&user).unwrap();
+        let mut restored = serde_json::from_value::<crate::store::User>(saved).unwrap();
+        assert!(super::basic_domain_blocks_capture(&restored));
+        restored.subscription_plan = Some("pro".into());
+        assert!(!super::basic_domain_blocks_capture(&restored));
+    }
     use super::capture_intended_now;
     use std::sync::atomic::{AtomicBool, Ordering};
 

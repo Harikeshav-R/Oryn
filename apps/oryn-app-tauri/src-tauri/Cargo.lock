@@ -11381,7 +11381,7 @@ dependencies = [
 
 [[package]]
 name = "oryn-app"
-version = "2.7.176"
+version = "2.7.185"
 dependencies = [
  "aes 0.8.4",
  "aes-gcm 0.10.3",
@@ -11440,6 +11440,7 @@ dependencies = [
  "regex",
  "reqwest 0.13.4",
  "resvg",
+ "rsa",
  "rusqlite",
  "oryn-a11y",
  "oryn-audio",
