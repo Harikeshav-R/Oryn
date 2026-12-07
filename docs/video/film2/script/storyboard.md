@@ -9,17 +9,17 @@ Narration counts (whitespace-delimited words):
 | Section | VO words | Cap |
 |---|---:|---:|
 | N1 Hook | 42 | 42 |
-| N2 Priya's work | 31 | 34 |
-| N3 Watch | 32 | 40 |
+| N2 Priya's work | 34 | 34 |
+| N3 Watch | 36 | 40 |
 | N4 How it works | 39 | 40 |
-| N5 Learn | 57 | 62 |
-| N6 Run | 76 | 96 |
+| N5 Learn | 59 | 62 |
+| N6 Run | 95 | 96 |
 | N7 Check | 38 | 40 |
-| N8 Guide | 27 | 30 |
+| N8 Guide | 35 | 35 |
 | N9 Fix | 44 | 46 |
 | N10 Built with IBM Bob | 23 | 30 |
 | N11 Value + close | 24 | 26 |
-| Total | 433 | 486 |
+| Total | 469 | 491 |
 
 ## Clip table
 
@@ -107,7 +107,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “INV-48210 · Brightwater Industrial · $6,240.00”
 - rail: hidden
 - claims: C-13, C-21
-- vo: Priya opens a supplier invoice.
+- vo: Priya opens a supplier invoice from Brightwater Industrial.
 
 ### S-202
 - start: 20
@@ -228,7 +228,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “Observed steps” · “Opened email” · “Read invoice” · “Found PO” · “Compared” · “Posted”
 - rail: Watch active; done: none; future: Learn, Run, Check, Guide, Fix
 - claims: C-18
-- vo: As she works, each step appears in order.
+- vo: As she works, each step appears in order. From email to comparison.
 
 ## N4 How it works
 
@@ -385,7 +385,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “SIM-AP-RECON” · “22 passed · 6 expected safe escalations · 0 failed”
 - rail: Learn active; done: Watch; future: Run, Check, Guide, Fix
 - claims: C-12
-- vo: Before it runs, Oryn tests it on twenty-eight past cases.
+- vo: Before it runs, Oryn tests it on twenty-eight past cases. None fail.
 
 ### S-506
 - start: 90
@@ -489,7 +489,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “09:00:12  › Entered INV-48210”
 - rail: Run active; done: Watch, Learn; future: Check, Guide, Fix
 - claims: C-13
-- vo: 
+- vo: It enters the bill reference.
 
 ### S-606
 - start: 111
@@ -506,7 +506,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “09:00:15  › Entered $6,240.00”
 - rail: Run active; done: Watch, Learn; future: Check, Guide, Fix
 - claims: C-13
-- vo: 
+- vo: Then it enters the amount.
 
 ### S-607
 - start: 114
@@ -523,7 +523,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “09:00:18  › Submitted bill”
 - rail: Run active; done: Watch, Learn; future: Check, Guide, Fix
 - claims: C-13, C-22
-- vo: Then it submits the bill.
+- vo: Then it submits the bill in NetSuite.
 
 ### S-608
 - start: 117
@@ -583,7 +583,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - sfx: []
 - music: drive
 - oncam: false
-- screen: Silence on the voice: the counters climb quickly and the tiles cycle through their steps. The eye follows the header counters.
+- screen: The counters climb quickly and the tiles cycle through their steps; the voice (A6) names the rising counters. The eye follows the header counters.
 - clip: f2-n6-agent-wall f210–f329
 - cursor: eleven cyan agent cursors (tiles 2–12; each turns ink when its agent stops)
 - motion: push to job-header 1.04→1.12 over 2.0 s from 127.0, power2.inOut; return to agent-wall by 131.0
@@ -591,7 +591,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “Processed” · “Outcome Verified”
 - rail: Run active; done: Watch, Learn; future: Check, Guide, Fix
 - claims: C-23
-- vo: 
+- vo: The counters rise as the windows update.
 
 ### S-612
 - start: 131
@@ -765,7 +765,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “The $38.50 handling fee is covered by approved terms. Enter it on its own line; do not flag a mismatch.” · “AP-RULE-017 · Supplier handling fees”
 - rail: Guide active; done: Watch, Learn, Run, Check; future: Fix
 - claims: C-14
-- vo: Before a common mistake, it speaks up.
+- vo: Before a common mistake, it speaks up. The warning explains the fee.
 
 ### S-803
 - start: 171
@@ -782,7 +782,7 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 - text: “$38.50” · “$4,213.50”
 - rail: Guide active; done: Watch, Learn, Run, Check; future: Fix
 - claims: C-14
-- vo: The fee is covered, so she enters it separately.
+- vo: The fee is covered, so she enters it separately. The step completes.
 
 ## N9 Fix
 

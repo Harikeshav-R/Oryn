@@ -19,8 +19,8 @@ const differences = [];
 const flags = [];
 const fail = (message) => errors.push(message);
 const clips = [...fragment.matchAll(/<audio\b[^>]*>/g)].map(([tag]) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]])));
-if (manifest.length !== 52) fail(`Manifest count ${manifest.length}, expected 52`);
-if (clips.length !== 52) fail(`Fragment count ${clips.length}, expected 52`);
+if (manifest.length !== 55) fail(`Manifest count ${manifest.length}, expected 55`);
+if (clips.length !== 55) fail(`Fragment count ${clips.length}, expected 55`);
 console.log('S-ID | host | start | ffprobe duration | end | slack | window end');
 for (let i = 0; i < manifest.length; i++) {
   const entry = manifest[i];
