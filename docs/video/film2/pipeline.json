@@ -6,7 +6,7 @@
     "main"
   ],
   "createdAt": "2026-12-06T20:49:39.294Z",
-  "updatedAt": "2026-12-07T05:19:28.799Z",
+  "updatedAt": "2026-12-07T17:49:12.701Z",
   "stages": {
     "S00": {
       "name": "intake",
@@ -137,9 +137,22 @@
       "deps": [
         "S07"
       ],
-      "status": "pending",
-      "outputs": [],
-      "notes": []
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/audio/music.wav",
+        "demo/video/film2/audio/sfx.wav",
+        "demo/video/film2/audio/guide.wav",
+        "demo/video/film2/audio/sources.json",
+        "demo/video/film2/audio/beat-grid.json",
+        "demo/video/film2/audio/beat-analysis.json",
+        "demo/video/film2/audio/cue-ledger.json",
+        "demo/video/film2/audio/cue-sheet.md",
+        "demo/video/film2/audio/teleprompter.html",
+        "demo/video/film2/work/AUD-01-notes.md"
+      ],
+      "notes": [],
+      "startedAt": "2026-12-07T05:24:03.086Z",
+      "finishedAt": "2026-12-07T17:49:12.701Z"
     },
     "S09": {
       "name": "narration",

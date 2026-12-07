@@ -142,6 +142,11 @@ S04 is not skipped: it is the Bob-footage ingest (F2-FTG-01). No presenter foota
 ### S06 scenes
 ### S07 assemble & polish
 ### S08 score
+
+- **Q1 Music source (decided, owner, ROADMAP 0.2):** the authorized owner-approved track `demo/video/audio/music/guitar-a-minor-120bpm.mp3` (120 BPM, A minor, 4/4). Source rights and credit exactly as recorded in `demo/video/audio/hackathon-sources.json` and CREDITS. `tunetank-dreamy-soft-house-348246.mp3` is never used.
+- **Q2 Sound character (decided):** a restrained bed with sparse causal effects; the storyboard `- music:` states (restrained, build, lift, drive, resolve) shape gain and low-pass only. SFX come only from the existing library `demo/video/audio/sfx/` (manifest.json, CREDITS.md); no synthesized film sound; only the rehearsal guide uses generated beeps.
+- Cue timing comes from the locked picture, never from the scratch voice; speech ducking is F2-AUD-02's job (AUD-01 tucks the music by entry state only).
+- **Owner verdict (2026-12-07, F2-AUD-01 form):** score approved; music level "quieter" (applied as -3 dB). The am_adam voice and the nine A6 lines were not rated. New owner request (open, not applied): a section saying Oryn works for any workflow in any business that can be observed on the screen, the invoice reconciler being only an example; a new screen is allowed and modifying the locked video is authorized. It needs an amendment before F2-VO-02. See `demo/video/film2/work/AUD-01-deviations.md`.
 ### S09 narration
 ### S10 captions & conform
 ### S11 mix
