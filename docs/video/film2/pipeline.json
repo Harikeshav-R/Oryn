@@ -6,7 +6,7 @@
     "main"
   ],
   "createdAt": "2026-12-06T20:49:39.294Z",
-  "updatedAt": "2026-12-07T20:18:01.158Z",
+  "updatedAt": "2026-12-07T20:37:42.062Z",
   "stages": {
     "S00": {
       "name": "intake",
@@ -207,15 +207,24 @@
         "S07",
         "S11"
       ],
-      "status": "in-progress",
-      "outputs": [],
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/REVIEW.md",
+        "demo/video/film2/work/QA-02-notes.md",
+        "demo/video/film2/work/QA-02-deviations.md"
+      ],
       "notes": [
         {
           "at": "2026-12-07T20:18:01.158Z",
           "note": "F2-QA-01 AI version reviewed 2026-12-07 (no P0, owner approved, ship AI only); QA-02 AI delivery render, SUB-01 thumbnail, QA-03, SUB-04 pending"
+        },
+        {
+          "at": "2026-12-07T20:37:42.062Z",
+          "note": "F2-QA-02 AI delivery inspected 2026-12-07; owner approved playback on the form; owner delivery not rendered; F2-QA-03 and F2-SUB-01 open"
         }
       ],
-      "startedAt": "2026-12-07T20:18:01.158Z"
+      "startedAt": "2026-12-07T20:20:55.408Z",
+      "finishedAt": "2026-12-07T20:37:42.062Z"
     },
     "S13": {
       "name": "submission-assets",

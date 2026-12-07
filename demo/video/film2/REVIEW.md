@@ -62,3 +62,20 @@ These are the owner's answers on the form; the model did not hear the file.
 
 ## 6. Weakest point and what stays open
 The weakest point is phone caption size (QA01-3): kept by the owner, so a phone viewer may not read the strip. Still open for later steps: delivery render and full-length owner playback (F2-QA-02), thumbnail (F2-SUB-01), choice and exact file (F2-QA-03), upload and link replacement by 12:00 ET Thu Dec 10 (F2-SUB-04). Runtime 3:52 is over the official 3-minute rule (owner-accepted risk).
+
+## 7. F2-QA-02 delivery, AI voice (2026-12-07)
+
+File: `demo/video/renders/film2-ai-voice.mp4` (untracked; 21,989,841 bytes; sha256 0e134cc890bc51311fc582e9bb9e83169c100b1d73ea32ef43fb8c4f4619b213), rendered from the committed root at HEAD 169e610 (`npx hyperframes render --fps 30 --quality delivery`). No agent listened; the owner owns the listening verdict. Receipts: `work/QA-02-notes.md`, `work/QA-02-deviations.md`; raw output under `work/qa02-snaps/` (gitignored).
+
+| Check | Measured on the delivery | Result |
+|---|---|---|
+| Video | H.264 yuv420p BT.709, 1920x1080, 30/1, 6,960 decoded frames, 232.000 s | pass |
+| Audio | one AAC-LC stereo 48 kHz stream, 232.000 s, -16.0 LUFS, LRA 3.7 LU, -1.6 dBTP, 0 full-scale samples; decoded samples identical to the QA-01 draft; premix offset 0, residual -54.1 dBFS | pass |
+| Known frames | 45 frames opened (first, 120 s seam, verification, Bob, last with the repository URL and tagline, ten boundaries at -1/0/+1); max mean diff to the QA-01 draft 0.485/255 | pass |
+| 120 s seam | lossless snapshots 119.967 = 120.0 (0 differing pixels); delivery frames differ by codec noise; 120.967 vs 121.0 differs because the wall animates | pass (see deviations) |
+| Black / freeze | 3 black and 67 freeze intervals, all equal to QA-01 and intended | pass |
+| Captions / audio | 99 cues = SRT, strip at 23 midpoints, absent in 6 gaps, 0 clipped samples, no hole over 0.5 s, no guide leakage | pass |
+| Privacy / truth | N10 masks, crop and `16x` window, no banned word, no secret | pass |
+| Gates | lint 0 errors / 10 warnings; check ok on both CLIs; timeline equals the QA-01 manifest; audio-check, scaffold, one audio lane, one caption host | pass |
+
+No new defect (P0 0, P1 0, P2 0); QA01-1..7 are unchanged. Owner answers on the delivery form (2026-12-07): playback "Approve as is" (the owner's verdict); upload file the AI delivery; thumbnail changed to a launch-style image (version 2 built, awaiting the owner). Not checked: listening of any kind, a real phone, logged-out playback (F2-SUB-04).
