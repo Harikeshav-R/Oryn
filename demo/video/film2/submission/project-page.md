@@ -46,7 +46,7 @@ Next steps include application-specific validation, evidence-backed outcome veri
 
 Title: Oryn: contest slides
 
-Film 2 slide PDF: **Pending export and approval.** Record its path only after export; attach the approved PDF.
+Film 2 slide PDF: `demo/video/film2/submission/oryn-film2-slides.pdf` (9 slides, exported; editable source `submission/slides/`). **Owner approval pending**: attach only after the owner reviews it.
 
 ## Questions: 3-Minute Video link
 

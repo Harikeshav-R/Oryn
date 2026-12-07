@@ -158,4 +158,8 @@ S04 is not skipped: it is the Bob-footage ingest (F2-FTG-01). No presenter foota
 - **Q1 Review priorities (F2-QA-01, 2026-12-07):** full size and 360 px phone size, including captions and dense product views; the 360 px caption cap height of 5.30 px is a measured risk, owner kept 40.5 px.
 - **Q2 Delivery approval (decided, owner, 2026-12-07):** ship the AI version only; the owner version is deferred and unreviewed. The owner answered the QA-01 form (approve the AI voice, keep the A8 screen and 3:52, keep captions, accept the SFX balance, keep the 66.8 MB premix in git). The owner plays the full delivery file before upload (F2-QA-02/QA-03); no model listened.
 ### S13 submission assets
+
+- **S13 (2026-12-07, owner "go with your recommendations"):** thumbnail v2 approved (launch-style, delivery frame 4200); the slide PDF (`demo/video/film2/submission/oryn-film2-slides.pdf`) and the page copy (`submission/project-page.md`) are drafts the owner reviews at the start of F2-SUB-04; the page's video link stays pending until the real upload exists. Notes: `demo/video/film2/work/F2-QA-03-deviations.md`.
 ### S14 upload
+
+- **S14 grill (recommended answers, to be confirmed in the F2-SUB-04 form):** destination YouTube, unlisted; the owner uploads themselves; the owner alone presses final submit; the first film's portal entry already exists and is edited. Prompt: `docs/video/film2/work/F2-SUB-04-prompt.md`.

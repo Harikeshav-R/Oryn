@@ -10,4 +10,4 @@ Version 2 (owner asked on 2026-12-07 for a launch-product, landing-page-style im
 - Checks (opened both sizes): headline and "Oryn" readable at 320x180; the six-step rail and the counters are readable only at full size; no private content (fictional suppliers and numbers from `facts/claims.md`: C-04, C-05, C-09, C-23); no caption strip, no half-typed state.
 - Risk: dense wall reads as texture at small size; the headline carries the message. If a plainer image is wanted, `thumbnail-src/index.html` takes another delivery frame in one line.
 
-Owner status: version 2 not yet shown to the owner (the owner's change request produced it). F2-SUB-01 stays unticked until the owner approves it.
+Owner status: version 2 approved by the owner on 2026-12-07 ("Thumbnail is fine"). F2-SUB-01 ticked.

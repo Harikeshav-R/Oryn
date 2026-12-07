@@ -12,5 +12,5 @@ Measurements and visual review only. No agent listened. The owner version was no
 **Gates (D5):** lint 0 errors/10 warnings; check ok on 0.10.21 and 0.9.85; timeline identical to `QA-01-manifest.json`; audio-check, build-scaffold pass; one `f2-mix-ai`, one `n-captions-ai`; stem and mix sha256 equal the mounted premix; preview HTTP 200.
 **Cold read (D7):** storyline and numbers consistent (196+15+2+1=214, 63 h, 32.1 h, $4,175.00+$38.50=$4,213.50); named people may read as a real deployment before "one example" at 218 s (accepted wording).
 **Defects:** none new (P0 0, P1 0, P2 0). QA01-1..7 stay as recorded.
-**Owner (form 2026-12-07):** full playback: "Approve as is" (the owner's verdict; the model did not hear the file). Upload file: the AI delivery. Thumbnail: change requested, a launch/landing-page style; version 2 built (`submission/thumbnail*`), not yet shown.
-**Open:** owner approval of thumbnail v2 (F2-SUB-01); F2-QA-03 owner confirms the exact file by 09:00 ET Thu 2026-12-10; F2-SUB-04 upload and link replacement by 12:00 ET, logged-out playback.
+**Owner (forms 2026-12-07):** full playback: "Approve as is" (the owner's verdict; the model did not hear the file). Exact upload file: the AI delivery (recorded as the F2-QA-03 selection, `work/F2-QA-03-deviations.md`). Thumbnail: version 1 rejected, version 2 (launch style) approved.
+**Open:** F2-SUB-04 only: upload and link replacement by 12:00 ET Thu 2026-12-10, logged-out playback, owner review of the slide PDF and page text. Prompt: `docs/video/film2/work/F2-SUB-04-prompt.md`.

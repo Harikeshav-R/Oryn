@@ -6,7 +6,7 @@
     "main"
   ],
   "createdAt": "2026-12-06T20:49:39.294Z",
-  "updatedAt": "2026-12-07T20:37:42.062Z",
+  "updatedAt": "2026-12-07T20:44:15.363Z",
   "stages": {
     "S00": {
       "name": "intake",
@@ -231,9 +231,19 @@
       "deps": [
         "S12"
       ],
-      "status": "pending",
-      "outputs": [],
-      "notes": []
+      "status": "done",
+      "outputs": [
+        "demo/video/film2/submission/thumbnail.png",
+        "demo/video/film2/submission/oryn-film2-slides.pdf",
+        "demo/video/film2/submission/project-page.md"
+      ],
+      "notes": [
+        {
+          "at": "2026-12-07T20:44:15.363Z",
+          "note": "Thumbnail v2 owner-approved 2026-12-07; slides PDF and page copy drafted, owner review at SUB-04 start; video link pending upload"
+        }
+      ],
+      "finishedAt": "2026-12-07T20:44:15.363Z"
     },
     "S14": {
       "name": "upload",

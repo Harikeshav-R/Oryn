@@ -35,11 +35,11 @@ Raw command output lives in `demo/video/film2/work/qa02-snaps/` (gitignored, loc
 | # | Question | Answer | Status |
 |---|---|---|---|
 | 1 | Full playback of `film2-ai-voice.mp4` | Approve as is | Recorded as the owner's verdict; the model did not hear the file |
-| 2 | Thumbnail | Change: "generate a thumbnail that could be used for a launch product as well (something like a landing page)" | Version 2 built (`submission/thumbnail*`); owner approval pending |
-| 3 | Exact file to upload | The AI delivery `film2-ai-voice.mp4` | Recorded; F2-QA-03 still has to confirm it against the inspected file |
+| 2 | Thumbnail | Change: "generate a thumbnail that could be used for a launch product as well (something like a landing page)" | Version 2 built, then approved by the owner ("Thumbnail is fine", 2026-12-07); F2-SUB-01 ticked |
+| 3 | Exact file to upload | The AI delivery `film2-ai-voice.mp4` | Recorded as the F2-QA-03 selection (`F2-QA-03-deviations.md`) |
 
 ## Notes for later steps
-- **F2-SUB-01:** show `submission/thumbnail.png` (v2) to the owner; tick only on approval. Rebuild: edit `thumbnail-src/index.html`, run `chrome-headless-shell --screenshot`, see `submission/thumbnail-review.md`.
-- **F2-QA-03:** the owner confirms `demo/video/renders/film2-ai-voice.mp4` (sha256 above) by 09:00 ET Thu 2026-12-10. The file is untracked; if it is re-rendered, re-run D1-D4.
+- **F2-SUB-01:** done; the owner approved `submission/thumbnail.png` (v2). Rebuild: edit `thumbnail-src/index.html`, run `chrome-headless-shell --screenshot`, see `submission/thumbnail-review.md`.
+- **F2-QA-03:** done on the owner's form answer (`F2-QA-03-deviations.md`); the file `demo/video/renders/film2-ai-voice.mp4` is untracked and its selection is void if it is re-rendered (re-run D1-D4 and ask again).
 - **F2-SUB-04:** upload unlisted and replace the portal link by 12:00 ET Thu 2026-12-10; logged-out playback with sound is the owner's or a later observed check, never claimed here. Slides and project page still need the video URL.
 - Open accepted risks unchanged: runtime 3:52 over the official 3-minute rule, phone caption cap height about 5.3 px, 19 short cues, empty bone frame at 50.000 (QA01-4).

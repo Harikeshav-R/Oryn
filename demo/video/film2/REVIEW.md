@@ -78,4 +78,4 @@ File: `demo/video/renders/film2-ai-voice.mp4` (untracked; 21,989,841 bytes; sha2
 | Privacy / truth | N10 masks, crop and `16x` window, no banned word, no secret | pass |
 | Gates | lint 0 errors / 10 warnings; check ok on both CLIs; timeline equals the QA-01 manifest; audio-check, scaffold, one audio lane, one caption host | pass |
 
-No new defect (P0 0, P1 0, P2 0); QA01-1..7 are unchanged. Owner answers on the delivery form (2026-12-07): playback "Approve as is" (the owner's verdict); upload file the AI delivery; thumbnail changed to a launch-style image (version 2 built, awaiting the owner). Not checked: listening of any kind, a real phone, logged-out playback (F2-SUB-04).
+No new defect (P0 0, P1 0, P2 0); QA01-1..7 are unchanged. Owner answers on the delivery forms (2026-12-07): playback "Approve as is" (the owner's verdict; the model did not hear the file); upload file the AI delivery (recorded as the F2-QA-03 selection); thumbnail version 1 replaced by a launch-style version 2, approved ("Thumbnail is fine"). Not checked: listening of any kind, a real phone, logged-out playback (F2-SUB-04). Remaining: F2-SUB-04 only.

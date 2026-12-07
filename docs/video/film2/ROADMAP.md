@@ -200,8 +200,8 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [ ] | F2-AUD-02 | Both final mixes (0–232) | VO-04, AUD-01. **AI mix done 2026-12-07** (premix, -16.0 LUFS / -1.6 dBTP on the draft render; owner listening open); owner mix pending. |
 | [x] | F2-QA-01 | Review both versions (0–232) | AI version reviewed 2026-12-07 (`demo/video/film2/REVIEW.md`, no P0; owner answered the form: approve, keep, ship the AI version only). The owner version is not reviewed (VO-02 deferred). |
 | [x] | F2-QA-02 | Render and inspect both (0–232) | QA-01; AI delivery only (owner decision 2026-12-07). Delivery `demo/video/renders/film2-ai-voice.mp4` rendered and inspected 2026-12-07 (`demo/video/film2/REVIEW.md` section 7, `work/QA-02-*.md`); owner answered the form: playback "Approve as is". The owner delivery is not rendered. |
-| [ ] | F2-QA-03 | Owner selects version (0–232) | QA-02; human gate. |
-| [ ] | F2-SUB-01 | Thumbnail | QA-02. Version 2 (launch/landing-page style) built 2026-12-07 at `demo/video/film2/submission/thumbnail.png`; owner approval pending (the owner rejected version 1). |
+| [x] | F2-QA-03 | Owner selects version (0–232) | QA-02; the owner chose the AI delivery as the exact upload file on the F2-QA-02 form, 2026-12-07 (`demo/video/film2/work/F2-QA-03-deviations.md`; the owner voice was never rendered). |
+| [x] | F2-SUB-01 | Thumbnail | QA-02; version 2 (launch/landing-page style, delivery frame 4200) approved by the owner 2026-12-07 (`demo/video/film2/submission/thumbnail.png`, `thumbnail-review.md`). |
 | [x] | F2-SUB-02 | Slide deck from Appendix A | SB-02; drafted 2026-12-07 (`demo/video/film2/submission/slides/`, PDF `submission/oryn-film2-slides.pdf`, 9 slides); final S13 gate follows QA-02. |
 | [x] | F2-SUB-03 | Project page from Appendix B | SB-02; drafted 2026-12-07 (`demo/video/film2/submission/project-page.md`; video URL and slide path pending); final S13 gate follows QA-02. |
 | [ ] | F2-SUB-04 | Upload, replace link and logged-out check | QA-03, SUB-01…03; owner gate. |
@@ -267,6 +267,8 @@ Recorded 2026-12-06 after F2-SB-02 and the first parallel wave. Every agent read
 - F2-QA-01, AI version only (2026-12-07; one parallel wave of six review tasks plus the slides and project-page drafts; HEAD 840ec91; owner answers on the QA-01 form the same day): `demo/video/film2/REVIEW.md` (findings QA01-1…7, P0 0, P1 3, P2 4), `work/QA-01-notes.md`, `work/QA-01-deviations.md`, `work/QA-01-owner-listening-checklist.md`, `work/QA-01-manifest.json` (identical to `AI-VERSION-manifest.json`; the picture, captions and mix are unchanged, so no fix and no second batch). Draft `demo/video/renders/film2-draft-qa01.mp4` (untracked, 1,920×1,080, 6,960 frames, 232.000 s, -16.0 LUFS, -1.6 dBTP). Owner answers: approve the AI voice, keep the A8 screen and 3:52, keep 40.5 px captions (phone cap height 5.30 px stays an accepted risk), accept the SFX balance, keep the 66.8 MB premix in git, **ship the AI version only** (the owner version stays deferred and unreviewed; F2-VO-02 gate open). The model did not listen. Open for later steps: F2-QA-02 (AI delivery `demo/video/renders/film2-ai-voice.mp4`, prompt `docs/video/film2/work/F2-QA-02-prompt.md`), F2-SUB-01 thumbnail, F2-QA-03 owner confirms the exact file, F2-SUB-04 upload by 12:00 ET Thu 2026-12-10. F2-SUB-02/03 drafts exist in `demo/video/film2/submission/` and wait for the S13 gate after QA-02.
 
 - F2-QA-02, AI delivery only (2026-12-07; one wave of eight read-only inspection tasks D1-D7 incl. D2B, then integrator checks; HEAD 169e610; no fix and no re-render needed): `demo/video/renders/film2-ai-voice.mp4` (untracked; 21,989,841 bytes; sha256 0e134cc8...b213) is 1,920×1,080, 30/1, 6,960 decoded frames, 232.000 s, one AAC stereo 48 kHz stream, -16.0 LUFS, -1.6 dBTP, decoded audio identical to the QA-01 draft; 45 known and boundary frames opened (end card shows `https://github.com/Harikeshav-R/Oryn`); black (3) and freeze (67) intervals equal the QA-01 list; 99 cues = SRT; N10 privacy, no banned word, no secret; gates as QA-01 (lint 0/10, check on both CLIs, timeline = `work/QA-01-manifest.json`). 120 s seam: only lossless snapshots prove identity (119.967 = 120.0 at 0 differing pixels); do not test the lossy delivery adjacent frames or 120.967 vs 121.0 (the wall animates). Records: `demo/video/film2/REVIEW.md` section 7, `work/QA-02-notes.md`, `work/QA-02-deviations.md`. Owner answers (form 2026-12-07): full playback "Approve as is" (the model did not hear the file), upload the AI delivery, thumbnail version 1 rejected in favour of a launch/landing-page style; version 2 is `demo/video/film2/submission/thumbnail.png` (source `thumbnail-src/`, `thumbnail-review.md`) and awaits the owner (F2-SUB-01 open). Next: F2-QA-03 (owner confirms the exact file by 09:00 ET Thu 2026-12-10), F2-SUB-04 (upload and link replacement by 12:00 ET, logged-out playback). If the delivery is re-rendered, re-run the D1-D4 checks.
+
+- F2-QA-03 and F2-SUB-01 (2026-12-07; the owner answered "Thumbnail is fine" and "go with your recommendations"): F2-QA-03 is ticked on the owner's form answer that the AI delivery `demo/video/renders/film2-ai-voice.mp4` (sha256 0e134cc8...b213, untracked) is the exact upload file; the selection is void if the file is re-rendered (re-run the QA-02 checks and ask again). F2-SUB-01 ticked: thumbnail version 2 (`demo/video/film2/submission/thumbnail.png`, source `thumbnail-src/`, frame 4200 = 140.000 s). S13 is done in `pipeline.json`, with the slide PDF and the project-page text still unreviewed by the owner (SUB-04 shows them first; the page's video link stays pending until the real upload exists). Decisions and notes for later agents: `demo/video/film2/work/F2-QA-03-deviations.md`. Browser relay is on by default: every logged-out check must use `browser.open({ app: "auto" })`; the first film's portal entry was published 2026-12-02 and its project pages are denied to logged-out users (`demo/video/submission/SUB-03-evidence.md`). Only F2-SUB-04 remains (upload and link replacement by 12:00 ET Thu 2026-12-10). Session prompt for the next step: `docs/video/film2/work/F2-SUB-04-prompt.md`.
 
 ## 0.1b First-step reading list
 Before any step: read section 0.9, `script/amendments.md`, `work/F2-SB-01-deviations.md` and the step's own `### <STEP-ID>` section.
@@ -1172,8 +1174,8 @@ REPORT: paths, actual durations/frame counts, checks, measurements and outstandi
 ### F2-QA-03 · Owner chooses narration
 **Why / depends on:** F2-QA-02 produces both inspected delivery versions.
 **Checklist**
-- [ ] Owner watches both full deliveries and chooses one by 09:00 ET December 10.
-- [ ] Record actual choice and the exact file to upload.
+- [x] Owner watches the full delivery and chooses the submission file (AI only; owner decision 2026-12-07, before the 09:00 ET December 10 deadline).
+- [x] Record actual choice and the exact file to upload (`work/F2-QA-03-deviations.md`).
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-QA-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and demo-video-pipeline stage-12. SOURCE OF TRUTH: owner choice, F2-QA-02 evidence and brief. INPUTS: demo/video/renders/film2-ai-voice.mp4 and film2-owner-voice.mp4, QA reports.
@@ -1190,7 +1192,7 @@ REPORT: selected path, decision time and outstanding issues; stop.
 ### F2-SUB-01 · Create thumbnail
 **Why / depends on:** F2-QA-02 supplies inspected delivery frames.
 **Checklist**
-- [ ] Create and inspect a legible, truthful Film 2 thumbnail.
+- [x] Create and inspect a legible, truthful Film 2 thumbnail (owner approved version 2, 2026-12-07).
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-SUB-01. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 and demo-video-pipeline stage-13. SOURCE OF TRUTH: Film 2 storyboard, claims, tokens and approved delivery frames. INPUTS: F2-QA-02 delivery files.
@@ -1207,8 +1209,8 @@ REPORT: path, dimensions, source frame and checks; stop.
 ### F2-SUB-02 · Update contest slides
 **Why / depends on:** F2-SB-02 locks storyboard Appendix A and its slide copy.
 **Checklist**
-- [ ] Copy the existing editable deck and implement every Appendix A slide and notes.
-- [ ] Export and inspect the new PDF without changing the old deck.
+- [x] Copy the existing editable deck and implement every Appendix A slide and notes (A8/C-28 added to slide 9).
+- [x] Export and inspect the new PDF without changing the old deck (`demo/video/film2/submission/oryn-film2-slides.pdf`; owner review still pending).
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-SUB-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1, slideshow and better-typography. SOURCE OF TRUTH: docs/video/film2/script/storyboard.md Appendix A, claims, tokens and deviations. INPUTS: F2-SB-02 and demo/video/submission/oryn-contest-slides/.
@@ -1225,8 +1227,8 @@ REPORT: paths, slide count, sources, checks and unresolved questions; stop.
 ### F2-SUB-03 · Prepare project-page copy
 **Why / depends on:** F2-SB-02 locks storyboard Appendix B.
 **Checklist**
-- [ ] Prepare paste-ready page fields from Appendix B with factual Bob scope.
-- [ ] Mark not-yet-created links as pending, never fabricated.
+- [x] Prepare paste-ready page fields from Appendix B with factual Bob scope (`demo/video/film2/submission/project-page.md`; owner review still pending).
+- [x] Mark not-yet-created links as pending, never fabricated (video URL pending the SUB-04 upload).
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-SUB-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 and better-typography. SOURCE OF TRUTH: docs/video/film2/script/storyboard.md Appendix B, claims ledger, brief and Bob review notes. INPUTS: F2-SB-02 and actual contest field names where available.
