@@ -91,7 +91,7 @@ f2Hl(tl, { anchor: c301b.anchor('pause-observation'), from: 2.5, to: 3.5, dim: 0
 fade(2.5, 0.3, 'power2.out', 1);
 fade(3.3, 0.2, 'power2.in', 0);
 
-/* S-302 (4-8): toggle to excluded-apps over 1.0 s, power2.inOut from 4.0; excluded-apps held. */
+/* S-302 (4-8): toggle to excluded-apps over 1.0 s, power2.inOut from 4.0; chain the excluded-apps hold on the next frame. */
 var c302 = ctx('S302');
 f2Hl(tl, { anchor: c302.anchor('observation-toggle'), handoffTo: 'excluded-apps', from: 4.0, to: 5.0, ease: 'power2.inOut', dim: 0.55 });
 f2Hl(tl, { anchor: c302.anchor('excluded-apps'), from: 5.0 + 1 / 30, to: 7.0, dim: 0.55 });

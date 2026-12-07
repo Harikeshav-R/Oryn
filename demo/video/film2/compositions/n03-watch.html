@@ -144,8 +144,10 @@ function f2Hl(tl, options) {
     setBox(parts.right, r.x + r.width, r.y, 1280 - r.x - r.width, r.height, alpha, time);
     setBox(parts.label, r.x, Math.max(0, r.y - 28), 'auto', 'auto', o.label ? 1 : 0, time, { textContent: o.label });
   }
+  /* The hide lands a hair before the next frame so a window that starts on that frame never ties with it: equal-time sets resolve by seek direction. */
   var end = context.clipStart + (last + 1) / 30;
-  [parts.outline, parts.top, parts.bottom, parts.left, parts.right, parts.label].forEach(function (el) { tl.set(el, { opacity: 0 }, end); });
+  var hideAt = end - 1e-4;
+  [parts.outline, parts.top, parts.bottom, parts.left, parts.right, parts.label].forEach(function (el) { tl.set(el, { opacity: 0 }, hideAt); });
   return { first: context.clipStart + first / 30, last: context.clipStart + last / 30, end: end };
 }
 var f2HlExports = { f2HlBuild: f2HlBuild, f2Hl: f2Hl, f2HlRect: f2HlRect, f2HlGuard: f2HlGuard };
@@ -248,7 +250,7 @@ f2Hl(tl, { anchor: c301b.anchor('pause-observation'), from: 2.5, to: 3.5, dim: 0
 fade(2.5, 0.3, 'power2.out', 1);
 fade(3.3, 0.2, 'power2.in', 0);
 
-/* S-302 (4-8): toggle to excluded-apps over 1.0 s, power2.inOut from 4.0; excluded-apps held. */
+/* S-302 (4-8): toggle to excluded-apps over 1.0 s, power2.inOut from 4.0; chain the excluded-apps hold on the next frame. */
 var c302 = ctx('S302');
 f2Hl(tl, { anchor: c302.anchor('observation-toggle'), handoffTo: 'excluded-apps', from: 4.0, to: 5.0, ease: 'power2.inOut', dim: 0.55 });
 f2Hl(tl, { anchor: c302.anchor('excluded-apps'), from: 5.0 + 1 / 30, to: 7.0, dim: 0.55 });

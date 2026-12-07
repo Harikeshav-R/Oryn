@@ -14,4 +14,6 @@
 
 **D7 · Hand-off passes over the pause row.** The S-302 outline travels from the toggle row to the exclusions card over the pause row and over the card while it fades in (f120–127). Storyboard-faithful pan; accepted.
 
+**D8 · Adjacent highlight windows tied at 5 + 1/30 s.** The older inline helper hid the outline and four dim panels at the same instant the excluded-apps hold showed them, so reverse seeks hid the highlight. Regenerating with the current helper moves the hide 0.0001 s earlier; the windows remain directly chained. This creates a 0.0001 s sub-frame gap: 37.0333 s is inside it, while the exact frame at 37 + 1/30 s is highlighted. Note: retain the current helper when regenerating, and avoid equal-time conflicting sets.
+
 **No other deviations.** No beat, frame or anchor missing; no invented text or number; no scene audio (S-301 sfx, S-304 pops are F2-AUD-01's).
