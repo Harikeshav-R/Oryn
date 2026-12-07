@@ -52,6 +52,7 @@ mod imp {
         // customer's storage backend.
         app: tauri::AppHandle,
         http: reqwest::Client,
+        screenshot_work: tokio::sync::Notify,
     }
 
     impl OrynLocalClient {
@@ -59,6 +60,7 @@ mod imp {
             Self {
                 api_url_base,
                 app,
+                screenshot_work: tokio::sync::Notify::new(),
                 http: reqwest::Client::builder()
                     .timeout(std::time::Duration::from_secs(30))
                     .build()
@@ -459,6 +461,13 @@ mod imp {
 
     #[async_trait::async_trait]
     impl LocalApiClient for OrynLocalClient {
+        fn screenshot_work_accepted(&self) {
+            self.screenshot_work.notify_one();
+        }
+        async fn wait_for_screenshot_work(&self) {
+            self.screenshot_work.notified().await;
+        }
+
         async fn release_replay_pending(
             &self,
             request_id: &str,
@@ -2477,6 +2486,7 @@ mod imp {
             // recovers rejected credentials before its first local data read.
             tokio::time::sleep(std::time::Duration::from_secs(15)).await;
 
+            let recovery_app = auth_gate_app.clone();
             let on_auth_rejected: Arc<dyn Fn() + Send + Sync> = Arc::new(move || {
                 if let Err(error) =
                     crate::window::ShowRewindWindow::PermissionRecovery.show(&auth_gate_app)
@@ -2488,7 +2498,14 @@ mod imp {
                 }
             });
 
+            let recovery = tauri::async_runtime::spawn(crate::enterprise::recovery::run(
+                cfg.clone(),
+                ee_sync::enterprise_http_client_with_timeout(std::time::Duration::from_secs(60)),
+                recovery_app,
+                rx.clone(),
+            ));
             ee_sync::run(cfg, local, rx, Some(on_auth_rejected)).await;
+            recovery.abort();
         });
 
         Some(tx)

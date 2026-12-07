@@ -86,19 +86,32 @@ fn owned_log_files(files: Vec<LogFile>) -> Vec<LogFile> {
         .filter(|file| is_oryn_owned_log_name(&file.name))
         .collect();
     // Keep the retained failure visible when newer rolling files fill the bundle.
-    files.sort_by_key(|file| file.name != "enterprise-sync-error.log");
+    files.sort_by_key(|file| {
+        if is_enterprise_recovery_log(&file.name) {
+            0
+        } else if matches!(
+            file.name.as_str(),
+            "enterprise-sync-error.log" | "enterprise-screenshot-delivery.log"
+        ) {
+            1
+        } else {
+            2
+        }
+    });
     files
 }
 
 fn is_oryn_owned_log_name(name: &str) -> bool {
     crate::log_files::is_panic_log(name)
         || name == crate::recording::recovery_log::LOG_NAME
+        || is_enterprise_recovery_log(name)
         || is_enterprise_takeover_log(name)
         || crate::update_diagnostics::is_update_log(name)
         || matches!(
             name,
             "oryn.log"
                 | "enterprise-sync-error.log"
+                | "enterprise-screenshot-delivery.log"
                 | "oryn-app.log"
                 | "recover.import.log"
                 | "recover.stderr.log"
@@ -106,6 +119,16 @@ fn is_oryn_owned_log_name(name: &str) -> bool {
         )
         || is_dated_rolling_log(name, "oryn.")
         || is_dated_rolling_log(name, "oryn-app.")
+}
+
+#[cfg(feature = "enterprise-support")]
+fn is_enterprise_recovery_log(name: &str) -> bool {
+    name == crate::enterprise::recovery::FAILURE_LOG_NAME
+}
+
+#[cfg(not(feature = "enterprise-support"))]
+fn is_enterprise_recovery_log(_name: &str) -> bool {
+    false
 }
 
 #[cfg(target_os = "windows")]
@@ -392,6 +415,28 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn filtered_screenshot_failure_survives_rotation_and_support_redaction() {
+        let root = tempfile::tempdir().unwrap();
+        let emitted = include_str!(
+            "../../../../crates/oryn-screen/tests/fixtures/filtered-capture-diagnostic.txt"
+        );
+        tokio::fs::write(
+            root.path().join("oryn.2026-11-05.1.log"),
+            format!("{emitted}\npassword=hunter2\n"),
+        ).await.unwrap();
+        tokio::fs::write(root.path().join("oryn.2026-11-05.log"), "INFO recorder restarted\n")
+            .await.unwrap();
+        let report = collect_redacted_from_dirs(&[root.path().to_path_buf()]).await.unwrap();
+        assert!(report.contains("window-filtered screenshot withheld"));
+        assert!(report.contains("window privacy policy changed during capture"));
+        assert!(report.contains("monitor_id=2"));
+        assert!(report.contains("screenshot_outcome=\"withheld\""));
+        assert!(report.contains("accessibility_outcome=\"independent\""));
+        assert!(report.contains("recorder restarted"));
+        assert!(!report.contains("hunter2"));
+    }
+
+    #[tokio::test]
     async fn enterprise_retention_failure_survives_support_redaction() {
         let root = tempfile::tempdir().unwrap();
         let emitted = include_str!(
@@ -625,6 +670,31 @@ mod tests {
             .unwrap();
         assert!(report.contains("enterprise save policy settings timed out after 8000ms"));
         assert!(report.contains("continuing credential verification"));
+        assert!(report.contains("recorder restarted"));
+        assert!(!report.contains("private-person@example.com"));
+    }
+
+    #[tokio::test]
+    async fn pi_summary_failure_survives_rotation_and_support_redaction() {
+        let dir = tempfile::tempdir().unwrap();
+        let current = dir.path().join("oryn-app.2026-11-03.log");
+        // Same stderr envelope emitted by the pinned summarizer and retained by
+        // the existing Pi stderr reader. No conversation content is logged.
+        std::fs::write(&current, concat!(
+            "WARN Pi stderr: Summarization failed at record 1/1 (input 26215 bytes, output 6553 tokens, context 32768 tokens; original history retained): Summarization incomplete (error): provider rejected summary: context_length_exceeded\n",
+            "INFO contact=private-person@example.com\n"
+        )).unwrap();
+        std::fs::rename(&current, dir.path().join("oryn-app.2026-11-03.1.log")).unwrap();
+        std::fs::write(&current, "INFO recorder restarted\n").unwrap();
+        let report = collect_redacted_from_dirs(&[dir.path().to_path_buf()])
+            .await
+            .unwrap();
+        assert!(report.contains("Summarization failed at record 1/1"));
+        assert!(report.contains("input 26215 bytes"));
+        assert!(report.contains("output 6553 tokens"));
+        assert!(report.contains("context 32768 tokens"));
+        assert!(report.contains("original history retained"));
+        assert!(report.contains("context_length_exceeded"));
         assert!(report.contains("recorder restarted"));
         assert!(!report.contains("private-person@example.com"));
     }
@@ -865,6 +935,19 @@ mod tests {
 
     #[cfg(feature = "enterprise-build")]
     #[tokio::test]
+    async fn screenshot_worker_origin_survives_collected_support_upload_after_restart() {
+        let dir = tempfile::tempdir().unwrap();
+        let report =
+            crate::enterprise::sync::screenshot_delivery::check_collected_failure(dir.path()).await;
+        assert!(report.contains("screenshot_fetch_failed"));
+        assert!(report.contains("PermissionDenied"));
+        assert!(report.contains("retry_pending"));
+        assert!(!report.contains("hunter2"));
+        assert!(!report.contains("private-person@example.com"));
+    }
+
+    #[cfg(feature = "enterprise-build")]
+    #[tokio::test]
     async fn readable_screenshot_failure_survives_support_collection_and_redaction() {
         let dir = tempfile::tempdir().unwrap();
         crate::enterprise::sync::tests::check_readable_frame_failure(dir.path()).await;
@@ -1027,6 +1110,83 @@ mod tests {
         assert!(report.contains("detected stale recording handle"));
         assert!(report.contains("starting recording for device"));
         assert!(report.contains("attaching replacement recorder"));
+    }
+
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn pi_bun_repair_failure_and_recovery_survive_support_redaction() {
+        let root = tempfile::tempdir().unwrap();
+        let logs = root.path().join("logs");
+        let config = root.path().join("pi-config");
+        std::fs::create_dir_all(&logs).unwrap();
+        std::fs::create_dir_all(&config).unwrap();
+        let current = logs.join("oryn-app.2026-11-05.log");
+        let subscriber = tracing_subscriber::fmt()
+            .with_ansi(false)
+            .with_writer(std::fs::File::create(&current).unwrap())
+            .finish();
+        let settings_path = config.join("settings.json");
+        let stale_bun = config.join("stale-install").join("bun.exe");
+        let replacement_bun = config.join("current-install").join("bun.exe");
+        std::fs::create_dir_all(replacement_bun.parent().unwrap()).unwrap();
+        std::fs::write(&replacement_bun, b"").unwrap();
+        let stale_settings = serde_json::to_vec(&serde_json::json!({
+            "npmCommand": [stale_bun],
+            "unrelated": {"keep": true}
+        }))
+        .unwrap();
+        std::fs::write(&settings_path, &stale_settings).unwrap();
+
+        let mut permissions = std::fs::metadata(&settings_path).unwrap().permissions();
+        permissions.set_readonly(true);
+        std::fs::set_permissions(&settings_path, permissions).unwrap();
+        tracing::subscriber::with_default(subscriber, || {
+            tracing::warn!(
+                privacy_sentinel = "pi-bun-private-person@example.com",
+                "Pi repair privacy sentinel"
+            );
+            let error = oryn_core::agents::pi::ensure_pi_package_manager_settings(
+                &config,
+                replacement_bun.to_str().unwrap(),
+            )
+            .expect_err("Windows must refuse to replace a read-only settings file");
+            assert!(error.chain().any(|cause| {
+                cause
+                    .downcast_ref::<std::io::Error>()
+                    .and_then(|error| error.raw_os_error())
+                    == Some(5)
+            }));
+            assert_eq!(std::fs::read(&settings_path).unwrap(), stale_settings);
+
+            let mut permissions = std::fs::metadata(&settings_path).unwrap().permissions();
+            permissions.set_readonly(false);
+            std::fs::set_permissions(&settings_path, permissions).unwrap();
+            oryn_core::agents::pi::ensure_pi_package_manager_settings(
+                &config,
+                replacement_bun.to_str().unwrap(),
+            )
+            .unwrap();
+            let repaired: serde_json::Value =
+                serde_json::from_slice(&std::fs::read(&settings_path).unwrap()).unwrap();
+            assert_eq!(repaired["npmCommand"], serde_json::json!([replacement_bun]));
+            assert_eq!(repaired["unrelated"], serde_json::json!({"keep": true}));
+        });
+        std::fs::rename(&current, logs.join("oryn-app.2026-11-05.1.log")).unwrap();
+        std::fs::write(&current, "oryn restarted after Pi settings repair\n").unwrap();
+
+        let report = collect_redacted_from_dirs(&[logs]).await.unwrap();
+        assert!(report.contains("failed to repair Pi package-manager command"));
+        assert!(report.contains("repaired Pi package-manager command"));
+        assert!(report.contains("stale_path="));
+        assert!(report.contains("stale-install"));
+        assert!(report.contains("replacement_path="));
+        assert!(report.contains("current-install"));
+        assert!(report.contains("outcome=\"failed\""));
+        assert!(report.contains("outcome=\"repaired\""));
+        assert!(report.contains("managed Bun executable is missing"));
+        assert!(report.contains("Access is denied") || report.contains("os error 5"));
+        assert!(report.contains("oryn restarted after Pi settings repair"));
+        assert!(!report.contains("pi-bun-private-person@example.com"));
     }
 
     #[cfg(windows)]
