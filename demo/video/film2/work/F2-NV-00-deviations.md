@@ -26,4 +26,14 @@
 
 **D13 · Empty `audio/` directory.** Kept with `audio/.gitkeep`. Nothing mounts from it yet.
 
-**Owner decisions:** none needed. **Open questions:** (1) listening approval for the AI scratch voice; (2) whether the final delivery should declare a master limiter on the root (D11).
+**D14 · Reading-text floor is in delivered px.** `check` raised `text_below_floor` on 16 px authored slate text (reported as 24 px), so the 28 px floor is measured at 1920×1080: new reading text needs at least 18.7 authored px (use 19+). [INFERENCE from the warning text; the slate itself uses 28 authored px.] Captured product text is raster inside the video and is not measured. Note: the caption strip's 27 px authored (40.5 delivered) already clears it.
+
+**D15 · One commit instead of three.** The `commit` draft preselected the whole change set and `git reset` is forbidden, so project scaffold, work notes/ledger and the ROADMAP edit landed in `fa83000` together. Content is unaffected; later steps may split with `d.only(...)` before the first `take`.
+
+**D16 · Shared clip copies belong to the integrator.** NV-00 said each scene copies its own clip pair. N1 reuses the detail, wall and verify pairs that N6 and N7 also mount, so parallel scene agents would race on the same files. Decision for the NV wave: the integrator copies all nine pairs into `assets/clips/` once (verified against the ledger hashes) before any scene starts; scenes only reference them (see `docs/video/film2/work/F2-NV-wave-prompt.md`).
+
+**Owner decisions (2026-12-06, "go with recommendations"):**
+1. AI scratch voice stays timing-only. The owner's listening check happens at the F2-NV-polish picture review (the first time picture and voice play together), not before the scenes are built. If the owner rejects `am_michael`, regenerate with F2-VO-01 before F2-VO-03; no scene is affected because scenes carry no audio.
+2. The delivery root declares a master true-peak limiter in F2-AUD-02 (ceiling -1.5 dBTP, lookahead 3, release 120, as in `demo/video/hackathon/index.html`; matches the design delta's -1.5 dBTP target). Not mounted now.
+
+**Open questions:** none.
