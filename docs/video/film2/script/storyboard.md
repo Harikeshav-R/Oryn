@@ -1,6 +1,6 @@
 # Film 2 storyboard — F2-SB-01
 
-v1.0 LOCKED (owner-approved section by section at F2-SB-02, 2026-12-06; changes now go through amendments.md) · 224 s / 6,720 frames · 30 fps · 120 BPM A minor, beat grid from frame 0. Film intervals are half-open; clip-local frame ranges are inclusive. Author 1280×720, capture 2560×1440, deliver 1920×1080. Essential product content stays above authored y600. Captions: IBM Plex Mono 600, 27 px authored, white on ink, at most two lines, x128–1152, bottom y688 (tokens/tokens.json). Hard cuts and cue times sit on the 0.5 s grid; every entry boundary is a multiple of 1/30 s. Reading holds are counted from the moment the text settles and are stated per entry. Conditional clicks match a visible press; do not add an unmatched click. Log timestamps (HH:MM:SS) are scripted display labels, not wall time. Anchor names are the ones declared in mock-build-inventory-delta.md (F2-SC-01…07). Owner rule (F2-SB-02): nowhere in the video, spoken or on screen, may the words prototype, mock or fixture appear; Oryn is called a product and everything looks real and functional.
+v1.0 LOCKED (owner-approved section by section at F2-SB-02, 2026-12-06; changes now go through amendments.md) · 232 s / 6,960 frames (A8) · 30 fps · 120 BPM A minor, beat grid from frame 0. Film intervals are half-open; clip-local frame ranges are inclusive. Author 1280×720, capture 2560×1440, deliver 1920×1080. Essential product content stays above authored y600. Captions: IBM Plex Mono 600, 27 px authored, white on ink, at most two lines, x128–1152, bottom y688 (tokens/tokens.json). Hard cuts and cue times sit on the 0.5 s grid; every entry boundary is a multiple of 1/30 s. Reading holds are counted from the moment the text settles and are stated per entry. Conditional clicks match a visible press; do not add an unmatched click. Log timestamps (HH:MM:SS) are scripted display labels, not wall time. Anchor names are the ones declared in mock-build-inventory-delta.md (F2-SC-01…07). Owner rule (F2-SB-02): nowhere in the video, spoken or on screen, may the words prototype, mock or fixture appear; Oryn is called a product and everything looks real and functional.
 
 **A4 (owner, 2026-12-06): no screen zooms.** Product screens are never zoomed, pushed, panned or pulled back; the camera stays at 1.00. Read every `- motion:` of the form `frame <anchor>`, `scale a→b`, `push`, `pan` or `pull back` as "highlight `<anchor>` over the same window, camera locked at 1.00". Details and the open S-609 question: `script/amendments.md` A4.
 
@@ -18,8 +18,8 @@ Narration counts (whitespace-delimited words):
 | N8 Guide | 35 | 35 |
 | N9 Fix | 44 | 46 |
 | N10 Built with IBM Bob | 23 | 30 |
-| N11 Value + close | 24 | 26 |
-| Total | 469 | 491 |
+| N11 Value + close | 43 | 43 |
+| Total | 488 | 508 |
 
 ## Clip table
 
@@ -35,7 +35,7 @@ Narration counts (whitespace-delimited words):
 | f2-n9-heal | N9 | 176–198 | 660 |
 | f2-n11-value | N11 | 212–218 | 180 |
 
-N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 (diagram), N10 (Bob footage) and the N11 end card (218–224) are stage or footage, not product captures.
+N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 (diagram), N10 (Bob footage) and the N11 generality screen (218–226) and end card (226–232) are stage or footage, not product captures.
 
 ## N1 Hook
 
@@ -979,16 +979,50 @@ N1 remounts the detail, wall and verify clips at the offsets named in S-102. N4 
 
 ### S-1102
 - start: 218
-- end: 224
+- end: 219.5
 - section: N11 Value + close
-- sfx: [{"name":"whoosh-short","time":218},{"name":"sparkle","time":219}]
+- sfx: [{"name":"whoosh-short","time":218}]
 - music: resolve
 - oncam: false
-- screen: Bone end card: the open Oryn mark settles at 218.5; the tagline types 219.0–220.5; the repository URL types and the final frame holds through 224.0 (six seconds, at least four required).
+- screen: A8. Bone stage with the dot grid, hard cut at 218.0 from the value view. The line "That was one example." settles at 218.3 and holds to 219.5 (1.2 s for four words), then cross-dissolves into the next entry's headline.
+- clip: none — stage (A8)
+- cursor: none
+- motion: locked off at 1.00; line fades in 218.0–218.3, power2.out
+- transition: hard cut at 218.0 from the value view
+- text: “That was one example.”
+- rail: hidden
+- claims: C-28
+- vo: That was one example.
+
+### S-1103
+- start: 219.5
+- end: 226
+- section: N11 Value + close
+- sfx: [{"name":"pop","time":220.6},{"name":"pop","time":222}]
+- music: resolve
+- oncam: false
+- screen: A8. The first line fades out 219.5–219.7 while the headline "Any workflow, in any business" fades in (settled 220.0) and "that can be observed on a screen" settles at 220.5. Below it a grid of eight workflow cards (2 × 4) pops in one after another from 220.6, each with the six-stage Watch · Learn · Run · Check · Guide · Fix dot row: Invoice matching (marked "This film"), Payroll review, Claims intake, Customer onboarding, Order entry, Month-end close, Support triage and a dashed "Your workflow" card last (222.0). All settled by 222.5 and held to 226.0. Labels are generic; no customer, integration or traction is implied.
+- clip: none — stage (A8)
+- cursor: none
+- motion: locked off at 1.00; no zoom, push or pan
+- transition: line cross-dissolve 219.5–219.7; hard cut at 226.0
+- text: “Any workflow, in any business” · “that can be observed on a screen” · “Invoice matching” · “This film” · “Payroll review” · “Claims intake” · “Customer onboarding” · “Order entry” · “Month-end close” · “Support triage” · “Your workflow”
+- rail: hidden
+- claims: C-28
+- vo: Oryn works for any workflow, in any business, that can be observed on a screen.
+
+### S-1104
+- start: 226
+- end: 232
+- section: N11 Value + close
+- sfx: [{"name":"whoosh-short","time":226},{"name":"sparkle","time":227}]
+- music: resolve
+- oncam: false
+- screen: Bone end card: the open Oryn mark settles at 226.5; the tagline types 227.0–228.5; the repository URL types and the final frame holds through 232.0 (six seconds, at least four required). Same card as before A8, shifted by 8 s.
 - clip: none — stage (F2-STG-06)
 - cursor: none
-- motion: locked off; mark draws 218.0–218.5, power2.out
-- transition: hard cut at 218.0
+- motion: locked off; mark draws 226.0–226.5, power2.out
+- transition: hard cut at 226.0
 - text: “Oryn” · “Watch · Learn · Run · Check · Guide · Fix” · “https://github.com/Harikeshav-R/Oryn”
 - rail: hidden
 - claims: C-20, C-25

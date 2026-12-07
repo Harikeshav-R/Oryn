@@ -4,7 +4,7 @@ This document changes only the Film 2 rules below. `docs/video/oryn-demo-design-
 
 ## Clock, frame and safe areas
 
-Author at 1280×720 CSS px. Capture the product at DPR 2, 2560×1440; deliver 1920×1080 at 30 fps. Film duration is 224.0 s, exactly 6,720 frames. Use half-open time intervals; the final frame is 6719. At 120 BPM, one beat is 0.5 s or 15 frames, starting at frame 0. Scene hard cuts and cue positions follow that grid; animation may finish between beats.
+Author at 1280×720 CSS px. Capture the product at DPR 2, 2560×1440; deliver 1920×1080 at 30 fps. Film duration is 232.0 s (A8; was 224.0 s), exactly 6,960 frames. Use half-open time intervals; the final frame is 6959. At 120 BPM, one beat is 0.5 s or 15 frames, starting at frame 0. Scene hard cuts and cue positions follow that grid; animation may finish between beats.
 
 Keep essential product controls, values and state labels above authored y600, including after camera framing and during transitions. Captions and the progress rail stay viewport-fixed siblings of the camera world; do not place either inside the moving product layer. Keep product actions clear of the rail when it is visible.
 
@@ -81,7 +81,7 @@ Node and connector reveals use finite 0.5 s motion; no connector passes through 
 
 N1 [0,16) uses a dark ink stage, high-contrast white kinetic type and three short product flashes: agent cursor in NetSuite from `f2-n6-agent-detail`, 12-window wall from `f2-n6-agent-wall`, then the verified stamp from `f2-n7-verify`. Mount the same source videos again with explicit media offsets; never synthesize a different product state. Cuts land on the 0.5 s beat grid. Keep caption strip unobstructed and avoid placing flash content behind essential type. Order the story as the team problem, question, then the one-sentence Oryn definition with the Oryn mark by 16.0 s. Priya and her team, not Priya alone, match 420 invoices weekly. Text remains legible for at least 0.3 s per word after settling; flashes are visual accents, not the sole carrier of essential facts.
 
-N11 [212,218) uses the value view and a stage card: `63 hours a week of matching → ~6 hours of review. Every posted bill checked.` These are illustrative story metrics, not measured production results; do not show a disclosure tag. At 218.0 s cut to the end card and hold it through 224.0 s, a full 6 s. Show the Oryn mark, approved tagline and `https://github.com/Harikeshav-R/Oryn`; preserve identity and URL kit conventions. Do not add customer, traction or certification claims.
+N11 [212,218) uses the value view and a stage card: `63 hours a week of matching → ~6 hours of review. Every posted bill checked.` These are illustrative story metrics, not measured production results; do not show a disclosure tag. At 218.0 s cut to the A8 generality screen ("That was one example", then "Any workflow, in any business that can be observed on a screen" with eight generic workflow cards, the last a dashed "Your workflow"); at 226.0 s cut to the end card and hold it through 232.0 s, a full 6 s. Show the Oryn mark, approved tagline and `https://github.com/Harikeshav-R/Oryn`; preserve identity and URL kit conventions. Do not add customer, traction or certification claims.
 
 ## Bob frame
 
@@ -135,4 +135,4 @@ Each name is a kebab-case sidecar anchor in authored CSS coordinates, with a val
 
 ## Audio
 
-Reuse the owner's `demo/video/audio/music/guitar-a-minor-120bpm.mp3` and the existing SFX library. Make a new 224 s music edit on the 120 BPM A minor grid, with a lift at 96.0 s as the agent showcase begins. Keep narration intelligible and time SFX to visible actions; do not imply a verified outcome with a submit sound. Mix each narration version to −16 LUFS integrated and −1.5 dBTP, matching the previous delivery target.
+Reuse the owner's `demo/video/audio/music/guitar-a-minor-120bpm.mp3` and the existing SFX library. Make a new 232 s music edit (A8) on the 120 BPM A minor grid, with a lift at 96.0 s as the agent showcase begins. Keep narration intelligible and time SFX to visible actions; do not imply a verified outcome with a submit sound. Mix each narration version to −16 LUFS integrated and −1.5 dBTP, matching the previous delivery target.

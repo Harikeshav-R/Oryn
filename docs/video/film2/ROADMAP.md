@@ -18,7 +18,7 @@ The existing `oryn-hk-scene-step` and `oryn-stage-kit-step` skills hardcode firs
 | Decision | Binding choice |
 |---|---|
 | Venue | IBM AI Builders Challenge, North America, AI for Business. Owner confirms the published entry's video link can be replaced. Deadline Thu 2026-12-10 17:00 ET; upload and link replacement by 12:00 ET. |
-| Runtime and risk | One 16:9 main cut, 1920×1080, 30 fps, 224.0 s / 6,720 frames; hard cap 225 s. Official Rules state a three-minute maximum; owner accepts the 3:44 risk. |
+| Runtime and risk | One 16:9 main cut, 1920×1080, 30 fps, 232.0 s / 6,960 frames after A8 (the former hard cap was 225 s; the owner authorized the 7 s excess). Official Rules state a three-minute maximum; owner accepts the 3:52 risk. |
 | Story | Calder & Vance Supply Co.; one AP workflow from supplier invoice in Gmail to PO and bill in NetSuite; one continuous story. |
 | Presenter | None on camera; no shoot. |
 | Voice | AI Kokoro first, same voice as `demo/video/hackathon-ai-voice` if identifiable, else `am_michael`; owner voice after picture lock; owner chooses version. |
@@ -48,7 +48,7 @@ demo/oryn-prototype/                     deterministic product, timelines and ca
 demo/video/clips/film2/<id>.mp4|json     silent product capture and matching sidecar
 demo/video/stage-kit/                    reusable canonical kit and sync.mjs
 demo/video/film2/                        HyperFrames project
-  index.html                             data-duration="224"; absolute section hosts
+  index.html                             data-duration="232"; absolute section hosts
   compositions/n01-hook.html … n11-close.html
   compositions/n-captions-ai.html       AI captions
   compositions/n-captions-owner.html    owner captions
@@ -73,7 +73,7 @@ Author at 1280×720 CSS px, capture DPR 2 at 2560×1440, deliver 1920×1080 at 3
 | f2-n9-heal | N9 | 176–198 | 660 |
 | f2-n11-value | N11 | 212–218 | 180 |
 
-N1 reuses offsets from the detail, wall and verification clips. N4 is a stage diagram, N10 is Bob footage, and N11 ends with a six-second stage end card from 218–224. At 120 s the detail clip's last frame and tile 1 of wall frame 0 must show the same INV-48210 state.
+N1 reuses offsets from the detail, wall and verification clips. N4 is a stage diagram, N10 is Bob footage, and N11 ends with a six-second stage generality screen 218–226 (A8) and end card 226–232. At 120 s the detail clip's last frame and tile 1 of wall frame 0 must show the same INV-48210 state.
 
 **Implemented contract.** `demo/oryn-prototype/scripts/contract.ts` checks timeline `cut`, `clipId`, `durationFrames`, `scene`, `filmStartFrame`, every event's `entry`, and safe relative `assets`. `scripts/capture-core.ts` implements sidecar keys `cut`, `clipId`, `fps`, `width`, `height`, `coordinateSpace`, `frameCount`, `durationSeconds`, `cursor` and `anchors`; cursor and each named anchor have one frame-indexed sample per frame, including visibility and nullable geometry when absent. Coordinates use authored CSS space. Read the implementation, not an illustrative schema, for exact nested types; never fabricate an anchor or cursor. Last index is `frameCount - 1`.
 
@@ -82,7 +82,7 @@ N1 reuses offsets from the detail, wall and verification clips. N4 is a stage di
 | Bar 1 beats 1, 2, 3, 4 | 0, 0.5, 1, 1.5 | 0, 15, 30, 45 |
 | Bar 2 beat 1 | 2 | 60 |
 | Showcase lift | 96 | 2880 |
-| Last half-second / exclusive end | 223.5 / 224.0 | 6705 / 6720 |
+| Last half-second / exclusive end | 231.5 / 232.0 | 6945 / 6960 |
 
 120 BPM, 4/4, A minor from frame 0: one beat is 0.5 s / 15 frames, one bar 2 s / 60 frames. Compute from beat index, not accumulated rounding. Every start and duration is on a 30 fps frame; hard cuts and SFX land on the 0.5 s grid.
 
@@ -95,7 +95,7 @@ Each such prompt begins exactly: `Obey docs/video/film2/ROADMAP.md section 0.4 (
 - **SO-O3 Truth.** Use names, numbers and labels only from `facts/claims.md` and Film 2 inventory Part B. Fictional Priya, Jamal, Marcus, Sofia, suppliers and company only. Never say “live”, “in production” or “real data”; invent no customers, traction, secrets or Bob findings. No disclosure tags on screen. Owner rule (F2-SB-02): the words “prototype”, “mock” and “fixture” never appear in the video, spoken or on screen; Oryn is “the product” and everything looks real and functional. Film 2 additions are not IBM Bob work. Glossary terms appear only in UI, never narration. Honor deviation 6 and C-19.
 - **SO-O4 Design.** Product: bone `#F6F6F3`, white, ink `#0A0A0A`, hairline `#DFDFD8`, radii 8/6/4; IBM Plex Mono, Space Grotesk, Crimson Text. Stage: 24 px dot grid at .12, 2 px outlines, 6 px hard shadows on stage cards only, crop marks. Cyan `#2FD8FF` only during execution; status uses text plus distinct glyph. Captions: IBM Plex Mono 600, 27 px authored / 40.5 px delivered, 1.25 line height, white on ink, maximum two lines, x128–1152, bottom y688; essential UI above y600. Rail y16–44: six 13 px mono pills, active ink/white, done check glyph, future hairline; visible only N3 and N5–N9. Executing agent cursor is cyan arrow, bot glyph and `Agent · Supplier Invoice Reconciler v1.0` label; human cursors are ink and labelled by first name. Fonts are local; `tokens/tokens.json` and `design-and-build-delta.md` are authoritative.
 - **SO-O5 HyperFrames.** Timed elements are `.clip` with seconds in `data-start` and `data-duration`. One paused GSAP timeline per composition, registered under its matching ID. No clock, network, timers, unseeded randomness or infinite repeats; no display/visibility/autoAlpha tween on clips, no CSS transform on a GSAP target, no video seek/play/pause, no filters on footage. Audio has IDs; video is muted unless explicitly carrying authorized audio. Scene markup, style and script live in its template; assets use project-relative paths.
-- **SO-O6 Timing.** Absolute storyboard times become local by subtracting host start; 224 s / 6,720 frames, 30 fps, 120 BPM, 4/4, A minor. Align hard cuts and SFX to half seconds. Product clips are silent 2560×1440; use real sidecar anchors to place highlights and preserve the captured cursor. **No screen zooms (owner rule, amendment A4):** the product layer is never scaled, pushed, panned or pulled back; its camera stays at 1.00. Direct attention with a highlight on the sidecar anchor instead (see `design-and-build-delta.md`, "Highlights, not zooms").
+- **SO-O6 Timing.** Absolute storyboard times become local by subtracting host start; 232 s / 6,960 frames (A8), 30 fps, 120 BPM, 4/4, A minor. Align hard cuts and SFX to half seconds. Product clips are silent 2560×1440; use real sidecar anchors to place highlights and preserve the captured cursor. **No screen zooms (owner rule, amendment A4):** the product layer is never scaled, pushed, panned or pulled back; its camera stays at 1.00. Direct attention with a highlight on the sidecar anchor instead (see `design-and-build-delta.md`, "Highlights, not zooms").
 - **SO-O7 History.** For HyperFrames project edits, run `npx hyperframes history begin --who opus --label "<STEP-ID>"`, then `history --since mine --who opus`; inspect user work, and end history. Undo failed or worse changes through history, never blindly hand-revert.
 - **SO-O8 Quality.** For applicable HyperFrames projects run lint and `check --json`, fix errors, evaluate warnings, and inspect first/last frames, scene midpoints, frames before/after transition boundaries, and timeline-derived overlap midpoints. Fix collisions, unreadable holds, contrast, overflow and idle cyan; avoid muddy busy-layout crossfades.
 - **SO-O9 Report.** Save only named outputs. Do not commit stage/scene work unless the relevant owner-approved step explicitly requires it. Do not render a final delivery unless requested. Report paths, IDs and timing, checks, snapshot verdicts, deviations and open questions; for renders probe duration and frame count and decode a known frame. Preview must answer HTTP 200.
@@ -145,7 +145,7 @@ F2-VO-01 is produced early as scratch audio despite S09's later formal dependenc
 | Wed Dec 9 | F2-NV-polish and owner picture approval by 12:00; F2-AUD-01; F2-VO-02 owner recording afternoon; F2-VO-03/04, F2-AUD-02, F2-QA-01, F2-SUB-01…03 drafts. |
 | Thu Dec 10 | F2-QA-02 renders by 08:00; F2-QA-03 owner choice by 09:00; F2-SUB-04 upload and link replacement by 12:00; logged-out check. |
 
-If behind, seek owner approval and amend in this order: (1) keep old slides/project page; (2) wall 12 → 6 tiles; (3) simplify stage decoration/transition variety; (4) drop owner-voice version and ship AI voice. Never cut 225 s cap, caption legibility, truthful claims, 12:00 buffer or logged-out check.
+If behind, seek owner approval and amend in this order: (1) keep old slides/project page; (2) wall 12 → 6 tiles; (3) simplify stage decoration/transition variety; (4) drop owner-voice version and ship AI voice. Never extend the owner-authorized 232 s runtime without approval; never cut, caption legibility, truthful claims, 12:00 buffer or logged-out check.
 
 ## 0.8 Master step index
 
@@ -193,14 +193,14 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [x] | F2-NV-11 | Value + close (S-1101…, 212–224) | NV-00, CAP-09, KIT-05. |
 | [x] | F2-NV-assemble | Assemble all scenes (0–224) | NV-01…11. |
 | [x] | F2-NV-polish | Polish and owner picture lock (0–224) | NV-assemble; owner approved the picture with exceptions 2026-12-07 (`demo/video/film2/work/F2-NV-polish-deviations.md`). |
-| [x] | F2-AUD-01 | Score, cues and recording guide (0–224) | NV-polish; owner approved the score 2026-12-07 (music -3 dB applied after; `demo/video/film2/work/AUD-01-deviations.md`). A new owner request (a "works for any workflow" section) is open ahead of F2-VO-02. |
-| [ ] | F2-VO-02 | Owner records narration (0–224) | AUD-01; human gate. |
-| [ ] | F2-VO-03 | Both transcripts, captions and SRT (0–224) | VO-01, VO-02. |
-| [ ] | F2-VO-04 | Conform both voices (0–224) | VO-03; holds only. |
-| [ ] | F2-AUD-02 | Both final mixes (0–224) | VO-04, AUD-01. |
-| [ ] | F2-QA-01 | Review both versions (0–224) | AUD-02. |
-| [ ] | F2-QA-02 | Render and inspect both (0–224) | QA-01. |
-| [ ] | F2-QA-03 | Owner selects version (0–224) | QA-02; human gate. |
+| [x] | F2-AUD-01 | Score, cues and recording guide (0–232) | NV-polish; owner approved the score 2026-12-07 (music -3 dB applied after; `demo/video/film2/work/AUD-01-deviations.md`). The owner's "works for any workflow" request was applied as amendment A8 (film now 232 s; see `demo/video/film2/work/A8-notes.md`); the score was rebuilt for 232 s and still needs the owner's listening of the new section. |
+| [ ] | F2-VO-02 | Owner records narration (0–232) | AUD-01; human gate. |
+| [ ] | F2-VO-03 | Both transcripts, captions and SRT (0–232) | VO-01, VO-02. |
+| [ ] | F2-VO-04 | Conform both voices (0–232) | VO-03; holds only. |
+| [ ] | F2-AUD-02 | Both final mixes (0–232) | VO-04, AUD-01. |
+| [ ] | F2-QA-01 | Review both versions (0–232) | AUD-02. |
+| [ ] | F2-QA-02 | Render and inspect both (0–232) | QA-01. |
+| [ ] | F2-QA-03 | Owner selects version (0–232) | QA-02; human gate. |
 | [ ] | F2-SUB-01 | Thumbnail | QA-02. |
 | [ ] | F2-SUB-02 | Slide deck from Appendix A | SB-02; final S13 gate follows QA-02. |
 | [ ] | F2-SUB-03 | Project page from Appendix B | SB-02; final S13 gate follows QA-02. |
@@ -260,6 +260,8 @@ Recorded 2026-12-06 after F2-SB-02 and the first parallel wave. Every agent read
 - F2-NV-polish follow-up (2026-12-07, owner: "go with your recommendations"): the stale draft render was deleted (no review render exists; QA-01/QA-02 render drafts and both deliveries); the owner's listening check of `am_adam` and the nine A6 lines stays open and is the owner's; exceptions E1–E9 stay accepted; `docs/video/film2/pipeline.json` now has S03, S05, S06 and S07 done (stale before). Notes for later agents: `demo/video/film2/work/F2-NV-polish-deviations.md`. Session prompt for the next step: `docs/video/film2/work/F2-AUD-01-prompt.md`.
 
 - F2-AUD-01 (2026-12-07; five parallel analyses, one build, five independent audits; owner approved the score, "make the music a little quieter"): `demo/video/film2/audio/` holds `music.wav` and `sfx.wav` (224.000 s each, 48 kHz stereo 16-bit; music -28.4 LUFS, peak -11.8 dBFS; sfx -23.8 LUFS, peak -9.4 dBFS), `guide.wav` (227 s, rehearsal-only), `teleprompter.html`, `sources.json`, `beat-grid.json`, `beat-analysis.json`, `cue-ledger.json`, `cue-sheet.md`, `vo-pieces.*`; the stems are mounted as `f2-music` (track 4) and `f2-sfx` (track 5) from `assets/audio/`. Rebuild: `cd demo/video/film2 && node work/AUD-01-assemble.mjs .` (inputs `audio/sources.json`, `audio/beat-grid.json`, `work/AUD-01-cues.json`); two runs are byte-identical. Music = the owner's guitar file at source offset 8.000 s (one loop), bar-line gain and low-pass keyframes, lift ramp 95.0→96.0 (a level/brightness step: the source is a static loop), last bar C faded 222–224. Cues: 78 storyboard cues, 76 placed, 2 dropped (S-505 typing 84.0, S-905 typing 190.5: nothing types); 14 conditional clicks matched sidecar presses; cues follow the pictured action (several sit earlier than the storyboard time; list in `work/AUD-01-notes.md`); N10 carries no footage sound (S-1001 whoosh and S-1003 ping stay as the storyboard says; the S-1101 whoosh starts at the 212.0 cut). Cues over the nine A6 lines are -6 dB. The owner has NOT listened to the am_adam voice or the A6 lines. **Open:** the owner asked for a section stating that Oryn works for any workflow in any business that can be observed on the screen (the invoice reconciler is only an example), with a new screen allowed and authorization to modify the locked video; it is a storyboard amendment (propose A8) plus new narration and picture, done before F2-VO-02; rerun the assembler after any timing change. Guide and teleprompter: `audio/guide.wav` (3 s pre-roll, file time = film time + 3 s), `audio/teleprompter.html`; at 2.6 words/s 13 entries leave under 0.3 s slack (pickups, not stretching). F2-AUD-02 derives ducking from the final speech stem. Notes: `demo/video/film2/work/AUD-01-notes.md`, `AUD-01-deviations.md`, `AUD-01-manifest.json`. Session prompt for the next step: ask for A8 first, then F2-VO-02.
+
+- A8 (2026-12-07, owner request at the F2-AUD-01 form, then "go with your recommendations"; supersedes the **Open** item and the 224 s figures above): amendment A8 inserted a "works for any workflow" screen into N11. Order: S-1101 value view 212–218 (pixels unchanged), **S-1102 218–219.5 "That was one example."**, **S-1103 219.5–226 "Oryn works for any workflow, in any business, that can be observed on a screen."** (headline plus eight generic workflow cards, the first marked "This film", the last a dashed "Your workflow", each with the six-stage dot row; claim C-28), **S-1104 226–232 the end card** (the old S-1102, shifted +8 s, pixels identical). The film is now **232.000 s = 6,960 frames (3:52)**: 7 s over the brief's old 225 s hard cap (owner-authorized; trim options in `demo/video/film2/work/A8-notes.md`, none applied). n11-close is host 212/20, regenerated by `work/build-nv11.mjs` (one OFFSET constant); the captions host and tracks 4/5 run 0–232; track 6 has 57 scratch clips (new S-1102 and S-1103, the old S-1102 wav renamed S-1104, `am_adam` 1.15×, all fit, minimum slack 0.39 s on S-1102); music window is file 8–240 s; the score was rebuilt (81 cues: 79 placed, 2 dropped; stems 232.000 s; guide 235 s; 66 recording pieces; byte-identical rebuild; lift still at 96.0). Gates: lint 0 errors / 9 warnings, `check` ok under 0.10.17 and 0.9.85 with 9 lint + 9 craft warnings (the new card hold carries `data-hold`), audio-check and build-scaffold --check pass, `work/A8-manifest.json` (232 s, 94 rows). Three independent audits (picture, audio, docs) ran; stale 224 s/55-clip references in the brief, design delta, inventory delta, claims, tokens and storyboard header were corrected; completed-step records above are history and keep their old numbers. The owner has not seen or heard the new section. Tight read: S-1102 (4 words in 1.5 s). Next step prompt: `docs/video/film2/work/F2-VO-02-prompt.md`.
 
 ## 0.1b First-step reading list
 Before any step: read section 0.9, `script/amendments.md`, `work/F2-SB-01-deviations.md` and the step's own `### <STEP-ID>` section.
@@ -1048,6 +1050,7 @@ REPORT: sources, timings, paths, checks and human-listening status; stop.
 
 ### F2-VO-02 · Record owner narration
 **Why / depends on:** F2-AUD-01 provides the locked picture, guide and teleprompter.
+**Wave prompt.** For the parallelized session use `docs/video/film2/work/F2-VO-02-prompt.md` (prep, owner recording loop with parallel QC, assembly, independent audits, owner form, commits). The film is 232 s after A8: read it as 232 wherever the prompt below says 224.
 **Checklist**
 - [ ] Owner records the approved narration against the picture on December 9 afternoon.
 - [ ] Preserve originals and a film-aligned speech stem; obtain pickups when needed.
@@ -1056,7 +1059,7 @@ Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything e
 STEP: F2-VO-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, media-use and demo-video-pipeline stage-09. SOURCE OF TRUTH: locked storyboard VO and F2-NV-polish approval. INPUTS: F2-AUD-01 guide, teleprompter, locked picture and owner's microphone and headphones.
 BUILD:
 1. Guide the owner through a quiet-room recording, stable microphone and gain, headphones, clean complete sentences, room tone and pickups where needed. The owner performs the recording; do not synthesize a substitute.
-2. Preserve untouched original takes and create a 224-second film-aligned owner speech stem with an entry/take placement ledger using the skill audio scripts. Check clipping, missing words and timing; flag sentences requiring a pickup rather than time-stretching speech.
+2. Preserve untouched original takes and create a 232-second film-aligned owner speech stem with an entry/take placement ledger using the skill audio scripts. Check clipping, missing words and timing; flag sentences requiring a pickup rather than time-stretching speech.
 3. Compare actual words with the approved script; seek owner decision and record amendments for any substantive change. Keep guide beeps off final stems.
 TRAPS: do not claim a recording or subjective audio approval before the owner supplies and hears it.
 MOUNT: owner speech as a separate selectable version, never simultaneously with AI speech.
@@ -1078,7 +1081,7 @@ BUILD:
 2. Build compositions/n-captions-ai.html and compositions/n-captions-owner.html plus one .srt per voice. Use one active caption host per render; IBM Plex Mono 600, 27 authored px (40.5 delivered), line-height 1.25, white on #0A0A0A, x128–1152, bottom y688, maximum two lines. Time cues to actual speech and keep essential UI above y600.
 3. Inspect cue boundaries, overlaps, silent gaps, accurate punctuation and phone readability; record any impossible 0.3 s/word hold rather than cutting speech or inventing words.
 TRAPS: never overlay both caption tracks; silence produces no invented words; no attribution of unverified listening to the model.
-MOUNT: two mutually exclusive root caption hosts, each 0–224 on its own version.
+MOUNT: two mutually exclusive root caption hosts, each 0–232 on its own version.
 ACCEPTANCE: both transcripts, SRTs and captions reflect their corresponding actual voice.
 Done when: caption timing, layouts, uncertainties and human review are documented.
 REPORT: paths, counts, timing conflicts, checks and human listening status; stop.
@@ -1094,10 +1097,10 @@ Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything e
 STEP: F2-VO-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, hyperframes-cli and demo-video-pipeline stage-10. SOURCE OF TRUTH: locked storyboard, actual word-timed transcripts and both caption tracks. INPUTS: F2-VO-03 outputs, F2-NV-polish lock, project timeline and F2-AUD-01 cue ledger.
 BUILD:
 1. Compare each voice's cue words against the same picture by S-ID and frame; record deltas and inspect timeline JSON. Move caption cues to actual speech as needed, never the opposite.
-2. Use only minimal picture holds consuming available slack; never time-stretch speech or remove a mandatory state. Plan and save timeline receipts before editing. If no shared hold fits both voices while retaining 224 s and section boundaries, request an owner pickup or approved storyboard amendment.
+2. Use only minimal picture holds consuming available slack; never time-stretch speech or remove a mandatory state. Plan and save timeline receipts before editing. If no shared hold fits both voices while retaining 232 s and section boundaries, request an owner pickup or approved storyboard amendment.
 3. Any picture change requires an entry in docs/video/film2/script/amendments.md with before/after, affected IDs, approval and stale steps; apply the same picture change to both versions and recheck music/SFX alignment and both caption tracks.
 TRAPS: do not produce divergent pictures, silently extend runtime or disguise an unapproved change as a hold.
-MOUNT: shared picture, mutually exclusive voice/caption tracks; fixed root 0–224.
+MOUNT: shared picture, mutually exclusive voice/caption tracks; fixed root 0–232.
 ACCEPTANCE: both voice versions align without cut syllables and every changed seam is inspected.
 Done when: before/after timings, receipts, amendment approvals and remaining pickups are documented.
 REPORT: frame deltas, receipts, checks, approvals and blockers; stop.
@@ -1145,13 +1148,13 @@ REPORT: findings, fixes, evidence paths and open gates; stop.
 **Why / depends on:** F2-QA-01 review and human audio/picture checks.
 **Checklist**
 - [ ] Render and inspect drafts, then both delivery MP4s.
-- [ ] Confirm exactly 6,720 frames, 224.0 s, 30 fps and audio for each.
+- [ ] Confirm exactly 6,960 frames, 232.0 s, 30 fps and audio for each.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-QA-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1, hyperframes-cli and demo-video-pipeline stage-12. SOURCE OF TRUTH: approved F2-QA-01 review, storyboard, caption and mix manifests. INPUTS: both complete selectable versions, REVIEW.md and owner listening notes.
 BUILD:
 1. Render version-specific drafts to demo/video/renders/film2-draft-*.mp4; inspect actual frames and audio streams, fix issues through owning steps and re-review. Render deliveries to demo/video/renders/film2-ai-voice.mp4 and demo/video/renders/film2-owner-voice.mp4 with only the matching speech and captions enabled.
-2. Use ffprobe -count_frames for each: 1920×1080, 30/1 fps, exactly 6,720 decoded frames, 224.0 seconds and present audio. Check the ≤225 s hard cap. Decode and visually inspect known first, 120 s transition, verification, Bob and last frames; verify last frame contains end-card URL.
+2. Use ffprobe -count_frames for each: 1920×1080, 30/1 fps, exactly 6,960 decoded frames, 232.0 seconds and present audio. Record the owner-authorized 7 s excess over the former 225 s hard cap and the official 3-minute limit (A8). Decode and visually inspect known first, 120 s transition, verification, Bob and last frames; verify last frame contains end-card URL.
 3. Measure each delivered file's integrated LUFS and true peak, retaining command output. Require full human playback and listening; record any mismatch, clipping or inaccessible caption, not just renderer exit code.
 TRAPS: do not substitute the wrong caption/speech set, fake a known-frame inspection or call measured audio heard.
 MOUNT: render selections only; preserve shared source picture.
@@ -1245,7 +1248,7 @@ BUILD:
 2. With owner authorization, enter verified page text, the actual video URL and updated slides in the existing challenge portal; preserve real certificate and team details. Confirm saved field values and attachment display. The owner alone presses any final Publish or Submit control. Complete upload and link replacement by 12:00 ET December 10.
 3. Open the actual video URL logged out and check beginning, middle, end, captions, availability and duration; have a person listen. Attempt the project page and slides logged out; if the portal requires login, record access denial and separately record what was observed signed in. Never call judge access proven from an authenticated view.
 4. Write private demo/video/film2/submission/F2-SUB-04-evidence.md in the old evidence format: time zone and timestamps; submission status; portal field/value/confirmation table; logged-out verdicts; not verified. Distinguish direct observations from owner reports, cite screenshots/actual confirmation when available, and retain the real URL and selected delivery identity. Do not invent a receipt, confirmation, ID or accessibility verdict.
-TRAPS: the owner accepted the 3:44 versus official 3-minute rule risk; do not claim rules compliance. Do not press final submit, expose secrets or assert audio was heard by the model.
+TRAPS: the owner accepted the 3:52 (A8; was 3:44) versus official 3-minute rule risk; do not claim rules compliance. Do not press final submit, expose secrets or assert audio was heard by the model.
 MOUNT: none; actual platform actions only.
 ACCEPTANCE: owner completed the upload/link replacement, actual saved fields and logged-out checks are evidenced, with any access limitations explicit.
 Done when: owner action and timestamp, selected URL, portal fields, slides verdict, playback verdict and remaining unverified items are recorded.

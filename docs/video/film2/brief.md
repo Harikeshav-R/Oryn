@@ -21,12 +21,12 @@ Film 2 replaces the video link on the published IBM AI Builders Challenge entry.
 - Deadline: **Thu 2026-12-10 17:00 ET**. Upload and link replacement by **12:00 ET Dec 10** (owner decision: 5 h buffer).
 - Why a new film: the first cut did not make technical or non-technical viewers understand what Oryn does.
 - Audience: hackathon judges, mixed technical and non-technical, no prior product knowledge. Success test: a viewer can say in one sentence what Oryn does. No separate animatic comprehension test.
-- Rules fact (old `docs/video/ROADMAP.md:23`): Official Rules state a 3-minute video maximum. **Owner accepted the risk** of a 3:44 cut (hard cap 225 s). The first film was 3:02 and was already accepted at 2 s over.
+- Rules fact (old `docs/video/ROADMAP.md:23`): Official Rules state a 3-minute video maximum. **Owner accepted the risk** of a 3:44 cut (hard cap 225 s). The first film was 3:02 and was already accepted at 2 s over. **A8 (2026-12-07, owner-authorized):** the film is now 232 s (3:52), 7 s over that hard cap, so the message "Oryn works for any workflow" is obvious; trim candidates in `demo/video/film2/work/A8-notes.md`.
 - Contest facts carried from the first film: Harikeshav Rameshkumar, solo team, The Ohio State University; project page needs problem, AI/technical approach, actual Bob use, video with spoken narration, slides.
 
 ## Deliverables & opt-outs
 
-- One cut `main`: 16:9, 1920×1080, 30 fps, **224.0 s = 6,720 frames** (3:44). Hard cap 225 s.
+- One cut `main`: 16:9, 1920×1080, 30 fps, **232.0 s = 6,960 frames** (3:52; was 224 s / 6,720 frames until A8). Former hard cap 225 s exceeded by 7 s by owner authorization.
 - Two narration versions of the same picture: AI voice (Kokoro, same voice as `demo/video/hackathon-ai-voice`; fallback `am_michael`), built first and used to time picture; owner voice recorded after picture lock. The owner picks which to submit after watching both.
 - Captions: burned in, at least 40 px tall at 1080p delivery (27 px authored), at most 2 lines; plus `.srt` per version.
 - Submission assets: new thumbnail; updated slides; updated project-page copy.
@@ -42,7 +42,7 @@ Film 2 replaces the video link on the published IBM AI Builders Challenge entry.
 
 ## Video design
 
-Section table (film time absolute; VO word caps total 486):
+Section table (film time absolute; VO word caps total 508):
 
 | Section | Film time | s | VO cap | Content |
 |---|---|---:|---:|---|
@@ -53,10 +53,10 @@ Section table (film time absolute; VO word caps total 486):
 | N5 Learn | 1:08–1:36 | 28 | 62 | D1–D3 → Workflow Candidate → playbook → agent → simulation → approval |
 | N6 Run | 1:36–2:24 | 48 | 96 | Agent works in Gmail + NetSuite with real values; pull back to a 12-window wall (JOB-0118, 214 invoices) |
 | N7 Check | 2:24–2:42 | 18 | 40 | Readback of bill record + payment schedule; 196 / 15 / 2 / 1 |
-| N8 Guide | 2:42–2:56 | 14 | 30 | Sofia (week 1) guided by the HUD; warning before a common mistake |
+| N8 Guide | 2:42–2:56 | 14 | 35 | Sofia (week 1) guided by the HUD; warning before a common mistake |
 | N9 Fix | 2:56–3:18 | 22 | 46 | NetSuite field moves; agent stops safely; correction, repair, regression, approval, resume |
 | N10 Built with IBM Bob | 3:18–3:32 | 14 | 30 | Reused real Bob footage |
-| N11 Value + close | 3:32–3:44 | 12 | 26 | Value card, then end card |
+| N11 Value + close | 3:32–3:52 | 20 | 43 | Value card, "That was one example" + any-workflow screen (A8), then end card |
 
 - Hook: problem line ("Priya matches 420 invoices a week by hand."), then question, then the plain one-sentence definition by 0:16.
 - Rail: appears in N3, N5–N9 only; six pills Watch · Learn · Run · Check · Guide · Fix.
@@ -84,7 +84,7 @@ Settled in the intake grill; owner decisions are final, do not re-ask.
 | # | Decision |
 |---|---|
 | Venue | IBM AI Builders Challenge (North America, AI for Business). Published entry's video link can be replaced. Deadline Thu 2026-12-10 17:00 ET; upload and link replacement by 12:00 ET Dec 10. |
-| Runtime | One 16:9 cut, 1920×1080, 30 fps, 224.0 s = 6,720 frames (3:44); hard cap 225 s. Owner accepted the 3-minute Official Rules risk. |
+| Runtime | One 16:9 cut, 1920×1080, 30 fps, 232.0 s = 6,960 frames (3:52) after A8; the old hard cap was 225 s. Owner accepted the 3-minute Official Rules risk. |
 | Frame | One company (Calder & Vance Supply Co.), one workflow (AP: supplier invoice in Gmail vs purchase order in NetSuite), one continuous story containing every capability. |
 | Presenter | None on camera. No shoot. |
 | Narration | Two deliverables: AI voice (Kokoro, same as `demo/video/hackathon-ai-voice`; fallback `am_michael`) built first and used to time picture; owner voice recorded after picture lock. Owner picks which to submit. |
@@ -146,7 +146,7 @@ S04 is not skipped: it is the Bob-footage ingest (F2-FTG-01). No presenter foota
 - **Q1 Music source (decided, owner, ROADMAP 0.2):** the authorized owner-approved track `demo/video/audio/music/guitar-a-minor-120bpm.mp3` (120 BPM, A minor, 4/4). Source rights and credit exactly as recorded in `demo/video/audio/hackathon-sources.json` and CREDITS. `tunetank-dreamy-soft-house-348246.mp3` is never used.
 - **Q2 Sound character (decided):** a restrained bed with sparse causal effects; the storyboard `- music:` states (restrained, build, lift, drive, resolve) shape gain and low-pass only. SFX come only from the existing library `demo/video/audio/sfx/` (manifest.json, CREDITS.md); no synthesized film sound; only the rehearsal guide uses generated beeps.
 - Cue timing comes from the locked picture, never from the scratch voice; speech ducking is F2-AUD-02's job (AUD-01 tucks the music by entry state only).
-- **Owner verdict (2026-12-07, F2-AUD-01 form):** score approved; music level "quieter" (applied as -3 dB). The am_adam voice and the nine A6 lines were not rated. New owner request (open, not applied): a section saying Oryn works for any workflow in any business that can be observed on the screen, the invoice reconciler being only an example; a new screen is allowed and modifying the locked video is authorized. It needs an amendment before F2-VO-02. See `demo/video/film2/work/AUD-01-deviations.md`.
+- **Owner verdict (2026-12-07, F2-AUD-01 form):** score approved; music level "quieter" (applied as -3 dB). The am_adam voice and the nine A6 lines were not rated. Owner request, applied in amendment A8 (film now 232 s; `demo/video/film2/work/A8-notes.md`): a section saying Oryn works for any workflow in any business that can be observed on the screen, the invoice reconciler being only an example; a new screen is allowed and modifying the locked video is authorized. It needs an amendment before F2-VO-02. See `demo/video/film2/work/AUD-01-deviations.md`.
 ### S09 narration
 ### S10 captions & conform
 ### S11 mix

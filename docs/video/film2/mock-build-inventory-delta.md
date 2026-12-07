@@ -171,7 +171,7 @@ Author at 1280×720 CSS px, capture at 2560×1440 (DPR 2), deliver 1920×1080 at
   | `f2-n9-heal` | N9 | 176–198 | 5280 | 660 |
   | `f2-n11-value` | N11 | 212–218 | 6360 | 180 |
 
-  Capture each from `demo/oryn-prototype` with `bun run scripts/capture.ts --cut film2 --clip <id>`. Frame 0 of wall tile 1 must equal detail local frame 719 before scaling; N1 reuses detail, wall and verify media at selected offsets. N4, N10 and N11 218–224 are not product clips.
+  Capture each from `demo/oryn-prototype` with `bun run scripts/capture.ts --cut film2 --clip <id>`. Frame 0 of wall tile 1 must equal detail local frame 719 before scaling; N1 reuses detail, wall and verify media at selected offsets. N4, N10 and N11 218–232 are not product clips.
 - **Done when:** All nine entries, surfaces, timeline files and named anchors resolve; capture outputs have the specified frame counts and detail-to-wall continuity.
 - **Producing step:** F2-PRT-01; F2-PRT-02–07 complete their assigned surfaces and specs.
 
@@ -228,8 +228,8 @@ Kit source snippets own no timeline; copy needed blocks into the scene template,
 - **Producing step:** F2-KIT-05.
 
 ### F2-STG-06 — Value card and end card
-- **Description:** N11 value treatment and six-second end card, 218–224 s.
-- **Exact strings:** `63 hours a week of matching → ~6 hours of review`, `Every posted bill checked`, `Oryn`, `Watch · Learn · Run · Check · Guide · Fix` (tagline, storyboard S-1102), `https://github.com/Harikeshav-R/Oryn`.
+- **Description:** N11 value treatment 212–218 s, A8 generality screen 218–226 s and six-second end card 226–232 s.
+- **Exact strings:** `63 hours a week of matching → ~6 hours of review`, `Every posted bill checked`, `Oryn`, `Watch · Learn · Run · Check · Guide · Fix` (tagline, storyboard S-1104), `https://github.com/Harikeshav-R/Oryn`.
 - **Fixtures:** F2-DAT-06; claims C-20 and C-26; `demo/video/stage-kit/README.md:254-274`.
 - **Build notes:** Add Film 2 value and end-card variants to the kit; reuse existing wordmark and orbit rather than redrawing them. Value uses F2-SC-07 and may be framed in a stage card. End card holds for the full six seconds; tagline comes from the approved storyboard. Do not alter the old end-card variants or imply the estimates are measured.
 - **Done when:** Value remains readable, URL is exact, and the end card holds for six seconds without obscuring captions.
@@ -245,7 +245,7 @@ Kit source snippets own no timeline; copy needed blocks into the scene template,
 
 ## Part D — Coverage audit
 
-Every storyboard entry (`script/storyboard.md` v0.1, 55 entries) mapped to the items that render it. Items outside this list (captions F2-STG-02, rail F2-STG-01, runtime F2-RT-01, compatibility F2-RT-02) apply to every entry of the sections named in their Part. Two needs had no item and became gaps.
+Every storyboard entry (`script/storyboard.md` v1.0 with amendments, 57 entries) mapped to the items that render it. Items outside this list (captions F2-STG-02, rail F2-STG-01, runtime F2-RT-01, compatibility F2-RT-02) apply to every entry of the sections named in their Part. Two needs had no item and became gaps.
 
 | Entry | Film time | Clip or source | Rendered by | Notes |
 |---|---|---|---|---|
@@ -303,7 +303,9 @@ Every storyboard entry (`script/storyboard.md` v0.1, 55 entries) mapped to the i
 | S-1002 | 203–208 | none — footage: bob-code.mov 14.6–19.5 s (muted) | F2-STG-07, F2-FTG-01 | bob-code.mov 14.6–19.5 s. |
 | S-1003 | 208–212 | none — footage: bob-review.mov 12.0–16.6 s (muted, cropped) | F2-STG-07, F2-FTG-01 | bob-review.mov 12.0–16.6 s cropped; no 28-not-34 span. |
 | S-1101 | 212–218 | f2-n11-value f0–f179 | F2-SC-07, F2-STG-06, F2-DAT-06 | Value view and value card. |
-| S-1102 | 218–224 | none — stage (F2-STG-06) | F2-STG-06 | End card, tagline Watch · Learn · Run · Check · Guide · Fix, URL; 6 s hold. |
+| S-1102 | 218–219.5 | none — stage (A8) | n11-close | That was one example. |
+| S-1103 | 219.5–226 | none — stage (A8) | n11-close | Generality headline and eight workflow cards. |
+| S-1104 | 226–232 | none — stage (F2-STG-06) | F2-STG-06 | End card, tagline Watch · Learn · Run · Check · Guide · Fix, URL; 6 s hold. |
 
 ### F2-GAP-01 — N2 stage overlays (invoice chip and equation counter)
 - **Need:** S-201 shows a stage chip naming the invoice (`INV-48210 · Brightwater Industrial · $6,240.00`); S-204 shows the equation counter (`9 min`, `× 420 / week`, `= 63 hours`) built on the beat at 28.0, 28.5 and 29.0 with the product layer dimmed to 35%.
