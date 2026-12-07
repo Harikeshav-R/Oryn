@@ -760,6 +760,8 @@ REPORT: chosen voice and evidence, paths, measurements, conflicts and next gate;
 **Checklist**
 - [ ] Create the 224-second project, kit sync, script link and scratch voice mounts.
 - [ ] Verify eleven absolute scene slots and local assets.
+
+**Wave prompt.** For the parallelized session use `docs/video/film2/work/F2-NV-00-prompt.md` (it inherits the prompt below, adds the wave plan, traps and verification; the prompt below stays valid for a single-agent run).
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-00. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: docs/video/film2/ROADMAP.md sections 0.3–0.4, script/storyboard.md, design-and-build-delta.md. INPUTS: F2-KIT-01–05, F2-VO-01, demo/video/stage-kit/README.md and demo/video/hackathon/package.json.
