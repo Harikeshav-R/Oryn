@@ -1,0 +1,402 @@
+[
+ {
+  "id": "s00",
+  "pieces": [
+   1,
+   2,
+   3
+  ],
+  "first": "H-006",
+  "text": "I built Oryn for the IBM AI Builders Challenge, North America, AI for Business."
+ },
+ {
+  "id": "s01",
+  "pieces": [
+   4,
+   5,
+   6
+  ],
+  "first": "H-009",
+  "text": "Oryn turns how people work into governed agents that can be tested, supervised, and improved."
+ },
+ {
+  "id": "s02",
+  "pieces": [
+   7
+  ],
+  "first": "H-012",
+  "text": "The standard is not whether an agent clicked."
+ },
+ {
+  "id": "s03",
+  "pieces": [
+   8
+  ],
+  "first": "H-013",
+  "text": "It is whether the business result is right."
+ },
+ {
+  "id": "s04",
+  "pieces": [
+   9,
+   10,
+   11
+  ],
+  "first": "H-014",
+  "text": "Accounts payable teams move invoices between inboxes, purchase orders, spreadsheets, and messages."
+ },
+ {
+  "id": "s05",
+  "pieces": [
+   12
+  ],
+  "first": "H-017",
+  "text": "Leaders inherit exceptions."
+ },
+ {
+  "id": "s06",
+  "pieces": [
+   13,
+   14,
+   15
+  ],
+  "first": "H-018",
+  "text": "Ardent Partners reports an average invoice costs nine dollars and ninety cents to process and takes eleven point six days."
+ },
+ {
+  "id": "s07",
+  "pieces": [
+   16,
+   17
+  ],
+  "first": "H-021",
+  "text": "Automation can complete every click and still post the wrong result."
+ },
+ {
+  "id": "s08",
+  "pieces": [
+   18,
+   19,
+   20,
+   21
+  ],
+  "first": "H-023",
+  "text": "When a supplier changes its invoice format, a brittle workflow may fail without explaining why. People are left to investigate."
+ },
+ {
+  "id": "s09",
+  "pieces": [
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30
+  ],
+  "first": "H-027",
+  "text": "So I built a closed loop: observe, understand, review, publish, compile, simulate, authorize, execute, verify, diagnose, correct, repair, re-evaluate, and release."
+ },
+ {
+  "id": "s10",
+  "pieces": [
+   31,
+   32,
+   33
+  ],
+  "first": "H-036",
+  "text": "Private evidence, exclusions, and masking stay local."
+ },
+ {
+  "id": "s11",
+  "pieces": [
+   34,
+   35,
+   36
+  ],
+  "first": "H-039",
+  "text": "Authorized AI inference travels through a governed cloud gateway."
+ },
+ {
+  "id": "s12",
+  "pieces": [
+   37,
+   38,
+   39,
+   40,
+   41,
+   42
+  ],
+  "first": "H-042",
+  "text": "AI helps discover workflows, draft agents, generate scenarios, assist verification, and propose repairs; people retain authority."
+ },
+ {
+  "id": "s13",
+  "pieces": [
+   43,
+   44,
+   45
+  ],
+  "first": "H-048",
+  "text": "I used IBM Bob to build and review the prototype."
+ },
+ {
+  "id": "s14",
+  "pieces": [
+   46,
+   47,
+   48
+  ],
+  "first": "H-051",
+  "text": "Here is the review session and its outcome."
+ },
+ {
+  "id": "s15",
+  "pieces": [
+   49,
+   50,
+   51,
+   52
+  ],
+  "first": "H-057",
+  "text": "Priya enrolls, sees the notice, chooses scope, and can pause."
+ },
+ {
+  "id": "s16",
+  "pieces": [
+   53,
+   54,
+   55,
+   56,
+   57
+  ],
+  "first": "H-063",
+  "text": "With meeting consent, Oryn proposes a commitment; Priya corrects and confirms it."
+ },
+ {
+  "id": "s17",
+  "pieces": [
+   58,
+   59,
+   60
+  ],
+  "first": "H-070",
+  "text": "Three demonstrations become a candidate, not policy."
+ },
+ {
+  "id": "s18",
+  "pieces": [
+   61,
+   62,
+   63
+  ],
+  "first": "H-073",
+  "text": "Marcus reviews evidence and publishes the playbook."
+ },
+ {
+  "id": "s19",
+  "pieces": [
+   64,
+   65,
+   66
+  ],
+  "first": "H-077",
+  "text": "I create a scoped agent with explicit stopping points."
+ },
+ {
+  "id": "s20",
+  "pieces": [
+   67,
+   68,
+   69,
+   70
+  ],
+  "first": "H-080",
+  "text": "Stage three requires verified examples, representative tests, and owner approval."
+ },
+ {
+  "id": "s21",
+  "pieces": [
+   71,
+   72,
+   73,
+   74
+  ],
+  "first": "H-084",
+  "text": "The simulator catches a boundary error: exactly two percent should be accepted."
+ },
+ {
+  "id": "s22",
+  "pieces": [
+   75,
+   76
+  ],
+  "first": "H-088",
+  "text": "I correct it and rerun the suite."
+ },
+ {
+  "id": "s23",
+  "pieces": [
+   77,
+   78,
+   79,
+   80
+  ],
+  "first": "H-091A",
+  "text": "The agent reads, fills, matches, and submits."
+ },
+ {
+  "id": "s24",
+  "pieces": [
+   81,
+   82
+  ],
+  "first": "H-092",
+  "text": "Now eleven invoices enter a supervised job."
+ },
+ {
+  "id": "s25",
+  "pieces": [
+   83,
+   84,
+   85,
+   86
+  ],
+  "first": "H-094",
+  "text": "Seven are verified, two escalated, one needs approval, and one is unknown."
+ },
+ {
+  "id": "s26",
+  "pieces": [
+   87,
+   88,
+   89,
+   90
+  ],
+  "first": "H-098",
+  "text": "Daniel reviews the variance and approves; the unknown submission stays held, never blindly retried."
+ },
+ {
+  "id": "s27",
+  "pieces": [
+   91,
+   92
+  ],
+  "first": "H-102",
+  "text": "Next, a supplier changes its layout."
+ },
+ {
+  "id": "s28",
+  "pieces": [
+   93,
+   94,
+   95
+  ],
+  "first": "H-104",
+  "text": "Oryn contains three affected cases before any repair."
+ },
+ {
+  "id": "s29",
+  "pieces": [
+   96,
+   97,
+   98
+  ],
+  "first": "H-107",
+  "text": "Elena explains the handling fee; Marcus checks the scope."
+ },
+ {
+  "id": "s30",
+  "pieces": [
+   99,
+   100
+  ],
+  "first": "H-110",
+  "text": "The correction is evidence, not new policy."
+ },
+ {
+  "id": "s31",
+  "pieces": [
+   101,
+   102,
+   103,
+   104,
+   105
+  ],
+  "first": "H-112",
+  "text": "A bounded repair passes regression tests, enters limited release, and expands after three verified outcomes."
+ },
+ {
+  "id": "s32",
+  "pieces": [
+   106,
+   107,
+   108
+  ],
+  "first": "H-117",
+  "text": "The operations map connects the workflow, rules, agent, and incident."
+ },
+ {
+  "id": "s33",
+  "pieces": [
+   109,
+   110,
+   111,
+   112
+  ],
+  "first": "H-120",
+  "text": "Policy changes trigger revalidation; unsafe actions stop for approval."
+ },
+ {
+  "id": "s34",
+  "pieces": [
+   113,
+   114
+  ],
+  "first": "H-124",
+  "text": "The command center keeps exceptions visible."
+ },
+ {
+  "id": "s35",
+  "pieces": [
+   115,
+   116,
+   117,
+   118,
+   119
+  ],
+  "first": "H-133",
+  "text": "The aim is fewer repeated investigations and clearer, verifiable decisions, not a dashboard of assumed success."
+ },
+ {
+  "id": "s36",
+  "pieces": [
+   120,
+   121,
+   122,
+   123
+  ],
+  "first": "H-138",
+  "text": "Next I will deepen supported application validation, evidence-backed verification, and controlled releases."
+ },
+ {
+  "id": "s37",
+  "pieces": [
+   124,
+   125
+  ],
+  "first": "H-142",
+  "text": "Later directions include optional on-device inference."
+ },
+ {
+  "id": "s38",
+  "pieces": [
+   126,
+   127
+  ],
+  "first": "H-148",
+  "text": "Explore the project on GitHub."
+ }
+]

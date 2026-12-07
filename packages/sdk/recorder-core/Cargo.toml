@@ -21,7 +21,7 @@ image = { workspace = true }
 serde = { workspace = true }
 tokio = { workspace = true }
 tracing = { workspace = true }
-cpal = { git = "https://github.com/Harikeshav-R/cpal.git", rev = "01b68e60c80a59bbc1cac3629e725cf3bb2e4901" }
+cpal = { path = "../../../third-party/cpal-sdk" }
 
 [dev-dependencies]
 chrono = { workspace = true }

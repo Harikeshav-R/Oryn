@@ -20,7 +20,7 @@ rust-version = "1.94"
 
 [build-dependencies]
 tauri-build = { version = "=2.6.3", features = [] }
-tauri-helper = { git = "https://github.com/Harikeshav-R/tauri-helper", rev = "e25ff1d2c5026189305a0251a1e06788efe1d2b3" }
+tauri-helper = { path = "../../../third-party/tauri-helper" }
 # Used by build.rs on Windows MSVC targets (incl. cross-compiles from
 # Linux/macOS CI runners) to compile c/bswap_shim.c — provides
 # __builtin_bswap{16,32,64} as real functions to satisfy the aws-lc-sys
@@ -31,7 +31,7 @@ cc = "1"
 [dependencies]
 oryn-fs = { path = "../../../crates/oryn-fs" }
 fs2 = "0.4"
-tauri-helper = { git = "https://github.com/Harikeshav-R/tauri-helper", rev = "e25ff1d2c5026189305a0251a1e06788efe1d2b3" }
+tauri-helper = { path = "../../../third-party/tauri-helper" }
 tauri = { version = "=2.11.2", features = [
   "protocol-asset",
   "macos-private-api",
@@ -170,7 +170,7 @@ oryn-connect = { path = "../../../crates/oryn-connect", features = ["specta"] }
 oryn-secrets = { path = "../../../crates/oryn-secrets" }
 oryn-events = { path = "../../../crates/oryn-events" }
 sqlx = { version = "=0.9.0", default-features = false, features = ["sqlite", "runtime-tokio"], optional = true }
-eventkit-rs = { git = "https://github.com/Harikeshav-R/eventkit-rs", rev = "9dd52787c8435d734ed443e2d5641f45b0177cae", default-features = false, features = ["events"] }
+eventkit-rs = { path = "../../../third-party/eventkit-rs", default-features = false, features = ["events"] }
 # Async PII reconciliation (issue #3185 / PR #3188). `onnx-coreml` is
 # the right execution-provider for Apple Silicon (image PII via
 # rfdetr_v8); `opf-text` enables the local pure-Rust candle text
@@ -403,7 +403,7 @@ reqwest-013 = { package = "reqwest", path = "../../../third-party/reqwest-0.13.4
 # of a raw pointer so stale AppKit items keep their Rust click data alive.
 # Pinned by commit (not branch) for reproducible builds; drop once
 # upstream tauri-apps/muda#361 merges and ships in a released muda.
-muda = { git = "https://github.com/Harikeshav-R/muda", rev = "327f3f8198b0ecdc3d58d7be85dfb83b2fa0d05d" }
+muda = { path = "../../../third-party/muda" }
 
 
 [profile.release]

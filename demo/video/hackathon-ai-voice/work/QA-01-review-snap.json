@@ -1,0 +1,1182 @@
+{
+  "ok": true,
+  "outputDir": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8",
+  "frames": [
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-01-at-0.3s.png",
+      "time": 0.3,
+      "role": "beat",
+      "label": "hk-h1-intro"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-02-at-13s.png",
+      "time": 13,
+      "role": "beat",
+      "label": "hk-h1-intro mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-03-at-26.3s.png",
+      "time": 26.3,
+      "role": "beat",
+      "label": "hk-h2-problem"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-04-at-39s.png",
+      "time": 39,
+      "role": "beat",
+      "label": "hk-h2-problem mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-05-at-52.3s.png",
+      "time": 52.3,
+      "role": "beat",
+      "label": "hk-h3a-lifecycle"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-06-at-57s.png",
+      "time": 57,
+      "role": "beat",
+      "label": "hk-h3a-lifecycle mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-07-at-62.3s.png",
+      "time": 62.3,
+      "role": "beat",
+      "label": "hk-h3b-ai"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-08-at-67.5s.png",
+      "time": 67.5,
+      "role": "beat",
+      "label": "hk-h3b-ai mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-09-at-73.3s.png",
+      "time": 73.3,
+      "role": "beat",
+      "label": "hk-h3c-bob"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-10-at-77.5s.png",
+      "time": 77.5,
+      "role": "beat",
+      "label": "hk-h3c-bob mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-11-at-82.3s.png",
+      "time": 82.3,
+      "role": "beat",
+      "label": "hk-h4a-enroll"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-12-at-85s.png",
+      "time": 85,
+      "role": "beat",
+      "label": "hk-h4a-enroll mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-13-at-88.3s.png",
+      "time": 88.3,
+      "role": "beat",
+      "label": "hk-h4b-observe"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-14-at-91.5s.png",
+      "time": 91.5,
+      "role": "beat",
+      "label": "hk-h4b-observe mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-15-at-95.3s.png",
+      "time": 95.3,
+      "role": "beat",
+      "label": "hk-h4c-playbook"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-16-at-98.5s.png",
+      "time": 98.5,
+      "role": "beat",
+      "label": "hk-h4c-playbook mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-17-at-102.3s.png",
+      "time": 102.3,
+      "role": "beat",
+      "label": "hk-h4d-agent"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-18-at-105.5s.png",
+      "time": 105.5,
+      "role": "beat",
+      "label": "hk-h4d-agent mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-19-at-109.3s.png",
+      "time": 109.3,
+      "role": "beat",
+      "label": "hk-h4e-simulate"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-20-at-113s.png",
+      "time": 113,
+      "role": "beat",
+      "label": "hk-h4e-simulate mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-21-at-117.3s.png",
+      "time": 117.3,
+      "role": "beat",
+      "label": "hk-h4f0-agent-run"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-22-at-119.5s.png",
+      "time": 119.5,
+      "role": "beat",
+      "label": "hk-h4f0-agent-run mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-23-at-122.3s.png",
+      "time": 122.3,
+      "role": "beat",
+      "label": "hk-h4f-job"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-24-at-127.5s.png",
+      "time": 127.5,
+      "role": "beat",
+      "label": "hk-h4f-job mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-25-at-133.3s.png",
+      "time": 133.3,
+      "role": "beat",
+      "label": "hk-h4g-heal"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-26-at-140s.png",
+      "time": 140,
+      "role": "beat",
+      "label": "hk-h4g-heal mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-27-at-147.3s.png",
+      "time": 147.3,
+      "role": "beat",
+      "label": "hk-h4h-breadth"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-28-at-153s.png",
+      "time": 153,
+      "role": "beat",
+      "label": "hk-h4h-breadth mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-29-at-159.3s.png",
+      "time": 159.3,
+      "role": "beat",
+      "label": "hk-h5-close"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-30-at-170.5s.png",
+      "time": 170.5,
+      "role": "beat",
+      "label": "hk-h5-close mid"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-1-at-25.8s.png",
+      "time": 25.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-2-at-25.9s.png",
+      "time": 25.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-3-at-26s.png",
+      "time": 26,
+      "role": "seam",
+      "label": "cut hk-h1-intro -> hk-h2-problem"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-4-at-26.1s.png",
+      "time": 26.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-5-at-26.2s.png",
+      "time": 26.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-1-at-51.8s.png",
+      "time": 51.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-2-at-51.9s.png",
+      "time": 51.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-3-at-52s.png",
+      "time": 52,
+      "role": "seam",
+      "label": "cut hk-h2-problem -> hk-h3a-lifecycle"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-4-at-52.1s.png",
+      "time": 52.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-5-at-52.2s.png",
+      "time": 52.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-1-at-61.8s.png",
+      "time": 61.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-2-at-61.9s.png",
+      "time": 61.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-3-at-62s.png",
+      "time": 62,
+      "role": "seam",
+      "label": "cut hk-h3a-lifecycle -> hk-h3b-ai"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-4-at-62.1s.png",
+      "time": 62.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-5-at-62.2s.png",
+      "time": 62.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-1-at-72.8s.png",
+      "time": 72.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-2-at-72.9s.png",
+      "time": 72.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-3-at-73s.png",
+      "time": 73,
+      "role": "seam",
+      "label": "cut hk-h3b-ai -> hk-h3c-bob"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-4-at-73.1s.png",
+      "time": 73.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-5-at-73.2s.png",
+      "time": 73.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-1-at-81.8s.png",
+      "time": 81.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-2-at-81.9s.png",
+      "time": 81.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-3-at-82s.png",
+      "time": 82,
+      "role": "seam",
+      "label": "cut hk-h3c-bob -> hk-h4a-enroll"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-4-at-82.1s.png",
+      "time": 82.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-5-at-82.2s.png",
+      "time": 82.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-1-at-87.8s.png",
+      "time": 87.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-2-at-87.9s.png",
+      "time": 87.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-3-at-88s.png",
+      "time": 88,
+      "role": "seam",
+      "label": "cut hk-h4a-enroll -> hk-h4b-observe"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-4-at-88.1s.png",
+      "time": 88.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-5-at-88.2s.png",
+      "time": 88.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-1-at-94.8s.png",
+      "time": 94.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-2-at-94.9s.png",
+      "time": 94.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-3-at-95s.png",
+      "time": 95,
+      "role": "seam",
+      "label": "cut hk-h4b-observe -> hk-h4c-playbook"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-4-at-95.1s.png",
+      "time": 95.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-5-at-95.2s.png",
+      "time": 95.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-1-at-101.8s.png",
+      "time": 101.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-2-at-101.9s.png",
+      "time": 101.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-3-at-102s.png",
+      "time": 102,
+      "role": "seam",
+      "label": "cut hk-h4c-playbook -> hk-h4d-agent"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-4-at-102.1s.png",
+      "time": 102.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-5-at-102.2s.png",
+      "time": 102.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-1-at-108.8s.png",
+      "time": 108.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-2-at-108.9s.png",
+      "time": 108.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-3-at-109s.png",
+      "time": 109,
+      "role": "seam",
+      "label": "cut hk-h4d-agent -> hk-h4e-simulate"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-4-at-109.1s.png",
+      "time": 109.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-5-at-109.2s.png",
+      "time": 109.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-1-at-116.8s.png",
+      "time": 116.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-2-at-116.9s.png",
+      "time": 116.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-3-at-117s.png",
+      "time": 117,
+      "role": "seam",
+      "label": "cut hk-h4e-simulate -> hk-h4f0-agent-run"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-4-at-117.1s.png",
+      "time": 117.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-5-at-117.2s.png",
+      "time": 117.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-1-at-121.8s.png",
+      "time": 121.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-2-at-121.9s.png",
+      "time": 121.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-3-at-122s.png",
+      "time": 122,
+      "role": "seam",
+      "label": "cut hk-h4f0-agent-run -> hk-h4f-job"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-4-at-122.1s.png",
+      "time": 122.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-5-at-122.2s.png",
+      "time": 122.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-1-at-132.8s.png",
+      "time": 132.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-2-at-132.9s.png",
+      "time": 132.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-3-at-133s.png",
+      "time": 133,
+      "role": "seam",
+      "label": "cut hk-h4f-job -> hk-h4g-heal"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-4-at-133.1s.png",
+      "time": 133.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-5-at-133.2s.png",
+      "time": 133.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-1-at-146.8s.png",
+      "time": 146.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-2-at-146.9s.png",
+      "time": 146.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-3-at-147s.png",
+      "time": 147,
+      "role": "seam",
+      "label": "cut hk-h4g-heal -> hk-h4h-breadth"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-4-at-147.1s.png",
+      "time": 147.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-5-at-147.2s.png",
+      "time": 147.2,
+      "role": "seam",
+      "label": "+0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-1-at-158.8s.png",
+      "time": 158.8,
+      "role": "seam",
+      "label": "cut -0.2"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-2-at-158.9s.png",
+      "time": 158.9,
+      "role": "seam",
+      "label": "-0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-3-at-159s.png",
+      "time": 159,
+      "role": "seam",
+      "label": "cut hk-h4h-breadth -> hk-h5-close"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-4-at-159.1s.png",
+      "time": 159.1,
+      "role": "seam",
+      "label": "+0.1"
+    },
+    {
+      "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-5-at-159.2s.png",
+      "time": 159.2,
+      "role": "seam",
+      "label": "+0.2"
+    }
+  ],
+  "contactSheets": [
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-beats-1.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-beats-2.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-01.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-02.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-03.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-04.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-05.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-06.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-07.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-08.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-09.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-10.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-11.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-12.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-13.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-14.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-phone-1.jpg",
+    "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-phone-2.jpg"
+  ],
+  "review": {
+    "window": [
+      0,
+      182
+    ],
+    "scenes": [
+      {
+        "id": "hk-h1-intro",
+        "start": 0,
+        "end": 26
+      },
+      {
+        "id": "hk-h2-problem",
+        "start": 26,
+        "end": 52
+      },
+      {
+        "id": "hk-h3a-lifecycle",
+        "start": 52,
+        "end": 62
+      },
+      {
+        "id": "hk-h3b-ai",
+        "start": 62,
+        "end": 73
+      },
+      {
+        "id": "hk-h3c-bob",
+        "start": 73,
+        "end": 82
+      },
+      {
+        "id": "hk-h4a-enroll",
+        "start": 82,
+        "end": 88
+      },
+      {
+        "id": "hk-h4b-observe",
+        "start": 88,
+        "end": 95
+      },
+      {
+        "id": "hk-h4c-playbook",
+        "start": 95,
+        "end": 102
+      },
+      {
+        "id": "hk-h4d-agent",
+        "start": 102,
+        "end": 109
+      },
+      {
+        "id": "hk-h4e-simulate",
+        "start": 109,
+        "end": 117
+      },
+      {
+        "id": "hk-h4f0-agent-run",
+        "start": 117,
+        "end": 122
+      },
+      {
+        "id": "hk-h4f-job",
+        "start": 122,
+        "end": 133
+      },
+      {
+        "id": "hk-h4g-heal",
+        "start": 133,
+        "end": 147
+      },
+      {
+        "id": "hk-h4h-breadth",
+        "start": 147,
+        "end": 159
+      },
+      {
+        "id": "hk-h5-close",
+        "start": 159,
+        "end": 182
+      }
+    ],
+    "beats": [
+      {
+        "time": 0.3,
+        "label": "hk-h1-intro",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-01-at-0.3s.png"
+      },
+      {
+        "time": 13,
+        "label": "hk-h1-intro mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-02-at-13s.png"
+      },
+      {
+        "time": 26.3,
+        "label": "hk-h2-problem",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-03-at-26.3s.png"
+      },
+      {
+        "time": 39,
+        "label": "hk-h2-problem mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-04-at-39s.png"
+      },
+      {
+        "time": 52.3,
+        "label": "hk-h3a-lifecycle",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-05-at-52.3s.png"
+      },
+      {
+        "time": 57,
+        "label": "hk-h3a-lifecycle mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-06-at-57s.png"
+      },
+      {
+        "time": 62.3,
+        "label": "hk-h3b-ai",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-07-at-62.3s.png"
+      },
+      {
+        "time": 67.5,
+        "label": "hk-h3b-ai mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-08-at-67.5s.png"
+      },
+      {
+        "time": 73.3,
+        "label": "hk-h3c-bob",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-09-at-73.3s.png"
+      },
+      {
+        "time": 77.5,
+        "label": "hk-h3c-bob mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-10-at-77.5s.png"
+      },
+      {
+        "time": 82.3,
+        "label": "hk-h4a-enroll",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-11-at-82.3s.png"
+      },
+      {
+        "time": 85,
+        "label": "hk-h4a-enroll mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-12-at-85s.png"
+      },
+      {
+        "time": 88.3,
+        "label": "hk-h4b-observe",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-13-at-88.3s.png"
+      },
+      {
+        "time": 91.5,
+        "label": "hk-h4b-observe mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-14-at-91.5s.png"
+      },
+      {
+        "time": 95.3,
+        "label": "hk-h4c-playbook",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-15-at-95.3s.png"
+      },
+      {
+        "time": 98.5,
+        "label": "hk-h4c-playbook mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-16-at-98.5s.png"
+      },
+      {
+        "time": 102.3,
+        "label": "hk-h4d-agent",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-17-at-102.3s.png"
+      },
+      {
+        "time": 105.5,
+        "label": "hk-h4d-agent mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-18-at-105.5s.png"
+      },
+      {
+        "time": 109.3,
+        "label": "hk-h4e-simulate",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-19-at-109.3s.png"
+      },
+      {
+        "time": 113,
+        "label": "hk-h4e-simulate mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-20-at-113s.png"
+      },
+      {
+        "time": 117.3,
+        "label": "hk-h4f0-agent-run",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-21-at-117.3s.png"
+      },
+      {
+        "time": 119.5,
+        "label": "hk-h4f0-agent-run mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-22-at-119.5s.png"
+      },
+      {
+        "time": 122.3,
+        "label": "hk-h4f-job",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-23-at-122.3s.png"
+      },
+      {
+        "time": 127.5,
+        "label": "hk-h4f-job mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-24-at-127.5s.png"
+      },
+      {
+        "time": 133.3,
+        "label": "hk-h4g-heal",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-25-at-133.3s.png"
+      },
+      {
+        "time": 140,
+        "label": "hk-h4g-heal mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-26-at-140s.png"
+      },
+      {
+        "time": 147.3,
+        "label": "hk-h4h-breadth",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-27-at-147.3s.png"
+      },
+      {
+        "time": 153,
+        "label": "hk-h4h-breadth mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-28-at-153s.png"
+      },
+      {
+        "time": 159.3,
+        "label": "hk-h5-close",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-29-at-159.3s.png"
+      },
+      {
+        "time": 170.5,
+        "label": "hk-h5-close mid",
+        "path": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-30-at-170.5s.png"
+      }
+    ],
+    "seams": [
+      {
+        "time": 26,
+        "from": "hk-h1-intro",
+        "to": "hk-h2-problem",
+        "times": [
+          25.8,
+          25.9,
+          26,
+          26.1,
+          26.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-1-at-25.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-2-at-25.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-3-at-26s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-4-at-26.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-5-at-26.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-01.jpg"
+      },
+      {
+        "time": 52,
+        "from": "hk-h2-problem",
+        "to": "hk-h3a-lifecycle",
+        "times": [
+          51.8,
+          51.9,
+          52,
+          52.1,
+          52.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-1-at-51.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-2-at-51.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-3-at-52s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-4-at-52.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-5-at-52.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-02.jpg"
+      },
+      {
+        "time": 62,
+        "from": "hk-h3a-lifecycle",
+        "to": "hk-h3b-ai",
+        "times": [
+          61.8,
+          61.9,
+          62,
+          62.1,
+          62.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-1-at-61.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-2-at-61.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-3-at-62s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-4-at-62.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-5-at-62.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-03.jpg"
+      },
+      {
+        "time": 73,
+        "from": "hk-h3b-ai",
+        "to": "hk-h3c-bob",
+        "times": [
+          72.8,
+          72.9,
+          73,
+          73.1,
+          73.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-1-at-72.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-2-at-72.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-3-at-73s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-4-at-73.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-5-at-73.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-04.jpg"
+      },
+      {
+        "time": 82,
+        "from": "hk-h3c-bob",
+        "to": "hk-h4a-enroll",
+        "times": [
+          81.8,
+          81.9,
+          82,
+          82.1,
+          82.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-1-at-81.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-2-at-81.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-3-at-82s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-4-at-82.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-5-at-82.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-05.jpg"
+      },
+      {
+        "time": 88,
+        "from": "hk-h4a-enroll",
+        "to": "hk-h4b-observe",
+        "times": [
+          87.8,
+          87.9,
+          88,
+          88.1,
+          88.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-1-at-87.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-2-at-87.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-3-at-88s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-4-at-88.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-5-at-88.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-06.jpg"
+      },
+      {
+        "time": 95,
+        "from": "hk-h4b-observe",
+        "to": "hk-h4c-playbook",
+        "times": [
+          94.8,
+          94.9,
+          95,
+          95.1,
+          95.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-1-at-94.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-2-at-94.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-3-at-95s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-4-at-95.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-5-at-95.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-07.jpg"
+      },
+      {
+        "time": 102,
+        "from": "hk-h4c-playbook",
+        "to": "hk-h4d-agent",
+        "times": [
+          101.8,
+          101.9,
+          102,
+          102.1,
+          102.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-1-at-101.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-2-at-101.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-3-at-102s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-4-at-102.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-5-at-102.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-08.jpg"
+      },
+      {
+        "time": 109,
+        "from": "hk-h4d-agent",
+        "to": "hk-h4e-simulate",
+        "times": [
+          108.8,
+          108.9,
+          109,
+          109.1,
+          109.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-1-at-108.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-2-at-108.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-3-at-109s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-4-at-109.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-5-at-109.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-09.jpg"
+      },
+      {
+        "time": 117,
+        "from": "hk-h4e-simulate",
+        "to": "hk-h4f0-agent-run",
+        "times": [
+          116.8,
+          116.9,
+          117,
+          117.1,
+          117.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-1-at-116.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-2-at-116.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-3-at-117s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-4-at-117.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-5-at-117.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-10.jpg"
+      },
+      {
+        "time": 122,
+        "from": "hk-h4f0-agent-run",
+        "to": "hk-h4f-job",
+        "times": [
+          121.8,
+          121.9,
+          122,
+          122.1,
+          122.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-1-at-121.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-2-at-121.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-3-at-122s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-4-at-122.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-5-at-122.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-11.jpg"
+      },
+      {
+        "time": 133,
+        "from": "hk-h4f-job",
+        "to": "hk-h4g-heal",
+        "times": [
+          132.8,
+          132.9,
+          133,
+          133.1,
+          133.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-1-at-132.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-2-at-132.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-3-at-133s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-4-at-133.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-5-at-133.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-12.jpg"
+      },
+      {
+        "time": 147,
+        "from": "hk-h4g-heal",
+        "to": "hk-h4h-breadth",
+        "times": [
+          146.8,
+          146.9,
+          147,
+          147.1,
+          147.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-1-at-146.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-2-at-146.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-3-at-147s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-4-at-147.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-5-at-147.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-13.jpg"
+      },
+      {
+        "time": 159,
+        "from": "hk-h4h-breadth",
+        "to": "hk-h5-close",
+        "times": [
+          158.8,
+          158.9,
+          159,
+          159.1,
+          159.2
+        ],
+        "paths": [
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-1-at-158.8s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-2-at-158.9s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-3-at-159s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-4-at-159.1s.png",
+          "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-5-at-159.2s.png"
+        ],
+        "sheet": "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-14.jpg"
+      }
+    ],
+    "sheets": {
+      "beats": [
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-beats-1.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-beats-2.jpg"
+      ],
+      "seams": [
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-01.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-02.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-03.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-04.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-05.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-06.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-07.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-08.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-09.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-10.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-11.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-12.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-13.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-14.jpg"
+      ],
+      "phone": [
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-phone-1.jpg",
+        "/Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-phone-2.jpg"
+      ]
+    },
+    "notes": [
+      "hk-h1-intro holds several timed clips; run --review --composition hk-h1-intro to review its cuts.",
+      "hk-h2-problem holds several timed clips; run --review --composition hk-h2-problem to review its cuts.",
+      "hk-h3c-bob holds several timed clips; run --review --composition hk-h3c-bob to review its cuts.",
+      "hk-h4b-observe holds several timed clips; run --review --composition hk-h4b-observe to review its cuts.",
+      "hk-h4c-playbook holds several timed clips; run --review --composition hk-h4c-playbook to review its cuts.",
+      "hk-h4h-breadth holds several timed clips; run --review --composition hk-h4h-breadth to review its cuts.",
+      "hk-h5-close holds several timed clips; run --review --composition hk-h5-close to review its cuts."
+    ]
+  },
+  "_meta": {
+    "version": "0.10.10",
+    "updateAvailable": false
+  }
+}

@@ -1,0 +1,1018 @@
+[
+ {
+  "n": 1,
+  "entry": "H-006",
+  "start": 10,
+  "slot": 2,
+  "text": "I built Oryn for",
+  "words": 4
+ },
+ {
+  "n": 2,
+  "entry": "H-007",
+  "start": 12,
+  "slot": 2,
+  "text": "the IBM AI Builders Challenge,",
+  "words": 5
+ },
+ {
+  "n": 3,
+  "entry": "H-008",
+  "start": 14,
+  "slot": 2,
+  "text": "North America, AI for Business.",
+  "words": 5
+ },
+ {
+  "n": 4,
+  "entry": "H-009",
+  "start": 16,
+  "slot": 2,
+  "text": "Oryn turns how people work",
+  "words": 5
+ },
+ {
+  "n": 5,
+  "entry": "H-010",
+  "start": 18,
+  "slot": 2,
+  "text": "into governed agents that can be",
+  "words": 6
+ },
+ {
+  "n": 6,
+  "entry": "H-011",
+  "start": 20,
+  "slot": 2,
+  "text": "tested, supervised, and improved.",
+  "words": 4
+ },
+ {
+  "n": 7,
+  "entry": "H-012",
+  "start": 22,
+  "slot": 2,
+  "text": "The standard is not whether an agent clicked.",
+  "words": 8
+ },
+ {
+  "n": 8,
+  "entry": "H-013",
+  "start": 24,
+  "slot": 2,
+  "text": "It is whether the business result is right.",
+  "words": 8
+ },
+ {
+  "n": 9,
+  "entry": "H-014",
+  "start": 26,
+  "slot": 2,
+  "text": "Accounts payable teams move invoices",
+  "words": 5
+ },
+ {
+  "n": 10,
+  "entry": "H-015",
+  "start": 28,
+  "slot": 2,
+  "text": "between inboxes, purchase orders,",
+  "words": 4
+ },
+ {
+  "n": 11,
+  "entry": "H-016",
+  "start": 30,
+  "slot": 2,
+  "text": "spreadsheets, and messages.",
+  "words": 3
+ },
+ {
+  "n": 12,
+  "entry": "H-017",
+  "start": 32,
+  "slot": 2,
+  "text": "Leaders inherit exceptions.",
+  "words": 3
+ },
+ {
+  "n": 13,
+  "entry": "H-018",
+  "start": 34,
+  "slot": 2,
+  "text": "Ardent Partners reports an average invoice",
+  "words": 6
+ },
+ {
+  "n": 14,
+  "entry": "H-019",
+  "start": 36,
+  "slot": 2,
+  "text": "costs nine dollars and ninety cents to process",
+  "words": 8
+ },
+ {
+  "n": 15,
+  "entry": "H-020",
+  "start": 38,
+  "slot": 2,
+  "text": "and takes eleven point six days.",
+  "words": 6
+ },
+ {
+  "n": 16,
+  "entry": "H-021",
+  "start": 40,
+  "slot": 2,
+  "text": "Automation can complete every click",
+  "words": 5
+ },
+ {
+  "n": 17,
+  "entry": "H-022",
+  "start": 42,
+  "slot": 2,
+  "text": "and still post the wrong result.",
+  "words": 6
+ },
+ {
+  "n": 18,
+  "entry": "H-023",
+  "start": 44,
+  "slot": 2,
+  "text": "When a supplier changes its invoice format,",
+  "words": 7
+ },
+ {
+  "n": 19,
+  "entry": "H-024",
+  "start": 46,
+  "slot": 2,
+  "text": "a brittle workflow may fail",
+  "words": 5
+ },
+ {
+  "n": 20,
+  "entry": "H-025",
+  "start": 48,
+  "slot": 2,
+  "text": "without explaining why. People",
+  "words": 4
+ },
+ {
+  "n": 21,
+  "entry": "H-026",
+  "start": 50,
+  "slot": 2,
+  "text": "are left to investigate.",
+  "words": 4
+ },
+ {
+  "n": 22,
+  "entry": "H-027",
+  "start": 52,
+  "slot": 1,
+  "text": "So I built",
+  "words": 3
+ },
+ {
+  "n": 23,
+  "entry": "H-028",
+  "start": 53,
+  "slot": 1,
+  "text": "a closed loop:",
+  "words": 3
+ },
+ {
+  "n": 24,
+  "entry": "H-029",
+  "start": 54,
+  "slot": 1,
+  "text": "observe, understand,",
+  "words": 2
+ },
+ {
+  "n": 25,
+  "entry": "H-030",
+  "start": 55,
+  "slot": 1,
+  "text": "review, publish,",
+  "words": 2
+ },
+ {
+  "n": 26,
+  "entry": "H-031",
+  "start": 56,
+  "slot": 1,
+  "text": "compile, simulate,",
+  "words": 2
+ },
+ {
+  "n": 27,
+  "entry": "H-032",
+  "start": 57,
+  "slot": 1,
+  "text": "authorize, execute,",
+  "words": 2
+ },
+ {
+  "n": 28,
+  "entry": "H-033",
+  "start": 58,
+  "slot": 1,
+  "text": "verify, diagnose,",
+  "words": 2
+ },
+ {
+  "n": 29,
+  "entry": "H-034",
+  "start": 59,
+  "slot": 1,
+  "text": "correct, repair,",
+  "words": 2
+ },
+ {
+  "n": 30,
+  "entry": "H-035",
+  "start": 60,
+  "slot": 1,
+  "text": "re-evaluate, and release.",
+  "words": 3
+ },
+ {
+  "n": 31,
+  "entry": "H-036",
+  "start": 61,
+  "slot": 1,
+  "text": "Private evidence,",
+  "words": 2
+ },
+ {
+  "n": 32,
+  "entry": "H-037",
+  "start": 62,
+  "slot": 1,
+  "text": "exclusions, and masking",
+  "words": 3
+ },
+ {
+  "n": 33,
+  "entry": "H-038",
+  "start": 63,
+  "slot": 1,
+  "text": "stay local.",
+  "words": 2
+ },
+ {
+  "n": 34,
+  "entry": "H-039",
+  "start": 64,
+  "slot": 1,
+  "text": "Authorized AI inference",
+  "words": 3
+ },
+ {
+  "n": 35,
+  "entry": "H-040",
+  "start": 65,
+  "slot": 1,
+  "text": "travels through a",
+  "words": 3
+ },
+ {
+  "n": 36,
+  "entry": "H-041",
+  "start": 66,
+  "slot": 1,
+  "text": "governed cloud gateway.",
+  "words": 3
+ },
+ {
+  "n": 37,
+  "entry": "H-042",
+  "start": 67,
+  "slot": 1,
+  "text": "AI helps discover",
+  "words": 3
+ },
+ {
+  "n": 38,
+  "entry": "H-043",
+  "start": 68,
+  "slot": 1,
+  "text": "workflows, draft agents,",
+  "words": 3
+ },
+ {
+  "n": 39,
+  "entry": "H-044",
+  "start": 69,
+  "slot": 1,
+  "text": "generate scenarios,",
+  "words": 2
+ },
+ {
+  "n": 40,
+  "entry": "H-045",
+  "start": 70,
+  "slot": 1,
+  "text": "assist verification,",
+  "words": 2
+ },
+ {
+  "n": 41,
+  "entry": "H-046",
+  "start": 71,
+  "slot": 1,
+  "text": "and propose repairs;",
+  "words": 3
+ },
+ {
+  "n": 42,
+  "entry": "H-047",
+  "start": 72,
+  "slot": 1,
+  "text": "people retain authority.",
+  "words": 3
+ },
+ {
+  "n": 43,
+  "entry": "H-048",
+  "start": 73,
+  "slot": 1,
+  "text": "I used IBM",
+  "words": 3
+ },
+ {
+  "n": 44,
+  "entry": "H-049",
+  "start": 74,
+  "slot": 1,
+  "text": "Bob to build",
+  "words": 3
+ },
+ {
+  "n": 45,
+  "entry": "H-050",
+  "start": 75,
+  "slot": 1,
+  "text": "and review the prototype.",
+  "words": 4
+ },
+ {
+  "n": 46,
+  "entry": "H-051",
+  "start": 76,
+  "slot": 1,
+  "text": "Here is",
+  "words": 2
+ },
+ {
+  "n": 47,
+  "entry": "H-052",
+  "start": 77,
+  "slot": 1,
+  "text": "the review",
+  "words": 2
+ },
+ {
+  "n": 48,
+  "entry": "H-053",
+  "start": 78,
+  "slot": 1,
+  "text": "session and its outcome.",
+  "words": 4
+ },
+ {
+  "n": 49,
+  "entry": "H-057",
+  "start": 82,
+  "slot": 1,
+  "text": "Priya enrolls,",
+  "words": 2
+ },
+ {
+  "n": 50,
+  "entry": "H-058",
+  "start": 83,
+  "slot": 1,
+  "text": "sees the notice,",
+  "words": 3
+ },
+ {
+  "n": 51,
+  "entry": "H-059",
+  "start": 84,
+  "slot": 1,
+  "text": "chooses scope,",
+  "words": 2
+ },
+ {
+  "n": 52,
+  "entry": "H-060",
+  "start": 85,
+  "slot": 1,
+  "text": "and can pause.",
+  "words": 3
+ },
+ {
+  "n": 53,
+  "entry": "H-063",
+  "start": 88,
+  "slot": 1,
+  "text": "With meeting consent,",
+  "words": 3
+ },
+ {
+  "n": 54,
+  "entry": "H-064",
+  "start": 89,
+  "slot": 1,
+  "text": "Oryn proposes",
+  "words": 2
+ },
+ {
+  "n": 55,
+  "entry": "H-065",
+  "start": 90,
+  "slot": 1,
+  "text": "a commitment;",
+  "words": 2
+ },
+ {
+  "n": 56,
+  "entry": "H-066",
+  "start": 91,
+  "slot": 1,
+  "text": "Priya corrects",
+  "words": 2
+ },
+ {
+  "n": 57,
+  "entry": "H-067",
+  "start": 92,
+  "slot": 1,
+  "text": "and confirms it.",
+  "words": 3
+ },
+ {
+  "n": 58,
+  "entry": "H-070",
+  "start": 95,
+  "slot": 1,
+  "text": "Three demonstrations",
+  "words": 2
+ },
+ {
+  "n": 59,
+  "entry": "H-071",
+  "start": 96,
+  "slot": 1,
+  "text": "become a candidate,",
+  "words": 3
+ },
+ {
+  "n": 60,
+  "entry": "H-072",
+  "start": 97,
+  "slot": 1,
+  "text": "not policy.",
+  "words": 2
+ },
+ {
+  "n": 61,
+  "entry": "H-073",
+  "start": 98,
+  "slot": 1,
+  "text": "Marcus reviews evidence",
+  "words": 3
+ },
+ {
+  "n": 62,
+  "entry": "H-074",
+  "start": 99,
+  "slot": 1,
+  "text": "and publishes",
+  "words": 2
+ },
+ {
+  "n": 63,
+  "entry": "H-075",
+  "start": 100,
+  "slot": 1,
+  "text": "the playbook.",
+  "words": 2
+ },
+ {
+  "n": 64,
+  "entry": "H-077",
+  "start": 102,
+  "slot": 1,
+  "text": "I create",
+  "words": 2
+ },
+ {
+  "n": 65,
+  "entry": "H-078",
+  "start": 103,
+  "slot": 1,
+  "text": "a scoped agent",
+  "words": 3
+ },
+ {
+  "n": 66,
+  "entry": "H-079",
+  "start": 104,
+  "slot": 1,
+  "text": "with explicit stopping points.",
+  "words": 4
+ },
+ {
+  "n": 67,
+  "entry": "H-080",
+  "start": 105,
+  "slot": 1,
+  "text": "Stage three requires",
+  "words": 3
+ },
+ {
+  "n": 68,
+  "entry": "H-081",
+  "start": 106,
+  "slot": 1,
+  "text": "verified examples,",
+  "words": 2
+ },
+ {
+  "n": 69,
+  "entry": "H-082",
+  "start": 107,
+  "slot": 1,
+  "text": "representative tests,",
+  "words": 2
+ },
+ {
+  "n": 70,
+  "entry": "H-083",
+  "start": 108,
+  "slot": 1,
+  "text": "and owner approval.",
+  "words": 3
+ },
+ {
+  "n": 71,
+  "entry": "H-084",
+  "start": 109,
+  "slot": 1,
+  "text": "The simulator catches",
+  "words": 3
+ },
+ {
+  "n": 72,
+  "entry": "H-085",
+  "start": 110,
+  "slot": 1,
+  "text": "a boundary error:",
+  "words": 3
+ },
+ {
+  "n": 73,
+  "entry": "H-086",
+  "start": 111,
+  "slot": 1,
+  "text": "exactly two percent",
+  "words": 3
+ },
+ {
+  "n": 74,
+  "entry": "H-087",
+  "start": 112,
+  "slot": 1,
+  "text": "should be accepted.",
+  "words": 3
+ },
+ {
+  "n": 75,
+  "entry": "H-088",
+  "start": 113,
+  "slot": 1,
+  "text": "I correct it",
+  "words": 3
+ },
+ {
+  "n": 76,
+  "entry": "H-089",
+  "start": 114,
+  "slot": 1,
+  "text": "and rerun the suite.",
+  "words": 4
+ },
+ {
+  "n": 77,
+  "entry": "H-091A",
+  "start": 117,
+  "slot": 1,
+  "text": "The agent reads,",
+  "words": 3
+ },
+ {
+  "n": 78,
+  "entry": "H-091B",
+  "start": 118,
+  "slot": 1,
+  "text": "fills,",
+  "words": 1
+ },
+ {
+  "n": 79,
+  "entry": "H-091C",
+  "start": 119,
+  "slot": 1,
+  "text": "matches,",
+  "words": 1
+ },
+ {
+  "n": 80,
+  "entry": "H-091D",
+  "start": 120,
+  "slot": 2,
+  "text": "and submits.",
+  "words": 2
+ },
+ {
+  "n": 81,
+  "entry": "H-092",
+  "start": 122,
+  "slot": 1,
+  "text": "Now eleven invoices",
+  "words": 3
+ },
+ {
+  "n": 82,
+  "entry": "H-093",
+  "start": 123,
+  "slot": 1,
+  "text": "enter a supervised job.",
+  "words": 4
+ },
+ {
+  "n": 83,
+  "entry": "H-094",
+  "start": 124,
+  "slot": 1,
+  "text": "Seven are verified,",
+  "words": 3
+ },
+ {
+  "n": 84,
+  "entry": "H-095",
+  "start": 125,
+  "slot": 1,
+  "text": "two escalated,",
+  "words": 2
+ },
+ {
+  "n": 85,
+  "entry": "H-096",
+  "start": 126,
+  "slot": 1,
+  "text": "one needs approval,",
+  "words": 3
+ },
+ {
+  "n": 86,
+  "entry": "H-097",
+  "start": 127,
+  "slot": 1,
+  "text": "and one is unknown.",
+  "words": 4
+ },
+ {
+  "n": 87,
+  "entry": "H-098",
+  "start": 128,
+  "slot": 1,
+  "text": "Daniel reviews",
+  "words": 2
+ },
+ {
+  "n": 88,
+  "entry": "H-099",
+  "start": 129,
+  "slot": 1,
+  "text": "the variance and approves;",
+  "words": 4
+ },
+ {
+  "n": 89,
+  "entry": "H-100",
+  "start": 130,
+  "slot": 1,
+  "text": "the unknown submission",
+  "words": 3
+ },
+ {
+  "n": 90,
+  "entry": "H-101",
+  "start": 131,
+  "slot": 1,
+  "text": "stays held, never blindly retried.",
+  "words": 5
+ },
+ {
+  "n": 91,
+  "entry": "H-102",
+  "start": 132,
+  "slot": 1,
+  "text": "Next, a supplier",
+  "words": 3
+ },
+ {
+  "n": 92,
+  "entry": "H-103",
+  "start": 133,
+  "slot": 1,
+  "text": "changes its layout.",
+  "words": 3
+ },
+ {
+  "n": 93,
+  "entry": "H-104",
+  "start": 134,
+  "slot": 1,
+  "text": "Oryn contains",
+  "words": 2
+ },
+ {
+  "n": 94,
+  "entry": "H-105",
+  "start": 135,
+  "slot": 1,
+  "text": "three affected cases",
+  "words": 3
+ },
+ {
+  "n": 95,
+  "entry": "H-106",
+  "start": 136,
+  "slot": 1,
+  "text": "before any repair.",
+  "words": 3
+ },
+ {
+  "n": 96,
+  "entry": "H-107",
+  "start": 137,
+  "slot": 1,
+  "text": "Elena explains",
+  "words": 2
+ },
+ {
+  "n": 97,
+  "entry": "H-108",
+  "start": 138,
+  "slot": 1,
+  "text": "the handling fee;",
+  "words": 3
+ },
+ {
+  "n": 98,
+  "entry": "H-109",
+  "start": 139,
+  "slot": 1,
+  "text": "Marcus checks the scope.",
+  "words": 4
+ },
+ {
+  "n": 99,
+  "entry": "H-110",
+  "start": 140,
+  "slot": 1,
+  "text": "The correction is evidence,",
+  "words": 4
+ },
+ {
+  "n": 100,
+  "entry": "H-111",
+  "start": 141,
+  "slot": 1,
+  "text": "not new policy.",
+  "words": 3
+ },
+ {
+  "n": 101,
+  "entry": "H-112",
+  "start": 142,
+  "slot": 1,
+  "text": "A bounded repair",
+  "words": 3
+ },
+ {
+  "n": 102,
+  "entry": "H-113",
+  "start": 143,
+  "slot": 1,
+  "text": "passes regression tests,",
+  "words": 3
+ },
+ {
+  "n": 103,
+  "entry": "H-114",
+  "start": 144,
+  "slot": 1,
+  "text": "enters limited release,",
+  "words": 3
+ },
+ {
+  "n": 104,
+  "entry": "H-115",
+  "start": 145,
+  "slot": 1,
+  "text": "and expands after",
+  "words": 3
+ },
+ {
+  "n": 105,
+  "entry": "H-116",
+  "start": 146,
+  "slot": 1,
+  "text": "three verified outcomes.",
+  "words": 3
+ },
+ {
+  "n": 106,
+  "entry": "H-117",
+  "start": 147,
+  "slot": 1,
+  "text": "The operations map",
+  "words": 3
+ },
+ {
+  "n": 107,
+  "entry": "H-118",
+  "start": 148,
+  "slot": 1,
+  "text": "connects the workflow,",
+  "words": 3
+ },
+ {
+  "n": 108,
+  "entry": "H-119",
+  "start": 149,
+  "slot": 1,
+  "text": "rules, agent, and incident.",
+  "words": 4
+ },
+ {
+  "n": 109,
+  "entry": "H-120",
+  "start": 150,
+  "slot": 1,
+  "text": "Policy changes",
+  "words": 2
+ },
+ {
+  "n": 110,
+  "entry": "H-121",
+  "start": 151,
+  "slot": 1,
+  "text": "trigger revalidation;",
+  "words": 2
+ },
+ {
+  "n": 111,
+  "entry": "H-122",
+  "start": 152,
+  "slot": 1,
+  "text": "unsafe actions",
+  "words": 2
+ },
+ {
+  "n": 112,
+  "entry": "H-123",
+  "start": 153,
+  "slot": 1,
+  "text": "stop for approval.",
+  "words": 3
+ },
+ {
+  "n": 113,
+  "entry": "H-124",
+  "start": 154,
+  "slot": 1,
+  "text": "The command center",
+  "words": 3
+ },
+ {
+  "n": 114,
+  "entry": "H-125",
+  "start": 155,
+  "slot": 1,
+  "text": "keeps exceptions visible.",
+  "words": 3
+ },
+ {
+  "n": 115,
+  "entry": "H-133",
+  "start": 159,
+  "slot": 1,
+  "text": "The aim is",
+  "words": 3
+ },
+ {
+  "n": 116,
+  "entry": "H-134",
+  "start": 160,
+  "slot": 1,
+  "text": "fewer repeated investigations",
+  "words": 3
+ },
+ {
+  "n": 117,
+  "entry": "H-135",
+  "start": 161,
+  "slot": 1,
+  "text": "and clearer, verifiable decisions,",
+  "words": 4
+ },
+ {
+  "n": 118,
+  "entry": "H-136",
+  "start": 162,
+  "slot": 1,
+  "text": "not a dashboard",
+  "words": 3
+ },
+ {
+  "n": 119,
+  "entry": "H-137",
+  "start": 163,
+  "slot": 1,
+  "text": "of assumed success.",
+  "words": 3
+ },
+ {
+  "n": 120,
+  "entry": "H-138",
+  "start": 164,
+  "slot": 1,
+  "text": "Next I will",
+  "words": 3
+ },
+ {
+  "n": 121,
+  "entry": "H-139",
+  "start": 165,
+  "slot": 1,
+  "text": "deepen supported application validation,",
+  "words": 4
+ },
+ {
+  "n": 122,
+  "entry": "H-140",
+  "start": 166,
+  "slot": 1,
+  "text": "evidence-backed verification,",
+  "words": 2
+ },
+ {
+  "n": 123,
+  "entry": "H-141",
+  "start": 167,
+  "slot": 1,
+  "text": "and controlled releases.",
+  "words": 3
+ },
+ {
+  "n": 124,
+  "entry": "H-142",
+  "start": 168,
+  "slot": 1,
+  "text": "Later directions include",
+  "words": 3
+ },
+ {
+  "n": 125,
+  "entry": "H-143",
+  "start": 169,
+  "slot": 1,
+  "text": "optional on-device inference.",
+  "words": 3
+ },
+ {
+  "n": 126,
+  "entry": "H-148",
+  "start": 175,
+  "slot": 1,
+  "text": "Explore the project",
+  "words": 3
+ },
+ {
+  "n": 127,
+  "entry": "H-149",
+  "start": 176,
+  "slot": 1,
+  "text": "on GitHub.",
+  "words": 2
+ }
+]

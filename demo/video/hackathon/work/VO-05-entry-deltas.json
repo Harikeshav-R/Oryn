@@ -1,0 +1,2042 @@
+[
+ {
+  "entry": "H-001",
+  "host": "hk-h1-intro",
+  "slot": [
+   0.0,
+   2.0
+  ],
+  "speech": [
+   0.5,
+   1.9
+  ],
+  "lead": -0.5,
+  "over": -0.1,
+  "text": "What if your workflows"
+ },
+ {
+  "entry": "H-002",
+  "host": "hk-h1-intro",
+  "slot": [
+   2.0,
+   4.0
+  ],
+  "speech": [
+   1.9,
+   3.8
+  ],
+  "lead": 0.1,
+  "over": -0.2,
+  "text": "could learn, prove their work,"
+ },
+ {
+  "entry": "H-003",
+  "host": "hk-h1-intro",
+  "slot": [
+   4.0,
+   6.0
+  ],
+  "speech": [
+   3.8,
+   5.95
+  ],
+  "lead": 0.2,
+  "over": -0.05,
+  "text": "and recover when reality changes?"
+ },
+ {
+  "entry": "H-004",
+  "host": "hk-h1-intro",
+  "slot": [
+   6.0,
+   8.0
+  ],
+  "speech": [
+   6.37,
+   8.08
+  ],
+  "lead": -0.37,
+  "over": 0.08,
+  "text": "I'm Harikeshav Rameshkumar,"
+ },
+ {
+  "entry": "H-005",
+  "host": "hk-h1-intro",
+  "slot": [
+   8.0,
+   10.0
+  ],
+  "speech": [
+   8.08,
+   9.9
+  ],
+  "lead": -0.08,
+  "over": -0.1,
+  "text": "from The Ohio State University."
+ },
+ {
+  "entry": "H-006",
+  "host": "hk-h1-intro",
+  "slot": [
+   10.0,
+   12.0
+  ],
+  "speech": [
+   9.95,
+   11.0
+  ],
+  "lead": 0.05,
+  "over": -1.0,
+  "text": "I built Oryn for"
+ },
+ {
+  "entry": "H-007",
+  "host": "hk-h1-intro",
+  "slot": [
+   12.0,
+   14.0
+  ],
+  "speech": [
+   11.0,
+   13.02
+  ],
+  "lead": 1.0,
+  "over": -0.98,
+  "text": "the IBM AI Builders Challenge,"
+ },
+ {
+  "entry": "H-008",
+  "host": "hk-h1-intro",
+  "slot": [
+   14.0,
+   16.0
+  ],
+  "speech": [
+   13.32,
+   15.65
+  ],
+  "lead": 0.68,
+  "over": -0.35,
+  "text": "North America, AI for Business."
+ },
+ {
+  "entry": "H-009",
+  "host": "hk-h1-intro",
+  "slot": [
+   16.0,
+   18.0
+  ],
+  "speech": [
+   15.88,
+   17.23
+  ],
+  "lead": 0.12,
+  "over": -0.77,
+  "text": "Oryn turns how people work"
+ },
+ {
+  "entry": "H-010",
+  "host": "hk-h1-intro",
+  "slot": [
+   18.0,
+   20.0
+  ],
+  "speech": [
+   17.23,
+   19.12
+  ],
+  "lead": 0.77,
+  "over": -0.88,
+  "text": "into governed agents that can be"
+ },
+ {
+  "entry": "H-011",
+  "host": "hk-h1-intro",
+  "slot": [
+   20.0,
+   22.0
+  ],
+  "speech": [
+   19.12,
+   21.6
+  ],
+  "lead": 0.88,
+  "over": -0.4,
+  "text": "tested, supervised, and improved."
+ },
+ {
+  "entry": "H-012",
+  "host": "hk-h1-intro",
+  "slot": [
+   22.0,
+   24.0
+  ],
+  "speech": [
+   21.78,
+   23.76
+  ],
+  "lead": 0.22,
+  "over": -0.24,
+  "text": "The standard is not whether an agent clicked."
+ },
+ {
+  "entry": "H-013",
+  "host": "hk-h1-intro",
+  "slot": [
+   24.0,
+   26.0
+  ],
+  "speech": [
+   24.01,
+   25.83
+  ],
+  "lead": -0.01,
+  "over": -0.17,
+  "text": "It is whether the business result is right."
+ },
+ {
+  "entry": "H-014",
+  "host": "hk-h2-problem",
+  "slot": [
+   26.0,
+   28.0
+  ],
+  "speech": [
+   26.06,
+   27.94
+  ],
+  "lead": -0.06,
+  "over": -0.06,
+  "text": "Accounts payable teams move invoices"
+ },
+ {
+  "entry": "H-015",
+  "host": "hk-h2-problem",
+  "slot": [
+   28.0,
+   30.0
+  ],
+  "speech": [
+   27.94,
+   29.67
+  ],
+  "lead": 0.06,
+  "over": -0.33,
+  "text": "between inboxes, purchase orders,"
+ },
+ {
+  "entry": "H-016",
+  "host": "hk-h2-problem",
+  "slot": [
+   30.0,
+   32.0
+  ],
+  "speech": [
+   29.92,
+   31.2
+  ],
+  "lead": 0.08,
+  "over": -0.8,
+  "text": "spreadsheets, and messages."
+ },
+ {
+  "entry": "H-017",
+  "host": "hk-h2-problem",
+  "slot": [
+   32.0,
+   34.0
+  ],
+  "speech": [
+   31.56,
+   33.13
+  ],
+  "lead": 0.44,
+  "over": -0.87,
+  "text": "Leaders inherit exceptions."
+ },
+ {
+  "entry": "H-018",
+  "host": "hk-h2-problem",
+  "slot": [
+   34.0,
+   36.0
+  ],
+  "speech": [
+   33.63,
+   35.71
+  ],
+  "lead": 0.37,
+  "over": -0.29,
+  "text": "Ardent Partners reports an average invoice"
+ },
+ {
+  "entry": "H-019",
+  "host": "hk-h2-problem",
+  "slot": [
+   36.0,
+   38.0
+  ],
+  "speech": [
+   35.71,
+   37.91
+  ],
+  "lead": 0.29,
+  "over": -0.09,
+  "text": "costs nine dollars and ninety cents to process"
+ },
+ {
+  "entry": "H-020",
+  "host": "hk-h2-problem",
+  "slot": [
+   38.0,
+   40.0
+  ],
+  "speech": [
+   37.91,
+   39.48
+  ],
+  "lead": 0.09,
+  "over": -0.52,
+  "text": "and takes eleven point six days."
+ },
+ {
+  "entry": "H-021",
+  "host": "hk-h2-problem",
+  "slot": [
+   40.0,
+   42.0
+  ],
+  "speech": [
+   39.8,
+   41.52
+  ],
+  "lead": 0.2,
+  "over": -0.48,
+  "text": "Automation can complete every click"
+ },
+ {
+  "entry": "H-022",
+  "host": "hk-h2-problem",
+  "slot": [
+   42.0,
+   44.0
+  ],
+  "speech": [
+   41.52,
+   43.18
+  ],
+  "lead": 0.48,
+  "over": -0.82,
+  "text": "and still post the wrong result."
+ },
+ {
+  "entry": "H-023",
+  "host": "hk-h2-problem",
+  "slot": [
+   44.0,
+   46.0
+  ],
+  "speech": [
+   43.67,
+   45.79
+  ],
+  "lead": 0.33,
+  "over": -0.21,
+  "text": "When a supplier changes its invoice format,"
+ },
+ {
+  "entry": "H-024",
+  "host": "hk-h2-problem",
+  "slot": [
+   46.0,
+   48.0
+  ],
+  "speech": [
+   45.79,
+   47.39
+  ],
+  "lead": 0.21,
+  "over": -0.61,
+  "text": "a brittle workflow may fail"
+ },
+ {
+  "entry": "H-025",
+  "host": "hk-h2-problem",
+  "slot": [
+   48.0,
+   50.0
+  ],
+  "speech": [
+   47.39,
+   49.47
+  ],
+  "lead": 0.61,
+  "over": -0.53,
+  "text": "without explaining why. People"
+ },
+ {
+  "entry": "H-026",
+  "host": "hk-h2-problem",
+  "slot": [
+   50.0,
+   52.0
+  ],
+  "speech": [
+   49.7,
+   50.93
+  ],
+  "lead": 0.3,
+  "over": -1.07,
+  "text": "are left to investigate."
+ },
+ {
+  "entry": "H-027",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   52.0,
+   53.0
+  ],
+  "speech": [
+   51.31,
+   52.36
+  ],
+  "lead": 0.69,
+  "over": -0.64,
+  "text": "So I built"
+ },
+ {
+  "entry": "H-028",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   53.0,
+   54.0
+  ],
+  "speech": [
+   52.62,
+   53.39
+  ],
+  "lead": 0.38,
+  "over": -0.61,
+  "text": "a closed loop:"
+ },
+ {
+  "entry": "H-029",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   54.0,
+   55.0
+  ],
+  "speech": [
+   53.6,
+   54.68
+  ],
+  "lead": 0.4,
+  "over": -0.32,
+  "text": "observe, understand,"
+ },
+ {
+  "entry": "H-030",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   55.0,
+   56.0
+  ],
+  "speech": [
+   54.68,
+   55.72
+  ],
+  "lead": 0.32,
+  "over": -0.28,
+  "text": "review, publish,"
+ },
+ {
+  "entry": "H-031",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   56.0,
+   57.0
+  ],
+  "speech": [
+   55.72,
+   56.68
+  ],
+  "lead": 0.28,
+  "over": -0.32,
+  "text": "compile, simulate,"
+ },
+ {
+  "entry": "H-032",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   57.0,
+   58.0
+  ],
+  "speech": [
+   56.68,
+   57.64
+  ],
+  "lead": 0.32,
+  "over": -0.36,
+  "text": "authorize, execute,"
+ },
+ {
+  "entry": "H-033",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   58.0,
+   59.0
+  ],
+  "speech": [
+   57.64,
+   58.6
+  ],
+  "lead": 0.36,
+  "over": -0.4,
+  "text": "verify, diagnose,"
+ },
+ {
+  "entry": "H-034",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   59.0,
+   60.0
+  ],
+  "speech": [
+   58.6,
+   59.45
+  ],
+  "lead": 0.4,
+  "over": -0.55,
+  "text": "correct, repair,"
+ },
+ {
+  "entry": "H-035",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   60.0,
+   61.0
+  ],
+  "speech": [
+   59.69,
+   60.64
+  ],
+  "lead": 0.31,
+  "over": -0.36,
+  "text": "re-evaluate, and release."
+ },
+ {
+  "entry": "H-036",
+  "host": "hk-h3a-lifecycle",
+  "slot": [
+   61.0,
+   62.0
+  ],
+  "speech": [
+   60.9,
+   61.63
+  ],
+  "lead": 0.1,
+  "over": -0.37,
+  "text": "Private evidence,"
+ },
+ {
+  "entry": "H-037",
+  "host": "hk-h3b-ai",
+  "slot": [
+   62.0,
+   63.0
+  ],
+  "speech": [
+   61.63,
+   62.78
+  ],
+  "lead": 0.37,
+  "over": -0.22,
+  "text": "exclusions, and masking"
+ },
+ {
+  "entry": "H-038",
+  "host": "hk-h3b-ai",
+  "slot": [
+   63.0,
+   64.0
+  ],
+  "speech": [
+   62.78,
+   63.5
+  ],
+  "lead": 0.22,
+  "over": -0.5,
+  "text": "stay local."
+ },
+ {
+  "entry": "H-039",
+  "host": "hk-h3b-ai",
+  "slot": [
+   64.0,
+   65.0
+  ],
+  "speech": [
+   63.82,
+   64.79
+  ],
+  "lead": 0.18,
+  "over": -0.21,
+  "text": "Authorized AI inference"
+ },
+ {
+  "entry": "H-040",
+  "host": "hk-h3b-ai",
+  "slot": [
+   65.0,
+   66.0
+  ],
+  "speech": [
+   64.79,
+   65.42
+  ],
+  "lead": 0.21,
+  "over": -0.58,
+  "text": "travels through a"
+ },
+ {
+  "entry": "H-041",
+  "host": "hk-h3b-ai",
+  "slot": [
+   66.0,
+   67.0
+  ],
+  "speech": [
+   65.42,
+   66.56
+  ],
+  "lead": 0.58,
+  "over": -0.44,
+  "text": "governed cloud gateway."
+ },
+ {
+  "entry": "H-042",
+  "host": "hk-h3b-ai",
+  "slot": [
+   67.0,
+   68.0
+  ],
+  "speech": [
+   66.88,
+   67.62
+  ],
+  "lead": 0.12,
+  "over": -0.38,
+  "text": "AI helps discover"
+ },
+ {
+  "entry": "H-043",
+  "host": "hk-h3b-ai",
+  "slot": [
+   68.0,
+   69.0
+  ],
+  "speech": [
+   67.62,
+   69.22
+  ],
+  "lead": 0.38,
+  "over": 0.22,
+  "text": "workflows, draft agents,"
+ },
+ {
+  "entry": "H-044",
+  "host": "hk-h3b-ai",
+  "slot": [
+   69.0,
+   70.0
+  ],
+  "speech": [
+   69.22,
+   70.09
+  ],
+  "lead": -0.22,
+  "over": 0.09,
+  "text": "generate scenarios,"
+ },
+ {
+  "entry": "H-045",
+  "host": "hk-h3b-ai",
+  "slot": [
+   70.0,
+   71.0
+  ],
+  "speech": [
+   70.09,
+   71.03
+  ],
+  "lead": -0.09,
+  "over": 0.03,
+  "text": "assist verification,"
+ },
+ {
+  "entry": "H-046",
+  "host": "hk-h3b-ai",
+  "slot": [
+   71.0,
+   72.0
+  ],
+  "speech": [
+   71.18,
+   71.92
+  ],
+  "lead": -0.18,
+  "over": -0.08,
+  "text": "and propose repairs;"
+ },
+ {
+  "entry": "H-047",
+  "host": "hk-h3b-ai",
+  "slot": [
+   72.0,
+   73.0
+  ],
+  "speech": [
+   72.22,
+   73.2
+  ],
+  "lead": -0.22,
+  "over": 0.2,
+  "text": "people retain authority."
+ },
+ {
+  "entry": "H-048",
+  "host": "hk-h3c-bob",
+  "slot": [
+   73.0,
+   74.0
+  ],
+  "speech": [
+   73.2,
+   73.92
+  ],
+  "lead": -0.2,
+  "over": -0.08,
+  "text": "I used IBM"
+ },
+ {
+  "entry": "H-049",
+  "host": "hk-h3c-bob",
+  "slot": [
+   74.0,
+   75.0
+  ],
+  "speech": [
+   73.92,
+   74.68
+  ],
+  "lead": 0.08,
+  "over": -0.32,
+  "text": "Bob to build"
+ },
+ {
+  "entry": "H-050",
+  "host": "hk-h3c-bob",
+  "slot": [
+   75.0,
+   76.0
+  ],
+  "speech": [
+   74.68,
+   75.69
+  ],
+  "lead": 0.32,
+  "over": -0.31,
+  "text": "and review the prototype."
+ },
+ {
+  "entry": "H-051",
+  "host": "hk-h3c-bob",
+  "slot": [
+   76.0,
+   77.0
+  ],
+  "speech": [
+   75.98,
+   76.29
+  ],
+  "lead": 0.02,
+  "over": -0.71,
+  "text": "Here is"
+ },
+ {
+  "entry": "H-052",
+  "host": "hk-h3c-bob",
+  "slot": [
+   77.0,
+   78.0
+  ],
+  "speech": [
+   76.29,
+   76.93
+  ],
+  "lead": 0.71,
+  "over": -1.07,
+  "text": "the review"
+ },
+ {
+  "entry": "H-053",
+  "host": "hk-h3c-bob",
+  "slot": [
+   78.0,
+   79.0
+  ],
+  "speech": [
+   76.93,
+   78.36
+  ],
+  "lead": 1.07,
+  "over": -0.64,
+  "text": "session and its outcome."
+ },
+ {
+  "entry": "H-057",
+  "host": "hk-h4a-enroll",
+  "slot": [
+   82.0,
+   83.0
+  ],
+  "speech": [
+   81.67,
+   82.44
+  ],
+  "lead": 0.33,
+  "over": -0.56,
+  "text": "Priya enrolls,"
+ },
+ {
+  "entry": "H-058",
+  "host": "hk-h4a-enroll",
+  "slot": [
+   83.0,
+   84.0
+  ],
+  "speech": [
+   82.68,
+   83.47
+  ],
+  "lead": 0.32,
+  "over": -0.53,
+  "text": "sees the notice,"
+ },
+ {
+  "entry": "H-059",
+  "host": "hk-h4a-enroll",
+  "slot": [
+   84.0,
+   85.0
+  ],
+  "speech": [
+   83.67,
+   84.39
+  ],
+  "lead": 0.33,
+  "over": -0.61,
+  "text": "chooses scope,"
+ },
+ {
+  "entry": "H-060",
+  "host": "hk-h4a-enroll",
+  "slot": [
+   85.0,
+   86.0
+  ],
+  "speech": [
+   84.39,
+   85.29
+  ],
+  "lead": 0.61,
+  "over": -0.71,
+  "text": "and can pause."
+ },
+ {
+  "entry": "H-063",
+  "host": "hk-h4b-observe",
+  "slot": [
+   88.0,
+   89.0
+  ],
+  "speech": [
+   87.62,
+   88.5
+  ],
+  "lead": 0.38,
+  "over": -0.5,
+  "text": "With meeting consent,"
+ },
+ {
+  "entry": "H-064",
+  "host": "hk-h4b-observe",
+  "slot": [
+   89.0,
+   90.0
+  ],
+  "speech": [
+   88.5,
+   89.23
+  ],
+  "lead": 0.5,
+  "over": -0.77,
+  "text": "Oryn proposes"
+ },
+ {
+  "entry": "H-065",
+  "host": "hk-h4b-observe",
+  "slot": [
+   90.0,
+   91.0
+  ],
+  "speech": [
+   89.23,
+   90.06
+  ],
+  "lead": 0.77,
+  "over": -0.94,
+  "text": "a commitment;"
+ },
+ {
+  "entry": "H-066",
+  "host": "hk-h4b-observe",
+  "slot": [
+   91.0,
+   92.0
+  ],
+  "speech": [
+   90.23,
+   90.97
+  ],
+  "lead": 0.77,
+  "over": -1.03,
+  "text": "Priya corrects"
+ },
+ {
+  "entry": "H-067",
+  "host": "hk-h4b-observe",
+  "slot": [
+   92.0,
+   93.0
+  ],
+  "speech": [
+   90.97,
+   91.87
+  ],
+  "lead": 1.03,
+  "over": -1.13,
+  "text": "and confirms it."
+ },
+ {
+  "entry": "H-070",
+  "host": "hk-h4c-playbook",
+  "slot": [
+   95.0,
+   96.0
+  ],
+  "speech": [
+   94.55,
+   95.4
+  ],
+  "lead": 0.45,
+  "over": -0.6,
+  "text": "Three demonstrations"
+ },
+ {
+  "entry": "H-071",
+  "host": "hk-h4c-playbook",
+  "slot": [
+   96.0,
+   97.0
+  ],
+  "speech": [
+   95.4,
+   96.35
+  ],
+  "lead": 0.6,
+  "over": -0.65,
+  "text": "become a candidate,"
+ },
+ {
+  "entry": "H-072",
+  "host": "hk-h4c-playbook",
+  "slot": [
+   97.0,
+   98.0
+  ],
+  "speech": [
+   96.35,
+   97.16
+  ],
+  "lead": 0.65,
+  "over": -0.84,
+  "text": "not policy."
+ },
+ {
+  "entry": "H-073",
+  "host": "hk-h4c-playbook",
+  "slot": [
+   98.0,
+   99.0
+  ],
+  "speech": [
+   97.54,
+   98.55
+  ],
+  "lead": 0.46,
+  "over": -0.45,
+  "text": "Marcus reviews evidence"
+ },
+ {
+  "entry": "H-074",
+  "host": "hk-h4c-playbook",
+  "slot": [
+   99.0,
+   100.0
+  ],
+  "speech": [
+   98.55,
+   99.2
+  ],
+  "lead": 0.45,
+  "over": -0.8,
+  "text": "and publishes"
+ },
+ {
+  "entry": "H-075",
+  "host": "hk-h4c-playbook",
+  "slot": [
+   100.0,
+   101.0
+  ],
+  "speech": [
+   99.2,
+   99.89
+  ],
+  "lead": 0.8,
+  "over": -1.11,
+  "text": "the playbook."
+ },
+ {
+  "entry": "H-077",
+  "host": "hk-h4d-agent",
+  "slot": [
+   102.0,
+   103.0
+  ],
+  "speech": [
+   101.54,
+   101.89
+  ],
+  "lead": 0.46,
+  "over": -1.11,
+  "text": "I create"
+ },
+ {
+  "entry": "H-078",
+  "host": "hk-h4d-agent",
+  "slot": [
+   103.0,
+   104.0
+  ],
+  "speech": [
+   101.89,
+   102.69
+  ],
+  "lead": 1.11,
+  "over": -1.31,
+  "text": "a scoped agent"
+ },
+ {
+  "entry": "H-079",
+  "host": "hk-h4d-agent",
+  "slot": [
+   104.0,
+   105.0
+  ],
+  "speech": [
+   102.69,
+   104.46
+  ],
+  "lead": 1.31,
+  "over": -0.54,
+  "text": "with explicit stopping points."
+ },
+ {
+  "entry": "H-080",
+  "host": "hk-h4d-agent",
+  "slot": [
+   105.0,
+   106.0
+  ],
+  "speech": [
+   104.67,
+   105.48
+  ],
+  "lead": 0.33,
+  "over": -0.52,
+  "text": "Stage three requires"
+ },
+ {
+  "entry": "H-081",
+  "host": "hk-h4d-agent",
+  "slot": [
+   106.0,
+   107.0
+  ],
+  "speech": [
+   105.48,
+   106.55
+  ],
+  "lead": 0.52,
+  "over": -0.45,
+  "text": "verified examples,"
+ },
+ {
+  "entry": "H-082",
+  "host": "hk-h4d-agent",
+  "slot": [
+   107.0,
+   108.0
+  ],
+  "speech": [
+   106.55,
+   107.51
+  ],
+  "lead": 0.45,
+  "over": -0.49,
+  "text": "representative tests,"
+ },
+ {
+  "entry": "H-083",
+  "host": "hk-h4d-agent",
+  "slot": [
+   108.0,
+   109.0
+  ],
+  "speech": [
+   107.51,
+   108.47
+  ],
+  "lead": 0.49,
+  "over": -0.53,
+  "text": "and owner approval."
+ },
+ {
+  "entry": "H-084",
+  "host": "hk-h4e-simulate",
+  "slot": [
+   109.0,
+   110.0
+  ],
+  "speech": [
+   108.69,
+   109.66
+  ],
+  "lead": 0.31,
+  "over": -0.34,
+  "text": "The simulator catches"
+ },
+ {
+  "entry": "H-085",
+  "host": "hk-h4e-simulate",
+  "slot": [
+   110.0,
+   111.0
+  ],
+  "speech": [
+   109.66,
+   110.32
+  ],
+  "lead": 0.34,
+  "over": -0.68,
+  "text": "a boundary error:"
+ },
+ {
+  "entry": "H-086",
+  "host": "hk-h4e-simulate",
+  "slot": [
+   111.0,
+   112.0
+  ],
+  "speech": [
+   110.58,
+   111.32
+  ],
+  "lead": 0.42,
+  "over": -0.68,
+  "text": "exactly two percent"
+ },
+ {
+  "entry": "H-087",
+  "host": "hk-h4e-simulate",
+  "slot": [
+   112.0,
+   113.0
+  ],
+  "speech": [
+   111.32,
+   112.51
+  ],
+  "lead": 0.68,
+  "over": -0.49,
+  "text": "should be accepted."
+ },
+ {
+  "entry": "H-088",
+  "host": "hk-h4e-simulate",
+  "slot": [
+   113.0,
+   114.0
+  ],
+  "speech": [
+   112.75,
+   113.35
+  ],
+  "lead": 0.25,
+  "over": -0.65,
+  "text": "I correct it"
+ },
+ {
+  "entry": "H-089",
+  "host": "hk-h4e-simulate",
+  "slot": [
+   114.0,
+   115.0
+  ],
+  "speech": [
+   113.35,
+   114.28
+  ],
+  "lead": 0.65,
+  "over": -0.72,
+  "text": "and rerun the suite."
+ },
+ {
+  "entry": "H-091A",
+  "host": "hk-h4f0-agent-run",
+  "slot": [
+   117.0,
+   118.0
+  ],
+  "speech": [
+   116.79,
+   117.55
+  ],
+  "lead": 0.21,
+  "over": -0.45,
+  "text": "The agent reads,"
+ },
+ {
+  "entry": "H-091B",
+  "host": "hk-h4f0-agent-run",
+  "slot": [
+   118.0,
+   119.0
+  ],
+  "speech": [
+   117.85,
+   118.25
+  ],
+  "lead": 0.15,
+  "over": -0.75,
+  "text": "fills,"
+ },
+ {
+  "entry": "H-091C",
+  "host": "hk-h4f0-agent-run",
+  "slot": [
+   119.0,
+   120.0
+  ],
+  "speech": [
+   118.62,
+   119.17
+  ],
+  "lead": 0.38,
+  "over": -0.83,
+  "text": "matches,"
+ },
+ {
+  "entry": "H-091D",
+  "host": "hk-h4f0-agent-run",
+  "slot": [
+   120.0,
+   122.0
+  ],
+  "speech": [
+   119.34,
+   120.12
+  ],
+  "lead": 0.66,
+  "over": -1.88,
+  "text": "and submits."
+ },
+ {
+  "entry": "H-092",
+  "host": "hk-h4f-job",
+  "slot": [
+   122.0,
+   123.0
+  ],
+  "speech": [
+   121.79,
+   122.81
+  ],
+  "lead": 0.21,
+  "over": -0.19,
+  "text": "Now eleven invoices"
+ },
+ {
+  "entry": "H-093",
+  "host": "hk-h4f-job",
+  "slot": [
+   123.0,
+   124.0
+  ],
+  "speech": [
+   122.81,
+   124.15
+  ],
+  "lead": 0.19,
+  "over": 0.15,
+  "text": "enter a supervised job."
+ },
+ {
+  "entry": "H-094",
+  "host": "hk-h4f-job",
+  "slot": [
+   124.0,
+   125.0
+  ],
+  "speech": [
+   124.15,
+   124.87
+  ],
+  "lead": -0.15,
+  "over": -0.13,
+  "text": "Seven are verified,"
+ },
+ {
+  "entry": "H-095",
+  "host": "hk-h4f-job",
+  "slot": [
+   125.0,
+   126.0
+  ],
+  "speech": [
+   124.87,
+   125.67
+  ],
+  "lead": 0.13,
+  "over": -0.33,
+  "text": "two escalated,"
+ },
+ {
+  "entry": "H-096",
+  "host": "hk-h4f-job",
+  "slot": [
+   126.0,
+   127.0
+  ],
+  "speech": [
+   125.67,
+   126.55
+  ],
+  "lead": 0.33,
+  "over": -0.45,
+  "text": "one needs approval,"
+ },
+ {
+  "entry": "H-097",
+  "host": "hk-h4f-job",
+  "slot": [
+   127.0,
+   128.0
+  ],
+  "speech": [
+   126.55,
+   127.54
+  ],
+  "lead": 0.45,
+  "over": -0.46,
+  "text": "and one is unknown."
+ },
+ {
+  "entry": "H-098",
+  "host": "hk-h4f-job",
+  "slot": [
+   128.0,
+   129.0
+  ],
+  "speech": [
+   127.82,
+   128.37
+  ],
+  "lead": 0.18,
+  "over": -0.63,
+  "text": "Daniel reviews"
+ },
+ {
+  "entry": "H-099",
+  "host": "hk-h4f-job",
+  "slot": [
+   129.0,
+   130.0
+  ],
+  "speech": [
+   128.37,
+   129.46
+  ],
+  "lead": 0.63,
+  "over": -0.54,
+  "text": "the variance and approves;"
+ },
+ {
+  "entry": "H-100",
+  "host": "hk-h4f-job",
+  "slot": [
+   130.0,
+   131.0
+  ],
+  "speech": [
+   129.7,
+   130.72
+  ],
+  "lead": 0.3,
+  "over": -0.28,
+  "text": "the unknown submission"
+ },
+ {
+  "entry": "H-101",
+  "host": "hk-h4f-job",
+  "slot": [
+   131.0,
+   132.0
+  ],
+  "speech": [
+   130.72,
+   132.251
+  ],
+  "lead": 0.28,
+  "over": 0.251,
+  "text": "stays held, never blindly retried."
+ },
+ {
+  "entry": "H-102",
+  "host": "hk-h4f-job",
+  "slot": [
+   132.0,
+   133.0
+  ],
+  "speech": [
+   132.251,
+   132.93
+  ],
+  "lead": -0.251,
+  "over": -0.07,
+  "text": "Next, a supplier"
+ },
+ {
+  "entry": "H-103",
+  "host": "hk-h4g-heal",
+  "slot": [
+   133.0,
+   134.0
+  ],
+  "speech": [
+   132.93,
+   133.78
+  ],
+  "lead": 0.07,
+  "over": -0.22,
+  "text": "changes its layout."
+ },
+ {
+  "entry": "H-104",
+  "host": "hk-h4g-heal",
+  "slot": [
+   134.0,
+   135.0
+  ],
+  "speech": [
+   133.99,
+   134.5
+  ],
+  "lead": 0.01,
+  "over": -0.5,
+  "text": "Oryn contains"
+ },
+ {
+  "entry": "H-105",
+  "host": "hk-h4g-heal",
+  "slot": [
+   135.0,
+   136.0
+  ],
+  "speech": [
+   134.5,
+   135.51
+  ],
+  "lead": 0.5,
+  "over": -0.49,
+  "text": "three affected cases"
+ },
+ {
+  "entry": "H-106",
+  "host": "hk-h4g-heal",
+  "slot": [
+   136.0,
+   137.0
+  ],
+  "speech": [
+   135.51,
+   136.34
+  ],
+  "lead": 0.49,
+  "over": -0.66,
+  "text": "before any repair."
+ },
+ {
+  "entry": "H-107",
+  "host": "hk-h4g-heal",
+  "slot": [
+   137.0,
+   138.0
+  ],
+  "speech": [
+   136.61,
+   137.3
+  ],
+  "lead": 0.39,
+  "over": -0.7,
+  "text": "Elena explains"
+ },
+ {
+  "entry": "H-108",
+  "host": "hk-h4g-heal",
+  "slot": [
+   138.0,
+   139.0
+  ],
+  "speech": [
+   137.3,
+   138.08
+  ],
+  "lead": 0.7,
+  "over": -0.92,
+  "text": "the handling fee;"
+ },
+ {
+  "entry": "H-109",
+  "host": "hk-h4g-heal",
+  "slot": [
+   139.0,
+   140.0
+  ],
+  "speech": [
+   138.3,
+   139.32
+  ],
+  "lead": 0.7,
+  "over": -0.68,
+  "text": "Marcus checks the scope."
+ },
+ {
+  "entry": "H-110",
+  "host": "hk-h4g-heal",
+  "slot": [
+   140.0,
+   141.0
+  ],
+  "speech": [
+   139.55,
+   140.76
+  ],
+  "lead": 0.45,
+  "over": -0.24,
+  "text": "The correction is evidence,"
+ },
+ {
+  "entry": "H-111",
+  "host": "hk-h4g-heal",
+  "slot": [
+   141.0,
+   142.0
+  ],
+  "speech": [
+   140.76,
+   141.31
+  ],
+  "lead": 0.24,
+  "over": -0.69,
+  "text": "not new policy."
+ },
+ {
+  "entry": "H-112",
+  "host": "hk-h4g-heal",
+  "slot": [
+   142.0,
+   143.0
+  ],
+  "speech": [
+   141.79,
+   142.33
+  ],
+  "lead": 0.21,
+  "over": -0.67,
+  "text": "A bounded repair"
+ },
+ {
+  "entry": "H-113",
+  "host": "hk-h4g-heal",
+  "slot": [
+   143.0,
+   144.0
+  ],
+  "speech": [
+   142.33,
+   143.43
+  ],
+  "lead": 0.67,
+  "over": -0.57,
+  "text": "passes regression tests,"
+ },
+ {
+  "entry": "H-114",
+  "host": "hk-h4g-heal",
+  "slot": [
+   144.0,
+   145.0
+  ],
+  "speech": [
+   143.43,
+   144.31
+  ],
+  "lead": 0.57,
+  "over": -0.69,
+  "text": "enters limited release,"
+ },
+ {
+  "entry": "H-115",
+  "host": "hk-h4g-heal",
+  "slot": [
+   145.0,
+   146.0
+  ],
+  "speech": [
+   144.31,
+   145.03
+  ],
+  "lead": 0.69,
+  "over": -0.97,
+  "text": "and expands after"
+ },
+ {
+  "entry": "H-116",
+  "host": "hk-h4g-heal",
+  "slot": [
+   146.0,
+   147.0
+  ],
+  "speech": [
+   145.03,
+   146.28
+  ],
+  "lead": 0.97,
+  "over": -0.72,
+  "text": "three verified outcomes."
+ },
+ {
+  "entry": "H-117",
+  "host": "hk-h4h-breadth",
+  "slot": [
+   147.0,
+   148.0
+  ],
+  "speech": [
+   146.46,
+   147.09
+  ],
+  "lead": 0.54,
+  "over": -0.91,
+  "text": "The operations map"
+ },
+ {
+  "entry": "H-118",
+  "host": "hk-h4h-breadth",
+  "slot": [
+   148.0,
+   149.0
+  ],
+  "speech": [
+   147.09,
+   147.94
+  ],
+  "lead": 0.91,
+  "over": -1.06,
+  "text": "connects the workflow,"
+ },
+ {
+  "entry": "H-119",
+  "host": "hk-h4h-breadth",
+  "slot": [
+   149.0,
+   150.0
+  ],
+  "speech": [
+   148.18,
+   149.73
+  ],
+  "lead": 0.82,
+  "over": -0.27,
+  "text": "rules, agent, and incident."
+ },
+ {
+  "entry": "H-120",
+  "host": "hk-h4h-breadth",
+  "slot": [
+   150.0,
+   151.0
+  ],
+  "speech": [
+   149.73,
+   150.3
+  ],
+  "lead": 0.27,
+  "over": -0.7,
+  "text": "Policy changes"
+ },
+ {
+  "entry": "H-121",
+  "host": "hk-h4h-breadth",
+  "slot": [
+   151.0,
+   152.0
+  ],
+  "speech": [
+   150.3,
+   151.16
+  ],
+  "lead": 0.7,
+  "over": -0.84,
+  "text": "trigger revalidation;"
+ },
+ {
+  "entry": "H-122",
+  "host": "hk-h4h-breadth",
+  "slot": [
+   152.0,
+   153.0
+  ],
+  "speech": [
+   151.16,
+   152.06
+  ],
+  "lead": 0.84,
+  "over": -0.94,
+  "text": "unsafe actions"
+ },
+ {
+  "entry": "H-123",
+  "host": "hk-h4h-breadth",
+  "slot": [
+   153.0,
+   154.0
+  ],
+  "speech": [
+   152.06,
+   152.98
+  ],
+  "lead": 0.94,
+  "over": -1.02,
+  "text": "stop for approval."
+ },
+ {
+  "entry": "H-124",
+  "host": "hk-h4h-breadth",
+  "slot": [
+   154.0,
+   155.0
+  ],
+  "speech": [
+   153.4,
+   154.14
+  ],
+  "lead": 0.6,
+  "over": -0.86,
+  "text": "The command center"
+ },
+ {
+  "entry": "H-125",
+  "host": "hk-h4h-breadth",
+  "slot": [
+   155.0,
+   156.0
+  ],
+  "speech": [
+   154.14,
+   155.41
+  ],
+  "lead": 0.86,
+  "over": -0.59,
+  "text": "keeps exceptions visible."
+ },
+ {
+  "entry": "H-133",
+  "host": "hk-h5-close",
+  "slot": [
+   159.0,
+   160.0
+  ],
+  "speech": [
+   158.96,
+   159.32
+  ],
+  "lead": 0.04,
+  "over": -0.68,
+  "text": "The aim is"
+ },
+ {
+  "entry": "H-134",
+  "host": "hk-h5-close",
+  "slot": [
+   160.0,
+   161.0
+  ],
+  "speech": [
+   159.32,
+   161.0
+  ],
+  "lead": 0.68,
+  "over": 0.0,
+  "text": "fewer repeated investigations"
+ },
+ {
+  "entry": "H-135",
+  "host": "hk-h5-close",
+  "slot": [
+   161.0,
+   162.0
+  ],
+  "speech": [
+   161.0,
+   162.34
+  ],
+  "lead": 0.0,
+  "over": 0.34,
+  "text": "and clearer, verifiable decisions,"
+ },
+ {
+  "entry": "H-136",
+  "host": "hk-h5-close",
+  "slot": [
+   162.0,
+   163.0
+  ],
+  "speech": [
+   162.34,
+   162.92
+  ],
+  "lead": -0.34,
+  "over": -0.08,
+  "text": "not a dashboard"
+ },
+ {
+  "entry": "H-137",
+  "host": "hk-h5-close",
+  "slot": [
+   163.0,
+   164.0
+  ],
+  "speech": [
+   162.92,
+   163.84
+  ],
+  "lead": 0.08,
+  "over": -0.16,
+  "text": "of assumed success."
+ },
+ {
+  "entry": "H-138",
+  "host": "hk-h5-close",
+  "slot": [
+   164.0,
+   165.0
+  ],
+  "speech": [
+   163.84,
+   164.39
+  ],
+  "lead": 0.16,
+  "over": -0.61,
+  "text": "Next I will"
+ },
+ {
+  "entry": "H-139",
+  "host": "hk-h5-close",
+  "slot": [
+   165.0,
+   166.0
+  ],
+  "speech": [
+   164.39,
+   166.14
+  ],
+  "lead": 0.61,
+  "over": 0.14,
+  "text": "deepen supported application validation,"
+ },
+ {
+  "entry": "H-140",
+  "host": "hk-h5-close",
+  "slot": [
+   166.0,
+   167.0
+  ],
+  "speech": [
+   166.33,
+   167.38
+  ],
+  "lead": -0.33,
+  "over": 0.38,
+  "text": "evidence-backed verification,"
+ },
+ {
+  "entry": "H-141",
+  "host": "hk-h5-close",
+  "slot": [
+   167.0,
+   168.0
+  ],
+  "speech": [
+   167.38,
+   168.05
+  ],
+  "lead": -0.38,
+  "over": 0.05,
+  "text": "and controlled releases."
+ },
+ {
+  "entry": "H-142",
+  "host": "hk-h5-close",
+  "slot": [
+   168.0,
+   169.0
+  ],
+  "speech": [
+   168.05,
+   169.01
+  ],
+  "lead": -0.05,
+  "over": 0.01,
+  "text": "Later directions include"
+ },
+ {
+  "entry": "H-143",
+  "host": "hk-h5-close",
+  "slot": [
+   169.0,
+   170.0
+  ],
+  "speech": [
+   169.01,
+   170.11
+  ],
+  "lead": -0.01,
+  "over": 0.11,
+  "text": "optional on-device inference."
+ },
+ {
+  "entry": "H-144",
+  "host": "hk-h5-close",
+  "slot": [
+   170.0,
+   171.0
+  ],
+  "speech": [
+   170.36,
+   171.07
+  ],
+  "lead": -0.36,
+  "over": 0.07,
+  "text": "I'm building Oryn"
+ },
+ {
+  "entry": "H-145",
+  "host": "hk-h5-close",
+  "slot": [
+   171.0,
+   172.0
+  ],
+  "speech": [
+   171.07,
+   172.36
+  ],
+  "lead": -0.07,
+  "over": 0.36,
+  "text": "so operational knowledge"
+ },
+ {
+  "entry": "H-146",
+  "host": "hk-h5-close",
+  "slot": [
+   172.0,
+   173.0
+  ],
+  "speech": [
+   172.36,
+   173.49
+  ],
+  "lead": -0.36,
+  "over": 0.49,
+  "text": "can improve without"
+ },
+ {
+  "entry": "H-147",
+  "host": "hk-h5-close",
+  "slot": [
+   173.0,
+   175.0
+  ],
+  "speech": [
+   173.49,
+   174.66
+  ],
+  "lead": -0.49,
+  "over": -0.34,
+  "text": "surrendering human control."
+ },
+ {
+  "entry": "H-148",
+  "host": "hk-h5-close",
+  "slot": [
+   175.0,
+   176.0
+  ],
+  "speech": [
+   175.36,
+   176.205
+  ],
+  "lead": -0.36,
+  "over": 0.205,
+  "text": "Explore the project"
+ },
+ {
+  "entry": "H-149",
+  "host": "hk-h5-close",
+  "slot": [
+   176.0,
+   177.0
+  ],
+  "speech": [
+   176.205,
+   176.66
+  ],
+  "lead": -0.205,
+  "over": -0.34,
+  "text": "on GitHub."
+ }
+]

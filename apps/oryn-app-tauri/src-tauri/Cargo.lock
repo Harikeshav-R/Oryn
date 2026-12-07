@@ -2691,7 +2691,6 @@ dependencies = [
 [[package]]
 name = "cpal"
 version = "0.15.3"
-source = "git+https://github.com/Harikeshav-R/cpal.git?rev=aa6b20a265bd1d9e240f11db26824b531546395b#aa6b20a265bd1d9e240f11db26824b531546395b"
 dependencies = [
  "alsa",
  "cidre 0.15.1",
@@ -4134,7 +4133,6 @@ dependencies = [
 [[package]]
 name = "eventkit-rs"
 version = "0.5.6"
-source = "git+https://github.com/Harikeshav-R/eventkit-rs?rev=9dd52787c8435d734ed443e2d5641f45b0177cae#9dd52787c8435d734ed443e2d5641f45b0177cae"
 dependencies = [
  "block2 0.6.2",
  "chrono",
@@ -7710,7 +7708,6 @@ dependencies = [
 [[package]]
 name = "muda"
 version = "0.19.3"
-source = "git+https://github.com/Harikeshav-R/muda?rev=327f3f8198b0ecdc3d58d7be85dfb83b2fa0d05d#327f3f8198b0ecdc3d58d7be85dfb83b2fa0d05d"
 dependencies = [
  "crossbeam-channel",
  "dpi",
@@ -8992,7 +8989,6 @@ dependencies = [
 [[package]]
 name = "opf"
 version = "0.1.0"
-source = "git+https://github.com/Harikeshav-R/opf-rs?rev=e725ad5e8a89ae46e4cb38022a26e746c37329b6#e725ad5e8a89ae46e4cb38022a26e746c37329b6"
 dependencies = [
  "candle-core",
  "candle-nn",
@@ -9054,6 +9050,768 @@ dependencies = [
  "hmac-sha256",
  "lzma-rust2",
  "ureq 3.3.0",
+]
+
+[[package]]
+name = "oryn-a11y"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "arboard",
+ "arc-swap",
+ "chrono",
+ "cidre 0.16.1 (git+https://github.com/yury/cidre.git?rev=8d0f7307d201d75328ed82ea0d4ca7bb0a649716)",
+ "core-foundation 0.10.1",
+ "core-graphics 0.24.0",
+ "crossbeam-channel",
+ "dirs 6.0.0",
+ "evdev",
+ "libc",
+ "objc2 0.6.4",
+ "objc2-app-kit",
+ "objc2-foundation 0.3.2",
+ "oryn-config",
+ "oryn-core",
+ "oryn-db",
+ "parking_lot",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "url",
+ "windows 0.58.0",
+ "windows-core 0.58.0",
+ "zbus",
+]
+
+[[package]]
+name = "oryn-app"
+version = "2.7.209"
+dependencies = [
+ "aes 0.8.4",
+ "aes-gcm 0.10.3",
+ "anyhow",
+ "arboard",
+ "arc-swap",
+ "async-trait",
+ "audiopipe",
+ "aws-lc-rs",
+ "axum 0.6.20",
+ "base64 0.22.1",
+ "block",
+ "block2 0.6.2",
+ "bytes",
+ "cbc 0.1.2",
+ "cc",
+ "chrono",
+ "cocoa 0.26.1",
+ "core-foundation 0.10.1",
+ "core-foundation-sys 0.8.7",
+ "core-graphics-helmer-fork",
+ "dark-light",
+ "dirs 6.0.0",
+ "dispatch2",
+ "eventkit-rs",
+ "fix-path-env",
+ "freedesktop-desktop-entry",
+ "freedesktop-icon-lookup",
+ "fs2",
+ "futures",
+ "futures-channel",
+ "gtk",
+ "hex",
+ "hmac 0.12.1",
+ "hostname",
+ "http 0.2.12",
+ "image 0.25.10",
+ "ini",
+ "lazy_static",
+ "libc",
+ "log",
+ "minisign",
+ "minisign-verify",
+ "nitro_attest",
+ "nokhwa-bindings-macos",
+ "notify",
+ "objc",
+ "objc2 0.6.4",
+ "objc2-app-kit",
+ "objc2-authentication-services",
+ "objc2-foundation 0.3.2",
+ "once_cell",
+ "opentelemetry",
+ "opentelemetry-appender-tracing",
+ "opentelemetry-http",
+ "opentelemetry-otlp",
+ "opentelemetry-proto",
+ "opentelemetry_sdk",
+ "oryn-a11y",
+ "oryn-audio",
+ "oryn-config",
+ "oryn-connect",
+ "oryn-core",
+ "oryn-db",
+ "oryn-engine",
+ "oryn-events",
+ "oryn-fs",
+ "oryn-overlay-win",
+ "oryn-redact",
+ "oryn-screen",
+ "oryn-secrets",
+ "oryn-sync",
+ "oryn-telemetry-wire",
+ "oryn-vault",
+ "pbkdf2 0.12.2",
+ "plist",
+ "prost",
+ "raw-window-handle",
+ "redb",
+ "regex",
+ "reqwest 0.13.4",
+ "resvg",
+ "rsa",
+ "rusqlite",
+ "security-framework",
+ "semver",
+ "sentry 0.42.0",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "serial_test",
+ "sha1 0.10.6",
+ "sha2 0.10.9",
+ "specta",
+ "specta-typescript",
+ "sqlx",
+ "sys-locale",
+ "sysinfo",
+ "tauri",
+ "tauri-build",
+ "tauri-helper",
+ "tauri-nspanel",
+ "tauri-plugin-autostart",
+ "tauri-plugin-cli",
+ "tauri-plugin-deep-link",
+ "tauri-plugin-dialog",
+ "tauri-plugin-fs",
+ "tauri-plugin-global-shortcut",
+ "tauri-plugin-http",
+ "tauri-plugin-notification",
+ "tauri-plugin-opener",
+ "tauri-plugin-os",
+ "tauri-plugin-permission-flow",
+ "tauri-plugin-process",
+ "tauri-plugin-sentry",
+ "tauri-plugin-shell",
+ "tauri-plugin-single-instance",
+ "tauri-plugin-store",
+ "tauri-plugin-updater",
+ "tauri-plugin-webdriver",
+ "tauri-specta",
+ "tauri-utils",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tikv-jemallocator",
+ "time",
+ "tokio",
+ "tokio-tungstenite",
+ "toml 0.8.2",
+ "tower 0.4.13",
+ "tower-http 0.4.4",
+ "tracing",
+ "tracing-appender",
+ "tracing-oslog",
+ "tracing-subscriber",
+ "url",
+ "urlencoding",
+ "uuid",
+ "webview2-com",
+ "whisper-rs",
+ "windows 0.58.0",
+ "windows-core 0.61.2",
+ "windows-icons",
+ "winreg 0.52.0",
+ "wiremock",
+ "xdg 2.5.2",
+ "zeroize",
+]
+
+[[package]]
+name = "oryn-audio"
+version = "0.4.59"
+dependencies = [
+ "anyhow",
+ "audiopipe",
+ "bytemuck",
+ "bytes",
+ "chrono",
+ "cidre 0.15.1",
+ "clap",
+ "cpal",
+ "dashmap",
+ "dirs 6.0.0",
+ "env_logger",
+ "flume 0.11.1",
+ "futures",
+ "hf-hub 0.3.2",
+ "hound",
+ "knf-rs",
+ "lazy_static",
+ "libc",
+ "libpulse-binding",
+ "libpulse-simple-binding",
+ "libsamplerate-sys",
+ "log",
+ "mlx-rs",
+ "mp3lame-encoder",
+ "ndarray 0.17.2",
+ "oasgen",
+ "objc",
+ "once_cell",
+ "ort",
+ "ort-sys",
+ "oryn-config",
+ "oryn-core",
+ "oryn-db",
+ "oryn-events",
+ "oryn-fs",
+ "rand 0.9.2",
+ "realfft",
+ "reqwest 0.13.4",
+ "rubato",
+ "samplerate",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sonora",
+ "sqlx",
+ "symphonia",
+ "sysinfo",
+ "tokio",
+ "tokio-tungstenite",
+ "tracing",
+ "url",
+ "uuid",
+ "vad-rs",
+ "webrtc-vad",
+ "which 7.0.3",
+ "whisper-rs",
+ "windows 0.58.0",
+ "windows-core 0.58.0",
+]
+
+[[package]]
+name = "oryn-capture"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "image 0.25.10",
+ "once_cell",
+ "oryn-a11y",
+ "oryn-core",
+ "oryn-db",
+ "oryn-screen",
+ "regex",
+ "serde_json",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "oryn-config"
+version = "0.4.59"
+dependencies = [
+ "dirs 6.0.0",
+ "oryn-cpu-features",
+ "serde",
+ "serde_json",
+ "specta",
+ "sysinfo",
+ "toml 0.8.2",
+]
+
+[[package]]
+name = "oryn-connect"
+version = "0.4.59"
+dependencies = [
+ "anyhow",
+ "async-imap",
+ "async-trait",
+ "base64 0.22.1",
+ "chrono",
+ "chrono-tz",
+ "crypto_box",
+ "dirs 6.0.0",
+ "eventkit-rs",
+ "futures",
+ "getrandom 0.2.17",
+ "icalendar",
+ "image 0.25.10",
+ "lettre",
+ "libsqlite3-sys",
+ "log",
+ "mail-parser",
+ "mdns-sd",
+ "objc2 0.6.4",
+ "objc2-event-kit",
+ "objc2-foundation 0.3.2",
+ "once_cell",
+ "oryn-core",
+ "oryn-fs",
+ "oryn-secrets",
+ "oryn-vault",
+ "percent-encoding",
+ "reqwest 0.13.4",
+ "russh",
+ "russh-sftp",
+ "rustls-native-certs",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "specta",
+ "sqlx",
+ "thiserror 1.0.69",
+ "tokio",
+ "tokio-rustls",
+ "tracing",
+ "uuid",
+ "windows 0.58.0",
+]
+
+[[package]]
+name = "oryn-core"
+version = "0.4.59"
+dependencies = [
+ "accessibility",
+ "accessibility-sys",
+ "agent-client-protocol",
+ "anyhow",
+ "arc-swap",
+ "argon2 0.5.3",
+ "async-trait",
+ "base64 0.22.1",
+ "chacha20poly1305",
+ "chrono",
+ "chrono-tz",
+ "clap",
+ "core-foundation 0.10.1",
+ "core-graphics 0.24.0",
+ "cron",
+ "diffy",
+ "dirs 6.0.0",
+ "ffmpeg-sidecar",
+ "futures",
+ "hex",
+ "hmac 0.12.1",
+ "lazy_static",
+ "libc",
+ "log",
+ "objc",
+ "objc-foundation",
+ "once_cell",
+ "oryn-cpu-features",
+ "oryn-events",
+ "oryn-fs",
+ "oryn-resource",
+ "oryn-secrets",
+ "oryn-sync",
+ "oryn-vault",
+ "rand 0.9.2",
+ "regex",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sha2 0.10.9",
+ "tempfile",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "uiautomation",
+ "uuid",
+ "which 7.0.3",
+ "windows-sys 0.59.0",
+ "zeroize",
+]
+
+[[package]]
+name = "oryn-cpu-features"
+version = "0.4.59"
+
+[[package]]
+name = "oryn-db"
+version = "0.4.59"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "criterion",
+ "dunce",
+ "fs2",
+ "futures",
+ "image 0.25.10",
+ "libc",
+ "libsqlite3-sys",
+ "oasgen",
+ "once_cell",
+ "oryn-config",
+ "oryn-fs",
+ "oryn-resource",
+ "oryn-secrets",
+ "oryn-semantic",
+ "oryn-sqlite-coordinator",
+ "parquet",
+ "rand 0.9.2",
+ "regex",
+ "rusqlite",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sqlite-vec",
+ "sqlx",
+ "tempfile",
+ "tokio",
+ "tokio-util",
+ "tracing",
+ "tracing-subscriber",
+ "uuid",
+ "windows-sys 0.59.0",
+ "zerocopy 0.7.35",
+]
+
+[[package]]
+name = "oryn-engine"
+version = "0.4.59"
+dependencies = [
+ "anyhow",
+ "arc-swap",
+ "async-trait",
+ "axum 0.7.9",
+ "base64 0.22.1",
+ "bincode",
+ "chrono",
+ "cidre 0.15.1",
+ "clap",
+ "colored",
+ "dashmap",
+ "dirs 6.0.0",
+ "fastrand",
+ "futures",
+ "hostname",
+ "http-body-util",
+ "hyper-util",
+ "image 0.25.10",
+ "json5",
+ "jsonc-parser",
+ "libc",
+ "lru",
+ "md5 0.7.0",
+ "moka",
+ "nix 0.29.0",
+ "oasgen",
+ "once_cell",
+ "oryn-a11y",
+ "oryn-audio",
+ "oryn-capture",
+ "oryn-config",
+ "oryn-connect",
+ "oryn-core",
+ "oryn-db",
+ "oryn-events",
+ "oryn-fs",
+ "oryn-redact",
+ "oryn-resource",
+ "oryn-screen",
+ "oryn-secrets",
+ "oryn-semantic",
+ "oryn-sqlite-recovery",
+ "oryn-vault",
+ "port_check",
+ "regex",
+ "reqwest 0.13.4",
+ "rpassword 5.0.1",
+ "rusqlite",
+ "sentry 0.36.0",
+ "serde",
+ "serde_json",
+ "serde_yaml",
+ "sha2 0.10.9",
+ "socket2 0.5.10",
+ "sqlx",
+ "sysinfo",
+ "tempfile",
+ "tinfoil",
+ "tokio",
+ "tokio-stream",
+ "tokio-tungstenite",
+ "tokio-util",
+ "tower 0.4.13",
+ "tower-http 0.5.2",
+ "tracing",
+ "tracing-appender",
+ "tracing-oslog",
+ "tracing-subscriber",
+ "url",
+ "uuid",
+ "windows 0.58.0",
+ "zbus",
+]
+
+[[package]]
+name = "oryn-events"
+version = "0.4.59"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "futures",
+ "once_cell",
+ "parking_lot",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tokio-stream",
+ "tracing",
+]
+
+[[package]]
+name = "oryn-fs"
+version = "0.4.59"
+dependencies = [
+ "libc",
+]
+
+[[package]]
+name = "oryn-overlay-win"
+version = "0.4.59"
+dependencies = [
+ "serde",
+ "serde_json",
+ "tracing",
+ "windows 0.58.0",
+ "windows-core 0.58.0",
+]
+
+[[package]]
+name = "oryn-persistence-supervisor"
+version = "0.1.0"
+dependencies = [
+ "base64 0.22.1",
+ "minisign-verify",
+ "semver",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "windows 0.58.0",
+ "windows-service",
+]
+
+[[package]]
+name = "oryn-redact"
+version = "0.4.59"
+dependencies = [
+ "aho-corasick",
+ "anyhow",
+ "async-trait",
+ "base64 0.22.1",
+ "chrono",
+ "dirs 6.0.0",
+ "hex",
+ "hmac 0.12.1",
+ "image 0.25.10",
+ "moka",
+ "ndarray 0.17.2",
+ "once_cell",
+ "opf",
+ "ort",
+ "oryn-db",
+ "oryn-fs",
+ "oryn-resource",
+ "oryn-rfdetr-mlx",
+ "oryn-sqlite-coordinator",
+ "rand 0.9.2",
+ "regex",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "sha3 0.10.9",
+ "sqlx",
+ "thiserror 1.0.69",
+ "tinfoil",
+ "tokenizers 0.21.4",
+ "tokio",
+ "tracing",
+ "zeroize",
+]
+
+[[package]]
+name = "oryn-resource"
+version = "0.4.59"
+dependencies = [
+ "serde",
+ "sysinfo",
+ "tokio",
+]
+
+[[package]]
+name = "oryn-rfdetr-mlx"
+version = "0.4.25"
+dependencies = [
+ "image 0.25.10",
+ "mlx-rs",
+ "mlx-sys",
+ "safetensors 0.6.2",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "oryn-screen"
+version = "0.4.59"
+dependencies = [
+ "accessibility-sys",
+ "anyhow",
+ "ashpd",
+ "atspi",
+ "atspi-common",
+ "atspi-proxies",
+ "base64 0.22.1",
+ "chrono",
+ "cidre 0.15.1",
+ "core-foundation 0.10.1",
+ "core-graphics 0.24.0",
+ "image 0.25.10",
+ "image-compare",
+ "libc",
+ "once_cell",
+ "oryn-a11y",
+ "oryn-config",
+ "oryn-connect",
+ "oryn-core",
+ "oryn-db",
+ "oryn-fs",
+ "pipewire",
+ "reqwest 0.13.4",
+ "rusty-tesseract",
+ "sck-rs",
+ "serde",
+ "serde_json",
+ "tokio",
+ "tracing",
+ "uiautomation",
+ "url",
+ "uuid",
+ "windows 0.58.0",
+ "xcap",
+ "xcb",
+ "zbus",
+]
+
+[[package]]
+name = "oryn-secrets"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "chacha20poly1305",
+ "chrono",
+ "keyring",
+ "oryn-sqlite-coordinator",
+ "rand 0.9.2",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tracing",
+]
+
+[[package]]
+name = "oryn-semantic"
+version = "0.1.0"
+dependencies = [
+ "chrono",
+ "regex",
+ "serde",
+ "sha2 0.10.9",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "oryn-sqlite-coordinator"
+version = "0.4.59"
+dependencies = [
+ "fs2",
+ "libsqlite3-sys",
+ "oryn-fs",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "tokio",
+ "tracing",
+ "windows 0.58.0",
+]
+
+[[package]]
+name = "oryn-sqlite-recovery"
+version = "0.4.59"
+dependencies = [
+ "cc",
+ "libsqlite3-sys",
+]
+
+[[package]]
+name = "oryn-sync"
+version = "0.4.59"
+dependencies = [
+ "async-trait",
+ "base64 0.22.1",
+ "bytes",
+ "chacha20poly1305",
+ "hex",
+ "rand 0.9.2",
+ "reqwest 0.13.4",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "zeroize",
+]
+
+[[package]]
+name = "oryn-telemetry-wire"
+version = "0.4.59"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "oryn-vault"
+version = "0.4.59"
+dependencies = [
+ "argon2 0.5.3",
+ "chacha20poly1305",
+ "rand 0.9.2",
+ "serde",
+ "serde_json",
+ "thiserror 1.0.69",
+ "tokio",
+ "tracing",
+ "walkdir",
+ "zeroize",
+]
+
+[[package]]
+name = "oryn-wer-dump-helper"
+version = "0.1.0"
+dependencies = [
+ "windows 0.58.0",
 ]
 
 [[package]]
@@ -11289,7 +12047,6 @@ checksum = "b39cdef0fa800fc44525c84ccb54a029961a8215f9619753635a9c0d2538d46d"
 [[package]]
 name = "rusty-tesseract"
 version = "1.1.10"
-source = "git+https://github.com/Harikeshav-R/rusty-tesseract.git?rev=08346c1de08d122c7121425abc79081c30dbf778#08346c1de08d122c7121425abc79081c30dbf778"
 dependencies = [
  "dirs 5.0.1",
  "image 0.25.10",
@@ -11460,7 +12217,6 @@ dependencies = [
 [[package]]
 name = "sck-rs"
 version = "0.1.0"
-source = "git+https://github.com/Harikeshav-R/sck-rs?rev=62d79abed212015eb9beaa03138002807f61f59a#62d79abed212015eb9beaa03138002807f61f59a"
 dependencies = [
  "cidre 0.16.1 (git+https://github.com/yury/cidre.git?rev=9c20f5ee5abaad4598843a33e13d6e48822d1f30)",
  "image 0.25.10",
@@ -11481,768 +12237,6 @@ name = "scopeguard"
 version = "1.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "94143f37725109f92c262ed2cf5e59bce7498c01bcc1502d7b9afe439a4e9f49"
-
-[[package]]
-name = "oryn-a11y"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "arboard",
- "arc-swap",
- "chrono",
- "cidre 0.16.1 (git+https://github.com/yury/cidre.git?rev=8d0f7307d201d75328ed82ea0d4ca7bb0a649716)",
- "core-foundation 0.10.1",
- "core-graphics 0.24.0",
- "crossbeam-channel",
- "dirs 6.0.0",
- "evdev",
- "libc",
- "objc2 0.6.4",
- "objc2-app-kit",
- "objc2-foundation 0.3.2",
- "parking_lot",
- "regex",
- "rusqlite",
- "oryn-config",
- "oryn-core",
- "oryn-db",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "url",
- "windows 0.58.0",
- "windows-core 0.58.0",
- "zbus",
-]
-
-[[package]]
-name = "oryn-app"
-version = "2.7.209"
-dependencies = [
- "aes 0.8.4",
- "aes-gcm 0.10.3",
- "anyhow",
- "arboard",
- "arc-swap",
- "async-trait",
- "audiopipe",
- "aws-lc-rs",
- "axum 0.6.20",
- "base64 0.22.1",
- "block",
- "block2 0.6.2",
- "bytes",
- "cbc 0.1.2",
- "cc",
- "chrono",
- "cocoa 0.26.1",
- "core-foundation 0.10.1",
- "core-foundation-sys 0.8.7",
- "core-graphics-helmer-fork",
- "dark-light",
- "dirs 6.0.0",
- "dispatch2",
- "eventkit-rs",
- "fix-path-env",
- "freedesktop-desktop-entry",
- "freedesktop-icon-lookup",
- "fs2",
- "futures",
- "futures-channel",
- "gtk",
- "hex",
- "hmac 0.12.1",
- "hostname",
- "http 0.2.12",
- "image 0.25.10",
- "ini",
- "lazy_static",
- "libc",
- "log",
- "minisign",
- "minisign-verify",
- "nitro_attest",
- "nokhwa-bindings-macos",
- "notify",
- "objc",
- "objc2 0.6.4",
- "objc2-app-kit",
- "objc2-authentication-services",
- "objc2-foundation 0.3.2",
- "once_cell",
- "opentelemetry",
- "opentelemetry-appender-tracing",
- "opentelemetry-http",
- "opentelemetry-otlp",
- "opentelemetry-proto",
- "opentelemetry_sdk",
- "pbkdf2 0.12.2",
- "plist",
- "prost",
- "raw-window-handle",
- "redb",
- "regex",
- "reqwest 0.13.4",
- "resvg",
- "rsa",
- "rusqlite",
- "oryn-a11y",
- "oryn-audio",
- "oryn-config",
- "oryn-connect",
- "oryn-core",
- "oryn-db",
- "oryn-engine",
- "oryn-events",
- "oryn-fs",
- "oryn-overlay-win",
- "oryn-redact",
- "oryn-screen",
- "oryn-secrets",
- "oryn-sync",
- "oryn-telemetry-wire",
- "oryn-vault",
- "security-framework",
- "semver",
- "sentry 0.42.0",
- "serde",
- "serde_json",
- "serde_yaml",
- "serial_test",
- "sha1 0.10.6",
- "sha2 0.10.9",
- "specta",
- "specta-typescript",
- "sqlx",
- "sys-locale",
- "sysinfo",
- "tauri",
- "tauri-build",
- "tauri-helper",
- "tauri-nspanel",
- "tauri-plugin-autostart",
- "tauri-plugin-cli",
- "tauri-plugin-deep-link",
- "tauri-plugin-dialog",
- "tauri-plugin-fs",
- "tauri-plugin-global-shortcut",
- "tauri-plugin-http",
- "tauri-plugin-notification",
- "tauri-plugin-opener",
- "tauri-plugin-os",
- "tauri-plugin-permission-flow",
- "tauri-plugin-process",
- "tauri-plugin-sentry",
- "tauri-plugin-shell",
- "tauri-plugin-single-instance",
- "tauri-plugin-store",
- "tauri-plugin-updater",
- "tauri-plugin-webdriver",
- "tauri-specta",
- "tauri-utils",
- "tempfile",
- "thiserror 1.0.69",
- "tikv-jemallocator",
- "time",
- "tokio",
- "tokio-tungstenite",
- "toml 0.8.2",
- "tower 0.4.13",
- "tower-http 0.4.4",
- "tracing",
- "tracing-appender",
- "tracing-oslog",
- "tracing-subscriber",
- "url",
- "urlencoding",
- "uuid",
- "webview2-com",
- "whisper-rs",
- "windows 0.58.0",
- "windows-core 0.61.2",
- "windows-icons",
- "winreg 0.52.0",
- "wiremock",
- "xdg 2.5.2",
- "zeroize",
-]
-
-[[package]]
-name = "oryn-audio"
-version = "0.4.59"
-dependencies = [
- "anyhow",
- "audiopipe",
- "bytemuck",
- "bytes",
- "chrono",
- "cidre 0.15.1",
- "clap",
- "cpal",
- "dashmap",
- "dirs 6.0.0",
- "env_logger",
- "flume 0.11.1",
- "futures",
- "hf-hub 0.3.2",
- "hound",
- "knf-rs",
- "lazy_static",
- "libc",
- "libpulse-binding",
- "libpulse-simple-binding",
- "libsamplerate-sys",
- "log",
- "mlx-rs",
- "mp3lame-encoder",
- "ndarray 0.17.2",
- "oasgen",
- "objc",
- "once_cell",
- "ort",
- "ort-sys",
- "rand 0.9.2",
- "realfft",
- "reqwest 0.13.4",
- "rubato",
- "samplerate",
- "oryn-config",
- "oryn-core",
- "oryn-db",
- "oryn-events",
- "oryn-fs",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sonora",
- "sqlx",
- "symphonia",
- "sysinfo",
- "tokio",
- "tokio-tungstenite",
- "tracing",
- "url",
- "uuid",
- "vad-rs",
- "webrtc-vad",
- "which 7.0.3",
- "whisper-rs",
- "windows 0.58.0",
- "windows-core 0.58.0",
-]
-
-[[package]]
-name = "oryn-capture"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "chrono",
- "image 0.25.10",
- "once_cell",
- "regex",
- "oryn-a11y",
- "oryn-core",
- "oryn-db",
- "oryn-screen",
- "serde_json",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "oryn-config"
-version = "0.4.59"
-dependencies = [
- "dirs 6.0.0",
- "oryn-cpu-features",
- "serde",
- "serde_json",
- "specta",
- "sysinfo",
- "toml 0.8.2",
-]
-
-[[package]]
-name = "oryn-connect"
-version = "0.4.59"
-dependencies = [
- "anyhow",
- "async-imap",
- "async-trait",
- "base64 0.22.1",
- "chrono",
- "chrono-tz",
- "crypto_box",
- "dirs 6.0.0",
- "eventkit-rs",
- "futures",
- "getrandom 0.2.17",
- "icalendar",
- "image 0.25.10",
- "lettre",
- "libsqlite3-sys",
- "log",
- "mail-parser",
- "mdns-sd",
- "objc2 0.6.4",
- "objc2-event-kit",
- "objc2-foundation 0.3.2",
- "once_cell",
- "percent-encoding",
- "reqwest 0.13.4",
- "russh",
- "russh-sftp",
- "rustls-native-certs",
- "oryn-core",
- "oryn-fs",
- "oryn-secrets",
- "oryn-vault",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "specta",
- "sqlx",
- "thiserror 1.0.69",
- "tokio",
- "tokio-rustls",
- "tracing",
- "uuid",
- "windows 0.58.0",
-]
-
-[[package]]
-name = "oryn-core"
-version = "0.4.59"
-dependencies = [
- "accessibility",
- "accessibility-sys",
- "agent-client-protocol",
- "anyhow",
- "arc-swap",
- "argon2 0.5.3",
- "async-trait",
- "base64 0.22.1",
- "chacha20poly1305",
- "chrono",
- "chrono-tz",
- "clap",
- "core-foundation 0.10.1",
- "core-graphics 0.24.0",
- "cron",
- "diffy",
- "dirs 6.0.0",
- "ffmpeg-sidecar",
- "futures",
- "hex",
- "hmac 0.12.1",
- "lazy_static",
- "libc",
- "log",
- "objc",
- "objc-foundation",
- "once_cell",
- "rand 0.9.2",
- "regex",
- "reqwest 0.13.4",
- "oryn-cpu-features",
- "oryn-events",
- "oryn-fs",
- "oryn-resource",
- "oryn-secrets",
- "oryn-sync",
- "oryn-vault",
- "serde",
- "serde_json",
- "serde_yaml",
- "sha2 0.10.9",
- "tempfile",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "uiautomation",
- "uuid",
- "which 7.0.3",
- "windows-sys 0.59.0",
- "zeroize",
-]
-
-[[package]]
-name = "oryn-cpu-features"
-version = "0.4.59"
-
-[[package]]
-name = "oryn-db"
-version = "0.4.59"
-dependencies = [
- "anyhow",
- "chrono",
- "criterion",
- "dunce",
- "fs2",
- "futures",
- "image 0.25.10",
- "libc",
- "libsqlite3-sys",
- "oasgen",
- "once_cell",
- "parquet",
- "rand 0.9.2",
- "regex",
- "rusqlite",
- "oryn-config",
- "oryn-fs",
- "oryn-resource",
- "oryn-secrets",
- "oryn-semantic",
- "oryn-sqlite-coordinator",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sqlite-vec",
- "sqlx",
- "tempfile",
- "tokio",
- "tokio-util",
- "tracing",
- "tracing-subscriber",
- "uuid",
- "windows-sys 0.59.0",
- "zerocopy 0.7.35",
-]
-
-[[package]]
-name = "oryn-engine"
-version = "0.4.59"
-dependencies = [
- "anyhow",
- "arc-swap",
- "async-trait",
- "axum 0.7.9",
- "base64 0.22.1",
- "bincode",
- "chrono",
- "cidre 0.15.1",
- "clap",
- "colored",
- "dashmap",
- "dirs 6.0.0",
- "fastrand",
- "futures",
- "hostname",
- "http-body-util",
- "hyper-util",
- "image 0.25.10",
- "json5",
- "jsonc-parser",
- "libc",
- "lru",
- "md5 0.7.0",
- "moka",
- "nix 0.29.0",
- "oasgen",
- "once_cell",
- "port_check",
- "regex",
- "reqwest 0.13.4",
- "rpassword 5.0.1",
- "rusqlite",
- "oryn-a11y",
- "oryn-audio",
- "oryn-capture",
- "oryn-config",
- "oryn-connect",
- "oryn-core",
- "oryn-db",
- "oryn-events",
- "oryn-fs",
- "oryn-redact",
- "oryn-resource",
- "oryn-screen",
- "oryn-secrets",
- "oryn-semantic",
- "oryn-sqlite-recovery",
- "oryn-vault",
- "sentry 0.36.0",
- "serde",
- "serde_json",
- "serde_yaml",
- "sha2 0.10.9",
- "socket2 0.5.10",
- "sqlx",
- "sysinfo",
- "tempfile",
- "tinfoil",
- "tokio",
- "tokio-stream",
- "tokio-tungstenite",
- "tokio-util",
- "tower 0.4.13",
- "tower-http 0.5.2",
- "tracing",
- "tracing-appender",
- "tracing-oslog",
- "tracing-subscriber",
- "url",
- "uuid",
- "windows 0.58.0",
- "zbus",
-]
-
-[[package]]
-name = "oryn-events"
-version = "0.4.59"
-dependencies = [
- "anyhow",
- "chrono",
- "futures",
- "once_cell",
- "parking_lot",
- "serde",
- "serde_json",
- "tokio",
- "tokio-stream",
- "tracing",
-]
-
-[[package]]
-name = "oryn-fs"
-version = "0.4.59"
-dependencies = [
- "libc",
-]
-
-[[package]]
-name = "oryn-overlay-win"
-version = "0.4.59"
-dependencies = [
- "serde",
- "serde_json",
- "tracing",
- "windows 0.58.0",
- "windows-core 0.58.0",
-]
-
-[[package]]
-name = "oryn-persistence-supervisor"
-version = "0.1.0"
-dependencies = [
- "base64 0.22.1",
- "minisign-verify",
- "semver",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "windows 0.58.0",
- "windows-service",
-]
-
-[[package]]
-name = "oryn-redact"
-version = "0.4.59"
-dependencies = [
- "aho-corasick",
- "anyhow",
- "async-trait",
- "base64 0.22.1",
- "chrono",
- "dirs 6.0.0",
- "hex",
- "hmac 0.12.1",
- "image 0.25.10",
- "moka",
- "ndarray 0.17.2",
- "once_cell",
- "opf",
- "ort",
- "rand 0.9.2",
- "regex",
- "reqwest 0.13.4",
- "oryn-db",
- "oryn-fs",
- "oryn-resource",
- "oryn-rfdetr-mlx",
- "oryn-sqlite-coordinator",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "sha3 0.10.9",
- "sqlx",
- "thiserror 1.0.69",
- "tinfoil",
- "tokenizers 0.21.4",
- "tokio",
- "tracing",
- "zeroize",
-]
-
-[[package]]
-name = "oryn-resource"
-version = "0.4.59"
-dependencies = [
- "serde",
- "sysinfo",
- "tokio",
-]
-
-[[package]]
-name = "oryn-rfdetr-mlx"
-version = "0.4.25"
-dependencies = [
- "image 0.25.10",
- "mlx-rs",
- "mlx-sys",
- "safetensors 0.6.2",
- "thiserror 1.0.69",
-]
-
-[[package]]
-name = "oryn-screen"
-version = "0.4.59"
-dependencies = [
- "accessibility-sys",
- "anyhow",
- "ashpd",
- "atspi",
- "atspi-common",
- "atspi-proxies",
- "base64 0.22.1",
- "chrono",
- "cidre 0.15.1",
- "core-foundation 0.10.1",
- "core-graphics 0.24.0",
- "image 0.25.10",
- "image-compare",
- "libc",
- "once_cell",
- "pipewire",
- "reqwest 0.13.4",
- "rusty-tesseract",
- "sck-rs",
- "oryn-a11y",
- "oryn-config",
- "oryn-connect",
- "oryn-core",
- "oryn-db",
- "oryn-fs",
- "serde",
- "serde_json",
- "tokio",
- "tracing",
- "uiautomation",
- "url",
- "uuid",
- "windows 0.58.0",
- "xcap",
- "xcb",
- "zbus",
-]
-
-[[package]]
-name = "oryn-secrets"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "chacha20poly1305",
- "chrono",
- "keyring",
- "rand 0.9.2",
- "oryn-sqlite-coordinator",
- "serde",
- "serde_json",
- "sqlx",
- "tokio",
- "tracing",
-]
-
-[[package]]
-name = "oryn-semantic"
-version = "0.1.0"
-dependencies = [
- "chrono",
- "regex",
- "serde",
- "sha2 0.10.9",
- "thiserror 1.0.69",
-]
-
-[[package]]
-name = "oryn-sqlite-coordinator"
-version = "0.4.59"
-dependencies = [
- "fs2",
- "libsqlite3-sys",
- "oryn-fs",
- "serde",
- "serde_json",
- "sqlx",
- "tokio",
- "tracing",
- "windows 0.58.0",
-]
-
-[[package]]
-name = "oryn-sqlite-recovery"
-version = "0.4.59"
-dependencies = [
- "cc",
- "libsqlite3-sys",
-]
-
-[[package]]
-name = "oryn-sync"
-version = "0.4.59"
-dependencies = [
- "async-trait",
- "base64 0.22.1",
- "bytes",
- "chacha20poly1305",
- "hex",
- "rand 0.9.2",
- "reqwest 0.13.4",
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "zeroize",
-]
-
-[[package]]
-name = "oryn-telemetry-wire"
-version = "0.4.59"
-dependencies = [
- "serde",
- "serde_json",
- "sha2 0.10.9",
- "tracing",
- "uuid",
-]
-
-[[package]]
-name = "oryn-vault"
-version = "0.4.59"
-dependencies = [
- "argon2 0.5.3",
- "chacha20poly1305",
- "rand 0.9.2",
- "serde",
- "serde_json",
- "thiserror 1.0.69",
- "tokio",
- "tracing",
- "walkdir",
- "zeroize",
-]
-
-[[package]]
-name = "oryn-wer-dump-helper"
-version = "0.1.0"
-dependencies = [
- "windows 0.58.0",
-]
 
 [[package]]
 name = "scroll"
@@ -14412,7 +14406,6 @@ dependencies = [
 [[package]]
 name = "tauri-helper"
 version = "0.2.1"
-source = "git+https://github.com/Harikeshav-R/tauri-helper?rev=e25ff1d2c5026189305a0251a1e06788efe1d2b3#e25ff1d2c5026189305a0251a1e06788efe1d2b3"
 dependencies = [
  "rayon",
  "serde",
@@ -14961,7 +14954,6 @@ dependencies = [
 [[package]]
 name = "tauri_helper_core"
 version = "0.2.1"
-source = "git+https://github.com/Harikeshav-R/tauri-helper?rev=e25ff1d2c5026189305a0251a1e06788efe1d2b3#e25ff1d2c5026189305a0251a1e06788efe1d2b3"
 dependencies = [
  "serde",
  "toml 0.9.12+spec-1.1.0",
@@ -14970,7 +14962,6 @@ dependencies = [
 [[package]]
 name = "tauri_helper_macros"
 version = "0.1.4"
-source = "git+https://github.com/Harikeshav-R/tauri-helper?rev=e25ff1d2c5026189305a0251a1e06788efe1d2b3#e25ff1d2c5026189305a0251a1e06788efe1d2b3"
 dependencies = [
  "proc-macro-error",
  "proc-macro2",
@@ -16236,7 +16227,6 @@ dependencies = [
 [[package]]
 name = "vad-rs"
 version = "0.2.0"
-source = "git+https://github.com/Harikeshav-R/vad-rs-1.git?rev=260252c122c752c8c2da7e86caff7e706aace025#260252c122c752c8c2da7e86caff7e706aace025"
 dependencies = [
  "eyre",
  "ndarray 0.17.2",

@@ -1,0 +1,64 @@
+   0.50-   2.42 take  What if your workflows could learn, prove their work, and recover when reality changes?
+   2.80-   5.95 take  prove their work, and recover when reality changes.
+   6.37-   9.90 take  I'm Harikesh of Ramesh Kumar from The Ohio State University.
+   9.95-  13.02 narr  I built Oren for the IBM AI Builders Challenge, North America, AI for Business.
+  13.32-  14.29 narr  North America, AI for Business. Oren turns how people work into governed agents that can be
+  14.53-  15.65 narr  AI for business. Orin turns how people work into governed agents that can be tested, supervised,
+  15.88-  19.70 narr  Orin turns how people work into governed agents that can be tested, supervised, and improved.
+  19.88-  20.65 narr  supervised, and improved. The standard is not whether an agent clicked, it is whether the
+  20.90-  21.60 narr  and improved. The standard is not whether an agent clicked, it is whether the business result is
+  21.78-  23.76 narr  The standard is not whether an agent clicked, it is whether the business result is right.
+  24.01-  25.83 narr  it is whether the business result is right. Account payable teams move invoices between
+  26.06-  29.67 narr  Account payable teams move invoices between inboxes, purchase orders, spreadsheets, and messages.
+  29.92-  31.20 narr  spreadsheets, and messages. Leaders inherit exceptions.
+  31.56-  33.13 narr  leaders inherit exceptions. Arden Partners reports an average invoice costs $9.90 to process
+  33.63-  39.48 narr  Arden Partners reports an average invoice costs $9.90 to process and takes 11.6 days.
+  39.80-  43.18 narr  Automation can complete every click and still post the wrong result.
+  43.67-  48.67 narr  When a supplier changes its invoice format, a brittle workflow may fail without explaining why.
+  49.07-  49.47 narr  people are left to investigate. So I built a closed loop. Observe, understand, review, publish,
+  49.70-  50.93 narr  are left to investigate. So I built a closed loop. Observe, understand, review, publish, compile,
+  51.31-  51.71 narr  So I built a closed loop. Observe, understand, review, publish, compile, simulate, authorize,
+  51.89-  52.36 narr  I built a closed loop. Observe, understand, review, publish, compile, simulate, authorize,
+  52.62-  53.39 narr  a closed loop, observe, understand, review, publish, compile, simulate, authorize, execute,
+  53.60-  59.45 narr  Observe, understand, review, publish, compile, simulate, authorize, execute, verify, diagnose, correct, repair, re-evaluate, and release. Private evidence, exclusions, and masking stay local.
+  59.69-  60.64 narr  reevaluate and release. Private evidence, exclusions, and masking stay local.
+  60.90-  63.50 narr  private evidence exclusions and masking stay local. Authorized AI inference travels through
+  63.82-  66.56 narr  Authorized AI inference travels through a governed cloud gateway.
+  66.88-  71.03 narr  AI helps discover workflows, draft agents, and generate scenarios, assist verification, and propose repairs. People retain authority. I used IBM Bob to build and review the prototype.
+  71.18-  71.92 narr  and propose repairs. People retain authority. I used IBM Bob to build and review the prototype.
+  72.22-  75.69 narr  people retain authority. I used IBM Bob to build and review the prototype.
+  75.98-  77.35 narr  here is the review session and its outcome.
+  77.56-  78.36 narr  its outcome. Priya enrolls, sees the notice, chooses scope, and can pause. With
+  81.67-  82.44 narr  Priya enrolls, sees the notice, chooses the scope, and can pause.
+  82.68-  83.47 narr  sees the notice, choose the scope, and can pause.
+  83.67-  85.29 narr  choose the scope, and can pause.
+  87.62-  90.06 narr  With meeting consent, Oren proposes a commitment. Priya corrects and confirms it.
+  90.23-  91.87 narr  Priya corrects and confirms it.
+  94.55-  97.16 narr  Three demonstrations become a candidate, not policy.
+  97.54-  99.89 narr  Marcus reviews evidence and publishes the playbook.
+ 101.54- 104.46 narr  I create a scoped agent with explicit stopping points.
+ 104.67- 108.47 narr  Stage 3 requires verified examples, representative tests, and owner approval. The simulator catches a boundary error. Exactly 2% should be accepted.
+ 108.69- 110.32 narr  The simulator catches a boundary error - exactly 2% should be accepted.
+ 110.58- 112.51 narr  Exactly 2% should be accepted. I correct it and rerun the suite.
+ 112.75- 114.28 narr  I correct it and re-run the suite the agent reads, fails, matches, and submits.
+ 116.79- 117.55 narr  The agent reads, fills, matches, and submits.
+ 117.85- 118.25 narr  fails, matches, and submits. Now, eleven invoices enter supervised jobs. Seven are verified,
+ 118.62- 119.17 narr  matches, and submits. Now, 11 invoices enter supervised jobs. 7 are verified, 2 escalated,
+ 119.34- 120.12 narr  and submits. Now, 11 invoices enter supervised jobs. 7 are verified, 2 escalated, 1 needs
+ 121.79- 127.54 narr  Now, 11 invoices enter supervised jobs. 7 are verified, 2 escalated, 1 needs approval, and 1 is unknown. Daniel reviews the variants and approves. The unknown submission stays held,
+ 127.82- 129.46 narr  Daniel reviews the variants and approves. The unknown submission stays held,
+ 129.70- 131.19 narr  The unknown submission stays held, never brand-new retry.
+ 131.37- 133.78 narr  never brand-new retry nexus applied changes its layout or it contains three affected cases before
+ 133.99- 136.34 narr  or it contains three affected cases before any repair.
+ 136.61- 138.08 narr  Alina explains the handling fee. Marcus checks the scope. The correction is evidence, not new policy.
+ 138.30- 139.32 narr  Marcus checks the scope. The correction is evidence, not new policy.
+ 139.55- 141.31 narr  The correction is evidence, not new policy.
+ 141.79- 146.28 narr  Under repair, Passage Regression Test enters limited release and expands after three verified outcomes.
+ 146.46- 147.94 narr  The operations map connects the workflow, rules, agent, and incident.
+ 148.18- 148.50 narr  rules, agent and incident, policy changes, trigger revalidation, unsafe actions,
+ 148.72- 152.98 narr  agent and incident. Policy changes trigger revalidation on safe actions, stop for approval.
+ 153.40- 155.41 narr  The command center keeps exceptions visible.
+ 158.96- 166.14 narr  The aim is fewer repeated investigations and clearer verifiable decisions, not a dashboard of assumed success. Next, I will deepen supported application validation, evidence-backed verification, and controlled releases.
+ 166.33- 170.11 narr  Evidence-backed verification control releases. Related directions include optional on-device inference.
+ 170.36- 174.66 take  I'm building Oren so operational knowledge can improve without surrendering human control.
+ 175.36- 176.66 narr  Explore the project on GitHub.

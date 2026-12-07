@@ -1,0 +1,233 @@
+◆  Capturing review frames (beats, seams, phone) from hackathon
+[hyperframes] browserGpuMode probe → hardware (WebGL renderer vendor="Google Inc. (Apple)" renderer="ANGLE (Apple, ANGLE Metal Renderer: Apple M3 Pro, Unspecified Version)")
+
+   Fonts: 10 loaded
+   Review: 30 beat(s) and 14 seam(s) within 0–182s
+[hyperframes] snapshot: frame 1/100 at 0.3s
+[hyperframes] snapshot: frame 2/100 at 13s
+[hyperframes] snapshot: frame 3/100 at 26.3s
+[hyperframes] snapshot: frame 4/100 at 39s
+[hyperframes] snapshot: frame 5/100 at 52.3s
+[hyperframes] snapshot: frame 6/100 at 57s
+[hyperframes] snapshot: frame 7/100 at 62.3s
+[hyperframes] snapshot: frame 8/100 at 67.5s
+[hyperframes] snapshot: frame 9/100 at 73.3s
+[hyperframes] snapshot: frame 10/100 at 77.5s
+[hyperframes] snapshot: frame 11/100 at 82.3s
+[hyperframes] snapshot: frame 12/100 at 85s
+[hyperframes] snapshot: frame 13/100 at 88.3s
+[hyperframes] snapshot: frame 14/100 at 91.5s
+[hyperframes] snapshot: frame 15/100 at 95.3s
+[hyperframes] snapshot: frame 16/100 at 98.5s
+[hyperframes] snapshot: frame 17/100 at 102.3s
+[hyperframes] snapshot: frame 18/100 at 105.5s
+[hyperframes] snapshot: frame 19/100 at 109.3s
+[hyperframes] snapshot: frame 20/100 at 113s
+[hyperframes] snapshot: frame 21/100 at 117.3s
+[hyperframes] snapshot: frame 22/100 at 119.5s
+[hyperframes] snapshot: frame 23/100 at 122.3s
+[hyperframes] snapshot: frame 24/100 at 127.5s
+[hyperframes] snapshot: frame 25/100 at 133.3s
+[hyperframes] snapshot: frame 26/100 at 140s
+[hyperframes] snapshot: frame 27/100 at 147.3s
+[hyperframes] snapshot: frame 28/100 at 153s
+[hyperframes] snapshot: frame 29/100 at 159.3s
+[hyperframes] snapshot: frame 30/100 at 170.5s
+[hyperframes] snapshot: frame 31/100 at 25.8s
+[hyperframes] snapshot: frame 32/100 at 25.9s
+[hyperframes] snapshot: frame 33/100 at 26s
+[hyperframes] snapshot: frame 34/100 at 26.1s
+[hyperframes] snapshot: frame 35/100 at 26.2s
+[hyperframes] snapshot: frame 36/100 at 51.8s
+[hyperframes] snapshot: frame 37/100 at 51.9s
+[hyperframes] snapshot: frame 38/100 at 52s
+[hyperframes] snapshot: frame 39/100 at 52.1s
+[hyperframes] snapshot: frame 40/100 at 52.2s
+[hyperframes] snapshot: frame 41/100 at 61.8s
+[hyperframes] snapshot: frame 42/100 at 61.9s
+[hyperframes] snapshot: frame 43/100 at 62s
+[hyperframes] snapshot: frame 44/100 at 62.1s
+[hyperframes] snapshot: frame 45/100 at 62.2s
+[hyperframes] snapshot: frame 46/100 at 72.8s
+[hyperframes] snapshot: frame 47/100 at 72.9s
+[hyperframes] snapshot: frame 48/100 at 73s
+[hyperframes] snapshot: frame 49/100 at 73.1s
+[hyperframes] snapshot: frame 50/100 at 73.2s
+[hyperframes] snapshot: frame 51/100 at 81.8s
+[hyperframes] snapshot: frame 52/100 at 81.9s
+[hyperframes] snapshot: frame 53/100 at 82s
+[hyperframes] snapshot: frame 54/100 at 82.1s
+[hyperframes] snapshot: frame 55/100 at 82.2s
+[hyperframes] snapshot: frame 56/100 at 87.8s
+[hyperframes] snapshot: frame 57/100 at 87.9s
+[hyperframes] snapshot: frame 58/100 at 88s
+[hyperframes] snapshot: frame 59/100 at 88.1s
+[hyperframes] snapshot: frame 60/100 at 88.2s
+[hyperframes] snapshot: frame 61/100 at 94.8s
+[hyperframes] snapshot: frame 62/100 at 94.9s
+[hyperframes] snapshot: frame 63/100 at 95s
+[hyperframes] snapshot: frame 64/100 at 95.1s
+[hyperframes] snapshot: frame 65/100 at 95.2s
+[hyperframes] snapshot: frame 66/100 at 101.8s
+[hyperframes] snapshot: frame 67/100 at 101.9s
+[hyperframes] snapshot: frame 68/100 at 102s
+[hyperframes] snapshot: frame 69/100 at 102.1s
+[hyperframes] snapshot: frame 70/100 at 102.2s
+[hyperframes] snapshot: frame 71/100 at 108.8s
+[hyperframes] snapshot: frame 72/100 at 108.9s
+[hyperframes] snapshot: frame 73/100 at 109s
+[hyperframes] snapshot: frame 74/100 at 109.1s
+[hyperframes] snapshot: frame 75/100 at 109.2s
+[hyperframes] snapshot: frame 76/100 at 116.8s
+[hyperframes] snapshot: frame 77/100 at 116.9s
+[hyperframes] snapshot: frame 78/100 at 117s
+[hyperframes] snapshot: frame 79/100 at 117.1s
+[hyperframes] snapshot: frame 80/100 at 117.2s
+[hyperframes] snapshot: frame 81/100 at 121.8s
+[hyperframes] snapshot: frame 82/100 at 121.9s
+[hyperframes] snapshot: frame 83/100 at 122s
+[hyperframes] snapshot: frame 84/100 at 122.1s
+[hyperframes] snapshot: frame 85/100 at 122.2s
+[hyperframes] snapshot: frame 86/100 at 132.8s
+[hyperframes] snapshot: frame 87/100 at 132.9s
+[hyperframes] snapshot: frame 88/100 at 133s
+[hyperframes] snapshot: frame 89/100 at 133.1s
+[hyperframes] snapshot: frame 90/100 at 133.2s
+[hyperframes] snapshot: frame 91/100 at 146.8s
+[hyperframes] snapshot: frame 92/100 at 146.9s
+[hyperframes] snapshot: frame 93/100 at 147s
+[hyperframes] snapshot: frame 94/100 at 147.1s
+[hyperframes] snapshot: frame 95/100 at 147.2s
+[hyperframes] snapshot: frame 96/100 at 158.8s
+[hyperframes] snapshot: frame 97/100 at 158.9s
+[hyperframes] snapshot: frame 98/100 at 159s
+[hyperframes] snapshot: frame 99/100 at 159.1s
+[hyperframes] snapshot: frame 100/100 at 159.2s
+   Revision: none (inputs-changed)
+   State: /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/video-state.json
+
+◇  100 snapshots saved to /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-01-at-0.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-02-at-13s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-03-at-26.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-04-at-39s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-05-at-52.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-06-at-57s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-07-at-62.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-08-at-67.5s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-09-at-73.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-10-at-77.5s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-11-at-82.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-12-at-85s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-13-at-88.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-14-at-91.5s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-15-at-95.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-16-at-98.5s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-17-at-102.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-18-at-105.5s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-19-at-109.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-20-at-113s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-21-at-117.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-22-at-119.5s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-23-at-122.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-24-at-127.5s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-25-at-133.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-26-at-140s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-27-at-147.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-28-at-153s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-29-at-159.3s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/beat-30-at-170.5s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-1-at-25.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-2-at-25.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-3-at-26s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-4-at-26.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-01-5-at-26.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-1-at-51.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-2-at-51.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-3-at-52s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-4-at-52.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-02-5-at-52.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-1-at-61.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-2-at-61.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-3-at-62s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-4-at-62.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-03-5-at-62.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-1-at-72.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-2-at-72.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-3-at-73s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-4-at-73.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-04-5-at-73.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-1-at-81.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-2-at-81.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-3-at-82s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-4-at-82.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-05-5-at-82.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-1-at-87.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-2-at-87.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-3-at-88s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-4-at-88.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-06-5-at-88.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-1-at-94.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-2-at-94.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-3-at-95s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-4-at-95.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-07-5-at-95.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-1-at-101.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-2-at-101.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-3-at-102s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-4-at-102.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-08-5-at-102.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-1-at-108.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-2-at-108.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-3-at-109s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-4-at-109.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-09-5-at-109.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-1-at-116.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-2-at-116.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-3-at-117s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-4-at-117.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-10-5-at-117.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-1-at-121.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-2-at-121.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-3-at-122s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-4-at-122.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-11-5-at-122.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-1-at-132.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-2-at-132.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-3-at-133s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-4-at-133.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-12-5-at-133.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-1-at-146.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-2-at-146.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-3-at-147s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-4-at-147.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-13-5-at-147.2s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-1-at-158.8s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-2-at-158.9s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-3-at-159s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-4-at-159.1s.png
+   /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/seam-14-5-at-159.2s.png
+   Beat sheet (settled frame per scene): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-beats-1.jpg, /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-beats-2.jpg
+     0.3s hk-h1-intro · 13s hk-h1-intro mid · 26.3s hk-h2-problem · 39s hk-h2-problem mid · 52.3s hk-h3a-lifecycle · 57s hk-h3a-lifecycle mid · 62.3s hk-h3b-ai · 67.5s hk-h3b-ai mid · 73.3s hk-h3c-bob · 77.5s hk-h3c-bob mid · 82.3s hk-h4a-enroll · 85s hk-h4a-enroll mid · 88.3s hk-h4b-observe · 91.5s hk-h4b-observe mid · 95.3s hk-h4c-playbook · 98.5s hk-h4c-playbook mid · 102.3s hk-h4d-agent · 105.5s hk-h4d-agent mid · 109.3s hk-h4e-simulate · 113s hk-h4e-simulate mid · 117.3s hk-h4f0-agent-run · 119.5s hk-h4f0-agent-run mid · 122.3s hk-h4f-job · 127.5s hk-h4f-job mid · 133.3s hk-h4g-heal · 140s hk-h4g-heal mid · 147.3s hk-h4h-breadth · 153s hk-h4h-breadth mid · 159.3s hk-h5-close · 170.5s hk-h5-close mid
+   Seam 1 at 26s (hk-h1-intro -> hk-h2-problem): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-01.jpg
+   Seam 2 at 52s (hk-h2-problem -> hk-h3a-lifecycle): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-02.jpg
+   Seam 3 at 62s (hk-h3a-lifecycle -> hk-h3b-ai): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-03.jpg
+   Seam 4 at 73s (hk-h3b-ai -> hk-h3c-bob): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-04.jpg
+   Seam 5 at 82s (hk-h3c-bob -> hk-h4a-enroll): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-05.jpg
+   Seam 6 at 88s (hk-h4a-enroll -> hk-h4b-observe): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-06.jpg
+   Seam 7 at 95s (hk-h4b-observe -> hk-h4c-playbook): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-07.jpg
+   Seam 8 at 102s (hk-h4c-playbook -> hk-h4d-agent): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-08.jpg
+   Seam 9 at 109s (hk-h4d-agent -> hk-h4e-simulate): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-09.jpg
+   Seam 10 at 117s (hk-h4e-simulate -> hk-h4f0-agent-run): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-10.jpg
+   Seam 11 at 122s (hk-h4f0-agent-run -> hk-h4f-job): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-11.jpg
+   Seam 12 at 133s (hk-h4f-job -> hk-h4g-heal): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-12.jpg
+   Seam 13 at 147s (hk-h4g-heal -> hk-h4h-breadth): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-13.jpg
+   Seam 14 at 159s (hk-h4h-breadth -> hk-h5-close): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-seam-14.jpg
+   Phone sheet (beats at 360 px wide): /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-phone-1.jpg, /Users/hari/Developer/Oryn-demo/demo/video/hackathon/.hyperframes/artifacts/snapshots/9a14a02d-ea95-4f89-b69b-6d53e97f81a8/review-phone-2.jpg
+   hk-h1-intro holds several timed clips; run --review --composition hk-h1-intro to review its cuts.
+   hk-h2-problem holds several timed clips; run --review --composition hk-h2-problem to review its cuts.
+   hk-h3c-bob holds several timed clips; run --review --composition hk-h3c-bob to review its cuts.
+   hk-h4b-observe holds several timed clips; run --review --composition hk-h4b-observe to review its cuts.
+   hk-h4c-playbook holds several timed clips; run --review --composition hk-h4c-playbook to review its cuts.
+   hk-h4h-breadth holds several timed clips; run --review --composition hk-h4h-breadth to review its cuts.
+   hk-h5-close holds several timed clips; run --review --composition hk-h5-close to review its cuts.

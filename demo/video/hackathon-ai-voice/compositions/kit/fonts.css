@@ -1,0 +1,15 @@
+/* KIT-01 fonts.css — ten self-hosted faces, one real file per weight (see assets/fonts/PROVENANCE.md).
+   Copy this block into the scene's style element (inside the template). Paths are project-relative and have no leading slash.
+   No remote font reference may appear anywhere. The weight declared here must match the file; never synthesized.
+   Licenses (SIL OFL 1.1) travel with the files in assets/kit/fonts/licenses/.
+   U+2318 (command key) is absent from every face: draw it as inline SVG or write "Cmd K". */
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-Medium.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/kit/fonts/IBMPlexMono-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/kit/fonts/SpaceGrotesk-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 500; font-display: swap; src: url("assets/kit/fonts/SpaceGrotesk-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/kit/fonts/SpaceGrotesk-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Crimson Text"; font-style: normal; font-weight: 400; font-display: swap; src: url("assets/kit/fonts/CrimsonText-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Crimson Text"; font-style: normal; font-weight: 600; font-display: swap; src: url("assets/kit/fonts/CrimsonText-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Crimson Text"; font-style: normal; font-weight: 700; font-display: swap; src: url("assets/kit/fonts/CrimsonText-Bold.woff2") format("woff2"); }

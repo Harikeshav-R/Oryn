@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Oryn hackathon teleprompter (VO-01 rehearsal)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#0b0b0c; --fg:#f4f4f0; --dim:#8a8a84; --hot:#ffd84a; --cam:#5ab0ff; --line:#26262a; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--bg); color: var(--fg); font-family: "Helvetica Neue", Arial, sans-serif; }
+  body { display: grid; grid-template-columns: 340px 1fr; grid-template-rows: auto 1fr; }
+  header { grid-column: 1 / 3; display: flex; gap: 16px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  header .clock { font: 600 28px/1 "SF Mono", Menlo, monospace; min-width: 130px; }
+  header .sec { color: var(--dim); font-size: 15px; min-width: 210px; }
+  button, label { font: inherit; font-size: 14px; color: var(--fg); background: #1b1b1f; border: 1px solid #34343a; border-radius: 6px; padding: 7px 12px; cursor: pointer; }
+  button:hover { background: #26262c; }
+  label { display: inline-flex; gap: 6px; align-items: center; }
+  #list { overflow-y: auto; border-right: 1px solid var(--line); padding: 6px 0; }
+  .row { display: grid; grid-template-columns: 62px 1fr; gap: 8px; padding: 6px 12px; font-size: 13px; line-height: 1.35; cursor: pointer; color: var(--dim); border-left: 3px solid transparent; }
+  .row .t { font-family: "SF Mono", Menlo, monospace; }
+  .row.cam { color: #4f7aa3; }
+  .row.sec { background: #17171b; color: var(--fg); font-weight: 700; cursor: default; display: block; }
+  .row.now { color: var(--fg); border-left-color: var(--hot); background: #17171b; }
+  main { display: flex; flex-direction: column; justify-content: center; padding: 3vh 5vw; gap: 3vh; overflow: hidden; }
+  .meta { color: var(--dim); font: 600 16px/1 "SF Mono", Menlo, monospace; display: flex; gap: 20px; }
+  #now { font-size: clamp(38px, 6.2vw, 92px); line-height: 1.18; font-weight: 700; color: var(--hot); min-height: 2.4em; }
+  #now.cam { color: var(--cam); font-size: clamp(30px, 4vw, 60px); }
+  #now.pause { color: var(--dim); font-size: clamp(30px, 4vw, 60px); }
+  .bar { height: 8px; background: #1b1b1f; border-radius: 4px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 0; background: var(--hot); }
+  #next { font-size: clamp(24px, 3.2vw, 46px); line-height: 1.25; color: #c9c9c2; }
+  #next2 { font-size: clamp(20px, 2.4vw, 34px); line-height: 1.25; color: var(--dim); }
+  #count { font: 700 clamp(40px, 6vw, 90px)/1 "SF Mono", Menlo, monospace; color: var(--fg); }
+  .hint { color: var(--dim); font-size: 13px; }
+</style></head><body>
+<header>
+  <span class="clock" id="clock">-3.0</span><span class="sec" id="sec"></span>
+  <button id="play">Play (space)</button><button id="back">&laquo; entry</button><button id="fwd">entry &raquo;</button>
+  <span id="jumps"></span>
+  <label><input type="checkbox" id="mute"> visual only (mute guide)</label>
+  <label>text <input type="range" id="size" min="70" max="140" value="100"></label>
+</header>
+<aside id="list"></aside>
+<main>
+  <div class="meta"><span id="eid"></span><span id="etime"></span><span id="ekind"></span></div>
+  <div id="now"></div>
+  <div class="bar"><i id="bar"></i></div>
+  <div id="next"></div><div id="next2"></div>
+  <div class="hint">Space play/pause &middot; &larr;/&rarr; entry &middot; 1-5 jump to a section (2 s before its beeps end) &middot; click a row to seek. Film time = guide time &minus; 3 s. Yellow = you speak, blue = on camera (stay silent), grey = pause.</div>
+</main>
+<audio id="a" src="hackathon-guide.wav" preload="auto"></audio>
+<script>
+const E = [{"id":"H-001","s":0,"e":2,"text":"What if your workflows","kind":"cam"},{"id":"H-002","s":2,"e":4,"text":"could learn, prove their work,","kind":"cam"},{"id":"H-003","s":4,"e":6,"text":"and recover when reality changes?","kind":"cam"},{"id":"H-004","s":6,"e":8,"text":"I'm Harikeshav Rameshkumar,","kind":"cam"},{"id":"H-005","s":8,"e":10,"text":"from The Ohio State University.","kind":"cam"},{"id":"H-006","s":10,"e":12,"text":"I built Oryn for","kind":"sentence"},{"id":"H-007","s":12,"e":14,"text":"the IBM AI Builders Challenge,","kind":"phrase"},{"id":"H-008","s":14,"e":16,"text":"North America, AI for Business.","kind":"phrase"},{"id":"H-009","s":16,"e":18,"text":"Oryn turns how people work","kind":"sentence"},{"id":"H-010","s":18,"e":20,"text":"into governed agents that can be","kind":"phrase"},{"id":"H-011","s":20,"e":22,"text":"tested, supervised, and improved.","kind":"phrase"},{"id":"H-012","s":22,"e":24,"text":"The standard is not whether an agent clicked.","kind":"sentence"},{"id":"H-013","s":24,"e":26,"text":"It is whether the business result is right.","kind":"sentence"},{"id":"H-014","s":26,"e":28,"text":"Accounts payable teams move invoices","kind":"sentence"},{"id":"H-015","s":28,"e":30,"text":"between inboxes, purchase orders,","kind":"phrase"},{"id":"H-016","s":30,"e":32,"text":"spreadsheets, and messages.","kind":"phrase"},{"id":"H-017","s":32,"e":34,"text":"Leaders inherit exceptions.","kind":"sentence"},{"id":"H-018","s":34,"e":36,"text":"Ardent Partners reports an average invoice","kind":"sentence"},{"id":"H-019","s":36,"e":38,"text":"costs nine dollars and ninety cents to process","kind":"phrase"},{"id":"H-020","s":38,"e":40,"text":"and takes eleven point six days.","kind":"phrase"},{"id":"H-021","s":40,"e":42,"text":"Automation can complete every click","kind":"sentence"},{"id":"H-022","s":42,"e":44,"text":"and still post the wrong result.","kind":"phrase"},{"id":"H-023","s":44,"e":46,"text":"When a supplier changes its invoice format,","kind":"sentence"},{"id":"H-024","s":46,"e":48,"text":"a brittle workflow may fail","kind":"phrase"},{"id":"H-025","s":48,"e":50,"text":"without explaining why. People","kind":"phrase"},{"id":"H-026","s":50,"e":52,"text":"are left to investigate.","kind":"phrase"},{"id":"H-027","s":52,"e":53,"text":"So I built","kind":"sentence"},{"id":"H-028","s":53,"e":54,"text":"a closed loop:","kind":"phrase"},{"id":"H-029","s":54,"e":55,"text":"observe, understand,","kind":"phrase"},{"id":"H-030","s":55,"e":56,"text":"review, publish,","kind":"phrase"},{"id":"H-031","s":56,"e":57,"text":"compile, simulate,","kind":"phrase"},{"id":"H-032","s":57,"e":58,"text":"authorize, execute,","kind":"phrase"},{"id":"H-033","s":58,"e":59,"text":"verify, diagnose,","kind":"phrase"},{"id":"H-034","s":59,"e":60,"text":"correct, repair,","kind":"phrase"},{"id":"H-035","s":60,"e":61,"text":"re-evaluate, and release.","kind":"phrase"},{"id":"H-036","s":61,"e":62,"text":"Private evidence,","kind":"sentence"},{"id":"H-037","s":62,"e":63,"text":"exclusions, and masking","kind":"phrase"},{"id":"H-038","s":63,"e":64,"text":"stay local.","kind":"phrase"},{"id":"H-039","s":64,"e":65,"text":"Authorized AI inference","kind":"sentence"},{"id":"H-040","s":65,"e":66,"text":"travels through a","kind":"phrase"},{"id":"H-041","s":66,"e":67,"text":"governed cloud gateway.","kind":"phrase"},{"id":"H-042","s":67,"e":68,"text":"AI helps discover","kind":"sentence"},{"id":"H-043","s":68,"e":69,"text":"workflows, draft agents,","kind":"phrase"},{"id":"H-044","s":69,"e":70,"text":"generate scenarios,","kind":"phrase"},{"id":"H-045","s":70,"e":71,"text":"assist verification,","kind":"phrase"},{"id":"H-046","s":71,"e":72,"text":"and propose repairs;","kind":"phrase"},{"id":"H-047","s":72,"e":73,"text":"people retain authority.","kind":"phrase"},{"id":"H-048","s":73,"e":74,"text":"I used IBM","kind":"sentence"},{"id":"H-049","s":74,"e":75,"text":"Bob to build","kind":"phrase"},{"id":"H-050","s":75,"e":76,"text":"and review the prototype.","kind":"phrase"},{"id":"H-051","s":76,"e":77,"text":"Here is","kind":"sentence"},{"id":"H-052","s":77,"e":78,"text":"the review","kind":"phrase"},{"id":"H-053","s":78,"e":79,"text":"session and its outcome.","kind":"phrase"},{"id":"H-054","s":79,"e":80,"text":"","kind":"pause"},{"id":"H-055","s":80,"e":81,"text":"","kind":"pause"},{"id":"H-056","s":81,"e":82,"text":"","kind":"pause"},{"id":"H-057","s":82,"e":83,"text":"Priya enrolls,","kind":"sentence"},{"id":"H-058","s":83,"e":84,"text":"sees the notice,","kind":"phrase"},{"id":"H-059","s":84,"e":85,"text":"chooses scope,","kind":"phrase"},{"id":"H-060","s":85,"e":86,"text":"and can pause.","kind":"phrase"},{"id":"H-061","s":86,"e":87,"text":"","kind":"pause"},{"id":"H-062","s":87,"e":88,"text":"","kind":"pause"},{"id":"H-063","s":88,"e":89,"text":"With meeting consent,","kind":"sentence"},{"id":"H-064","s":89,"e":90,"text":"Oryn proposes","kind":"phrase"},{"id":"H-065","s":90,"e":91,"text":"a commitment;","kind":"phrase"},{"id":"H-066","s":91,"e":92,"text":"Priya corrects","kind":"phrase"},{"id":"H-067","s":92,"e":93,"text":"and confirms it.","kind":"phrase"},{"id":"H-068","s":93,"e":94,"text":"","kind":"pause"},{"id":"H-069","s":94,"e":95,"text":"","kind":"pause"},{"id":"H-070","s":95,"e":96,"text":"Three demonstrations","kind":"sentence"},{"id":"H-071","s":96,"e":97,"text":"become a candidate,","kind":"phrase"},{"id":"H-072","s":97,"e":98,"text":"not policy.","kind":"phrase"},{"id":"H-073","s":98,"e":99,"text":"Marcus reviews evidence","kind":"sentence"},{"id":"H-074","s":99,"e":100,"text":"and publishes","kind":"phrase"},{"id":"H-075","s":100,"e":101,"text":"the playbook.","kind":"phrase"},{"id":"H-076","s":101,"e":102,"text":"","kind":"pause"},{"id":"H-077","s":102,"e":103,"text":"I create","kind":"sentence"},{"id":"H-078","s":103,"e":104,"text":"a scoped agent","kind":"phrase"},{"id":"H-079","s":104,"e":105,"text":"with explicit stopping points.","kind":"phrase"},{"id":"H-080","s":105,"e":106,"text":"Stage three requires","kind":"sentence"},{"id":"H-081","s":106,"e":107,"text":"verified examples,","kind":"phrase"},{"id":"H-082","s":107,"e":108,"text":"representative tests,","kind":"phrase"},{"id":"H-083","s":108,"e":109,"text":"and owner approval.","kind":"phrase"},{"id":"H-084","s":109,"e":110,"text":"The simulator catches","kind":"sentence"},{"id":"H-085","s":110,"e":111,"text":"a boundary error:","kind":"phrase"},{"id":"H-086","s":111,"e":112,"text":"exactly two percent","kind":"phrase"},{"id":"H-087","s":112,"e":113,"text":"should be accepted.","kind":"phrase"},{"id":"H-088","s":113,"e":114,"text":"I correct it","kind":"sentence"},{"id":"H-089","s":114,"e":115,"text":"and rerun the suite.","kind":"phrase"},{"id":"H-090","s":115,"e":116,"text":"","kind":"pause"},{"id":"H-091","s":116,"e":117,"text":"","kind":"pause"},{"id":"H-091A","s":117,"e":118,"text":"The agent reads,","kind":"sentence"},{"id":"H-091B","s":118,"e":119,"text":"fills,","kind":"phrase"},{"id":"H-091C","s":119,"e":120,"text":"matches,","kind":"phrase"},{"id":"H-091D","s":120,"e":122,"text":"and submits.","kind":"phrase"},{"id":"H-092","s":122,"e":123,"text":"Now eleven invoices","kind":"sentence"},{"id":"H-093","s":123,"e":124,"text":"enter a supervised job.","kind":"phrase"},{"id":"H-094","s":124,"e":125,"text":"Seven are verified,","kind":"sentence"},{"id":"H-095","s":125,"e":126,"text":"two escalated,","kind":"phrase"},{"id":"H-096","s":126,"e":127,"text":"one needs approval,","kind":"phrase"},{"id":"H-097","s":127,"e":128,"text":"and one is unknown.","kind":"phrase"},{"id":"H-098","s":128,"e":129,"text":"Daniel reviews","kind":"sentence"},{"id":"H-099","s":129,"e":130,"text":"the variance and approves;","kind":"phrase"},{"id":"H-100","s":130,"e":131,"text":"the unknown submission","kind":"phrase"},{"id":"H-101","s":131,"e":132,"text":"stays held, never blindly retried.","kind":"phrase"},{"id":"H-102","s":132,"e":133,"text":"Next, a supplier","kind":"sentence"},{"id":"H-103","s":133,"e":134,"text":"changes its layout.","kind":"phrase"},{"id":"H-104","s":134,"e":135,"text":"Oryn contains","kind":"sentence"},{"id":"H-105","s":135,"e":136,"text":"three affected cases","kind":"phrase"},{"id":"H-106","s":136,"e":137,"text":"before any repair.","kind":"phrase"},{"id":"H-107","s":137,"e":138,"text":"Elena explains","kind":"sentence"},{"id":"H-108","s":138,"e":139,"text":"the handling fee;","kind":"phrase"},{"id":"H-109","s":139,"e":140,"text":"Marcus checks the scope.","kind":"phrase"},{"id":"H-110","s":140,"e":141,"text":"The correction is evidence,","kind":"sentence"},{"id":"H-111","s":141,"e":142,"text":"not new policy.","kind":"phrase"},{"id":"H-112","s":142,"e":143,"text":"A bounded repair","kind":"sentence"},{"id":"H-113","s":143,"e":144,"text":"passes regression tests,","kind":"phrase"},{"id":"H-114","s":144,"e":145,"text":"enters limited release,","kind":"phrase"},{"id":"H-115","s":145,"e":146,"text":"and expands after","kind":"phrase"},{"id":"H-116","s":146,"e":147,"text":"three verified outcomes.","kind":"phrase"},{"id":"H-117","s":147,"e":148,"text":"The operations map","kind":"sentence"},{"id":"H-118","s":148,"e":149,"text":"connects the workflow,","kind":"phrase"},{"id":"H-119","s":149,"e":150,"text":"rules, agent, and incident.","kind":"phrase"},{"id":"H-120","s":150,"e":151,"text":"Policy changes","kind":"sentence"},{"id":"H-121","s":151,"e":152,"text":"trigger revalidation;","kind":"phrase"},{"id":"H-122","s":152,"e":153,"text":"unsafe actions","kind":"phrase"},{"id":"H-123","s":153,"e":154,"text":"stop for approval.","kind":"phrase"},{"id":"H-124","s":154,"e":155,"text":"The command center","kind":"sentence"},{"id":"H-125","s":155,"e":156,"text":"keeps exceptions visible.","kind":"phrase"},{"id":"H-129","s":156,"e":157,"text":"","kind":"pause"},{"id":"H-130","s":157,"e":158,"text":"","kind":"pause"},{"id":"H-132","s":158,"e":159,"text":"","kind":"pause"},{"id":"H-133","s":159,"e":160,"text":"The aim is","kind":"sentence"},{"id":"H-134","s":160,"e":161,"text":"fewer repeated investigations","kind":"phrase"},{"id":"H-135","s":161,"e":162,"text":"and clearer, verifiable decisions,","kind":"phrase"},{"id":"H-136","s":162,"e":163,"text":"not a dashboard","kind":"phrase"},{"id":"H-137","s":163,"e":164,"text":"of assumed success.","kind":"phrase"},{"id":"H-138","s":164,"e":165,"text":"Next I will","kind":"sentence"},{"id":"H-139","s":165,"e":166,"text":"deepen supported application validation,","kind":"phrase"},{"id":"H-140","s":166,"e":167,"text":"evidence-backed verification,","kind":"phrase"},{"id":"H-141","s":167,"e":168,"text":"and controlled releases.","kind":"phrase"},{"id":"H-142","s":168,"e":169,"text":"Later directions include","kind":"sentence"},{"id":"H-143","s":169,"e":170,"text":"optional on-device inference.","kind":"phrase"},{"id":"H-144","s":170,"e":171,"text":"I'm building Oryn","kind":"cam"},{"id":"H-145","s":171,"e":172,"text":"so operational knowledge","kind":"cam"},{"id":"H-146","s":172,"e":173,"text":"can improve without","kind":"cam"},{"id":"H-147","s":173,"e":175,"text":"surrendering human control.","kind":"cam"},{"id":"H-148","s":175,"e":176,"text":"Explore the project","kind":"sentence"},{"id":"H-149","s":176,"e":177,"text":"on GitHub.","kind":"phrase"},{"id":"H-150","s":177,"e":178,"text":"","kind":"pause"},{"id":"H-151","s":178,"e":179,"text":"","kind":"pause"},{"id":"H-152","s":179,"e":180,"text":"","kind":"pause"},{"id":"H-153","s":180,"e":181,"text":"","kind":"pause"},{"id":"H-154","s":181,"e":182,"text":"","kind":"pause"}];
+const SECTIONS = [["H1","Introduction",0],["H2","Problem",26],["H3","Solution, AI and IBM Bob",52],["H4","Demonstration",82],["H5","Impact and close",159]];
+const PRE = 3;
+const a = document.getElementById('a'), $ = (id) => document.getElementById(id);
+const fmt = (t) => { const s = Math.abs(t), m = Math.floor(s / 60); return (t < 0 ? '-' : '') + m + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
+const kindLabel = { sentence: 'SPEAK  (new sentence)', phrase: 'SPEAK  (continues)', cam: 'ON CAMERA  stay silent', pause: 'PAUSE  silent' };
+// side list
+const list = $('list'), rows = [];
+E.forEach((e, i) => {
+  const sec = SECTIONS.find((s) => s[2] === e.s && E[i - 1]?.e === e.s || s[2] === e.s);
+  if (sec) { const h = document.createElement('div'); h.className = 'row sec'; h.textContent = sec[0] + '  ' + sec[1] + '  ' + fmt(sec[2]); list.appendChild(h); }
+  const r = document.createElement('div'); r.className = 'row ' + e.kind;
+  r.innerHTML = '<span class="t">' + fmt(e.s) + '</span><span>' + (e.text || (e.kind === 'cam' ? '[on camera]' : '[pause]')) + '</span>';
+  r.onclick = () => seek(e.s); list.appendChild(r); rows.push(r);
+});
+SECTIONS.forEach(([n, , t], k) => { const b = document.createElement('button'); b.textContent = (k + 1) + ' ' + n; b.onclick = () => seek(t - 2); $('jumps').appendChild(b); });
+function seek(film) { a.currentTime = Math.max(0, film + PRE); tick(); }
+// clock: the audio element is the master; while paused the display holds
+let idx = -1;
+function tick() {
+  const t = a.currentTime - PRE;
+  $('clock').textContent = fmt(t);
+  let i = E.findIndex((e) => t >= e.s && t < e.e);
+  if (t < 0) i = -2; else if (i < 0) i = E.length - 1;
+  const sec = t < 0 ? null : [...SECTIONS].reverse().find((s) => t >= s[2]);
+  $('sec').textContent = sec ? sec[0] + ' ' + sec[1] : 'pre-roll: beeps at -1.5, -1.0, -0.5 before H1';
+  const nowEl = $('now');
+  if (i === -2) {
+    nowEl.className = 'pause'; nowEl.innerHTML = '<span id="count">' + Math.ceil(-t) + '</span>'; $('eid').textContent = 'get ready'; $('etime').textContent = ''; $('ekind').textContent = '';
+    $('bar').style.width = '0'; $('next').textContent = ''; $('next2').textContent = '';
+  } else {
+    const e = E[i];
+    // a beep countdown line before each section (3 beeps end 0.5 s before it starts)
+    const ahead = SECTIONS.find((s) => s[2] > t && s[2] - t <= 2.0);
+    if (idx !== i) {
+      idx = i; rows.forEach((r, k) => r.classList.toggle('now', k === i));
+      rows[i].scrollIntoView({ block: 'center' });
+      nowEl.className = e.kind === 'cam' ? 'cam' : e.kind === 'pause' ? 'pause' : '';
+      nowEl.textContent = e.kind === 'cam' ? '[ on camera: stay silent ]  ' + e.text : e.kind === 'pause' ? '[ pause ]' : e.text;
+      $('eid').textContent = e.id; $('etime').textContent = fmt(e.s) + ' - ' + fmt(e.e); $('ekind').textContent = kindLabel[e.kind];
+      const nx = (k) => E[i + k] ? (E[i + k].kind === 'cam' ? '[on camera]' : E[i + k].kind === 'pause' ? '[pause]' : E[i + k].text) : '';
+      $('next').textContent = nx(1); $('next2').textContent = nx(2);
+    }
+    $('bar').style.width = (100 * Math.min(1, (t - e.s) / (e.e - e.s))) + '%';
+    if (ahead) $('ekind').textContent = kindLabel[e.kind] + '   |   ' + ahead[0] + ' in ' + (ahead[2] - t).toFixed(1) + ' s';
+  }
+}
+setInterval(tick, 40);
+a.addEventListener('timeupdate', tick); a.addEventListener('seeked', () => { idx = -1; tick(); });
+function toggle() { if (a.paused) { if (a.currentTime >= a.duration - 0.1) a.currentTime = 0; idx = -1; a.play(); } else a.pause(); $('play').textContent = a.paused ? 'Play (space)' : 'Pause (space)'; }
+$('play').onclick = toggle;
+a.addEventListener('ended', () => { $('play').textContent = 'Play (space)'; });
+$('mute').onchange = (ev) => { a.muted = ev.target.checked; };
+$('size').oninput = (ev) => { document.documentElement.style.fontSize = ev.target.value + '%'; $('now').style.zoom = ev.target.value / 100; $('next').style.zoom = $('next2').style.zoom = ev.target.value / 100; };
+function step(d) { const t = a.currentTime - PRE; let i = E.findIndex((e) => t >= e.s && t < e.e); if (i < 0) i = 0; seek(E[Math.max(0, Math.min(E.length - 1, i + d))].s); }
+$('back').onclick = () => step(-1); $('fwd').onclick = () => step(1);
+addEventListener('keydown', (ev) => {
+  if (ev.code === 'Space') { ev.preventDefault(); toggle(); }
+  else if (ev.key === 'ArrowRight') step(1); else if (ev.key === 'ArrowLeft') step(-1);
+  else if (/^[1-5]$/.test(ev.key)) seek(SECTIONS[+ev.key - 1][2] - 2);
+});
+tick();
+</script></body></html>

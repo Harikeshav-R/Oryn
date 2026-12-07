@@ -1,0 +1,228 @@
+<!--
+KIT-01 · montage.html  (STG-12 montage crops, STG-13 memory textures)
+
+SOURCE SNIPPET, not a composition. No timeline, nothing registered. Mount like stage.html: copy the <style> block, the crop /
+texture markup you need and the helper functions into the scene <template>; replace the `SCENE-` id prefix with the scene id;
+append the tween statements to the scene's ONE paused timeline. Place the fragments inside the scene's `.kit-world`
+(or any 1280x720 authored-space container). STG-13 foreground cards need the `.kit-card` rules from stage.html.
+
+All crops are ORIGINAL flat white interiors (1px warm rules, 4/6px inner radii). They carry NO stage shadow: a hard offset
+exists only if you deliberately float one inside a `.kit-card` of its own. No copied third-party UI.
+
+Complete copy (nothing else is rendered; each string is swappable through its data-var-text key):
+  calendar : "Kestrel review"                          key calendar-event      (no dates, no times, no weekday names)
+  toolbar  : "#ap-escalations", "Message #ap-escalations"   keys toolbar-channel, toolbar-placeholder
+  dialog   : "Submission timed out", "Outcome Unknown", "Held"   keys dialog-title, dialog-outcome, dialog-state
+  ticket   : "Exception", "Missing Purchase Order", "INV-48215", "AP East"   keys ticket-eyebrow, ticket-title, ticket-invoice, ticket-queue
+             (optional; a graphic only, never evidence of an external ticketing product; no ticket ID, assignee or timestamp)
+  texture  : foreground "Permitted work"               key memory-foreground
+Image keys (data-var-src): memory-1, memory-2, memory-3. The `[USER SCREENSHOT n: ...]` slot labels live in data-kit-slot
+attributes and are never rendered.
+
+Scene variable declaration (put on the scene file's <html> or root element):
+  data-composition-variables='[
+    {"id":"calendar-event","type":"string","label":"Calendar event","default":"Kestrel review"},
+    {"id":"toolbar-channel","type":"string","label":"Toolbar channel","default":"#ap-escalations"},
+    {"id":"toolbar-placeholder","type":"string","label":"Toolbar placeholder","default":"Message #ap-escalations"},
+    {"id":"dialog-title","type":"string","label":"Dialog title","default":"Submission timed out"},
+    {"id":"dialog-outcome","type":"string","label":"Dialog outcome","default":"Outcome Unknown"},
+    {"id":"dialog-state","type":"string","label":"Dialog state","default":"Held"},
+    {"id":"ticket-eyebrow","type":"string","label":"Ticket eyebrow","default":"Exception"},
+    {"id":"ticket-title","type":"string","label":"Ticket title","default":"Missing Purchase Order"},
+    {"id":"ticket-invoice","type":"string","label":"Ticket invoice","default":"INV-48215"},
+    {"id":"ticket-queue","type":"string","label":"Ticket queue","default":"AP East"},
+    {"id":"memory-foreground","type":"string","label":"Foreground card","default":"Permitted work"},
+    {"id":"memory-1","type":"image","label":"Texture slot 1","default":"assets/kit/textures/texture-1-work-app.png"},
+    {"id":"memory-2","type":"image","label":"Texture slot 2","default":"assets/kit/textures/texture-2-grid.png"},
+    {"id":"memory-3","type":"image","label":"Texture slot 3","default":"assets/kit/textures/texture-3-comms.png"}]'
+
+Example finite tween positions (scene-local seconds; storyboard beats are 0.5 s long, hard cut in):
+  toolbar  L-013 : kitMontageEdgeIn(tl, "#SCENE-tb", { at: 0 })            0.00 .. 0.30  (40 px from the right)
+  calendar L-014 : kitMontageCalendarPush(tl, "#SCENE-cal", { at: 0 })     0.00 .. 0.50  (scale 1 -> 1.1)
+  dialog   L-016 : kitMontageToastIn(tl, "#SCENE-dlg", { at: 0 })          0.00 .. 0.15  (y -12 -> 0)
+  ticket   (opt) : kitMontageSlipIn(tl, "#SCENE-tkt", { at: 0 })           0.00 .. 0.50  (y 16 -> 0)
+  texture  L-044 : kitTextureDrift(tl, "#SCENE-memory-1-img", { at: 0 })   0.00 .. 0.90  (40 px left)
+{ reduced: true } fixes the end pose. STG-13 background opacity is --kit-texture-opacity (default .2; allowed .15-.25).
+-->
+
+<!-- kit:begin style -->
+<style data-kit="montage">
+  .kit-ico { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .kit-crop {
+    --kit-x: 0px; --kit-y: 0px; --kit-w: 100px; --kit-h: 100px;
+    position: absolute;
+    left: var(--kit-x);
+    top: var(--kit-y);
+    width: var(--kit-w);
+    height: var(--kit-h);
+    box-sizing: border-box;
+    overflow: hidden;
+    background: #FFFFFF;
+    border-radius: 6px;
+    color: #0A0A0A;
+    font-family: "Space Grotesk", sans-serif;
+    font-size: 14px;
+    line-height: 20px;
+  }
+  /* 1px warm hairline edge drawn as a pseudo-element: no box-shadow anywhere in a crop. */
+  .kit-crop::after { content: ""; position: absolute; inset: 0; border: 1px solid #DFDFD8; border-radius: 6px; pointer-events: none; }
+  .kit-mono { font-family: "IBM Plex Mono", monospace; font-size: 12px; line-height: 18px; }
+
+  /* Calendar crop [220,120,840,440]; event [500,250,320,70] => crop-relative (280,130). No date glyphs anywhere. */
+  .kit-cal-bar { position: absolute; left: 0; top: 0; right: 0; height: 40px; border-bottom: 1px solid #DFDFD8; display: flex; align-items: center; padding: 0 16px; }
+  .kit-cal-grid {
+    position: absolute; left: 0; right: 0; top: 40px; bottom: 0;
+    background-image:
+      repeating-linear-gradient(to right, transparent 0, transparent 139px, #DFDFD8 139px, #DFDFD8 140px),
+      repeating-linear-gradient(to bottom, transparent 0, transparent 43px, #DFDFD8 43px, #DFDFD8 44px);
+  }
+  .kit-cal-event {
+    position: absolute; left: 280px; top: 130px; width: 320px; height: 70px; box-sizing: border-box;
+    background: #FFFFFF; border: 1px solid #0A0A0A; border-radius: 4px; padding: 12px 14px;
+    font-weight: 500;
+  }
+
+  /* Chat toolbar crop [300,450,680,56]: channel label, rule, composer placeholder. */
+  .kit-tb { display: flex; align-items: center; gap: 12px; padding: 0 16px; }
+  .kit-tb .kit-mono { font-weight: 600; white-space: nowrap; }
+  .kit-tb-rule { width: 1px; height: 24px; background: #DFDFD8; flex: none; }
+  .kit-tb-placeholder { color: #5A5A55; white-space: nowrap; }
+
+  /* Error dialog crop [780,140,360,150]: warning glyph + title, rule, two status chips (glyph + text each). */
+  .kit-dlg { padding: 16px; }
+  .kit-dlg-head { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; line-height: 22px; }
+  .kit-dlg-rule { height: 1px; background: #DFDFD8; margin: 12px 0 14px; }
+  .kit-dlg-row { display: flex; align-items: center; gap: 10px; }
+  .kit-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; box-sizing: border-box; border: 1px solid #0A0A0A; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+  .kit-chip--held { background: #F6F6F3; }
+
+  /* Optional exception slip [180,170,420,270]: only the four known facts. */
+  .kit-tkt { padding: 20px; display: flex; flex-direction: column; }
+  .kit-tkt-eyebrow { font-family: "IBM Plex Mono", monospace; font-weight: 600; font-size: 14px; line-height: 20px; letter-spacing: .12em; }
+  .kit-tkt-title { margin-top: 12px; font-weight: 700; font-size: 24px; line-height: 28px; letter-spacing: -.01em; }
+  .kit-tkt-spacer { flex: 1; }
+  .kit-tkt-rule { height: 1px; background: #DFDFD8; margin-bottom: 12px; }
+  .kit-tkt-meta { display: flex; justify-content: space-between; font-family: "IBM Plex Mono", monospace; font-size: 14px; line-height: 20px; }
+  .kit-tkt-meta b { font-weight: 600; }
+
+  /* STG-13: dimmed pre-sanitized bitmap. object-fit: cover keeps the original aspect (crops, never stretches).
+     The image is 40 px wider than its slot so the 40 px drift never exposes an edge. */
+  .kit-texture {
+    --kit-x: 48px; --kit-y: 40px; --kit-w: 1184px; --kit-h: 570px; --kit-texture-opacity: .2;
+    position: absolute; left: var(--kit-x); top: var(--kit-y); width: var(--kit-w); height: var(--kit-h);
+    overflow: hidden; opacity: var(--kit-texture-opacity); pointer-events: none;
+  }
+  .kit-texture-img { position: absolute; left: 0; top: 0; width: calc(100% + 40px); height: 100%; object-fit: cover; display: block; }
+  .kit-memory-fg { padding: 20px; font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 20px; line-height: 28px; color: #0A0A0A; }
+</style>
+<!-- kit:end style -->
+
+<!-- kit:begin calendar -->
+<div id="SCENE-cal" class="kit-crop kit-cal" style="--kit-x:220px; --kit-y:120px; --kit-w:840px; --kit-h:440px;">
+  <div class="kit-cal-bar" aria-hidden="true">
+    <svg class="kit-ico" viewBox="0 0 24 24"><path d="M8 2v3"/><path d="M16 2v3"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M8 13h.01"/><path d="M12 13h.01"/><path d="M16 13h.01"/><path d="M8 17h.01"/><path d="M12 17h.01"/><path d="M16 17h.01"/></svg>
+  </div>
+  <div class="kit-cal-grid" aria-hidden="true"></div>
+  <div id="SCENE-cal-event" class="kit-cal-event"><span data-var-text="calendar-event">Kestrel review</span></div>
+</div>
+<!-- kit:end calendar -->
+
+<!-- kit:begin toolbar -->
+<div id="SCENE-tb" class="kit-crop kit-tb" style="--kit-x:300px; --kit-y:450px; --kit-w:680px; --kit-h:56px;">
+  <svg class="kit-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"/></svg>
+  <span class="kit-mono" data-var-text="toolbar-channel">#ap-escalations</span>
+  <span class="kit-tb-rule" aria-hidden="true"></span>
+  <svg class="kit-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m16 6-8.414 8.586a2 2 0 0 0 2.829 2.829l8.414-8.586a4 4 0 1 0-5.657-5.657l-8.379 8.551a6 6 0 1 0 8.485 8.485l8.379-8.551"/></svg>
+  <span class="kit-tb-placeholder" data-var-text="toolbar-placeholder">Message #ap-escalations</span>
+</div>
+<!-- kit:end toolbar -->
+
+<!-- kit:begin dialog -->
+<div id="SCENE-dlg" class="kit-crop kit-dlg" style="--kit-x:780px; --kit-y:140px; --kit-w:360px; --kit-h:150px;">
+  <div class="kit-dlg-head">
+    <svg class="kit-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>
+    <span data-var-text="dialog-title">Submission timed out</span>
+  </div>
+  <div class="kit-dlg-rule" aria-hidden="true"></div>
+  <div class="kit-dlg-row kit-mono">
+    <span class="kit-chip"><svg class="kit-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 9.5a3 2.5 0 016 0c0 2-2 2-3 3.5"/><path d="M12 17h.01"/></svg><span data-var-text="dialog-outcome">Outcome Unknown</span></span>
+    <span class="kit-chip kit-chip--held"><svg class="kit-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="14" y="3" width="5" height="18" rx="1"/><rect x="5" y="3" width="5" height="18" rx="1"/></svg><span data-var-text="dialog-state">Held</span></span>
+  </div>
+</div>
+<!-- kit:end dialog -->
+
+<!-- kit:begin ticket -->
+<!-- OPTIONAL. Complete copy is the four labels below; add nothing (no ticket ID, assignee, timestamp). -->
+<div id="SCENE-tkt" class="kit-crop kit-tkt" style="--kit-x:180px; --kit-y:170px; --kit-w:420px; --kit-h:270px;">
+  <div class="kit-tkt-eyebrow" data-var-text="ticket-eyebrow">Exception</div>
+  <div class="kit-tkt-title" data-var-text="ticket-title">Missing Purchase Order</div>
+  <div class="kit-tkt-spacer"></div>
+  <div class="kit-tkt-rule" aria-hidden="true"></div>
+  <div class="kit-tkt-meta"><b data-var-text="ticket-invoice">INV-48215</b><span data-var-text="ticket-queue">AP East</span></div>
+</div>
+<!-- kit:end ticket -->
+
+<!-- kit:begin memory-slot-1 -->
+<!-- STG-13 slot 1 (REQUIRED for L-044). Background [48,40,1184,570]; foreground card [310,130,650,390] needs stage.html .kit-card CSS.
+     The bitmap is an irreversibly redacted, metadata-free derivative; it is decoration, never source evidence (alt is empty). -->
+<div id="SCENE-memory-1" class="kit-texture" style="--kit-x:48px; --kit-y:40px; --kit-w:1184px; --kit-h:570px; --kit-texture-opacity:.2;">
+  <img id="SCENE-memory-1-img" class="kit-texture-img" data-var-src="memory-1" src="assets/kit/textures/texture-1-work-app.png" alt="" role="presentation" data-layout-allow-overflow data-kit-slot="[USER SCREENSHOT 1: approved work-app overview, redacted]">
+</div>
+<div id="SCENE-memory-fg" class="kit-card" style="--kit-x:310px; --kit-y:130px; --kit-w:650px; --kit-h:390px;">
+  <div class="kit-card-body"><div class="kit-memory-fg" data-var-text="memory-foreground">Permitted work</div></div>
+</div>
+<!-- kit:end memory-slot-1 -->
+
+<!-- kit:begin memory-slot-2 -->
+<!-- STG-13 slot 2 (P1 capture-plan completeness; REQUIRED where GAP-STG-H-memory applies). Same geometry and rules as slot 1. -->
+<div id="SCENE-memory-2" class="kit-texture" style="--kit-x:48px; --kit-y:40px; --kit-w:1184px; --kit-h:570px; --kit-texture-opacity:.2;">
+  <img id="SCENE-memory-2-img" class="kit-texture-img" data-var-src="memory-2" src="assets/kit/textures/texture-2-grid.png" alt="" role="presentation" data-layout-allow-overflow data-kit-slot="[USER SCREENSHOT 2: approved spreadsheet or workflow artifact, redacted]">
+</div>
+<!-- kit:end memory-slot-2 -->
+
+<!-- kit:begin memory-slot-3 -->
+<!-- STG-13 slot 3 (OPTIONAL): approved business-communication texture. Never used unless the owner supplies and authorizes it. -->
+<div id="SCENE-memory-3" class="kit-texture" style="--kit-x:48px; --kit-y:40px; --kit-w:1184px; --kit-h:570px; --kit-texture-opacity:.2;">
+  <img id="SCENE-memory-3-img" class="kit-texture-img" data-var-src="memory-3" src="assets/kit/textures/texture-3-comms.png" alt="" role="presentation" data-layout-allow-overflow data-kit-slot="[USER SCREENSHOT 3: approved business communication texture, redacted]">
+</div>
+<!-- kit:end memory-slot-3 -->
+
+<!-- kit:begin script -->
+<script data-kit="montage">
+  /* Finite, deterministic helpers; each appends to the scene's existing timeline and returns its end time.
+     { reduced: true } sets the end pose instead of moving. None of these elements carries a CSS transform. */
+  function kitMontageCalendarPush(tl, target, opts) {
+    var o = Object.assign({ at: 0, duration: 0.5, from: 1, to: 1.1, origin: "50% 50%", reduced: false }, opts || {});
+    if (o.reduced) { tl.set(target, { scale: o.to, transformOrigin: o.origin }, o.at); return o.at; }
+    tl.fromTo(target, { scale: o.from, transformOrigin: o.origin }, { scale: o.to, transformOrigin: o.origin, duration: o.duration, ease: "power1.inOut" }, o.at);
+    return o.at + o.duration;
+  }
+  function kitMontageEdgeIn(tl, target, opts) {
+    var o = Object.assign({ at: 0, duration: 0.3, distance: 40, reduced: false }, opts || {});
+    if (o.reduced) { tl.set(target, { x: 0, opacity: 1 }, o.at); return o.at; }
+    tl.fromTo(target, { x: o.distance, opacity: 0 }, { x: 0, opacity: 1, duration: o.duration, ease: "expo.out" }, o.at);
+    return o.at + o.duration;
+  }
+  function kitMontageToastIn(tl, target, opts) {
+    var o = Object.assign({ at: 0, duration: 0.15, rise: 12, reduced: false }, opts || {});
+    if (o.reduced) { tl.set(target, { y: 0, opacity: 1 }, o.at); return o.at; }
+    tl.fromTo(target, { y: -o.rise, opacity: 0 }, { y: 0, opacity: 1, duration: o.duration, ease: "power2.out" }, o.at);
+    return o.at + o.duration;
+  }
+  function kitMontageSlipIn(tl, target, opts) {
+    var o = Object.assign({ at: 0, duration: 0.5, rise: 16, reduced: false }, opts || {});
+    if (o.reduced) { tl.set(target, { y: 0, opacity: 1 }, o.at); return o.at; }
+    tl.fromTo(target, { y: o.rise, opacity: 0 }, { y: 0, opacity: 1, duration: o.duration, ease: "expo.out" }, o.at);
+    return o.at + o.duration;
+  }
+  /* STG-13: the bitmap (not its clipping slot) translates left. No filter animation. Defaults are L-044 (40 px, 900 ms);
+     GAP-STG-H-memory frames use { distance: 20, duration: 0.6 }. */
+  function kitTextureDrift(tl, target, opts) {
+    var o = Object.assign({ at: 0, duration: 0.9, distance: 40, reduced: false }, opts || {});
+    if (o.distance > 40) throw new Error("kitTextureDrift: the bitmap overhangs its slot by 40 px; distance must be <= 40, got " + o.distance);
+    if (o.reduced) { tl.set(target, { x: -o.distance }, o.at); return o.at; }
+    tl.fromTo(target, { x: 0 }, { x: -o.distance, duration: o.duration, ease: "power1.inOut" }, o.at);
+    return o.at + o.duration;
+  }
+</script>
+<!-- kit:end script -->

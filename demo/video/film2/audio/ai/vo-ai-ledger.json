@@ -1,0 +1,465 @@
+{
+  "film": {
+    "duration": 232,
+    "sampleRate": 48000
+  },
+  "rule": "AI scratch voice am_adam 1.15x; clips placed at their mounted data-start; no gain, no stretch.",
+  "clips": [
+    {
+      "entry": "S-101",
+      "start": 0,
+      "samples": 168960,
+      "duration": 3.52,
+      "file": "assets/voice-ai/S-101.wav",
+      "sha256": "59019a6bf1af3bc4fab8311fb8595f25ce42436f3ac2dc83acd5bc7a45f4ac63"
+    },
+    {
+      "entry": "S-102",
+      "start": 4.5,
+      "samples": 115712,
+      "duration": 2.410667,
+      "file": "assets/voice-ai/S-102.wav",
+      "sha256": "4b9aeee48249c3a54e370757b068e0ec19868c429080efbb895bb8a551fac768"
+    },
+    {
+      "entry": "S-103",
+      "start": 9,
+      "samples": 270336,
+      "duration": 5.632,
+      "file": "assets/voice-ai/S-103.wav",
+      "sha256": "a5bb7c47ccd80e276232c1ef56cbe91382e9596a4dd888d276c227a757c33d57"
+    },
+    {
+      "entry": "S-201",
+      "start": 16,
+      "samples": 150528,
+      "duration": 3.136,
+      "file": "assets/voice-ai/S-201.wav",
+      "sha256": "99a8450793f27ef4b12a404a8c23703e3de9b6fb5d19ef2f7e57f8c0cf4ba5dd"
+    },
+    {
+      "entry": "S-202",
+      "start": 20,
+      "samples": 126976,
+      "duration": 2.645333,
+      "file": "assets/voice-ai/S-202.wav",
+      "sha256": "966f769acadf9f5c71a5c65faa0efe1691d2a93cbe10076c9306ed5eb624624f"
+    },
+    {
+      "entry": "S-203",
+      "start": 24,
+      "samples": 107520,
+      "duration": 2.24,
+      "file": "assets/voice-ai/S-203.wav",
+      "sha256": "31c560b93707d6a1d87a4ce5b85831007d3ec32e59b5cc131f65ee43fd681989"
+    },
+    {
+      "entry": "S-204",
+      "start": 28,
+      "samples": 156672,
+      "duration": 3.264,
+      "file": "assets/voice-ai/S-204.wav",
+      "sha256": "c333aa990ad94d6fa41281149b8db529c0277c3870d16a2f80886fcbca8ffd8e"
+    },
+    {
+      "entry": "S-301",
+      "start": 32,
+      "samples": 116736,
+      "duration": 2.432,
+      "file": "assets/voice-ai/S-301.wav",
+      "sha256": "f1f488ce988ac7d0400dbac648c9817dec66b1623f96e10554de64a87630dd63"
+    },
+    {
+      "entry": "S-302",
+      "start": 36,
+      "samples": 132096,
+      "duration": 2.752,
+      "file": "assets/voice-ai/S-302.wav",
+      "sha256": "2a40c2fca6856e56fe38a91628371d9cd503ef60965a956120fcd5879dea9198"
+    },
+    {
+      "entry": "S-303",
+      "start": 40,
+      "samples": 109568,
+      "duration": 2.282667,
+      "file": "assets/voice-ai/S-303.wav",
+      "sha256": "c0e0ae1beb2deec8aa6ccf541d1bf28a312deb5fa8907355df5d75491dc1478c"
+    },
+    {
+      "entry": "S-304",
+      "start": 44,
+      "samples": 167936,
+      "duration": 3.498667,
+      "file": "assets/voice-ai/S-304.wav",
+      "sha256": "3d5ca672dbd6786816d268df545e92adf422c962cf5fb0faadc79a3ac697d26c"
+    },
+    {
+      "entry": "S-401",
+      "start": 50,
+      "samples": 126976,
+      "duration": 2.645333,
+      "file": "assets/voice-ai/S-401.wav",
+      "sha256": "ee8d9729f549a1d3466b0326f8ded4cebbae731e129120385d1e4686dec9e78e"
+    },
+    {
+      "entry": "S-402",
+      "start": 54,
+      "samples": 165888,
+      "duration": 3.456,
+      "file": "assets/voice-ai/S-402.wav",
+      "sha256": "678161d125b2376758c2b71cbd8aaa290a9950a3a27c91c87bfa0b3e4922da3f"
+    },
+    {
+      "entry": "S-403",
+      "start": 58,
+      "samples": 137216,
+      "duration": 2.858667,
+      "file": "assets/voice-ai/S-403.wav",
+      "sha256": "d168172a7fe593b2cc5b73d6d5ef33c74dd85aa3147d50bddd9b997b190e4b78"
+    },
+    {
+      "entry": "S-404",
+      "start": 62,
+      "samples": 194560,
+      "duration": 4.053333,
+      "file": "assets/voice-ai/S-404.wav",
+      "sha256": "93a5576797bb473edb058397b5c2fb8f40e00da51c8694e11fec0c550d61b363"
+    },
+    {
+      "entry": "S-501",
+      "start": 68,
+      "samples": 192512,
+      "duration": 4.010667,
+      "file": "assets/voice-ai/S-501.wav",
+      "sha256": "4700d4879d80a25dcc188d0a9ec63ce5b8a68b4a28ad75c7df0bb181f8178e71"
+    },
+    {
+      "entry": "S-502",
+      "start": 73,
+      "samples": 108544,
+      "duration": 2.261333,
+      "file": "assets/voice-ai/S-502.wav",
+      "sha256": "e0b58e99ba328cf4d8ff61e240106f4ec37fef4c1c329cdf210ad477e4de71ac"
+    },
+    {
+      "entry": "S-503",
+      "start": 76,
+      "samples": 161792,
+      "duration": 3.370667,
+      "file": "assets/voice-ai/S-503.wav",
+      "sha256": "71105af4cfd1b5bf8567e4c15836a868ea88a77e94df25ab2ac38cf977fa3f0e"
+    },
+    {
+      "entry": "S-504",
+      "start": 80,
+      "samples": 125952,
+      "duration": 2.624,
+      "file": "assets/voice-ai/S-504.wav",
+      "sha256": "3b40af3b19783ce06fa6473532f29d722ada973565218913243b30e284439367"
+    },
+    {
+      "entry": "S-505",
+      "start": 84,
+      "samples": 185344,
+      "duration": 3.861333,
+      "file": "assets/voice-ai/S-505.wav",
+      "sha256": "a1e3fceac299b4cad81e44ab51c90e56ce2d6e5fa204e5353cd590eda8185289"
+    },
+    {
+      "entry": "S-506",
+      "start": 90,
+      "samples": 187392,
+      "duration": 3.904,
+      "file": "assets/voice-ai/S-506.wav",
+      "sha256": "512e518e2c594c528d06c38cefb073fd3104e21864ca6f3c4d92211cd37b64f6"
+    },
+    {
+      "entry": "S-601",
+      "start": 96,
+      "samples": 113664,
+      "duration": 2.368,
+      "file": "assets/voice-ai/S-601.wav",
+      "sha256": "91b0bcb09bde1db9e11f486c51a8799c45c8164c100e499ac02c2b7b6ed8e7f0"
+    },
+    {
+      "entry": "S-602",
+      "start": 99,
+      "samples": 86016,
+      "duration": 1.792,
+      "file": "assets/voice-ai/S-602.wav",
+      "sha256": "bda4ae9d82b63c12e94dbf7d1a23b352be8f2c36df6c27c7d320cd118ff67dcb"
+    },
+    {
+      "entry": "S-603",
+      "start": 102,
+      "samples": 53248,
+      "duration": 1.109333,
+      "file": "assets/voice-ai/S-603.wav",
+      "sha256": "f6960e1bc9f48adfac5b594d8f4e9bc6de89317f7dc497e6f6c8583e1a9e9868"
+    },
+    {
+      "entry": "S-604",
+      "start": 105,
+      "samples": 82944,
+      "duration": 1.728,
+      "file": "assets/voice-ai/S-604.wav",
+      "sha256": "9ee7964f6d0cc66f2a56bd388867952e528c2786db131537fa27589a54629af6"
+    },
+    {
+      "entry": "S-605",
+      "start": 108,
+      "samples": 70656,
+      "duration": 1.472,
+      "file": "assets/voice-ai/S-605.wav",
+      "sha256": "52989f8cd8a76faa796fa50f467e254aa504f8e70bea090d065dae0304f96cb0"
+    },
+    {
+      "entry": "S-606",
+      "start": 111,
+      "samples": 61440,
+      "duration": 1.28,
+      "file": "assets/voice-ai/S-606.wav",
+      "sha256": "e9b6e423436de3651acdf5784530aa743fac74225f45d7c38add59d9d32b4027"
+    },
+    {
+      "entry": "S-607",
+      "start": 114,
+      "samples": 86016,
+      "duration": 1.792,
+      "file": "assets/voice-ai/S-607.wav",
+      "sha256": "9a6e99dc8d8da56a2b5c94da264fb6950c3b4511bb34e4e9b02ffa42690bd32b"
+    },
+    {
+      "entry": "S-608",
+      "start": 117,
+      "samples": 97280,
+      "duration": 2.026667,
+      "file": "assets/voice-ai/S-608.wav",
+      "sha256": "24c1469ee25de3ecee077e20576d75cff2211db71b6ff050de4e68b14181ce47"
+    },
+    {
+      "entry": "S-609",
+      "start": 120,
+      "samples": 84992,
+      "duration": 1.770667,
+      "file": "assets/voice-ai/S-609.wav",
+      "sha256": "18c1326b91e1a1c83b47a61b99aa3c67d86692a1733222bdd820f2421e445757"
+    },
+    {
+      "entry": "S-610",
+      "start": 123,
+      "samples": 145408,
+      "duration": 3.029333,
+      "file": "assets/voice-ai/S-610.wav",
+      "sha256": "4f0783ac73fe9d29fc6d79b126e5f709e5f24db5c8dbf5eea9bf1fc34c5358ff"
+    },
+    {
+      "entry": "S-611",
+      "start": 127,
+      "samples": 96256,
+      "duration": 2.005333,
+      "file": "assets/voice-ai/S-611.wav",
+      "sha256": "43ae717e9f4e2ed1e7e40ac67b0618e5ac8b02ace0d74f8b529b4d80655501ea"
+    },
+    {
+      "entry": "S-612",
+      "start": 131,
+      "samples": 160768,
+      "duration": 3.349333,
+      "file": "assets/voice-ai/S-612.wav",
+      "sha256": "4164c8f1cd64e52b884364f43eee5c17d57827d06e23c363f783ff4ab05bf7f2"
+    },
+    {
+      "entry": "S-613",
+      "start": 136,
+      "samples": 142336,
+      "duration": 2.965333,
+      "file": "assets/voice-ai/S-613.wav",
+      "sha256": "1814772d5a9e002facf3369682bfee3f50a9bd87970cd7354fb48f92a2f94cd9"
+    },
+    {
+      "entry": "S-614",
+      "start": 141,
+      "samples": 91136,
+      "duration": 1.898667,
+      "file": "assets/voice-ai/S-614.wav",
+      "sha256": "2dfec422ce586a33d84c6f33174d5020732a175cc41fe958e1a3da3428e989f2"
+    },
+    {
+      "entry": "S-701",
+      "start": 144,
+      "samples": 78848,
+      "duration": 1.642667,
+      "file": "assets/voice-ai/S-701.wav",
+      "sha256": "013d9f05d42e1fa6788ebfbc6e48acd9c5e235512281ea7bf072bce1d972f441"
+    },
+    {
+      "entry": "S-702",
+      "start": 148,
+      "samples": 123904,
+      "duration": 2.581333,
+      "file": "assets/voice-ai/S-702.wav",
+      "sha256": "54c041fb2bd1a39ebaa19ac7321d60c5d1c19846ba78972253453824aafff2bd"
+    },
+    {
+      "entry": "S-703",
+      "start": 152,
+      "samples": 122880,
+      "duration": 2.56,
+      "file": "assets/voice-ai/S-703.wav",
+      "sha256": "48d142a517a0a30deba35f4586625b82de9f733e715b2b53e07782b8819a6515"
+    },
+    {
+      "entry": "S-704",
+      "start": 156,
+      "samples": 77824,
+      "duration": 1.621333,
+      "file": "assets/voice-ai/S-704.wav",
+      "sha256": "7fd92cf38ff81459e6b497a8bbe9e8ac633a9e74faabcfd296e4bd6000cf5354"
+    },
+    {
+      "entry": "S-705",
+      "start": 158,
+      "samples": 155648,
+      "duration": 3.242667,
+      "file": "assets/voice-ai/S-705.wav",
+      "sha256": "cae620770d2141d5d5791cde4d129a2ab61755940f2bc7aa21142b32927cb88a"
+    },
+    {
+      "entry": "S-801",
+      "start": 162,
+      "samples": 151552,
+      "duration": 3.157333,
+      "file": "assets/voice-ai/S-801.wav",
+      "sha256": "4f74b41be9fcaf4f5c336717ab1f6ae295fbbcd43892cae7a3e011d696ecead7"
+    },
+    {
+      "entry": "S-802",
+      "start": 166,
+      "samples": 165888,
+      "duration": 3.456,
+      "file": "assets/voice-ai/S-802.wav",
+      "sha256": "fa9b8db0387eecb951786c4feeccfe5ac733c000eea05f46420fed060af49fd6"
+    },
+    {
+      "entry": "S-803",
+      "start": 171,
+      "samples": 154624,
+      "duration": 3.221333,
+      "file": "assets/voice-ai/S-803.wav",
+      "sha256": "c337e3f9bd188c50b91e7e0c91839d1c9e4f1259e9f671ae7f6882ebb5a2d877"
+    },
+    {
+      "entry": "S-901",
+      "start": 176,
+      "samples": 84992,
+      "duration": 1.770667,
+      "file": "assets/voice-ai/S-901.wav",
+      "sha256": "d4e164f018579396d04acd2d7da97d760304375a2971134f96e6cdfdd0030260"
+    },
+    {
+      "entry": "S-902",
+      "start": 179,
+      "samples": 148480,
+      "duration": 3.093333,
+      "file": "assets/voice-ai/S-902.wav",
+      "sha256": "1cbbed1e0e162f6d05f85a833b92a32b362ce6b267e4bd53c9f0da3a6f060a1d"
+    },
+    {
+      "entry": "S-903",
+      "start": 183,
+      "samples": 105472,
+      "duration": 2.197333,
+      "file": "assets/voice-ai/S-903.wav",
+      "sha256": "13382f6c1f4b5cb968a0314891a5be5c2ce91594d5050a0d617a705a8b0eb73a"
+    },
+    {
+      "entry": "S-904",
+      "start": 186,
+      "samples": 77824,
+      "duration": 1.621333,
+      "file": "assets/voice-ai/S-904.wav",
+      "sha256": "915a47f2a65218dc8371c3e31dbf6645fa5e7da1d1985ef3e3c38818021d12d3"
+    },
+    {
+      "entry": "S-905",
+      "start": 189,
+      "samples": 156672,
+      "duration": 3.264,
+      "file": "assets/voice-ai/S-905.wav",
+      "sha256": "d2bec43eaa1fbb3945a7704cdba7bdefee3a50554369895767b8149881ed1b16"
+    },
+    {
+      "entry": "S-906",
+      "start": 194,
+      "samples": 49152,
+      "duration": 1.024,
+      "file": "assets/voice-ai/S-906.wav",
+      "sha256": "1d8067f23fdb26d8ed6cf01cb50d2e2af6e04951e9a30686404122edc838427f"
+    },
+    {
+      "entry": "S-907",
+      "start": 196,
+      "samples": 57344,
+      "duration": 1.194667,
+      "file": "assets/voice-ai/S-907.wav",
+      "sha256": "a66a84621678d9086602d36165d9f9c9ceb1896035edc21770be01160d5e7b17"
+    },
+    {
+      "entry": "S-1001",
+      "start": 198,
+      "samples": 95232,
+      "duration": 1.984,
+      "file": "assets/voice-ai/S-1001.wav",
+      "sha256": "98885213e766edc39b18edda3cf9a6d45ac8d55a11310b3ad422e5a7b29f240f"
+    },
+    {
+      "entry": "S-1002",
+      "start": 203,
+      "samples": 117760,
+      "duration": 2.453333,
+      "file": "assets/voice-ai/S-1002.wav",
+      "sha256": "427e2177fef2d0bc70bdd9af2156b97eee089dec49dbd14527891c8ade0abad9"
+    },
+    {
+      "entry": "S-1003",
+      "start": 208,
+      "samples": 133120,
+      "duration": 2.773333,
+      "file": "assets/voice-ai/S-1003.wav",
+      "sha256": "1801646a78cf6816a3027e72fda578d913c141a5e5b242ff73ae603a4c55b799"
+    },
+    {
+      "entry": "S-1101",
+      "start": 212,
+      "samples": 246784,
+      "duration": 5.141333,
+      "file": "assets/voice-ai/S-1101.wav",
+      "sha256": "ca971816eb99096e21108fe676b01a573aa5c6d42e651c60564d919b31ea5a2f"
+    },
+    {
+      "entry": "S-1102",
+      "start": 218,
+      "samples": 53248,
+      "duration": 1.109333,
+      "file": "assets/voice-ai/S-1102.wav",
+      "sha256": "a3d252b16e7a64d6f04ae18ee1ef5f0c806a69bb3b7f249f273e598965ebc13b"
+    },
+    {
+      "entry": "S-1103",
+      "start": 219.5,
+      "samples": 188416,
+      "duration": 3.925333,
+      "file": "assets/voice-ai/S-1103.wav",
+      "sha256": "67849ef4564ff3cbd382f1ed7837da896b82f84f2fb2d3e523ed405f89dfc088"
+    },
+    {
+      "entry": "S-1104",
+      "start": 226,
+      "samples": 137216,
+      "duration": 2.858667,
+      "file": "assets/voice-ai/S-1104.wav",
+      "sha256": "e3bf25a0e944dca120bf9315d0e3d677c5998f066dd5fc87d722827b44763b40"
+    }
+  ]
+}

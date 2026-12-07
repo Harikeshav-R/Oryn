@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body { margin: 0; } .stage { position: relative; width:1280px; height:720px; overflow:hidden; background:#ddd; }
+#wall { position:absolute; inset:0; background:#aaa; } #tile { position:absolute; left:48px; top:128px; width:284px; height:142px; overflow:hidden; background:linear-gradient(90deg,#f6f6f3 50%,#ccc 50%); }
+#detail { position:absolute; left:0; top:0; width:1280px; height:720px; overflow:hidden; z-index:2; }
+#detail-content { position:absolute; width:1280px; height:720px; background:linear-gradient(90deg,#f6f6f3 50%,#ccc 50%); }
+#rail { position:absolute; top:16px; left:332px; width:616px; height:28px; background:#111; z-index:5; }
+#caption { position:absolute; top:634px; left:128px; width:1024px; height:54px; background:#111; z-index:5; }
+#badge,#compare { position:absolute; z-index:4; background:white; } #badge {left:900px;top:75px} #compare {left:450px;top:180px}
+</style></head><body><div class="stage"><div id="wall"><div id="tile"></div></div><div id="detail"><div id="detail-content"></div></div><div id="badge">38 min</div><div id="compare">38 min · ~32 hours by hand</div><div id="rail"></div><div id="caption"></div><div id="counters"><span data-film2-at="0">0/0/0/0</span><span data-film2-at="123">11/7/1/2</span><span data-film2-at="127">106/102/1/2</span><span data-film2-at="136">214/196/15/2</span></div></div>
+<script src="../../hackathon/assets/vendor/gsap.min.js"></script><script src="../snippets/transitions.js"></script><script>
+const tl = gsap.timeline({paused:true}); kitFilm2Counters(tl, document.querySelectorAll('#counters span'));
+kitFilm2DetailToWall(tl, { detail:'#detail', content:'#detail-content', wall:'#wall', tile:'#tile' }, {at:120});
+kitFilm2TimeBadgeIn(tl, '#badge', {at:136});
+kitFilm2CompareIn(tl, {card:'#compare', wall:'#wall'}, {at:141});
+kitTrCheck(tl);
+window.results = []; const rect = id => {const r=document.querySelector(id).getBoundingClientRect(); return [r.x,r.y,r.width,r.height]};
+for (const time of [119.967,120,120.5,121,121.033,136,136.5,141,141.5,143]) {tl.seek(time,false); results.push({time,detail:rect('#detail'),tile:rect('#tile'),rail:rect('#rail'),caption:rect('#caption'),detailOpacity:+getComputedStyle(document.querySelector('#detail')).opacity, wallOpacity:+getComputedStyle(document.querySelector('#wall')).opacity,badgeOpacity:+getComputedStyle(document.querySelector('#badge')).opacity,compareOpacity:+getComputedStyle(document.querySelector('#compare')).opacity})}
+window.testErrors=[]; const check=(ok,msg)=>{if(!ok)testErrors.push(msg)}; const a=results[3]; check(a.detail.every((v,i)=>Math.abs(v-a.tile[i])<0.03),'seam rectangle'); check(a.detailOpacity===0,'detail not removed at handoff'); check(results[2].wallOpacity===0,'wall fade start'); check(results[3].wallOpacity===1,'wall fade end'); check(results[7].compareOpacity===0 && results[8].compareOpacity===1 && results[8].wallOpacity===0.6,'comparison transition'); check(results.every(r=>JSON.stringify(r.rail)===JSON.stringify(results[0].rail)&&JSON.stringify(r.caption)===JSON.stringify(results[0].caption)),'rail or caption moved'); for(const [time,index] of [[136,3],[127,2],[123,1],[120,0],[136,3]]){tl.seek(time,false); const values=[...document.querySelectorAll('#counters span')].map(e=>+getComputedStyle(e).opacity); check(values.every((v,i)=>v===(i===index?1:0)),'counter seek '+time+' '+values)}
+tl.seek(121,false); const detail=document.querySelector('#detail'), content=document.querySelector('#detail-content'), tile=document.querySelector('#tile'); const cr=content.getBoundingClientRect(), dr=detail.getBoundingClientRect(), tr=tile.getBoundingClientRect(); check(Math.abs(cr.width/tr.width-1)<0.001 && Math.abs(cr.height/cr.width-720/1280)<0.001,'detail aspect or scale'); check(getComputedStyle(detail).overflow==='hidden' && dr.height===tr.height,'tile clipping'); check(getComputedStyle(content).backgroundImage===getComputedStyle(tile).backgroundImage,'stand-in content mismatch'); check(results[4].detail.every((v,i)=>Math.abs(v-results[3].detail[i])<0.03),'post-seam geometry jump');
+tl.seek(120.75,false); check(Math.abs(+getComputedStyle(document.querySelector('#wall')).opacity-0.5)<0.01,'wall fade midpoint');
+let rejected=false; try {kitFilm2DetailToWall(gsap.timeline({paused:true}),{detail:'#detail-content',content:'#detail',wall:'#wall',tile:'#tile'},{at:1})} catch(e){rejected=true} check(rejected,'invalid nesting accepted');
+window.ready=true;
+</script></body></html>

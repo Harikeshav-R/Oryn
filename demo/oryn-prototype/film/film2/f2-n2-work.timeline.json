@@ -1,0 +1,37 @@
+{
+  "fps": 30,
+  "durationFrames": 480,
+  "seed": 20261206,
+  "cut": "film2",
+  "clipId": "f2-n2-work",
+  "scene": "N2",
+  "filmStartFrame": 480,
+  "anchors": {
+    "work-email": {"rect":{"x":32,"y":104,"width":600,"height":480}},
+    "work-invoice": {"rect":{"x":664,"y":376,"width":568,"height":196}},
+    "work-po": {"rect":{"x":664,"y":160,"width":568,"height":200}},
+    "work-tracker": {"rect":{"x":32,"y":104,"width":600,"height":480}},
+    "work-tracker-status": {"rect":{"x":492,"y":220,"width":140,"height":40}}
+  },
+  "events": [
+    {"frame":0,"seq":0,"entry":"S-201","type":"cursor","from":[180,176],"c1":[180,176],"c2":[180,176],"to":[180,176],"duration":0,"click":false},
+    {"frame":0,"seq":90,"entry":"S-201","type":"overlay","id":"human:label:Priya","visible":true},
+    {"frame":0,"seq":100,"entry":"S-201","type":"overlay","id":"anchor:work-invoice","visible":false},
+    {"frame":0,"seq":101,"entry":"S-201","type":"overlay","id":"anchor:work-po","visible":false},
+    {"frame":0,"seq":102,"entry":"S-201","type":"overlay","id":"anchor:work-tracker","visible":false},
+    {"frame":0,"seq":103,"entry":"S-201","type":"overlay","id":"anchor:work-tracker-status","visible":false},
+    {"frame":12,"seq":0,"entry":"S-201","type":"cursor","from":[180,176],"c1":[262.2,175.8],"c2":[373.3,228.3],"to":[440,236],"duration":18,"click":true,"inert":true},
+    {"frame":120,"seq":100,"entry":"S-202","type":"overlay","id":"anchor:work-invoice","visible":true},
+    {"frame":120,"seq":101,"entry":"S-202","type":"overlay","id":"anchor:work-po","visible":true},
+    {"frame":126,"seq":0,"entry":"S-202","type":"cursor","from":[440,236],"c1":[660.1,269],"c2":[978.4,172.3],"to":[1160,178],"duration":24,"click":true,"inert":true},
+    {"frame":186,"seq":0,"entry":"S-202","type":"cursor","from":[1160,178],"c1":[1175.1,242.8],"c2":[1154,340],"to":[1160,394],"duration":24,"click":true,"inert":true},
+    {"frame":240,"seq":100,"entry":"S-203","type":"overlay","id":"anchor:work-email","visible":false},
+    {"frame":240,"seq":101,"entry":"S-203","type":"overlay","id":"anchor:work-tracker","visible":true},
+    {"frame":240,"seq":102,"entry":"S-203","type":"overlay","id":"anchor:work-tracker-status","visible":true},
+    {"frame":246,"seq":0,"entry":"S-203","type":"cursor","from":[1160,394],"c1":[1148.4,438.1],"c2":[1161.1,505.1],"to":[1156,542],"duration":24,"click":true,"inert":true},
+    {"frame":306,"seq":0,"entry":"S-203","type":"cursor","from":[1156,542],"c1":[964.5,491.2],"c2":[738.5,299.6],"to":[588,240],"duration":24,"click":true,"inert":true},
+    {"frame":336,"seq":70,"entry":"S-203","type":"type","target":"work-tracker-status","text":"Posted","charsPerSecond":28,"seed":4,"durationFrames":9},
+    {"frame":345,"seq":91,"entry":"S-203","type":"overlay","id":"caret:work-tracker-status","visible":false},
+    {"frame":360,"seq":50,"entry":"S-204","type":"overlay","id":"cursor","visible":false}
+  ]
+}

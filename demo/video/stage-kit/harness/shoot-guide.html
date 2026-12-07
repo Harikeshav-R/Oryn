@@ -1,0 +1,126 @@
+<!doctype html>
+<!--
+KIT-03 · STG-16 shoot-day framing guide and slate. A standalone page for the shoot (SHOOT-02) and take review (SHOOT-04).
+It is NOT a composition, is never mounted, and sync.mjs does not copy harness/, so the slate can never reach the film.
+Open it from a local static server or the file system (fonts load from ../assets/fonts).
+
+  shoot-guide.html?mode=guide&cut=hackathon         framing overlay (1920x1080, transparent outside the guides): screenshot it
+                                                   for a monitor overlay, or put it over the camera feed while framing
+  shoot-guide.html?mode=check&cut=launch&src=<file> the same guide over a recorded take (local file path or URL), with controls
+  shoot-guide.html?mode=slate&take=H1-A&n=2         full-screen slate shown in front of the lens at the head of the take; clap once
+Keys: G guide, S slate, C checklist, Left/Right take number, Up/Down take name.
+All geometry is the authored 1280x720 space x1.5. Nothing here is drawn from or stands in for a person.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Oryn shoot guide (STG-16)</title>
+<style>
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("../assets/fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 600; src: url("../assets/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); }
+  @font-face { font-family: "IBM Plex Mono"; font-weight: 700; src: url("../assets/fonts/IBMPlexMono-Bold.woff2") format("woff2"); }
+  @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("../assets/fonts/SpaceGrotesk-Bold.woff2") format("woff2"); }
+  html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: transparent; font-family: "IBM Plex Mono", monospace; font-synthesis-weight: none; }
+  body[data-mode="check"] { background: #0A0A0A; }
+  .frame { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform: scale(1.5); transform-origin: 0 0; }
+  video { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; object-fit: cover; }
+  .g { position: absolute; box-sizing: border-box; font-size: 11px; line-height: 16px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; padding: 4px 6px; }
+  .g span { background: rgba(10, 10, 10, .75); color: #FFFFFF; padding: 1px 4px; }
+  .subject { left: 700px; top: 80px; width: 400px; height: 500px; border: 2px dashed #F6F6F3; box-shadow: 0 0 0 1px #0A0A0A; }
+  .area { left: 80px; top: 110px; width: 520px; height: 360px; border: 2px dashed #FFFFFF; box-shadow: 0 0 0 1px #0A0A0A; }
+  .lt { border: 2px dashed #FFFFFF; box-shadow: 0 0 0 1px #0A0A0A; }
+  .strip { left: 128px; top: 630px; width: 1024px; height: 58px; border: 2px solid #FFFFFF; box-shadow: 0 0 0 1px #0A0A0A; display: flex; align-items: center; justify-content: center; }
+  .safe { border: 1px dashed #8A8A83; }
+  .action { left: 64px; top: 36px; width: 1152px; height: 648px; }
+  .title { left: 128px; top: 72px; width: 1024px; height: 576px; }
+  .slate { position: absolute; inset: 0; display: none; background: #0A0A0A; color: #FFFFFF; flex-direction: column; justify-content: center; padding: 0 160px; gap: 28px; }
+  body[data-mode="slate"] .slate { display: flex; }
+  body[data-mode="slate"] .frame { display: none; }
+  .slate .take { font-family: "Space Grotesk", sans-serif; font-weight: 700; font-size: 240px; line-height: 1; letter-spacing: -0.02em; }
+  .slate .meta { font-size: 40px; line-height: 56px; }
+  .slate .line { font-size: 30px; line-height: 44px; color: #DFDFD8; max-width: 1500px; }
+  .slate .clap { font-size: 28px; font-weight: 700; letter-spacing: .05em; }
+  .list { position: absolute; right: 24px; top: 24px; width: 640px; display: none; background: #F6F6F3; color: #0A0A0A; border: 2px solid #0A0A0A; box-shadow: 6px 6px 0 #0A0A0A; padding: 20px 24px; font-size: 18px; line-height: 28px; }
+  body.show-list .list { display: block; }
+  .list h2 { font-family: "Space Grotesk", sans-serif; font-size: 24px; line-height: 30px; margin: 0 0 8px; }
+  .list ul { margin: 0; padding-left: 22px; }
+</style>
+</head>
+<body data-mode="guide">
+  <div class="frame">
+    <video id="take" muted playsinline controls hidden></video>
+    <div class="g safe action"><span>action safe</span></div>
+    <div class="g safe title"><span>title safe</span></div>
+    <div class="g area"><span>keep clear · typography [80,110,520,360]</span></div>
+    <div class="g subject"><span>face + subject [700,80,400,500]</span></div>
+    <div id="lt" class="g lt"><span>lower-third</span></div>
+    <div class="g strip"><span>subtitle strip · keep hands and props above y630</span></div>
+  </div>
+  <section class="slate" aria-live="polite">
+    <div class="take" id="slate-take">H1-A</div>
+    <div class="meta" id="slate-meta">TAKE 1</div>
+    <div class="line" id="slate-line"></div>
+    <div class="clap">CLAP ONCE · SLATE IS TRIMMED BEFORE THE EDIT</div>
+  </section>
+  <aside class="list">
+    <h2>Shoot checklist (STG-16)</h2>
+    <ul>
+      <li>Tripod at eye level; lock white balance and exposure; clean lens.</li>
+      <li>Bright neutral room, diffuse 45° key, background 1–2 m behind; no cutout.</li>
+      <li>Neutral wardrobe, no large marks; no third parties or personal documents.</li>
+      <li>Face inside [700,80,400,500]; [80,110,520,360] stays empty for type.</li>
+      <li>Voice 48 kHz / 24-bit; record the presenter's own lines only.</li>
+      <li>Per setup: medium wide, tighter matching eyeline, close.</li>
+      <li>Three takes, plus one slower and one more energetic backup.</li>
+      <li>10 s empty room and 30 s room tone, same setup.</li>
+      <li>Slate at the head, clap once, then the take; the slate never enters the film.</li>
+      <li>Hook and close: matching light and wardrobe.</li>
+    </ul>
+  </aside>
+<script>
+  /* Take ledger: names from STG-16, spoken lines verbatim from the scripts' clean transcripts. */
+  var TAKES = {
+    "H1-A": { cut: "hackathon", setup: "medium wide", entries: "H-001–H-005", line: "What if your workflows could learn, prove their work, and recover when reality changes? I'm Harikeshav Rameshkumar, from The Ohio State University." },
+    "H1-B": { cut: "hackathon", setup: "tighter, same eyeline", entries: "H-001–H-005", line: "What if your workflows could learn, prove their work, and recover when reality changes? I'm Harikeshav Rameshkumar, from The Ohio State University." },
+    "H5-A": { cut: "hackathon", setup: "close, matches hook light", entries: "H-144–H-149", line: "I'm building Oryn so operational knowledge can improve without surrendering human control. Explore the project on GitHub." },
+    "L1-A": { cut: "launch", setup: "medium", entries: "L-001–L-008", line: "What if your workflows could learn from your people, prove their results, and recover from change?" },
+    "L1-B": { cut: "launch", setup: "tighter, same eyeline", entries: "L-001–L-008", line: "What if your workflows could learn from your people, prove their results, and recover from change?" },
+    "L12-A": { cut: "launch", setup: "medium-wide, matches hook light", entries: "L-167–L-170", line: "Build workflows that learn, agents that prove, and operations that recover. This is Oryn." }
+  };
+  var LOWER_THIRD = { hackathon: [64, 506, 506, 84], launch: [84, 516, 506, 84] };
+  var names = Object.keys(TAKES);
+  var p = new URLSearchParams(location.search);
+  var state = { mode: p.get("mode") || "guide", take: TAKES[p.get("take")] ? p.get("take") : "H1-A", n: Math.max(1, parseInt(p.get("n") || "1", 10) || 1) };
+  var cut = p.get("cut") || TAKES[state.take].cut;
+  function render() {
+    var t = TAKES[state.take];
+    document.body.dataset.mode = state.mode;
+    var r = LOWER_THIRD[cut] || LOWER_THIRD.hackathon, lt = document.getElementById("lt");
+    lt.style.left = r[0] + "px"; lt.style.top = r[1] + "px"; lt.style.width = (r[2] + 6) + "px"; lt.style.height = (r[3] + 6) + "px";
+    lt.firstElementChild.textContent = "lower-third (" + cut + ") + 6px shadow";
+    document.getElementById("slate-take").textContent = state.take;
+    document.getElementById("slate-meta").textContent = "TAKE " + state.n + " · " + t.cut.toUpperCase() + " · " + t.entries + " · " + t.setup;
+    document.getElementById("slate-line").textContent = "\u201C" + t.line + "\u201D";
+    var q = new URLSearchParams({ mode: state.mode, cut: cut, take: state.take, n: String(state.n) });
+    if (p.get("src")) q.set("src", p.get("src"));
+    history.replaceState(null, "", "?" + q.toString());
+  }
+  if (state.mode === "check" && p.get("src")) { var v = document.getElementById("take"); v.src = p.get("src"); v.hidden = false; }
+  document.addEventListener("keydown", function (e) {
+    var k = e.key.toLowerCase();
+    if (k === "g") state.mode = p.get("src") ? "check" : "guide";
+    else if (k === "s") state.mode = "slate";
+    else if (k === "c") document.body.classList.toggle("show-list");
+    else if (e.key === "ArrowRight") state.n += 1;
+    else if (e.key === "ArrowLeft") state.n = Math.max(1, state.n - 1);
+    else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+      var i = names.indexOf(state.take) + (e.key === "ArrowDown" ? 1 : -1);
+      state.take = names[(i + names.length) % names.length]; state.n = 1; cut = TAKES[state.take].cut;
+    } else return;
+    e.preventDefault();
+    render();
+  });
+  render();
+</script>
+</body>
+</html>

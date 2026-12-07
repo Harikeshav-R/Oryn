@@ -177,8 +177,7 @@ workspace = true
 # below in a target-conditional entry so Mac builds still get GPU
 # acceleration.
 [dependencies.opf]
-git = "https://github.com/Harikeshav-R/opf-rs"
-rev = "e725ad5e8a89ae46e4cb38022a26e746c37329b6"
+path = "../../third-party/opf-rs"
 optional = true
 default-features = false
 
@@ -187,8 +186,7 @@ default-features = false
 # is purely additive — Linux/Windows still see `default-features =
 # false` and stay clear of objc2.
 [target.'cfg(target_os = "macos")'.dependencies.opf]
-git = "https://github.com/Harikeshav-R/opf-rs"
-rev = "e725ad5e8a89ae46e4cb38022a26e746c37329b6"
+path = "../../third-party/opf-rs"
 optional = true
 features = ["metal"]
 

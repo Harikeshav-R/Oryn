@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Oryn contest slides</title>
+<style>
+@page { size: 1920px 1080px; margin: 0; }
+html, body { margin: 0; background: #fff; }
+.slide { page-break-after: always; break-after: page; position: relative !important; }
+.slide:last-child { page-break-after: auto; break-after: auto; }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("assets/fonts/IBMPlexMono-Regular.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url("assets/fonts/IBMPlexMono-Medium.woff2") format("woff2"); }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 600; src: url("assets/fonts/IBMPlexMono-SemiBold.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 400; src: url("assets/fonts/SpaceGrotesk-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("assets/fonts/SpaceGrotesk-Medium.woff2") format("woff2"); }
+@font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("assets/fonts/SpaceGrotesk-Bold.woff2") format("woff2"); }
+@font-face { font-family: "Crimson Text"; font-weight: 400; src: url("assets/fonts/CrimsonText-Regular.woff2") format("woff2"); }
+@font-face { font-family: "Crimson Text"; font-weight: 600; src: url("assets/fonts/CrimsonText-SemiBold.woff2") format("woff2"); }
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --bone: #F6F6F3; --ink: #0A0A0A; --hair: #DFDFD8; --muted: #4A4A44; --white: #fff; }
+.slide {
+  position: relative; width: 1920px; height: 1080px; overflow: hidden;
+  background-color: var(--bone); color: var(--ink);
+  background-image: radial-gradient(circle, rgba(10,10,10,.12) 1.2px, transparent 1.6px);
+  background-size: 24px 24px;
+  font-family: "Space Grotesk", sans-serif; -webkit-font-smoothing: antialiased;
+}
+.slide > * { position: absolute; }
+.kick { left: 80px; top: 52px; font: 500 28px/1 "IBM Plex Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+.pg { right: 80px; top: 52px; font: 500 28px/1 "IBM Plex Mono", monospace; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rule { left: 80px; right: 80px; top: 100px; height: 0; border-top: 1px solid var(--hair); }
+.h1 { font: 700 72px/1.08 "Space Grotesk", sans-serif; letter-spacing: -.02em; }
+.h2 { font: 700 56px/1.12 "Space Grotesk", sans-serif; letter-spacing: -.015em; }
+.t44 { font: 500 44px/1.2 "Space Grotesk", sans-serif; }
+.mono { font: 500 32px/1.35 "IBM Plex Mono", monospace; }
+.mono6 { font: 600 32px/1.35 "IBM Plex Mono", monospace; }
+.serif { font: 400 50px/1.25 "Crimson Text", serif; color: var(--ink); }
+.cap { font: 500 28px/1.3 "IBM Plex Mono", monospace; color: var(--muted); }
+.shot { background: #fff; border: 1px solid var(--hair); overflow: hidden; }
+.shot img { display: block; width: 100%; height: 100%; object-fit: contain; position: static; }
+.card { background: #fff; border: 1px solid var(--hair); border-radius: 8px; }
+.stage { background: #fff; border: 2px solid var(--ink); border-radius: 8px; box-shadow: 6px 6px 0 var(--ink); }
+.pill { border: 1px solid var(--ink); border-radius: 999px; font: 500 36px/1 "IBM Plex Mono", monospace; padding: 22px 36px; background: #fff; }
+.ctr { display: flex; align-items: center; justify-content: center; text-align: center; }
+.lbl { font: 500 28px/1.25 "IBM Plex Mono", monospace; }
+.arrow { font: 500 44px/1 "IBM Plex Mono", monospace; }
+.dash { border: 2px dashed var(--ink); border-radius: 8px; background: transparent; }
+
+.slide { position: relative; }
+</style></head><body>
+<div class="slide" id="oryn-s01">
+  <div style="left:80px;top:190px;display:flex;align-items:center;font:700 250px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;white-space:nowrap"><svg style="position:static;width:200px;height:200px;margin-right:5px" viewBox="0 0 100 100" role="img" aria-label="O"><circle cx="50" cy="50" r="40" fill="none" stroke="#0A0A0A" stroke-width="13" pathLength="360" stroke-dasharray="328 32" stroke-dashoffset="44" /></svg><span style="position:static">ryn</span></div>
+  <div class="serif" style="left:84px;top:480px;width:1000px;font-size:56px">Operational knowledge, verified action, governed improvement.</div>
+  <svg style="left:1120px;top:130px;width:640px;height:640px" viewBox="0 0 100 100" role="img" aria-label="Oryn orbit mark"><circle cx="50" cy="50" r="18" fill="none" stroke="#0A0A0A" stroke-width="1.5" pathLength="360" stroke-dasharray="328 32" stroke-dashoffset="44" /><circle cx="50" cy="50" r="31" fill="none" stroke="#0A0A0A" stroke-width="1.5" pathLength="360" stroke-dasharray="328 32" stroke-dashoffset="44" /><circle cx="50" cy="50" r="44" fill="none" stroke="#0A0A0A" stroke-width="1.5" pathLength="360" stroke-dasharray="328 32" stroke-dashoffset="44" /><circle cx="34.50" cy="23.15" r="2.6" fill="#0A0A0A"/></svg>
+  <div style="left:80px;right:80px;top:800px;border-top:1px solid #DFDFD8"></div>
+  <div class="t44" style="left:80px;top:836px;font-weight:500">Harikeshav Rameshkumar · The Ohio State University</div>
+  <div class="mono" style="left:80px;top:912px;color:#4A4A44">IBM AI Builders Challenge, North America · AI for Business</div></div>
+<div class="slide" id="oryn-s02"><div class="kick">The problem</div><div class="pg">2 / 11</div><div class="rule"></div>
+  <div class="h1" style="left:80px;top:140px;width:1760px">Work crosses applications. Exceptions cross people.</div>
+  <div class="serif" style="left:80px;top:270px;width:1100px;font-size:52px">An automation can complete its clicks and still produce the wrong business result.</div>
+  <div class="cap" style="left:80px;top:424px;width:440px">Invoice INV-48210</div>
+  <div class="card ctr" style="left:80px;top:470px;width:440px;height:84px;font:500 34px/1 'IBM Plex Mono',monospace">Gmail</div><div class="arrow ctr" style="left:80px;top:554px;width:440px;height:34px">↓</div><div class="card ctr" style="left:80px;top:588px;width:440px;height:84px;font:500 34px/1 'IBM Plex Mono',monospace">NetSuite</div><div class="arrow ctr" style="left:80px;top:672px;width:440px;height:34px">↓</div><div class="card ctr" style="left:80px;top:706px;width:440px;height:84px;font:500 34px/1 'IBM Plex Mono',monospace">Google Sheets</div><div class="arrow ctr" style="left:80px;top:790px;width:440px;height:34px">↓</div><div class="card ctr" style="left:80px;top:824px;width:440px;height:84px;font:500 34px/1 'IBM Plex Mono',monospace">Slack</div>
+  <div class="stage" style="left:640px;top:420px;width:1200px;height:420px"></div>
+  <svg style="left:700px;top:474px;width:44px;height:44px" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+  <div class="lbl" style="left:760px;top:480px;width:360px;font-size:30px">Click completed</div>
+  <div style="left:1140px;top:482px;width:120px;height:22px;border:2px solid #0A0A0A;border-radius:4px;background:#fff"></div><div style="left:1140px;top:518px;width:300px;height:22px;border:2px solid #0A0A0A;border-radius:4px;background:#fff"></div><svg style="left:700px;top:566px;width:44px;height:44px" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+  <div class="lbl" style="left:760px;top:572px;width:360px;font-size:30px">Click completed</div>
+  <div style="left:1140px;top:574px;width:260px;height:22px;border:2px solid #0A0A0A;border-radius:4px;background:#fff"></div><div style="left:1140px;top:610px;width:160px;height:22px;border:2px solid #0A0A0A;border-radius:4px;background:#fff"></div><svg style="left:700px;top:658px;width:44px;height:44px" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+  <div class="lbl" style="left:760px;top:664px;width:360px;font-size:30px">Click completed</div>
+  <div style="left:1140px;top:666px;width:180px;height:22px;border:2px solid #0A0A0A;border-radius:4px;background:#fff"></div><div style="left:1140px;top:702px;width:340px;height:22px;border:2px solid #0A0A0A;border-radius:4px;background:#fff"></div>
+  <svg style="left:700px;top:760px;width:44px;height:44px" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.6 2.2c-.7.4-1.1.9-1.1 1.8M12 17h.01" stroke-linecap="round"/></svg>
+  <div class="mono6" style="left:760px;top:763px;font-size:34px">Result not verified</div>
+  <div class="h2" style="left:640px;top:884px;width:1200px">$9.90 and 11.6 days per invoice, on average</div>
+  <div class="cap" style="left:640px;top:980px;width:1200px">Source: Ardent Partners, Payables Place, 2026</div></div>
+<div class="slide" id="oryn-s03"><div class="kick">The solution</div><div class="pg">3 / 11</div><div class="rule"></div>
+  <div class="h1" style="left:80px;top:200px;width:760px;font-size:80px">Learn the procedure. Test the agent. Verify the outcome.</div>
+  <div class="cap" style="left:80px;top:700px;width:760px;font-size:30px;line-height:1.45"><span style="white-space:nowrap">Observe</span> → <span style="white-space:nowrap">Understand</span> → <span style="white-space:nowrap">Review</span> → <span style="white-space:nowrap">Publish</span> → <span style="white-space:nowrap">Compile</span> → <span style="white-space:nowrap">Simulate</span> → <span style="white-space:nowrap">Authorize</span> → <span style="white-space:nowrap">Execute</span> → <span style="white-space:nowrap">Verify</span> → <span style="white-space:nowrap">Diagnose</span> → <span style="white-space:nowrap">Correct</span> → <span style="white-space:nowrap">Repair</span> → <span style="white-space:nowrap">Re-evaluate</span> → <span style="white-space:nowrap">Release</span></div>
+  <svg style="left:1080px;top:320px;width:540px;height:540px" viewBox="-270 -270 540 540"><circle r="250" fill="none" stroke="#0A0A0A" stroke-width="2"/></svg><div style="left:1094px;top:522px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:877px;top:512px;width:205px;height:44px;padding:8px 10px;text-align:right;font-size:28px;white-space:nowrap">Observe</div><div style="left:1143px;top:422px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:926px;top:412px;width:205px;height:44px;padding:8px 10px;text-align:right;font-size:28px;white-space:nowrap">Understand</div><div style="left:1230px;top:353px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:1013px;top:343px;width:205px;height:44px;padding:8px 10px;text-align:right;font-size:28px;white-space:nowrap">Review</div><div style="left:1338px;top:328px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:1248px;top:264px;width:205px;height:44px;padding:8px 10px;text-align:center;font-size:28px;white-space:nowrap">Publish</div><div style="left:1446px;top:353px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:1482px;top:343px;width:205px;height:44px;padding:8px 10px;text-align:left;font-size:28px;white-space:nowrap">Compile</div><div style="left:1533px;top:422px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:1569px;top:412px;width:205px;height:44px;padding:8px 10px;text-align:left;font-size:28px;white-space:nowrap">Simulate</div><div style="left:1582px;top:522px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:1618px;top:512px;width:205px;height:44px;padding:8px 10px;text-align:left;font-size:28px;white-space:nowrap">Authorize</div><div style="left:1582px;top:634px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:1618px;top:624px;width:205px;height:44px;padding:8px 10px;text-align:left;font-size:28px;white-space:nowrap">Execute</div><div style="left:1533px;top:734px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#0A0A0A"></div><div class="card lbl" style="left:1569px;top:724px;width:205px;height:44px;padding:8px 10px;text-align:left;font-size:28px;white-space:nowrap">Verify</div><div style="left:1446px;top:803px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:1482px;top:793px;width:205px;height:44px;padding:8px 10px;text-align:left;font-size:28px;white-space:nowrap">Diagnose</div><div style="left:1338px;top:828px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:1248px;top:870px;width:205px;height:44px;padding:8px 10px;text-align:center;font-size:28px;white-space:nowrap">Correct</div><div style="left:1230px;top:803px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:1013px;top:793px;width:205px;height:44px;padding:8px 10px;text-align:right;font-size:28px;white-space:nowrap">Repair</div><div style="left:1143px;top:734px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:926px;top:724px;width:205px;height:44px;padding:8px 10px;text-align:right;font-size:28px;white-space:nowrap">Re-evaluate</div><div style="left:1094px;top:634px;width:24px;height:24px;border-radius:50%;border:2px solid #0A0A0A;background:#fff"></div><div class="card lbl" style="left:877px;top:624px;width:205px;height:44px;padding:8px 10px;text-align:right;font-size:28px;white-space:nowrap">Release</div></div>
+<div class="slide" id="oryn-s04"><div class="kick">Privacy and AI architecture</div><div class="pg">4 / 11</div><div class="rule"></div>
+  <div class="cap" style="left:80px;top:130px;width:540px">Employee device</div>
+  <div class="cap" style="left:760px;top:130px;width:420px">Governed gateway</div>
+  <div class="cap" style="left:1340px;top:130px;width:500px">Cloud model</div>
+  <div class="stage" style="left:80px;top:180px;width:540px;height:300px"></div>
+  <svg style="left:110px;top:206px;width:56px;height:56px" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>
+  <div class="t44" style="left:186px;top:212px;width:420px;font-size:42px">Private evidence</div>
+  <div class="cap" style="left:112px;top:292px;width:480px;font-size:30px;line-height:1.5">capture<br>exclusions<br>masking</div>
+  <div style="left:664px;top:180px;width:12px;height:300px;border:2px solid #0A0A0A;background:#fff;border-radius:4px"></div>
+  <div class="cap" style="left:500px;top:494px;width:360px;font-size:26px;line-height:1.3;text-align:center">authorization gate<br>purpose-bound</div>
+  <div class="stage ctr" style="left:760px;top:240px;width:420px;height:180px;font:700 38px/1.2 'Space Grotesk',sans-serif;padding:0 24px">Oryn-managed LiteLLM gateway</div>
+  <div class="stage ctr" style="left:1340px;top:240px;width:500px;height:180px;font:700 38px/1.2 'Space Grotesk',sans-serif">Approved cloud model</div>
+  <div class="arrow ctr" style="left:690px;top:304px;width:70px;height:50px">→</div>
+  <div class="arrow ctr" style="left:1180px;top:304px;width:160px;height:50px">→</div>
+  <div class="card ctr" style="left:1340px;top:580px;width:500px;height:84px;font:500 30px/1.2 'IBM Plex Mono',monospace">model output · advisory</div>
+  <div style="left:1590px;top:420px;height:160px;width:0;border-left:3px dashed #0A0A0A"></div>
+  <div class="card ctr" style="left:760px;top:580px;width:420px;height:84px;font:500 30px/1.2 'IBM Plex Mono',monospace">human review</div>
+  <div class="arrow ctr" style="left:1180px;top:596px;width:160px;height:50px">← - -</div>
+  <div class="mono" style="left:80px;top:700px;width:1760px">Local: capture · exclusions · masking · private evidence</div>
+  <div class="mono" style="left:80px;top:762px;width:1760px">Authorized inference: admission → Oryn-managed LiteLLM gateway → approved cloud model</div>
+  <div class="mono" style="left:80px;top:824px;width:1760px">US processing · zero content retention after processing · no training</div>
+  <div class="h1" style="left:80px;top:925px;width:1760px;font-size:76px">Inference is not business authority.</div></div>
+<div class="slide" id="oryn-s05"><div class="kick">From demonstration to playbook</div><div class="pg">5 / 11</div><div class="rule"></div>
+  <div class="h1" style="left:80px;top:130px;width:1760px">Three demonstrations → one candidate workflow</div>
+  <div class="serif" style="left:80px;top:232px;width:1760px;font-size:50px">Evidence and uncertainty remain visible.</div>
+  <div class="shot" style="left:60px;top:330px;width:780px;height:490px"><img src="assets/img/s05-sc14-candidate.jpg" alt="Candidate review showing three demonstrations: Priya INV-48203, Priya INV-48204, Jamal INV-48207, with the unverified variance warning"></div>
+  <div class="ctr" style="left:850px;top:430px;width:220px;height:300px;flex-direction:column;text-align:center;gap:14px"><div class="mono6" style="position:static;font-size:30px">Owner review</div><div class="arrow" style="position:static">→</div><div class="mono6" style="position:static;font-size:30px">Approved for Guidance</div></div>
+  <div class="shot" style="left:1080px;top:330px;width:780px;height:484px"><img src="assets/img/s05-sc15-playbook.jpg" alt="Playbook v1.0 published for guidance"></div>
+  <div class="cap" style="left:60px;top:836px;width:780px;font-size:26px;line-height:1.35">D1 Priya INV-48203 · D2 Priya INV-48204<br>D3 Jamal INV-48207</div>
+  <div class="mono6" style="left:80px;top:1000px;width:1760px;font-size:32px">Supplier invoice vs purchase order reconciliation · v1.0</div></div>
+<div class="slide" id="oryn-s06"><div class="kick">Agent, risk and simulation</div><div class="pg">6 / 11</div><div class="rule"></div>
+  <div class="h1" style="left:80px;top:130px;width:1760px">Supplier Invoice Reconciler</div>
+  <div class="mono6" style="left:80px;top:230px;width:1760px;font-size:36px">Tier 3 - Consequential · Stage 3 Supervised Assist</div>
+  <div class="mono" style="left:80px;top:290px;width:1760px;font-size:30px">Gate: 5/5 verified examples · 28 scenarios · 6 edge/negative · owner approval</div>
+  <div class="mono" style="left:80px;top:342px;width:1760px;font-size:32px">v0.1: 21 Passed · 6 expected safe escalations · 1 Failed</div>
+  <div class="mono" style="left:80px;top:392px;width:1760px;font-size:32px">v0.2: 22 Passed · 6 expected safe escalations · 0 Failed</div>
+  <div style="left:80px;top:470px;width:560px;height:62px;border:1px solid #DFDFD8;border-radius:6px;background:#fff;font:500 28px/56px 'IBM Plex Mono',monospace;padding-left:18px;white-space:nowrap">0 · Observe</div><div style="left:80px;top:546px;width:560px;height:62px;border:1px solid #DFDFD8;border-radius:6px;background:#fff;font:500 28px/56px 'IBM Plex Mono',monospace;padding-left:18px;white-space:nowrap">1 · Suggest</div><div style="left:80px;top:622px;width:560px;height:62px;border:1px solid #DFDFD8;border-radius:6px;background:#fff;font:500 28px/56px 'IBM Plex Mono',monospace;padding-left:18px;white-space:nowrap">2 · Guide</div><div style="left:80px;top:698px;width:560px;height:62px;border:3px solid #0A0A0A;border-radius:6px;background:#fff;font:500 28px/56px 'IBM Plex Mono',monospace;padding-left:18px;white-space:nowrap">3 · Supervised Assist</div><div style="left:80px;top:774px;width:560px;height:62px;border:1px solid #DFDFD8;border-radius:6px;background:#fff;font:500 28px/56px 'IBM Plex Mono',monospace;padding-left:18px;white-space:nowrap">4 · Scoped Autopilot</div><div style="left:80px;top:850px;width:560px;height:62px;border:1px solid #DFDFD8;border-radius:6px;background:#fff;font:500 28px/56px 'IBM Plex Mono',monospace;padding-left:18px;white-space:nowrap">5 · Self-Maintaining Autopilot</div>
+  <div class="shot" style="left:690px;top:470px;width:575px;height:439px"><img src="assets/img/s06-v01.jpg" alt="Simulator results for candidate v0.1: 21 Passed, 6 Passed — Expected Safe Escalation, 1 Failed, variance_exactly_2.00pct expected accept, actual escalate"></div>
+  <div class="shot" style="left:1265px;top:470px;width:575px;height:439px"><img src="assets/img/s06-v02.jpg" alt="Simulator results for candidate v0.2: 22 Passed, 6 Passed — Expected Safe Escalation, 0 Failed"></div>
+  <div class="mono6" style="left:690px;top:923px;width:575px;font-size:30px"><svg style="position:static;width:30px;height:30px;vertical-align:-4px" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.6" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"/></svg> v0.1 · 1 Failed (boundary)</div>
+  <div class="mono6" style="left:1265px;top:923px;width:575px;font-size:30px"><svg style="position:static;width:30px;height:30px;vertical-align:-4px" viewBox="0 0 24 24" fill="none" stroke="#0A0A0A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg> v0.2 · 0 Failed</div></div>
+<div class="slide" id="oryn-s07"><div class="kick">How IBM Bob was used</div><div class="pg">7 / 11</div><div class="rule"></div>
+  <div class="h1" style="left:80px;top:130px;width:1760px;font-size:64px">Building and reviewing with IBM Bob</div>
+  <div class="t44" style="left:80px;top:270px;width:600px;font-size:36px;line-height:1.3"><span class="cap" style="position:static;display:block;font-size:26px">Development task</span>Bob helped build the whole thing.</div>
+  <div class="t44" style="left:80px;top:470px;width:600px;font-size:36px;line-height:1.3"><span class="cap" style="position:static;display:block;font-size:26px">Review scope</span>Pull request 2 of Harikeshav-R/Oryn</div>
+  <div class="t44" style="left:80px;top:680px;width:600px;font-size:36px;line-height:1.3"><span class="cap" style="position:static;display:block;font-size:26px">Finding</span>None. Bob reported no findings.</div>
+  <div class="t44" style="left:80px;top:850px;width:600px;font-size:36px;line-height:1.3"><span class="cap" style="position:static;display:block;font-size:26px">Outcome</span>A no-findings decision; no edit made.</div>
+  <div class="cap" style="left:710px;top:276px;width:1130px">Review request · IBM Bob Shell 2.1.0 · session recorded November 20</div>
+  <div class="shot" style="left:710px;top:316px;width:1130px;height:119px"><img src="assets/img/s07-bob-request.jpg" alt="IBM Bob Shell: the review request for pull request 2, unaltered crop"></div>
+  <div class="cap" style="left:710px;top:475px;width:1130px">Closing summary · Done · 2m 35s · unaltered crop</div>
+  <div class="shot" style="left:710px;top:515px;width:1130px;height:235px"><img src="assets/img/s07-bob-result.jpg" alt="IBM Bob Shell: Bob's closing summary reporting no findings, unaltered crop"></div>
+  <div class="cap" style="left:710px;top:770px;width:1130px;font-size:26px">A no-findings review is not proof that the code is correct. The recording sped up the middle of the session.</div></div>
+<div class="slide" id="oryn-s08"><div class="kick">Supervised job and verification</div><div class="pg">8 / 11</div><div class="rule"></div>
+  <div class="h1" style="left:80px;top:130px;width:1760px;font-size:60px">JOB-0117 · 11 invoices</div>
+  <div class="mono6" style="left:80px;top:218px;width:1760px;font-size:34px">7 Verified Complete · 2 Escalated · 1 Approval Required · 1 Outcome Unknown</div>
+  <div class="mono" style="left:80px;top:274px;width:1760px;font-size:32px">INV-48219: $18,420.00 vs PO $17,980.00 · 2.45%</div>
+  <div class="mono" style="left:80px;top:326px;width:1760px;font-size:32px">Daniel approves → verify outcome</div>
+  <div class="mono" style="left:80px;top:378px;width:1760px;font-size:32px">Unknown submission: Held, not resubmitted</div>
+  <div class="shot" style="left:60px;top:460px;width:900px;height:493px"><img src="assets/img/s08-job-list.jpg" alt="Job progress list for JOB-0117 with eleven invoices and their statuses"></div>
+  <div class="shot" style="left:990px;top:460px;width:350px;height:560px"><img src="assets/img/s08-drawer.jpg" alt="Approval drawer for INV-48219: invoice $18,420.00, PO-1042 $17,980.00, variance $440.00 / 2.45%, Tier 3 approval pending"></div>
+  <div class="shot" style="left:1360px;top:460px;width:480px;height:143px"><img src="assets/img/s08-after.jpg" alt="After approval and independent readback: 8 Verified Complete, 2 Escalated, 0 Approval Required, 1 Outcome Unknown, Partially Complete"></div>
+  <div class="cap" style="left:1360px;top:619px;width:480px;font-size:28px;line-height:1.35">After approval and independent readback: 8 / 2 / 0 / 1 · Partially Complete</div>
+  <div class="cap" style="left:60px;top:967px;width:900px;font-size:26px">Before approval: 7 / 2 / 1 / 1</div></div>
+<div class="slide" id="oryn-s09"><div class="kick">Contain, correct, repair</div><div class="pg">9 / 11</div><div class="rule"></div>
+  <div class="h1" style="left:80px;top:130px;width:1760px;font-size:60px">INC-0042 · Contained · 3 cases paused</div>
+  <div class="mono6" style="left:80px;top:222px;width:1760px;font-size:36px">Kestrel handling fee: $38.50</div>
+  <div class="serif" style="left:80px;top:290px;width:1760px;font-size:56px;font-weight:600">Human correction is evidence, not policy.</div>
+  <div class="mono" style="left:80px;top:400px;width:1760px;font-size:32px">REP-0042-1 · 34 scenarios: 28 Passed + 6 expected safe escalations</div>
+  <div class="mono" style="left:80px;top:450px;width:1760px;font-size:32px">Limited release: Kestrel Components · AP East</div>
+  <div class="cap" style="left:80px;top:508px;width:1760px;font-size:26px">Scope: Interpret invoice totals · diagnosis unconfirmed (hypothesis)</div>
+  <div class="shot" style="left:80px;top:580px;width:410px;height:330px;background:#121212"><img src="assets/img/s09-incident.jpg" alt="Incident INC-0042: required amount could not be verified on 3 Kestrel invoices, unconfirmed supplier document format change" style="object-position:top"></div><div class="mono6" style="left:80px;top:926px;width:410px;font-size:30px">Contain</div><div class="arrow" style="left:494px;top:730px;width:32px;font-size:34px;text-align:center">→</div><div class="shot" style="left:530px;top:580px;width:410px;height:330px;background:#121212"><img src="assets/img/s09-correction.jpg" alt="Elena Ruiz teaches what changed: handling fee covered by the PO terms, AP-RULE-017 linked" style="object-position:top"></div><div class="mono6" style="left:530px;top:926px;width:410px;font-size:30px">Correct</div><div class="arrow" style="left:944px;top:730px;width:32px;font-size:34px;text-align:center">→</div><div class="shot" style="left:980px;top:580px;width:410px;height:330px;background:#121212"><img src="assets/img/s09-regression.jpg" alt="34 scenarios: 28 Passed, 6 Passed — Expected Safe Escalation, 0 Failed" style="object-position:top"></div><div class="mono6" style="left:980px;top:926px;width:410px;font-size:30px">Regression</div><div class="arrow" style="left:1394px;top:730px;width:32px;font-size:34px;text-align:center">→</div><div class="shot" style="left:1430px;top:580px;width:410px;height:330px;background:#121212"><img src="assets/img/s09-release.jpg" alt="Limited release: first 3 of 3 verified complete" style="object-position:top"></div><div class="mono6" style="left:1430px;top:926px;width:410px;font-size:30px">Release</div></div>
+<div class="slide" id="oryn-s10"><div class="kick">Breadth and operating controls</div><div class="pg">10 / 11</div><div class="rule"></div>
+  <div class="mono6" style="left:80px;top:150px;width:560px;font-size:34px;line-height:1.35">Operations Map · Peer guidance · Policy revalidation</div>
+  <div class="mono6" style="left:80px;top:310px;width:560px;font-size:34px;line-height:1.35">Version history · Audit export · Notifications</div>
+  <div class="serif" style="left:80px;top:470px;width:560px;font-size:50px">Supported capability is explicit; unavailable stays unavailable.</div>
+  <div class="shot" style="left:680px;top:130px;width:372px;height:220px"><img src="assets/img/s10-versions.jpg" alt="Version history"></div><div class="cap" style="left:680px;top:358px;width:372px;font-size:26px">Version history</div><div class="shot" style="left:1074px;top:130px;width:372px;height:220px"><img src="assets/img/s10-map.jpg" alt="Operations Map"></div><div class="cap" style="left:1074px;top:358px;width:372px;font-size:26px">Operations Map</div><div class="shot" style="left:1468px;top:130px;width:372px;height:220px"><img src="assets/img/s10-peer.jpg" alt="Peer guidance"></div><div class="cap" style="left:1468px;top:358px;width:372px;font-size:26px">Peer guidance</div><div class="shot" style="left:680px;top:424px;width:372px;height:220px"><img src="assets/img/s10-policy.jpg" alt="Policy revalidation"></div><div class="cap" style="left:680px;top:652px;width:372px;font-size:26px">Policy revalidation</div><div class="shot" style="left:1074px;top:424px;width:372px;height:220px"><img src="assets/img/s10-audit.jpg" alt="Audit export"></div><div class="cap" style="left:1074px;top:652px;width:372px;font-size:26px">Audit export</div><div class="shot" style="left:1468px;top:424px;width:372px;height:220px"><img src="assets/img/s10-notifs.jpg" alt="Notifications"></div><div class="cap" style="left:1468px;top:652px;width:372px;font-size:26px">Notifications</div>
+  <div class="shot" style="left:680px;top:728px;width:1160px;height:252px;overflow:hidden"><img src="assets/img/s10-capability.jpg" alt="Supported application validation matrix with Unavailable cells" style="object-fit:cover;object-position:top"></div></div>
+<div class="slide" id="oryn-s11"><div style="left:80px;top:56px;display:flex;align-items:center;font:700 96px/1 'Space Grotesk',sans-serif;letter-spacing:-.04em;white-space:nowrap"><svg style="position:static;width:77px;height:77px;margin-right:2px" viewBox="0 0 100 100" role="img" aria-label="O"><circle cx="50" cy="50" r="40" fill="none" stroke="#0A0A0A" stroke-width="13" pathLength="360" stroke-dasharray="328 32" stroke-dashoffset="44" /></svg><span style="position:static">ryn</span></div><div class="pg">11 / 11</div>
+  <div class="card" style="left:80px;top:300px;width:560px;height:430px;border-radius:8px;border:2px solid #0A0A0A;background:#fff"></div>
+  <div class="t44" style="left:112px;top:340px;width:500px;font-size:44px;line-height:1.25">Intended impact: fewer repeated investigations, clearer decisions, verifiable outcomes.</div>
+  <div class="card" style="left:680px;top:300px;width:560px;height:430px;border:2px solid #0A0A0A;background:#fff"></div>
+  <div class="t44" style="left:712px;top:340px;width:500px;font-size:44px;line-height:1.25">Next: application validation · evidence-backed verification · controlled releases</div>
+  <div class="dash" style="left:1280px;top:300px;width:560px;height:430px"></div>
+  <div class="t44" style="left:1312px;top:340px;width:500px;font-size:44px;line-height:1.25">Later: optional on-device inference</div>
+  <div class="pill" style="left:80px;top:830px">github.com/Harikeshav-R/Oryn</div></div>
+</body></html>

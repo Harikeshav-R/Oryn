@@ -1,0 +1,33 @@
+{
+  "fps": 30,
+  "durationFrames": 540,
+  "seed": 20261206,
+  "cut": "film2",
+  "clipId": "f2-n7-verify",
+  "scene": "N7",
+  "filmStartFrame": 4320,
+  "anchors": {
+    "verification-case": {"rect":{"x":372,"y":128,"width":860,"height":268}},
+    "bill-record-evidence": {"rect":{"x":388,"y":208,"width":828,"height":48}},
+    "payment-schedule-evidence": {"rect":{"x":388,"y":264,"width":828,"height":48}},
+    "outcome-verified": {"rect":{"x":612,"y":336,"width":236,"height":40}},
+    "not-verified": {"rect":{"x":612,"y":336,"width":420,"height":40}},
+    "hold-action": {"rect":{"x":612,"y":336,"width":120,"height":40}},
+    "priya-notification": {"rect":{"x":372,"y":408,"width":860,"height":52}},
+    "batch-tally": {"rect":{"x":372,"y":472,"width":860,"height":110}}
+  },
+  "events": [
+    {"frame":0,"seq":100,"entry":"S-701","type":"overlay","id":"anchor:outcome-verified","visible":false},
+    {"frame":0,"seq":101,"entry":"S-701","type":"overlay","id":"anchor:not-verified","visible":false},
+    {"frame":0,"seq":102,"entry":"S-701","type":"overlay","id":"anchor:hold-action","visible":false},
+    {"frame":0,"seq":103,"entry":"S-701","type":"overlay","id":"anchor:priya-notification","visible":false},
+    {"frame":0,"seq":104,"entry":"S-701","type":"overlay","id":"anchor:batch-tally","visible":false},
+    {"frame":180,"seq":100,"entry":"S-702","type":"overlay","id":"anchor:outcome-verified","visible":true},
+    {"frame":240,"seq":100,"entry":"S-703","type":"overlay","id":"anchor:outcome-verified","visible":false},
+    {"frame":240,"seq":101,"entry":"S-703","type":"overlay","id":"anchor:not-verified","visible":true},
+    {"frame":360,"seq":100,"entry":"S-704","type":"overlay","id":"anchor:not-verified","visible":false},
+    {"frame":360,"seq":101,"entry":"S-704","type":"overlay","id":"anchor:hold-action","visible":true},
+    {"frame":390,"seq":100,"entry":"S-704","type":"overlay","id":"anchor:priya-notification","visible":true},
+    {"frame":420,"seq":100,"entry":"S-705","type":"overlay","id":"anchor:batch-tally","visible":true}
+  ]
+}

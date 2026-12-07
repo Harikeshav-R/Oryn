@@ -1,0 +1,11 @@
+Oryn is designed to watch permitted work, help people turn examples into a reviewed playbook and a scoped agent, test the agent, and check its results against the system of record. The invoice-reconciliation story is one example: Oryn is designed for workflows in any business that can be observed on a screen.
+
+In the product design, capture, exclusions and masking stay on the employee’s device. Cloud AI works through Oryn’s managed gateway; its output does not grant business authority. People approve before execution, and consequential actions require their own authorization. The film’s independently built application interfaces and fictional company illustrate the product design, not a deployment.
+
+In the illustrated workflow, fictional employees Priya and Jamal’s examples lead to a reviewed supplier-invoice process. The supervised agent handles JOB-0118, a batch of 214 invoices: 196 are Outcome Verified, 15 are Held for mismatches, two are Escalated for missing purchase orders, and one is Observed Complete — Not Verified. For that last case, Oryn finds no bill record, holds the case separately from the 15 and notifies Priya. The illustrated workflow shifts about 63 hours of weekly matching to about six hours of review. This is a calculation, not a measured saving.
+
+In the story, fictional employee Sofia receives guidance on a covered handling fee. When a later application update moves a field, the agent stops without posting. Priya’s correction informs a tested repair, which fictional manager Marcus approves before work resumes.
+
+IBM Bob helped build this product, according to the owner. In the retained build recording, Bob checks an implementation already present; that session makes no code change or commit. In the retained review recording, Bob reviews PR 2 and reports no findings. That response is a recorded result, not proof of correctness. The middle of the displayed build recording is sped up. Film 2 additions are not attributed to Bob.
+
+Next steps include application-specific validation, evidence-backed outcome verification and controlled releases.

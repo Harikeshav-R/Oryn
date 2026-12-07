@@ -106,3 +106,8 @@ sqlite:/
 
 # Generated release translation snapshot
 /.release-localization/
+
+# Oryn demo & local tooling
+.omp/
+brag-output/
+brag-output-*/
