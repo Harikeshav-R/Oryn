@@ -508,7 +508,23 @@
     "entry": "S-1102",
     "section": "N11 Value + close",
     "start": 218,
-    "end": 224,
+    "end": 219.5,
+    "text": "That was one example."
+  },
+  {
+    "number": 65,
+    "entry": "S-1103",
+    "section": "N11 Value + close",
+    "start": 219.5,
+    "end": 226,
+    "text": "Oryn works for any workflow, in any business, that can be observed on a screen."
+  },
+  {
+    "number": 66,
+    "entry": "S-1104",
+    "section": "N11 Value + close",
+    "start": 226,
+    "end": 232,
     "text": "Oryn watches, learns, runs, checks, guides and fixes."
   }
 ]

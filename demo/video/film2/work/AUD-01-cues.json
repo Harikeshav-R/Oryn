@@ -543,7 +543,7 @@
    "name": "whoosh-short",
    "time": 212,
    "reason": "Cut to the value view at 212.0. N10 (Bob footage) carries no sound, so the whoosh starts exactly at 212.000 and its peak lands 0.1215 s (about 4 frames) after the cut.",
-   "placedTime": 212.1215
+   "placedTime": 212.121458333
   },
   {
    "entry": "S-1101",
@@ -563,15 +563,38 @@
    "entry": "S-1102",
    "name": "whoosh-short",
    "time": 218,
-   "pictureTime": 218,
-   "reason": "Hard cut to end card; mark animates 218\u2013218.5."
+   "placedTime": 218.121458333,
+   "reason": "Cut from the value view to the generality screen at 218.0; A8. Whoosh starts exactly at the cut, peak 0.1215 s later (about 4 frames)."
   },
   {
-   "entry": "S-1102",
+   "entry": "S-1103",
+   "name": "pop",
+   "time": 220.6,
+   "pictureTime": 220.6,
+   "reason": "A8: first workflow card (Invoice matching, the film's example) pops in."
+  },
+  {
+   "entry": "S-1103",
+   "name": "pop",
+   "time": 222,
+   "pictureTime": 222,
+   "reason": "A8: the dashed Your workflow card pops in last."
+  },
+  {
+   "entry": "S-1104",
+   "name": "whoosh-short",
+   "time": 226,
+   "placedTime": 226.121458333,
+   "reason": "Cut from the generality screen to the end card at 226.0; whoosh starts at the cut, peak about 4 frames later.",
+   "gainDb": -4
+  },
+  {
+   "entry": "S-1104",
    "name": "sparkle",
-   "time": 219,
-   "pictureTime": 219,
-   "reason": "Tagline begins revealing at 219; logo already settled at 218.5. URL reveals 219.2\u2013219.8."
+   "time": 227,
+   "pictureTime": 227,
+   "reason": "End card tagline begins to type (227.0); the card is the same as before A8, shifted +8 s.",
+   "gainDb": -6
   }
  ]
 }

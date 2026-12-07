@@ -9,11 +9,10 @@
 | 4 | am_adam and the nine A6 lines | The answer field carried a **new request** instead (below); no listening verdict was given | The voice listening check stays OPEN and is the owner's |
 | 5 | Recording logistics (F2-VO-02, Dec 9 afternoon) | Quiet room, microphone, headphones ready; knows the guide and teleprompter | Recorded |
 
-## OPEN: new picture and narration request (not applied by F2-AUD-01)
-Owner, verbatim in substance: add a section saying that Oryn works for literally any workflow in any business that can be observed on the screen, and that the invoice reconciler was just an example; the owner does not want people to think this is for one use case. A new screen is allowed, and the owner authorizes modifying the locked video if needed. It must be obvious and apparent that this is possible.
-- F2-AUD-01 did not touch the picture: the request needs a storyboard amendment (proposed A8 in `script/amendments.md`), new or changed narration text, possibly new timing, a scene or screen, and the film's total length, which the score, guide and ledgers assume (224.000 s, 120 BPM grid). It is a separate step ahead of F2-VO-02.
-- Impact if the 224 s total or any entry time changes: rerun `work/AUD-01-assemble.mjs` (new cue/clock facts in `work/AUD-01-cues.json`, music offset stays 8.000 s), refresh `audio/` and `assets/audio/`, re-audit; the music lift stays on bar 48 only if 96.0 s does not move. If the owner's section replaces N11 or fits inside existing windows without moving other entries, only the affected cues and the guide change.
-- Scratch narration (am_adam) and captions need the new line before the owner records.
+## RESOLVED by A8 (2026-12-07): new picture and narration request
+Owner, verbatim in substance (F2-AUD-01 form): add a section saying that Oryn works for literally any workflow in any business that can be observed on the screen, and that the invoice reconciler was just an example; the owner does not want people to think this is for one use case. A new screen is allowed, and the owner authorizes modifying the locked video if needed. It must be obvious and apparent that this is possible. The owner then said "go with your recommendations".
+- F2-AUD-01 itself did not touch the picture. The request was applied afterwards as amendment A8 (`script/amendments.md`; claim C-28; notes and deviations in `work/A8-notes.md`): the generality screen sits in N11 between the value view and the end card; the film is now 232 s; the score, guide, teleprompter and ledgers were rebuilt for 232 s (`audio/*`, `work/AUD-01-cues.json`). The numbers in this file's other sections (224 s, 55 entries, 78 cues, 227 s guide) are the pre-A8 record.
+- The owner has not seen or heard the new section, and the two new scratch lines (S-1102, S-1103) are unrated.
 
 ## Remaining issues
 - The owner's listening to the am_adam voice and nine A6 lines is open (they are scratch timing only).

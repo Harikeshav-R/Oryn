@@ -1,6 +1,6 @@
 {
   "film": {
-    "duration": 224,
+    "duration": 232,
     "bpm": 120,
     "meter": "4/4",
     "key": "A minor",
@@ -132,14 +132,14 @@
         "lowpassHz": 9000
       },
       {
-        "time": 224,
+        "time": 232,
         "gainDb": -4,
         "lowpassHz": 9000
       }
     ],
     "role": "music bed (only musical material in the film)",
     "usagePermission": "Owner-approved for Film 2 (docs/video/film2/brief.md, S08 Q1); Content ID / distributor registration not checked.",
-    "sourceWindow": "file 8.000-232.000 s -> film 0-224 s (offset is 4 bars = 1 chord loop G-Am-F-C; film bar 0 and film bar 48 (96.0 s, frame 2,880) both start a loop on G)",
+    "sourceWindow": "file 8.000-240.000 s -> film 0-232 s (offset is 4 bars = 1 chord loop G-Am-F-C; film bar 0 and film bar 48 (96.0 s, frame 2,880) both start a loop on G; extended from 224 s to 232 s by amendment A8)",
     "arcNote": "Filter-and-gain arc only (volume + cascaded low-pass keyframes on bar lines). The source is a single static loop with no arrangement change; the lift at 96.0 is a brightening and level step, not a new musical part. Not speech-aware; speech ducking belongs to F2-AUD-02.",
     "levelNote": "Bed gain -8 dB until the owner form of F2-AUD-01 (music level under speech: \"quieter\"), now -11 dB. Automation (-5 .. -1 dB) is applied on top."
   },
@@ -149,23 +149,23 @@
   },
   "outputs": {
     "audio/music.wav": {
-      "sha256": "2523eda592c37766e86f67a0cf29bdb9bf67d5a4e754e677a5d565c8e22b220d",
-      "seconds": 224
+      "sha256": "ab0acabccf9630daa174eda60a3e7096c3073fe84c1086a61574eff218547a3c",
+      "seconds": 232
     },
     "audio/sfx.wav": {
-      "sha256": "179801173c6de1c37ac6b858520ffbf4bd5ad8cef55e78bb931910b467446504",
-      "seconds": 224
+      "sha256": "30534c1d9805497ca02afe0f17102c3953da44211a464d626035fc1af222928c",
+      "seconds": 232
     },
     "audio/guide.wav": {
-      "sha256": "e2613f00aeb17e3d172cd7281238b4d2a2a6f6b53b01429769f5194003ba1792",
-      "seconds": 227
+      "sha256": "3a502ffafbe6048dbfec7d17bbea90558c4c425ae8b3d60ffc2a89c94f806c4e",
+      "seconds": 235
     },
     "assets/audio/music.wav": {
-      "sha256": "2523eda592c37766e86f67a0cf29bdb9bf67d5a4e754e677a5d565c8e22b220d",
+      "sha256": "ab0acabccf9630daa174eda60a3e7096c3073fe84c1086a61574eff218547a3c",
       "mounted": true
     },
     "assets/audio/sfx.wav": {
-      "sha256": "179801173c6de1c37ac6b858520ffbf4bd5ad8cef55e78bb931910b467446504",
+      "sha256": "30534c1d9805497ca02afe0f17102c3953da44211a464d626035fc1af222928c",
       "mounted": true
     }
   },
@@ -2340,14 +2340,14 @@
       "entry": "S-1101",
       "name": "whoosh-short",
       "requested": 212,
-      "placed": 212.1215,
+      "placed": 212.121458333,
       "pictureTime": null,
       "status": "placed",
       "reason": "Cut to the value view at 212.0. N10 (Bob footage) carries no sound, so the whoosh starts exactly at 212.000 and its peak lands 0.1215 s (about 4 frames) after the cut.",
       "id": "CUE-074",
       "variant": 0,
       "rate": 1,
-      "startTime": 212.00004166666668,
+      "startTime": 212,
       "gainMode": "peak",
       "peakGainDb": -17,
       "layers": [
@@ -2412,14 +2412,14 @@
       "entry": "S-1102",
       "name": "whoosh-short",
       "requested": 218,
-      "placed": 218.03333333333333,
-      "pictureTime": 218,
+      "placed": 218.121458333,
+      "pictureTime": null,
       "status": "placed",
-      "reason": "Hard cut to end card; mark animates 218–218.5.",
+      "reason": "Cut from the value view to the generality screen at 218.0; A8. Whoosh starts exactly at the cut, peak 0.1215 s later (about 4 frames).",
       "id": "CUE-077",
       "variant": 1,
       "rate": 1,
-      "startTime": 217.911875,
+      "startTime": 218,
       "gainMode": "peak",
       "peakGainDb": -17,
       "layers": [
@@ -2433,19 +2433,91 @@
       ]
     },
     {
-      "entry": "S-1102",
-      "name": "sparkle",
-      "requested": 219,
-      "placed": 219.03333333333333,
-      "pictureTime": 219,
+      "entry": "S-1103",
+      "name": "pop",
+      "requested": 220.6,
+      "placed": 220.63333333333333,
+      "pictureTime": 220.6,
       "status": "placed",
-      "reason": "Tagline begins revealing at 219; logo already settled at 218.5. URL reveals 219.2–219.8.",
+      "reason": "A8: first workflow card (Invoice matching, the film's example) pops in.",
       "id": "CUE-078",
       "variant": 0,
       "rate": 1,
-      "startTime": 219.00795833333333,
+      "startTime": 220.51470833333335,
       "gainMode": "peak",
       "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1103",
+      "name": "pop",
+      "requested": 222,
+      "placed": 222.03333333333333,
+      "pictureTime": 222,
+      "status": "placed",
+      "reason": "A8: the dashed Your workflow card pops in last.",
+      "id": "CUE-079",
+      "variant": 1,
+      "rate": 1,
+      "startTime": 221.91470833333332,
+      "gainMode": "peak",
+      "peakGainDb": -17,
+      "layers": [
+        {
+          "file": "../../audio/sfx/pop.mp3",
+          "sha256": "19ab7193f626ff57fdeef60b45543bac416fcbcec803cfb417abe4b271c1b352",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1104",
+      "name": "whoosh-short",
+      "requested": 226,
+      "placed": 226.121458333,
+      "pictureTime": null,
+      "status": "placed",
+      "reason": "Cut from the generality screen to the end card at 226.0; whoosh starts at the cut, peak about 4 frames later.",
+      "id": "CUE-080",
+      "variant": 2,
+      "rate": 1,
+      "startTime": 226,
+      "gainMode": "peak",
+      "peakGainDb": -21,
+      "layers": [
+        {
+          "file": "../../audio/sfx/whoosh-short.mp3",
+          "sha256": "c2efd9d902a59bf9ec5019035d7deadd17762136896b6e3cb6dd99ea50997a30",
+          "gainDb": 0,
+          "delay": 0,
+          "loop": null
+        }
+      ]
+    },
+    {
+      "entry": "S-1104",
+      "name": "sparkle",
+      "requested": 227,
+      "placed": 227.03333333333333,
+      "pictureTime": 227,
+      "status": "placed",
+      "reason": "End card tagline begins to type (227.0); the card is the same as before A8, shifted +8 s.",
+      "id": "CUE-081",
+      "variant": 0,
+      "rate": 1,
+      "startTime": 227.00795833333333,
+      "gainMode": "peak",
+      "peakGainDb": -23,
       "layers": [
         {
           "file": "../../audio/sfx/sparkle.mp3",
@@ -3207,6 +3279,22 @@
       {
         "entry": "S-1102",
         "filmTime": 218,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-1103",
+        "filmTime": 219.5,
+        "frequency": 1800,
+        "duration": 0.045,
+        "gainDb": -14,
+        "kind": "sentence"
+      },
+      {
+        "entry": "S-1104",
+        "filmTime": 226,
         "frequency": 1800,
         "duration": 0.045,
         "gainDb": -14,

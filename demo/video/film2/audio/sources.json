@@ -118,14 +118,14 @@
         "lowpassHz": 9000
       },
       {
-        "time": 224,
+        "time": 232,
         "gainDb": -4,
         "lowpassHz": 9000
       }
     ],
     "role": "music bed (only musical material in the film)",
     "usagePermission": "Owner-approved for Film 2 (docs/video/film2/brief.md, S08 Q1); Content ID / distributor registration not checked.",
-    "sourceWindow": "file 8.000-232.000 s -> film 0-224 s (offset is 4 bars = 1 chord loop G-Am-F-C; film bar 0 and film bar 48 (96.0 s, frame 2,880) both start a loop on G)",
+    "sourceWindow": "file 8.000-240.000 s -> film 0-232 s (offset is 4 bars = 1 chord loop G-Am-F-C; film bar 0 and film bar 48 (96.0 s, frame 2,880) both start a loop on G; extended from 224 s to 232 s by amendment A8)",
     "arcNote": "Filter-and-gain arc only (volume + cascaded low-pass keyframes on bar lines). The source is a single static loop with no arrangement change; the lift at 96.0 is a brightening and level step, not a new musical part. Not speech-aware; speech ducking belongs to F2-AUD-02.",
     "levelNote": "Bed gain -8 dB until the owner form of F2-AUD-01 (music level under speech: \"quieter\"), now -11 dB. Automation (-5 .. -1 dB) is applied on top."
   },

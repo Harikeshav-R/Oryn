@@ -128,4 +128,8 @@ Record each numbered sentence as `audio/vo-source/<number>.wav`. Durations are p
 
 63. **S-1101** (212.00–218.00 s; 6.00 s): Sixty-three hours of matching becomes about six hours of review, and every posted bill is checked.
 
-64. **S-1102** (218.00–224.00 s; 6.00 s): Oryn watches, learns, runs, checks, guides and fixes.
+64. **S-1102** (218.00–219.50 s; 1.50 s): That was one example.
+
+65. **S-1103** (219.50–226.00 s; 6.50 s): Oryn works for any workflow, in any business, that can be observed on a screen.
+
+66. **S-1104** (226.00–232.00 s; 6.00 s): Oryn watches, learns, runs, checks, guides and fixes.
