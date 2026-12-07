@@ -316,6 +316,7 @@ export type Settings = SettingsStore & {
 	workflowSharing?: { accountId: string; epoch: string; enabledAt: number; priorBackend: "local" | "tinfoil" } | null;
 	/** Enable account data sync for this device. Default false. */
 	dataSyncEnabled?: boolean;
+	workspaceModeAccountId?: string;
 	/** Friendly name used to partition this device's synced data. */
 	dataSyncDeviceName?: string;
 	/** Start boundary for this device's current explicit opt-in. */
@@ -1605,7 +1606,11 @@ interface SettingsContextType {
 	resetSettings: () => Promise<void>;
 	resetSetting: <K extends keyof Settings>(key: K) => Promise<void>;
 	reloadStore: () => Promise<void>;
-	loadUser: (token: string, verify?: boolean) => Promise<void>;
+	loadUser: (
+		token: string,
+		verify?: boolean,
+		options?: { claimDevice?: boolean },
+	) => Promise<void>;
 	getDataDir: () => Promise<string>;
 	isSettingsLoaded: boolean;
 	loadingError: string | null;
@@ -1665,18 +1670,18 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
 		// Native mode follows persisted account truth, including changes from
 		// another window. Invalidate before managed settings can be edited.
-		const modeKey = (user: Settings["user"]) => {
+		const modeKey = ({ user, workspaceModeAccountId }: Settings) => {
 			const entitlement = user?.entitlement;
 			const source = entitlement && typeof entitlement === "object" && !Array.isArray(entitlement)
 				? entitlement.source : null;
 			return JSON.stringify([
-				user?.id, user?.enterprise_account,
+				user?.id, user?.enterprise_account, workspaceModeAccountId,
 				getLocalPlanPolicy(user as any), source,
 			]);
 		};
-		let previousUser = modeKey(settings.user);
+		let previousUser = modeKey(settings);
 		const unsubscribe = settingsStore.listen((newSettings) => {
-			const nextUser = modeKey(newSettings.user);
+			const nextUser = modeKey(newSettings);
 			if (nextUser !== previousUser) {
 				previousUser = nextUser;
 				invalidateEnterpriseBuildStatus();
@@ -2045,7 +2050,11 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 		return `${homeDirPath}/.oryn`;
 	};
 
-	const loadUser = async (token: string, verify = false) => {
+	const loadUser = async (
+		token: string,
+		verify = false,
+		options?: { claimDevice?: boolean },
+	) => {
 		// Every background verifier funnels through loadUser. E2E account fixtures
 		// already contain their scenario's exact server response, and their tokens
 		// must never be sent to the production account API. Check this webview's
@@ -2084,6 +2093,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 			}
 		};
 		try {
+			const requestStartedAt = Date.now();
 			const response = await fetch(
 				orynWebUrl("/api/user", "https://oryn.dev"),
 				{
@@ -2093,8 +2103,16 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 					},
 					// verify=true asks the server to consult Stripe directly (used by the
 					// entitlement gate right after purchase); normal polls omit it to keep
-					// the hot path off Stripe.
-					body: JSON.stringify({ token, ...(verify ? { verify: true } : {}) }),
+					// the hot path off Stripe. device_id enables per-plan active device
+					// tracking and eviction enforcement on the server.
+					body: JSON.stringify({
+						token,
+						...(verify ? { verify: true } : {}),
+						...(settingsRef.current.deviceId
+							? { device_id: settingsRef.current.deviceId }
+							: {}),
+						...(options?.claimDevice ? { claim_device: true } : {}),
+					}),
 				},
 			);
 
@@ -2135,7 +2153,7 @@ export const SettingsProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 				throw new Error("account session was rejected by the server");
 			}
 
-			const userData = normalizeAppUser(data.user, token) as User;
+			const userData = normalizeAppUser(data.user, token, requestStartedAt) as User;
 			const localPlanPolicy = getLocalPlanPolicy(userData as any);
 			if (localPlanPolicy === "unknown") {
 				// Preserve the authenticated identity so the user can retry, but

@@ -17,19 +17,23 @@ import {
   AppUser,
   ENTERPRISE_BUILDS_URL,
   ENTERPRISE_DOWNLOAD_URL,
+  getDeviceLimitStatus,
   getEnterpriseAccount,
   getLocalPlanPolicy,
+  getOrgSeatAvailable,
   getPaidPlanPolicyDeadlineMs,
   hasAppEntitlement,
   hasConsumerAppSubscription,
   isDevBillingBypassEnabled,
   isDevLoginSkipEnabled,
   isDevLoginEnabled,
+  isDeviceLimitExceeded,
   isTokenHydrationCandidate,
   isTokenHydrationPending,
   needsAppEntitlementRefresh,
   normalizePlanLabel,
   PRICING_URL,
+  TEAM_SEAT_REQUEST_URL,
   TOKEN_HYDRATION_GRACE_MS,
 } from "@/lib/app-entitlement";
 import { useSettings } from "@/lib/hooks/use-settings";
@@ -139,6 +143,10 @@ export function AppEntitlementGate({
   const licenseKeyAllowed = !managedPolicy?.requireAccountLogin;
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [refreshError, setRefreshError] = useState<string | null>(null);
+  const [seatRequestSubmitting, setSeatRequestSubmitting] = useState(false);
+  const [seatRequestSent, setSeatRequestSent] = useState(false);
+  const [seatRequestError, setSeatRequestError] = useState<string | null>(null);
+  const [isClaimingDevice, setIsClaimingDevice] = useState(false);
   const [devToken, setDevToken] = useState("");
   const [devSubmitting, setDevSubmitting] = useState(false);
   const [devError, setDevError] = useState<string | null>(null);
@@ -168,8 +176,16 @@ export function AppEntitlementGate({
   const localPlanPolicy = getLocalPlanPolicy(user);
   const needsRefresh = needsAppEntitlementRefresh(user);
   const enterpriseAccount = getEnterpriseAccount(user);
+  const orgSeatAvailable = getOrgSeatAvailable(user);
+  const deviceLimitStatus = getDeviceLimitStatus(user);
+  const deviceLimitExceeded = isDeviceLimitExceeded(user);
   const isOnboardingRoute =
     typeof window !== "undefined" && window.location.pathname === "/onboarding";
+
+  useEffect(() => {
+    setSeatRequestSent(orgSeatAvailable?.request_status === "pending");
+    setSeatRequestError(null);
+  }, [orgSeatAvailable?.team_id, orgSeatAvailable?.license_id, orgSeatAvailable?.request_status]);
 
   // loadUser is re-created on every render (it is NOT memoized), so the
   // background re-verify poll below can't depend on its identity without
@@ -273,19 +289,38 @@ export function AppEntitlementGate({
     enterpriseAccount?.requires_enterprise_app === true &&
     (!hasConsumerSubscription ||
       enterpriseAccount.restrict_consumer_build_access === true);
+  const shouldGateForOrgSeat =
+    !devBypass &&
+    !devLoginSkip &&
+    !isManagedDeployment &&
+    Boolean(user?.token) &&
+    !shouldGateForEnterpriseApp &&
+    localPlanPolicy === "verified-free" &&
+    Boolean(orgSeatAvailable);
+  const shouldGateForDeviceLimit =
+    !devBypass &&
+    !devLoginSkip &&
+    !isManagedDeployment &&
+    Boolean(user?.token) &&
+    !shouldGateForEnterpriseApp &&
+    deviceLimitExceeded;
   const shouldGateForEntitlement = shouldGateForUnknownConsumerPolicy;
   // Onboarding owns ordinary consumer sign-in and Enterprise-build auth.
   // Once build detection confirms this is the consumer app, however, a
-  // restricted enterprise member must not advance into consumer setup.
+  // restricted enterprise member or a shadow-seat corporate signup must not
+  // advance into standalone consumer setup.
   const shouldGate = authenticationStatus === "not_required"
     ? false
     : isOnboardingRoute
-    ? isManagedDeploymentResolved && shouldGateForEnterpriseApp
+    ? isManagedDeploymentResolved &&
+      (shouldGateForEnterpriseApp || shouldGateForOrgSeat)
     : !isManagedDeploymentResolved
       ? true
       : isManagedDeployment
         ? !isManagedAuthenticated
         : shouldGateForEnterpriseApp ||
+          shouldGateForOrgSeat ||
+          shouldGateForDeviceLimit ||
           shouldGateForConsumerLogin ||
           shouldGateForUnknownConsumerPolicy;
   const enterpriseAuthenticationPending =
@@ -341,9 +376,13 @@ export function AppEntitlementGate({
         ? "enterprise_login_required"
         : shouldGateForEnterpriseApp
           ? "enterprise_app_required"
-          : shouldGateForConsumerLogin
-            ? "consumer_login_required"
-            : "plan_verification_required",
+          : shouldGateForOrgSeat
+            ? "org_seat_available"
+            : shouldGateForDeviceLimit
+              ? "device_limit_exceeded"
+              : shouldGateForConsumerLogin
+                ? "consumer_login_required"
+                : "plan_verification_required",
       plan: user?.subscription_plan ?? null,
       app_entitled: user?.app_entitled ?? null,
       // Diagnostics for the enterprise post-update loop (SCR-132).
@@ -353,7 +392,11 @@ export function AppEntitlementGate({
         ? "enterprise_login"
         : shouldGateForEnterpriseApp
           ? "enterprise_app"
-          : "entitlement",
+          : shouldGateForOrgSeat
+            ? "org_seat"
+            : shouldGateForDeviceLimit
+              ? "device_limit"
+              : "entitlement",
     });
   }, [
     isSettingsLoaded,
@@ -362,6 +405,8 @@ export function AppEntitlementGate({
     shouldGateForConsumerLogin,
     shouldGateForUnknownConsumerPolicy,
     shouldGateForEnterpriseApp,
+    shouldGateForOrgSeat,
+    shouldGateForDeviceLimit,
     isManagedDeployment,
     authenticationStatus,
     enterpriseAuthenticationPending,
@@ -473,6 +518,25 @@ export function AppEntitlementGate({
     }
   }, [loadUser, user?.token]);
 
+  const claimThisDevice = useCallback(async () => {
+    const token = user?.token;
+    if (!token) return;
+    setIsClaimingDevice(true);
+    setRefreshError(null);
+    try {
+      await loadUser(token, false, { claimDevice: true });
+      posthog.capture("app_entitlement_device_claimed", {
+        plan: user?.subscription_plan ?? null,
+        limit: deviceLimitStatus?.limit ?? null,
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "could not activate this device";
+      setRefreshError(message);
+    } finally {
+      setIsClaimingDevice(false);
+    }
+  }, [deviceLimitStatus?.limit, loadUser, user?.subscription_plan, user?.token]);
+
   const useDifferentAccount = useCallback(async () => {
     await updateSettings({ user: null as any });
     try {
@@ -488,13 +552,45 @@ export function AppEntitlementGate({
     commands.openLoginWindow(true, null);
   }, [updateSettings]);
 
-  const downloadEnterpriseApp = useCallback(() => {
+  const downloadOryn = useCallback(() => {
     const url = getEnterpriseDownloadUrl();
     posthog.capture("app_entitlement_enterprise_download_clicked", {
       org_name: enterpriseAccount?.org_name ?? null,
     });
     openUrl(url).catch(() => window.open(url, "_blank"));
   }, [enterpriseAccount?.org_name]);
+
+  const requestOrgSeat = useCallback(async () => {
+    const token = user?.token;
+    if (!token) return;
+    setSeatRequestSubmitting(true);
+    setSeatRequestError(null);
+    try {
+      const response = await fetch(TEAM_SEAT_REQUEST_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new Error(body?.error || `request failed (${response.status})`);
+      }
+      setSeatRequestSent(true);
+      posthog.capture("app_entitlement_org_seat_requested", {
+        org_name: orgSeatAvailable?.org_name ?? null,
+        domain: orgSeatAvailable?.domain ?? null,
+      });
+      await loadUser(token, false).catch(() => {});
+    } catch (err) {
+      setSeatRequestError(
+        err instanceof Error ? err.message : "could not send seat request",
+      );
+    } finally {
+      setSeatRequestSubmitting(false);
+    }
+  }, [loadUser, orgSeatAvailable?.domain, orgSeatAvailable?.org_name, user?.token]);
 
   // Dev/preview only: deep links do not reach the `bun tauri dev` binary on
   // macOS, so paste the login token (or the whole oryn://...api_key=...
@@ -829,13 +925,13 @@ export function AppEntitlementGate({
   if (shouldGateForEnterpriseApp) {
     return (
       <EntitlementShell
-        title={ui("Enterprise app required")}
-        description={ui("{value1} belongs to {value2}. download the oryn enterprise app so this device follows workspace policy and uploads to your org storage.", { value1: email, value2: enterpriseOrgName })}
+        title={ui("Workspace access required")}
+        description={ui("{value1} belongs to {value2}. Install the latest Oryn and sign in to apply your workspace’s recording and upload policies.", { value1: email, value2: enterpriseOrgName })}
       >
         <div className="flex flex-col gap-3">
-          <Button onClick={downloadEnterpriseApp} className="w-full gap-2">
+          <Button onClick={downloadOryn} className="w-full gap-2">
             <Download className="h-4 w-4" />
-            Download enterprise app
+            Download Oryn
           </Button>
           <Button
             onClick={() =>
@@ -847,7 +943,7 @@ export function AppEntitlementGate({
             className="w-full gap-2"
           >
             <Building2 className="h-4 w-4" />
-            Open enterprise builds
+            Open workspace downloads
           </Button>
           <Button
             onClick={useDifferentAccount}
@@ -856,6 +952,112 @@ export function AppEntitlementGate({
           >
             Use different account
           </Button>
+        </div>
+        {devLoginBlock}
+      </EntitlementShell>
+    );
+  }
+
+  if (shouldGateForOrgSeat && orgSeatAvailable) {
+    const targetOrgName =
+      orgSeatAvailable.org_name || orgSeatAvailable.domain || "your organization";
+    return (
+      <EntitlementShell
+        title={
+          seatRequestSent
+            ? ui("Seat request sent")
+            : ui("Your team is already on Oryn")
+        }
+        description={
+          seatRequestSent
+            ? ui(
+                "We notified your {value1} admin about {value2}. Once they invite you, click Refresh access to unlock Oryn.",
+                { value1: targetOrgName, value2: email },
+              )
+            : ui(
+                "{value1} belongs to {value2}. Request a seat from your admin instead of starting a standalone free account.",
+                { value1: email, value2: targetOrgName },
+              )
+        }
+      >
+        <div className="flex flex-col gap-3">
+          {!seatRequestSent && (
+            <Button
+              onClick={() => void requestOrgSeat()}
+              disabled={seatRequestSubmitting}
+              className="w-full gap-2"
+            >
+              <Building2 className="h-4 w-4" />
+              {seatRequestSubmitting
+                ? ui("Sending request…")
+                : ui("Request a seat from your admin")}
+            </Button>
+          )}
+          <Button
+            onClick={() => void refreshUser()}
+            variant={seatRequestSent ? "default" : "outline"}
+            disabled={isRefreshing}
+            className="w-full gap-2"
+          >
+            <RefreshCw className={`h-4 w-4 ${isRefreshing ? "animate-spin" : ""}`} />
+            {isRefreshing ? ui("Checking…") : ui("Refresh access")}
+          </Button>
+          <Button
+            onClick={useDifferentAccount}
+            variant="ghost"
+            className="w-full"
+          >
+            {ui("Use different account")}
+          </Button>
+          {(seatRequestError || refreshError) && (
+            <p className="font-mono text-[11px] leading-5 text-destructive">
+              {seatRequestError || refreshError}
+            </p>
+          )}
+        </div>
+        {devLoginBlock}
+      </EntitlementShell>
+    );
+  }
+
+  if (shouldGateForDeviceLimit) {
+    const deviceLimit = deviceLimitStatus?.limit ?? 1;
+    const deviceNoun = deviceLimit === 1 ? "active device" : "active devices";
+    return (
+      <EntitlementShell
+        title={ui("Device limit reached")}
+        description={ui(
+          "Your {value1} plan includes {value2} {value3}. Oryn is active on another device, so capture is paused here.",
+          { value1: planLabel, value2: String(deviceLimit), value3: deviceNoun },
+        )}
+      >
+        <div className="flex flex-col gap-3">
+          <Button onClick={openPricing} className="w-full gap-2">
+            <CreditCard className="h-4 w-4" />
+            {ui("Upgrade plan")}
+          </Button>
+          <Button
+            onClick={() => void claimThisDevice()}
+            variant="outline"
+            disabled={isClaimingDevice || isRefreshing}
+            className="w-full gap-2"
+          >
+            <RefreshCw className={`h-4 w-4 ${isClaimingDevice ? "animate-spin" : ""}`} />
+            {isClaimingDevice ? ui("Switching device…") : ui("Use this device instead")}
+          </Button>
+          <Button
+            onClick={() => void refreshUser()}
+            variant="ghost"
+            disabled={isRefreshing || isClaimingDevice}
+            className="w-full"
+          >
+            {isRefreshing ? ui("Checking…") : ui("Refresh status")}
+          </Button>
+          {refreshError && (
+            <p className="font-mono text-[11px] leading-5 text-destructive">
+              {refreshError}
+            </p>
+          )}
         </div>
         {devLoginBlock}
       </EntitlementShell>
