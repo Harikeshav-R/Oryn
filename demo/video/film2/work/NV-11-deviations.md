@@ -11,3 +11,11 @@
 **D5 · Storyboard motion `scale 1.00→1.06` is a highlight (A4).** `value-view` outline, 0–5.9667 s, linear, no dim (the product margin is blank). Extra highlights on the three other anchors follow the voice and the product fades; windows chosen here, not in the storyboard. Last sidecar frame is f179 so the final hide lands on the cut (6.0 s).
 
 **D6 · Not done / for assembly.** No scene audio (SFX cues listed in NV-11-notes.md). Dim is 0.55 as in the design rule; owner may prefer 0.60 or 1.0 on review. No full-project check and no preview run (not required).
+
+## A8 · Generality insert
+
+**D7 · Intro timing adjusted for reading.** Owner delegated decision: fade in 218.0–218.3, hold until 219.5 (1.2 s for four words), fade out 219.5–219.7. Headline fades in 219.6–220.0, overlapping for 0.1 s; other A8 timings remain unchanged.
+
+**D8 · Shared stage legend.** Each workflow card has six filled ink dots in the same order; the full stage names appear once above the grid. Repeating six labels inside each card would violate the 19 px authored text floor.
+
+**D9 · Value baseline recovered.** The original `work/nv11-snaps/` directory is absent. Snapshots of the pre-A8 committed scene in an isolated project match the updated scene at 212.001, 215.001 and 217.9677 by PNG hash.

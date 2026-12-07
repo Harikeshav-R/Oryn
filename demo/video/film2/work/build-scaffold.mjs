@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 const PROJECT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const CHECK = process.argv.includes("--check");
 
-// id, film start (s), duration (s), first/last S-ID (storyboard v1.0 + A1-A5), plain heading. Sum of durations = 224.
+// id, film start (s), duration (s), first/last S-ID (storyboard v1.0 + A1-A8), plain heading. Sum of durations = 232 (A8 added 8 s to N11).
 const SCENES = [
   { id: "n01-hook", start: 0, dur: 16, sids: "S-101 to S-103", title: "Hook" },
   { id: "n02-work", start: 16, dur: 16, sids: "S-201 to S-204", title: "Priya's work" },
@@ -24,16 +24,16 @@ const SCENES = [
   { id: "n08-guide", start: 162, dur: 14, sids: "S-801 to S-803", title: "Guide" },
   { id: "n09-fix", start: 176, dur: 22, sids: "S-901 to S-907", title: "Fix" },
   { id: "n10-bob", start: 198, dur: 14, sids: "S-1001 to S-1003", title: "Built with IBM Bob" },
-  { id: "n11-close", start: 212, dur: 12, sids: "S-1101 to S-1102", title: "Value and close" },
+  { id: "n11-close", start: 212, dur: 20, sids: "S-1101 to S-1104", title: "Value and close" },
 ];
 
-// Sanity: contiguous, absolute, 224 s.
+// Sanity: contiguous, absolute, 232 s.
 let cursor = 0;
 for (const s of SCENES) {
   if (s.start !== cursor) throw new Error(`${s.id}: start ${s.start} breaks contiguity at ${cursor}`);
   cursor += s.dur;
 }
-if (cursor !== 224) throw new Error(`scene durations sum to ${cursor}, expected 224`);
+if (cursor !== 232) throw new Error(`scene durations sum to ${cursor}, expected 232`);
 
 const fontsCss = readFileSync(join(PROJECT, "assets/kit/snippets/fonts.css"), "utf8").trimEnd();
 const fmt = (n) => (Number.isInteger(n) ? `${n}.0` : String(n));
@@ -107,5 +107,5 @@ for (const s of SCENES) {
   writeFileSync(path, out);
   console.log(`wrote  ${s.id}  ${s.start}/${s.dur}  ${s.sids}`);
 }
-console.log(`${SCENES.length} scenes, ${built} already built, total 224 s`);
+console.log(`${SCENES.length} scenes, ${built} already built, total 232 s`);
 if (CHECK && drift) process.exit(1);

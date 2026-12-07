@@ -12,15 +12,15 @@ const hosts = [
   ['n01-hook', 0, 16], ['n02-work', 16, 32], ['n03-watch', 32, 50],
   ['n04-how', 50, 68], ['n05-learn', 68, 96], ['n06-run', 96, 144],
   ['n07-check', 144, 162], ['n08-guide', 162, 176], ['n09-fix', 176, 198],
-  ['n10-bob', 198, 212], ['n11-close', 212, 224],
+  ['n10-bob', 198, 212], ['n11-close', 212, 232],
 ];
 const errors = [];
 const differences = [];
 const flags = [];
 const fail = (message) => errors.push(message);
 const clips = [...fragment.matchAll(/<audio\b[^>]*>/g)].map(([tag]) => Object.fromEntries([...tag.matchAll(/([\w-]+)="([^"]*)"/g)].map((m) => [m[1], m[2]])));
-if (manifest.length !== 55) fail(`Manifest count ${manifest.length}, expected 55`);
-if (clips.length !== 55) fail(`Fragment count ${clips.length}, expected 55`);
+if (manifest.length !== 57) fail(`Manifest count ${manifest.length}, expected 57`);
+if (clips.length !== 57) fail(`Fragment count ${clips.length}, expected 57`);
 console.log('S-ID | host | start | ffprobe duration | end | slack | window end');
 for (let i = 0; i < manifest.length; i++) {
   const entry = manifest[i];

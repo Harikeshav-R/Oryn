@@ -11,3 +11,24 @@
 - Checks (run in `demo/video/film2`): lint 0 errors; 14 stills identical across forward/reverse/shuffled seek orders; stills in `work/nv11-snaps/` (23 times, 212.0 → 223.9667); banned words only `Array.prototype`/`Object.prototype` in kit JS.
 - Offsets: data-start 0 / media-start 0; decoded-frame match at f62/64/66 exact, f122/124/126 within 1 frame (measurement floor; scaling differs from the browser). Static frames cannot show an offset.
 - SFX cues for F2-AUD-01 (not in scene): whoosh 212.0, pop 214.0, chime 216.0, whoosh 218.0, sparkle 219.0.
+
+## A8 · Generality insert
+
+- N11 now spans film 212–232 s, local 0–20; the value view and highlights remain 212–218. Cuts: 218.0 to generality, 226.0 to the original end card.
+- Intro fades in 218.0–218.3, holds to 219.5, then fades out 219.5–219.7. Headline fades 219.6–220.0; sub-line fades 220.0–220.5; the shared six-stage legend fades 220.1–220.5.
+- Card entrances start at 220.6, 220.8, 221.0, 221.2, 221.4, 221.6, 221.8 and 222.0 respectively; each settles 0.4 s later. The last card settles 222.4; the complete grid holds until 226.0. Six filled dots per card correspond to the shared Watch · Learn · Run · Check · Guide · Fix legend.
+- End card mark 226.0–226.5; tagline 227.0–227.6; URL 227.2–227.8; settled through 231.9667. SFX anchors: 218.0 cut, 220.6 first card, 222.0 last card, 226.0 cut, 227.0 tagline.
+
+| Text | Words | Required hold | Settled hold |
+|---|---:|---:|---:|
+| That was one example. | 4 | 1.2 s | 1.2 s (218.3–219.5) |
+| Any workflow, in any business | 5 | 1.5 s | 6.0 s |
+| that can be observed on a screen | 7 | 2.1 s | 5.5 s |
+| Six-stage legend | 6 | 1.8 s | 5.5 s |
+| Longest card label | 2 | 0.6 s | ≥3.6 s |
+| This film | 2 | 0.6 s | 5.0 s |
+| End tagline | 6 | 1.8 s | 4.4 s |
+| End URL | 1 | 0.3 s | 4.2 s |
+
+- Isolated 232 s project: lint 0 errors / 9 existing warnings; `check --json` ok, layout 0 errors. Snapshots are in `work/a8-snaps/`; forward, reverse and shuffled seeks matched at ten sampled times. Generated source banned-word scan found only kit `Array.prototype` and `Object.prototype`.
+- Value frames at 212.001, 215.001 and 217.9677 are PNG-hash identical to snapshots of the pre-A8 committed scene in an isolated copy.

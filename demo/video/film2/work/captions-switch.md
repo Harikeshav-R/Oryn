@@ -5,7 +5,7 @@ Use exactly one caption host and its matching narration lane in each root compos
 For an owner render, copy the completed `index.html` to `index-owner.html` in the same project directory. In the copy, replace the entire `n-captions-ai` host element with:
 
 ```html
-<div id="n-captions-owner" data-composition-id="n-captions-owner" data-composition-src="compositions/n-captions-owner.html" data-start="0" data-duration="224" data-track-index="2" data-track-kind="captions" data-width="1920" data-height="1080" data-layout-allow-caption-zone></div>
+<div id="n-captions-owner" data-composition-id="n-captions-owner" data-composition-src="compositions/n-captions-owner.html" data-start="0" data-duration="232" data-track-index="2" data-track-kind="captions" data-width="1920" data-height="1080" data-layout-allow-caption-zone></div>
 ```
 
 Add `#n-captions-owner { z-index: 80; pointer-events: none; }` to the root stylesheet; this rule is absent from the default root. Remove every `f2-vo-ai-*` track 6 audio element from the owner copy and add the approved, timed `f2-vo-owner-*` audio elements on track 7. Do not add owner audio until the owner recording and its timing exist. Never mount both caption hosts or both narration lanes in one render. To switch back, use the untouched AI root, or reverse both replacements together.
