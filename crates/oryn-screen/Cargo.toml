@@ -20,9 +20,11 @@ e2e = []
 
 [dependencies]
 oryn-fs = { path = "../oryn-fs" }
+oryn-config = { path = "../oryn-config" }
 oryn-a11y = { path = "../oryn-a11y" }
 serde_json = { workspace = true }
 chrono = { workspace = true }
+uuid = { workspace = true }
 
 # async
 tokio = { workspace = true }

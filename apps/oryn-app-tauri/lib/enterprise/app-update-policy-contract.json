@@ -1,0 +1,14 @@
+{
+  "modes": [
+    "auto_detect",
+    "oryn",
+    "mdm",
+    "manual"
+  ],
+  "default": {
+    "mode": "oryn",
+    "default_auto_update": false,
+    "allow_employee_override": true,
+    "channel": "enterprise"
+  }
+}
