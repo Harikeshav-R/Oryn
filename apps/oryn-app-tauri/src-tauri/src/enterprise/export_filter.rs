@@ -505,6 +505,8 @@ mod tests {
 
     fn frame(id: i64, text: &str) -> FrameRow {
         FrameRow {
+            monitor_name: None,
+            focused: None,
             frame_id: id,
             timestamp: "2026-11-28T00:00:00Z".into(),
             app_name: None,
@@ -678,6 +680,8 @@ mod snapshot_refusal_tests {
             }
         }
         let frame = FrameRow {
+            monitor_name: None,
+            focused: None,
             frame_id: 1,
             timestamp: "2026-11-11T01:00:00Z".into(),
             app_name: None,

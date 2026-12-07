@@ -7,7 +7,7 @@ members = ["wer-dump-helper", "windows/persistence-supervisor", "release-router-
 
 [package]
 name = "oryn-app"
-version = "2.7.199"
+version = "2.7.203"
 description = "24/7 memory for your desktop. 100% local."
 authors = ["you"]
 license = ""
@@ -245,9 +245,8 @@ pbkdf2 = "0.12.2"
 sha1 = "0.10"
 
 [target.'cfg(target_os = "windows")'.dependencies]
-proxyres = "=1.5.7"
-hyper-util = { version = "0.1", features = ["client-proxy"] }
-http-v1 = { package = "http", version = "1" }
+# The HTTP plugin uses reqwest 0.12; include Windows roots alongside its bundled roots.
+tauri-plugin-http = { version = "=2.5.7", features = ["rustls-tls-native-roots"] }
 # The native win32 overlay pill. Replaces the WebView2 shortcut-reminder window
 # on windows; linux keeps the webview one.
 oryn-overlay-win = { path = "../../../crates/oryn-overlay-win" }
@@ -374,6 +373,10 @@ whisper-rs = { git = "https://github.com/EzraEllette/whisper-rs.git", rev = "b64
 ignored = ["tauri-utils", "oryn-redact", "thiserror", "oryn-sync", "oryn-telemetry-wire", "eventkit-rs"]
 
 [patch.crates-io]
+proxyres = { path = "../../../third-party/proxyres-1.5.7" }
+# Keep in sync with the root workspace, which has a separate lockfile.
+reqwest-012 = { package = "reqwest", path = "../../../third-party/reqwest-0.12.28" }
+reqwest-013 = { package = "reqwest", path = "../../../third-party/reqwest-0.13.4" }
 # macOS tray menus can outlive the Rust `Menu` that created them while the
 # native menu is open. This fork stores an Rc<MenuChild> on NSMenuItem instead
 # of a raw pointer so stale AppKit items keep their Rust click data alive.

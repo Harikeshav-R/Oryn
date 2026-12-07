@@ -1424,6 +1424,8 @@ mod tests {
                 "dev-a",
                 "alice-mbp",
                 &[FrameRow {
+                    monitor_name: None,
+                    focused: None,
                     accessibility_tree: None,
                     frame_id: 1,
                     timestamp: "2026-11-21T10:00:00Z".to_string(),
