@@ -236,12 +236,6 @@
     "og:image": "https://oryn.app/og-image.png",
     "twitter:site": "@oryn"
   },
-  "integrations": {
-    "posthog": {
-      "apiKey": "phc_Bt8GoTBPgkCpDrbaIZzJIEYt0CrJjhBiuLaBck1clce",
-      "apiHost": "https://eu.i.posthog.com"
-    }
-  },
   "redirects": [
     {
       "source": "/pipes",
