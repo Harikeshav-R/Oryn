@@ -180,17 +180,17 @@ S-ID ranges mean all actual storyboard IDs in that section, not a claim that a p
 | [x] | F2-KIT-05 | Hook, value and close (N1, N11) | SB-02; F2-STG-05/06. |
 | [x] | F2-VO-01 | AI scratch voice (all, 0–224) | SB-02. |
 | [x] | F2-NV-00 | Film scaffold (all, 0–224) | KIT-01…05. |
-| [ ] | F2-NV-01 | Hook (S-101…, 0–16) | NV-00, CAP-04…06. |
-| [ ] | F2-NV-02 | Priya's work (S-201…, 16–32) | NV-00, CAP-01. |
-| [ ] | F2-NV-03 | Watch (S-301…, 32–50) | NV-00, CAP-02. |
-| [ ] | F2-NV-04 | How it works (S-401…, 50–68) | NV-00, KIT-03. |
-| [ ] | F2-NV-05 | Learn (S-501…, 68–96) | NV-00, CAP-03. |
-| [ ] | F2-NV-06 | Run (S-601…, 96–144) | NV-00, CAP-04/05, KIT-04. |
-| [ ] | F2-NV-07 | Check (S-701…, 144–162) | NV-00, CAP-06. |
-| [ ] | F2-NV-08 | Guide (S-801…, 162–176) | NV-00, CAP-07. |
-| [ ] | F2-NV-09 | Fix (S-901…, 176–198) | NV-00, CAP-08. |
-| [ ] | F2-NV-10 | Built with IBM Bob (S-1001…, 198–212) | NV-00, FTG-01, F2-STG-07. |
-| [ ] | F2-NV-11 | Value + close (S-1101…, 212–224) | NV-00, CAP-09, KIT-05. |
+| [x] | F2-NV-01 | Hook (S-101…, 0–16) | NV-00, CAP-04…06. |
+| [x] | F2-NV-02 | Priya's work (S-201…, 16–32) | NV-00, CAP-01. |
+| [x] | F2-NV-03 | Watch (S-301…, 32–50) | NV-00, CAP-02. |
+| [x] | F2-NV-04 | How it works (S-401…, 50–68) | NV-00, KIT-03. |
+| [x] | F2-NV-05 | Learn (S-501…, 68–96) | NV-00, CAP-03. |
+| [x] | F2-NV-06 | Run (S-601…, 96–144) | NV-00, CAP-04/05, KIT-04. |
+| [x] | F2-NV-07 | Check (S-701…, 144–162) | NV-00, CAP-06. |
+| [x] | F2-NV-08 | Guide (S-801…, 162–176) | NV-00, CAP-07. |
+| [x] | F2-NV-09 | Fix (S-901…, 176–198) | NV-00, CAP-08. |
+| [x] | F2-NV-10 | Built with IBM Bob (S-1001…, 198–212) | NV-00, FTG-01, F2-STG-07. |
+| [x] | F2-NV-11 | Value + close (S-1101…, 212–224) | NV-00, CAP-09, KIT-05. |
 | [ ] | F2-NV-assemble | Assemble all scenes (0–224) | NV-01…11. |
 | [ ] | F2-NV-polish | Polish and owner picture lock (0–224) | NV-assemble; owner approval. |
 | [ ] | F2-AUD-01 | Score, cues and recording guide (0–224) | NV-polish. |
@@ -250,6 +250,7 @@ Recorded 2026-12-06 after F2-SB-02 and the first parallel wave. Every agent read
 
 **Film scaffold (S05)**
 - F2-NV-00 (2026-12-06, commit fa83000): `demo/video/film2/` scaffolded and lint/check clean (0 errors, 0 warnings; preview HTTP 200; 10/10 local fonts; no network). Files: `index.html` (root `main`, 224 s, 30 fps, 1920×1080), `package.json`/`hyperframes.json`/`.gitignore`/`AGENTS.md`/`CLAUDE.md` (copied from the hackathon project), `assets/vendor/gsap.min.js` (3.15.0), `assets/kit/` + `compositions/kit/` (kit synced, 42 files, manifest `assets/kit/.kit-sync.json`; re-run `node demo/video/stage-kit/sync.mjs --target demo/video/film2` after a kit change), `script` → `docs/video/film2/script`, `work/`. Eleven absolute hosts on graphics track 1, host id = `data-composition-id` = `#root` id = timeline key = `compositions/<id>.html`: `n01-hook` 0/16, `n02-work` 16/16, `n03-watch` 32/18, `n04-how` 50/18, `n05-learn` 68/28, `n06-run` 96/48, `n07-check` 144/18, `n08-guide` 162/14, `n09-fix` 176/22, `n10-bob` 198/14, `n11-close` 212/12. Each scene file is a generated slot shell (`work/build-scaffold.mjs`; marker `(F2-NV-00 slot shell)`): the NV step replaces its whole file (template, `#root`, fonts, one paused timeline), keeps the id and adds its own `data-composition-variables`; the slate and slot-clock rule must not survive. The integrator copies the nine clip pairs into `assets/clips/` once before the NV wave (D16); scenes only reference them. Track map: 1 scenes · 2 captions · 4 music and 5 sfx (F2-AUD-01, comment only) · 6 AI scratch narration (52 `f2-vo-ai-<S-ID>` clips at the manifest entry starts) · 7 owner narration (reserved). The scratch voice is timing only; the owner's listening check happens at F2-NV-polish and the master true-peak limiter (-1.5 dBTP) is declared in F2-AUD-02 (owner decisions in `…-deviations.md`). Tight fits S-204 0.096 s, S-402 0.053 s, S-705 0.053 s; `work/audio-check.mjs` re-verifies. Captions: `n-captions-ai` mounted (z 80, empty), `n-captions-owner` reserved; one host and one narration lane per render, recipe in `work/captions-switch.md` (`index-owner.html` + `--composition`). Scenes do not draw captions or the root rail: the rail is a scene-local viewport sibling in each of N3 and N5–N9 (kit `film2-rail`). Ledger of every NV input (clip pairs with sha256, frame counts, SFX frames, kit line ranges, traps, missing items): `demo/video/film2/work/F2-NV-00-inputs.md`. Notes and deviations (D1…D16): `demo/video/film2/work/F2-NV-00-notes.md`, `…-deviations.md`. New reading text must be ≥28 px delivered, about 19 authored px (`check` raises `text_below_floor`, D14). Pinned CLI is 0.9.85 in `package.json`, PATH CLI is 0.10.17; both pass.
+- F2-NV-01…11 (2026-12-06, one wave, built; no finished picture, final mix or owner approval claimed): eleven scenes replace the shells at unchanged host starts/durations; every scene is one `<template>` with one paused timeline under its id, camera 1.00, no audio, captured cursor only. Notes `demo/video/film2/work/F2-NV-wave-notes.md`, consolidated deviations `F2-NV-wave-deviations.md` (D1…D12), per-scene `NV-NN-notes.md` / `NV-NN-deviations.md`. Per scene (host; source and offsets; highlights; generator; rail): **N1** n01-hook, detail f450–479 @15 s, wall f360–389 @12 s, verify f150–179 @5 s flashes cut 5.5/6.5/7.5, f179 still fades 8.5–9.0, no highlights (wide flashes), hand-written, no rail. **N2** n02-work, f2-n2-work offset 0, `work-email` 0.5–1.5 → `work-po` 4–5, `work-invoice` 7–8, `work-po` → `work-tracker` 8.5–9.5, S-204 dim 35% + 9 min × 420 / week = 63 hours, hand-written, no rail. **N3** n03-watch, f2-n3-observe offset 0, `observation-toggle`, `pause-observation` (added), `excluded-apps`, `masked-bank-account`, `observed-steps`, build-nv03.mjs, rail Watch active in 0–0.5 / out 17.5–18.0. **N4** n04-how, no clip, kit film2-how-it-works (copy 20 px), build-nv04.mjs, no rail. **N5** n05-learn, f2-n5-learn offset 0, six anchors held over each entry, cyan only on `simulation-results` 84.0–87.0, build-nv05.mjs, rail Learn active in 0–0.5, no exit. **N6** n06-run, detail f0–719 (0–24 s), f719 still `assets/clips/f2-n6-agent-detail-f719.png` held 24–25, wall f0–719 (24–48 s), `kitFilm2DetailToWallFade` at 24.0–25.0, highlights S-601…S-613 (no `detail-window`), `38 min` badge from 136.0, card dims wall to 60% at 141.0, build-nv06.mjs, rail Run active, white plate under the rail on the detail half. **N7** n07-check, f2-n7-verify offset 0, anchors only on sidecar-visible frames, build-nv07.mjs, rail Check active. **N8** n08-guide, f2-n8-guide offset 0, `sofia-identity`, `guided-invoice`, `handling-fee-warning`, `guided-total` → `handling-fee-line`, build-nv08.mjs, rail Guide active. **N9** n09-fix, f2-n9-heal offset 0, S-901…S-907 anchors, cyan on `regression-results` f435–524 and the resume hand-off, build-nv09.mjs, rail Fix active, out 21.5–22.0. **N10** n10-bob, s-1001 0–5 s, s-1002 5–10 s, s-1003 10–14 s fixed crop, `16×` only over 3.5–5.0, `Middle section sped up` outside the recording, build-nv10.mjs (kitBobFrameBuild adapted additively), no rail; legibility of the review strip and delivery-resolution privacy still need the owner picture review. **N11** n11-close, f2-n11-value offset 0 at 0–6 s with `value-view`, `manual-hours`, `review-hours`, `posted-bills-check`, hard cut at 6.0 to the end card, settled 219.8, hold 4.2 s through frame 6719, build-nv11.mjs, no rail. Highlight helper: `work/film2-highlight.js` + `sidecar-slice.mjs` + `highlight-pattern.md` (tests `work/film2-highlight.test.mjs`); known tie defect on back-to-back windows, worked around per scene, to fix with a `chain` option before the render. Unresolved for NV-assemble and the owner picture review: rail `✓` glyph font fallback and rail label below the 28 px check floor (kit), rail 1/255 compositing diffs after seeks, N4/N5/N11 opening frames, N6 midpoint blend and card position, N2 card over the INV-48210 row, N9/N5/N8 short reading holds inside captured clips, N10 review legibility, independent V3/V4 runs lost to provider limits (NV-assemble repeats the hold/offset audit).
 
 ## 0.1b First-step reading list
 Before any step: read section 0.9, `script/amendments.md`, `work/F2-SB-01-deviations.md` and the step's own `### <STEP-ID>` section.
@@ -783,8 +784,8 @@ REPORT: paths, host IDs, timing, scratch and sync details, checks and deviations
 ### F2-NV-01 · Hook
 **Why / depends on:** F2-NV-00 and F2-CAP-04, F2-CAP-05, F2-CAP-06 supply the reused flash sources.
 **Checklist**
-- [ ] Build and inspect N1 and its incoming/outgoing transitions.
-- [ ] Confirm source offsets, text holds and caption-safe framing.
+- [x] Build and inspect N1 and its incoming/outgoing transitions.
+- [x] Confirm source offsets, text holds and caption-safe framing.
 
 **Wave prompt.** Run F2-NV-01…11 as one parallel wave with `docs/video/film2/work/F2-NV-wave-prompt.md` (it inherits the per-step prompts below, adds the shared Wave 0 prerequisites, the one-batch scene fan-out, isolation, verification and the commit plan). The per-step prompts stay valid for a single-scene run.
 ```text
@@ -803,7 +804,7 @@ REPORT: source offsets, anchors, checks and deviations; stop.
 ### F2-NV-02 · Priya's work
 **Why / depends on:** F2-NV-00 and F2-CAP-01.
 **Checklist**
-- [ ] Build N2 from the captured work clip and verify counter and seams.
+- [x] Build N2 from the captured work clip and verify counter and seams.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-02. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N2 Priya's work (S-201 onward), C-01–C-03 and F2-DAT-06. INPUTS: F2-NV-00, f2-n2-work MP4/JSON and F2-CAP-01.
@@ -820,7 +821,7 @@ REPORT: offsets, anchors, checks and deviations; stop.
 ### F2-NV-03 · Watch
 **Why / depends on:** F2-NV-00 and F2-CAP-02.
 **Checklist**
-- [ ] Build N3 with consent, privacy and observed-step continuity.
+- [x] Build N3 with consent, privacy and observed-step continuity.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-03. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N3 Watch (S-301 onward), C-18, F2-SC-06 and F2-STG-01. INPUTS: F2-NV-00 and f2-n3-observe MP4/JSON from F2-CAP-02.
@@ -837,7 +838,7 @@ REPORT: anchors, offsets, checks and privacy findings; stop.
 ### F2-NV-04 · How it works
 **Why / depends on:** F2-NV-00 and F2-KIT-03.
 **Checklist**
-- [ ] Build the four-node architecture diagram and truth-check its labels.
+- [x] Build the four-node architecture diagram and truth-check its labels.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-04. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N4 How it works (S-401 onward), C-17 and F2-STG-03. INPUTS: F2-NV-00, F2-KIT-03 and docs/architecture/cloud-inference.md.
@@ -854,7 +855,7 @@ REPORT: diagram states, sources, checks and deviations; stop.
 ### F2-NV-05 · Learn
 **Why / depends on:** F2-NV-00 and F2-CAP-03.
 **Checklist**
-- [ ] Build N5 and verify demonstrations, simulation and approval sequence.
+- [x] Build N5 and verify demonstrations, simulation and approval sequence.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-05. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N5 Learn (S-501 onward), C-11, C-12, C-22 and F2-STG-01. INPUTS: F2-NV-00 and f2-n5-learn MP4/JSON from F2-CAP-03.
@@ -871,8 +872,8 @@ REPORT: source offsets, anchors, checks and deviations; stop.
 ### F2-NV-06 · Run
 **Why / depends on:** F2-NV-00, F2-CAP-04, F2-CAP-05 and F2-KIT-04.
 **Checklist**
-- [ ] Build the detailed agent run and 12-window wall.
-- [ ] Inspect the frame-exact 120 s detail-to-wall join and counter states.
+- [x] Build the detailed agent run and 12-window wall.
+- [x] Inspect the frame-exact 120 s detail-to-wall join and counter states.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-06. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N6 Run (S-601 onward), C-04–C-06, C-13, C-22–C-23; F2-SC-01, F2-SC-02, F2-CMP-01, F2-CMP-02, F2-STG-01, F2-STG-04. INPUTS: F2-NV-00, f2-n6-agent-detail and f2-n6-agent-wall MP4/JSON pairs, F2-KIT-04.
@@ -890,7 +891,7 @@ REPORT: seam evidence, offsets, anchors, counter states and checks; stop.
 ### F2-NV-07 · Check
 **Why / depends on:** F2-NV-00 and F2-CAP-06.
 **Checklist**
-- [ ] Build verification readback and distinguish the unverified case.
+- [x] Build verification readback and distinguish the unverified case.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-07. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N7 Check (S-701 onward), C-05, C-07, C-08, C-24, F2-SC-03 and F2-STG-01. INPUTS: F2-NV-00 and f2-n7-verify MP4/JSON from F2-CAP-06.
@@ -907,7 +908,7 @@ REPORT: offsets, anchors, tally, checks and deviations; stop.
 ### F2-NV-08 · Guide
 **Why / depends on:** F2-NV-00 and F2-CAP-07.
 **Checklist**
-- [ ] Build Sofia's guidance using the resolved handling-fee fixture.
+- [x] Build Sofia's guidance using the resolved handling-fee fixture.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-08. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N8 Guide (S-801 onward), C-14, F2-SC-04, F2-STG-01 and F2-SB-01-deviations.md rows 1 and 9. INPUTS: F2-NV-00 and f2-n8-guide MP4/JSON from F2-CAP-07.
@@ -924,7 +925,7 @@ REPORT: offsets, anchors, fixture resolution and checks; stop.
 ### F2-NV-09 · Fix
 **Why / depends on:** F2-NV-00 and F2-CAP-08.
 **Checklist**
-- [ ] Build the stop, correction, regression, approval and resume sequence.
+- [x] Build the stop, correction, regression, approval and resume sequence.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-09. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N9 Fix (S-901 onward), C-15–C-16, F2-SC-05 and F2-STG-01. INPUTS: F2-NV-00 and f2-n9-heal MP4/JSON from F2-CAP-08.
@@ -941,8 +942,8 @@ REPORT: offsets, anchors, checks and deviations; stop.
 ### F2-NV-10 · Built with IBM Bob
 **Why / depends on:** F2-NV-00 and F2-FTG-01.
 **Checklist**
-- [ ] Build the Bob frame with approved footage excerpts and speed disclosure.
-- [ ] Check factual scope and exclude the incorrect remark.
+- [x] Build the Bob frame with approved footage excerpts and speed disclosure.
+- [x] Check factual scope and exclude the incorrect remark.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-10. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N10 Built with IBM Bob (S-1001 onward), C-19, F2-STG-07, F2-SB-01-deviations.md row 6 and demo/video/footage/bob-review-notes.md. INPUTS: F2-FTG-01 selected bob-code.mov and bob-review.mov excerpts, in-point log and F2-NV-00.
@@ -959,7 +960,7 @@ REPORT: footage intervals, source proof, checks, wording and open issues; stop.
 ### F2-NV-11 · Value and close
 **Why / depends on:** F2-NV-00, F2-CAP-09 and F2-KIT-05.
 **Checklist**
-- [ ] Build value card and final end card; hold end card at least four seconds.
+- [x] Build value card and final end card; hold end card at least four seconds.
 ```text
 Obey docs/video/film2/ROADMAP.md section 0.4 (SO-O1 to SO-O10) before anything else.
 STEP: F2-NV-11. WORKING DIRECTORY: /Users/hari/Developer/Oryn-demo/demo/video/film2. SKILLS: SO-O1 and oryn-hk-scene-step; paths in this prompt override the skill's. SOURCE OF TRUTH: all entries with - section: N11 Value + close (S-1101 onward), C-03, C-10, C-20, C-26 and F2-STG-06. INPUTS: F2-NV-00, F2-KIT-05 and f2-n11-value MP4/JSON from F2-CAP-09.
