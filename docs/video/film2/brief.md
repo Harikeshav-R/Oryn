@@ -154,5 +154,8 @@ S04 is not skipped: it is the Bob-footage ingest (F2-FTG-01). No presenter foota
 ### S10 captions & conform
 ### S11 mix
 ### S12 QA & render
+
+- **Q1 Review priorities (F2-QA-01, 2026-12-07):** full size and 360 px phone size, including captions and dense product views; the 360 px caption cap height of 5.30 px is a measured risk, owner kept 40.5 px.
+- **Q2 Delivery approval (decided, owner, 2026-12-07):** ship the AI version only; the owner version is deferred and unreviewed. The owner answered the QA-01 form (approve the AI voice, keep the A8 screen and 3:52, keep captions, accept the SFX balance, keep the 66.8 MB premix in git). The owner plays the full delivery file before upload (F2-QA-02/QA-03); no model listened.
 ### S13 submission assets
 ### S14 upload

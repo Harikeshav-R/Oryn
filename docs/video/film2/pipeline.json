@@ -6,7 +6,7 @@
     "main"
   ],
   "createdAt": "2026-12-06T20:49:39.294Z",
-  "updatedAt": "2026-12-07T19:55:22.823Z",
+  "updatedAt": "2026-12-07T20:18:01.158Z",
   "stages": {
     "S00": {
       "name": "intake",
@@ -207,9 +207,15 @@
         "S07",
         "S11"
       ],
-      "status": "pending",
+      "status": "in-progress",
       "outputs": [],
-      "notes": []
+      "notes": [
+        {
+          "at": "2026-12-07T20:18:01.158Z",
+          "note": "F2-QA-01 AI version reviewed 2026-12-07 (no P0, owner approved, ship AI only); QA-02 AI delivery render, SUB-01 thumbnail, QA-03, SUB-04 pending"
+        }
+      ],
+      "startedAt": "2026-12-07T20:18:01.158Z"
     },
     "S13": {
       "name": "submission-assets",
