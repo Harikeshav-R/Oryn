@@ -1,7 +1,8 @@
 /* F2-NV-06 generator: writes compositions/n06-run.html (deterministic; no clock, no randomness, no network).
    Run from demo/video/film2:  node work/build-nv06.mjs
    Inputs: assets/clips/f2-n6-agent-{detail,wall}.json (sidecar anchors), assets/kit/snippets/{fonts.css,stage.html,
-   transitions.js,film2-wall.html}, work/film2-highlight.js. Kit text is copied verbatim; only the named line ranges / kit blocks. */
+   transitions.js,film2-wall.html}, work/film2-highlight.js. Kit text is copied by named line ranges / kit blocks; the A5 fade
+   has the owner-approved 2026-12-07 detail-opacity patch below. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,8 +31,14 @@ const RAIL_SCRIPT = inner(block('assets/kit/snippets/stage.html', 'film2-rail-sc
 const WALL_STYLE = inner(block('assets/kit/snippets/film2-wall.html', 'style'), 'style')
   .split('\n').filter((l) => /^\.kit-f2-(badge,\.kit-f2-compare|compare) /.test(l)).join('\n');
 if (WALL_STYLE.split('\n').length !== 2) throw new Error('badge/compare style lines not found');
-/* Kit transitions.js, verbatim: shared primitives 116-241, kitTrCheck 604-619, the A5 fade 654-665, badge and card 681-692. */
-const KIT_TR = [lines(TRANSITIONS, 116, 241), lines(TRANSITIONS, 604, 619), lines(TRANSITIONS, 654, 665), lines(TRANSITIONS, 681, 692)].join('\n\n');
+/* Kit transitions.js: shared primitives 116-241, kitTrCheck 604-619, the A5 fade 654-665, badge and card 681-692.
+   Hold detail opaque while the wall fades above it, then hide detail at the end (at once with reduced motion).
+   This scene-local owner patch avoids background bleed without changing the protected kit. */
+const detailTween = 'kitTrTween(H, tl, detail, { opacity: 1 }, { opacity: 0 }, at, span, "power2.inOut");';
+const detailStep = 'kitTrStep(H, tl, detail, { opacity: 1 }, { opacity: 0 }, at + span);';
+const fade = lines(TRANSITIONS, 654, 665);
+if (fade.split(detailTween).length !== 2) throw new Error('expected detail opacity tween not found exactly once in kit fade');
+const KIT_TR = [lines(TRANSITIONS, 116, 241), lines(TRANSITIONS, 604, 619), fade.replace(detailTween, detailStep), lines(TRANSITIONS, 681, 692)].join('\n\n');
 
 const sidecars = {
   detail: JSON.parse(read('assets/clips/f2-n6-agent-detail.json')),

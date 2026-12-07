@@ -10,7 +10,7 @@
 
 **D5 · Detail f719 hold.** `kitFilm2DetailToWallFade` needs a detail layer alive until 121.0 but the video clip ends at 120.0: a timed `<img>` of assets/clips/f2-n6-agent-detail-f719.png (command in NV-06-notes.md) covers 120.0-121.0. The still renders pixel-identical to the video's last frame (snapshot hashes at 119.967 and 120.0 equal).
 
-**D6 · Cross-fade midpoint is busy.** Detail and wall layers both change opacity (A5/helper), so with the wall stacked above the detail the midpoint is 0.5 wall + 0.25 detail + 0.25 bone ground, not a two-way mix; the two layouts differ everywhere except tile 1, so 120.5 reads as overlapping text (viewed). It is the owner-approved, helper-specified A5 behaviour; I did not change the helper. If the owner finds it muddy, the cheapest fix is a helper variant that holds the detail layer opaque and fades only the wall in (kit change, not mine).
+**D6 · Detail-to-wall fade.** On 2026-12-07 the owner chose the variant that holds detail opaque while the wall above it fades in, then hides detail when the wall is complete. The former double fade exposed 25% bone ground at the midpoint and mixed two busy screens. This scene-local generator patch avoids that background bleed without changing the protected kit. A5's literal "detail opacity 1->0" is now realised as detail held opaque then removed when the wall is complete; reduced motion switches both layers at once.
 
 **D7 · Comparison card position.** `kitFilm2CompareIn` / `.kit-f2-compare` places the card at kit default (x385, y225, 510 wide), over wall tiles 6-7, with the wall at 60%; the storyboard says "beside the wall". Kept kit geometry (approved harness, above y600, counters and badge stay clear). Owner may want it moved.
 
